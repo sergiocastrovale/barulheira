@@ -35,7 +35,13 @@ Builds are not signed yet. macOS blocks unsigned downloads until you run `xattr 
 
 ## Build
 
-Needs CMake 3.22 or newer and a C++20 compiler. JUCE is downloaded automatically.
+Needs CMake 3.22 or newer and a C++20 compiler. JUCE is downloaded automatically. On Debian or Ubuntu, install these first:
+
+```
+sudo apt install libfreetype-dev libfontconfig1-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
+```
+
+Then:
 
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
