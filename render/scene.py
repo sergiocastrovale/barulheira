@@ -1,0 +1,584 @@
+"""Builds and renders a pedal in Blender.
+
+    blender -b --factory-startup --python-exit-code 1 -P render/scene.py -- \
+        --pedal render/pedals/aperto.json --out DIR --quality draft|final [--parts enclosure knob switch led]
+
+Knobs, switches and LEDs are rendered as separate transparent sprites. In the enclosure
+render they stay in the scene but are hidden from the camera, so the paint still shows
+their shadows and reflections. The two layers line up when the plugin draws them.
+"""
+
+import argparse
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+from mathutils import Euler, Quaternion, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import geometry as geo  # noqa: E402
+
+TOP = geo.BOX[2]
+
+
+# ---------------------------------------------------------------- materials
+
+def material(name, **inputs):
+    mat = bpy.data.materials.new(name)
+    shader = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    for key, value in inputs.items():
+        shader.inputs[key.replace("_", " ")].default_value = value
+    return mat, mat.node_tree, shader
+
+
+def rgba(color):
+    return (*color, 1.0)
+
+
+def noise_bump(tree, shader, scale, strength, distance=0.01, detail=2.0, socket="Normal"):
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    noise = tree.nodes.new("ShaderNodeTexNoise")
+    bump = tree.nodes.new("ShaderNodeBump")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = detail
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = distance
+    tree.links.new(coords.outputs["Object"], noise.inputs["Vector"])
+    tree.links.new(noise.outputs[0], bump.inputs["Height"])
+    tree.links.new(bump.outputs["Normal"], shader.inputs[socket])
+
+
+def metallic_paint(finish):
+    """Metal flakes that each tilt a little, under a glossy clear coat with faint orange peel."""
+    mat, tree, shader = material("Enclosure", Metallic=0.65, Roughness=0.36, Coat_Weight=1.0, Coat_Roughness=0.035)
+    nodes, links = tree.nodes, tree.links
+
+    coords = nodes.new("ShaderNodeTexCoord")
+    flakes = nodes.new("ShaderNodeTexVoronoi")
+    flakes.inputs["Scale"].default_value = 55.0
+    links.new(coords.outputs["Object"], flakes.inputs["Vector"])
+
+    split = nodes.new("ShaderNodeSeparateColor")
+    links.new(flakes.outputs["Color"], split.inputs[0])
+    ramp = nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = 0.70
+    ramp.inputs["From Max"].default_value = 1.0
+    links.new(split.outputs[0], ramp.inputs["Value"])
+
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    colors = [s for s in mix.inputs if s.type == "RGBA"]
+    colors[0].default_value = rgba(finish["color"])
+    colors[1].default_value = rgba(finish["flake_color"])
+    links.new(ramp.outputs[0], next(s for s in mix.inputs if s.type == "VALUE"))
+    links.new(next(s for s in mix.outputs if s.type == "RGBA"), shader.inputs["Base Color"])
+
+    # Random tilt per flake: (color - 0.5) * amount + surface normal.
+    offset = nodes.new("ShaderNodeVectorMath")
+    offset.operation = "SUBTRACT"
+    offset.inputs[1].default_value = (0.5, 0.5, 0.5)
+    scale = nodes.new("ShaderNodeVectorMath")
+    scale.operation = "SCALE"
+    scale.inputs["Scale"].default_value = 0.42
+    surface = nodes.new("ShaderNodeNewGeometry")
+    add = nodes.new("ShaderNodeVectorMath")
+    add.operation = "ADD"
+    unit = nodes.new("ShaderNodeVectorMath")
+    unit.operation = "NORMALIZE"
+    links.new(flakes.outputs["Color"], offset.inputs[0])
+    links.new(offset.outputs[0], scale.inputs[0])
+    links.new(scale.outputs[0], add.inputs[0])
+    links.new(surface.outputs["Normal"], add.inputs[1])
+    links.new(add.outputs[0], unit.inputs[0])
+    links.new(unit.outputs[0], shader.inputs["Normal"])
+
+    noise_bump(tree, shader, 2.2, 0.05, 0.02, detail=1.0, socket="Coat Normal")
+    return mat
+
+
+FINISHES = {"metallic_paint": metallic_paint}
+
+
+def make_materials(finish):
+    m = {"paint": FINISHES[finish["type"]](finish)}
+    m["print"] = material("Print", Base_Color=rgba((0.93, 0.94, 0.95)), Roughness=0.40, Coat_Weight=0.4, Coat_Roughness=0.05)[0]
+    m["chrome"] = material("Chrome", Base_Color=rgba((0.80, 0.81, 0.83)), Metallic=1.0, Roughness=0.07)[0]
+    m["pointer"] = material("Pointer", Base_Color=rgba((0.95, 0.95, 0.93)), Roughness=0.35)[0]
+    m["ink"] = material("Ink", Base_Color=rgba((0.010, 0.010, 0.012)), Roughness=0.40)[0]
+    m["rubber"] = material("Rubber", Base_Color=rgba((0.030, 0.030, 0.032)), Roughness=0.42)[0]
+
+    m["steel"], tree, shader = material("Steel", Base_Color=rgba((0.62, 0.62, 0.63)), Metallic=1.0, Roughness=0.24)
+    noise_bump(tree, shader, 30.0, 0.05)
+
+    m["knob"], tree, shader = material("Knob", Base_Color=rgba((0.014, 0.014, 0.016)), Roughness=0.30, Coat_Weight=0.3, Coat_Roughness=0.12)
+    noise_bump(tree, shader, 45.0, 0.06)
+
+    m["cap"], tree, shader = material("Spun aluminium", Base_Color=rgba((0.66, 0.66, 0.68)), Metallic=1.0, Roughness=0.30, Anisotropic=0.90)
+    tangent = tree.nodes.new("ShaderNodeTangent")
+    tangent.direction_type = "RADIAL"
+    tangent.axis = "Z"
+    tree.links.new(tangent.outputs[0], shader.inputs["Tangent"])
+
+    m["floor"], tree, shader = material("Floor", Base_Color=rgba((0.020, 0.0195, 0.019)), Roughness=0.46)
+    noise_bump(tree, shader, 4.0, 0.55, 0.06, detail=10.0)
+
+    lens = dict(Base_Color=rgba((0.40, 0.09, 0.01)), Roughness=0.08, Coat_Weight=1.0, Coat_Roughness=0.02)
+    m["led_off"] = material("LED off", **lens)[0]
+    m["led_on"] = material("LED on", **lens, Emission_Color=rgba((1.0, 0.17, 0.008)), Emission_Strength=1.25)[0]
+    return m
+
+
+# ---------------------------------------------------------------- meshes
+
+def add_object(name, mesh, mat, parent=None):
+    ob = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(ob)
+    if mat:
+        ob.data.materials.append(mat)
+    ob.parent = parent
+    return ob
+
+
+def lathe(name, profile, mat, parent=None, segments=128, shape=None):
+    """Spins a list of (radius, height) points around Z. shape(angle, i) scales the radius."""
+    bm = bmesh.new()
+    rings = []
+    for i, (r, z) in enumerate(profile):
+        if r <= 1e-6:
+            rings.append([bm.verts.new((0, 0, z))])
+            continue
+        ring = []
+        for s in range(segments):
+            a = 2 * math.pi * s / segments
+            k = r * (shape(a, i) if shape else 1.0)
+            ring.append(bm.verts.new((k * math.cos(a), k * math.sin(a), z)))
+        rings.append(ring)
+    for low, high in zip(rings, rings[1:]):
+        for s in range(segments):
+            n = (s + 1) % segments
+            if len(low) == 1:
+                bm.faces.new((low[0], high[n], high[s]))
+            elif len(high) == 1:
+                bm.faces.new((low[s], low[n], high[0]))
+            else:
+                bm.faces.new((low[s], low[n], high[n], high[s]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.shade_smooth()
+    ob = add_object(name, mesh, mat, parent)
+    with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob], selected_editable_objects=[ob]):
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
+    return ob
+
+
+def rounded(profile_corners, radius, steps=5):
+    """Rounds the inner corners of a (radius, height) polyline."""
+    out = [profile_corners[0]]
+    for prev, corner, nxt in zip(profile_corners, profile_corners[1:], profile_corners[2:]):
+        p, c, n = Vector(prev), Vector(corner), Vector(nxt)
+        r = min(radius, (p - c).length * 0.49, (n - c).length * 0.49)
+        a, b = c + (p - c).normalized() * r, c + (n - c).normalized() * r
+        for i in range(steps + 1):
+            t = i / steps
+            q = a.lerp(c, t).lerp(c.lerp(b, t), t)
+            out.append((q.x, q.y))
+    out.append(profile_corners[-1])
+    return out
+
+
+def make_enclosure(mat):
+    w, d, h = geo.BOX
+    corner, draft, edge = 0.75, 0.10, 0.34
+    bm = bmesh.new()
+
+    def ring(z, inset):
+        verts = []
+        r = corner
+        for cx, cy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            for i in range(17):
+                a = math.radians(start + 90 * i / 16)
+                x = cx * (w / 2 - r) + r * math.cos(a)
+                y = cy * (d / 2 - r) + r * math.sin(a)
+                k = Vector((x, y))
+                n = Vector((math.cos(a), math.sin(a)))
+                k -= n * inset
+                verts.append(bm.verts.new((k.x, k.y, z)))
+        return verts
+
+    rings = [ring(0.0, 0.0), ring(0.35, 0.01)]
+    # Seam between the box and its base plate.
+    rings += [ring(0.36, 0.05), ring(0.40, 0.05), ring(0.41, 0.012)]
+    rings.append(ring(h - edge, draft))
+    for i in range(1, 13):
+        a = math.radians(90 * i / 12)
+        rings.append(ring(h - edge + edge * math.sin(a), draft + edge * (1 - math.cos(a))))
+    for low, high in zip(rings, rings[1:]):
+        for i in range(len(low)):
+            j = (i + 1) % len(low)
+            bm.faces.new((low[i], low[j], high[j], high[i]))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("Enclosure")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.shade_smooth()
+    ob = add_object("Enclosure", mesh, mat)
+    normals = ob.modifiers.new("Normals", "WEIGHTED_NORMAL")
+    normals.weight = 100
+    return ob
+
+
+def empty(name, location):
+    ob = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = location
+    return ob
+
+
+def make_knob(m, x, y, turn=0.5):
+    """turn: 0 is fully left, 1 is fully right."""
+    root = empty("Knob", (x, y, TOP))
+    flutes = 20
+    skirt = rounded([(1.04, 0.02), (1.04, 0.16), (0.90, 0.30)], 0.05)
+    lathe("Knob skirt", [(0.0, 0.02)] + skirt + [(0.0, 0.30)], m["knob"], root)
+
+    body = rounded([(0.88, 0.28), (0.82, 1.12), (0.62, 1.12)], 0.09)
+    top = len(body) - 6
+
+    def grip(angle, i):
+        depth = 0.05 if i < top else 0.0
+        return 1.0 - depth * max(0.0, math.cos(flutes * angle)) ** 2
+
+    lathe("Knob body", body + [(0.0, 1.12)], m["knob"], root, segments=360, shape=grip)
+    lathe("Knob cap", rounded([(0.66, 1.10), (0.66, 1.16), (0.60, 1.17), (0.0, 1.17)], 0.02), m["cap"], root)
+
+    for name, size, place in (("Pointer top", (0.10, 0.44, 0.014), (0, 0.45, 1.175)),
+                              ("Pointer side", (0.085, 0.030, 0.78), (0, 0.855, 0.70)),
+                              ("Pointer skirt", (0.085, 0.15, 0.012), (0, 0.955, 0.245))):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        part = add_object(name, mesh, m["ink" if name == "Pointer top" else "pointer"], root)
+        part.location = place
+        if name == "Pointer side":
+            part.rotation_euler.x = math.atan2(0.06, 0.84)
+        if name == "Pointer skirt":
+            part.rotation_euler.x = -math.atan2(0.14, 0.14)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_switch(m, x, y, pressed=False):
+    root = empty("Switch", (x, y, TOP))
+    lathe("Washer", rounded([(0.0, 0.0), (0.98, 0.0), (0.98, 0.07), (0.0, 0.07)], 0.025), m["steel"], root)
+
+    def hexagon(angle, _):
+        return math.cos(math.pi / 6) / math.cos((angle % (math.pi / 3)) - math.pi / 6)
+
+    nut = lathe("Nut", rounded([(0.0, 0.07), (0.90, 0.07), (0.90, 0.30), (0.82, 0.36), (0.0, 0.36)], 0.03), m["chrome"], root, segments=192, shape=hexagon)
+    nut.rotation_euler.z = math.radians(11)
+
+    threads = [(0.60, 0.34)]
+    for i in range(5):
+        threads += [(0.60, 0.36 + i * 0.045), (0.565, 0.3825 + i * 0.045)]
+    lathe("Bushing", threads + [(0.60, 0.60), (0.55, 0.62), (0.50, 0.62), (0.50, 0.40)], m["steel"], root)
+
+    drop = -0.16 if pressed else 0.0
+    dome = [(0.47, 0.40 + drop), (0.47, 0.92 + drop)]
+    dome += [(0.47 - 0.10 * (1 - math.cos(math.radians(a))), 0.92 + drop + 0.10 * math.sin(math.radians(a))) for a in range(15, 91, 15)]
+    dome += [(0.37 * (1 - t), 1.02 + drop + 0.09 * math.sin(math.pi / 2 * t)) for t in (0.25, 0.5, 0.75, 1.0)]
+    lathe("Plunger", dome, m["chrome"], root)
+    return root
+
+
+def make_led(m, x, y, lit=False):
+    root = empty("LED", (x, y, TOP))
+    lathe("Bezel", rounded([(0.42, 0.0), (0.42, 0.05), (0.34, 0.15), (0.27, 0.15), (0.25, 0.02)], 0.025), m["chrome"], root)
+    dome = [(0.25, 0.02), (0.25, 0.12)] + [(0.25 * math.cos(math.radians(a)), 0.12 + 0.17 * math.sin(math.radians(a))) for a in range(10, 91, 10)]
+    lathe("Lens", dome, m["led_on" if lit else "led_off"], root)
+    return root
+
+
+def make_jack(m, side, y):
+    root = empty("Jack", (side * (geo.BOX[0] / 2 - 0.08), y, 1.75))
+    root.rotation_euler.y = side * math.pi / 2
+
+    def hexagon(angle, _):
+        return math.cos(math.pi / 6) / math.cos((angle % (math.pi / 3)) - math.pi / 6)
+
+    lathe("Jack nut", rounded([(0.0, 0.0), (0.72, 0.0), (0.72, 0.20), (0.0, 0.20)], 0.03), m["chrome"], root, segments=192, shape=hexagon)
+    lathe("Plug", rounded([(0.0, 0.16), (0.52, 0.16), (0.52, 0.40), (0.62, 0.44), (0.62, 3.0), (0.0, 3.0)], 0.05), m["rubber"], root)
+    lathe("Plug ring", rounded([(0.50, 0.17), (0.56, 0.17), (0.56, 0.36), (0.50, 0.36)], 0.02), m["chrome"], root)
+    return root
+
+
+def make_text(body, font, size, x, y, mat, spacing=1.0):
+    curve = bpy.data.curves.new(body, "FONT")
+    curve.body = body
+    curve.font = font
+    curve.size = size
+    curve.space_character = spacing
+    curve.align_x = "CENTER"
+    curve.align_y = "CENTER"
+    curve.extrude = 0.002
+    curve.resolution_u = 8
+    ob = add_object(body, curve, None)
+    curve.materials.append(mat)
+    ob.location = (x, y, TOP + 0.003)
+    return ob
+
+
+def make_scale(m, x, y):
+    """Printed tick marks around a knob."""
+    bm = bmesh.new()
+    for i in range(11):
+        a = math.radians(90 + geo.KNOB_SWEEP / 2 - geo.KNOB_SWEEP * i / 10)
+        long = i in (0, 5, 10)
+        inner, outer, half = 1.17, 1.34 if long else 1.28, 0.026 if long else 0.017
+        d, n = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        bm.faces.new([bm.verts.new(p) for p in (d * inner - n * half, d * outer - n * half, d * outer + n * half, d * inner + n * half)])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("Scale")
+    bm.to_mesh(mesh)
+    bm.free()
+    ob = add_object("Scale", mesh, m["print"])
+    ob.location = (x, y, TOP + 0.004)
+
+
+# ---------------------------------------------------------------- light and camera
+
+def softbox(name, location, target, size, strength, color=(1, 1, 1), falloff=True, spin=0.0):
+    """A glowing panel that is bright on one side and fades out, like a photo softbox."""
+    mesh = bpy.data.meshes.new(name)
+    w, h = size[0] / 2, size[1] / 2
+    mesh.from_pydata([(-w, -h, 0), (w, -h, 0), (w, h, 0), (-w, h, 0)], [], [(0, 1, 2, 3)])
+    mat = bpy.data.materials.new(name)
+    tree = mat.node_tree
+    tree.nodes.clear()
+    out = tree.nodes.new("ShaderNodeOutputMaterial")
+    emit = tree.nodes.new("ShaderNodeEmission")
+    emit.inputs["Color"].default_value = rgba(color)
+    emit.inputs["Strength"].default_value = strength
+    if falloff:
+        coords = tree.nodes.new("ShaderNodeTexCoord")
+        split = tree.nodes.new("ShaderNodeSeparateXYZ")
+        tree.links.new(coords.outputs["Object"], split.inputs[0])
+
+        def fade(axis, start, end, peak):
+            node = tree.nodes.new("ShaderNodeMapRange")
+            node.interpolation_type = "SMOOTHERSTEP"
+            node.inputs["From Min"].default_value = start
+            node.inputs["From Max"].default_value = end
+            node.inputs["To Max"].default_value = peak
+            tree.links.new(split.outputs[axis], node.inputs["Value"])
+            return node.outputs[0]
+
+        def multiply(a, b):
+            node = tree.nodes.new("ShaderNodeMath")
+            node.operation = "MULTIPLY"
+            tree.links.new(a, node.inputs[0])
+            tree.links.new(b, node.inputs[1])
+            return node.outputs[0]
+
+        sides = multiply(fade(0, -w, -w * 0.3, 1.0), fade(0, w, w * 0.3, 1.0))
+        tree.links.new(multiply(sides, fade(1, h, -h * 0.4, strength)), emit.inputs["Strength"])
+    tree.links.new(emit.outputs[0], out.inputs[0])
+    ob = add_object(name, mesh, mat)
+    ob.location = location
+    direction = Vector(target) - Vector(location)
+    ob.rotation_euler = (direction.to_track_quat("-Z", "Y") @ Quaternion((0, 0, 1), math.radians(spin))).to_euler()
+    ob.visible_camera = False
+    ob.visible_shadow = False       # panels must not block the key light
+    return ob
+
+
+def make_lights():
+    key = bpy.data.lights.new("Key", "AREA")
+    key.shape = "DISK"
+    key.size = 4.5
+    key.energy = 8600.0
+    key.color = (1.0, 0.965, 0.92)
+    ob = bpy.data.objects.new("Key", key)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = (-15, 19, 24)
+    ob.rotation_euler = (Vector((0, 0, 2)) - ob.location).to_track_quat("-Z", "Y").to_euler()
+
+    softbox("Overhead", (-3.5, 15.0, 26), (-1.0, 4.0, TOP), (40, 20), 3.4, spin=-14)
+    softbox("Left strip", (-22, -2, 13), (0, 0, 3), (5, 26), 7.0, (0.82, 0.90, 1.0), falloff=False)
+    softbox("Right strip", (23, 3, 10), (0, 0, 3), (4, 24), 5.0, (1.0, 0.93, 0.85), falloff=False)
+    softbox("Front strip", (0, -26, 9), (0, 0, 2), (30, 9), 3.2, falloff=False)
+
+    world = bpy.context.scene.world or bpy.data.worlds.new("World")
+    bpy.context.scene.world = world
+    background = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+    background.inputs["Color"].default_value = (0.55, 0.62, 0.75, 1.0)
+    background.inputs["Strength"].default_value = 0.16
+
+
+def aim_camera(centre, pixels):
+    scene = bpy.context.scene
+    data = scene.camera.data if scene.camera else bpy.data.cameras.new("Camera")
+    if not scene.camera:
+        scene.camera = bpy.data.objects.new("Camera", data)
+        scene.collection.objects.link(scene.camera)
+        data.type = "ORTHO"
+        data.sensor_fit = "HORIZONTAL"
+        data.clip_end = 200
+    scene.render.resolution_x, scene.render.resolution_y = pixels
+    scene.render.resolution_percentage = 100
+    data.ortho_scale = pixels[0] / (geo.PX_PER_CM * geo.OVERSAMPLE)
+    back = Vector((0, -math.sin(geo.TILT), math.cos(geo.TILT)))
+    scene.camera.location = Vector(centre) + back * 60
+    scene.camera.rotation_euler = Euler((geo.TILT, 0, 0))
+
+
+def setup_render(quality):
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    device = "CPU"
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+            prefs.get_devices()
+        except TypeError:
+            continue
+        cards = [d for d in prefs.devices if d.type == kind]
+        if cards:
+            # Prefer the discrete card: integrated graphics slow the pair down.
+            best = next((d for d in cards if "RX" in d.name or "RTX" in d.name), cards[0])
+            for d in prefs.devices:
+                d.use = d == best
+            device = f"{kind} {best.name}"
+            scene.cycles.device = "GPU"
+            break
+    print("render device:", device)
+    scene.cycles.samples = {"draft": 64, "final": 768}[quality]
+    scene.cycles.adaptive_threshold = {"draft": 0.05, "final": 0.008}[quality]
+    scene.cycles.use_denoising = True
+    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    scene.cycles.sample_clamp_indirect = 8.0
+    scene.cycles.seed = 7
+    scene.render.use_persistent_data = True
+    scene.view_settings.view_transform = "Khronos PBR Neutral"
+    scene.view_settings.exposure = 0.15
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = True
+
+
+def render(path, transparent):
+    scene = bpy.context.scene
+    scene.render.film_transparent = transparent
+    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+# ---------------------------------------------------------------- main
+
+def tree_of(root):
+    return [root, *root.children_recursive]
+
+
+def show_only(root, everything):
+    """Camera sees only this control. The rest still lights and reflects in it."""
+    chosen = set(tree_of(root)) if root else set()
+    for ob in everything:
+        ob.visible_camera = ob in chosen
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pedal", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--quality", choices=("draft", "final"), default="draft")
+    parser.add_argument("--parts", nargs="+", default=["enclosure", "knob", "switch", "led"])
+    parser.add_argument("--knob-step", type=int, default=1, help="render every Nth knob frame")
+    parser.add_argument("--knob-first", type=int, default=0, help="first knob frame, to split work between processes")
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+
+    with open(args.pedal, encoding="utf-8") as f:
+        spec = json.load(f)
+    os.makedirs(args.out, exist_ok=True)
+
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob)
+
+    setup_render(args.quality)
+    m = make_materials(spec["finish"])
+    title_font = bpy.data.fonts.load(os.path.join(HERE, "fonts", "Righteous-Regular.ttf"))
+    label_font = bpy.data.fonts.load(os.path.join(HERE, "fonts", "BarlowCondensed-SemiBold.ttf"))
+
+    make_enclosure(m["paint"])
+    floor = bpy.data.meshes.new("Floor")
+    floor.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
+    add_object("Floor", floor, m["floor"])
+    make_jack(m, 1, 3.3)
+    make_jack(m, -1, 3.3)
+
+    knobs = [make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
+    switches = [make_switch(m, s["x"], s["y"]) for s in spec["switches"]]
+    leds = [make_led(m, s["x"], s["led_y"]) for s in spec["switches"]]
+
+    for k in spec["knobs"]:
+        make_scale(m, k["x"], k["y"])
+        make_text(k["label"], label_font, 0.52, k["x"], k["y"] - 1.48, m["print"], 1.12)
+    for s in spec["switches"]:
+        make_text(s["label"], label_font, 0.52, s["x"] - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
+    make_text(spec["title"], title_font, 1.55, 0, -1.55, m["print"], 1.02)
+    make_text(spec["subtitle"], label_font, 0.34, 0, -2.42, m["print"], 1.25)
+    make_text("barulheira", title_font, 0.50, 0, -6.15, m["print"], 1.05)
+
+    make_lights()
+    everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT"} and ob.visible_camera]
+    controls = {ob for root in knobs + switches + leds for ob in tree_of(root)}
+    scale = geo.OVERSAMPLE
+
+    if "enclosure" in args.parts:
+        for ob in everything:
+            ob.visible_camera = ob not in controls
+        aim_camera(geo.CENTRE, (geo.CANVAS[0] * scale, geo.CANVAS[1] * scale))
+        render(os.path.join(args.out, "enclosure.png"), transparent=False)
+
+    def sprite(root, height, pixels, filename):
+        show_only(root, everything)
+        x, y, z = root.location
+        aim_camera((x, y, z + height), (pixels, pixels))
+        render(os.path.join(args.out, filename), transparent=True)
+
+    if "knob" in args.parts:
+        knob = knobs[1]
+        for frame in range(args.knob_first, geo.KNOB_FRAMES, args.knob_step):
+            knob.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - frame / (geo.KNOB_FRAMES - 1)))
+            sprite(knob, geo.KNOB_MID, geo.KNOB_PX, f"knob_{frame:03d}.png")
+        knob.rotation_euler.z = 0
+
+    if "switch" in args.parts:
+        sprite(switches[0], geo.SWITCH_MID, geo.SWITCH_PX, "switch_up.png")
+        s = spec["switches"][0]
+        for ob in tree_of(switches[0]):
+            ob.hide_render = True
+        down = make_switch(m, s["x"], s["y"], pressed=True)
+        everything += [ob for ob in tree_of(down) if ob.type == "MESH"]
+        sprite(down, geo.SWITCH_MID, geo.SWITCH_PX, "switch_down.png")
+
+    if "led" in args.parts:
+        sprite(leds[0], geo.LED_MID, geo.LED_PX, "led_off.png")
+        s = spec["switches"][0]
+        for ob in tree_of(leds[0]):
+            ob.hide_render = True
+        lit = make_led(m, s["x"], s["led_y"], lit=True)
+        everything += [ob for ob in tree_of(lit) if ob.type == "MESH"]
+        sprite(lit, geo.LED_MID, geo.LED_PX, "led_on.png")
+
+
+main()

@@ -1,0 +1,4 @@
+juce_add_console_app(BarulheiraTests PRODUCT_NAME BarulheiraTests)
+target_sources(BarulheiraTests PRIVATE ApertoTests.cpp)
+target_link_libraries(BarulheiraTests PRIVATE ApertoCode juce::juce_audio_formats)
+add_test(NAME Aperto COMMAND BarulheiraTests)
