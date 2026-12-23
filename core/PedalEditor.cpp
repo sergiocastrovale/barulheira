@@ -70,6 +70,20 @@ PedalEditor::PedalEditor (BaseProcessor& p)
         switches.push_back (std::move (item));
     }
 
+    for (const auto& spec : layout.toggles)
+    {
+        auto* parameter = p.params.getParameter (spec.parameterID);
+        jassert (parameter != nullptr);
+
+        ToggleItem item;
+        item.centre = spec.centre;
+        item.toggle = std::make_unique<Toggle> (*art);
+        item.toggle->setTitle (parameter->getName (64));
+        addAndMakeVisible (*item.toggle);
+        item.attachment = std::make_unique<State::ButtonAttachment> (p.params, spec.parameterID, *item.toggle);
+        toggles.push_back (std::move (item));
+    }
+
     const auto limit = [this] (float scale) { return baseSize.toFloat() * scale; };
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) baseSize.x / (double) baseSize.y);
@@ -110,6 +124,9 @@ void PedalEditor::resized()
         item.button->setBounds (scaledBounds (item.centre, item.button->frameSize(), scale));
         item.led->setBounds (scaledBounds (item.ledCentre, item.led->frameSize(), scale));
     }
+
+    for (auto& item : toggles)
+        item.toggle->setBounds (scaledBounds (item.centre, item.toggle->frameSize(), scale));
 
     pedal.setUiScale (scale);
 }

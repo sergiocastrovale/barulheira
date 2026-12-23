@@ -8,7 +8,7 @@ source "$(dirname "$0")/win_env.sh"
 plugin="${1:-Aperto}"
 bundle="$vst3/$plugin.vst3"
 [ -d "$bundle" ] || die "$bundle is not installed. Run scripts/win_build.sh first."
-tests="$root/build/tests/BarulheiraTests_artefacts/Release/BarulheiraTests.exe"
+tests="$root/build/tests/${plugin}Tests_artefacts/Release/${plugin}Tests.exe"
 pluginval_version=v1.0.4
 check="$root/check"
 rm -rf "$check"

@@ -2,6 +2,8 @@ juce_add_binary_data(CoreAssets NAMESPACE CoreAssets HEADER_NAME CoreAssets.h SO
     assets/knob.png
     assets/switch_up.png
     assets/switch_down.png
+    assets/toggle_up.png
+    assets/toggle_down.png
     assets/led_off.png
     assets/led_on.png)
 set_target_properties(CoreAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)

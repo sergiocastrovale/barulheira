@@ -53,6 +53,8 @@ def positions(spec):
     for s in spec["switches"]:
         points[s["id"] + "Switch"] = geo.to_canvas(s["x"], s["y"], geo.SWITCH_MID)
         points[s["id"] + "Led"] = geo.to_canvas(s["x"], s["led_y"], geo.LED_MID)
+    for t in spec.get("toggles", []):
+        points[t["id"] + "Toggle"] = geo.to_canvas(t["x"], t["y"], geo.TOGGLE_MID)
     return points
 
 
@@ -62,13 +64,23 @@ def write_layout(spec, path):
                     f"namespace barulheira::{spec['name'].lower()}_layout\n{{\n" + "\n".join(lines) + "\n}\n")
 
 
+def neutral(image):
+    """Removes the enclosure's colour from reflections, so the part suits a pedal of any colour.
+    Warm pixels stay: those are the light itself."""
+    image = image.convert("RGBA")
+    grey = image.convert("LA").convert("RGBA")
+    r, g, b, _ = image.split()
+    warm = ImageChops.subtract(r, ImageChops.lighter(g, b)).point(lambda v: min(255, v * 12))
+    return Image.composite(image, grey, warm)
+
+
 def mockup(spec, folder):
     canvas = Image.open(folder / "enclosure.png").convert("RGBA")
     points = positions(spec)
 
     def place(image, name):
         x, y = (v * geo.OVERSAMPLE for v in points[name])
-        canvas.alpha_composite(image, (round(x - image.width / 2), round(y - image.height / 2)))
+        canvas.alpha_composite(neutral(image), (round(x - image.width / 2), round(y - image.height / 2)))
 
     frames = sorted(folder.glob("knob_*.png"))
     for i, k in enumerate(spec["knobs"]):
@@ -78,6 +90,8 @@ def mockup(spec, folder):
         place(Image.open(folder / "led_off.png"), s["id"] + "Led")
         if i == 0:
             place(led_with_glow(folder / "led_on.png"), s["id"] + "Led")
+    for i, t in enumerate(spec.get("toggles", [])):
+        place(Image.open(folder / ("toggle_down.png" if i else "toggle_up.png")), t["id"] + "Toggle")
     canvas.convert("RGB").save(folder / "mockup.png")
 
 
@@ -98,10 +112,12 @@ def main():
     core, plugin = ROOT / "core" / "assets", ROOT / "plugins" / args.pedal
     plugin.mkdir(exist_ok=True)
     if has_sprites:
-        knob_sheet(args.renders).save(core / "knob.png", optimize=True)
+        neutral(knob_sheet(args.renders)).save(core / "knob.png", optimize=True)
         for name in ("switch_up", "switch_down", "led_off"):
-            Image.open(args.renders / f"{name}.png").save(core / f"{name}.png", optimize=True)
-        led_with_glow(args.renders / "led_on.png").save(core / "led_on.png", optimize=True)
+            neutral(Image.open(args.renders / f"{name}.png")).save(core / f"{name}.png", optimize=True)
+        neutral(led_with_glow(args.renders / "led_on.png")).save(core / "led_on.png", optimize=True)
+    for sprite in args.renders.glob("toggle_*.png"):
+        neutral(Image.open(sprite)).save(core / sprite.name, optimize=True)
     Image.open(args.renders / "enclosure.png").convert("RGB").save(plugin / "enclosure.png", optimize=True)
     write_layout(spec, plugin / f"{spec['name']}Layout.h")
 

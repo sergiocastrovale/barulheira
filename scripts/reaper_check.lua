@@ -19,7 +19,7 @@ local function main()
   if fx < 0 then return say("FAIL plugin not found by REAPER") end
   local _, name = reaper.TrackFX_GetFXName(track, fx)
   say("loaded after %.1f s: %s, %d parameters", reaper.time_precise() - begin, name, reaper.TrackFX_GetNumParams(track, fx))
-  for i = 0, 8 do
+  for i = 0, reaper.TrackFX_GetNumParams(track, fx) - 1 do
     local _, label = reaper.TrackFX_GetParamName(track, fx, i)
     local _, value = reaper.TrackFX_GetFormattedParamValue(track, fx, i)
     say("  %-9s %s", label, value)

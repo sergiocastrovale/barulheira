@@ -51,6 +51,20 @@ std::unique_ptr<juce::RangedAudioParameter> BaseProcessor::makeDecibels (const j
             }));
 }
 
+std::unique_ptr<juce::RangedAudioParameter> BaseProcessor::makeHertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz)
+{
+    // Equal knob travel per octave.
+    const juce::NormalisableRange<float> range (low, high,
+        [] (float a, float b, float x) { return a * std::pow (b / a, x); },
+        [] (float a, float b, float v) { return std::log (v / a) / std::log (b / a); });
+
+    return std::make_unique<juce::AudioParameterFloat> (
+        juce::ParameterID { id, 1 }, label, range, defaultHz,
+        juce::AudioParameterFloatAttributes()
+            .withLabel ("Hz")
+            .withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v)); }));
+}
+
 juce::AudioProcessorParameter* BaseProcessor::getBypassParameter() const
 {
     return params.getParameter (bypassID);
@@ -70,11 +84,23 @@ void BaseProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
 {
     dry.setSize (juce::jmax (1, getTotalNumOutputChannels()), juce::jmax (1, maximumBlockSize));
     effectOn.prepare (sampleRate, raw (bypassID) < 0.5f);
+    latency = 0;
     prepareEffect (sampleRate);
+
+    dryDelay.setMaximumDelayInSamples (juce::jmax (1, latency));
+    dryDelay.prepare ({ sampleRate, (juce::uint32) dry.getNumSamples(), (juce::uint32) dry.getNumChannels() });
+    dryDelay.setDelay ((float) latency);
+    setLatencySamples (latency);
+}
+
+void BaseProcessor::setEffectLatency (int samples)
+{
+    latency = samples;
 }
 
 void BaseProcessor::reset()
 {
+    dryDelay.reset();
     resetEffect();
 }
 
@@ -96,6 +122,18 @@ void BaseProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
 
         for (int ch = 0; ch < channels; ++ch)
             dry.copyFrom (ch, 0, block, ch, 0, length);
+
+        if (latency > 0)
+        {
+            for (int ch = 0; ch < channels; ++ch)
+            {
+                for (int i = 0; i < length; ++i)
+                {
+                    dryDelay.pushSample (ch, dry.getSample (ch, i));
+                    dry.setSample (ch, i, dryDelay.popSample (ch));
+                }
+            }
+        }
 
         processEffect (block);
 

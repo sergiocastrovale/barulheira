@@ -29,7 +29,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage knob, switchUp, switchDown, ledOff, ledOn;
+    MipImage knob, switchUp, switchDown, toggleUp, toggleDown, ledOff, ledOn;
 };
 
 class Knob final : public juce::Slider
@@ -49,6 +49,20 @@ class Footswitch final : public juce::Button
 {
 public:
     explicit Footswitch (const SharedArtwork&);
+
+    juce::Point<int> frameSize() const;
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    bool hitTest (int x, int y) override;
+
+private:
+    const SharedArtwork& art;
+};
+
+/** A small lever switch: up is on, down is off. */
+class Toggle final : public juce::Button
+{
+public:
+    explicit Toggle (const SharedArtwork&);
 
     juce::Point<int> frameSize() const;
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;

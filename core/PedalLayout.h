@@ -27,8 +27,15 @@ struct PedalLayout
         std::function<float()> brightness;  // 0..1, polled by the editor
     };
 
+    struct Toggle
+    {
+        juce::String parameterID;           // up = on
+        juce::Point<float> centre;
+    };
+
     juce::Image enclosure;                  // rendered at twice the UI size
     std::vector<Knob> knobs;
     std::vector<Footswitch> footswitches;
+    std::vector<Toggle> toggles {};
 };
 }

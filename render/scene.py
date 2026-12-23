@@ -1,9 +1,9 @@
 """Builds and renders a pedal in Blender.
 
     blender -b --factory-startup --python-exit-code 1 -P render/scene.py -- \
-        --pedal render/pedals/aperto.json --out DIR --quality draft|final [--parts enclosure knob switch led]
+        --pedal render/pedals/aperto.json --out DIR --quality draft|final [--parts enclosure knob switch toggle led]
 
-Knobs, switches and LEDs are rendered as separate transparent sprites. In the enclosure
+Knobs, switches, toggles and LEDs are rendered as separate transparent sprites. In the enclosure
 render they stay in the scene but are hidden from the camera, so the paint still shows
 their shadows and reflections. The two layers line up when the plugin draws them.
 """
@@ -100,7 +100,77 @@ def metallic_paint(finish):
     return mat
 
 
-FINISHES = {"metallic_paint": metallic_paint}
+def worn_powder_coat(finish):
+    """Matt, slightly pebbled paint. Edges and a few scratches are worn down to bare metal."""
+    mat, tree, shader = material("Enclosure", Coat_Weight=0.12, Coat_Roughness=0.35)
+    nodes, links = tree.nodes, tree.links
+
+    def noise(scale, detail, stretch=(1, 1, 1)):
+        coords = nodes.new("ShaderNodeTexCoord")
+        mapping = nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = stretch
+        node = nodes.new("ShaderNodeTexNoise")
+        node.inputs["Scale"].default_value = scale
+        node.inputs["Detail"].default_value = detail
+        links.new(coords.outputs["Object"], mapping.inputs[0])
+        links.new(mapping.outputs[0], node.inputs["Vector"])
+        return node.outputs[0]
+
+    def math_node(operation, a, b, clamp=False):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = operation
+        node.use_clamp = clamp
+        for socket, value in zip(node.inputs, (a, b)):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                links.new(value, socket)
+        return node.outputs[0]
+
+    def blend(factor, a, b):
+        node = nodes.new("ShaderNodeMix")
+        node.data_type = "RGBA"
+        links.new(factor, next(s for s in node.inputs if s.type == "VALUE"))
+        for socket, value in zip([s for s in node.inputs if s.type == "RGBA"], (a, b)):
+            if isinstance(value, tuple):
+                socket.default_value = rgba(value)
+            else:
+                links.new(value, socket)
+        return next(s for s in node.outputs if s.type == "RGBA")
+
+    surface = nodes.new("ShaderNodeNewGeometry")
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(surface.outputs["Normal"], split.inputs[0])
+    # Normals between "up" and "sideways" only exist on the rounded rim.
+    rim = math_node("MULTIPLY", math_node("SUBTRACT", 1.0, split.outputs[2]), split.outputs[2])
+    rim = math_node("MULTIPLY", rim, 4.0)
+    chips = math_node("SUBTRACT", math_node("ADD", rim, math_node("MULTIPLY", noise(3.4, 10.0), 1.25)), 1.47)
+    chips = math_node("MULTIPLY", chips, 14.0, clamp=True)
+    scratches = math_node("SUBTRACT", noise(1.4, 3.0, (9.0, 0.35, 1.0)), 0.735)
+    scratches = math_node("MULTIPLY", scratches, 30.0, clamp=True)
+    worn = math_node("MAXIMUM", chips, math_node("MULTIPLY", scratches, 0.55))
+
+    dark = tuple(c * 0.62 for c in finish["color"])
+    paint = blend(noise(0.55, 5.0), dark, tuple(c * 1.35 for c in finish["color"]))
+    links.new(blend(worn, paint, (0.36, 0.35, 0.33)), shader.inputs["Base Color"])
+    links.new(worn, shader.inputs["Metallic"])
+    links.new(math_node("ADD", math_node("MULTIPLY", worn, -0.14), 0.50), shader.inputs["Roughness"])
+
+    pebbles = nodes.new("ShaderNodeBump")
+    pebbles.inputs["Strength"].default_value = 0.42
+    pebbles.inputs["Distance"].default_value = 0.012
+    links.new(noise(15.0, 3.0), pebbles.inputs["Height"])
+    step = nodes.new("ShaderNodeBump")
+    step.inputs["Strength"].default_value = 0.5
+    step.inputs["Distance"].default_value = 0.012
+    step.invert = True
+    links.new(worn, step.inputs["Height"])
+    links.new(pebbles.outputs[0], step.inputs["Normal"])
+    links.new(step.outputs[0], shader.inputs["Normal"])
+    return mat
+
+
+FINISHES = {"metallic_paint": metallic_paint, "worn_powder_coat": worn_powder_coat}
 
 
 def make_materials(finish):
@@ -297,6 +367,25 @@ def make_switch(m, x, y, pressed=False):
     dome += [(0.47 - 0.10 * (1 - math.cos(math.radians(a))), 0.92 + drop + 0.10 * math.sin(math.radians(a))) for a in range(15, 91, 15)]
     dome += [(0.37 * (1 - t), 1.02 + drop + 0.09 * math.sin(math.pi / 2 * t)) for t in (0.25, 0.5, 0.75, 1.0)]
     lathe("Plunger", dome, m["chrome"], root)
+    return root
+
+
+def make_toggle(m, x, y, up=False):
+    """Miniature bat-handle toggle switch."""
+    root = empty("Toggle", (x, y, TOP))
+
+    def hexagon(angle, _):
+        return math.cos(math.pi / 6) / math.cos((angle % (math.pi / 3)) - math.pi / 6)
+
+    lathe("Toggle washer", rounded([(0.0, 0.0), (0.50, 0.0), (0.50, 0.04), (0.0, 0.04)], 0.015), m["steel"], root)
+    lathe("Toggle nut", rounded([(0.0, 0.04), (0.46, 0.04), (0.46, 0.20), (0.42, 0.23), (0.0, 0.23)], 0.02), m["chrome"], root, segments=192, shape=hexagon)
+    threads = [(0.29, 0.21)]
+    for i in range(4):
+        threads += [(0.29, 0.23 + i * 0.04), (0.265, 0.25 + i * 0.04)]
+    lathe("Toggle bushing", threads + [(0.29, 0.42), (0.26, 0.45), (0.15, 0.45), (0.12, 0.36)], m["steel"], root)
+    lever = lathe("Toggle lever", rounded([(0.085, 0.0), (0.085, 0.25), (0.15, 0.95), (0.13, 1.06), (0.0, 1.09)], 0.05), m["chrome"], root)
+    lever.location.z = 0.32
+    lever.rotation_euler.x = math.radians(-24 if up else 24)
     return root
 
 
@@ -501,7 +590,7 @@ def main():
     parser.add_argument("--pedal", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--quality", choices=("draft", "final"), default="draft")
-    parser.add_argument("--parts", nargs="+", default=["enclosure", "knob", "switch", "led"])
+    parser.add_argument("--parts", nargs="+", default=["enclosure", "knob", "switch", "toggle", "led"])
     parser.add_argument("--knob-step", type=int, default=1, help="render every Nth knob frame")
     parser.add_argument("--knob-first", type=int, default=0, help="first knob frame, to split work between processes")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -528,19 +617,23 @@ def main():
     knobs = [make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
     switches = [make_switch(m, s["x"], s["y"]) for s in spec["switches"]]
     leds = [make_led(m, s["x"], s["led_y"]) for s in spec["switches"]]
+    toggles = [make_toggle(m, t["x"], t["y"]) for t in spec.get("toggles", [])]
 
     for k in spec["knobs"]:
         make_scale(m, k["x"], k["y"])
         make_text(k["label"], label_font, 0.52, k["x"], k["y"] - 1.48, m["print"], 1.12)
     for s in spec["switches"]:
         make_text(s["label"], label_font, 0.52, s["x"] - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
-    make_text(spec["title"], title_font, 1.55, 0, -1.55, m["print"], 1.02)
-    make_text(spec["subtitle"], label_font, 0.34, 0, -2.42, m["print"], 1.25)
+    for t in spec.get("toggles", []):
+        make_text(t["label"], label_font, 0.52, t["x"] + t["label_dx"], t["y"] + t["label_dy"], m["print"], 1.12)
+    title_x = spec.get("title_x", 0)
+    make_text(spec["title"], title_font, 1.55, title_x, -1.55, m["print"], 1.02)
+    make_text(spec["subtitle"], label_font, 0.34, title_x, -2.42, m["print"], 1.25)
     make_text("barulheira", title_font, 0.50, 0, -6.15, m["print"], 1.05)
 
     make_lights()
     everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT"} and ob.visible_camera]
-    controls = {ob for root in knobs + switches + leds for ob in tree_of(root)}
+    controls = {ob for root in knobs + switches + leds + toggles for ob in tree_of(root)}
     scale = geo.OVERSAMPLE
 
     if "enclosure" in args.parts:
@@ -570,6 +663,15 @@ def main():
         down = make_switch(m, s["x"], s["y"], pressed=True)
         everything += [ob for ob in tree_of(down) if ob.type == "MESH"]
         sprite(down, geo.SWITCH_MID, geo.SWITCH_PX, "switch_down.png")
+
+    if "toggle" in args.parts and toggles:
+        sprite(toggles[0], geo.TOGGLE_MID, geo.TOGGLE_PX, "toggle_down.png")
+        t = spec["toggles"][0]
+        for ob in tree_of(toggles[0]):
+            ob.hide_render = True
+        up = make_toggle(m, t["x"], t["y"], up=True)
+        everything += [ob for ob in tree_of(up) if ob.type == "MESH"]
+        sprite(up, geo.TOGGLE_MID, geo.TOGGLE_PX, "toggle_up.png")
 
     if "led" in args.parts:
         sprite(leds[0], geo.LED_MID, geo.LED_PX, "led_off.png")

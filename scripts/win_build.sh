@@ -14,7 +14,7 @@ set "PATH=$build_tools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;$b
 cd /d "$win_root"
 if not exist build\build.ninja cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
 cmake --build build --parallel 20 || exit /b 1
-build\tests\BarulheiraTests_artefacts\Release\BarulheiraTests.exe || exit /b 1
+ctest --test-dir build -j 12 --output-on-failure || exit /b 1
 BAT
 sed -i 's/$/\r/' "$root/build.bat"
 (cd "$root" && cmd.exe /c build.bat)

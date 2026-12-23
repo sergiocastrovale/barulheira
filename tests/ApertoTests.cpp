@@ -1,186 +1,16 @@
 // Measures the Aperto pedal through its real processBlock().
-// Usage: BarulheiraTests                          run every check
-//        BarulheiraTests --screenshot DIR         save the editor at several sizes
-//        BarulheiraTests --compare IN OUT         check a DAW render of IN (see scripts/daw_check.sh)
 
+#include "Testing.h"
 #include "Aperto.h"
-#include "PedalEditor.h"
-
-#include <juce_audio_formats/juce_audio_formats.h>
-
-#include <atomic>
-#include <cstdlib>
-#include <iostream>
-#include <map>
-#include <new>
-
-// Per thread, so background threads of the framework are not counted.
-static thread_local bool countAllocations = false;
-static thread_local int allocations = 0;
-
-void* operator new (std::size_t size)
-{
-    if (countAllocations)
-        ++allocations;
-
-    if (auto* p = std::malloc (size == 0 ? 1 : size))
-        return p;
-
-    throw std::bad_alloc();
-}
-
-void operator delete (void* p) noexcept                 { std::free (p); }
-void operator delete (void* p, std::size_t) noexcept    { std::free (p); }
 
 namespace
 {
-using Settings = std::map<juce::String, float>;
-using Buffer = juce::AudioBuffer<float>;
+using barulheira::Aperto;
+using Rig = PedalRig<Aperto>;
 
-int failures = 0, checks = 0;
-
-void check (bool ok, const juce::String& what)
-{
-    ++checks;
-
-    if (! ok)
-    {
-        ++failures;
-        std::cout << "FAIL  " << what << std::endl;
-    }
-}
-
-void checkNear (double actual, double expected, double tolerance, const juce::String& what)
-{
-    check (std::abs (actual - expected) <= tolerance,
-           what + ": expected " + juce::String (expected, 3) + " +/- " + juce::String (tolerance, 3) + ", got " + juce::String (actual, 3));
-}
-
-struct Rig
-{
-    Rig (double rate, int channels, int block, const Settings& settings) : sampleRate (rate), blockSize (block)
-    {
-        const auto set = channels == 1 ? juce::AudioChannelSet::mono() : juce::AudioChannelSet::stereo();
-        juce::AudioProcessor::BusesLayout layout;
-        layout.inputBuses.add (set);
-        layout.outputBuses.add (set);
-        check (pedal.setBusesLayout (layout), "bus layout accepted");
-        apply (settings);
-        pedal.setRateAndBufferSizeDetails (rate, block);
-        pedal.prepareToPlay (rate, block);
-    }
-
-    void apply (const Settings& settings)
-    {
-        for (const auto& [id, value] : settings)
-        {
-            auto* p = pedal.params.getParameter (id);
-            p->setValueNotifyingHost (p->convertTo0to1 (value));
-        }
-    }
-
-    void run (Buffer& audio, int from = 0, int to = -1)
-    {
-        juce::MidiBuffer midi;
-
-        for (int start = from, end = to < 0 ? audio.getNumSamples() : to; start < end; start += blockSize)
-        {
-            Buffer block (audio.getArrayOfWritePointers(), audio.getNumChannels(), start, juce::jmin (blockSize, end - start));
-            pedal.processBlock (block, midi);
-        }
-    }
-
-    barulheira::Aperto pedal;
-    double sampleRate;
-    int blockSize;
-};
+const Settings typical { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 60.0f }, { "blend", 70.0f }, { "bass", 5.0f }, { "treble", -4.0f } };
 
 const Settings flat { { "comp_on", 0.0f }, { "boost_on", 0.0f }, { "bass", 0.0f }, { "mid", 0.0f }, { "treble", 0.0f } };
-
-Settings with (Settings base, const Settings& changes)
-{
-    for (const auto& [id, value] : changes)
-        base[id] = value;
-
-    return base;
-}
-
-Buffer sine (double rate, int channels, double seconds, double hz, double peakDb)
-{
-    Buffer b (channels, (int) (rate * seconds));
-    const auto level = std::pow (10.0, peakDb / 20.0);
-
-    for (int i = 0; i < b.getNumSamples(); ++i)
-        for (int ch = 0; ch < channels; ++ch)
-            b.setSample (ch, i, (float) (level * std::sin (juce::MathConstants<double>::twoPi * hz * i / rate)));
-
-    return b;
-}
-
-Buffer noise (int channels, int samples, float level)
-{
-    Buffer b (channels, samples);
-    juce::Random random (1234);
-
-    for (int ch = 0; ch < channels; ++ch)
-        for (int i = 0; i < samples; ++i)
-            b.setSample (ch, i, level * (random.nextFloat() * 2.0f - 1.0f));
-
-    return b;
-}
-
-struct Tone { double levelDb, residualDb; };
-
-/** Fits a sine to the last part of a channel. The residual is everything that is not the sine. */
-Tone analyse (const Buffer& b, double rate, double hz, double seconds, int ch = 0)
-{
-    const auto cycles = std::floor (seconds * hz);
-    const auto n = (int) std::round (cycles * rate / hz);
-    const auto start = b.getNumSamples() - n;
-    double ss = 0, cc = 0, sc = 0, xs = 0, xc = 0, total = 0;
-
-    for (int i = 0; i < n; ++i)
-    {
-        const auto phase = juce::MathConstants<double>::twoPi * hz * (start + i) / rate;
-        const auto s = std::sin (phase), c = std::cos (phase), x = (double) b.getSample (ch, start + i);
-        ss += s * s; cc += c * c; sc += s * c; xs += x * s; xc += x * c; total += x * x;
-    }
-
-    const auto det = ss * cc - sc * sc;
-    const auto a = (xs * cc - xc * sc) / det, d = (xc * ss - xs * sc) / det;
-    auto residual = 0.0;
-
-    for (int i = 0; i < n; ++i)
-    {
-        const auto phase = juce::MathConstants<double>::twoPi * hz * (start + i) / rate;
-        const auto e = (double) b.getSample (ch, start + i) - a * std::sin (phase) - d * std::cos (phase);
-        residual += e * e;
-    }
-
-    return { 20.0 * std::log10 (std::sqrt (a * a + d * d) + 1.0e-12),
-             10.0 * std::log10 ((residual + 1.0e-30) / (total + 1.0e-30)) };
-}
-
-double maxDifference (const Buffer& a, const Buffer& b)
-{
-    auto worst = 0.0;
-
-    for (int ch = 0; ch < a.getNumChannels(); ++ch)
-        for (int i = 0; i < a.getNumSamples(); ++i)
-            worst = juce::jmax (worst, (double) std::abs (a.getSample (ch, i) - b.getSample (ch, i)));
-
-    return worst;
-}
-
-double maxStep (const Buffer& b, int from, int to)
-{
-    auto worst = 0.0;
-
-    for (int i = juce::jmax (1, from); i < to; ++i)
-        worst = juce::jmax (worst, (double) std::abs (b.getSample (0, i) - b.getSample (0, i - 1)));
-
-    return worst;
-}
 
 //==============================================================================
 void transparency (double rate, int channels, int block, const juce::String& where)
@@ -330,260 +160,34 @@ void clicks (double rate)
     }
 }
 
-void robustness (double rate)
+void checksAt (double rate)
 {
-    const Settings extreme { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f },
-                             { "boost", 24.0f }, { "bass", 12.0f }, { "mid", 12.0f }, { "treble", 12.0f } };
-    const auto finite = [] (const Buffer& b)
-    {
-        for (int ch = 0; ch < b.getNumChannels(); ++ch)
-            for (int i = 0; i < b.getNumSamples(); ++i)
-                if (! std::isfinite (b.getSample (ch, i)))
-                    return false;
-        return true;
-    };
+    for (const auto channels : { 1, 2 })
+        for (const auto block : { 1, 32, 512, 2048 })
+            transparency (rate, channels, block, "at " + juce::String (rate) + ", " + juce::String (channels) + " ch, block " + juce::String (block));
 
-    Rig rig (rate, 2, 512, extreme);
-
-    for (const auto level : { 0.0f, 1.0e-39f, 1.0f, 100.0f })
-    {
-        auto audio = noise (2, 16384, level);
-        rig.run (audio);
-        check (finite (audio), "finite output at input level " + juce::String (level));
-    }
-
-    auto broken = noise (2, 512, 0.5f);
-    broken.setSample (0, 100, std::numeric_limits<float>::quiet_NaN());
-    broken.setSample (1, 101, std::numeric_limits<float>::infinity());
-    rig.run (broken);
-    auto after = noise (2, 4096, 0.5f);
-    rig.run (after);
-    check (finite (broken) && finite (after) && after.getMagnitude (0, 4096) > 0.01f, "recovers after NaN and infinity input");
-
-    // More samples than announced.
-    Rig small (rate, 2, 64, flat);
-    small.blockSize = 1000;
-    const auto input = noise (2, 5000, 0.5f);
-    auto audio = input;
-    small.run (audio);
-    check (maxDifference (audio, input) < 1.0e-6, "block larger than announced");
+    boostAccuracy (rate);
+    equaliser (rate);
+    compressorCurve (rate);
+    compressorTiming (rate);
+    clicks (rate);
+    robustness<Aperto> (rate, { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f },
+                                { "boost", 24.0f }, { "bass", 12.0f }, { "mid", 12.0f }, { "treble", 12.0f } });
+    blockSizeIndependence<Aperto> (rate, typical);
 }
 
-void blockSizeIndependence (double rate)
+void generalChecks()
 {
-    const Settings settings { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 60.0f }, { "blend", 70.0f }, { "bass", 5.0f }, { "treble", -4.0f } };
-    const auto input = noise (2, 20000, 0.4f);
-    auto reference = input;
-    Rig (rate, 2, 512, settings).run (reference);
-
-    for (const auto block : { 1, 7, 64, 2048 })
-    {
-        auto audio = input;
-        Rig (rate, 2, block, settings).run (audio);
-        check (juce::exactlyEqual (maxDifference (audio, reference), 0.0), "same output with block size " + juce::String (block));
-    }
-}
-
-void monoToStereo()
-{
-    barulheira::Aperto pedal;
-    juce::AudioProcessor::BusesLayout layout;
-    layout.inputBuses.add (juce::AudioChannelSet::mono());
-    layout.outputBuses.add (juce::AudioChannelSet::stereo());
-    check (pedal.setBusesLayout (layout), "mono to stereo accepted");
-    pedal.setRateAndBufferSizeDetails (48000.0, 512);
-    pedal.prepareToPlay (48000.0, 512);
-    auto audio = noise (2, 512, 0.5f);
-    juce::MidiBuffer midi;
-    pedal.processBlock (audio, midi);
-    auto worst = 0.0f;
-    for (int i = 0; i < 512; ++i)
-        worst = juce::jmax (worst, std::abs (audio.getSample (0, i) - audio.getSample (1, i)));
-    check (juce::exactlyEqual (worst, 0.0f) && audio.getMagnitude (0, 512) > 0.01f, "mono input fills both outputs");
-}
-
-void realtimeSafety()
-{
-    Rig rig (48000.0, 2, 256, {});
-    auto audio = noise (2, 256, 0.5f);
-    juce::MidiBuffer midi;
-    allocations = 0;
-
-    for (int i = 0; i < 200; ++i)
-    {
-        rig.apply ({ { "comp_on", (float) (i % 2) }, { "bass", (float) (i % 12) }, { "boost", (float) (i % 24) } });
-        countAllocations = true;
-        rig.pedal.processBlock (audio, midi);
-        countAllocations = false;
-    }
-
-    check (allocations == 0, "no memory allocation while processing, found " + juce::String (allocations));
-    check (rig.pedal.getLatencySamples() == 0, "zero latency");
-}
-
-void savedState()
-{
-    const Settings settings { { "comp_on", 0.0f }, { "boost_on", 1.0f }, { "comp", 73.0f }, { "blend", 21.0f }, { "boost", 13.5f },
-                              { "bass", -7.0f }, { "mid", 3.2f }, { "treble", 11.0f }, { "bypass", 1.0f } };
-    Rig first (48000.0, 2, 512, settings);
-    first.pedal.setUiScale (1.25f);
-    juce::MemoryBlock saved;
-    first.pedal.getStateInformation (saved);
-
-    barulheira::Aperto second;
-    second.setStateInformation (saved.getData(), (int) saved.getSize());
-
-    for (const auto& [id, value] : settings)
-        checkNear (*second.params.getRawParameterValue (id), value, 0.051, "restored " + id);
-
-    checkNear (second.getUiScale(), 1.25, 0.001, "restored window size");
-    check ((int) settings.size() == second.getParameters().size(), "state test covers every parameter");
-
-    second.setStateInformation ("garbage", 7);
-    checkNear (*second.params.getRawParameterValue ("comp"), 73.0, 0.051, "invalid state is ignored");
-}
-
-void editorLayout()
-{
-    barulheira::Aperto pedal;
-
-    for (const auto scale : { 0.5f, 0.75f, 1.0f, 1.5f })
-    {
-        pedal.setUiScale (scale);
-        const std::unique_ptr<juce::AudioProcessorEditor> editor (pedal.createEditor());
-        const auto where = " at " + juce::String (juce::roundToInt (scale * 100.0f)) + "%";
-        auto controls = 0;
-
-        checkNear (editor->getWidth(), 504.0 * scale, 1.0, "window width" + where);
-
-        for (auto* child : editor->getChildren())
-        {
-            if (dynamic_cast<barulheira::Knob*> (child) == nullptr && dynamic_cast<barulheira::Footswitch*> (child) == nullptr
-                && dynamic_cast<barulheira::Led*> (child) == nullptr)
-                continue;
-
-            ++controls;
-            check (child->getWidth() > 30.0f * scale && editor->getLocalBounds().contains (child->getBounds()), "control is placed" + where);
-        }
-
-        check (controls == 10, "6 knobs, 2 switches and 2 lights" + where);
-        checkNear (pedal.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
-    }
-}
-
-void processingCost()
-{
-    Rig rig (48000.0, 2, 128, { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "bass", 6.0f } });
-    auto audio = noise (2, 48000 * 20, 0.3f);
-    const auto start = juce::Time::getMillisecondCounterHiRes();
-    rig.run (audio);
-    const auto percent = (juce::Time::getMillisecondCounterHiRes() - start) / 20000.0 * 100.0;
-    std::cout << "CPU: " << juce::String (percent, 2) << "% of one core, stereo 48 kHz" << std::endl;
-    check (percent < 5.0, "uses less than 5% of one core");
-}
-
-//==============================================================================
-int saveScreenshots (const juce::File& folder)
-{
-    folder.createDirectory();
-    barulheira::Aperto pedal;
-    pedal.params.getParameter ("boost_on")->setValueNotifyingHost (1.0f);
-
-    for (const auto scale : { 0.5f, 1.0f, 1.5f })
-    {
-        pedal.setUiScale (scale);
-        const std::unique_ptr<juce::AudioProcessorEditor> editor (pedal.createEditor());
-        const auto image = editor->createComponentSnapshot (editor->getLocalBounds());
-        const auto file = folder.getChildFile ("aperto_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png");
-        file.deleteFile();
-        juce::FileOutputStream stream (file);
-
-        if (! juce::PNGImageFormat().writeImageToStream (image, stream))
-            return 1;
-
-        std::cout << file.getFullPathName() << " " << image.getWidth() << "x" << image.getHeight() << std::endl;
-    }
-
-    return 0;
-}
-
-bool readWav (const juce::File& file, Buffer& buffer, double& rate)
-{
-    juce::AudioFormatManager formats;
-    formats.registerBasicFormats();
-    const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
-
-    if (reader == nullptr)
-        return false;
-
-    rate = reader->sampleRate;
-    buffer.setSize ((int) reader->numChannels, (int) reader->lengthInSamples);
-    return reader->read (&buffer, 0, (int) reader->lengthInSamples, 0, true, true);
-}
-
-/** Compares a DAW render made with default settings against the same settings run here. */
-int compareRender (const juce::File& inputFile, const juce::File& renderedFile)
-{
-    Buffer input, rendered;
-    double inputRate = 0, renderedRate = 0;
-
-    if (! readWav (inputFile, input, inputRate) || ! readWav (renderedFile, rendered, renderedRate))
-    {
-        std::cout << "FAIL  cannot read the audio files" << std::endl;
-        return 1;
-    }
-
-    check (juce::exactlyEqual (inputRate, renderedRate), "same sample rate");
-    check (input.getNumChannels() == rendered.getNumChannels(), "same channel count");
-    const auto length = juce::jmin (input.getNumSamples(), rendered.getNumSamples());
-    check (length > inputRate, "render is long enough");
-    const Buffer dry (input.getArrayOfWritePointers(), input.getNumChannels(), length);
-    const Buffer daw (rendered.getArrayOfWritePointers(), rendered.getNumChannels(), length);
-    check (maxDifference (dry, daw) > 0.01, "the DAW render was processed");
-
-    Buffer expected;
-    expected.makeCopyOf (dry);
-    Rig (inputRate, input.getNumChannels(), 512, {}).run (expected);
-    const auto difference = maxDifference (expected, daw);
-    std::cout << "largest difference to DAW render: " << juce::String (juce::Decibels::gainToDecibels (difference, -200.0), 1) << " dB" << std::endl;
-    check (difference < 1.0e-4, "DAW render matches");
-    return failures;
+    monoToStereo<Aperto>();
+    realtimeSafety<Aperto> (0);
+    savedState<Aperto> ({ { "comp_on", 0.0f }, { "boost_on", 1.0f }, { "comp", 73.0f }, { "blend", 21.0f }, { "boost", 13.5f },
+                          { "bass", -7.0f }, { "mid", 3.2f }, { "treble", 11.0f }, { "bypass", 1.0f } });
+    editorLayout<Aperto> (10);
+    processingCost<Aperto> (typical, 5.0);
 }
 }
 
 int main (int argc, char** argv)
 {
-    const juce::ScopedJuceInitialiser_GUI juce;
-    const juce::StringArray args (argv + 1, argc - 1);
-    const auto path = [] (const juce::String& p) { return juce::File::getCurrentWorkingDirectory().getChildFile (p); };
-
-    if (args[0] == "--screenshot")
-        return saveScreenshots (path (args[1]));
-
-    if (args[0] == "--compare")
-        return compareRender (path (args[1]), path (args[2]));
-
-    for (const auto rate : { 44100.0, 48000.0, 96000.0 })
-    {
-        for (const auto channels : { 1, 2 })
-            for (const auto block : { 1, 32, 512, 2048 })
-                transparency (rate, channels, block, "at " + juce::String (rate) + ", " + juce::String (channels) + " ch, block " + juce::String (block));
-
-        boostAccuracy (rate);
-        equaliser (rate);
-        compressorCurve (rate);
-        compressorTiming (rate);
-        clicks (rate);
-        robustness (rate);
-        blockSizeIndependence (rate);
-    }
-
-    monoToStereo();
-    realtimeSafety();
-    savedState();
-    editorLayout();
-    processingCost();
-
-    std::cout << checks - failures << " of " << checks << " checks passed" << std::endl;
-    return failures == 0 ? 0 : 1;
+    return runTests<Aperto> (argc, argv, { { "boost_on", 1.0f } }, generalChecks, checksAt, { 44100.0, 48000.0, 96000.0 });
 }

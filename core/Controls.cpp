@@ -75,6 +75,8 @@ SharedArtwork::SharedArtwork()
     : knob       (load (CoreAssets::knob_png,        CoreAssets::knob_pngSize)),
       switchUp   (load (CoreAssets::switch_up_png,   CoreAssets::switch_up_pngSize)),
       switchDown (load (CoreAssets::switch_down_png, CoreAssets::switch_down_pngSize)),
+      toggleUp   (load (CoreAssets::toggle_up_png,   CoreAssets::toggle_up_pngSize)),
+      toggleDown (load (CoreAssets::toggle_down_png, CoreAssets::toggle_down_pngSize)),
       ledOff     (load (CoreAssets::led_off_png,     CoreAssets::led_off_pngSize)),
       ledOn      (load (CoreAssets::led_on_png,      CoreAssets::led_on_pngSize))
 {
@@ -131,6 +133,30 @@ void Footswitch::paintButton (juce::Graphics& g, bool, bool down)
 bool Footswitch::hitTest (int x, int y)
 {
     return insideCircle (*this, x, y, 0.46f);
+}
+
+//==============================================================================
+Toggle::Toggle (const SharedArtwork& artwork) : juce::Button ({}), art (artwork)
+{
+    setClickingTogglesState (true);
+    setTriggeredOnMouseDown (true);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+juce::Point<int> Toggle::frameSize() const
+{
+    return halfSize (art.toggleUp);
+}
+
+void Toggle::paintButton (juce::Graphics& g, bool, bool)
+{
+    const auto& image = getToggleState() ? art.toggleUp : art.toggleDown;
+    image.draw (g, { image.getWidth(), image.getHeight() }, getLocalBounds());
+}
+
+bool Toggle::hitTest (int x, int y)
+{
+    return insideCircle (*this, x, y, 0.42f);
 }
 
 //==============================================================================

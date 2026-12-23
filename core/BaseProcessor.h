@@ -4,6 +4,7 @@
 #include "dsp/SmoothedSwitch.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_dsp/juce_dsp.h>
 
 namespace barulheira
 {
@@ -53,11 +54,15 @@ public:
     static std::unique_ptr<juce::RangedAudioParameter> makeSwitch (const juce::String& id, const juce::String& label, bool on);
     static std::unique_ptr<juce::RangedAudioParameter> makePercent (const juce::String& id, const juce::String& label, float defaultPercent);
     static std::unique_ptr<juce::RangedAudioParameter> makeDecibels (const juce::String& id, const juce::String& label, float low, float high, float defaultDb);
+    static std::unique_ptr<juce::RangedAudioParameter> makeHertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz);
 
 protected:
     virtual void prepareEffect (double sampleRate) = 0;
     virtual void processEffect (juce::AudioBuffer<float>&) = 0;
     virtual void resetEffect() = 0;
+
+    /** Call from prepareEffect() if the effect delays the signal. Bypass is delayed to match. */
+    void setEffectLatency (int samples);
 
     /** Real-time safe read of a parameter in its own units. */
     const std::atomic<float>& raw (const char* id) const        { return *params.getRawParameterValue (id); }
@@ -66,6 +71,8 @@ private:
     const juce::String name;
     dsp::SmoothedSwitch effectOn;
     juce::AudioBuffer<float> dry;
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };
+    int latency = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BaseProcessor)
 };

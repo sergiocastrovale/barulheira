@@ -51,6 +51,7 @@ function(barulheira_add_plugin name)
 endfunction()
 
 add_subdirectory(plugins/aperto)
+add_subdirectory(plugins/hairy)
 
 option(BARULHEIRA_TESTS "Build the test program" ON)
 if(BARULHEIRA_TESTS)

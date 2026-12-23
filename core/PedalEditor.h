@@ -35,6 +35,13 @@ private:
         std::function<float()> brightness;
     };
 
+    struct ToggleItem
+    {
+        std::unique_ptr<Toggle> toggle;
+        std::unique_ptr<State::ButtonAttachment> attachment;
+        juce::Point<float> centre;
+    };
+
     void timerCallback() override;
 
     struct Look final : juce::LookAndFeel_V4
@@ -50,6 +57,7 @@ private:
     juce::Point<int> baseSize;
     std::vector<KnobItem> knobs;
     std::vector<SwitchItem> switches;
+    std::vector<ToggleItem> toggles;
     bool ready = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PedalEditor)

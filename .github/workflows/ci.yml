@@ -43,7 +43,7 @@ jobs:
         run: cmake --build build
 
       - name: Measure
-        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} ./build/tests/BarulheiraTests_artefacts/Release/BarulheiraTests
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} ctest --test-dir build -j 4 --output-on-failure
 
       - name: Validate plugins
         run: |
