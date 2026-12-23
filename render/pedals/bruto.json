@@ -1,0 +1,22 @@
+{
+  "name": "Bruto",
+  "title": "bruto",
+  "subtitle": "HIGH-GAIN DISTORTION",
+  "brand_x": -3.6,
+  "finish": {
+    "type": "worn_powder_coat",
+    "color": [0.150, 0.010, 0.007]
+  },
+  "knobs": [
+    { "id": "volume",   "label": "VOLUME",   "x": -4.14, "y": 5.05 },
+    { "id": "bass",     "label": "BASS",     "x": -1.38, "y": 5.05 },
+    { "id": "treble",   "label": "TREBLE",   "x":  1.38, "y": 5.05 },
+    { "id": "presence", "label": "PRESENCE", "x":  4.14, "y": 5.05 },
+    { "id": "tight",    "label": "TIGHT",    "x": -2.76, "y": 1.55 },
+    { "id": "gain",     "label": "GAIN",     "x":  0.0,  "y": 1.55 },
+    { "id": "trim",     "label": "TRIM",     "x":  2.76, "y": 1.55 }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+  ]
+}

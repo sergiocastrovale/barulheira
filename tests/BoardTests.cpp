@@ -4,7 +4,7 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" };
+const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" }, everyPedal { "aperto", "crista", "fado", "bruto", "hairy" };
 
 const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "hairy_on", 1.0f } };
 
@@ -42,7 +42,7 @@ void latency (double rate)
     click.setSample (0, 1000, 1.0f);
     click.setSample (1, 1000, 1.0f);
 
-    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "hairy" }, both, reversed })
+    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "hairy" }, both, reversed, everyPedal })
     {
         for (const auto on : { 0.0f, 1.0f })
         {
@@ -162,7 +162,7 @@ void monoToStereo()
 void realtimeSafety()
 {
     Rig rig ({}, 48000.0, 2, 256, {});
-    const std::vector<juce::StringArray> boards { both, { "hairy" }, reversed, {}, { "aperto" } };
+    const std::vector<juce::StringArray> boards { everyPedal, { "hairy" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" } };
     juce::MidiBuffer midi;
     AllocationCounter::count = 0;
 
@@ -193,7 +193,7 @@ void savedState()
     for (const auto& id : [] { juce::StringArray ids; juce::File (TEST_FOLDER).getChildFile ("parameter_ids.txt").readLines (ids); ids.removeEmptyStrings(); return ids; }())
     {
         auto& p = first.parameter (id);
-        p.setValueNotifyingHost (p.getDefaultValue() > 0.5f ? 0.0f : p.getNumSteps() == 2 ? 1.0f : 0.83f);
+        p.setValueNotifyingHost (p.getDefaultValue() > 0.5f ? 0.0f : p.getNumSteps() <= 3 ? 1.0f : 0.83f);
         values[id] = *first.plugin.params.getRawParameterValue (id);
     }
 
@@ -236,14 +236,15 @@ void savedState()
     checkNear (*odd->params.getRawParameterValue ("hairy_tone"), 12.0, 0.001, "known values are kept beside unknown ones");
     checkNear (*odd->params.getRawParameterValue ("hairy_sustain"), 60.0, 0.001, "missing values get their default");
     check (load ("<Barulheira board=''/>")->getBoard().getOrder().isEmpty(), "an empty board stays empty");
-    check (load ("<Barulheira/>")->getBoard().getOrder() == both, "a project without a board gets the default");
+    check (load ("<Barulheira/>")->getBoard().getOrder() == everyPedal, "a project without a board gets the default");
 }
 
 void newInstance()
 {
     Rig rig ({}, 48000.0, 2, 512, {});
-    check (rig.plugin.getBoard().getOrder() == both, "a new instance has every pedal");
-    check (rig.parameter ("aperto_on").getValue() > 0.5f && rig.parameter ("hairy_on").getValue() < 0.5f, "only Aperto is on");
+    check (rig.plugin.getBoard().getOrder() == everyPedal, "a new instance has every pedal");
+    for (const auto& id : everyPedal)
+        check ((rig.parameter (id + "_on").getValue() > 0.5f) == (id == "aperto"), "only Aperto is on, not " + id);
     check (rig.plugin.presets.getCurrentName() == "Default" && ! rig.plugin.presets.isModified(), "a new instance is the Default preset");
 }
 
@@ -258,8 +259,8 @@ void pluginChecks (double)
 
 void cost (double)
 {
-    processingCost ({}, "whole board", with (bothOn, { { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 22.0);
-    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "hairy_on", 0.0f } }, 0.5);
+    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 60.0);
+    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f } }, 0.7);
 }
 }
 

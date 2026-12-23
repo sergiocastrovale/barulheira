@@ -17,8 +17,6 @@ const Settings fuzz { { "volume", 25.0f }, { "blend", 100.0f }, { "tone", 50.0f 
 
 const Settings typical = with (fuzz, { { "blend", 70.0f }, { "gate", 20.0f }, { "mids_on", 1.0f }, { "mids", 4.0f } });
 
-double toDb (double gain)       { return 20.0 * std::log10 (gain + 1.0e-12); }
-
 //==============================================================================
 /** The circuit model must follow the SPICE simulation of the same schematic, volt for volt. */
 void circuitAgainstSpice()
@@ -28,79 +26,18 @@ void circuitAgainstSpice()
     for (const auto& c : { Case { "guitar", 0.7, 0.5, 1.0, -58.0 }, Case { "bass", 1.0, 0.3, 1.0, -65.0 }, Case { "wicker", 0.5, 0.8, 0.0, -50.0 },
                            Case { "quiet", 0.0, 0.5, 1.0, -60.0 }, Case { "hot", 1.0, 1.0, 0.0, -60.0 } })
     {
-        Buffer reference;
-        auto rate = 0.0;
-        const auto file = juce::File (TEST_FOLDER).getChildFile ("spice").getChildFile (juce::String ("hairy_") + c.name + ".wav");
-
-        if (! readWav (file, reference, rate))
-        {
-            check (false, "can read " + file.getFullPathName());
-            continue;
-        }
-
         barulheira::FuzzCore core;
         core.setControls (c.sustain, c.tone, c.trebleCut);
-        constexpr auto group = barulheira::FuzzCore::groupSize;
-        core.prepare (rate * group);
-        auto error = 0.0, power = 0.0;
-
-        for (int i = 2; i < reference.getNumSamples() - 1; ++i)
-        {
-            // The plugin sees a smoothly oversampled input, so give the circuit the same here.
-            const auto in = [&] (int at) { return (double) reference.getSample (0, at); };
-            const auto a = in (i - 2), b = in (i - 1), c1 = in (i), d = in (i + 1);
-            std::array<double, group> volts;
-
-            for (int k = 0; k < group; ++k)
-            {
-                const auto u = (k + 1.0) / group;
-                volts[(size_t) k] = b + 0.5 * u * (c1 - a + u * (2.0 * a - 5.0 * b + 4.0 * c1 - d + u * (3.0 * (b - c1) + d - a)));
-            }
-
-            core.process (volts.data());
-            const auto expected = (double) reference.getSample (1, i), actual = volts.back();
-            error += (actual - expected) * (actual - expected);
-            power += expected * expected;
-        }
-
-        const auto db = 10.0 * std::log10 (error / power);
-        std::cout << "SPICE " << juce::String (c.name).paddedRight (' ', 8) << juce::String (db, 1) << " dB difference" << std::endl;
-        check (db < c.limitDb, juce::String ("circuit matches SPICE for ") + c.name + ": " + juce::String (db, 1) + " dB");
+        core.prepare (spiceRate * barulheira::FuzzCore::groupSize);
+        againstSpice (juce::String ("hairy_") + c.name, barulheira::FuzzCore::groupSize, c.limitDb, [&core] (double* volts) { core.process (volts); });
         check (core.solver().worstIterations < core.solver().maxIterations, juce::String ("equations solved for every sample of ") + c.name);
     }
 }
 
 //==============================================================================
-struct Spectrum { double harmonicsDb, restDb; std::vector<double> harmonicDb; };
-
-/** Plays a steady tone and splits the audible output into its harmonics and everything else, which is aliasing. */
 Spectrum spectrum (double rate, double wantedHz, double peakDb, const Settings& settings)
 {
-    constexpr int order = 15, n = 1 << order;
-    const auto bin = (int) std::round (wantedHz * n / rate) | 1;
-    HairyRig rig (rate, 1, 512, settings);
-    auto audio = sine (rate, 1, 1.0 + n / rate, bin * rate / n, peakDb);
-    rig.run (audio);
-
-    std::vector<float> data ((size_t) (2 * n), 0.0f);
-    std::copy_n (audio.getReadPointer (0, audio.getNumSamples() - n), n, data.begin());
-    juce::dsp::FFT (order).performFrequencyOnlyForwardTransform (data.data(), true);
-
-    Spectrum result {};
-    auto harmonics = 0.0, rest = 0.0;
-
-    for (int k = 2; k < juce::jmin (0.5, 20000.0 / rate) * n; ++k)
-    {
-        const auto level = data[(size_t) k] * 2.0 / n;
-        (k % bin == 0 ? harmonics : rest) += level * level;
-
-        if (k % bin == 0)
-            result.harmonicDb.push_back (toDb (level));
-    }
-
-    result.harmonicsDb = 10.0 * std::log10 (harmonics + 1.0e-30);
-    result.restDb = 10.0 * std::log10 (rest / harmonics + 1.0e-30);
-    return result;
+    return ::spectrum ("hairy", rate, wantedHz, peakDb, settings);
 }
 
 void aliasing (double rate)
@@ -205,16 +142,6 @@ void noiseGate (double rate)
     checkNear (on[0], off[0], 0.01, "gate leaves the note alone" + where);
 }
 
-void silence (double rate)
-{
-    HairyRig rig (rate, 2, 512, with (fuzz, { { "sustain", 100.0f }, { "volume", 100.0f } }));
-    Buffer audio (2, (int) rate);
-    audio.clear();
-    rig.run (audio);
-    const auto db = toDb (audio.getMagnitude (0, audio.getNumSamples()));
-    check (db < -100.0, "no thump and no hum from silence: " + juce::String (db, 1) + " dB at " + juce::String (rate));
-}
-
 void clicks (double rate)
 {
     // A fuzz is all steps, so listen to silence: only the switch itself can be heard.
@@ -256,7 +183,7 @@ void checksAt (double rate)
     fuzzCharacter (rate);
     midsSection (rate);
     noiseGate (rate);
-    silence (rate);
+    silence ("hairy", rate, with (fuzz, { { "sustain", 100.0f }, { "volume", 100.0f } }));
     clicks (rate);
     sharedCircuit (rate);
     robustness ("hairy", rate, { { "volume", 100.0f }, { "sustain", 100.0f }, { "tone", 100.0f }, { "wicker", 1.0f },

@@ -29,7 +29,7 @@ struct PedalLayout
 
     struct Toggle
     {
-        juce::String control;               // up = on
+        juce::String control;               // up = on. A parameter with three choices gets a lever with three positions
         juce::Point<float> centre;
     };
 

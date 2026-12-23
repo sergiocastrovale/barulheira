@@ -10,7 +10,7 @@ constexpr auto rootTag = "BarulheiraPreset", valueTag = "Value";
 struct FactoryPreset
 {
     const char* name;
-    const char* board;
+    juce::String board;
     std::map<juce::String, float> values;
 };
 
@@ -18,7 +18,7 @@ struct FactoryPreset
 const std::vector<FactoryPreset>& factoryPresets()
 {
     static const std::vector<FactoryPreset> presets {
-        { Presets::defaultName, "aperto,hairy", {} },
+        { Presets::defaultName, Board::everyPedal().joinIntoString (","), {} },
         { "Clean Squeeze", "aperto", { { "aperto_comp", 55.0f }, { "aperto_blend", 80.0f }, { "aperto_bass", -1.5f }, { "aperto_treble", 2.0f } } },
         { "Wide Clean", "aperto", { { "aperto_comp", 35.0f }, { "aperto_mid", -2.0f }, { "aperto_treble", 2.5f }, { "doubler_on", 1.0f }, { "doubler", 16.0f } } },
         { "Solo Lift", "aperto", { { "aperto_comp", 45.0f }, { "aperto_blend", 70.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 8.0f }, { "aperto_mid", 3.0f }, { "output", -4.0f } } },
@@ -27,7 +27,12 @@ const std::vector<FactoryPreset>& factoryPresets()
         { "Open Wicker", "aperto,hairy", { { "aperto_comp", 25.0f }, { "hairy_on", 1.0f }, { "hairy_wicker", 1.0f }, { "hairy_sustain", 45.0f }, { "hairy_tone", 55.0f },
                                            { "hairy_mids_on", 1.0f }, { "hairy_mids", 4.0f }, { "hairy_freq", 900.0f }, { "gate_on", 1.0f }, { "gate", -62.0f }, { "output", -7.0f } } },
         { "Bass Grit", "aperto,hairy", { { "aperto_comp", 60.0f }, { "aperto_blend", 85.0f }, { "hairy_on", 1.0f }, { "hairy_blend", 50.0f }, { "hairy_sustain", 50.0f },
-                                         { "hairy_tone", 40.0f }, { "hairy_mids_on", 1.0f }, { "hairy_mids", 5.0f }, { "hairy_freq", 750.0f }, { "output", -3.0f } } } };
+                                         { "hairy_tone", 40.0f }, { "hairy_mids_on", 1.0f }, { "hairy_mids", 5.0f }, { "hairy_freq", 750.0f }, { "output", -3.0f } } },
+        { "Edge of Fado", "aperto,fado", { { "aperto_comp", 30.0f }, { "aperto_blend", 70.0f }, { "fado_on", 1.0f }, { "fado_gain", 30.0f }, { "fado_tone", 55.0f }, { "fado_level", 36.0f } } },
+        { "Open Crest", "crista", { { "crista_on", 1.0f }, { "crista_gain", 65.0f }, { "crista_tone", 55.0f }, { "crista_clipping", 1.0f }, { "crista_level", 10.0f }, { "output", -9.0f } } },
+        { "Brute Riff", "bruto", { { "bruto_on", 1.0f }, { "bruto_gain", 60.0f }, { "bruto_tight", 65.0f }, { "bruto_bass", 55.0f }, { "bruto_volume", 27.0f }, { "gate_on", 1.0f }, { "gate", -58.0f } } },
+        { "Stacked Lead", "crista,bruto,aperto", { { "crista_on", 1.0f }, { "crista_gain", 25.0f }, { "crista_level", 55.0f }, { "crista_clipping", 2.0f }, { "bruto_on", 1.0f },
+                                                   { "bruto_gain", 50.0f }, { "bruto_tight", 55.0f }, { "bruto_volume", 27.0f }, { "aperto_comp_on", 0.0f }, { "aperto_mid", 2.5f }, { "gate_on", 1.0f }, { "gate", -62.0f } } } };
     return presets;
 }
 

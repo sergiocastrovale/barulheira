@@ -1,0 +1,221 @@
+#pragma once
+
+#include <juce_core/juce_core.h>
+
+#include <array>
+#include <cmath>
+#include <utility>
+#include <vector>
+
+namespace barulheira::dsp::circuit
+{
+/** Resistance share of a logarithmic pot: 15 % at half a turn, like most guitar pots. */
+inline double audioTaper (double turn)
+{
+    constexpr auto root = 1.0 / 0.15 - 1.0;
+    return (std::pow (root * root, turn) - 1.0) / (root * root - 1.0);
+}
+
+/** The S-shaped "W" pot of Tube Screamer type tone controls: slow near both ends. */
+inline double sTaper (double turn)
+{
+    return turn < 0.5 ? 0.5 * audioTaper (2.0 * turn) : 1.0 - 0.5 * audioTaper (2.0 - 2.0 * turn);
+}
+
+/** A circuit drawn part by part, turned into the matrices that Section calculates with.
+
+    Everything linear ends up in the matrices. Nonlinear parts are left out as "ports": the solver
+    gets the voltage that controls each one, and puts its current back in. This is the nodal
+    discrete K-method (Yeh, Holters, Zoelzer). Node 0 is ground. Units: volts, amperes, ohms, farads.
+*/
+class Netlist
+{
+public:
+    static constexpr size_t maxNodes = 16, maxStates = 10, maxPorts = 6;
+    static constexpr int ground = 0;
+
+    enum Method
+    {
+        trapezoidal,    // for sound
+        backward        // for finding the resting point with ever longer steps
+    };
+
+    int node()                                                  { jassert (nodes < (int) maxNodes); return nodes++; }
+
+    /** A node held at a constant voltage. */
+    int supply (double volts)                                   { const auto n = node(); driven.push_back ({ n, volts, false }); return n; }
+
+    /** The node that follows the incoming signal. */
+    int input()                                                 { const auto n = node(); driven.push_back ({ n, 0.0, true }); return n; }
+
+    /** Returns a number for Section::setOhms(). */
+    int resistor (int a, int b, double ohms)                    { resistors.push_back ({ a, b, 1.0 / ohms }); return (int) resistors.size() - 1; }
+
+    /** Returns true if that is a change. */
+    bool setOhms (int resistor, double ohms)
+    {
+        const auto siemens = 1.0 / juce::jmax (ohms, 1.0);
+        return ! juce::exactlyEqual (std::exchange (resistors[(size_t) resistor].siemens, siemens), siemens);
+    }
+
+    /** Returns a number for Section::setFarads(). */
+    int capacitor (int a, int b, double farads)                 { capacitors.push_back ({ a, b, farads }); return (int) capacitors.size() - 1; }
+    double& farads (int capacitor)                              { return capacitors[(size_t) capacitor].farads; }
+
+    /** An amplifier with one dominant pole and 100 ohms at its output. Takes the next port, for the limits of its output. */
+    void opAmp (int plus, int minus, int result, double bandwidth)
+    {
+        const auto inside = node();
+        resistor (inside, result, 100.0);
+        amplifiers.push_back ({ plus, minus, inside, (int) ports.size(), bandwidth });
+        ports.push_back ({ inside, ground, ground, ground });
+    }
+
+    /** A current that flows from one node to another, controlled by the voltage between two nodes. */
+    void port (int plus, int minus, int from, int to)           { ports.push_back ({ plus, minus, from, to }); }
+    void port (int plus, int minus)                             { port (plus, minus, plus, minus); }
+
+    /** What the section passes on: the voltage between two nodes. */
+    void output (int plus, int minus = ground)                  { out = { plus, minus }; }
+
+    size_t numStates() const                                    { return capacitors.size() + amplifiers.size(); }
+    size_t numCapacitors() const                                { return capacitors.size(); }
+    size_t numPorts() const                                     { return ports.size(); }
+
+    //==============================================================================
+    /** Rows: next states, port voltages, output. Columns: states, port currents, input, constant. */
+    static constexpr size_t maxRows = maxStates + maxPorts + 1, maxColumns = maxStates + maxPorts + 2;
+    using Table = std::array<std::array<double, maxColumns>, maxRows>;
+
+    /** Does not allocate. */
+    void calculate (double rate, Method method, Table& table) const
+    {
+        const auto n = (size_t) nodes, states = numStates(), columns = states + ports.size() + 2;
+        const auto inputColumn = columns - 2, constantColumn = columns - 1;
+        const auto perFarad = (method == trapezoidal ? 2.0 : 1.0) * rate;
+
+        // One equation per node: the currents are in balance, or the voltage is known.
+        std::array<std::array<double, maxNodes + maxColumns>, maxNodes> m {};
+        const auto rhs = [&] (int row, size_t column) -> double& { return m[(size_t) row][n + column]; };
+
+        const auto connect = [&] (int a, int b, double siemens)
+        {
+            const auto i = (size_t) a, j = (size_t) b;
+            m[i][i] += siemens; m[j][j] += siemens; m[i][j] -= siemens; m[j][i] -= siemens;
+        };
+
+        for (const auto& r : resistors)
+            connect (r.a, r.b, r.siemens);
+
+        for (size_t i = 0; i < capacitors.size(); ++i)
+        {
+            const auto& c = capacitors[i];
+            connect (c.a, c.b, c.farads * perFarad);
+            rhs (c.a, i) += 1.0;
+            rhs (c.b, i) -= 1.0;
+        }
+
+        for (size_t i = 0; i < ports.size(); ++i)
+        {
+            rhs (ports[i].from, states + i) -= 1.0;
+            rhs (ports[i].to, states + i) += 1.0;
+        }
+
+        const auto replace = [&] (int node, int plus, int minus, double gain)
+        {
+            m[(size_t) node] = {};
+            m[(size_t) node][(size_t) node] = 1.0;
+            m[(size_t) node][(size_t) plus] -= gain;
+            m[(size_t) node][(size_t) minus] += gain;
+        };
+
+        for (size_t i = 0; i < amplifiers.size(); ++i)
+        {
+            const auto& a = amplifiers[i];
+            replace (a.out, a.plus, a.minus, juce::MathConstants<double>::twoPi * a.bandwidth / rate);
+            rhs (a.out, capacitors.size() + i) = 1.0;
+            rhs (a.out, states + (size_t) a.port) = 1.0;
+        }
+
+        for (const auto& d : driven)
+        {
+            replace (d.node, ground, ground, 0.0);
+            rhs (d.node, d.isInput ? inputColumn : constantColumn) = d.isInput ? 1.0 : d.volts;
+        }
+
+        replace (ground, ground, ground, 0.0);
+        solve (m, n, n + columns);
+
+        const auto difference = [&] (std::array<double, maxColumns>& row, int plus, int minus, double scale)
+        {
+            for (size_t c = 0; c < columns; ++c)
+                row[c] = scale * (m[(size_t) plus][n + c] - m[(size_t) minus][n + c]);
+        };
+
+        table = {};
+
+        for (size_t i = 0; i < capacitors.size(); ++i)
+        {
+            const auto& c = capacitors[i];
+            difference (table[i], c.a, c.b, method == trapezoidal ? 2.0 * c.farads * perFarad : c.farads * perFarad);
+
+            if (method == trapezoidal)
+                table[i][i] -= 1.0;
+        }
+
+        for (size_t i = 0; i < ports.size(); ++i)
+            difference (table[states + i], ports[i].plus, ports[i].minus, 1.0);
+
+        for (size_t i = 0; i < amplifiers.size(); ++i)
+        {
+            // The port sees where the output would go without limits.
+            const auto& a = amplifiers[i];
+            difference (table[capacitors.size() + i], a.out, ground, 1.0);
+            table[states + (size_t) a.port][states + (size_t) a.port] -= 1.0;
+        }
+
+        difference (table[states + ports.size()], out.plus, out.minus, 1.0);
+    }
+
+private:
+    struct Resistor     { int a, b; double siemens; };
+    struct Capacitor    { int a, b; double farads; };
+    struct Amplifier    { int plus, minus, out, port; double bandwidth; };
+    struct Port         { int plus, minus, from, to; };
+    struct Driven       { int node; double volts; bool isInput; };
+    struct Output       { int plus, minus; };
+
+    /** Gauss-Jordan elimination. Leaves the solution to the right of the first n columns. */
+    template <typename Matrix>
+    static void solve (Matrix& m, size_t n, size_t columns)
+    {
+        for (size_t k = 0; k < n; ++k)
+        {
+            auto best = k;
+            for (size_t r = k + 1; r < n; ++r)
+                if (std::abs (m[r][k]) > std::abs (m[best][k]))
+                    best = r;
+
+            std::swap (m[k], m[best]);
+            jassert (std::abs (m[k][k]) > 0.0);     // a node without any connection
+            const auto scale = 1.0 / m[k][k];
+
+            for (size_t c = k; c < columns; ++c)
+                m[k][c] *= scale;
+
+            for (size_t r = 0; r < n; ++r)
+                if (const auto f = m[r][k]; r != k && ! juce::exactlyEqual (f, 0.0))
+                    for (size_t c = k; c < columns; ++c)
+                        m[r][c] -= f * m[k][c];
+        }
+    }
+
+    int nodes = 1;
+    std::vector<Resistor> resistors;
+    std::vector<Capacitor> capacitors;
+    std::vector<Amplifier> amplifiers;
+    std::vector<Port> ports;
+    std::vector<Driven> driven;
+    Output out { ground, ground };
+};
+}

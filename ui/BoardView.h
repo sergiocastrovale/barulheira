@@ -23,8 +23,17 @@ public:
     /** Ends any movement at once. */
     void finishMoving()                                         { arrange (true); }
 
+    /** One round of what the timer does while something moves. */
+    void moveOn();
+
     /** Left edge of a box in a row of "count", before scrolling. */
     static float slotX (int index, int count, float viewWidth);
+
+    /** Moves the row by one pedal: -1 shows the one before, 1 the one after. */
+    void step (int direction);
+
+    /** The arrows at the sides. Each is visible while there are more pedals on its side. */
+    juce::Button& getArrow (int direction)                      { return direction < 0 ? *left : *right; }
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -35,6 +44,7 @@ public:
 
 private:
     static constexpr float gap = 34.0f;
+    static constexpr float margin = 52.0f;      // room for the arrows. Three pedals fill the rest exactly
 
     struct Item
     {
@@ -42,15 +52,18 @@ private:
         float x = 0.0f;                     // left edge of the box
     };
 
-    void timerCallback() override;
+    void timerCallback() override                               { moveOn(); }
     void arrange (bool atOnce);
+    void reveal (int index);
+    void moveDragged();
     float maximumScroll() const;
 
     Plugin& plugin;
     juce::Image backdrop;
     std::vector<Item> items;                // in board order
     PedalView* dragged = nullptr;
-    float grabX = 0.0f, scroll = 0.0f;
+    std::unique_ptr<juce::Button> left, right;
+    float grabX = 0.0f, dragX = 0.0f, scroll = 0.0f;
     bool moving = false;
 };
 }

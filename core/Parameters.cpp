@@ -14,6 +14,11 @@ void ParameterList::onOff (const juce::String& id, const juce::String& label, bo
     group->addChild (std::make_unique<juce::AudioParameterBool> (idFor (id), nameFor (label), on));
 }
 
+void ParameterList::choice (const juce::String& id, const juce::String& label, const juce::StringArray& choices, int defaultIndex)
+{
+    group->addChild (std::make_unique<juce::AudioParameterChoice> (idFor (id), nameFor (label), choices, defaultIndex));
+}
+
 void ParameterList::number (const juce::String& id, const juce::String& label, juce::NormalisableRange<float> range, float defaultValue,
                             const juce::String& unit, std::function<juce::String (float)> toText)
 {

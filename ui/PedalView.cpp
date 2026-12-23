@@ -10,18 +10,9 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
 
     for (const auto& spec : layout.knobs)
     {
-        auto* parameter = params.getParameter (pedal.parameterID (spec.control));
-        jassert (parameter != nullptr);
-
-        KnobItem item;
-        item.knob = std::make_unique<Knob> (*art);
-        item.knob->setTitle (parameter->getName (64));
-        item.knob->setPopupDisplayEnabled (true, true, this, 1200);
-        item.knob->setTextValueSuffix (" " + parameter->getLabel());
-        place (*item.knob, item.knob->frameSize(), spec.centre);
-        item.attachment = std::make_unique<State::SliderAttachment> (params, parameter->getParameterID(), *item.knob);
-        item.knob->setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
-        knobs.push_back (std::move (item));
+        auto knob = std::make_unique<Knob> (*art);
+        const auto size = knob->frameSize();
+        add (params, std::move (knob), size, spec.control, spec.centre);
     }
 
     for (const auto& spec : layout.footswitches)
@@ -37,12 +28,34 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
 
     for (const auto& spec : layout.toggles)
     {
+        if (dynamic_cast<juce::AudioParameterChoice*> (params.getParameter (pedal.parameterID (spec.control))) != nullptr)
+        {
+            auto selector = std::make_unique<Selector> (*art);
+            const auto size = selector->frameSize();
+            add (params, std::move (selector), size, spec.control, spec.centre);
+            continue;
+        }
+
         auto button = std::make_unique<Toggle> (*art);
         const auto size = button->frameSize();
         add (params, std::move (button), size, spec.control, spec.centre);
     }
 
     refresh();
+}
+
+void PedalView::add (ParameterState& params, std::unique_ptr<juce::Slider> slider, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre)
+{
+    auto* parameter = params.getParameter (pedal.parameterID (control));
+    jassert (parameter != nullptr);
+
+    slider->setTitle (parameter->getName (64));
+    slider->setPopupDisplayEnabled (true, true, this, 1200);
+    slider->setTextValueSuffix (" " + parameter->getLabel());
+    place (*slider, frameSize, centre);
+    auto attachment = std::make_unique<State::SliderAttachment> (params, parameter->getParameterID(), *slider);
+    slider->setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
+    knobs.push_back ({ std::move (slider), std::move (attachment) });
 }
 
 void PedalView::add (ParameterState& params, std::unique_ptr<juce::Button> button, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre)

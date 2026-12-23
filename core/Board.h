@@ -17,6 +17,9 @@ class Board
 public:
     explicit Board (ParameterState&);
 
+    /** The board of a new project: one of each. */
+    static juce::StringArray everyPedal();
+
     /** IDs of the pedals on the board, first to last. Unknown and repeated IDs are ignored. */
     void setOrder (const juce::StringArray& ids);
     juce::StringArray getOrder() const;

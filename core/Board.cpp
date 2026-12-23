@@ -2,6 +2,16 @@
 
 namespace barulheira
 {
+juce::StringArray Board::everyPedal()
+{
+    juce::StringArray ids;
+
+    for (const auto& type : pedalTypes())
+        ids.add (type.id);
+
+    return ids;
+}
+
 Board::Board (ParameterState& params)
 {
     jassert (pedalTypes().size() <= maximumPedals);

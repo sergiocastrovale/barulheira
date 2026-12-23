@@ -136,6 +136,8 @@ inline Buffer noise (int channels, int samples, float level)
     return b;
 }
 
+inline double toDb (double gain)        { return 20.0 * std::log10 (gain + 1.0e-12); }
+
 struct Tone { double levelDb, residualDb; };
 
 /** Fits a sine to the last part of a channel. The residual is everything that is not the sine. */
@@ -189,6 +191,38 @@ inline double maxStep (const Buffer& b, int from, int to)
     return worst;
 }
 
+struct Spectrum { double harmonicsDb, restDb; std::vector<double> harmonicDb; };
+
+/** Plays a steady tone and splits the audible output into its harmonics and everything else, which is aliasing. */
+inline Spectrum spectrum (const juce::String& pedal, double rate, double wantedHz, double peakDb, const Settings& settings)
+{
+    constexpr int order = 15, n = 1 << order;
+    const auto bin = (int) std::round (wantedHz * n / rate) | 1;
+    Rig rig (pedal, rate, 1, 512, settings);
+    auto audio = sine (rate, 1, 1.0 + n / rate, bin * rate / n, peakDb);
+    rig.run (audio);
+
+    std::vector<float> data ((size_t) (2 * n), 0.0f);
+    std::copy_n (audio.getReadPointer (0, audio.getNumSamples() - n), n, data.begin());
+    juce::dsp::FFT (order).performFrequencyOnlyForwardTransform (data.data(), true);
+
+    Spectrum result {};
+    auto harmonics = 0.0, rest = 0.0;
+
+    for (int k = 2; k < juce::jmin (0.5, 20000.0 / rate) * n; ++k)
+    {
+        const auto level = data[(size_t) k] * 2.0 / n;
+        (k % bin == 0 ? harmonics : rest) += level * level;
+
+        if (k % bin == 0)
+            result.harmonicDb.push_back (toDb (level));
+    }
+
+    result.harmonicsDb = 10.0 * std::log10 (harmonics + 1.0e-30);
+    result.restDb = 10.0 * std::log10 (rest / harmonics + 1.0e-30);
+    return result;
+}
+
 //==============================================================================
 // Checks every pedal has to pass
 
@@ -220,6 +254,17 @@ inline void robustness (const juce::String& pedal, double rate, const Settings& 
     auto after = noise (2, 4096, 0.5f);
     rig.run (after);
     check (finite (broken) && finite (after) && after.getMagnitude (0, 4096) > 0.01f, "recovers after NaN and infinity input");
+}
+
+/** Silence must stay silent. settings: the most gain there is. */
+inline void silence (const juce::String& pedal, double rate, const Settings& settings)
+{
+    Rig rig (pedal, rate, 2, 512, settings);
+    Buffer audio (2, (int) rate);
+    audio.clear();
+    rig.run (audio);
+    const auto db = toDb (audio.getMagnitude (0, audio.getNumSamples()));
+    check (db < -100.0, "no thump and no hum from silence: " + juce::String (db, 1) + " dB at " + juce::String (rate));
 }
 
 inline void blockSizeIndependence (const juce::String& pedal, double rate, const Settings& settings, double tolerance = 0.0)
@@ -282,6 +327,50 @@ inline bool readWav (const juce::File& file, Buffer& buffer, double& rate)
     rate = reader->sampleRate;
     buffer.setSize ((int) reader->numChannels, (int) reader->lengthInSamples);
     return reader->read (&buffer, 0, (int) reader->lengthInSamples, 0, true, true);
+}
+
+//==============================================================================
+constexpr double spiceRate = 192000.0;
+
+/** A circuit must follow the SPICE simulation of the same schematic, volt for volt.
+
+    process gets the input for "steps" steps in volts and replaces it by the output. The simulation
+    in tests/spice has one input and one output for the last of these steps.
+*/
+template <typename Process>
+void againstSpice (const juce::String& name, int steps, double limitDb, Process&& process)
+{
+    Buffer reference;
+    auto rate = 0.0;
+    const auto file = juce::File (TEST_FOLDER).getChildFile ("spice").getChildFile (name + ".wav");
+
+    if (! readWav (file, reference, rate) || ! juce::exactlyEqual (rate, spiceRate))
+        return check (false, "can read " + file.getFullPathName());
+
+    std::vector<double> volts ((size_t) steps);
+    auto error = 0.0, power = 0.0;
+
+    for (int i = 2; i < reference.getNumSamples() - 1; ++i)
+    {
+        // The plugin sees a smoothly oversampled input, so give the circuit the same here.
+        const auto in = [&] (int at) { return (double) reference.getSample (0, at); };
+        const auto a = in (i - 2), b = in (i - 1), c = in (i), d = in (i + 1);
+
+        for (int k = 0; k < steps; ++k)
+        {
+            const auto u = (k + 1.0) / steps;
+            volts[(size_t) k] = b + 0.5 * u * (c - a + u * (2.0 * a - 5.0 * b + 4.0 * c - d + u * (3.0 * (b - c) + d - a)));
+        }
+
+        process (volts.data());
+        const auto expected = (double) reference.getSample (1, i), actual = volts.back();
+        error += (actual - expected) * (actual - expected);
+        power += expected * expected;
+    }
+
+    const auto db = 10.0 * std::log10 (error / power);
+    std::cout << "SPICE " << name.paddedRight (' ', 16) << juce::String (db, 1) << " dB difference" << std::endl;
+    check (db < limitDb, "circuit matches SPICE for " + name + ": " + juce::String (db, 1) + " dB");
 }
 
 //==============================================================================

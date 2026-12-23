@@ -128,15 +128,15 @@ def main():
     if args.mockup:
         return
 
-    core, plugin = ROOT / "core" / "assets", ROOT / "pedals" / args.pedal
+    shared, plugin = ROOT / "ui" / "assets", ROOT / "pedals" / args.pedal
     plugin.mkdir(exist_ok=True)
     if has_sprites:
-        neutral(knob_sheet(args.renders)).save(core / "knob.png", optimize=True)
+        neutral(knob_sheet(args.renders)).save(shared / "knob.png", optimize=True)
         for name in ("switch_up", "switch_down", "led_off"):
-            neutral(Image.open(args.renders / f"{name}.png")).save(core / f"{name}.png", optimize=True)
-        neutral(led_with_glow(args.renders / "led_on.png")).save(core / "led_on.png", optimize=True)
+            neutral(Image.open(args.renders / f"{name}.png")).save(shared / f"{name}.png", optimize=True)
+        neutral(led_with_glow(args.renders / "led_on.png")).save(shared / "led_on.png", optimize=True)
     for sprite in args.renders.glob("toggle_*.png"):
-        neutral(Image.open(sprite)).save(core / sprite.name, optimize=True)
+        neutral(Image.open(sprite)).save(shared / sprite.name, optimize=True)
     with_shadow(args.renders / "enclosure.png").save(plugin / "enclosure.png", optimize=True)
     write_layout(spec, plugin / f"{spec['name']}Layout.h")
 

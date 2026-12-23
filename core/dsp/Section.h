@@ -1,0 +1,478 @@
+#pragma once
+
+#include "Junction.h"
+#include "Netlist.h"
+
+#include <tuple>
+#include <utility>
+
+/** Nonlinear parts, and the solver that runs a Netlist with them.
+
+    Everything works on a Pair: two independent signals at once, usually left and right.
+    That makes stereo as cheap as mono.
+*/
+namespace barulheira::dsp::circuit
+{
+/** What a nonlinear part does at the present voltages: current, and how it changes with voltage. */
+template <size_t P>
+struct Slopes
+{
+    std::array<Pair, P> current;
+    std::array<std::array<Pair, P>, P> slope;       // [current][voltage]
+};
+
+/** JunctionLimit for a Pair. */
+inline Pair limitJunction (const JunctionLimit& limit, Pair next, Pair last)
+{
+    if (max (next - Pair (limit.critical), Pair (0.0)).largest() <= 0.0)
+        return next;
+
+    std::array<double, 2> n, l;
+    next.store (n.data());
+    last.store (l.data());
+    n = { limit (n[0], l[0]), limit (n[1], l[1]) };
+    return Pair::load (n.data());
+}
+
+/** exp() that cannot overflow. */
+inline Pair junctionExp (Pair x)                    { return fastExp (min (max (x, Pair (-60.0)), Pair (80.0))); }
+
+//==============================================================================
+/** Diodes that conduct in both directions, each side with any number of equal ones in series. */
+struct DiodePair
+{
+    static constexpr size_t ports = 1;
+
+    struct Type { double is, n; };
+    static constexpr Type silicon { 2.52e-9, 1.752 };       // 1N914, 1N4148, BAV99, 1SS133
+    static constexpr Type redLed { 3.4e-19, 1.9 };          // 1.64 V at 0.1 mA, 1.98 V at 20 mA
+
+    DiodePair (Type type, int forwardCount, int backwardCount) : fitted (type.is), forward (type.n * forwardCount, type.is), backward (type.n * backwardCount, type.is) {}
+
+    /** The resting state is "no diodes". */
+    static DiodePair none()                         { auto d = DiodePair (silicon, 1, 1); d.fitted = 0.0; return d; }
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto a = junctionExp (v[0] * Pair (1.0 / forward.vt)) * Pair (fitted), b = junctionExp (v[0] * Pair (-1.0 / backward.vt)) * Pair (fitted);
+        s.current[0] = a - b;
+        s.slope[0][0] = a * Pair (1.0 / forward.vt) + b * Pair (1.0 / backward.vt) + Pair (1.0e-12);
+    }
+
+    void limit (Pair* next, const Pair* last) const
+    {
+        if (fitted > 0.0)
+        {
+            next[0] = limitJunction (forward, next[0], last[0]);
+            next[0] = Pair (0.0) - limitJunction (backward, Pair (0.0) - next[0], Pair (0.0) - last[0]);
+        }
+    }
+
+    double fitted;
+    JunctionLimit forward, backward;
+};
+
+/** Keeps the output of an op amp inside its supply. Belongs to Netlist::opAmp().
+    Up to the knee nothing happens. Beyond it a diode takes the excess, so the voltage only grows with its logarithm. */
+struct OutputLimit
+{
+    static constexpr size_t ports = 1;
+
+    /** The supply voltages, and how close to them the output can get before it bends. */
+    OutputLimit (double negative, double positive, double room) : centre ((negative + positive) / 2.0), knee ((positive - negative) / 2.0 - room) {}
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        s.current[0] = s.slope[0][0] = Pair (0.0);
+        const auto x = v[0] - Pair (centre), beyond = max (abs (x) - Pair (knee), Pair (0.0)) * Pair (1.0 / thermalVoltage);
+
+        if (beyond.largest() <= 0.0)
+            return;
+
+        std::array<double, Pair::size> logarithm;
+        beyond.store (logarithm.data());
+        for (auto& l : logarithm)
+            l = std::log1p (l);
+
+        s.current[0] = withSign (beyond - Pair::load (logarithm.data()), Pair (0.0) - x) * Pair (thermalVoltage);
+        s.slope[0][0] = Pair (1.0) / (beyond + Pair (1.0)) - Pair (1.0);
+    }
+
+    /** Beyond the knee the line is almost flat, so a step back may overshoot to the other side. It stops at the knee first. */
+    void limit (Pair* next, const Pair* last) const
+    {
+        if ((abs (last[0] - Pair (centre)) - Pair (knee)).largest() <= 0.0)
+            return;
+
+        std::array<double, Pair::size> n, l;
+        next[0].store (n.data());
+        last[0].store (l.data());
+
+        for (size_t i = 0; i < Pair::size; ++i)
+        {
+            if (l[i] > centre + knee)       n[i] = std::max (n[i], centre + knee);
+            else if (l[i] < centre - knee)  n[i] = std::min (n[i], centre - knee);
+        }
+
+        next[0] = Pair::load (n.data());
+    }
+
+    double centre, knee;
+};
+
+/** N-channel junction FET that always has enough voltage across it. Port: gate - source, drain current. */
+struct Jfet
+{
+    static constexpr size_t ports = 1;
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto open = max (v[0] - Pair (threshold), Pair (0.0));
+        s.current[0] = Pair (beta) * open * open;
+        s.slope[0][0] = Pair (2.0 * beta) * open;
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    double beta, threshold;     // A/V^2, V
+};
+
+/** Bipolar transistor. Two ports, for a PNP: emitter to base, with the base current, and collector to base, with
+    the current from emitter to collector. For an NPN everything points the other way. */
+struct Bjt
+{
+    static constexpr size_t ports = 2;
+
+    Bjt (double saturation, double gain, double reverseGain, double earlyVolts)
+        : is (saturation), betaF (gain), betaR (reverseGain), early (earlyVolts), junction (1.0, saturation) {}
+
+    void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        const auto scale = Pair (1.0 / thermalVoltage), one = Pair (1.0);
+        const auto f = junctionExp (v[0] * scale) * Pair (is), r = junctionExp (v[1] * scale) * Pair (is);
+        const auto lift = one - v[1] * Pair (1.0 / early), forward = f - r;
+        s.current[0] = (f - Pair (is)) * Pair (1.0 / betaF) + (r - Pair (is)) * Pair (1.0 / betaR);
+        s.current[1] = forward * lift - (r - Pair (is)) * Pair (1.0 / betaR);
+        s.slope[0][0] = f * scale * Pair (1.0 / betaF);
+        s.slope[0][1] = r * scale * Pair (1.0 / betaR);
+        s.slope[1][0] = f * scale * lift;
+        s.slope[1][1] = Pair (0.0) - r * scale * lift - forward * Pair (1.0 / early) - s.slope[0][1];
+    }
+
+    void limit (Pair* next, const Pair* last) const
+    {
+        next[0] = limitJunction (junction, next[0], last[0]);
+        next[1] = limitJunction (junction, next[1], last[1]);
+    }
+
+    double is, betaF, betaR, early;
+    JunctionLimit junction;
+};
+
+//==============================================================================
+/** A part of a pedal that is solved in one go, between two points where nothing flows back.
+
+    The devices belong to the ports of the netlist, in the same order.
+*/
+template <size_t S, typename... Devices>
+class Section
+{
+public:
+    static constexpr size_t P = (Devices::ports + ... + 0);
+    static constexpr size_t maxDevicePorts = 2;
+    static constexpr int maxIterations = 40;
+    static constexpr double tolerance = 5.0e-4;     // volts of movement in the last iteration; the error left after it is far smaller
+
+    explicit Section (Devices... d) : devices (d...) {}
+
+    Netlist net;
+    std::tuple<Devices...> devices;
+    int worstIterations = 0;                        // for tests
+    juce::int64 evaluations = 0;
+
+    /** Finds the voltages of a pedal that has been powered for a while. Slow.
+        Takes the resting voltage of the input and returns that of the output. */
+    double prepare (double sampleRate, double restingInput)
+    {
+        jassert (net.numStates() == S && net.numPorts() == P);
+        rate = sampleRate;
+        x.fill (Pair (0.0));
+        at.fill (Pair (0.0));
+
+        // Switch the supply on and wait, with steps from a microsecond to minutes.
+        auto step = 1.0e-6;
+
+        for (auto last = step; step < 100.0; last = step, step *= 1.3)
+        {
+            for (size_t i = 0; i < net.numCapacitors(); ++i)
+                x[i] = x[i] * Pair (last / step);
+
+            load (1.0 / step, Netlist::backward);
+            process (Pair (restingInput));
+            process (Pair (restingInput));
+
+            // Look at the devices exactly where they are now, not just within the tolerance.
+            if constexpr (P > 0)
+            {
+                at = voltages;
+                linearise();
+            }
+        }
+
+        for (size_t i = 0; i < net.numCapacitors(); ++i)
+            x[i] = x[i] * Pair (2.0 * rate * step / 1.3);
+
+        restingStates = x;
+        restingPorts = at;
+        reset();
+        const auto restingOutput = process (Pair (restingInput)).largest();
+        reset();
+        worstIterations = 0;
+        return restingOutput;
+    }
+
+    /** Back to the resting point. */
+    void reset()
+    {
+        x = restingStates;
+        at = restingPorts;
+        changed = true;
+        refresh();
+    }
+
+    /** Changes to the parts. They count from the next refresh(). */
+    void setOhms (int resistor, double ohms)        { changed |= net.setOhms (resistor, ohms); }
+
+    /** The capacitor keeps its voltage. */
+    void setFarads (int capacitor, double farads)
+    {
+        if (const auto before = std::exchange (net.farads (capacitor), farads); ! juce::exactlyEqual (before, farads))
+        {
+            x[(size_t) capacitor] = x[(size_t) capacitor] * Pair (farads / before);
+            changed = true;
+        }
+    }
+
+    template <size_t index, typename Device>
+    void setDevice (const Device& device)           { std::get<index> (devices) = device; changed = true; }
+
+    /** Recalculates the matrices if a part has changed. */
+    void refresh()
+    {
+        if (std::exchange (changed, false))
+            load (rate, Netlist::trapezoidal);
+    }
+
+    forcedinline Pair process (Pair in)
+    {
+        std::array<Pair, P> current;
+
+        if constexpr (P > 0)
+        {
+            std::array<Pair, P> open;               // what the ports would see if no current flowed
+
+            for (size_t p = 0; p < P; ++p)
+                open[p] = sum (portStates[p], x) + portInput[p] * in + portConstant[p];
+
+            solve (open);
+
+            forEachDevice ([&] (const auto&, auto first, auto ports)
+            {
+                for (size_t p = first; p < first + ports; ++p)
+                {
+                    current[p] = base[p];
+                    for (size_t c = 0; c < ports; ++c)
+                        current[p] = current[p] + slope[p][c] * voltages[first + c];
+                }
+            });
+        }
+
+        const auto out = sum (outStates, x) + outInput * in + outConstant + sum (outPorts, current);
+        std::array<Pair, S> after;
+
+        for (size_t s = 0; s < S; ++s)
+            after[s] = sum (stateStates[s], x) + stateInput[s] * in + stateConstant[s] + sum (statePorts[s], current);
+
+        for (size_t s = 0; s < S; ++s)
+            x[s] = after[s];
+
+        return out;
+    }
+
+private:
+    /** Adds in pairs, then pairs of pairs. The processor can overlap those, unlike a chain of additions,
+        and Microsoft's compiler does not have to keep a loop. */
+    template <size_t first, size_t count>
+    static forcedinline Pair tree (const Pair* a, const Pair* b)
+    {
+        if constexpr (count == 1)
+            return a[first] * b[first];
+        else
+            return tree<first, (count + 1) / 2> (a, b) + tree<first + (count + 1) / 2, count / 2> (a, b);
+    }
+
+    template <size_t N>
+    static forcedinline Pair sum (const std::array<Pair, N>& a, const std::array<Pair, N>& b)
+    {
+        if constexpr (N == 0)
+            return Pair (0.0);
+        else
+            return tree<0, N> (a.data(), b.data());
+    }
+
+    void load (double stepsPerSecond, Netlist::Method method)
+    {
+        Netlist::Table t;
+        net.calculate (stepsPerSecond, method, t);
+
+        const auto row = [&t] (size_t r, auto& states, auto& ports, Pair& input, Pair& constant)
+        {
+            for (size_t c = 0; c < S; ++c) states[c] = Pair (t[r][c]);
+            for (size_t c = 0; c < P; ++c) ports[c] = Pair (t[r][S + c]);
+            input = Pair (t[r][S + P]);
+            constant = Pair (t[r][S + P + 1]);
+        };
+
+        for (size_t s = 0; s < S; ++s)
+            row (s, stateStates[s], statePorts[s], stateInput[s], stateConstant[s]);
+
+        for (size_t p = 0; p < P; ++p)
+            row (S + p, portStates[p], portPorts[p], portInput[p], portConstant[p]);
+
+        row (S + P, outStates, outPorts, outInput, outConstant);
+
+        if constexpr (P > 0)
+            linearise();
+    }
+
+    /** Calls body (device, its first port, number of its ports). Both numbers are known when compiling. */
+    template <typename Body>
+    forcedinline void forEachDevice (Body&& body) const
+    {
+        [&]<size_t... i> (std::index_sequence<i...>)
+        {
+            (body (std::get<i> (devices), std::integral_constant<size_t, firstPort (i)>(), std::integral_constant<size_t, portsOf[i]>()), ...);
+        } (std::index_sequence_for<Devices...>());
+    }
+
+    static constexpr std::array<size_t, sizeof... (Devices)> portsOf { Devices::ports... };
+
+    static constexpr size_t firstPort (size_t device)
+    {
+        size_t first = 0;
+        for (size_t i = 0; i < device; ++i)
+            first += portsOf[i];
+        return first;
+    }
+
+    /** Replaces every device by a straight line around the voltages "at", and prepares the equations for it. */
+    void linearise()
+    {
+        forEachDevice ([&] (const auto& device, auto first, auto ports)
+        {
+            Slopes<ports> s;
+            device.evaluate (at.data() + first, s);
+
+            for (size_t r = 0; r < ports; ++r)
+            {
+                base[first + r] = s.current[r];
+
+                for (size_t c = 0; c < ports; ++c)
+                {
+                    base[first + r] = base[first + r] - s.slope[r][c] * at[first + c];
+                    slope[first + r][c] = s.slope[r][c];
+                }
+            }
+
+            // A device only reacts to its own ports, so these are its columns.
+            for (size_t r = 0; r < P; ++r)
+            {
+                for (size_t c = 0; c < ports; ++c)
+                {
+                    auto total = Pair (r == first + c ? 1.0 : 0.0);
+                    for (size_t k = 0; k < ports; ++k)
+                        total = total - portPorts[r][first + k] * s.slope[k][c];
+                    lu[r][first + c] = total;
+                }
+            }
+        });
+
+        for (size_t r = 0; r < P; ++r)
+            shift[r] = sum (portPorts[r], base);
+
+        for (size_t k = 0; k < P; ++k)
+        {
+            lu[k][k] = Pair (1.0) / lu[k][k];
+
+            for (size_t r = k + 1; r < P; ++r)
+            {
+                lu[r][k] = lu[r][k] * lu[k][k];
+                for (size_t c = k + 1; c < P; ++c)
+                    lu[r][c] = lu[r][c] - lu[r][k] * lu[k][c];
+            }
+        }
+
+        ++evaluations;
+    }
+
+    /** Newton's method. The straight lines of the previous sample are the first guess. */
+    forcedinline void solve (const std::array<Pair, P>& open)
+    {
+        for (auto iteration = 1;; ++iteration)
+        {
+            auto& v = voltages;
+
+            for (size_t r = 0; r < P; ++r)
+            {
+                v[r] = open[r] + shift[r];
+                for (size_t c = 0; c < r; ++c)
+                    v[r] = v[r] - lu[r][c] * v[c];
+            }
+
+            for (size_t r = P; r-- > 0;)
+            {
+                for (size_t c = r + 1; c < P; ++c)
+                    v[r] = v[r] - lu[r][c] * v[c];
+                v[r] = v[r] * lu[r][r];
+            }
+
+            auto moved = abs (v[0] - at[0]);
+            for (size_t p = 1; p < P; ++p)
+                moved = max (moved, abs (v[p] - at[p]));
+
+            if (moved.largest() < tolerance || iteration == maxIterations)
+            {
+                worstIterations = juce::jmax (worstIterations, iteration);
+                return;
+            }
+
+            forEachDevice ([&] (const auto& device, auto first, auto) { device.limit (v.data() + first, at.data() + first); });
+
+            for (size_t p = 0; p < P; ++p)
+                at[p] = v[p];
+
+            linearise();
+        }
+    }
+
+    double rate = 192000.0;
+    bool changed = true;
+
+    std::array<std::array<Pair, S>, S> stateStates;
+    std::array<std::array<Pair, P>, S> statePorts;
+    std::array<Pair, S> stateInput, stateConstant;
+    std::array<std::array<Pair, S>, P> portStates;
+    std::array<std::array<Pair, P>, P> portPorts;
+    std::array<Pair, P> portInput, portConstant;
+    std::array<Pair, S> outStates;
+    std::array<Pair, P> outPorts;
+    Pair outInput, outConstant;
+
+    std::array<Pair, S> x, restingStates;                                       // capacitor and amplifier memory
+    std::array<Pair, P> voltages;                                               // across the devices, now
+    std::array<Pair, P> at, restingPorts;                                       // where the devices were last looked at
+    std::array<Pair, P> base, shift;                                            // their currents there, and the effect on the ports
+    std::array<std::array<Pair, maxDevicePorts>, P> slope;                      // of each current, for the ports of its own device
+    std::array<std::array<Pair, P>, P> lu;
+};
+}

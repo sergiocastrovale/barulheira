@@ -1,0 +1,20 @@
+{
+  "name": "Fado",
+  "title": "fado",
+  "title_y": -0.35,
+  "subtitle": "FET OVERDRIVE",
+  "brand_x": -3.6,
+  "finish": {
+    "type": "metallic_paint",
+    "color": [0.022, 0.003, 0.050],
+    "flake_color": [0.20, 0.045, 0.42]
+  },
+  "knobs": [
+    { "id": "level", "label": "LEVEL", "x": -3.7, "y": 4.3 },
+    { "id": "tone",  "label": "TONE",  "x":  0.0, "y": 4.3 },
+    { "id": "gain",  "label": "GAIN",  "x":  3.7, "y": 4.3 }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+  ]
+}

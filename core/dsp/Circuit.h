@@ -1,17 +1,8 @@
 #pragma once
 
-#include <juce_core/juce_core.h>
+#include "Junction.h"
 
 #include <algorithm>
-#include <array>
-#include <bit>
-#include <cmath>
-
-#if defined (__SSE2__) || defined (_M_X64)
- #include <emmintrin.h>
-#elif defined (__aarch64__) || defined (_M_ARM64)
- #include <arm_neon.h>
-#endif
 
 /** Building blocks for solving transistor pedal circuits in real time.
 
@@ -22,8 +13,6 @@
 */
 namespace barulheira::dsp::circuit
 {
-constexpr double thermalVoltage = 0.025852;     // 27 degrees C
-
 /** Step sizes. "coarse" is one step per group of samples, "fine" is one step per sample.
     "resting" treats capacitors as open, which gives the voltages after a long silence. */
 enum Step { coarse, fine, resting, stepSizes };
@@ -31,106 +20,6 @@ enum Step { coarse, fine, resting, stepSizes };
 constexpr int groupSize = 4;
 
 //==============================================================================
-/** Two doubles calculated at once. Compilers differ widely in finding such pairs by themselves,
-    and Microsoft's finds almost none, which made the circuit cost twice as much on Windows. */
-struct Pair
-{
-    static constexpr size_t size = 2;
-
-   #if defined (__SSE2__) || defined (_M_X64)
-    __m128d v;
-
-    Pair (__m128d x) : v (x) {}
-    explicit Pair (double x) : v (_mm_set1_pd (x)) {}
-    static Pair load (const double* p)                  { return _mm_loadu_pd (p); }
-    void store (double* p) const                        { _mm_storeu_pd (p, v); }
-    friend Pair operator+ (Pair a, Pair b)              { return _mm_add_pd (a.v, b.v); }
-    friend Pair operator- (Pair a, Pair b)              { return _mm_sub_pd (a.v, b.v); }
-    friend Pair operator* (Pair a, Pair b)              { return _mm_mul_pd (a.v, b.v); }
-    friend Pair operator/ (Pair a, Pair b)              { return _mm_div_pd (a.v, b.v); }
-
-    /** 2^n, where n is the integer in the low bits. Part of fastExp(). */
-    Pair lowBitsAsPowerOfTwo() const
-    {
-        return _mm_castsi128_pd (_mm_add_epi64 (_mm_slli_epi64 (_mm_castpd_si128 (v), 52), _mm_set1_epi64x (0x3ff0000000000000ll)));
-    }
-   #elif defined (__aarch64__) || defined (_M_ARM64)
-    float64x2_t v;
-
-    Pair (float64x2_t x) : v (x) {}
-    explicit Pair (double x) : v (vdupq_n_f64 (x)) {}
-    static Pair load (const double* p)                  { return vld1q_f64 (p); }
-    void store (double* p) const                        { vst1q_f64 (p, v); }
-    friend Pair operator+ (Pair a, Pair b)              { return vaddq_f64 (a.v, b.v); }
-    friend Pair operator- (Pair a, Pair b)              { return vsubq_f64 (a.v, b.v); }
-    friend Pair operator* (Pair a, Pair b)              { return vmulq_f64 (a.v, b.v); }
-    friend Pair operator/ (Pair a, Pair b)              { return vdivq_f64 (a.v, b.v); }
-
-    Pair lowBitsAsPowerOfTwo() const
-    {
-        return vreinterpretq_f64_s64 (vaddq_s64 (vshlq_n_s64 (vreinterpretq_s64_f64 (v), 52), vdupq_n_s64 (0x3ff0000000000000ll)));
-    }
-   #else
-    double v[2];
-
-    Pair (double a, double b) : v { a, b } {}
-    explicit Pair (double x) : v { x, x } {}
-    static Pair load (const double* p)                  { return { p[0], p[1] }; }
-    void store (double* p) const                        { p[0] = v[0]; p[1] = v[1]; }
-    friend Pair operator+ (Pair a, Pair b)              { return { a.v[0] + b.v[0], a.v[1] + b.v[1] }; }
-    friend Pair operator- (Pair a, Pair b)              { return { a.v[0] - b.v[0], a.v[1] - b.v[1] }; }
-    friend Pair operator* (Pair a, Pair b)              { return { a.v[0] * b.v[0], a.v[1] * b.v[1] }; }
-    friend Pair operator/ (Pair a, Pair b)              { return { a.v[0] / b.v[0], a.v[1] / b.v[1] }; }
-
-    Pair lowBitsAsPowerOfTwo() const
-    {
-        const auto power = [] (double x) { return std::bit_cast<double> ((std::bit_cast<juce::uint64> (x) << 52) + 0x3ff0000000000000ull); };
-        return { power (v[0]), power (v[1]) };
-    }
-   #endif
-};
-
-/** exp() for many values at once, accurate to 2e-10. */
-template <size_t N>
-void fastExp (std::array<double, N>& values)
-{
-    static_assert (N % Pair::size == 0);
-    const Pair log2e (1.4426950408889634), ln2 (0.6931471805599453), shifter (6755399441055744.0);      // 1.5 * 2^52
-    const auto c = [] (double x) { return Pair (x); };
-
-    for (size_t i = 0; i < N; i += Pair::size)
-    {
-        const auto x = Pair::load (values.data() + i);
-        const auto shifted = x * log2e + shifter;
-        const auto r = x - (shifted - shifter) * ln2;
-        const auto r2 = r * r, r4 = r2 * r2;
-        const auto p = (c (1.0) + r) + r2 * (c (0.5) + r * c (1.0 / 6.0))
-                     + r4 * ((c (1.0 / 24.0) + r * c (1.0 / 120.0)) + r2 * (c (1.0 / 720.0) + r * c (1.0 / 5040.0)) + r4 * c (1.0 / 40320.0));
-        (p * shifted.lowBitsAsPowerOfTwo()).store (values.data() + i);
-    }
-}
-
-/** Limits how far a junction may move in one Newton iteration (the classic SPICE rule). */
-struct JunctionLimit
-{
-    JunctionLimit (double emission, double saturation)
-        : vt (emission * thermalVoltage), critical (vt * std::log (vt / (juce::MathConstants<double>::sqrt2 * saturation))) {}
-
-    double operator() (double next, double last) const
-    {
-        if (next <= critical || std::abs (next - last) <= 2.0 * vt)
-            return next;
-
-        if (last <= 0.0)
-            return vt * std::log (std::max (next / vt, 1.0e-10));
-
-        const auto step = 1.0 + (next - last) / vt;
-        return step > 0.0 ? last + vt * std::log (step) : critical;
-    }
-
-    double vt, critical;
-};
-
 /** A capacitor, discretised with the trapezoidal rule: current = g * volts - history. */
 struct Capacitor
 {

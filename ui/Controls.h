@@ -29,7 +29,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage knob, switchUp, switchDown, toggleUp, toggleDown, ledOff, ledOn;
+    MipImage knob, switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, ledOff, ledOn;
 };
 
 class Knob final : public juce::Slider
@@ -67,6 +67,24 @@ public:
     juce::Point<int> frameSize() const;
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
     bool hitTest (int x, int y) override;
+
+private:
+    const SharedArtwork& art;
+};
+
+/** The same lever with three positions. The first choice is up. */
+class Selector final : public juce::Slider
+{
+public:
+    explicit Selector (const SharedArtwork&);
+
+    juce::Point<int> frameSize() const;
+    void paint (juce::Graphics&) override;
+    bool hitTest (int x, int y) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override             {}
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
 private:
     const SharedArtwork& art;

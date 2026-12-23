@@ -34,18 +34,7 @@ ParameterState::ParameterLayout allParameters()
 
     return layout;
 }
-
-juce::String defaultBoard()
-{
-    juce::StringArray ids;
-
-    for (const auto& type : pedalTypes())
-        ids.add (type.id);
-
-    return ids.joinIntoString (",");
 }
-}
-
 //==============================================================================
 void TunerFeed::push (const float* samples, int count)
 {
@@ -71,7 +60,7 @@ Plugin::Plugin (juce::File presetFolder)
       board (params)
 {
     params.state.setProperty (property::version, 1, nullptr);
-    params.state.setProperty (property::board, defaultBoard(), nullptr);
+    params.state.setProperty (property::board, Board::everyPedal().joinIntoString (","), nullptr);
     readBoardFromState();
     presets.setCurrentByName (Presets::defaultName);
 }
@@ -102,7 +91,8 @@ void Plugin::setBoard (const juce::StringArray& pedalIDs)
 
 void Plugin::readBoardFromState()
 {
-    board.setOrder (juce::StringArray::fromTokens (params.state.getProperty (property::board, defaultBoard()).toString(), ",", {}));
+    const auto saved = params.state.getPropertyPointer (property::board);
+    board.setOrder (saved != nullptr ? juce::StringArray::fromTokens (saved->toString(), ",", {}) : Board::everyPedal());
     setLatencySamples (board.getLatency());
     sendChangeMessage();
 }

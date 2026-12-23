@@ -7,11 +7,15 @@ An open source pedalboard for guitar and bass. One VST3 plugin for Windows, macO
 | Pedal | What it does |
 |---|---|
 | **[Aperto](#aperto)** | Compressor and clean boost on separate footswitches, with a three-band EQ |
+| **[Crista](#crista)** | Overdrive with three kinds of clipping, after the EarthQuaker Devices Plumes |
+| **[Fado](#fado)** | Dynamic overdrive built from FETs and transistors, after the Boss BD-2 |
+| **[Bruto](#bruto)** | High-gain amp-style distortion, after the Friedman BE-OD |
 | **[Hairy](#hairy)** | Russian-style fuzz with blend, gate and parametric mids, modelled part by part |
 
 ## The board
 
 - **Order:** drag a pedal, or its icon in the bar below. Sound flows from left to right.
+- **More than three pedals:** the arrows at the sides move the row by one pedal. The mouse wheel works too, and a pedal you drag to the side pulls the row along.
 - **On and off:** click a pedal's icon. **Remove:** the x on the icon. **Add:** the + in the bar. Right-click a pedal for all of these.
 - **Knobs:** drag up and down, hold Ctrl (Cmd on macOS) for fine steps, double-click to reset.
 - **Window:** drag the corner, from 50 to 150%.
@@ -45,6 +49,50 @@ Signal path: Comp, Boost, EQ. No added latency.
 | Bass, Mid, Treble | ±12 dB | 100 Hz shelf, 650 Hz bell, 3.5 kHz shelf. Always on, exactly flat at noon |
 
 The Comp light dims as the compressor works harder.
+
+## Crista, Fado and Bruto
+
+These three are their circuit and nothing else: every resistor, capacitor, diode, transistor and op amp of the original schematic is solved for every step of the signal, about 384,000 times per second. Each delays the signal by less than half a millisecond, which the DAW compensates.
+
+0 dBFS counts as 1 volt. A real pedal is far louder than its bypass at noon, and so are these. Level therefore starts lower, where the pedal is about as loud as the clean signal.
+
+### Crista
+
+After the EarthQuaker Devices Plumes.
+
+| Control | Range | Notes |
+|---|---|---|
+| Level, Tone, Gain | 0 to 100% | As on the original |
+| Clipping | LED, Open, Silicon | A pair of LEDs, no diodes at all (only the op amp clips, much louder), or silicon diodes, one against two, which clip unevenly |
+
+### Fado
+
+After the Boss BD-2 Blues Driver. Level, Tone and Gain as on the original.
+
+### Bruto
+
+After the Friedman BE-OD.
+
+| Control | Range | Notes |
+|---|---|---|
+| Volume, Bass, Treble, Presence, Gain | 0 to 100% | As on the original |
+| Tight | 0 to 100% | Takes lows away before the distortion |
+| Trim | 0 to 100% | The gain trimmer that hides inside the original. Its factory position is not published, so it starts in the middle |
+
+### How close are they?
+
+| | Schematic | Difference to SPICE | Finer device models |
+|---|---|---|---|
+| Crista | Two independent traces, [PedalPCB](https://docs.pedalpcb.com/project/Greengage.pdf) and PCB Guitar Mania. They disagree on one resistor (R6); 4.7k is what builders who compared it with an original confirmed. The gain pot is taken as audio taper for the same reason | -37 to -92 dB | -43 dB at most |
+| Fado | Boss's own factory drawing, 70567645 | -41 to -84 dB | -38 dB at most |
+| Bruto | Four independent traces that agree, among them [PedalPCB](https://docs.pedalpcb.com/project/ThermionicDistortion.pdf) and GuitarPCB | -41 to -82 dB | -27 dB at most |
+
+- **Difference to SPICE:** how much the plugin differs from a simulation of the same schematic with ngspice, over plucked guitar and bass notes at several settings (`tests/spice`). The larger numbers belong to op amps driven flat out, where the edges land a fraction of a sample earlier or later.
+- **Finer device models:** how much the sound would change with SPICE's complete models of the same diodes and transistors.
+- **Not verified:** none of the three was measured against a real unit. Parts of real pedals differ by 5 to 20%, so two originals differ from each other as well.
+- **Left out:** the electronic bypass switch, and buffers that pass the signal unchanged.
+
+Crista, Fado and Bruto are independent projects. They are not made, endorsed or checked by EarthQuaker Devices, Boss or Friedman Amplification. Plumes is a trademark of EarthQuaker Devices LLC, Boss and Blues Driver are trademarks of Roland Corporation, and Friedman and BE-OD are trademarks of their owner.
 
 ## Hairy
 
@@ -96,7 +144,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-The plugin ends up in `build/Barulheira_artefacts/Release/VST3`. `ctest --test-dir build -j 8` measures it: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and Hairy's circuit against SPICE.
+The plugin ends up in `build/Barulheira_artefacts/Release/VST3`. `ctest --test-dir build -j 8` measures it: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and the circuits against SPICE.
 
 Windows from WSL, with the Visual Studio 2022 Build Tools installed:
 
@@ -121,7 +169,7 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 
 1. Describe the panel in `render/pedals/<name>.json`: finish, knobs, toggles, footswitches.
 2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches and lights already exist in `ui/assets`.
-3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start.
+3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
 
 ## Licence

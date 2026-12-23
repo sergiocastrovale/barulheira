@@ -76,6 +76,7 @@ SharedArtwork::SharedArtwork()
       switchUp   (load (UiAssets::switch_up_png,   UiAssets::switch_up_pngSize)),
       switchDown (load (UiAssets::switch_down_png, UiAssets::switch_down_pngSize)),
       toggleUp   (load (UiAssets::toggle_up_png,   UiAssets::toggle_up_pngSize)),
+      toggleMiddle (load (UiAssets::toggle_middle_png, UiAssets::toggle_middle_pngSize)),
       toggleDown (load (UiAssets::toggle_down_png, UiAssets::toggle_down_pngSize)),
       ledOff     (load (UiAssets::led_off_png,     UiAssets::led_off_pngSize)),
       ledOn      (load (UiAssets::led_on_png,      UiAssets::led_on_pngSize))
@@ -157,6 +158,57 @@ void Toggle::paintButton (juce::Graphics& g, bool, bool)
 bool Toggle::hitTest (int x, int y)
 {
     return insideCircle (*this, x, y, 0.42f);
+}
+
+//==============================================================================
+Selector::Selector (const SharedArtwork& artwork)
+    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), art (artwork)
+{
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+juce::Point<int> Selector::frameSize() const
+{
+    return halfSize (art.toggleUp);
+}
+
+void Selector::paint (juce::Graphics& g)
+{
+    const std::array<const MipImage*, 3> images { &art.toggleUp, &art.toggleMiddle, &art.toggleDown };
+    const auto& image = *images[(size_t) juce::jlimit (0, 2, juce::roundToInt (getValue()))];
+    image.draw (g, { image.getWidth(), image.getHeight() }, getLocalBounds());
+}
+
+bool Selector::hitTest (int x, int y)
+{
+    return insideCircle (*this, x, y, 0.48f);
+}
+
+/** The lever goes where the mouse points: to the upper, middle or lower third of the switch. */
+void Selector::mouseDown (const juce::MouseEvent& e)
+{
+    // The lever covers the middle half of its picture.
+    const auto along = (e.position.y / (float) getHeight() - 0.25f) / 0.5f;
+    const auto choice = juce::jlimit (0, 2, (int) std::floor (along * 3.0f));
+
+    if (choice != juce::roundToInt (getValue()))
+    {
+        const ScopedDragNotification gesture (*this);
+        setValue (choice, juce::sendNotificationSync);
+    }
+}
+
+void Selector::mouseDrag (const juce::MouseEvent& e)
+{
+    mouseDown (e);
+}
+
+void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
+{
+    auto reversed = wheel;      // the first choice is at the top
+    reversed.deltaX = -wheel.deltaX;
+    reversed.deltaY = -wheel.deltaY;
+    juce::Slider::mouseWheelMove (e, reversed);
 }
 
 //==============================================================================

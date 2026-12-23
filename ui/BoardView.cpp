@@ -40,22 +40,88 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
 }
 
 //==============================================================================
-BoardView::BoardView (Plugin& p) : plugin (p)
+namespace
+{
+/** A round button at the side of the board. */
+class Arrow final : public juce::Button
+{
+public:
+    Arrow (int d, const juce::String& name) : juce::Button (name), direction ((float) d)
+    {
+        setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        setTooltip (name);
+    }
+
+    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
+    {
+        const auto circle = getLocalBounds().toFloat().reduced (2.0f);
+        const auto centre = circle.getCentre();
+        g.setColour ((down ? colour::line : colour::raised).withAlpha (0.94f));
+        g.fillEllipse (circle);
+        g.setColour (highlighted ? colour::accent : colour::line.brighter (0.25f));
+        g.drawEllipse (circle, 1.4f);
+
+        juce::Path chevron;
+        chevron.startNewSubPath (centre.translated (-3.0f * direction, -7.0f));
+        chevron.lineTo (centre.translated (4.0f * direction, 0.0f));
+        chevron.lineTo (centre.translated (-3.0f * direction, 7.0f));
+        g.setColour (highlighted ? colour::accent : colour::text);
+        g.strokePath (chevron, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    }
+
+    bool hitTest (int x, int y) override
+    {
+        return getLocalBounds().toFloat().getCentre().getDistanceFrom ({ (float) x, (float) y }) < 0.5f * (float) getWidth();
+    }
+
+private:
+    const float direction;
+};
+}
+
+BoardView::BoardView (Plugin& p)
+    : plugin (p), left (std::make_unique<Arrow> (-1, "Show the pedal before")), right (std::make_unique<Arrow> (1, "Show the next pedal"))
 {
     setTitle ("Pedalboard");
+    left->onClick  = [this] { step (-1); };
+    right->onClick = [this] { step (1); };
+
+    for (auto* arrow : { left.get(), right.get() })
+    {
+        addChildComponent (arrow);
+        arrow->setAlwaysOnTop (true);
+    }
 }
 
 float BoardView::slotX (int index, int count, float viewWidth)
 {
     const auto box = PedalView::body().getWidth();
     const auto total = (float) count * box + (float) (count - 1) * gap;
-    return juce::jmax (gap, 0.5f * (viewWidth - total)) + (float) index * (box + gap);
+    return juce::jmax (margin, 0.5f * (viewWidth - total)) + (float) index * (box + gap);
 }
 
 float BoardView::maximumScroll() const
 {
     const auto count = (int) items.size();
-    return count == 0 ? 0.0f : juce::jmax (0.0f, slotX (count - 1, count, (float) getWidth()) + PedalView::body().getWidth() + gap - (float) getWidth());
+    return count == 0 ? 0.0f : juce::jmax (0.0f, slotX (count - 1, count, (float) getWidth()) + PedalView::body().getWidth() + margin - (float) getWidth());
+}
+
+void BoardView::step (int direction)
+{
+    // To the next place where a pedal starts at the left, also if the row stands between two.
+    const auto pitch = PedalView::body().getWidth() + gap;
+    const auto at = scroll / pitch;
+    const auto next = direction > 0 ? std::floor (at + 0.02f) + 1.0f : std::ceil (at - 0.02f) - 1.0f;
+    scroll = juce::jlimit (0.0f, maximumScroll(), next * pitch);
+    arrange (false);
+}
+
+/** Scrolls as little as needed to see a whole pedal. */
+void BoardView::reveal (int index)
+{
+    const auto x = slotX (index, (int) items.size(), (float) getWidth());
+    const auto lowest = x + PedalView::body().getWidth() + margin - (float) getWidth();
+    scroll = juce::jlimit (0.0f, maximumScroll(), juce::jlimit (juce::jmin (lowest, x - margin), x - margin, scroll));
 }
 
 void BoardView::update()
@@ -63,7 +129,7 @@ void BoardView::update()
     const auto order = plugin.getBoard().getOrder();
     std::vector<Item> next;
     const auto hadItems = ! items.empty();
-    auto added = false;
+    std::vector<int> added;
 
     for (const auto& id : order)
     {
@@ -81,13 +147,17 @@ void BoardView::update()
         item.view->setMouseCursor (juce::MouseCursor::DraggingHandCursor);
         item.x = slotX ((int) next.size(), order.size(), (float) getWidth()) - scroll;
         addAndMakeVisible (*item.view);
+        added.push_back ((int) next.size());
         next.push_back (std::move (item));
-        added = true;
     }
 
     dragged = nullptr;
     items = std::move (next);
-    scroll = juce::jlimit (0.0f, maximumScroll(), added && hadItems ? maximumScroll() : scroll);
+    scroll = juce::jlimit (0.0f, maximumScroll(), added.size() > 1 ? 0.0f : scroll);
+
+    if (hadItems && added.size() == 1)
+        reveal (added.front());
+
     arrange (! hadItems);
     repaint();
 }
@@ -121,14 +191,28 @@ void BoardView::arrange (bool atOnce)
         item.view->setTopLeftPosition (juce::roundToInt (item.x - box.getX()), juce::roundToInt (top));
     }
 
-    if (settled)
+    left->setVisible (scroll > 0.5f);
+    right->setVisible (scroll < maximumScroll() - 0.5f);
+
+    if (settled && ! moving)
         stopTimer();
     else if (! isTimerRunning())
         startTimerHz (60);
 }
 
-void BoardView::timerCallback()
+void BoardView::moveOn()
 {
+    // A pedal held against one side pulls the row along, faster the further out it is.
+    if (moving && dragged != nullptr)
+    {
+        const auto reach = 90.0f, width = (float) getWidth();
+        const auto pull = juce::jlimit (0.0f, 1.0f, (dragX - (width - reach)) / reach) - juce::jlimit (0.0f, 1.0f, (reach - dragX) / reach);
+        const auto before = std::exchange (scroll, juce::jlimit (0.0f, maximumScroll(), scroll + 14.0f * pull));
+
+        if (! juce::approximatelyEqual (before, scroll))
+            moveDragged();
+    }
+
     arrange (false);
 }
 
@@ -150,6 +234,10 @@ void BoardView::resized()
             pixels.setPixelColour (x, y, { shade (colour::floor.getRed()), shade (colour::floor.getGreen()), shade (colour::floor.getBlue()) });
         }
     }
+
+    const auto size = 40;
+    left->setBounds  (6, getHeight() / 2 - size / 2, size, size);
+    right->setBounds (getWidth() - 6 - size, getHeight() / 2 - size / 2, size, size);
 
     scroll = juce::jlimit (0.0f, maximumScroll(), scroll);
     arrange (true);
@@ -197,8 +285,16 @@ void BoardView::mouseDrag (const juce::MouseEvent& e)
     if (! std::exchange (moving, true))
         dragged->toFront (false);
 
+    dragX = e.getEventRelativeTo (this).position.x;
+    moveDragged();
+    arrange (false);
+}
+
+/** Puts the held pedal under the mouse and the others around it. */
+void BoardView::moveDragged()
+{
     const auto at = std::find_if (items.begin(), items.end(), [this] (const Item& item) { return item.view.get() == dragged; });
-    at->x = e.getEventRelativeTo (this).position.x - grabX;
+    at->x = dragX - grabX;
 
     // The slot nearest to where the pedal is held now.
     const auto count = (int) items.size();
@@ -213,8 +309,6 @@ void BoardView::mouseDrag (const juce::MouseEvent& e)
         std::rotate (items.begin() + nearest, items.begin() + from, items.begin() + from + 1);
     else if (nearest > from)
         std::rotate (items.begin() + from, items.begin() + from + 1, items.begin() + nearest + 1);
-
-    arrange (false);
 }
 
 void BoardView::mouseUp (const juce::MouseEvent&)
@@ -222,10 +316,11 @@ void BoardView::mouseUp (const juce::MouseEvent&)
     if (dragged == nullptr)
         return;
 
+    const auto moved = std::exchange (moving, false);
     dragged = nullptr;
     arrange (false);
 
-    if (std::exchange (moving, false))
+    if (moved)
     {
         juce::StringArray order;
         for (const auto& item : items)

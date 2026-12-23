@@ -18,6 +18,7 @@ public:
     ParameterList (juce::String groupID, juce::String groupName);
 
     void onOff (const juce::String& id, const juce::String& label, bool on);
+    void choice (const juce::String& id, const juce::String& label, const juce::StringArray& choices, int defaultIndex);
     void percent (const juce::String& id, const juce::String& label, float defaultPercent);
     void decibels (const juce::String& id, const juce::String& label, float low, float high, float defaultDb);
     void hertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz);

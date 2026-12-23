@@ -222,7 +222,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 7, "Default and six factory presets");
+        check (factory.size() == 11, "Default and ten factory presets");
 
         for (const auto& entry : factory)
         {

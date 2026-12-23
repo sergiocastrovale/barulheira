@@ -28,7 +28,7 @@ private:
 
     struct KnobItem
     {
-        std::unique_ptr<Knob> knob;
+        std::unique_ptr<juce::Slider> knob;
         std::unique_ptr<State::SliderAttachment> attachment;
     };
 
@@ -44,6 +44,7 @@ private:
         std::function<float()> brightness;
     };
 
+    void add (ParameterState&, std::unique_ptr<juce::Slider>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
     void add (ParameterState&, std::unique_ptr<juce::Button>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
     void place (juce::Component&, juce::Point<int> frameSize, juce::Point<float> centre);
 

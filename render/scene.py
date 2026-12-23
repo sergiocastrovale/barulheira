@@ -369,8 +369,8 @@ def make_switch(m, x, y, pressed=False):
     return root
 
 
-def make_toggle(m, x, y, up=False):
-    """Miniature bat-handle toggle switch."""
+def make_toggle(m, x, y, position=-1):
+    """Miniature bat-handle toggle switch. position: 1 = up, 0 = middle, -1 = down."""
     root = empty("Toggle", (x, y, TOP))
 
     def hexagon(angle, _):
@@ -384,7 +384,7 @@ def make_toggle(m, x, y, up=False):
     lathe("Toggle bushing", threads + [(0.29, 0.42), (0.26, 0.45), (0.15, 0.45), (0.12, 0.36)], m["steel"], root)
     lever = lathe("Toggle lever", rounded([(0.085, 0.0), (0.085, 0.25), (0.15, 0.95), (0.13, 1.06), (0.0, 1.09)], 0.05), m["chrome"], root)
     lever.location.z = 0.32
-    lever.rotation_euler.x = math.radians(-24 if up else 24)
+    lever.rotation_euler.x = math.radians(-24 * position)
     return root
 
 
@@ -396,13 +396,13 @@ def make_led(m, x, y, lit=False):
     return root
 
 
-def make_text(body, font, size, x, y, mat, spacing=1.0):
+def make_text(body, font, size, x, y, mat, spacing=1.0, align="CENTER"):
     curve = bpy.data.curves.new(body, "FONT")
     curve.body = body
     curve.font = font
     curve.size = size
     curve.space_character = spacing
-    curve.align_x = "CENTER"
+    curve.align_x = align
     curve.align_y = "CENTER"
     curve.extrude = 0.002
     curve.resolution_u = 8
@@ -609,10 +609,12 @@ def main():
         make_text(s["label"], label_font, 0.52, s["x"] - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
     for t in spec.get("toggles", []):
         make_text(t["label"], label_font, 0.52, t["x"] + t["label_dx"], t["y"] + t["label_dy"], m["print"], 1.12)
-    title_x = spec.get("title_x", 0)
-    make_text(spec["title"], title_font, 1.55, title_x, -1.55, m["print"], 1.02)
-    make_text(spec["subtitle"], label_font, 0.34, title_x, -2.42, m["print"], 1.25)
-    make_text("barulheira", title_font, 0.50, 0, -6.15, m["print"], 1.05)
+        for i, position in enumerate(t.get("positions", [])):
+            make_text(position, label_font, 0.38, t["x"] + 0.85, t["y"] + 0.62 * (1 - i), m["print"], 1.12, "LEFT")
+    title_x, title_y = spec.get("title_x", 0), spec.get("title_y", -1.55)
+    make_text(spec["title"], title_font, 1.55, title_x, title_y, m["print"], 1.02)
+    make_text(spec["subtitle"], label_font, 0.34, title_x, title_y - 0.87, m["print"], 1.25)
+    make_text("barulheira", title_font, 0.50, spec.get("brand_x", 0), -6.15, m["print"], 1.05)
 
     make_lights()
     everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT"} and ob.visible_camera]
@@ -649,12 +651,13 @@ def main():
 
     if "toggle" in args.parts and toggles:
         sprite(toggles[0], geo.TOGGLE_MID, geo.TOGGLE_PX, "toggle_down.png")
-        t = spec["toggles"][0]
-        for ob in tree_of(toggles[0]):
-            ob.hide_render = True
-        up = make_toggle(m, t["x"], t["y"], up=True)
-        everything += [ob for ob in tree_of(up) if ob.type == "MESH"]
-        sprite(up, geo.TOGGLE_MID, geo.TOGGLE_PX, "toggle_up.png")
+        t, shown = spec["toggles"][0], toggles[0]
+        for position, name in ((0, "toggle_middle.png"), (1, "toggle_up.png")):
+            for ob in tree_of(shown):
+                ob.hide_render = True
+            shown = make_toggle(m, t["x"], t["y"], position)
+            everything += [ob for ob in tree_of(shown) if ob.type == "MESH"]
+            sprite(shown, geo.TOGGLE_MID, geo.TOGGLE_PX, name)
 
     if "led" in args.parts:
         sprite(leds[0], geo.LED_MID, geo.LED_PX, "led_off.png")
