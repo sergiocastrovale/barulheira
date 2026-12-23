@@ -46,6 +46,8 @@ struct DiodePair
     struct Type { double is, n; };
     static constexpr Type silicon { 2.52e-9, 1.752 };       // 1N914, 1N4148, BAV99, 1SS133
     static constexpr Type redLed { 3.4e-19, 1.9 };          // 1.64 V at 0.1 mA, 1.90 V at 20 mA
+    static constexpr Type schottky { 2.0e-8, 1.05 };        // BAT48: 0.23 V at 0.1 mA, 0.29 V at 1 mA
+    static constexpr Type germanium { 0.3e-6, 1.5 };        // 0.23 V at 0.1 mA, 0.31 V at 1 mA
 
     DiodePair (Type type, int forwardCount, int backwardCount) : fitted (type.is), forward (type.n * forwardCount, type.is), backward (type.n * backwardCount, type.is) {}
 
@@ -70,6 +72,37 @@ struct DiodePair
 
     double fitted;
     JunctionLimit forward, backward;
+};
+
+/** A single diode, from the first node of its port to the second. */
+struct Diode
+{
+    static constexpr size_t ports = 1;
+
+    Diode (DiodePair::Type type) : junction (type.n, type.is), is (type.is) {}
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto a = junctionExp (v[0] * Pair (1.0 / junction.vt)) * Pair (is);
+        s.current[0] = a - Pair (is);
+        s.slope[0][0] = a * Pair (1.0 / junction.vt) + Pair (1.0e-12);
+    }
+
+    void limit (Pair* next, const Pair* last) const     { next[0] = limitJunction (junction, next[0], last[0]); }
+
+    JunctionLimit junction;
+    double is;
+};
+
+/** A resistor that may differ between the two signals. */
+struct Load
+{
+    static constexpr size_t ports = 1;
+
+    void evaluate (const Pair* v, Slopes<1>& s) const   { s.current[0] = siemens * v[0]; s.slope[0][0] = siemens; }
+    void limit (Pair*, const Pair*) const {}
+
+    Pair siemens;
 };
 
 /** Keeps the output of an op amp inside its supply. Belongs to Netlist::opAmp().
@@ -120,6 +153,76 @@ struct OutputLimit
     double centre, knee;
 };
 
+/** The input stage of an op amp that is too slow for the music. The port sees the voltage between the inputs, and
+    its current charges the compensation capacitor. The current has a limit, so the output has a top speed. */
+struct SlewLimit
+{
+    static constexpr size_t ports = 1;
+
+    /** bandwidth in Hz, the speeds in volts per second, for a capacitor of that many farads. */
+    SlewLimit (double bandwidth, double up, double down, double farads)
+        : gain (juce::MathConstants<double>::twoPi * bandwidth * farads), rising (up * farads), falling (down * farads) {}
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto zero = Pair (0.0), one = Pair (1.0);
+        const auto side = [&] (Pair volts, double most, Pair& slope)
+        {
+            const auto bend = Pair (2.0) / (junctionExp (volts * Pair (2.0 * gain / most)) + one);      // 1 - tanh
+            slope = Pair (gain) * bend * (Pair (2.0) - bend);
+            return Pair (most) * (one - bend);
+        };
+
+        // At zero volts both halves have the same slope, so the curve has no corner.
+        Pair up, down;
+        const auto a = side (max (v[0], zero), rising, up), b = side (max (zero - v[0], zero), falling, down);
+        s.current[0] = a - b;
+        s.slope[0][0] = up + down - Pair (gain);
+    }
+
+    /** At full speed the line is flat, so a step back may land at full speed the other way, and so on for ever. It stops at zero first. */
+    void limit (Pair* next, const Pair* last) const
+    {
+        std::array<double, Pair::size> n, l;
+        next[0].store (n.data());
+        last[0].store (l.data());
+
+        for (size_t i = 0; i < Pair::size; ++i)
+            if (n[i] * l[i] < 0.0)
+                n[i] = 0.0;
+
+        next[0] = Pair::load (n.data());
+    }
+
+    double gain, rising, falling;
+};
+
+/** Diodes that hold a node between two voltages. Port: that node to ground. */
+struct Rails
+{
+    static constexpr size_t ports = 1;
+    static constexpr double saturation = 8.0e-16;
+
+    Rails (double low, double high) : bottom (low), top (high), junction (1.0, saturation) {}
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto perVolt = Pair (1.0 / thermalVoltage);
+        const auto a = junctionExp ((v[0] - Pair (top)) * perVolt) * Pair (saturation), b = junctionExp ((Pair (bottom) - v[0]) * perVolt) * Pair (saturation);
+        s.current[0] = a - b;
+        s.slope[0][0] = (a + b) * perVolt + Pair (1.0e-12);
+    }
+
+    void limit (Pair* next, const Pair* last) const
+    {
+        next[0] = limitJunction (junction, next[0] - Pair (top), last[0] - Pair (top)) + Pair (top);
+        next[0] = Pair (bottom) - limitJunction (junction, Pair (bottom) - next[0], Pair (bottom) - last[0]);
+    }
+
+    double bottom, top;
+    JunctionLimit junction;
+};
+
 /** N-channel junction FET that always has enough voltage across it. Port: gate - source, drain current. */
 struct Jfet
 {
@@ -135,6 +238,59 @@ struct Jfet
     void limit (Pair*, const Pair*) const {}
 
     double beta, threshold;     // A/V^2, V
+};
+
+/** The same with all of its curves, for amplifiers that run out of supply. Ports: gate - source, without a
+    current, and drain - source, with the drain current. */
+struct JfetAmplifier
+{
+    static constexpr size_t ports = 2;
+
+    void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        const auto open = max (v[0] - Pair (threshold), Pair (0.0)), used = min (v[1], open);
+        s.current[0] = Pair (0.0);
+        s.current[1] = Pair (beta) * used * (open + open - used);
+        s.slope[0][0] = s.slope[0][1] = Pair (0.0);
+        s.slope[1][0] = Pair (2.0 * beta) * used;
+        s.slope[1][1] = Pair (2.0 * beta) * (open - used);
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    double beta, threshold;     // A/V^2, V
+};
+
+/** An inverter of a CMOS logic chip, used as an amplifier: one transistor pulls the output up, one pulls it down,
+    and both are always partly on. Ports: input - ground, without a current, and output - ground. */
+struct CmosInverter
+{
+    static constexpr size_t ports = 2;
+
+    void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        const auto down = half (v[0], v[1]), up = half (Pair (supply) - v[0], Pair (supply) - v[1]);
+        s.current[0] = Pair (0.0);
+        s.current[1] = down.current - up.current;
+        s.slope[0][0] = s.slope[0][1] = Pair (0.0);
+        s.slope[1][0] = down.perGate + up.perGate;
+        s.slope[1][1] = down.perDrain + up.perDrain;
+    }
+
+    /** The gain of several in a row would throw the solver far beyond the supply. */
+    void limit (Pair* next, const Pair*) const          { next[1] = max (min (next[1], Pair (supply + 0.5)), Pair (-0.5)); }
+
+    double supply, beta, threshold, perVolt;            // V, A/V^2, V, rise of the current with the voltage across a transistor
+
+private:
+    struct Half { Pair current, perGate, perDrain; };
+
+    Half half (Pair gate, Pair drain) const
+    {
+        const auto open = max (gate - Pair (threshold), Pair (0.0)), used = min (drain, open), longer = Pair (1.0) + Pair (perVolt) * drain;
+        const auto flat = Pair (beta) * used * (open + open - used);
+        return { flat * longer, Pair (2.0 * beta) * used * longer, Pair (2.0 * beta) * (open - used) * longer + flat * Pair (perVolt) + Pair (1.0e-9) };
+    }
 };
 
 /** Bipolar transistor. Two ports, for a PNP: emitter to base, with the base current, and collector to base, with

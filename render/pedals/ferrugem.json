@@ -1,0 +1,19 @@
+{
+  "name": "Ferrugem",
+  "title": "ferrugem",
+  "title_y": -0.35,
+  "subtitle": "SLOW-CHIP DISTORTION",
+  "brand_x": -3.6,
+  "finish": {
+    "type": "worn_powder_coat",
+    "color": [0.020, 0.019, 0.019]
+  },
+  "knobs": [
+    { "id": "distortion", "label": "DISTORTION", "x": -3.7, "y": 4.3 },
+    { "id": "filter",     "label": "FILTER",     "x":  0.0, "y": 4.3 },
+    { "id": "volume",     "label": "VOLUME",     "x":  3.7, "y": 4.3 }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+  ]
+}

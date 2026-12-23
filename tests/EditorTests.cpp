@@ -59,7 +59,7 @@ void layout()
         checkNear (plugin.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
 
         const auto pedals = pedalsOf (editor);
-        check (pedals.size() == 9, "every pedal is shown" + where);
+        check (pedals.size() == 15, "every pedal is shown" + where);
         std::map<juce::String, int> controls;
 
         for (auto* pedal : pedals)
@@ -76,7 +76,8 @@ void layout()
         }
 
         check (controls["aperto"] == 10 && controls["hairy"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
-                   && controls["turbina"] == 4 && controls["saudade"] == 6 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
+                   && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["abismo"] == 5 && controls["deriva"] == 8 && controls["enxame"] == 12 && controls["eterno"] == 6
+                   && controls["saudade"] == 6 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
     }
 }
 
@@ -105,7 +106,7 @@ void controlsMoveParameters()
         }
     });
 
-    check (knobs == 6 + 7 + 4 + 3 + 7 + 4 + 2 + 3 + 8 + 9, "every knob is connected, found " + juce::String (knobs));
+    check (knobs == 6 + 7 + 4 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 6 + 8 + 2, "every knob is connected, found " + juce::String (knobs));
 }
 
 void changingTheBoard()
@@ -123,7 +124,7 @@ void changingTheBoard()
         return ids.joinIntoString (",");
     };
 
-    check (shown() == "aperto,crista,fado,bruto,hairy,turbina,saudade,neblina,feitio", "pedals are shown in order");
+    check (shown() == "aperto,abismo,crista,fado,ferrugem,bruto,hairy,enxame,turbina,espiral,deriva,eterno,saudade,neblina,feitio", "pedals are shown in order");
     plugin.setBoard ({ "aperto", "hairy" });
     check (shown() == "aperto,hairy", "taking pedals off leaves the others in order");
 
@@ -293,7 +294,7 @@ int saveScreenshots (const juce::File& folder)
     auto ok = true;
 
     // Something to see on the meters.
-    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "hairy_on", 1.0f }, { "turbina_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
+    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "hairy_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "deriva_on", 1.0f }, { "eterno_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
     auto& plugin = rig.plugin;
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
@@ -307,18 +308,14 @@ int saveScreenshots (const juce::File& folder)
 
     plugin.setUiScale (1.0f);
     {
+        // All pedals, three at a time.
         Editor editor (plugin);
-        editor.board.step (1);
-        editor.board.finishMoving();
-        for (int i = 0; i < 2; ++i)
-            editor.board.step (1), editor.board.finishMoving();
-        ok = ok && savePng (editor, folder.getChildFile ("board_middle.png"));
-    }
-    {
-        Editor editor (plugin);
-        for (int i = 0; i < 20; ++i)
-            editor.board.step (1), editor.board.finishMoving();
-        ok = ok && savePng (editor, folder.getChildFile ("board_end.png"));
+        for (int page = 1; page <= (int) (barulheira::pedalTypes().size() + 2) / 3; ++page)
+        {
+            ok = ok && savePng (editor, folder.getChildFile ("board_page_" + juce::String (page) + ".png"));
+            for (int i = 0; i < 3; ++i)
+                editor.board.step (1), editor.board.finishMoving();
+        }
     }
     {
         Editor editor (plugin);

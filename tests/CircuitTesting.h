@@ -48,6 +48,7 @@ struct Subject
     Settings typical, loudest;
     std::vector<std::pair<double, double>> aliasing;    // tone in Hz, limit in dB
     double costLimit;
+    int parts = 1;          // see spectrum()
 };
 
 /** Left and right are solved together. One side may not be heard in the other. */

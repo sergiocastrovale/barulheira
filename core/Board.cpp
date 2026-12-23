@@ -103,7 +103,7 @@ void Board::reset()
         pedal->reset();
 }
 
-void Board::process (juce::AudioBuffer<float>& block)
+void Board::process (juce::AudioBuffer<float>& block, const Transport& transport)
 {
     if (changed)
     {
@@ -135,7 +135,7 @@ void Board::process (juce::AudioBuffer<float>& block)
     }
 
     for (size_t i = 0; i < sounding.count; ++i)
-        pedals[sounding.pedal[i]]->process (block);
+        pedals[sounding.pedal[i]]->process (block, transport);
 
     if (fade.isSmoothing())
         fade.applyGain (block, block.getNumSamples());

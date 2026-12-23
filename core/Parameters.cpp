@@ -38,19 +38,21 @@ void ParameterList::percentAs (const juce::String& id, const juce::String& label
 {
     const auto toText = [toNumber] (float v, int)
     {
-        const auto x = toNumber (0.01f * v);
-        return juce::String (x, std::abs (x) < 9.95 ? 1 : 0);
+        const auto x = toNumber (0.01f * v), size = std::abs (x);
+        return std::isfinite (x) ? juce::String (x, size > 0.0 && size < 0.995 ? 2 : size < 9.95 ? 1 : 0) : juce::String ("off");
     };
 
     // The closest position of the knob, wherever that is.
     const auto toValue = [toNumber] (const juce::String& text)
     {
         const auto wanted = text.getDoubleValue();
+        const auto distance = [&] (float percent) { return std::abs (toNumber (0.01f * percent) - wanted); };
         auto best = 0.0f;
 
-        for (int i = 1; i <= 1000; ++i)
-            if (std::abs (toNumber (0.001f * (float) i) - wanted) < std::abs (toNumber (0.01f * best) - wanted))
-                best = 0.1f * (float) i;
+        if (! text.containsIgnoreCase ("off"))
+            for (int i = 1; i <= 1000; ++i)
+                if (distance (0.1f * (float) i) < distance (best))
+                    best = 0.1f * (float) i;
 
         return best;
     };

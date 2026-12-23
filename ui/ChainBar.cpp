@@ -60,7 +60,7 @@ juce::Rectangle<float> ChainBar::iconBounds (int index) const
     // In the middle of the window, unless that would cover the name on the left.
     const auto width = pitch() * (float) icons.size(), half = 0.5f * (width + iconWidth) + cableLength() + labels;
     const auto first = juce::jmax (0.5f * (float) getWidth(), brandWidth + half) - 0.5f * width;
-    return juce::Rectangle<float> (iconWidth, iconHeight).withCentre ({ first + pitch() * (float) index, 0.5f * (float) getHeight() - 8.0f });
+    return (juce::Rectangle<float> (iconWidth, iconHeight) * iconScale()).withCentre ({ first + pitch() * (float) index, 0.5f * (float) getHeight() - 8.0f });
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
@@ -97,14 +97,14 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
 
     g.setColour (juce::Colours::black.withAlpha (0.75f));
     for (const auto& knob : icon.layout.knobs)
-        dot (at (knob.centre), 7.5f);
+        dot (at (knob.centre), 7.5f * iconScale());
 
     g.setColour (juce::Colours::lightgrey.withAlpha (icon.on ? 0.95f : 0.5f));
     for (const auto& footswitch : icon.layout.footswitches)
-        dot (at (footswitch.centre), 7.0f);
+        dot (at (footswitch.centre), 7.0f * iconScale());
 
     g.setColour (icon.on ? colour::text : colour::dim);
-    g.setFont (Look::label (14.0f));
+    g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
     g.drawText (icon.name, area.withY (area.getBottom() + 3.0f).withHeight (17.0f).expanded (20.0f, 0.0f), juce::Justification::centred);
 
     const auto led = juce::Rectangle<float> (5.0f, 5.0f).withCentre ({ area.getCentreX(), area.getBottom() - 10.0f });

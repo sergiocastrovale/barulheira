@@ -29,7 +29,7 @@ public:
     Pedal* find (const juce::String& id) const;
 
     void prepare (double sampleRate, int maximumBlock, int channels);
-    void process (juce::AudioBuffer<float>&);
+    void process (juce::AudioBuffer<float>&, const Transport& = {});
     void reset();
 
     /** Delay of the wanted board, and of the one that is sounding right now. They differ only during a swap. */

@@ -1,0 +1,23 @@
+{
+  "name": "Deriva",
+  "title": "deriva",
+  "subtitle": "RANDOM DRIFT + LOW-PASS GATE",
+  "brand_x": -3.6,
+  "print": [0.003, 0.004, 0.006],
+  "finish": {
+    "type": "metallic_paint",
+    "color": [0.42, 0.36, 0.26],
+    "flake_color": [0.82, 0.74, 0.58]
+  },
+  "knobs": [
+    { "id": "rate",   "label": "RATE",   "x": -3.7, "y": 5.05 },
+    { "id": "damp",   "label": "DAMP",   "x":  0.0, "y": 5.05 },
+    { "id": "depth",  "label": "DEPTH",  "x":  3.7, "y": 5.05 },
+    { "id": "lpg",    "label": "LPG",    "x": -3.7, "y": 1.55 },
+    { "id": "mix",    "label": "MIX",    "x":  0.0, "y": 1.55 },
+    { "id": "volume", "label": "VOLUME", "x":  3.7, "y": 1.55 }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+  ]
+}

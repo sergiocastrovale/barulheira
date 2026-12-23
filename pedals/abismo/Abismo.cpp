@@ -1,0 +1,32 @@
+#include "Abismo.h"
+#include "AbismoAssets.h"
+#include "AbismoLayout.h"
+
+namespace barulheira
+{
+Abismo::Abismo (ParameterState& state) : CircuitPedal (state, "abismo", { "oct2", "direct", "oct1" })
+{
+}
+
+PedalType Abismo::type()
+{
+    return { "abismo", "Abismo", juce::Colour (0xff8a5226), false,
+             [] (ParameterList& p)
+             {
+                 p.onOff   ("on",     "On",       false);
+                 p.percent ("oct2",   "Octave 2", 0.0f);
+                 p.percent ("direct", "Direct",   65.0f);
+                 p.percent ("oct1",   "Octave 1", 75.0f);
+             },
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Abismo> (state); } };
+}
+
+PedalLayout Abismo::createLayout()
+{
+    namespace at = abismo_layout;
+
+    return { juce::ImageCache::getFromMemory (AbismoAssets::enclosure_png, AbismoAssets::enclosure_pngSize),
+             { { "oct2", at::oct2 }, { "direct", at::direct }, { "oct1", at::oct1 } },
+             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+}
+}

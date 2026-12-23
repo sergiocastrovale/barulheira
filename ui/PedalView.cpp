@@ -51,9 +51,14 @@ void PedalView::add (ParameterState& params, std::unique_ptr<juce::Slider> slide
 
     slider->setTitle (parameter->getName (64));
     slider->setPopupDisplayEnabled (true, true, this, 1200);
-    slider->setTextValueSuffix (" " + parameter->getLabel());
     place (*slider, frameSize, centre);
     auto attachment = std::make_unique<State::SliderAttachment> (params, parameter->getParameterID(), *slider);
+    // Only numbers have a unit, words like "off" do not.
+    slider->textFromValueFunction = [text = slider->textFromValueFunction, unit = " " + parameter->getLabel()] (double value)
+    {
+        const auto shown = text (value);
+        return juce::CharacterFunctions::isDigit (shown.getLastCharacter()) ? shown + unit : shown;
+    };
     slider->setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
     knobs.push_back ({ std::move (slider), std::move (attachment) });
 }

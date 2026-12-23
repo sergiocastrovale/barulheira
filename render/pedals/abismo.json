@@ -1,0 +1,20 @@
+{
+  "name": "Abismo",
+  "title": "abismo",
+  "title_y": -0.35,
+  "subtitle": "ONE + TWO OCTAVES DOWN",
+  "brand_x": -3.6,
+  "finish": {
+    "type": "metallic_paint",
+    "color": [0.055, 0.020, 0.006],
+    "flake_color": [0.36, 0.15, 0.045]
+  },
+  "knobs": [
+    { "id": "oct2",   "label": "OCT 2",  "x": -3.7, "y": 4.3 },
+    { "id": "direct", "label": "DIRECT", "x":  0.0, "y": 4.3 },
+    { "id": "oct1",   "label": "OCT 1",  "x":  3.7, "y": 4.3 }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+  ]
+}

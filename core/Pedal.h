@@ -8,6 +8,14 @@
 
 namespace barulheira
 {
+/** Where the DAW is in the song. */
+struct Transport
+{
+    double beatsPerMinute = 0.0;            // 0: the DAW does not tell
+    double beat = 0.0;                      // quarter notes since the start of the song
+    bool playing = false;
+};
+
 /** One effect on the board: its sound and its panel.
 
     A pedal implements prepareEffect(), processEffect(), resetEffect() and createLayout().
@@ -24,8 +32,9 @@ public:
     /** Allocates everything. Call while no audio is running. */
     void prepare (double sampleRate, int maximumBlock, int channels);
 
-    /** Processes at most maximumBlock samples in place. While switched off this only delays. */
-    void process (juce::AudioBuffer<float>&);
+    /** Processes at most maximumBlock samples in place. While switched off this only delays.
+        The transport tells the position of the first sample. */
+    void process (juce::AudioBuffer<float>&, const Transport& = {});
 
     /** Forgets the past and jumps to the present knob positions. Safe while audio is running. */
     void reset();
@@ -40,6 +49,9 @@ protected:
     /** Sizes from the last prepare(). */
     double sampleRate = 48000.0;
     int maximumBlock = 0, channels = 0;
+
+    /** Valid in processEffect(). */
+    Transport transport;
 
     virtual void prepareEffect() = 0;
     virtual void processEffect (juce::AudioBuffer<float>&) = 0;

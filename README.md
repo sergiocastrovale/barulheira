@@ -7,11 +7,17 @@ An open source pedalboard for guitar and bass. One VST3 plugin for Windows, macO
 | Pedal | What it does |
 |---|---|
 | **[Aperto](#aperto)** | Compressor and clean boost on separate footswitches, with a three-band EQ |
+| **[Abismo](#abismo)** | One and two octaves down, after the Boss OC-2 |
 | **[Crista](#crista)** | Overdrive with three kinds of clipping, after the EarthQuaker Devices Plumes |
 | **[Fado](#fado)** | Dynamic overdrive built from FETs and transistors, after the Boss BD-2 |
+| **[Ferrugem](#ferrugem)** | Gritty distortion with a slow chip, after the ProCo RAT |
 | **[Bruto](#bruto)** | High-gain amp-style distortion, after the Friedman BE-OD |
 | **[Hairy](#hairy)** | Russian-style fuzz with blend, gate and parametric mids, modelled part by part |
+| **[Enxame](#enxame)** | Fuzz, locked oscillator and subharmonics, after the EarthQuaker Devices Data Corrupter |
 | **[Turbina](#turbina)** | Analog flanger with two knobs, after the MXR Micro Flanger |
+| **[Espiral](#espiral)** | Phaser with 4 to 12 stages, endless rise and fall, and steps, after the Boss PH-3 |
+| **[Deriva](#deriva)** | Random pitch drift and a low-pass that follows your playing, after the Fairfield Circuitry Shallow Water |
+| **[Eterno](#eterno)** | Holds a note or chord while you play over it, after the Electro-Harmonix Freeze |
 | **[Saudade](#saudade)** | Analog echo with modulation, after the Electro-Harmonix Memory Toy |
 | **[Neblina](#neblina)** | Plate, room and spring reverb with shimmer, after the Strymon blueSky |
 | **[Feitio](#feitio)** | Ambience and micro-looper on one shared clock, after the Chase Bliss MOOD MKII |
@@ -55,6 +61,17 @@ Signal path: Comp, Boost, EQ. No added latency.
 | Bass, Mid, Treble | ±12 dB | 100 Hz shelf, 650 Hz bell, 3.5 kHz shelf. Always on, exactly flat at noon |
 
 The Comp light dims as the compressor works harder.
+
+## Abismo
+
+After the Boss OC-2 of 1982. Play one note at a time: chords make it stumble, like the original.
+
+| Control | Range | Notes |
+|---|---|---|
+| Oct 1, Oct 2 | 0 to 100% | One and two octaves down |
+| Direct | 0 to 100% | The clean signal |
+
+How close is it? The circuit follows Boss's own service notes, part by part, and the sound differs from a SPICE simulation by -44 to -72 dB. The notes also list measured levels. Five of six agree within 1 dB. The sixth, two octaves down from a very quiet note, is 2.4 dB too low.
 
 ## Crista, Fado and Bruto
 
@@ -100,6 +117,18 @@ After the Friedman BE-OD.
 
 Crista, Fado and Bruto are independent projects. They are not made, endorsed or checked by EarthQuaker Devices, Boss or Friedman Amplification. Plumes is a trademark of EarthQuaker Devices LLC, Boss and Blues Driver are trademarks of Roland Corporation, and Friedman and BE-OD are trademarks of their owner.
 
+## Ferrugem
+
+After the ProCo RAT with the LM308 chip.
+
+| Control | Range | Notes |
+|---|---|---|
+| Distortion | 0 to 100% | From nearly clean to fuzz |
+| Filter | 0 to 100% | The more, the darker, as on the original |
+| Volume | 0 to 100% | |
+
+How close is it? Two independent drawings of the circuit agree on every part, and the sound differs from a SPICE simulation by -66 dB or less. The LM308 is slower than other chips, which is a large part of the sound. Its speed is read from the data sheet.
+
 ## Hairy
 
 Inspired by the Electro-Harmonix Sovtek Deluxe Big Muff Pi. Signal path: fuzz, Mids, Blend, Volume, Gate. Delays the signal by less than half a millisecond, which the DAW compensates.
@@ -123,11 +152,70 @@ How close is it?
 
 Hairy is an independent project. It is not made, endorsed or checked by Electro-Harmonix. Sovtek, Big Muff and Electro-Harmonix are trademarks of New Sensor Corporation.
 
+## Enxame
+
+After the EarthQuaker Devices Data Corrupter. It takes one note at a time, makes a square wave of it, and locks an oscillator to that. Chords are chaos, by design.
+
+| Control | Range | Notes |
+|---|---|---|
+| Square, Sub, Osc, Level | 0 to 100% | The three voices and all of it |
+| Osc Interval | x1 to x8 | From the note to three octaves above |
+| Sub Interval | /2 to /9 | From one octave to three octaves and a second below |
+| Osc Root | Unison, -1, -2 octaves | Where the oscillator starts counting |
+| Sub Root | Unison, Osc | The sub follows your note or the oscillator |
+| Pitch | Vibrato, Glide | How the oscillator gets to a new note: swinging or sliding |
+| Rate | 0 to 100% | How fast |
+
+How close is it? The circuit is that of the Madbean Tone Virus, a published clone with the same controls. All intervals are exact. How fast the oscillator slides and swings rests on our estimate of its chip, which runs outside its data sheet here.
+
 ## Turbina
 
 After the MXR M152 Micro Flanger of 1981. Rate and Regeneration as on the original: one sweep takes from 5 seconds to a fifth of a second, and Regeneration goes from a gentle swirl to a jet engine.
 
 How close is it? The circuit follows MXR's own factory drawing, part by part: both amplifiers, both filters, the delay chip that takes samples on its own clock, and the oscillator that moves that clock. The sound differs from a SPICE simulation by -33 to -64 dB, and the sweep by 2% at most. What the drawing does not tell is how fast the clock runs, so two values are fitted to the 0.39 to 4 ms of the manual. The manual prints the shorter time as 3.9 microseconds, which no such chip can do.
+
+## Espiral
+
+After the Boss PH-3.
+
+| Control | Range | Notes |
+|---|---|---|
+| Rate | off, 16 to 0.2 s per cycle | Off holds the filter still at its lowest point |
+| Depth | 0 to 100% | How far the filter moves. In Fall and Rise: how strong it is |
+| Res | 0 to 100% | Sharper and more vocal |
+| Stage | 4, 8, 10, 12, Fall, Rise, Step | Fall and Rise never seem to end. Step jumps |
+| Sync | on/off | Locks the cycle to the closest note length of the song |
+
+How close is it? The PH-3 is digital and its program is not public. The modes and the tempo come from the manual. The sweep and the resonance of the 4 and 8 stage modes, and the whole Rise mode, were measured in the demo recordings that Boss publishes. The 10 and 12 stage modes and Step are in none of them, so those are judged. The original distorts at high Res, this one does not.
+
+## Deriva
+
+After the Fairfield Circuitry Shallow Water.
+
+| Control | Range | Notes |
+|---|---|---|
+| Rate | 0 to 100% | How often the pitch goes somewhere else, at random |
+| Damp | 0 to 100% | Smooths these steps |
+| Depth | 0 to 100% | How far they go |
+| LPG | 0 to 100% | How easily your playing opens the low-pass. A bass needs 65% or more |
+| Mix, Volume | 0 to 100% | |
+
+How close is it? The circuit is that of the PedalPCB Low Tide, a published clone. It differs from a SPICE simulation by -47 to -113 dB while the pitch stands still. The random steps come from a processor whose program is not public, so their timing is ours.
+
+## Eterno
+
+After the Electro-Harmonix Freeze. The clean signal always passes, the held sound is added.
+
+| Control | Range | Notes |
+|---|---|---|
+| Level | 0 to 100% | Of the held sound. 70% is as loud as you played it |
+| Mode: Fast, Slow | | Holds while Hold is on. Slow fades in and out |
+| Mode: Latch | | Every click on Hold takes the present sound instead of the old one. A double click ends it |
+| Hold | on/off | Automate it, or map it to a foot controller in your DAW |
+
+Press Hold a moment after the attack, not on it: it takes the last sixth of a second.
+
+How close is it? The modes and times come from the manual. The program inside the original is secret, so the way ours holds a sound is our own.
 
 ## Saudade
 
@@ -177,7 +265,9 @@ After the Chase Bliss MOOD MKII. Two channels that feed each other: a wet channe
 
 How close is it? Clock steps, loop lengths, speeds and what every control does come from the manuals. The algorithms are ours. The hidden options, the Classic mode and the ramping of the original are not there.
 
-Turbina, Saudade, Neblina and Feitio are independent projects. They are not made, endorsed or checked by Dunlop, Electro-Harmonix, Strymon or Chase Bliss. MXR and Micro Flanger are trademarks of Dunlop Manufacturing, Memory Toy and Memory Man of New Sensor Corporation, Strymon and blueSky of Strymon, and Chase Bliss and MOOD of Chase Bliss Audio. None of the pedals was measured against a real unit.
+Turbina, Espiral, Saudade, Neblina and Feitio are independent projects. They are not made, endorsed or checked by Dunlop, Boss, Electro-Harmonix, Strymon or Chase Bliss. MXR and Micro Flanger are trademarks of Dunlop Manufacturing, Boss of Roland Corporation, Memory Toy and Memory Man of New Sensor Corporation, Strymon and blueSky of Strymon, and Chase Bliss and MOOD of Chase Bliss Audio. None of the pedals was measured against a real unit.
+
+The same is true for Abismo, Ferrugem, Enxame, Deriva and Eterno, and for ProCo, EarthQuaker Devices and Fairfield Circuitry. Boss is a trademark of Roland Corporation, RAT of its owner, Data Corrupter of EarthQuaker Devices LLC, Shallow Water of Fairfield Circuitry, and Freeze and Electro-Harmonix of New Sensor Corporation.
 
 ## Install
 

@@ -31,8 +31,9 @@ void Pedal::reset()
     asleep = false;
 }
 
-void Pedal::process (juce::AudioBuffer<float>& block)
+void Pedal::process (juce::AudioBuffer<float>& block, const Transport& position)
 {
+    transport = position;
     const auto length = block.getNumSamples(), used = block.getNumChannels();
     jassert (length <= maximumBlock && used <= channels);
 

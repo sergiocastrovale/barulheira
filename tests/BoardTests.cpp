@@ -4,7 +4,7 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" }, everyPedal { "aperto", "crista", "fado", "bruto", "hairy", "turbina", "saudade", "neblina", "feitio" };
+const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" }, everyPedal { "aperto", "abismo", "crista", "fado", "ferrugem", "bruto", "hairy", "enxame", "turbina", "espiral", "deriva", "eterno", "saudade", "neblina", "feitio" };
 
 const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "hairy_on", 1.0f } };
 
@@ -145,7 +145,8 @@ void typedValues()
 {
     const barulheira::Plugin plugin (noPresets());
 
-    for (const auto& [id, text, shown] : { std::tuple { "saudade_delay", "290", "290" }, { "neblina_predelay", "75", "75" }, { "feitio_clock", "16", "16" }, { "feitio_clock", "2", "2.0" } })
+    for (const auto& [id, text, shown] : { std::tuple { "saudade_delay", "290", "290" }, { "neblina_predelay", "75", "75" }, { "feitio_clock", "16", "16" }, { "feitio_clock", "2", "2.0" },
+                                           { "espiral_rate", "3.5", "3.5" }, { "espiral_rate", "0.25", "0.25" }, { "espiral_rate", "off", "off" } })
     {
         const auto* p = plugin.params.getParameter (id);
         check (p->getText (p->getValueForText (text), 64) == shown, juce::String (id) + " understands " + text + ", shows " + p->getText (p->getValueForText (text), 64));
@@ -272,7 +273,8 @@ void pluginChecks (double)
 
 void cost (double)
 {
-    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 60.0);
+    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "deriva_on", 1.0f }, { "eterno_on", 1.0f },
+                                                     { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 75.0);
     processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f } }, 0.7);
 }
 }

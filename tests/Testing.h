@@ -193,13 +193,14 @@ inline double maxStep (const Buffer& b, int from, int to)
 
 struct Spectrum { double harmonicsDb, restDb; std::vector<double> harmonicDb; };
 
-/** Plays a steady tone and splits the audible output into its harmonics and everything else, which is aliasing. */
-inline Spectrum spectrum (const juce::String& pedal, double rate, double wantedHz, double peakDb, const Settings& settings)
+/** Plays a steady tone and splits the audible output into its harmonics and everything else, which is aliasing.
+    Pedals that go down by octaves need the harmonics of a part of the tone: 2 for one octave, 4 for two. */
+inline Spectrum spectrum (const juce::String& pedal, double rate, double wantedHz, double peakDb, const Settings& settings, int parts = 1)
 {
     constexpr int order = 15, n = 1 << order;
-    const auto bin = (int) std::round (wantedHz * n / rate) | 1;
+    const auto bin = (int) std::round (wantedHz * n / rate / parts) | 1;
     Rig rig (pedal, rate, 1, 512, settings);
-    auto audio = sine (rate, 1, 1.0 + n / rate, bin * rate / n, peakDb);
+    auto audio = sine (rate, 1, 1.0 + n / rate, parts * bin * rate / n, peakDb);
     rig.run (audio);
 
     std::vector<float> data ((size_t) (2 * n), 0.0f);
@@ -289,6 +290,17 @@ inline void blockSizeIndependence (const juce::String& pedal, double rate, const
     check (maxDifference (audio, reference) <= tolerance, "same output with a block larger than announced");
 }
 
+/** Reports what ten seconds of sound took, given the time when that began. */
+inline void reportCost (double start, const juce::String& what, double limitPercent)
+{
+    const auto percent = (juce::Time::getMillisecondCounterHiRes() - start) / 10000.0 * 100.0;
+    std::cout << "CPU: " << juce::String (percent, 2) << "% of one core, stereo 48 kHz, " << what << std::endl;
+
+    // Machines shared with others, like those of GitHub, cannot measure speed. There it is only reported.
+    if (juce::SystemStats::getEnvironmentVariable ("CI", {}).isEmpty())
+        check (percent < limitPercent, what + " uses less than " + juce::String (limitPercent) + "% of one core");
+}
+
 /** Plays decaying chords with some hiss, different on the left and right, which is the expensive case. */
 inline void processingCost (const juce::String& pedal, const juce::String& what, const Settings& settings, double limitPercent)
 {
@@ -307,12 +319,7 @@ inline void processingCost (const juce::String& pedal, const juce::String& what,
 
     const auto start = juce::Time::getMillisecondCounterHiRes();
     rig.run (audio);
-    const auto percent = (juce::Time::getMillisecondCounterHiRes() - start) / 10000.0 * 100.0;
-    std::cout << "CPU: " << juce::String (percent, 2) << "% of one core, stereo 48 kHz, " << what << std::endl;
-
-    // Machines shared with others, like those of GitHub, cannot measure speed. There it is only reported.
-    if (juce::SystemStats::getEnvironmentVariable ("CI", {}).isEmpty())
-        check (percent < limitPercent, what + " uses less than " + juce::String (limitPercent) + "% of one core");
+    reportCost (start, what, limitPercent);
 }
 
 inline bool readWav (const juce::File& file, Buffer& buffer, double& rate)

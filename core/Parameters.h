@@ -21,7 +21,8 @@ public:
     void choice (const juce::String& id, const juce::String& label, const juce::StringArray& choices, int defaultIndex);
     void percent (const juce::String& id, const juce::String& label, float defaultPercent);
 
-    /** Stored as percent, but shown and typed as what it stands for, like milliseconds. toNumber gets 0...1. */
+    /** Stored as percent, but shown and typed as what it stands for, like milliseconds. toNumber gets 0...1.
+        Infinity is shown as "off". */
     void percentAs (const juce::String& id, const juce::String& label, float defaultPercent, const juce::String& unit, double (*toNumber) (float));
     void decibels (const juce::String& id, const juce::String& label, float low, float high, float defaultDb);
     void hertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz);

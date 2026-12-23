@@ -24,6 +24,8 @@ public:
 
     float pitch() const;
     float cableLength() const;
+    /** Of full size. Smaller when many pedals leave too little room. */
+    float iconScale() const                                     { return juce::jmin (1.0f, pitch() / 70.0f); }
     juce::Rectangle<float> iconBounds (int index) const;        // index == number of pedals: the + button
     juce::Rectangle<float> removeBounds (int index) const;
 

@@ -1,18 +1,27 @@
-// Measures the pedals that are nothing but their circuit: Crista, Fado and Bruto.
+// Measures the pedals that are nothing but their circuit: Abismo, Crista, Fado, Ferrugem and Bruto.
 
 #include "CircuitTesting.h"
 
+#include "AbismoCircuit.h"
 #include "BrutoCircuit.h"
 #include "CristaCircuit.h"
 #include "FadoCircuit.h"
+#include "FerrugemCircuit.h"
 
 namespace
 {
+using barulheira::AbismoCircuit;
 using barulheira::BrutoCircuit;
 using barulheira::CristaCircuit;
 using barulheira::FadoCircuit;
+using barulheira::FerrugemCircuit;
 
 //==============================================================================
+const Subject abismo { "abismo",
+                       { { "oct2", 50.0f }, { "direct", 60.0f }, { "oct1", 70.0f } },
+                       { { "oct2", 100.0f }, { "direct", 100.0f }, { "oct1", 100.0f } },
+                       { { 110.0, -88.0 }, { 440.0, -84.0 }, { 880.0, -72.0 } }, 9.0, 4 };
+
 const Subject crista { "crista",
                        { { "level", 50.0f }, { "tone", 50.0f }, { "gain", 60.0f }, { "clipping", 0.0f } },
                        { { "level", 100.0f }, { "tone", 100.0f }, { "gain", 100.0f }, { "clipping", 1.0f } },
@@ -23,6 +32,11 @@ const Subject fado { "fado",
                      { { "level", 100.0f }, { "tone", 100.0f }, { "gain", 100.0f } },
                      { { 440.0, -68.0 }, { 1318.5, -54.0 }, { 2637.0, -48.0 } }, 25.0 };
 
+const Subject ferrugem { "ferrugem",
+                         { { "distortion", 60.0f }, { "filter", 40.0f }, { "volume", 50.0f } },
+                         { { "distortion", 100.0f }, { "filter", 0.0f }, { "volume", 100.0f } },
+                         { { 440.0, -86.0 }, { 1318.5, -70.0 }, { 2637.0, -64.0 } }, 9.0 };
+
 const Subject bruto { "bruto",
                       { { "volume", 50.0f }, { "bass", 50.0f }, { "treble", 50.0f }, { "presence", 50.0f }, { "tight", 40.0f }, { "gain", 60.0f }, { "trim", 50.0f } },
                       { { "volume", 100.0f }, { "bass", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "tight", 0.0f }, { "gain", 100.0f }, { "trim", 100.0f } },
@@ -32,7 +46,7 @@ void aliasing (const Subject& s, double rate)
 {
     for (const auto& [hz, limit] : s.aliasing)
     {
-        const auto measured = spectrum (s.id, rate, hz, -12.0, s.loudest).restDb;
+        const auto measured = spectrum (s.id, rate, hz, -12.0, s.loudest, s.parts).restDb;
         const auto where = "aliasing of " + s.id + " at " + juce::String (rate) + ", " + juce::String (hz) + " Hz: " + juce::String (measured, 1) + " dB";
         std::cout << where << std::endl;
         check (measured < limit, where);
@@ -102,6 +116,59 @@ void fadoChecks (double rate)
     ears.between (ears.level ({ { "tone", 0.0f } }, 110.0) - ears.level ({ { "tone", 0.0f } }, 700.0), -6.0, 14.0, "110 Hz against 700 Hz");
 }
 
+void abismoChecks (double rate)
+{
+    checksFor (abismo, rate);
+    const Listener ears { abismo, rate };
+    const Settings nothing { { "oct2", 0.0f }, { "direct", 0.0f }, { "oct1", 0.0f } };
+    ears.between (ears.level (nothing, 440.0), -300.0, -100.0, "All knobs at zero");
+
+    // The table in the service notes: 600 Hz, one knob at maximum, levels in dBm, where 0 is 0.775 V. We play peaks, 1.0 is 1 V.
+    for (const auto& [knob, parts, input, expected, tolerance] : std::vector<std::tuple<const char*, int, double, double, double>> {
+             { "direct", 1, -20.0, -18.0, 1.0 }, { "oct1", 2, -20.0, -21.0, 1.0 }, { "oct2", 4, -20.0, -24.5, 1.0 },
+             { "direct", 1, -50.0, -48.0, 1.0 }, { "oct1", 2, -50.0, -54.5, 1.0 }, { "oct2", 4, -50.0, -61.0, 3.0 } })
+    {
+        if (rate > 100000.0)
+            break;                                      // spectrum() would play 633 Hz
+
+        const auto dbm = spectrum ("abismo", rate, 600.0, input + 0.79, with (nothing, { { knob, 100.0f } }), parts).harmonicsDb - 0.79;
+        checkNear (dbm, expected, tolerance, "level in the service notes, " + juce::String (knob) + " from " + juce::String (input) + " dBm at " + juce::String (rate));
+    }
+
+    // Their lowest input: 60 dB below 0.775 V, at 250 Hz.
+    check (spectrum ("abismo", rate, 250.0, -59.2, with (nothing, { { "oct1", 100.0f } }), 2).harmonicDb[0] > -70.0, "still finds the octave at -60 dBm at " + juce::String (rate));
+
+    // From the low B of a bass to the high E of a guitar. Every note has to come out one and two octaves lower, and nothing else.
+    for (const auto hz : { 30.87, 41.2, 82.41, 110.0, 196.0, 329.63, 659.26, 987.77, 1318.5 })
+    {
+        for (const auto parts : { 2, 4 })
+        {
+            if (hz / parts < 5.0 * rate / 32768.0)
+                continue;                               // too low to be told from its neighbours at this rate
+
+            const auto measured = spectrum ("abismo", rate, hz, -14.0, with (nothing, { { parts == 2 ? "oct1" : "oct2", 100.0f } }), parts);
+            const auto where = juce::String (hz) + " Hz, " + juce::String (parts == 2 ? "one octave" : "two octaves") + " down at " + juce::String (rate);
+            std::cout << where << ": " << juce::String (measured.harmonicDb[0], 1) << " dB, next " << juce::String (measured.harmonicDb[1], 1) << " and " << juce::String (measured.harmonicDb[2], 1) << ", rest " << juce::String (measured.restDb, 1) << std::endl;
+            check (measured.restDb < -40.0, "steady octave from " + where);
+            check (measured.harmonicDb[0] > measured.harmonicDb[1] + 3.0, "the octave is louder than the note, " + where);
+        }
+    }
+}
+
+void ferrugemChecks (double rate)
+{
+    checksFor (ferrugem, rate);
+    const Listener ears { ferrugem, rate };
+    const Settings open { { "filter", 0.0f }, { "volume", 100.0f } };
+    const auto gain = [&] (double hz) { return ears.level (with (open, { { "distortion", 100.0f } }), hz, -85.0) - ears.level (with (open, { { "distortion", 0.0f } }), hz, -85.0); };
+
+    // Lows: the gain that the resistors ask for. Highs: whatever an LM308 has left, 420 kHz divided by the frequency.
+    ears.between (gain (100.0), 46.0, 50.0, "Distortion adds at 100 Hz");
+    ears.between (gain (400.0), 58.0, 62.0, "Distortion adds at 400 Hz");
+    ears.between (gain (3000.0), 41.0, 45.0, "Distortion adds at 3 kHz");
+    ears.between (ears.range ("filter", 5000.0) - ears.range ("filter", 100.0), -26.0, -16.0, "Filter darkens by");
+}
+
 void brutoChecks (double rate)
 {
     checksFor (bruto, rate);
@@ -115,6 +182,12 @@ void brutoChecks (double rate)
 }
 
 //==============================================================================
+void abismoCircuit (double)
+{
+    circuitAgainstSpice<AbismoCircuit> ("abismo", { { "guitar", { 0.0, 0.5, 0.8 }, -65.0 }, { "octaves", { 1.0, 0.0, 0.5 }, -56.0 }, { "bass", { 0.5, 0.7, 1.0 }, -65.0 },
+                                                    { "loud",   { 0.7, 1.0, 1.0 }, -58.0 }, { "quiet",   { 1.0, 0.2, 1.0 }, -38.0 } }, 1);
+}
+
 void cristaCircuit (double)
 {
     circuitAgainstSpice<CristaCircuit> ("crista", { { "led",     { 0.7, 0.5, 0.5, CristaCircuit::leds },     -57.0 },
@@ -128,6 +201,12 @@ void fadoCircuit (double)
 {
     circuitAgainstSpice<FadoCircuit> ("fado", { { "guitar", { 0.5, 0.5, 0.5 }, -75.0 }, { "full", { 1.0, 1.0, 0.7 }, -49.0 }, { "clean", { 0.0, 0.7, 0.5 }, -75.0 },
                                                 { "quiet", { 0.8, 0.3, 0.5 }, -72.0 }, { "bass", { 0.6, 0.0, 1.0 }, -38.0 } });
+}
+
+void ferrugemCircuit (double)
+{
+    circuitAgainstSpice<FerrugemCircuit> ("ferrugem", { { "guitar", { 0.6, 0.4, 0.5 }, -61.0 }, { "full",  { 1.0, 0.0, 1.0 }, -61.0 }, { "clean", { 0.0, 0.0, 0.6 }, -80.0 },
+                                                        { "quiet",  { 0.7, 0.7, 0.5 }, -72.0 }, { "bass",  { 0.4, 1.0, 0.8 }, -61.0 } });
 }
 
 void brutoCircuit (double)
@@ -150,7 +229,9 @@ std::vector<TestGroup> circuitPedalTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
-    return { { "Crista", rates, cristaChecks }, { "Crista circuit", {}, cristaCircuit }, { "Crista cost", {}, [] (double) { cost (crista); } },
+    return { { "Abismo", rates, abismoChecks }, { "Abismo circuit", {}, abismoCircuit }, { "Abismo cost", {}, [] (double) { cost (abismo); } },
+             { "Crista", rates, cristaChecks }, { "Crista circuit", {}, cristaCircuit }, { "Crista cost", {}, [] (double) { cost (crista); } },
              { "Fado", rates, fadoChecks },     { "Fado circuit", {}, fadoCircuit },     { "Fado cost", {}, [] (double) { cost (fado); } },
+             { "Ferrugem", rates, ferrugemChecks }, { "Ferrugem circuit", {}, ferrugemCircuit }, { "Ferrugem cost", {}, [] (double) { cost (ferrugem); } },
              { "Bruto", rates, brutoChecks },   { "Bruto circuit", {}, brutoCircuit },   { "Bruto cost", {}, [] (double) { cost (bruto); } } };
 }

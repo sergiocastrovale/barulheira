@@ -129,6 +129,23 @@ void Plugin::reset()
     doubler.reset (doublerOn > 0.5f, doublerMs);
 }
 
+Transport Plugin::readTransport() const
+{
+    Transport transport;
+
+    if (auto* host = getPlayHead())
+    {
+        if (const auto position = host->getPosition())
+        {
+            transport.beatsPerMinute = position->getBpm().orFallback (0.0);
+            transport.beat = position->getPpqPosition().orFallback (0.0);
+            transport.playing = position->getIsPlaying() && position->getPpqPosition().hasValue();
+        }
+    }
+
+    return transport;
+}
+
 void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
     const juce::ScopedNoDenormals noDenormals;
@@ -137,16 +154,19 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
     for (int ch = getTotalNumInputChannels(); ch < channels; ++ch)
         buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
 
+    auto transport = readTransport();
+
     // Hosts may send more samples than announced, so work in chunks that fit the prepared buffers.
     for (int start = 0; start < buffer.getNumSamples(); start += dry.getNumSamples())
     {
         juce::AudioBuffer<float> chunk (buffer.getArrayOfWritePointers(), channels, start,
                                         juce::jmin (dry.getNumSamples(), buffer.getNumSamples() - start));
-        processChunk (chunk);
+        processChunk (chunk, transport);
+        transport.beat += chunk.getNumSamples() / getSampleRate() * transport.beatsPerMinute / 60.0;
     }
 }
 
-void Plugin::processChunk (juce::AudioBuffer<float>& chunk)
+void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& transport)
 {
     const auto channels = chunk.getNumChannels(), length = chunk.getNumSamples();
     auto* const* data = chunk.getArrayOfWritePointers();
@@ -195,7 +215,7 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk)
             data[ch][i] *= gain;
     }
 
-    board.process (chunk);
+    board.process (chunk, transport);
 
     if (channels > 1)
         doubler.process (data[1], length, doublerOn > 0.5f, doublerMs);

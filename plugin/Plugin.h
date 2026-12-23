@@ -86,7 +86,8 @@ public:
     void setStateInformation (const void*, int) override;
 
 private:
-    void processChunk (juce::AudioBuffer<float>&);
+    void processChunk (juce::AudioBuffer<float>&, const Transport&);
+    Transport readTransport() const;
     void readBoardFromState();
 
     const std::atomic<float>& raw (const char* id) const        { return *params.getRawParameterValue (id); }

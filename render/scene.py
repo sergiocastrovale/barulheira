@@ -173,9 +173,9 @@ def worn_powder_coat(finish):
 FINISHES = {"metallic_paint": metallic_paint, "worn_powder_coat": worn_powder_coat}
 
 
-def make_materials(finish):
+def make_materials(finish, print_color=(0.93, 0.94, 0.95)):
     m = {"paint": FINISHES[finish["type"]](finish)}
-    m["print"] = material("Print", Base_Color=rgba((0.93, 0.94, 0.95)), Roughness=0.40, Coat_Weight=0.4, Coat_Roughness=0.05)[0]
+    m["print"] = material("Print", Base_Color=rgba(print_color), Roughness=0.40, Coat_Weight=0.4, Coat_Roughness=0.05)[0]
     m["chrome"] = material("Chrome", Base_Color=rgba((0.80, 0.81, 0.83)), Metallic=1.0, Roughness=0.07)[0]
     m["pointer"] = material("Pointer", Base_Color=rgba((0.95, 0.95, 0.93)), Roughness=0.35)[0]
     m["ink"] = material("Ink", Base_Color=rgba((0.010, 0.010, 0.012)), Roughness=0.40)[0]
@@ -412,12 +412,17 @@ def make_text(body, font, size, x, y, mat, spacing=1.0, align="CENTER"):
     return ob
 
 
-def make_scale(m, x, y):
-    """Printed tick marks around a knob."""
+def make_scale(m, x, y, positions=None, font=None):
+    """Printed tick marks around a knob, or the names of the positions of a rotary switch."""
     bm = bmesh.new()
-    for i in range(11):
-        a = math.radians(90 + geo.KNOB_SWEEP / 2 - geo.KNOB_SWEEP * i / 10)
-        long = i in (0, 5, 10)
+    count = len(positions) if positions else 11
+    for i in range(count):
+        a = math.radians(90 + geo.KNOB_SWEEP / 2 - geo.KNOB_SWEEP * i / (count - 1))
+        long = positions or i in (0, 5, 10)
+        if positions:
+            side = math.cos(a)
+            align = "CENTER" if abs(side) < 0.3 else "LEFT" if side > 0 else "RIGHT"
+            make_text(positions[i], font, 0.42, x + 1.47 * side, y + 1.60 * math.sin(a), m["print"], 1.12, align)
         inner, outer, half = 1.17, 1.34 if long else 1.28, 0.026 if long else 0.017
         d, n = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
         bm.faces.new([bm.verts.new(p) for p in (d * inner - n * half, d * outer - n * half, d * outer + n * half, d * inner + n * half)])
@@ -588,7 +593,7 @@ def main():
         bpy.data.objects.remove(ob)
 
     setup_render(args.quality)
-    m = make_materials(spec["finish"])
+    m = make_materials(spec["finish"], *([spec["print"]] if "print" in spec else []))
     title_font = bpy.data.fonts.load(os.path.join(HERE, "..", "ui", "fonts", "Righteous-Regular.ttf"))
     label_font = bpy.data.fonts.load(os.path.join(HERE, "..", "ui", "fonts", "BarlowCondensed-SemiBold.ttf"))
 
@@ -603,8 +608,8 @@ def main():
     toggles = [make_toggle(m, t["x"], t["y"]) for t in spec.get("toggles", [])]
 
     for k in spec["knobs"]:
-        make_scale(m, k["x"], k["y"])
-        make_text(k["label"], label_font, 0.52, k["x"], k["y"] - 1.48, m["print"], 1.12)
+        make_scale(m, k["x"], k["y"], k.get("positions"), label_font)
+        make_text(k["label"], label_font, 0.52, k["x"], k["y"] + k.get("label_dy", -1.48), m["print"], 1.12)
     for s in spec["switches"]:
         make_text(s["label"], label_font, 0.52, s.get("led_x", s["x"]) - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
     for t in spec.get("toggles", []):

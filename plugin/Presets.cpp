@@ -28,12 +28,23 @@ const std::vector<FactoryPreset>& factoryPresets()
                                            { "hairy_mids_on", 1.0f }, { "hairy_mids", 4.0f }, { "hairy_freq", 900.0f }, { "gate_on", 1.0f }, { "gate", -62.0f }, { "output", -7.0f } } },
         { "Bass Grit", "aperto,hairy", { { "aperto_comp", 60.0f }, { "aperto_blend", 85.0f }, { "hairy_on", 1.0f }, { "hairy_blend", 50.0f }, { "hairy_sustain", 50.0f },
                                          { "hairy_tone", 40.0f }, { "hairy_mids_on", 1.0f }, { "hairy_mids", 5.0f }, { "hairy_freq", 750.0f }, { "output", -3.0f } } },
+        { "Rusty Nail", "aperto,ferrugem", { { "aperto_comp", 25.0f }, { "ferrugem_on", 1.0f }, { "ferrugem_distortion", 62.0f }, { "ferrugem_filter", 45.0f }, { "ferrugem_volume", 42.0f }, { "gate_on", 1.0f }, { "gate", -60.0f } } },
+        { "Two Below", "aperto,abismo", { { "aperto_comp", 45.0f }, { "aperto_blend", 85.0f }, { "abismo_on", 1.0f }, { "abismo_oct1", 75.0f }, { "abismo_oct2", 45.0f }, { "abismo_direct", 60.0f } } },
+        { "Deep Rust", "abismo,ferrugem", { { "abismo_on", 1.0f }, { "abismo_oct1", 60.0f }, { "abismo_direct", 80.0f }, { "ferrugem_on", 1.0f }, { "ferrugem_distortion", 45.0f }, { "ferrugem_filter", 60.0f }, { "ferrugem_volume", 44.0f } } },
+        { "Swarm", "aperto,enxame,saudade", { { "aperto_comp", 60.0f }, { "aperto_blend", 100.0f }, { "enxame_on", 1.0f }, { "enxame_level", 25.0f }, { "saudade_on", 1.0f }, { "saudade_blend", 25.0f }, { "gate_on", 1.0f }, { "gate", -55.0f } } },
+        { "Laser Descent", "enxame", { { "enxame_on", 1.0f }, { "enxame_square", 0.0f }, { "enxame_osc", 70.0f }, { "enxame_osc_interval", 3.0f }, { "enxame_sub_interval", 2.0f }, { "enxame_vibrato", 1.0f }, { "enxame_rate", 55.0f }, { "enxame_level", 26.0f },
+                                       { "gate_on", 1.0f }, { "gate", -55.0f } } },
+        { "Worn Cassette", "aperto,deriva,saudade", { { "aperto_comp", 40.0f }, { "deriva_on", 1.0f }, { "deriva_rate", 40.0f }, { "deriva_depth", 60.0f }, { "deriva_lpg", 75.0f }, { "deriva_mix", 90.0f }, { "saudade_on", 1.0f }, { "saudade_blend", 28.0f }, { "output", -4.0f } } },
+        { "Endless Chord", "aperto,eterno,neblina", { { "aperto_comp", 35.0f }, { "eterno_on", 1.0f }, { "eterno_level", 55.0f }, { "neblina_on", 1.0f }, { "neblina_decay", 60.0f }, { "neblina_mix", 50.0f } } },
         { "Edge of Fado", "aperto,fado", { { "aperto_comp", 30.0f }, { "aperto_blend", 70.0f }, { "fado_on", 1.0f }, { "fado_gain", 30.0f }, { "fado_tone", 55.0f }, { "fado_level", 36.0f } } },
         { "Open Crest", "crista", { { "crista_on", 1.0f }, { "crista_gain", 65.0f }, { "crista_tone", 55.0f }, { "crista_clipping", 1.0f }, { "crista_level", 10.0f }, { "output", -9.0f } } },
         { "Brute Riff", "bruto", { { "bruto_on", 1.0f }, { "bruto_gain", 60.0f }, { "bruto_tight", 65.0f }, { "bruto_bass", 55.0f }, { "bruto_volume", 27.0f }, { "gate_on", 1.0f }, { "gate", -58.0f } } },
         { "Stacked Lead", "crista,bruto,aperto", { { "crista_on", 1.0f }, { "crista_gain", 25.0f }, { "crista_level", 55.0f }, { "crista_clipping", 2.0f }, { "bruto_on", 1.0f },
                                                    { "bruto_gain", 50.0f }, { "bruto_tight", 55.0f }, { "bruto_volume", 27.0f }, { "aperto_comp_on", 0.0f }, { "aperto_mid", 2.5f }, { "gate_on", 1.0f }, { "gate", -62.0f } } },
         { "Slow Turbine", "aperto,turbina", { { "aperto_comp", 35.0f }, { "turbina_on", 1.0f }, { "turbina_rate", 25.0f }, { "turbina_regen", 65.0f }, { "output", -3.0f } } },
+        { "Vintage Swirl", "aperto,espiral", { { "aperto_comp", 30.0f }, { "espiral_on", 1.0f }, { "espiral_rate", 42.0f }, { "espiral_depth", 80.0f }, { "espiral_res", 0.0f } } },
+        { "Barber Pole", "crista,espiral", { { "crista_on", 1.0f }, { "crista_gain", 35.0f }, { "crista_level", 12.0f }, { "espiral_on", 1.0f }, { "espiral_rate", 35.0f }, { "espiral_depth", 80.0f }, { "espiral_res", 65.0f },
+                                             { "espiral_stage", 5.0f }, { "output", -2.0f } } },
         { "Old Echo", "aperto,saudade", { { "aperto_comp", 30.0f }, { "saudade_on", 1.0f }, { "saudade_delay", 62.0f }, { "saudade_blend", 38.0f }, { "saudade_feedback", 58.0f }, { "saudade_mod", 1.0f } } },
         { "Morning Fog", "aperto,neblina", { { "aperto_comp", 35.0f }, { "neblina_on", 1.0f }, { "neblina_decay", 62.0f }, { "neblina_mix", 62.0f }, { "neblina_shimmer", 65.0f }, { "neblina_mod", 2.0f }, { "neblina_high", 50.0f } } },
         { "Drip", "aperto,neblina", { { "aperto_comp", 25.0f }, { "neblina_on", 1.0f }, { "neblina_verb", 2.0f }, { "neblina_decay", 45.0f }, { "neblina_predelay", 0.0f }, { "neblina_mix", 55.0f }, { "neblina_mod", 0.0f } } },
@@ -67,7 +78,7 @@ juce::Array<juce::RangedAudioParameter*> Presets::storedParameters() const
 
     for (auto* p : plugin.getParameters())
         if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p))
-            if (! juce::StringArray { "input", "mono", "bypass" }.contains (parameter->getParameterID()))
+            if (! juce::StringArray { "input", "mono", "bypass", "eterno_hold" }.contains (parameter->getParameterID()))
                 result.add (parameter);
 
     return result;
