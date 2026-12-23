@@ -24,14 +24,28 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 | Amp | Emulates | What it does |
 |---|---|---|
 | **[Trovoada](docs/amps/trovoada.md)** | Marshall JCM800 2203 | 100 watt head, from crunch to hard rock |
+| **[Protesto](docs/amps/protesto.md)** | Marshall JCM800 2205 | 50 watt head with two channels, tight and compressed, with spring reverb |
+| **[Vidro](docs/amps/vidro.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
+| **[Maresia](docs/amps/maresia.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
+| **[Quintal](docs/amps/quintal.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
+| **[Sino](docs/amps/sino.md)** | Vox AC30 with Top Boost | Chime and bright crunch, two channels |
+| **[Palito](docs/amps/palito.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
 
 | Cabinet | Speaker |
 |---|---|
-| **[4x12 Vintage 30](docs/cabs/v30_4x12.md)** | Celestion Vintage 30, with a microphone that can be moved. Your own impulse responses can be loaded too |
+| **[4x12 Vintage 30](docs/cabs/v30_4x12.md)** | Celestion Vintage 30 |
+| **[4x12 Greenback](docs/cabs/g12m_4x12.md)** | Celestion G12M |
+| **[2x12 Open C12N](docs/cabs/c12n_2x12.md)** | Jensen C12N |
+| **[1x15 Open C15N](docs/cabs/c15n_1x15.md)** | Jensen C15N |
+| **[1x10 Open C10R](docs/cabs/c10r_1x10.md)** | Jensen C10R |
+| **[2x12 Open Blue](docs/cabs/blue_2x12.md)** | Celestion Blue |
+| **[2x12 Open G12H](docs/cabs/g12h_2x12.md)** | Celestion G12H Anniversary |
+
+Every cabinet has a microphone that can be moved. Your own impulse responses can be loaded too.
 
 ![Three amps](docs/amps.png)
 
-Up to three amps play at once: left, centre and right, each with its own cabinet. Together they are one block in the row of pedals. One amp takes about 15 % of a processor core.
+Up to three amps play at once: left, centre and right, each with its own cabinet. Together they are one block in the row of pedals. One amp takes 10 to 16 % of a processor core.
 
 Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 
@@ -101,7 +115,7 @@ An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a lin
 
 Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals, amps and cabinets was measured against a real unit. Names of real products only say what something is based on.
 
-Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Celestion and Vintage 30 of Celestion. Klon and Centaur, ProCo and RAT, and Friedman and BE-OD are trademarks of their owners.
+Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, and Friedman and BE-OD are trademarks of their owners.
 
 ## Licence
 

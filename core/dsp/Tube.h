@@ -69,6 +69,24 @@ struct TriodeType
         static const TriodeType type { { 2.242e-3, 3.4, 1.26, -12.0, 20.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 103.2, 8.025e-8 };
         return type;
     }
+
+    /** ECC81 / 12AT7, fitted to the curves in the Philips data sheet of January 1969. Those do not show the grid current,
+        so that is the one of the ECC83. With two, both halves of the tube are in parallel. */
+    static const TriodeType& ecc81()        { static const TriodeType type = ecc81 (1.0); return type; }
+    static const TriodeType& twoEcc81()     { static const TriodeType type = ecc81 (2.0); return type; }
+
+    /** Both halves of an ECC83 in parallel. */
+    static const TriodeType& twoEcc83()
+    {
+        static const TriodeType type { { 2.0 * 2.242e-3, 3.4, 1.26, -12.0, 20.0 }, { 2.0 * 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 103.2, 2.0 * 8.025e-8 };
+        return type;
+    }
+
+private:
+    static TriodeType ecc81 (double count)
+    {
+        return { { count * 2.1e-3, 0.7384, 1.605, -30.0, 30.0 }, { count * 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 56.62, count * 8.025e-8 };
+    }
 };
 
 /** Ports: grid to cathode, and plate to cathode. */
@@ -149,6 +167,34 @@ struct PentodeType
         static const PentodeType type { { 1.535e-3, 0.1324, 1.664, -80.0, 100.0 }, { 6.0e-4, 6.0, 1.5, -6.0, 40.0 }, 11.39, 155.2, 0.916, 2.123e-3, 0.01251 };
         return type;
     }
+
+    /** General Electric data sheet ET-T1515A, 1959, with its grid current. */
+    static const PentodeType& tube6L6GC()
+    {
+        static const PentodeType type { { 7.604e-4, 0.09882, 1.603, -100.0, 120.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 8.396, 310.1, 0.9384, 0.0, 0.03128 };
+        return type;
+    }
+
+    /** General Electric data sheet ET-T914, 1955, with its grid current. */
+    static const PentodeType& tube6V6GT()
+    {
+        static const PentodeType type { { 6.895e-4, 0.2118, 1.55, -80.0, 80.0 }, { 5.5e-4, 6.0, 1.1, -6.0, 40.0 }, 9.32, 206.3, 0.933, 5.484e-3, 0.01889 };
+        return type;
+    }
+
+    /** Philips data sheet of January 1969. The grid current is an estimate. */
+    static const PentodeType& el84()
+    {
+        static const PentodeType type { { 4.714e-3, 0.4986, 1.41, -50.0, 60.0 }, { 6.0e-4, 6.0, 1.5, -6.0, 40.0 }, 20.59, 399.0, 0.9331, 4.087e-3, 0.01714 };
+        return type;
+    }
+
+    /** Philips data sheets of 1956 and 1970. Its grid current is that of an ECC83. */
+    static const PentodeType& ef86()
+    {
+        static const PentodeType type { { 1.84e-3, 2.168, 1.187, -15.0, 20.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 37.5, 3060.0, 0.8297, 1.0e-3, 0.1587 };
+        return type;
+    }
 };
 
 /** Any number of equal pentodes in parallel, with their cathodes at ground. Ports: anode and screen, both to ground.
@@ -190,7 +236,49 @@ struct Pentodes
     Pair grid { 0.0 };
 };
 
-/** The control grids of those pentodes, as the load of the stage before. Port: grid to ground. */
+/** A pentode for small signals. Ports: grid to cathode, and anode to cathode. The voltage of its screen is known from outside,
+    because the capacitor there changes it slowly. */
+struct SignalPentode
+{
+    static constexpr size_t ports = 2;
+
+    explicit SignalPentode (const PentodeType& t) : type (&t) {}
+
+    forcedinline void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        Pentodes pentode (*type, 1.0);
+        pentode.grid = v[0];
+        const std::array<Pair, 2> others { v[1], screen };
+        Slopes<2> inside;
+        pentode.evaluate (others.data(), inside);
+
+        const auto first = type->grid (v[0]);
+        s.current[0] = first.value;
+        s.slope[0][0] = first.slope;
+        s.slope[0][1] = Pair (0.0);
+        s.current[1] = inside.current[0];
+        s.slope[1][0] = inside.slope[0][1] * Pair (type->muScreen);     // both grids act in the same way
+        s.slope[1][1] = inside.slope[0][0];
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    /** What flows into the screen. */
+    Pair screenCurrent (Pair grid, Pair anode) const
+    {
+        Pentodes pentode (*type, 1.0);
+        pentode.grid = grid;
+        const std::array<Pair, 2> others { anode, screen };
+        Slopes<2> inside;
+        pentode.evaluate (others.data(), inside);
+        return inside.current[1];
+    }
+
+    const PentodeType* type;
+    Pair screen { 100.0 };                          // volts above the cathode
+};
+
+/** The control grids of those pentodes, as the load of the stage before. Port: grid to cathode. */
 struct PentodeGrids
 {
     static constexpr size_t ports = 1;

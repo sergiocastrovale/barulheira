@@ -1,14 +1,12 @@
-// Amps, cabinets, and the three slots that hold them.
+// Cabinets, and the three slots that hold them and the amps. Each amp by itself is in AmpCircuitTests.cpp.
 
 #include "CircuitTesting.h"
 
 #include "AmpRig.h"
-#include "amps/trovoada/TrovoadaCircuit.h"
 
 namespace
 {
 using barulheira::AmpRig;
-using barulheira::dsp::TrovoadaCircuit;
 using namespace barulheira::dsp;
 
 juce::String at (double rate)       { return " at " + juce::String (rate); }
@@ -17,122 +15,6 @@ juce::String at (double rate)       { return " at " + juce::String (rate); }
 Buffer part (const Buffer& b, int channel, int from, int count)
 {
     return { const_cast<float**> (b.getArrayOfReadPointers()) + channel, 1, from, count };
-}
-
-//==============================================================================
-/** The tube models against the numbers that their data sheets give for typical use. */
-void tubes()
-{
-    using circuit::Pair;
-    const auto evaluate = [] (const auto& tube, std::vector<double> volts)
-    {
-        const std::array<Pair, 2> v { Pair (volts[0]), Pair (volts[1]) };
-        circuit::Slopes<2> s;
-        tube.evaluate (v.data(), s);
-        return s;
-    };
-
-    // ECC83: 250 V at the plate, -2 V at the grid. The tube that the model was made from is a little weaker than the
-    // average, like many real ones.
-    const auto ecc83 = evaluate (circuit::Triode (circuit::TriodeType::ecc83()), { -2.0, 250.0 });
-    const auto gm = ecc83.slope[1][0].largest();
-    checkNear (1000.0 * ecc83.current[1].largest(), 1.2, 0.4, "ECC83 plate current in mA");
-    checkNear (1000.0 * gm, 1.6, 0.3, "ECC83 transconductance in mA/V");
-    checkNear (gm / ecc83.slope[1][1].largest(), 100.0, 5.0, "ECC83 amplification factor");
-
-    // EL34: 250 V at the anode, 265 V at the screen, -13.5 V at the grid.
-    circuit::Pentodes tube (circuit::PentodeType::el34(), 1.0);
-    tube.grid = Pair (-13.5);
-    const auto el34 = evaluate (tube, { 250.0, 265.0 });
-    checkNear (1000.0 * el34.current[0].largest(), 100.0, 12.0, "EL34 anode current in mA");
-    checkNear (1000.0 * el34.current[1].largest(), 14.9, 5.0, "EL34 screen current in mA");
-    tube.grid = Pair (-12.5);
-    checkNear (1000.0 * (evaluate (tube, { 250.0, 265.0 }).current[0].largest() - el34.current[0].largest()), 11.0, 2.0, "EL34 transconductance in mA/V");
-}
-
-/** What the amp delivers to a resistor of 16 ohms, which is how its power is measured. */
-void power()
-{
-    constexpr circuit::SpeakerLoad resistor { 16.0, 16.0, 1.0e-6, 1.0e-6, 1.0e-3, 100.0, 1.0e-3, 1.0 };
-    constexpr auto rate = TrovoadaCircuit::wantedRate;
-    constexpr int cycle = 192, cycles = 40;         // 1 kHz
-    auto clean = 0.0, most = 0.0;
-
-    TrovoadaCircuit amp;
-    const auto rest = [&] { amp.prepare (rate, { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, &resistor }); return amp.getRest(); }();
-    checkNear (rest.anodes, 470.0, 5.0, "volts at the anodes at rest");
-    checkNear (1000.0 * rest.amperesPerTube, 35.0, 3.0, "mA per power tube at rest");
-
-    for (auto level = 0.0005; level < 0.1; level *= 1.2)
-    {
-        amp.reset ({ 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, &resistor });
-        auto s = 0.0, c = 0.0, total = 0.0;
-
-        for (int i = 0; i < cycle * cycles; ++i)
-        {
-            const auto phase = juce::MathConstants<double>::twoPi * i / cycle;
-            std::array<double, 2> volts;
-            amp.process (circuit::Pair (level * std::sin (phase))).store (volts.data());
-            const auto out = volts[0];
-
-            if (i >= cycle * cycles / 2)
-            {
-                s += out * std::sin (phase);
-                c += out * std::cos (phase);
-                total += out * out;
-            }
-        }
-
-        constexpr auto n = cycle * cycles / 2.0;
-        const auto watts = total / n / 16.0, tone = 2.0 * (s * s + c * c) / n / n / 16.0;
-        most = juce::jmax (most, watts);
-        if (std::sqrt ((watts - tone) / tone) < 0.05)
-            clean = juce::jmax (clean, watts);
-    }
-
-    std::cout << "Trovoada: " << juce::String (clean, 0) << " W with less than 5% distortion, " << juce::String (most, 0) << " W at most" << std::endl;
-    checkNear (clean, 110.0, 20.0, "clean watts, of a tube amp that is sold as 100");
-    check (most > 1.2 * clean && most < 220.0, "more than that when it is overdriven: " + juce::String (most, 0) + " W");
-}
-
-void trovoadaCircuit (double)
-{
-    tubes();
-    power();
-    circuitAgainstSpice<TrovoadaCircuit> ("trovoada", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -43.0 },
-                                                        { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -42.0 },
-                                                        { "quiet",  { 0.4,  0.3, 0.3, 0.0, 1.0, 0.0, false, nullptr }, -28.0 },
-                                                        { "lead",   { 0.9,  0.7, 0.7, 0.8, 0.7, 0.7, false, nullptr }, -23.0 },
-                                                        { "full",   { 1.0,  1.0, 1.0, 1.0, 1.0, 1.0, false, nullptr }, -26.0 } }, 1);
-}
-
-//==============================================================================
-const Subject trovoada { "centre_trovoada", { { "gain", 50.0f } },
-                         { { "gain", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f } },
-                         { { 440.0, -46.0 }, { 1318.5, -37.0 }, { 2637.0, -33.0 } }, 20.0, 1, -60.0, 4.0 };
-
-void trovoadaChecks (double rate)
-{
-    robustness (trovoada.id, rate, trovoada.loudest);
-    silence (trovoada.id, rate, trovoada.loudest);
-    blockSizeIndependence (trovoada.id, rate, trovoada.typical, 1.0e-6);
-    separateSides (trovoada, rate);
-    delay (trovoada, rate);
-    turningKnobs (trovoada, rate);
-
-    for (const auto& [hz, limit] : trovoada.aliasing)
-    {
-        const auto s = spectrum (trovoada.id, rate, hz, -12.0, { { "gain", 85.0f }, { "master", 40.0f } });
-        std::cout << "Trovoada: aliasing of " << hz << " Hz " << juce::String (s.restDb, 1) << " dB" << at (rate) << std::endl;
-        check (s.restDb < limit, "aliasing of " + juce::String (hz) + " Hz: " + juce::String (s.restDb, 1) + " dB" + at (rate));
-    }
-
-    // The other input has no first tube, so it is much quieter.
-    auto high = sine (rate, 1, 0.5, 220.0, -30.0), low = high;
-    Rig (trovoada.id, rate, 1, 128, { { "gain", 30.0f }, { "master", 20.0f } }).run (high);
-    Rig (trovoada.id, rate, 1, 128, { { "gain", 30.0f }, { "master", 20.0f }, { "low", 1.0f } }).run (low);
-    const auto difference = analyse (high, rate, 220.0, 0.2).levelDb - analyse (low, rate, 220.0, 0.2).levelDb;
-    check (difference > 15.0 && difference < 45.0, "the low input is quieter by " + juce::String (difference, 1) + " dB" + at (rate));
 }
 
 //==============================================================================
@@ -155,6 +37,7 @@ void cabinetChecks (double rate)
         const auto far = makeImpulse (*cab.model, { Microphone::condenser, 0.0, 1.0 }, rate);
         auto alone = *cab.model;
         alone.neighbours.clear();
+        alone.openBack.reset();
         alone.inBox = alone.measured;
         const auto single = makeImpulse (alone, { Microphone::condenser, 0.0, 1.0 }, rate);
         auto sum = 0.0, worst = 0.0, count = 0.0;
@@ -391,10 +274,8 @@ void changes (double)
     check (AllocationCounter::count == 0, "no memory allocation while amps change, found " + juce::String (AllocationCounter::count));
 }
 
-void trovoadaCost (double)
+void ampsCost (double)
 {
-    processingCost (trovoada.id, "Trovoada", trovoada.typical, 20.0);
-
     auto all = AmpRig::ofNewProject();
     const auto cost = [&all] (const juce::String& what, double limit)
     {
@@ -416,6 +297,5 @@ void trovoadaCost (double)
 std::vector<TestGroup> ampTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    return { { "Trovoada", rates, trovoadaChecks }, { "Trovoada circuit", {}, trovoadaCircuit }, { "Cabinet", rates, cabinetChecks }, { "Amps", rates, slotChecks },
-             { "Amp changes", {}, changes }, { "Trovoada cost", {}, trovoadaCost } };
+    return { { "Cabinet", rates, cabinetChecks }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
 }

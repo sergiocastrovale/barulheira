@@ -31,7 +31,7 @@ inline double sTaper (double turn)
 class Netlist
 {
 public:
-    static constexpr size_t maxNodes = 20, maxStates = 12, maxPorts = 6, maxInputs = 5, maxOutputs = 5;
+    static constexpr size_t maxNodes = 24, maxStates = 14, maxPorts = 6, maxInputs = 6, maxOutputs = 5;
     static constexpr int ground = 0;
 
     enum Method
@@ -47,6 +47,9 @@ public:
 
     /** The node that follows an incoming signal. The first call is for the first signal, and so on. */
     int input()                                                 { const auto n = node(); driven.push_back ({ n, 0.0, inputs++ }); return n; }
+
+    /** Adds the voltage of another node, times a factor, to that of an input. */
+    void follow (int input, int source, double factor)          { follows.push_back ({ input, source, factor }); }
 
     /** Returns a number for Section::setOhms(). */
     int resistor (int a, int b, double ohms)                    { resistors.push_back ({ a, b, 1.0 / ohms }); return (int) resistors.size() - 1; }
@@ -175,6 +178,9 @@ public:
             rhs (d.node, d.input < 0 ? constantColumn : inputColumn + (size_t) d.input) = d.input < 0 ? d.volts : 1.0;
         }
 
+        for (const auto& f : follows)
+            m[(size_t) f.node][(size_t) f.source] -= f.factor;
+
         replace (ground, ground, ground, 0.0);
         solve (m, n, n + columns);
 
@@ -258,7 +264,7 @@ private:
     std::vector<Resistor> resistors;
     std::vector<Capacitor> capacitors;
     std::vector<Inductor> inductors;
-    std::vector<Copy> copies;
+    std::vector<Copy> copies, follows;
     std::vector<Amplifier> amplifiers;
     std::vector<IdealOpAmp> idealAmplifiers;
     std::vector<Port> ports;

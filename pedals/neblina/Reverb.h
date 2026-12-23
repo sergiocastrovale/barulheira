@@ -1,6 +1,6 @@
 #pragma once
 
-#include "dsp/Ring.h"
+#include "dsp/Springs.h"
 
 #include <juce_dsp/juce_dsp.h>
 
@@ -48,33 +48,6 @@ private:
     using Frame = std::array<float, 2>;                 // left, right
     using Lines = std::array<float, lines>;
 
-    /** Four channels of first-order allpass filters in a row, which delay high notes more than low ones. */
-    template <int sections>
-    struct Dispersion
-    {
-        std::array<std::array<float, 4>, (size_t) sections + 1> memory {};
-
-        void reset()                                    { memory = {}; }
-
-        void process (std::array<float, 4>& x, float a)
-        {
-            for (int s = 0; s < sections; ++s)
-            {
-                auto& before = memory[(size_t) s];
-                const auto& after = memory[(size_t) s + 1];     // the last output of this section, still old
-
-                for (size_t i = 0; i < 4; ++i)
-                {
-                    const auto y = a * (x[i] - after[i]) + before[i];
-                    before[i] = x[i];
-                    x[i] = y;
-                }
-            }
-
-            memory[sections] = x;
-        }
-    };
-
     /** Two read heads that take turns, each running faster or slower than the signal comes in. */
     struct PitchShifter
     {
@@ -120,8 +93,8 @@ private:
     std::array<std::array<juce::dsp::IIR::Filter<float>, 4>, 2> down, up;
     std::array<juce::dsp::IIR::Filter<float>, 2> brilliance;            // what is above the reach of the springs
     int ratio = 5, phase = 0;
-    Dispersion<50> wayIn;
-    Dispersion<100> roundTrip;
+    dsp::Dispersion<50> wayIn;
+    dsp::Dispersion<100> roundTrip;
     std::array<dsp::Ring, 4> firstTrip, trip;
     std::array<float, 4> tripLength {}, tripStep {}, tripGain {}, springLowState {}, springHighState {};
     float springLowPole = 0.0f, springHighPole = 0.0f;

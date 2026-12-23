@@ -1,0 +1,464 @@
+// Every amp by itself: its circuit against SPICE, its power, and what every part of the board must keep to.
+
+#include "CircuitTesting.h"
+
+#include "amps/palito/PalitoCircuit.h"
+#include "amps/protesto/ProtestoCircuit.h"
+#include "amps/quintal/QuintalCircuit.h"
+#include "amps/shared/Blackfaces.h"
+#include "amps/sino/SinoCircuit.h"
+#include "amps/trovoada/TrovoadaCircuit.h"
+#include "dsp/Springs.h"
+
+namespace
+{
+using namespace barulheira::dsp;
+using circuit::Pair;
+
+juce::String at (double rate)       { return " at " + juce::String (rate); }
+
+//==============================================================================
+struct Operation { double grid, screen, anode; };
+struct Expected { double milliamps, tolerance, screenMilliamps, screenTolerance, slope, slopeTolerance; };
+
+void triode (const juce::String& name, const circuit::TriodeType& type, double grid, double anode, double milliamps, double slope, double mu)
+{
+    const std::array<Pair, 2> v { Pair (grid), Pair (anode) };
+    circuit::Slopes<2> s;
+    circuit::Triode (type).evaluate (v.data(), s);
+    const auto gm = s.slope[1][0].largest();
+    checkNear (1000.0 * s.current[1].largest(), milliamps, 0.33 * milliamps, name + " plate current in mA");
+    checkNear (1000.0 * gm, slope, 0.2 * slope, name + " transconductance in mA/V");
+    checkNear (gm / s.slope[1][1].largest(), mu, 0.1 * mu, name + " amplification factor");
+}
+
+void pentode (const juce::String& name, const circuit::PentodeType& type, Operation o, Expected e)
+{
+    circuit::Pentodes tube (type, 1.0);
+    const auto currents = [&] (double grid)
+    {
+        const std::array<Pair, 2> v { Pair (o.anode), Pair (o.screen) };
+        circuit::Slopes<2> s;
+        tube.grid = Pair (grid);
+        tube.evaluate (v.data(), s);
+        return std::array<double, 2> { 1000.0 * s.current[0].largest(), 1000.0 * s.current[1].largest() };
+    };
+
+    checkNear (currents (o.grid)[0], e.milliamps, e.tolerance, name + " anode current in mA");
+    checkNear (currents (o.grid)[1], e.screenMilliamps, e.screenTolerance, name + " screen current in mA");
+    checkNear ((currents (o.grid + 0.1)[0] - currents (o.grid - 0.1)[0]) / 0.2, e.slope, e.slopeTolerance, name + " transconductance in mA/V");
+}
+
+/** The tube models against the numbers that their data sheets give for typical use. */
+void tubes (double)
+{
+    using circuit::TriodeType, circuit::PentodeType;
+
+    // The ECC83 that the model was made from is a little weaker than the average, like many real ones.
+    triode ("ECC83", TriodeType::ecc83(), -2.0, 250.0, 1.2, 1.6, 100.0);
+    triode ("ECC81", TriodeType::ecc81(), -2.0, 250.0, 10.0, 5.5, 60.0);
+    pentode ("EL34",   PentodeType::el34(),      { -13.5, 265.0, 250.0 }, { 100.0, 12.0, 14.9, 5.0, 11.0, 2.0 });
+    pentode ("6L6GC",  PentodeType::tube6L6GC(), { -14.0, 250.0, 250.0 }, { 72.0, 8.0, 5.0, 2.0, 6.0, 0.8 });
+    pentode ("6V6GT",  PentodeType::tube6V6GT(), { -12.5, 250.0, 250.0 }, { 45.0, 6.0, 4.5, 2.0, 4.1, 0.7 });
+    pentode ("EL84",   PentodeType::el84(),      { -7.3, 250.0, 250.0 },  { 48.0, 6.0, 5.5, 2.0, 11.3, 2.0 });
+    pentode ("EF86",   PentodeType::ef86(),      { -2.0, 140.0, 250.0 },  { 3.0, 0.6, 0.6, 0.2, 2.0, 0.4 });
+}
+
+//==============================================================================
+/** What the amp delivers to a resistor of 16 ohms, which is how its power is measured. Up to there the preamp and the
+    crossing from one power tube to the other may distort by 12%, and beyond that the output tubes clip. */
+template <typename Circuit, typename Controls>
+void power (const juce::String& name, Controls&& controlsFor, double rated, juce::Range<double> clean, double most)
+{
+    constexpr circuit::SpeakerLoad resistor { 16.0, 16.0, 1.0e-6, 1.0e-6, 1.0e-3, 100.0, 1.0e-3, 1.0 };
+    constexpr auto rate = Circuit::wantedRate;
+    constexpr int cycle = 192, cycles = 60;         // 1 kHz
+    const typename Circuit::Controls controls = controlsFor (&resistor);
+    auto best = 0.0, highest = 0.0;
+
+    Circuit amp;
+    amp.prepare (rate, controls);
+
+    for (auto level = 0.001; level < 1.5; level *= 1.25)
+    {
+        amp.reset (controls);
+        auto s = 0.0, c = 0.0, total = 0.0;
+
+        for (int i = 0; i < cycle * cycles; ++i)
+        {
+            const auto phase = juce::MathConstants<double>::twoPi * i / cycle;
+            std::array<double, 2> volts;
+            amp.process (Pair (level * std::sin (phase))).store (volts.data());
+            const auto out = volts[0];
+
+            if (i >= cycle * cycles / 2)
+            {
+                s += out * std::sin (phase);
+                c += out * std::cos (phase);
+                total += out * out;
+            }
+        }
+
+        constexpr auto n = cycle * cycles / 2.0;
+        const auto watts = total / n / 16.0, tone = 2.0 * (s * s + c * c) / n / n / 16.0;
+        highest = juce::jmax (highest, watts);
+        if (std::sqrt (juce::jmax (0.0, watts - tone) / tone) < 0.12)
+            best = juce::jmax (best, watts);
+    }
+
+    std::cout << name << ", sold as " << rated << " W: " << juce::String (best, 1) << " W with less than 12% distortion, " << juce::String (highest, 1) << " W at most" << std::endl;
+    check (clean.contains (best), name + " has " + juce::String (best, 1) + " watts before it clips hard, sold as " + juce::String (rated));
+    check (highest > 1.02 * best && highest < most, "more than that when it is overdriven: " + juce::String (highest, 1) + " W");
+}
+
+template <typename Rest>
+void restsAt (const juce::String& name, const Rest& rest, std::vector<double> volts, double milliamps)
+{
+    for (size_t i = 0; i < volts.size(); ++i)
+        checkNear (rest.supply[i], volts[i], 0.03 * volts[i], name + ", volts of supply " + juce::String (i) + " at rest");
+    checkNear (1000.0 * rest.amperesPerTube, milliamps, 0.08 * milliamps, name + ", mA per power tube at rest");
+}
+
+using Load = const circuit::SpeakerLoad*;
+
+void trovoadaCircuit (double)
+{
+    using C = TrovoadaCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, nullptr });
+    checkNear (amp.getRest().anodes, 470.0, 5.0, "volts at the anodes at rest");
+    checkNear (1000.0 * amp.getRest().amperesPerTube, 35.0, 3.0, "mA per power tube at rest");
+    power<C> ("Trovoada", [] (Load r) { return C::Controls { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("trovoada", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -43.0 },
+                                          { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -42.0 },
+                                          { "quiet",  { 0.4,  0.3, 0.3, 0.0, 1.0, 0.0, false, nullptr }, -28.0 },
+                                          { "lead",   { 0.9,  0.7, 0.7, 0.8, 0.7, 0.7, false, nullptr }, -23.0 },
+                                          { "full",   { 1.0,  1.0, 1.0, 1.0, 1.0, 1.0, false, nullptr }, -26.0 } }, 1);
+}
+
+void protestoCircuit (double)
+{
+    using C = ProtestoCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, true, nullptr });
+    restsAt ("Protesto", amp.getRest(), { 450.0, 447.0, 366.7, 311.7 }, 37.6);
+    power<C> ("Protesto", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.5, false, r }; }, 50.0, { 45.0, 70.0 }, 100.0);
+    circuitAgainstSpice<C> ("protesto", { { "normal", { 0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, false, nullptr }, -40.0 },
+                                          { "crunch", { 0.9, 0.4, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.8, false, nullptr }, -30.0 },
+                                          { "boost",  { 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.4, 0.7, 0.0, 0.5, true,  nullptr }, -23.0 },
+                                          { "lead",   { 0.5, 0.5, 0.5, 1.0, 0.7, 0.7, 0.8, 0.6, 1.0, 0.0, 0.8, true,  nullptr }, -22.0 } }, 1);
+}
+
+void vidroCircuit (double)
+{
+    using C = VidroCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
+    restsAt ("Vidro", amp.getRest(), { 460.0, 457.6, 444.9, 406.6 }, 24.7);
+    power<C> ("Vidro", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 85.0, { 80.0, 120.0 }, 150.0);
+    circuitAgainstSpice<C> ("vidro", { { "clean",  { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -40.0 },
+                                       { "loud",   { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -42.0 },
+                                       { "bright", { { 0.4, 1.0, 0.0, 0.0, 0.0, true  }, 0.5, 0.0, nullptr }, -29.0 },
+                                       { "full",   { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -34.0 } }, 1);
+}
+
+void maresiaCircuit (double)
+{
+    using C = MaresiaCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
+    restsAt ("Maresia", amp.getRest(), { 460.0, 458.0, 445.7, 407.4 }, 18.0);
+    power<C> ("Maresia", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 40.0, { 35.0, 60.0 }, 80.0);
+    circuitAgainstSpice<C> ("maresia", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -43.0 },
+                                         { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -32.0 },
+                                         { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -30.0 } }, 1);
+}
+
+void quintalCircuit (double)
+{
+    using C = QuintalCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
+    restsAt ("Quintal", amp.getRest(), { 420.0, 406.9, 330.5, 254.1 }, 30.2);
+    power<C> ("Quintal", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 12.0, { 12.0, 36.0 }, 50.0);
+    circuitAgainstSpice<C> ("quintal", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -44.0 },
+                                         { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -34.0 },
+                                         { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, false }, 0.5, 0.0, nullptr }, -30.0 } }, 1);
+}
+
+void sinoCircuit (double)
+{
+    using C = SinoCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.0, 0.5, 0.5, 0.5, 0.5, C::topBoost, nullptr });
+    restsAt ("Sino", amp.getRest(), { 325.0, 319.9, 294.0, 280.8 }, 47.3);
+    checkNear (amp.getRest().cathodes, 10.4, 0.5, "volts at the cathodes of the power tubes");
+    power<C> ("Sino", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, 0.5, 0.5, C::topBoost, r }; }, 30.0, { 25.0, 38.0 }, 60.0);
+    circuitAgainstSpice<C> ("sino", { { "clean",  { 0.0, 0.35, 0.5, 0.5, 0.3, C::topBoost, nullptr }, -35.0 },
+                                      { "loud",   { 0.0, 0.6,  0.6, 0.3, 0.0, C::topBoost, nullptr }, -32.0 },
+                                      { "normal", { 0.6, 0.0,  0.5, 0.5, 0.5, C::normal,   nullptr }, -31.0 },
+                                      { "full",   { 1.0, 1.0,  1.0, 1.0, 0.0, C::both,     nullptr }, -23.0 } }, 1);
+}
+
+void palitoCircuit (double)
+{
+    using C = PalitoCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 2, 0.5, 1.0, false, false, nullptr });
+    restsAt ("Palito", amp.getRest(), { 350.0, 339.1, 311.7, 318.2 }, 43.1);     // measured in a real one: 350, 338, 308, 317
+    checkNear (amp.getRest().cathodes, 11.75, 0.6, "volts at the cathodes of the power tubes");
+    power<C> ("Palito", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, false, r }; }, 30.0, { 28.0, 46.0 }, 75.0);
+    power<C> ("Palito at half power", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, true, r }; }, 15.0, { 13.0, 24.0 }, 40.0);
+    circuitAgainstSpice<C> ("palito", { { "clean",   { 0.35, 0.5, 0.5, 0.0, 0, 0.3, 1.0, false, false, nullptr }, -36.0 },
+                                        { "loud",    { 0.6,  0.3, 0.6, 0.0, 0, 0.0, 0.6, false, false, nullptr }, -31.0 },
+                                        { "pentode", { 0.0,  0.5, 0.5, 0.4, 3, 0.3, 1.0, true,  false, nullptr }, -34.0 },
+                                        { "drive",   { 0.0,  0.5, 0.5, 0.8, 5, 0.0, 1.0, true,  true,  nullptr }, -30.0 } }, 1);
+}
+
+//==============================================================================
+/** The springs against what is published about them. */
+void springs (double)
+{
+    for (const auto rate : { 44100.0, 48000.0 })
+    {
+        SpringTank tank;
+        tank.prepare (rate);
+        std::vector<double> answer ((size_t) (6.0 * rate));
+        for (size_t i = 0; i < answer.size(); ++i)
+        {
+            std::array<double, 2> v;
+            tank.process (Pair (i == 0 ? 1.0 : 0.0)).store (v.data());
+            answer[i] = v[0];
+        }
+
+        // 90 mA in give 12 to 16 mV out, over the range that the springs carry.
+        constexpr int tones = 200;
+        auto level = 0.0;
+        for (int t = 0; t < tones; ++t)
+        {
+            const auto turn = std::polar (1.0, -juce::MathConstants<double>::twoPi * 150.0 * std::pow (30.0, (t + 0.5) / tones) / rate);
+            std::complex<double> sum, phase (1.0);
+            for (const auto a : answer)
+            {
+                sum += a * phase;
+                phase *= turn;
+            }
+            level += 90.0 * std::abs (sum) / tones;
+        }
+
+        auto left = 0.0;
+        for (const auto a : answer)
+            left += a * a;
+        const auto all = left;
+        size_t fast = 0, slow = 0;
+        for (size_t i = 0; i < answer.size(); ++i)
+        {
+            left -= answer[i] * answer[i];
+            if (left > 0.316 * all)         fast = i;       // -5 dB
+            if (left > 3.16e-4 * all)       slow = i;       // -35 dB
+        }
+        const auto decay = 2.0 * (double) (slow - fast) / rate;
+
+        std::cout << "Springs: " << juce::String (level, 1) << " mV from 90 mA, gone after " << juce::String (decay, 2) << " s" << at (rate) << std::endl;
+        check (level > 11.0 && level < 17.0, "the springs give " + juce::String (level, 1) + " mV" + at (rate));
+        check (decay > 2.3 && decay < 4.0, "their decay is long: " + juce::String (decay, 2) + " s" + at (rate));       // 2.75 to 4 s, says the maker. All pitches at once are a little shorter
+    }
+}
+
+/** How often per second the sound swells. */
+double swells (const juce::String& id, double speed)
+{
+    constexpr auto rate = 48000.0;
+    constexpr int block = 480;
+    auto audio = sine (rate, 1, 6.0, 330.0, -40.0);
+    Rig (id, rate, 1, 128, { { "volume", 30.0f }, { "reverb", 0.0f }, { "intensity", 100.0f }, { "speed", (float) speed } }).run (audio);
+
+    std::vector<double> loudness;
+    for (int i = (int) (2.0 * rate); i + block <= audio.getNumSamples(); i += block)
+        loudness.push_back (audio.getRMSLevel (0, i, block));
+
+    const auto [least, most] = std::minmax_element (loudness.begin(), loudness.end());
+    const auto middle = 0.5 * (*least + *most), edge = 0.1 * (*most - *least);
+    check (*least < 0.6 * *most, id + " swells: from " + juce::String (toDb (*least), 1) + " to " + juce::String (toDb (*most), 1) + " dB");
+
+    auto up = loudness[0] > middle;
+    std::vector<size_t> rises;
+    for (size_t i = 0; i < loudness.size(); ++i)
+    {
+        if (up && loudness[i] < middle - edge)
+            up = false;
+        else if (! up && loudness[i] > middle + edge)
+        {
+            up = true;
+            rises.push_back (i);
+        }
+    }
+
+    return rises.size() < 2 ? 0.0 : (double) (rises.size() - 1) * rate / block / (double) (rises.back() - rises.front());
+}
+
+void tremolos (double)
+{
+    // Speeds as the same oscillators have them in SPICE.
+    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "centre_vidro", 3.7, 11.1 }, { "centre_maresia", 3.7, 11.1 }, { "centre_quintal", 3.5, 9.3 } })
+    {
+        const auto slowest = swells (id, 0.0), fastest = swells (id, 100.0);
+        std::cout << id << ": tremolo from " << juce::String (slowest, 1) << " to " << juce::String (fastest, 1) << " Hz" << std::endl;
+        checkNear (slowest, slow, 0.15 * slow, id + ", slowest tremolo in Hz");
+        checkNear (fastest, fast, 0.15 * fast, id + ", fastest tremolo in Hz");
+    }
+}
+
+//==============================================================================
+struct AmpTest
+{
+    juce::String name;
+    void (*circuit) (double);
+    Subject subject;
+    Settings driven;                                        // for aliasing: overdriven, as in use
+    struct Switch
+    {
+        juce::String id;
+        float value;                                        // what it is changed to
+        Settings around {};                                 // where that matters
+        double limitDb = -60.0;                             // of the click
+    };
+    std::vector<Switch> switches;
+};
+
+const std::vector<AmpTest>& ampsToTest()
+{
+    static const std::vector<AmpTest> tests {
+        { "Trovoada", trovoadaCircuit,
+          { "centre_trovoada", { { "gain", 50.0f } }, { { "gain", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f } },
+            { { 440.0, -60.0 }, { 1318.5, -36.0 }, { 2637.0, -32.0 } }, 20.0, 1, -60.0, 4.0 },
+          { { "gain", 85.0f }, { "master", 40.0f } }, { { "low", 1.0f, {}, -25.0 } } },     // the grid of the next tube then rests elsewhere, so a real amp thumps too
+        { "Protesto", protestoCircuit,
+          { "centre_protesto", {}, { { "gain", 100.0f }, { "boost_volume", 100.0f }, { "boost_bass", 100.0f }, { "boost_middle", 100.0f }, { "boost_treble", 100.0f }, { "volume", 100.0f }, { "bass", 100.0f },
+                                     { "treble", 100.0f }, { "master", 100.0f }, { "reverb", 100.0f }, { "presence", 100.0f } },
+            { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 20.0, 1, -60.0, 5.0 },
+          { { "gain", 80.0f }, { "boost_volume", 60.0f }, { "master", 60.0f }, { "reverb", 0.0f } }, { { "boost", 0.0f } } },
+        { "Vidro", vidroCircuit,
+          { "centre_vidro", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
+            { { 440.0, -85.0 }, { 1318.5, -65.0 }, { 2637.0, -50.0 } }, 20.0, 1, -60.0, 5.0 },
+          { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
+        { "Maresia", maresiaCircuit,
+          { "centre_maresia", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
+            { { 440.0, -75.0 }, { 1318.5, -59.0 }, { 2637.0, -51.0 } }, 20.0, 1, -60.0, 5.0 },
+          { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
+        { "Quintal", quintalCircuit,
+          { "centre_quintal", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
+            { { 440.0, -75.0 }, { 1318.5, -31.0 }, { 2637.0, -31.0 } }, 20.0, 1, -60.0, 5.0 },
+          { { "volume", 80.0f }, { "reverb", 0.0f } }, {} },
+        { "Sino", sinoCircuit,
+          { "centre_sino", {}, { { "normal", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "cut", 0.0f }, { "channel", 1.0f } },
+            { { 440.0, -60.0 }, { 1318.5, -47.0 }, { 2637.0, -30.0 } }, 20.0, 1, -60.0, 4.0 },
+          { { "volume", 80.0f } }, { { "channel", 0.0f }, { "channel", 1.0f } } },
+        { "Palito", palitoCircuit,
+          { "centre_palito", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "volume2", 100.0f }, { "tone", 5.0f }, { "cut", 0.0f }, { "master", 100.0f } },
+            { { 440.0, -72.0 }, { 1318.5, -52.0 }, { 2637.0, -32.0 } }, 20.0, 1, -60.0, 4.0 },
+          { { "volume", 80.0f }, { "master", 70.0f } }, { { "first", 0.0f }, { "half", 1.0f }, { "tone", 5.0f, { { "first", 0.0f } } } } } };
+    return tests;
+}
+
+/** Every knob must do what its name says. SPICE cannot tell, because it is told the position of the wiper. */
+void directions (const AmpTest& t)
+{
+    struct Direction { const char *what, *id; double hertz, against; Settings around {}; };     // turned up, the first pitch gains on the second, or by itself
+    static const std::map<juce::String, std::vector<Direction>> all {
+        { "Trovoada", { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "Protesto", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },
+                        { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 },
+                        { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },
+        { "Vidro",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
+        { "Maresia",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
+        { "Quintal",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
+        { "Sino",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
+        { "Palito",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },
+                        { "more", "volume2", 300, 0, { { "first", 0.0f } } }, { "more bass", "tone", 100, 3000, { { "first", 0.0f } } } } } };
+
+    constexpr auto rate = 48000.0;
+    const auto dry = t.subject.loudest.contains ("reverb") ? Settings { { "reverb", 0.0f } } : Settings {};
+
+    for (const auto& d : all.at (t.name))
+    {
+        const auto level = [&] (float position, double hz)
+        {
+            auto audio = sine (rate, 1, 0.4, hz, -60.0);
+            Rig (t.subject.id, rate, 1, 256, with (with (dry, d.around), { { d.id, position } })).run (audio);
+            return analyse (audio, rate, hz, 0.2).levelDb;
+        };
+        const auto tilt = [&] (float position) { return level (position, d.hertz) - (d.against > 0.0 ? level (position, d.against) : 0.0); };
+        const auto top = juce::String (d.id) == "tone" ? 5.0f : 90.0f, bottom = juce::String (d.id) == "tone" ? 0.0f : 10.0f;
+        const auto change = tilt (top) - tilt (bottom);
+        check (change > 2.0, juce::String (d.id) + " of " + t.name + " turned up gives " + d.what + ": " + juce::String (change, 1) + " dB");
+    }
+}
+
+void ampChecks (const AmpTest& t, double rate)
+{
+    const auto& s = t.subject;
+
+    robustness (s.id, rate, s.loudest);
+    silence (s.id, rate, s.loudest);
+    blockSizeIndependence (s.id, rate, s.typical, 1.0e-6);
+    separateSides (s, rate);
+    delay (s, rate);
+    turningKnobs (s, rate);
+
+    for (const auto& [hz, limit] : s.aliasing)
+    {
+        const auto db = spectrum (s.id, rate, hz, -12.0, t.driven, 1, 4.0).restDb;      // before that the supply still moves
+        std::cout << t.name << ": aliasing of " << hz << " Hz " << juce::String (db, 1) << " dB" << at (rate) << std::endl;
+        check (db < limit, "aliasing of " + juce::String (hz) + " Hz: " + juce::String (db, 1) + " dB" + at (rate));
+    }
+
+    // A switch changes the sound, and is quiet itself.
+    const auto dry = sine (rate, 1, 0.5, 220.0, -30.0);
+
+    for (const auto& [id, value, around, clickLimit] : t.switches)
+    {
+        const auto settings = with (s.typical, around);
+        auto before = dry, after = dry;
+        Rig (s.id, rate, 1, 128, settings).run (before);
+        Rig (s.id, rate, 1, 128, with (settings, { { id, value } })).run (after);
+        const auto difference = toDb (maxDifference (before, after) / before.getMagnitude (0, before.getNumSamples()));
+        check (difference > -40.0, id + " of " + t.name + " does something: " + juce::String (difference, 1) + " dB" + at (rate));
+
+        Rig rig (s.id, rate, 1, 64, settings);
+        Buffer audio (1, (int) rate);
+        audio.clear();
+        const auto half = (int) rate / 2 / 64 * 64;
+        rig.run (audio, 0, half);
+        rig.apply ({ { id, value } });
+        rig.run (audio, half);
+        const auto click = toDb (audio.getMagnitude (0, audio.getNumSamples()));
+        std::cout << t.name << ": click of " << id << " " << juce::String (click, 1) << " dB" << at (rate) << std::endl;
+        check (click < clickLimit, "no click from " + id + " of " + t.name + ": " + juce::String (click, 1) + " dB" + at (rate));
+    }
+
+    if (t.name == "Trovoada")
+    {
+        // The other input has no first tube, so it is much quieter.
+        auto high = sine (rate, 1, 0.5, 220.0, -30.0), low = high;
+        Rig (s.id, rate, 1, 128, { { "gain", 30.0f }, { "master", 20.0f } }).run (high);
+        Rig (s.id, rate, 1, 128, { { "gain", 30.0f }, { "master", 20.0f }, { "low", 1.0f } }).run (low);
+        const auto difference = analyse (high, rate, 220.0, 0.2).levelDb - analyse (low, rate, 220.0, 0.2).levelDb;
+        check (difference > 15.0 && difference < 45.0, "the low input is quieter by " + juce::String (difference, 1) + " dB" + at (rate));
+    }
+}
+}
+
+std::vector<TestGroup> ampCircuitTests()
+{
+    std::vector<TestGroup> groups { { "Tubes", {}, tubes }, { "Springs", {}, springs }, { "Tremolos", {}, tremolos } };
+
+    for (const auto& t : ampsToTest())
+    {
+        groups.push_back ({ t.name, { 44100.0, 48000.0, 96000.0, 192000.0 }, [&t] (double rate) { ampChecks (t, rate); } });
+        groups.push_back ({ t.name + " circuit", {}, [&t] (double rate) { t.circuit (rate); directions (t); } });
+        groups.push_back ({ t.name + " cost", {}, [&t] (double) { processingCost (t.subject.id, t.name, t.subject.typical, t.subject.costLimit); } });
+    }
+
+    return groups;
+}

@@ -68,7 +68,7 @@ public:
             n.port (supply, up ? primary : mirror, up ? n.ground : primary, up ? primary : n.ground);
 
             const auto screen = n.node();
-            n.resistor (screens, screen, screenOhmsPerSide);
+            screenOhms[up ? 0 : 1] = n.resistor (screens, screen, screenOhmsPerSide);
             n.port (screen, n.ground);
         }
 
@@ -79,7 +79,7 @@ public:
     void connect (const SpeakerLoad& s)
     {
         const auto scale = transformer.primary / 4.0 / s.nominal, omega = juce::MathConstants<double>::twoPi * s.resonance;
-        voltsPerVolt = 1.0 / transformer.ratio (s.nominal);
+        voltsPerVolt = 1.0 / transformer.ratio (16.0);
         section.setOhms (coilOhms, s.coil * scale);
         section.setHenries (coilHenries, s.inductance * scale);
         section.setOhms (lossOhms, s.lossOhms * scale);
@@ -89,7 +89,14 @@ public:
         section.setFarads (coneFarads, s.quality / (omega * s.peakOhms * scale));
     }
 
-    /** Supply at the centre of the transformer, and for the screens. */
+    /** For amps that can switch some of their tubes off. Heard from the next refresh() of the section, like connect(). */
+    void setScreenOhms (double perSide)
+    {
+        for (const auto r : screenOhms)
+            section.setOhms (r, perSide);
+    }
+
+    /** All voltages count from the cathodes: supply at the centre of the transformer, and for the screens. */
     void prepare (double rate, Pair upperGrids, Pair lowerGrids, Pair supply, Pair screens)
     {
         setGrids (upperGrids, lowerGrids);
@@ -109,7 +116,7 @@ public:
         half = section.process ({ supply, screens })[0];
     }
 
-    /** Volts at the speaker. */
+    /** Volts at the speaker, or what they would be if it had 16 ohms. So speakers with fewer ohms are just as loud. */
     Pair speakerVolts() const               { return half * Pair (voltsPerVolt); }
 
     /** Volts at the winding for that many ohms, for the feedback. */
@@ -129,8 +136,170 @@ private:
 
     OutputTransformer transformer {};
     double voltsPerVolt = 1.0;
+    std::array<int, 2> screenOhms {};
     Pair half { 0.0 };
     int coilOhms = 0, lossOhms = 0, coneOhms = 0, coneFarads = 0, coilHenries = 0, lossHenries = 0, coneHenries = 0;
+};
+
+/** The volts at the speaker that become 0 dBFS, for an amp of that many watts into 16 ohms. They peak at a sixteenth of
+    it. With a cabinet, which lifts the high notes, a cranked amp is then about as loud as a pedal. */
+constexpr double fullScaleFor (double watts)
+{
+    auto root = watts;
+    for (int i = 0; i < 20; ++i)
+        root = 0.5 * (root + 32.0 * watts / root);
+
+    return 16.0 * root;
+}
+
+/** The resistor and capacitor under the cathodes of power tubes that find their own bias. Slow, so calculated on the side. */
+struct CathodeBias
+{
+    CathodeBias (double resistance, double capacitance) : ohms (resistance), farads (capacitance) {}
+
+    double ohms, farads;
+    Pair volts { 0.0 }, resting { 0.0 };
+
+    void prepare (double sampleRate)        { seconds = 1.0 / sampleRate; }
+    void reset()                            { volts = resting; }
+    /** Goes a third of the way to where it would rest with this current. */
+    void settle (Pair amperes)              { volts = resting = volts + (amperes * Pair (ohms) - volts) * Pair (1.0 / 3.0); }
+    forcedinline void process (Pair amperes) { volts = volts + (amperes - volts * Pair (1.0 / ohms)) * Pair (seconds / farads); }
+
+private:
+    double seconds = 0.0;
+};
+
+//==============================================================================
+/** The feedback from the speaker to a phase inverter.
+
+    The speaker's voltage is known one step late, and with strong feedback that alone makes an amp oscillate. So what a
+    movement of the power tubes' grids does to it at once is predicted with an average gain, inside the equations of the
+    phase inverter, and only the rest comes late.
+*/
+struct Feedback
+{
+    double gain;                            // volts of feedback for one volt between the grids of both sides
+
+    /** Call while drawing the phase inverter. */
+    void draw (Netlist& n, int input, int upperGrids, int lowerGrids) const
+    {
+        n.follow (input, upperGrids, gain);
+        n.follow (input, lowerGrids, -gain);
+    }
+
+    /** What to give to that input in the next step. */
+    Pair late (Pair volts, Pair upperGrids, Pair lowerGrids) const      { return volts - (upperGrids - lowerGrids) * Pair (gain); }
+};
+
+/** The phase inverter of most amps, from its first grid to those of the power tubes: a long-tailed pair of triodes.
+
+    An amp can add parts of its own between the nodes, which count as further states.
+*/
+template <size_t states, size_t inputs = 4>
+class LongTail
+{
+public:
+    struct Parts
+    {
+        double plate, plateB, cathode, tail, leakB;     // ohms
+        double foot, feedback;                          // ohms: from the tail to ground, and from there to the speaker. 0: none
+        double gridB;                                   // farads from the second grid to the foot. 0: that grid comes from outside
+        double coupling, leak, stopper;                 // farads, ohms, and ohms again for all tubes of one side together
+        double between;                                 // farads between the two sides, including what the power tubes have
+        double bias;                                    // volts
+        Feedback speaker {};
+    };
+
+    enum Output { upper, lower, cathode, plate, tail };
+    using Section = MultiSection<states, inputs, 5, Triode, Triode, PentodeGrids, PentodeGrids>;
+    using Inputs = typename Section::Inputs;
+
+    LongTail (const TriodeType& triode, const PentodeType& power, double tubesPerSide)
+        : section (Triode (triode), Triode (triode), PentodeGrids { &power, tubesPerSide }, PentodeGrids { &power, tubesPerSide }) {}
+
+    /** Inputs: first grid, supply, feedback, cathodes of the power tubes, and maybe the second grid. */
+    void draw (const Parts& p)
+    {
+        auto& n = section.net;
+        const auto grid = n.input(), high = n.input(), feedback = n.input(), cathodes = n.input(), bias = n.supply (p.bias);
+        const auto common = n.node(), plateA = n.node(), plateB = n.node(), tailNode = n.node();
+        foot = p.foot > 0.0 ? n.node() : n.ground;
+        const auto gridB = p.gridB > 0.0 ? n.node() : n.input();
+
+        n.resistor (high, plateA, p.plate);
+        n.resistor (high, plateB, p.plateB);
+        n.resistor (common, tailNode, p.cathode);
+        n.resistor (tailNode, foot, p.tail);
+
+        if (p.gridB > 0.0)
+        {
+            n.resistor (tailNode, gridB, p.leakB);
+            n.capacitor (gridB, foot, p.gridB);
+        }
+
+        if (p.foot > 0.0)
+        {
+            n.resistor (foot, n.ground, p.foot);
+            n.resistor (feedback, foot, p.feedback);
+        }
+
+        upperSide = n.node();
+        lowerSide = n.node();
+        const auto upperGrids = n.node(), lowerGrids = n.node();
+        n.capacitor (plateA, upperSide, p.coupling);
+        n.capacitor (plateB, lowerSide, p.coupling);
+        n.capacitor (upperSide, lowerSide, p.between);
+        n.resistor (upperSide, bias, p.leak);
+        n.resistor (lowerSide, bias, p.leak);
+        stoppers = { n.resistor (upperSide, upperGrids, p.stopper), n.resistor (lowerSide, lowerGrids, p.stopper) };
+
+        p.speaker.draw (n, feedback, upperGrids, lowerGrids);
+
+        n.port (grid, common);
+        n.port (plateA, common);
+        n.port (gridB, common);
+        n.port (plateB, common);
+        n.port (upperGrids, cathodes, upperGrids, n.ground);
+        n.port (lowerGrids, cathodes, lowerGrids, n.ground);
+        n.output (upperGrids);
+        n.output (lowerGrids);
+        n.output (common);
+        n.output (plateA);
+        n.output (tailNode);
+        section.highVoltage = true;
+    }
+
+    /** The grids hang on the tail, and the tail follows them. Two tries show how closely, and so where they meet.
+        Takes the voltage that the current of the first grid drops on the way there. */
+    Pair findGrid (double rate, Inputs in, Pair drop)
+    {
+        const auto tailAt = [&] (Pair volts)
+        {
+            in[0] = volts;
+            if constexpr (inputs > 4)
+                in[4] = volts;
+            return section.prepare (rate, in)[tail];
+        };
+
+        const auto one = Pair (1.0), here = tailAt (in[0]), grid = in[0], above = tailAt (grid + one);
+        return grid + (here - drop - grid) / (one - (above - here));
+    }
+
+    Pair current() const                    { return section.portCurrent (1) + section.portCurrent (3); }
+
+    /** For all tubes of one side together. Heard from the next refresh() of the section. */
+    void setStoppers (double ohms)
+    {
+        for (const auto r : stoppers)
+            section.setOhms (r, ohms);
+    }
+
+    Section section;
+    int foot = 0, upperSide = 0, lowerSide = 0;     // nodes
+
+private:
+    std::array<int, 2> stoppers {};
 };
 
 //==============================================================================
@@ -140,24 +309,32 @@ template <size_t stages>
 class Supply
 {
 public:
-    /** What leads to a filter capacitor. */
-    struct Filter { double ohms, henries, farads; };
+    /** What leads to a filter capacitor, from the one before it or from the one with that number. */
+    struct Filter { double ohms, henries, farads; int from = -1; };
 
     using Volts = std::array<Pair, stages>;
 
     /** idle: volts at the first capacitor with the currents of a silent amp. The first filter's ohms are those of mains transformer and rectifier. */
-    Supply (std::array<Filter, stages> parts, double idleVolts) : filters (parts), idle (idleVolts) {}
+    Supply (std::array<Filter, stages> parts, double idleVolts) : filters (parts), idle (idleVolts)
+    {
+        for (size_t i = 1; i < stages; ++i)
+            if (filters[i].from < 0)
+                filters[i].from = (int) i - 1;
+    }
+
+    /** For an amp that can rest in more than one way. Counts from the next settle(). */
+    void setIdle (double idleVolts)         { idle = idleVolts; }
 
     /** The voltages of a silent amp that draws these currents at the capacitors. */
     void settle (const Volts& draws)
     {
-        amps.fill (Pair (0.0));
-        for (size_t i = stages; i-- > 0;)
-            amps[i] = draws[i] + (i + 1 < stages ? amps[i + 1] : Pair (0.0));
+        amps = draws;
+        for (size_t i = stages; i-- > 1;)
+            amps[before (i)] = amps[before (i)] + amps[i];
 
         volts[0] = Pair (idle);
         for (size_t i = 1; i < stages; ++i)
-            volts[i] = volts[i - 1] - amps[i] * Pair (filters[i].ohms);
+            volts[i] = volts[before (i)] - amps[i] * Pair (filters[i].ohms);
 
         source = volts[0] + amps[0] * Pair (filters[0].ohms);
         restingVolts = volts;
@@ -172,19 +349,25 @@ public:
         for (size_t i = 0; i < stages; ++i)
         {
             const auto& f = filters[i];
-            const auto across = (i == 0 ? source : volts[i - 1]) - volts[i];
+            const auto across = (i == 0 ? source : volts[before (i)]) - volts[i];
             amps[i] = f.henries > 0.0 ? amps[i] + (across - amps[i] * Pair (f.ohms)) * Pair (seconds / f.henries) : across * Pair (1.0 / f.ohms);
         }
 
         amps[0] = max (amps[0], Pair (0.0));        // a rectifier only gives
 
+        auto left = draws;
+        for (size_t i = stages; i-- > 1;)
+            left[before (i)] = left[before (i)] + amps[i];
+
         for (size_t i = 0; i < stages; ++i)
-            volts[i] = volts[i] + (amps[i] - draws[i] - (i + 1 < stages ? amps[i + 1] : Pair (0.0))) * Pair (seconds / filters[i].farads);
+            volts[i] = volts[i] + (amps[i] - left[i]) * Pair (seconds / filters[i].farads);
     }
 
     Volts volts;
 
 private:
+    size_t before (size_t i) const          { return (size_t) filters[i].from; }
+
     std::array<Filter, stages> filters;
     double idle, seconds = 0.0;
     Pair source { 0.0 };

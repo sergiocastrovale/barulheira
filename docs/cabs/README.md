@@ -5,19 +5,26 @@ One file per cabinet that is built:
 | File | Cabinet | Speaker | Quality of the evidence |
 |---|---|---|---|
 | [v30_4x12.md](v30_4x12.md) | 4x12 Vintage 30, closed | Celestion Vintage 30 | Good for the tone of the speaker: Celestion's curve. Low for the box and the load, which are typical values |
+| [g12m_4x12.md](g12m_4x12.md) | 4x12 Greenback, closed | Celestion G12M | The same |
+| [c12n_2x12.md](c12n_2x12.md) | 2x12, open back | Jensen C12N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
+| [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | The same |
+| [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | The same |
+| [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Low for the box and the load |
+| [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | The same |
 
 ## How a cabinet is calculated
 
-`core/dsp/CabinetModel.cpp` turns facts about a speaker into an impulse response, 45 ms long, in about 5 to 8 ms. `juce::dsp::Convolution` plays it without added latency.
+`core/dsp/CabinetModel.cpp` turns facts about a speaker into an impulse response, 45 ms long, in about 5 to 8 ms at 48 kHz. `juce::dsp::Convolution` plays it without added latency.
 
 1. **Speaker:** the response that its maker published, taken far away on the axis.
-2. **Box:** the bass of that curve is replaced by the bass of a closed box of our choice.
+2. **Box:** the bass of that curve is replaced by the bass of a box of our choice. A closed one lifts the resonance of the speaker, an open one leaves it where it is.
 3. **Close microphone:** the cone is cut into 14 rings of 32 parts. Every part reaches the microphone from its own direction with its own delay. High notes come from the inner part only. That makes the edge darker than the middle.
 4. **Neighbours:** the other speakers of the cabinet reach over with their low notes.
-5. **Microphone:** three general types, no certain models. Dynamic and Condenser hear mostly the front, Ribbon hears front and back, so both get more bass close up, Ribbon the most.
-6. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
+5. **Open back:** the back of the cone pushes when the front pulls. That sound goes around the edge of the box to the microphone, so it arrives later, turned over, and weaker, and it takes away bass. We use one way around the box, and above about 500 Hz the box casts a shadow. A closed cabinet leaves this step out.
+6. **Microphone:** three general types, no certain models. Dynamic and Condenser hear mostly the front, Ribbon hears front and back, so both get more bass close up, Ribbon the most.
+7. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
 
-The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 5 use formulas and typical values, not measurements.
+The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 6 use formulas and typical values, not measurements.
 
 The amp also feels the cabinet: resistance, coil and resonance of the speaker are part of its circuit.
 

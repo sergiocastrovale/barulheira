@@ -1,5 +1,5 @@
 juce_add_console_app(BarulheiraTests PRODUCT_NAME BarulheiraTests)
-target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp TimePedalTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp EditorTests.cpp)
+target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp EditorTests.cpp)
 target_link_libraries(BarulheiraTests PRIVATE BarulheiraCode juce::juce_audio_formats)
 target_compile_definitions(BarulheiraTests PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 
@@ -24,20 +24,23 @@ barulheira_add_test("Espiral" 44100 48000 96000 192000)
 barulheira_add_test("Saudade" 44100 48000 96000 192000)
 barulheira_add_test("Neblina" 44100 48000 96000 192000)
 barulheira_add_test("Feitio" 44100 48000 96000 192000)
-barulheira_add_test("Trovoada" 44100 48000 96000 192000)
+foreach(amp "Trovoada" "Protesto" "Vidro" "Maresia" "Quintal" "Sino" "Palito")
+    barulheira_add_test("${amp}" 44100 48000 96000 192000)
+    add_test(NAME "${amp} circuit" COMMAND BarulheiraTests "${amp} circuit")
+endforeach()
 barulheira_add_test("Cabinet" 44100 48000 96000 192000)
 barulheira_add_test("Amps"   44100 48000 96000 192000)
 barulheira_add_test("Board"  44100 48000 96000 192000)
 barulheira_add_test("Strip"  44100 48000 96000 192000)
 barulheira_add_test("Tuner"  44100 48000 96000 192000)
 
-foreach(group "Pelo circuit" "Abismo circuit" "Crista circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Espiral numbers" "Trovoada circuit" "Amp changes"
-              "Plugin" "Presets" "Editor")
+foreach(group "Pelo circuit" "Abismo circuit" "Crista circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Amp changes"
+              "Plugin" "Presets" "Preset levels" "Editor")
     add_test(NAME "${group}" COMMAND BarulheiraTests "${group}")
 endforeach()
 
 # Speed can only be measured while nothing else is running.
-foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Neblina" "Feitio" "Trovoada" "Board")
+foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Neblina" "Feitio" "Trovoada" "Protesto" "Vidro" "Maresia" "Quintal" "Sino" "Palito" "Amps" "Board")
     add_test(NAME "${group} cost" COMMAND BarulheiraTests "${group} cost")
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()

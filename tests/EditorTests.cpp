@@ -656,6 +656,29 @@ int saveScreenshots (const juce::File& folder)
         ok = ok && savePng (editor, folder.getChildFile ("row.png"));
     }
 
+    {
+        // Every amp with its cabinet, between the two that follow it in the list.
+        const auto& types = barulheira::ampTypes();
+
+        for (size_t i = 0; i < types.size(); ++i)
+        {
+            plugin.setAmps ({});
+            plugin.setAmp (AmpRig::centre, types[i].id);
+            plugin.setAmp (AmpRig::left, types[(i + 1) % types.size()].id);
+            plugin.setAmp (AmpRig::right, types[(i + 2) % types.size()].id);
+            plugin.dispatchPendingMessages();
+            Editor editor (plugin);
+            editor.setSection (barulheira::Section::amps);
+            editor.rig.choose (AmpRig::centre);
+            ok = ok && savePng (editor, folder.getChildFile ("amp_" + types[i].id + ".png"));
+            editor.setSection (barulheira::Section::cabs);
+            ok = ok && savePng (editor, folder.getChildFile ("cab_" + types[i].id + ".png"));
+        }
+
+        plugin.setAmps (AmpRig::ofNewProject());
+        plugin.dispatchPendingMessages();
+    }
+
     for (const auto scale : { 0.5f, 1.0f, 1.5f })
     {
         const auto name = [scale] (const char* page) { return juce::String (page) + "_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"; };

@@ -15,7 +15,7 @@ struct FactoryPreset
     AmpRig::Choices amps {};
 };
 
-/** One amp in the middle, or one on each side. */
+/** One amp in the middle, or below, one on each side. */
 AmpRig::Choices centre (const char* amp, const char* cab)
 {
     AmpRig::Choices result;
@@ -23,10 +23,11 @@ AmpRig::Choices centre (const char* amp, const char* cab)
     return result;
 }
 
-AmpRig::Choices sides (const char* amp, const char* cab)
+AmpRig::Choices leftAndRight (const char* leftAmp, const char* leftCab, const char* rightAmp, const char* rightCab)
 {
     AmpRig::Choices result;
-    result[AmpRig::left] = result[AmpRig::right] = { amp, cab, nullptr };
+    result[AmpRig::left] = { leftAmp, leftCab, nullptr };
+    result[AmpRig::right] = { rightAmp, rightCab, nullptr };
     return result;
 }
 
@@ -39,7 +40,14 @@ const std::vector<FactoryPreset>& factoryPresets()
         { "Crest Into Thunder", "crista,amps", { { "crista_on", 1.0f }, { "crista_gain", 15.0f }, { "crista_level", 45.0f }, { "centre_trovoada_gain", 65.0f }, { "centre_trovoada_bass", 40.0f }, { "centre_lowcut", 75.0f },
                                                   { "gate_on", 1.0f }, { "gate", -60.0f } }, centre ("trovoada", "v30_4x12") },
         { "Two Storms", "amps", { { "left_trovoada_gain", 60.0f }, { "left_position", 30.0f }, { "right_trovoada_gain", 70.0f }, { "right_trovoada_middle", 45.0f }, { "right_mic", 1.0f }, { "right_position", 25.0f },
-                                  { "gate_on", 1.0f }, { "gate", -60.0f }, { "doubler_on", 1.0f }, { "doubler", 14.0f } }, sides ("trovoada", "v30_4x12") },
+                                  { "gate_on", 1.0f }, { "gate", -60.0f }, { "doubler_on", 1.0f }, { "doubler", 14.0f } }, leftAndRight ("trovoada", "v30_4x12", "trovoada", "v30_4x12") },
+        { "Glass Clean", "amps", { { "centre_vidro_volume", 40.0f }, { "centre_vidro_reverb", 30.0f }, { "centre_vidro_bright", 1.0f }, { "centre_mic", 2.0f }, { "centre_level", 2.0f } }, centre ("vidro", "c12n_2x12") },
+        { "Slow Tide", "amps", { { "centre_maresia_volume", 48.0f }, { "centre_maresia_reverb", 35.0f }, { "centre_maresia_speed", 30.0f }, { "centre_maresia_intensity", 60.0f }, { "centre_mic", 1.0f }, { "centre_level", 1.5f } }, centre ("maresia", "c15n_1x15") },
+        { "Back Porch", "amps", { { "centre_quintal_volume", 75.0f }, { "centre_quintal_treble", 60.0f }, { "centre_quintal_bass", 35.0f }, { "centre_quintal_reverb", 20.0f } }, centre ("quintal", "c10r_1x10") },
+        { "Church Bell", "amps", { { "centre_sino_volume", 52.0f }, { "centre_sino_treble", 60.0f }, { "centre_sino_cut", 25.0f } }, centre ("sino", "blue_2x12") },
+        { "Struck Match", "amps", { { "centre_palito_volume", 62.0f }, { "centre_palito_bass", 40.0f }, { "centre_palito_master", 60.0f } }, centre ("palito", "g12h_2x12") },
+        { "March On", "amps", { { "centre_protesto_gain", 75.0f }, { "centre_protesto_boost_volume", 60.0f }, { "centre_protesto_boost_middle", 70.0f }, { "centre_protesto_reverb", 5.0f }, { "centre_level", 2.0f }, { "centre_lowcut", 75.0f }, { "gate_on", 1.0f }, { "gate", -60.0f } }, centre ("protesto", "g12m_4x12") },
+        { "Bell And Glass", "fado,amps", { { "fado_on", 1.0f }, { "fado_gain", 20.0f }, { "fado_tone", 55.0f }, { "fado_level", 45.0f }, { "left_sino_volume", 45.0f }, { "right_vidro_volume", 42.0f }, { "right_vidro_reverb", 30.0f } }, leftAndRight ("sino", "blue_2x12", "vidro", "c12n_2x12") },
         { "Clean Squeeze", "aperto", { { "aperto_in", 48.0f }, { "aperto_dry", 20.0f }, { "aperto_bass", -1.5f }, { "aperto_treble", 2.0f } } },
         { "Wide Clean", "aperto", { { "aperto_in", 38.0f }, { "aperto_mid", -2.0f }, { "aperto_treble", 2.5f }, { "doubler_on", 1.0f }, { "doubler", 16.0f } } },
         { "Solo Lift", "aperto", { { "aperto_in", 42.0f }, { "aperto_dry", 30.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 8.0f }, { "aperto_mid", 3.0f }, { "output", -6.0f } } },

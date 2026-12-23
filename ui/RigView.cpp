@@ -17,6 +17,7 @@ const CabPicture& pictureOf (CabType::Picture p)
         case CabType::Picture::twoByTwelve:     return cab2x12;
         case CabType::Picture::oneByTwelve:     return cab1x12;
         case CabType::Picture::oneByFifteen:    return cab1x15;
+        case CabType::Picture::oneByTen:        return cab1x10;
         case CabType::Picture::fourByTwelve:    break;
     }
 
@@ -122,6 +123,7 @@ RigView::RigView (Plugin& p) : plugin (p)
     load (UiAssets::cab_2x12_png, UiAssets::cab_2x12_pngSize);
     load (UiAssets::cab_1x12_png, UiAssets::cab_1x12_pngSize);
     load (UiAssets::cab_1x15_png, UiAssets::cab_1x15_pngSize);
+    load (UiAssets::cab_1x10_png, UiAssets::cab_1x10_pngSize);
 
     for (int i = 0; i < AmpRig::slots; ++i)
     {

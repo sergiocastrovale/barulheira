@@ -5,10 +5,52 @@ One file per amp that is built:
 | File | Amp | Real amp it follows | Quality of the evidence |
 |---|---|---|---|
 | [trovoada.md](trovoada.md) | Trovoada | Marshall JCM800 2203, 100 W | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages, which the drawings do not give |
+| [protesto.md](protesto.md) | Protesto | Marshall JCM800 2205, 50 W, two channels | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages. Low for the springs, which the drawings do not name |
+| [vidro.md](vidro.md) | Vidro | Fender Twin Reverb AB763, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
+| [maresia.md](maresia.md) | Maresia | Fender Vibroverb AA763, 40 W | The same |
+| [quintal.md](quintal.md) | Quintal | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
+| [sino.md](sino.md) | Sino | Vox AC30/6 with Top Boost, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
+| [palito.md](palito.md) | Palito | Matchless DC-30, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
 
 None of them has been compared with a real unit.
 
-Below is the list of real amps found while looking at what the [Neural DSP plugins](../neural-dsp.md) follow, each one listed once, sorted by how well we could reproduce it. The file of an amp is written when the amp is built.
+## Parts that several amps share
+
+### Spring reverb
+
+`core/dsp/Springs.*`, for Vidro, Maresia, Quintal and Protesto. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+
+| Constant | Value | Origin |
+|---|---|---|
+| Coils | 8 Ω in, 2250 Ω out | manual, as quoted by dealers [1] [2] |
+| Decay | 2.7 s. The type is "long", 2.75 to 4 s | the same |
+| Output | 16.6 mV from 90 mA | others: 12 to 16 mV in one test between 150 and 4500 Hz [3] |
+| Highest note | about 4.5 kHz | derived from the same test |
+| Springs | two, 33.3 and 41.1 ms one way | ours, as in [Neblina](../pedals/neblina.md) |
+| How far highs arrive behind lows | 50 allpass filters for the first way, 100 for every further round trip | ours, as in Neblina. This makes the typical drip |
+| Transformer | Hammond 1750A, sold as a replacement for Fender's 125A20B | manual [4]. The original may differ |
+
+Kicking the amp to make the springs crash is not possible.
+
+### Tremolo
+
+`amps/shared/Tremolo.*`. In all three Fender amps one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
+
+- **Vidro, Maresia:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
+- **Quintal:** the swing moves the bias of the power tubes.
+
+The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Quintal.
+
+### Sources
+
+1. Tube Depot, Accutronics 4AB3C1B: https://tubedepot.com/products/accutronics-4ab3c1b-reverb-tank
+2. Watford Valves, Accutronics 4AB3C1B: https://www.watfordvalves.com
+3. Elliott Sound Products, project 203: https://sound-au.com/project203.htm
+4. Hammond 1750A, data sheet: https://www.hammfg.com/files/parts/pdf/1750A.pdf
+
+## What we looked at
+
+The list of real amps found while looking at what the [Neural DSP plugins](../neural-dsp.md) follow, each one listed once, sorted by how well we could reproduce it. The file of an amp is written when the amp is built.
 
 The aim is the hardware, not the plugin. A complete circuit drawing matters more than anything else, so it decides the order.
 
@@ -27,7 +69,7 @@ These have the preamp, the power amp and the values. We can start from them.
 | Mesa/Boogie Lone Star | Mateus Asato, Misha Mansoor X | Artist, Community | [Mesa factory drawing](https://schematicheaven.net/boogieamps/boogie_lonestar.pdf), 2003, six pages |
 | Soldano SLO-100 | Soldano SLO-100 X | Official | [Traced drawing](https://schematicheaven.net/newamps/soldano_slo100.pdf), 1996. [Annotated version](https://robrobinette.com) |
 | Peavey 5150 | Nolly X, Misha Mansoor X | Community, Press | [Redrawn schematic](https://schematicheaven.net/newamps/peavey_evh5150.pdf), five pages |
-| Vox AC30 | Morgan Suite X, as the ancestor of the AC20 | Added by us | Several drawings exist. Which one to follow is not decided |
+| Vox AC30 | Morgan Suite X, as the ancestor of the AC20 | Added by us | [Vox factory drawings](https://www.voxac30.org.uk/vox_ac30_circuit_diagrams.html) OS/065 for the amp, and [OS/010](https://www.voxac30.org.uk/vox_ac30_top_boost_circuit.html) for the Top Boost unit |
 | Fender Princeton Reverb | Morgan Suite X, as the ancestor of the PR12 | Added by us | [Fender factory drawing](https://schematicheaven.net/fenderamps/princeton_reverb_aa1164_schem.pdf), AA1164 |
 | EVH 5150 III, 100 W | Gojira X | Community | [Fender service drawing](https://el34world.com/charts/Schematics/files/Fender/Fender_evh_5150iii_amphead_schematics.pdf), 2006, four pages, with voltages at 66 test points and the test conditions |
 

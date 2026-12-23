@@ -196,7 +196,7 @@ def main():
     fonts = os.path.join(scene.HERE, "..", "ui", "fonts")
     title_font = bpy.data.fonts.load(os.path.join(fonts, "Righteous-Regular.ttf"))
     label_font = bpy.data.fonts.load(os.path.join(fonts, "BarlowCondensed-SemiBold.ttf"))
-    m = scene.make_materials({"type": "worn_powder_coat", "color": spec["covering"]}, (0.012, 0.010, 0.008))
+    m = scene.make_materials({"type": "worn_powder_coat", "color": spec["covering"]}, spec.get("print", (0.012, 0.010, 0.008)))
     piping = material("Piping", Base_Color=rgba(spec["piping"]), Roughness=0.35, Coat_Weight=0.5)[0]
     cover = covering(spec["covering"])
 
@@ -211,7 +211,11 @@ def main():
     controls = []
     if "panel_height" in spec:
         edge = -top + spec["panel_height"]
-        make_plate("Front", cover, -right, edge, right, top, TOP - 0.01)
+        if "cloth" in spec:
+            make_plate("Behind", material("Behind", Base_Color=rgba((0.004, 0.004, 0.004)), Roughness=0.9)[0], -right, edge, right, top, TOP - 0.10)
+            make_plate("Front", grille_cloth(spec["cloth"]), -right, edge, right, top, TOP - 0.01, 0.01)
+        else:
+            make_plate("Front", cover, -right, edge, right, top, TOP - 0.01)
         make_plate("Panel", brushed_metal(spec["panel"]), -right + 0.06, -top + 0.06, right - 0.06, edge, TOP)
         make_piping("Line", piping, [(-right, edge), (right, edge)], False, TOP + 0.02)
 
@@ -219,18 +223,22 @@ def main():
         controls += [scene.make_toggle(m, t["x"], t["y"]) for t in spec["toggles"]]
         controls.append(scene.make_led(m, spec["lamp"]["x"], spec["lamp"]["y"]))
         for k in spec["knobs"]:
-            scene.make_scale(m, k["x"], k["y"])
+            scene.make_scale(m, k["x"], k["y"], k.get("positions"), label_font)
             scene.make_text(k["label"], label_font, 0.50, k["x"], k["y"] - 1.45, m["print"], 1.12)
         for t in spec["toggles"]:
             scene.make_text(t["label"], label_font, 0.50, t["x"], t["y"] - 1.45, m["print"], 1.12)
-            for i, position in enumerate(t.get("positions", [])):
-                scene.make_text(position, label_font, 0.40, t["x"] + 0.72, t["y"] + 0.62 * (1 - 2 * i), m["print"], 1.10, "LEFT")
+            names = t.get("positions", [])
+            for i, position in enumerate(names):
+                scene.make_text(position, label_font, 0.40, t["x"] + 0.72, t["y"] + 0.62 * (1 - 2 * i / (len(names) - 1)), m["print"], 1.10, "LEFT")
+        for t in spec.get("texts", []):
+            scene.make_text(t["text"], label_font, t.get("size", 0.50), t["x"], t["y"], m["print"], 1.22)
 
-        gold = material("Letters", Base_Color=rgba((0.86, 0.66, 0.34)), Metallic=1.0, Roughness=0.22)[0]
-        title = scene.make_text(spec["title"], title_font, 2.7, 0, (edge + top) / 2 + 0.30, gold, 1.02)
+        letters = material("Letters", Base_Color=rgba(spec.get("letters", (0.86, 0.66, 0.34))), Metallic=1.0, Roughness=0.22)[0]
+        size = spec.get("title_size", 2.7)
+        title = scene.make_text(spec["title"], title_font, size, 0, (edge + top) / 2 + (0.11 if size > 2 else 0.18) * size, letters, 1.02)
         title.data.extrude, title.data.bevel_depth = 0.05, 0.015
         title.location.z = TOP + 0.05
-        scene.make_text(spec["subtitle"], label_font, 0.62, 0, (edge + top) / 2 - 1.55, piping, 1.22)
+        scene.make_text(spec["subtitle"], label_font, min(0.62, 0.30 * size), 0, (edge + top) / 2 - (0.574 if size > 2 else 0.47) * size, piping, 1.22)
     else:
         m["cone"], tree, shader = material("Paper", Base_Color=rgba((0.20, 0.19, 0.18)), Roughness=0.7)
         make_plate("Baffle", material("Baffle", Base_Color=rgba((0.004, 0.004, 0.004)), Roughness=0.9)[0], -right, -top, right, top, TOP - 0.64)

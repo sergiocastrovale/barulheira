@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 
 namespace barulheira::dsp
@@ -25,12 +26,14 @@ struct CabinetModel
 {
     struct Resonance { double hertz, quality; };
     struct Place { double across, up; };            // metres from the speaker with the microphone
+    struct OpenBack { double edge, around; };       // metres: from the speaker to the edge of the box, and from the back of the cone to that edge
 
     Curve speaker;
     double coneRadius;                              // metres
     double breakUp;                                 // Hz from where only the inner part of the cone still follows the coil
     Resonance measured, inBox;                      // the lower end of the curve as published, and what it should be
     std::vector<Place> neighbours;
+    std::optional<OpenBack> openBack {};
 };
 
 struct Microphone

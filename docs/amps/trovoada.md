@@ -98,15 +98,15 @@ Level in dB for very quiet notes, through the 4x12 with its microphone as preset
 
 | Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
 |---|---|---|---|---|---|---|---|---|
-| All at 50 % | -2.9 | 16.6 | 21.8 | 19.5 | 20.0 | 31.6 | 40.1 | 10.6 |
-| Bass 0 / 100 % | -13.1 / -0.3 | 9.0 / 17.8 | 17.0 / 21.9 | 18.5 / 19.0 | 21.4 / 19.7 | 32.3 / 31.5 | 40.3 / 40.1 | 10.6 / 10.6 |
-| Middle 0 / 100 % | -3.3 / -2.6 | 16.4 / 16.8 | 21.6 / 22.2 | 18.2 / 21.0 | 13.6 / 22.6 | 27.4 / 33.4 | 37.4 / 41.4 | 8.3 / 11.7 |
-| Treble 0 / 100 % | -2.2 / -3.6 | 17.4 / 15.9 | 22.8 / 20.8 | 20.9 / 18.3 | 20.3 / 21.2 | 28.2 / 34.8 | 34.4 / 44.1 | 4.1 / 14.9 |
-| Presence 100 % | -3.2 | 15.6 | 22.2 | 21.1 | 23.2 | 36.5 | 47.5 | 20.3 |
-| Pre-Amp 100 % | 13.5 | 32.5 | 36.3 | 31.9 | 30.2 | 38.9 | 44.4 | 13.0 |
-| Low input | -30.8 | -13.3 | -10.9 | -15.3 | -15.5 | -4.0 | 5.1 | -23.3 |
+| All at 50 % | -14.9 | 4.6 | 9.8 | 7.5 | 8.0 | 19.6 | 28.1 | -1.4 |
+| Bass 0 / 100 % | -25.1 / -12.3 | -3.0 / 5.8 | 5.0 / 9.9 | 6.5 / 7.0 | 9.4 / 7.7 | 20.3 / 19.5 | 28.3 / 28.1 | -1.4 / -1.4 |
+| Middle 0 / 100 % | -15.3 / -14.6 | 4.4 / 4.8 | 9.6 / 10.2 | 6.2 / 9.0 | 1.6 / 10.6 | 15.4 / 21.4 | 25.4 / 29.4 | -3.7 / -0.3 |
+| Treble 0 / 100 % | -14.2 / -15.6 | 5.4 / 3.9 | 10.8 / 8.8 | 8.9 / 6.3 | 8.3 / 9.2 | 16.2 / 22.8 | 22.4 / 32.1 | -7.9 / 2.9 |
+| Presence 100 % | -15.2 | 3.6 | 10.2 | 9.1 | 11.2 | 24.5 | 35.5 | 8.3 |
+| Pre-Amp 100 % | 1.5 | 20.5 | 24.3 | 19.9 | 18.2 | 26.9 | 32.4 | 1.0 |
+| Low input | -42.8 | -25.3 | -22.9 | -27.3 | -27.5 | -16.0 | -6.9 | -35.3 |
 
-Normal playing comes out with peaks near -4.5 dBFS at every setting that distorts.
+Normal playing comes out with peaks near -16.5 dBFS at every setting that distorts.
 
 ## 5. How our code models it
 
@@ -121,7 +121,7 @@ Normal playing comes out with peaks near -4.5 dBFS at every setting that distort
 - One big matrix would be too slow, so the amp is cut in four: V1, V2 with the tone controls, V3, and the power tubes with transformer and speaker. Every part includes the grid of the next tube, because a grid that is driven above its cathode takes current and moves the bias.
 - What the next tube does to that grid is mostly predicted, and only the rest arrives one step late. The same goes for the feedback. One step is 5.2 µs.
 - The speaker is part of the last matrix. Its resonance and its coil push back into the power tubes.
-- 192 kHz inside, at 48 kHz. The output is scaled so that 226 V at the speaker are 0 dBFS.
+- 192 kHz inside, at 48 kHz. The output is scaled so that 904 V at the speaker are 0 dBFS. With a cabinet, a cranked amp is then about as loud as a pedal.
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -138,7 +138,7 @@ Normal playing comes out with peaks near -4.5 dBFS at every setting that distort
 
 ## 6. Checks
 
-`tests/AmpTests.cpp`, groups "Trovoada", "Trovoada circuit" and "Trovoada cost". References from `tests/spice/trovoada.py`, where ngspice solves the whole amp at once, with real windings, plucked notes.
+`tests/AmpCircuitTests.cpp`, groups "Trovoada", "Trovoada circuit" and "Trovoada cost". References from `tests/spice/trovoada.py`, where ngspice solves the whole amp at once, with real windings, plucked notes.
 
 | Case | Note, peak voltage | Pre-Amp / Master / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|
@@ -152,11 +152,12 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power into a 16 Ω resistor at 1 kHz, below 5 % distortion | 90 to 130 W | 124 W |
-| Power at most | below 220 W | 194 W |
+| Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 137 W |
+| Power at most | below 220 W | 191 W |
 | At rest | 465 to 475 V, 32 to 38 mA per tube | passes |
 | ECC83 and EL34 at the typical values of their data sheets | see the test | passes |
-| Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | see the test | -49 / -39 / -35 dB |
+| Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -36 / -32 dB | -65 / -40 / -35 dB |
+| Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
 | CPU, stereo at 48 kHz, one amp with its cabinet | 20 % of one core | 15 % on Linux, 15 % on Windows |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
@@ -165,7 +166,8 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 
 - Nobody has compared it with a real 2203, and nobody has judged it by ear yet.
 - High notes at full gain contain sound that is not harmonic, a side effect of calculating in steps: around -20 dB with every knob at 100 %. Twice the internal rate would lower it by 10 to 14 dB and cost nearly twice the time.
-- 124 W before 5 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
+- 137 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
+- Switching the Input thumps a little, at -45 dB. The grid of the next tube rests at another voltage then, so a real amp does the same.
 - Tubes, transformers and pots differ from amp to amp. Older 2203 amps also have other filter capacitors and other values around V1.
 - The amp does not know the volume in a room. A real one sounds different at stage level, because ears and guitar strings react to it.
 

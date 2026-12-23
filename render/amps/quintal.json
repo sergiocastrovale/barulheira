@@ -1,0 +1,26 @@
+{
+  "name": "Quintal",
+  "width": 22.0,
+  "height": 10.4,
+  "title": "quintal",
+  "subtitle": "AMERICAN 12 WATT COMBO",
+  "covering": [0.15, 0.08, 0.036],
+  "piping": [0.8, 0.7, 0.5],
+  "panel": [0.06, 0.031, 0.018],
+  "panel_height": 3.7,
+  "print": [0.86, 0.8, 0.66],
+  "cloth": [0.5, 0.38, 0.2],
+  "letters": [0.20, 0.085, 0.035],
+  "knobs": [
+    { "id": "volume", "label": "VOLUME", "x": -5.45, "y": -2.62 },
+    { "id": "treble", "label": "TREBLE", "x": -2.85, "y": -2.62 },
+    { "id": "bass", "label": "BASS", "x": -0.25, "y": -2.62 },
+    { "id": "reverb", "label": "REVERB", "x": 2.35, "y": -2.62 },
+    { "id": "speed", "label": "SPEED", "x": 4.95, "y": -2.62 },
+    { "id": "intensity", "label": "INTENSITY", "x": 7.55, "y": -2.62 }
+  ],
+  "toggles": [
+    { "id": "power", "label": "POWER", "x": -9.1, "y": -2.62 }
+  ],
+  "lamp": { "x": -7.55, "y": -2.62 }
+}

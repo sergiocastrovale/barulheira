@@ -222,7 +222,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 28, "Default and 27 factory presets");
+        check (factory.size() == 35, "Default and 34 factory presets");
 
         for (const auto& entry : factory)
         {
@@ -337,10 +337,62 @@ void presetChecks (double)
     folder.deleteRecursively();
     elsewhere.deleteRecursively();
 }
+
+//==============================================================================
+/** Loudness as in ITU-R BS.1770, without its gates. */
+double loudnessOf (const Buffer& audio, double rate, int from)
+{
+    using Coefficients = juce::dsp::IIR::Coefficients<float>;
+    auto power = 0.0;
+
+    for (int ch = 0; ch < audio.getNumChannels(); ++ch)
+    {
+        juce::dsp::IIR::Filter<float> shelf (Coefficients::makeHighShelf (rate, 1681.97f, 0.7072f, juce::Decibels::decibelsToGain (4.0f))), low (Coefficients::makeHighPass (rate, 38.14f, 0.5003f));
+
+        for (int i = 0; i < audio.getNumSamples(); ++i)
+        {
+            const auto x = low.processSample (shelf.processSample (audio.getSample (ch, i)));
+            if (i >= from)
+                power += x * x / (audio.getNumSamples() - from);
+        }
+    }
+
+    return 10.0 * std::log10 (power + 1.0e-12) - 0.69;
+}
+
+/** Stepping through the presets should not make anyone jump. */
+void presetLevels (double)
+{
+    constexpr auto rate = 48000.0;
+    const auto guitar = chords();
+    barulheira::Plugin plugin (noPresets());
+    plugin.setRateAndBufferSizeDetails (rate, 512);
+    juce::MidiBuffer midi;
+
+    for (const auto& entry : plugin.presets.getEntries())
+    {
+        plugin.presets.load (entry);
+        plugin.prepareToPlay (rate, 512);
+        Buffer audio (2, 4 * 48000);
+
+        for (int ch = 0; ch < 2; ++ch)
+            audio.copyFrom (ch, 0, guitar, ch, 0, audio.getNumSamples());
+
+        for (int from = 0; from + 512 <= audio.getNumSamples(); from += 512)
+        {
+            Buffer block (audio.getArrayOfWritePointers(), 2, from, 512);
+            plugin.processBlock (block, midi);
+        }
+
+        const auto loudness = loudnessOf (audio, rate, 48000);
+        std::cout << "Preset " << entry.name.paddedRight (' ', 20) << juce::String (loudness, 1) << " LUFS, peak " << juce::String (toDb (audio.getMagnitude (0, audio.getNumSamples())), 1) << " dB" << std::endl;
+        check (loudness > -25.0 && loudness < -16.0, "preset " + entry.name + " is about as loud as the others: " + juce::String (loudness, 1) + " LUFS");
+    }
+}
 }
 
 std::vector<TestGroup> stripTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    return { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks } };
+    return { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "Preset levels", {}, presetLevels } };
 }

@@ -212,12 +212,12 @@ struct Spectrum { double harmonicsDb, restDb; std::vector<double> harmonicDb; };
 
 /** Plays a steady tone and splits the audible output into its harmonics and everything else, which is aliasing.
     Pedals that go down by octaves need the harmonics of a part of the tone: 2 for one octave, 4 for two. */
-inline Spectrum spectrum (const juce::String& pedal, double rate, double wantedHz, double peakDb, const Settings& settings, int parts = 1)
+inline Spectrum spectrum (const juce::String& pedal, double rate, double wantedHz, double peakDb, const Settings& settings, int parts = 1, double secondsBefore = 1.0)
 {
     constexpr int order = 15, n = 1 << order;
     const auto bin = (int) std::round (wantedHz * n / rate / parts) | 1;
     Rig rig (pedal, rate, 1, 512, settings);
-    auto audio = sine (rate, 1, 1.0 + n / rate, parts * bin * rate / n, peakDb);
+    auto audio = sine (rate, 1, secondsBefore + n / rate, parts * bin * rate / n, peakDb);
     rig.run (audio);
 
     std::vector<float> data ((size_t) (2 * n), 0.0f);
@@ -409,5 +409,5 @@ struct TestGroup
 {
     juce::String name;
     std::vector<double> rates;              // empty: the function gets 0
-    void (*run) (double rate);
+    std::function<void (double rate)> run;
 };

@@ -8,6 +8,7 @@
 //                              these parameters (see scripts/win_check.sh)
 //     --render IN OUT [BOARD ID=VALUE...]
 //                              what the plugin makes of IN, to compare with a later version
+//                              centre_amp=NAME, left_amp=NAME and right_amp=NAME choose amps
 //     --parameters             print the ID of every parameter
 
 #include "Testing.h"
@@ -39,6 +40,7 @@ std::vector<TestGroup> timePedalTests();
 std::vector<TestGroup> boardTests();
 std::vector<TestGroup> stripTests();
 std::vector<TestGroup> ampTests();
+std::vector<TestGroup> ampCircuitTests();
 std::vector<TestGroup> editorTests();
 int saveScreenshots (const juce::File& folder);
 
@@ -49,7 +51,7 @@ int play (Buffer& audio, double rate, const juce::StringArray& changes)
 {
     Settings settings;
     for (const auto& change : changes)
-        if (change.contains ("="))
+        if (change.contains ("=") && ! change.contains ("_amp="))
             settings[change.upToFirstOccurrenceOf ("=", false, false)] = change.fromFirstOccurrenceOf ("=", false, false).getFloatValue();
 
     Rig rig ({}, rate, audio.getNumChannels(), 512, settings);
@@ -57,6 +59,12 @@ int play (Buffer& audio, double rate, const juce::StringArray& changes)
     if (! changes.isEmpty())
     {
         rig.plugin.setBoard (juce::StringArray::fromTokens (changes[0], ",", {}));
+
+        for (int slot = 0; slot < barulheira::AmpRig::slots; ++slot)
+            for (const auto& change : changes)
+                if (change.startsWith (barulheira::AmpRig::slotID (slot) + "_amp="))
+                    rig.plugin.setAmp (slot, change.fromFirstOccurrenceOf ("=", false, false));
+
         rig.plugin.prepareToPlay (rate, 512);
     }
 
@@ -135,7 +143,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampTests(), boardTests(), stripTests(), editorTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), editorTests() })
     {
         for (const auto& group : groups)
         {

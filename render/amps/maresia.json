@@ -1,0 +1,27 @@
+{
+  "name": "Maresia",
+  "width": 22.0,
+  "height": 10.4,
+  "title": "maresia",
+  "subtitle": "AMERICAN 40 WATT TREMOLO",
+  "covering": [0.013, 0.013, 0.014],
+  "piping": [0.55, 0.62, 0.64],
+  "panel": [0.052, 0.055, 0.062],
+  "panel_height": 3.7,
+  "print": [0.8, 0.82, 0.84],
+  "cloth": [0.07, 0.17, 0.20],
+  "letters": [0.78, 0.8, 0.83],
+  "knobs": [
+    { "id": "volume", "label": "VOLUME", "x": -4.35, "y": -2.62 },
+    { "id": "treble", "label": "TREBLE", "x": -1.98, "y": -2.62 },
+    { "id": "bass", "label": "BASS", "x": 0.39, "y": -2.62 },
+    { "id": "reverb", "label": "REVERB", "x": 2.76, "y": -2.62 },
+    { "id": "speed", "label": "SPEED", "x": 5.13, "y": -2.62 },
+    { "id": "intensity", "label": "INTENSITY", "x": 7.5, "y": -2.62 }
+  ],
+  "toggles": [
+    { "id": "power", "label": "POWER", "x": -9.1, "y": -2.62 },
+    { "id": "bright", "label": "BRIGHT", "x": -6.6, "y": -2.62 }
+  ],
+  "lamp": { "x": -7.9, "y": -2.62 }
+}

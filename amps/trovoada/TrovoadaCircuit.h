@@ -22,7 +22,7 @@ public:
     };
 
     static constexpr double wantedRate = 192000.0;
-    static constexpr double fullScaleOutput = 226.0;    // volts at the speaker: 100 watts into 16 ohms peak at a quarter of it, which leaves room for more
+    static constexpr double fullScaleOutput = 904.0;    // volts at the speaker, see fullScaleFor()
 
     TrovoadaCircuit();
 

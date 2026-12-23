@@ -13,6 +13,7 @@ using Complex = std::complex<double>;
 constexpr auto pi = juce::MathConstants<double>::pi;
 constexpr double speedOfSound = 343.0;
 constexpr double impulseSeconds = 0.045;
+constexpr double shadowHertz = 500.0;       // above it, little of the sound behind an open box bends around to the front
 
 /** Typical for each kind, far away on the axis. Not one certain model. */
 const Curve& responseOf (Microphone::Type type)
@@ -69,6 +70,14 @@ double closeUp (const CabinetModel& cab, const Microphone& mic, double hertz)
     {
         const auto x = n.across - mic.position * cab.coneRadius, distance = std::sqrt (x * x + n.up * n.up + mic.distance * mic.distance);
         sum += beam * std::polar (1.0 / distance, -k * distance) * pickUp (distance, mic.distance / distance);
+    }
+
+    // The back of every cone pushes while its front pulls.
+    if (cab.openBack)
+    {
+        const auto toMic = std::hypot (cab.openBack->edge, mic.distance), distance = cab.openBack->around + toMic;
+        const auto shadow = (1.0 + (double) cab.neighbours.size()) / (1.0 + std::pow (hertz / shadowHertz, 2.0));
+        sum -= shadow * std::polar (1.0 / distance, -k * distance) * pickUp (distance, mic.distance / toMic);
     }
 
     return std::abs (sum);

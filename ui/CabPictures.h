@@ -13,6 +13,7 @@ struct CabPicture
     float radius;
 };
 
+inline const CabPicture cab1x10 { { 64.0f, 64.0f, 353.0f, 338.0f }, { 240.5f, 235.4f }, 104.4f };
 inline const CabPicture cab1x12 { { 64.0f, 64.0f, 396.0f, 374.0f }, { 262.0f, 253.4f }, 126.0f };
 inline const CabPicture cab1x15 { { 64.0f, 64.0f, 432.0f, 439.0f }, { 280.0f, 285.9f }, 158.4f };
 inline const CabPicture cab2x12 { { 64.0f, 64.0f, 554.0f, 346.0f }, { 213.2f, 239.4f }, 120.6f };
