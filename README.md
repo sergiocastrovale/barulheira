@@ -65,15 +65,14 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 
 ## Install
 
-Download the newest build for your system from the [Actions page](../../actions) (GitHub login needed) and copy `Barulheira.vst3` to:
+Download the zip for your system from the [Releases page](../../releases), unpack it, copy `Barulheira.vst3` to the folder below, and rescan plugins in your DAW:
 
 | System | Folder |
 |---|---|
 | Windows | `C:\Program Files\Common Files\VST3` |
-| macOS | `~/Library/Audio/Plug-Ins/VST3` |
 | Linux | `~/.vst3` |
 
-Builds are not signed yet. macOS blocks unsigned downloads until you run `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Barulheira.vst3`.
+The Linux build needs glibc 2.38 or newer, such as Ubuntu 24.04. On older systems, [build it yourself](#build). There is no macOS download yet, so build it there too. The builds are not signed.
 
 ## Build
 
