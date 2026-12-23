@@ -14,6 +14,22 @@ One file per amp that is built:
 
 None of them has been compared with a real unit.
 
+## Two amps
+
+`core/AmpRig.*`. The mono and stereo buttons at the bottom of the window also decide how two amps are connected:
+
+| | Connection |
+|---|---|
+| One amp | Plays both sides and keeps them apart |
+| Two amps, mono | One after the other: amp 1, its cabinet, amp 2, its cabinet. Level of amp 1 sets how hard it drives amp 2 |
+| Two amps, stereo | Side by side: amp 1 hears and plays the left side, amp 2 the right side. The guitar has to be on both, as it is when the track records one mono input |
+
+- For one amp straight into the other, choose "No cabinet" for the first.
+- An amp that is off counts as not there: the other one plays both sides.
+- A second amp of the same kind starts as a copy of the first, with all knobs, the cabinet and the microphone. After that they are independent.
+- A preset with two amps also stores mono or stereo. All other presets leave that alone.
+- One amp delays the sound by 4 samples at 48 kHz, two by 8, which is 0.17 ms.
+
 ## Parts that several amps share
 
 ### Spring reverb

@@ -60,7 +60,8 @@ public:
     void setAmps (const AmpRig::Choices&);
     void setBoard (juce::StringArray ids, const AmpRig::Choices&);
 
-    /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. */
+    /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. If the other slot
+        has the same amp, this one becomes a copy of it, with its knobs, cabinet and microphone. */
     void setAmp (int slot, const juce::String& ampID);
     /** An empty ID stands for no cabinet. */
     void setCab (int slot, const juce::String& cabID);
@@ -103,6 +104,7 @@ private:
     void readBoardFromState();
     void writeBoardToState();
     void boardChanged();
+    void copySlot (int from, int to);
 
     const std::atomic<float>& raw (const char* id) const        { return *params.getRawParameterValue (id); }
 

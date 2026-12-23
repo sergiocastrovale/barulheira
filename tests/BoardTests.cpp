@@ -261,7 +261,7 @@ void newInstance()
 {
     Rig rig ({}, 48000.0, 2, 512, {});
     check (rig.plugin.getBoard().getOrder() == newBoard, "a new instance has every pedal and an amp");
-    check (rig.plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && rig.plugin.getAmps().get()[barulheira::AmpRig::centre].amp == "trovoada", "one amp, in the centre");
+    check (rig.plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && rig.plugin.getAmps().get()[0].amp == "trovoada", "one amp, in the first slot");
     for (const auto& id : everyPedal)
         check ((rig.parameter (id + "_on").getValue() > 0.5f) == (id == "aperto"), "only Aperto is on, not " + id);
     check (rig.plugin.presets.getCurrentName() == "Default" && ! rig.plugin.presets.isModified(), "a new instance is the Default preset");
@@ -281,7 +281,7 @@ void cost (double)
 {
     processingCost ({}, "whole board with one amp", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "quimera_on", 1.0f },
                                                      { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 100.0);
-    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "centre_on", 0.0f } }, 0.8);
+    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f } }, 0.8);
 }
 }
 

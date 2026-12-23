@@ -116,16 +116,44 @@ void Plugin::setAmp (int slot, const juce::String& ampID)
 {
     auto choices = getAmps().get();
     auto& choice = choices[(size_t) slot];
+    const auto& other = choices[(size_t) (1 - slot)];
     const auto* type = findAmpType (ampID);
 
     if (type == nullptr)
+    {
         choice = {};
+    }
+    else if (choice.amp != ampID && other.amp == ampID)
+    {
+        copySlot (1 - slot, slot);
+        choice = other;
+    }
     else if (choice.amp.isEmpty())
+    {
         choice = { ampID, type->cab, nullptr };
+    }
     else
+    {
         choice.amp = ampID;
+    }
 
     setAmps (choices);
+}
+
+/** Everything but the knobs of amps that are not in the slot. */
+void Plugin::copySlot (int from, int to)
+{
+    const auto source = AmpRig::slotID (from) + "_", target = AmpRig::slotID (to) + "_", amp = getAmps().get()[(size_t) from].amp;
+
+    for (auto* p : getParameters())
+    {
+        const auto id = dynamic_cast<juce::RangedAudioParameter&> (*p).getParameterID();
+        const auto control = id.fromFirstOccurrenceOf ("_", false, false);
+        const auto isOfAnother = [&control, &amp] (const AmpType& type) { return type.id != amp && control.startsWith (type.id + "_"); };
+
+        if (id.startsWith (source) && std::none_of (ampTypes().begin(), ampTypes().end(), isOfAnother))
+            turn (*params.getParameter (target + control), p->getValue());
+    }
 }
 
 void Plugin::setCab (int slot, const juce::String& cabID)

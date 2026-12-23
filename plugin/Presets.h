@@ -15,7 +15,8 @@ class Plugin;
 
     A preset holds the board, the amps with their cabinets, every knob, gate, doubler and output level. Of an impulse
     response it only keeps where the file is, so nobody passes on a bought one by accident. It leaves alone what
-    belongs to the guitar and the audio interface: input level, mono/stereo and the tuner reference.
+    belongs to the guitar and the audio interface: input level, mono/stereo and the tuner reference. Only with two amps
+    does it hold mono/stereo, because that is how they are connected.
 */
 class Presets
 {
@@ -57,11 +58,11 @@ public:
 
     juce::File getFolder() const                { return folder; }
 
-    /** Lets presets and projects from before a pedal got a new name find it. */
+    /** Lets presets and projects from before a pedal or a slot got a new name find it. */
     static void updateNames (juce::XmlElement&);
 
-    /** Every parameter a preset stores. */
-    juce::Array<juce::RangedAudioParameter*> storedParameters() const;
+    /** Every parameter that a preset with these amps stores. */
+    juce::Array<juce::RangedAudioParameter*> storedParameters (const AmpRig::Choices&) const;
 
 private:
     struct Preset

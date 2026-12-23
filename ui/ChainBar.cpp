@@ -53,9 +53,7 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
     menu.setLookAndFeel (&target.getLookAndFeel());
     menu.addItem (power->getValue() > 0.5f ? "Switch off" : "Switch on", [power]
     {
-        power->beginChangeGesture();
-        power->setValueNotifyingHost (power->getValue() > 0.5f ? 0.0f : 1.0f);
-        power->endChangeGesture();
+        turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
     });
 
     if (inTheRow)
@@ -115,6 +113,9 @@ void ChainBar::refresh()
         if (std::exchange (icon.on, on) != on)
             repaint();
     }
+
+    if (const auto now = plugin.getAmps().getWiring(); std::exchange (shownWiring, now) != now)
+        repaint();
 }
 
 /** The icons move closer together when there are many. The last one is the "+". */
@@ -239,7 +240,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     g.fillEllipse (led);
 }
 
-/** A head on its cabinet, with the letter of its side. */
+/** A head on its cabinet. One of two tells its side in stereo, and otherwise its place. */
 void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<float> area, juce::Colour edge) const
 {
     const auto head = area.removeFromTop (0.36f * area.getHeight()), panel = head.withTrimmedTop (0.55f * head.getHeight()).reduced (2.0f, 2.0f);
@@ -256,9 +257,14 @@ void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<fl
 
     g.setColour (icon.on ? colour::accent : colour::line);
     g.fillEllipse (juce::Rectangle<float> (4.0f, 4.0f).withCentre ({ head.getCentreX(), head.getY() + 0.3f * head.getHeight() }));
+
+    if (AmpRig::count (plugin.getAmps().get()) < 2)
+        return;
+
+    const auto isFirst = icon.id == AmpRig::slotID (0);
     g.setColour (icon.on ? colour::text : colour::dim);
     g.setFont (Look::label (16.0f * iconScale()));
-    g.drawText (icon.id.substring (0, 1).toUpperCase(), cab, juce::Justification::centred);
+    g.drawText (plugin.getAmps().getWiring() == AmpRig::Wiring::sides ? (isFirst ? "L" : "R") : (isFirst ? "1" : "2"), cab, juce::Justification::centred);
 }
 
 void ChainBar::paint (juce::Graphics& g)
@@ -469,9 +475,7 @@ void ChainBar::mouseUp (const juce::MouseEvent& e)
         return remove (plugin, id);
 
     auto* power = plugin.params.getParameter (id + "_on");
-    power->beginChangeGesture();
-    power->setValueNotifyingHost (power->getValue() > 0.5f ? 0.0f : 1.0f);
-    power->endChangeGesture();
+    turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
 }
 
 void ChainBar::showAddMenu()
@@ -496,7 +500,7 @@ void ChainBar::showAddMenu()
     if (menu.getNumItems() > 0)
         menu.addSeparator();
 
-    for (const auto slot : { AmpRig::centre, AmpRig::left, AmpRig::right })
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
     {
         if (plugin.getAmps().get()[(size_t) slot].amp.isNotEmpty())
             continue;

@@ -1,6 +1,6 @@
 # Barulheira
 
-An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 plugin for Windows, macOS and Linux: pick pedals, put them in any order, add up to three amps, save the result.
+An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 plugin for Windows, macOS and Linux: pick pedals, put them in any order, add one or two amps, save the result.
 
 ![The pedalboard](docs/barulheira.png)
 
@@ -43,9 +43,9 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 
 Every cabinet has a microphone that can be moved. Your own impulse responses can be loaded too.
 
-![Three amps](docs/amps.png)
+![Two amps](docs/amps.png)
 
-Up to three amps play at once: left, centre and right, each with its own cabinet. Together they are one block in the row of pedals. One amp takes 10 to 16 % of a processor core.
+One or two amps play at once, each with its own cabinet. In mono the first drives the second, in stereo the first plays left and the second right. Together they are one block in the row of pedals. One amp takes 10 to 16 % of a processor core.
 
 Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 

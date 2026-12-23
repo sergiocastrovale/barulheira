@@ -41,7 +41,7 @@ public:
 
     /** Delay of the wanted board, and of the one that is sounding right now. They differ only during a swap. */
     int getLatency() const;
-    int getSoundingLatency() const                                  { return latencyOf (sounding); }
+    int getSoundingLatency() const                                  { return latencyOf (sounding, amps.getSoundingLatency()); }
     int getMaximumLatency() const;
 
 private:
@@ -58,7 +58,7 @@ private:
     };
 
     Order getWanted() const;
-    int latencyOf (const Order&) const;
+    int latencyOf (const Order&, int latencyOfAmps) const;
 
     /** Calls action with the pedal of that number, or with the amps, which come after all pedals. */
     template <typename Action>

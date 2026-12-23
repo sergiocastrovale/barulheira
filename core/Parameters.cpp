@@ -2,6 +2,13 @@
 
 namespace barulheira
 {
+void turn (juce::RangedAudioParameter& parameter, float value)
+{
+    parameter.beginChangeGesture();
+    parameter.setValueNotifyingHost (value);
+    parameter.endChangeGesture();
+}
+
 ParameterList::ParameterList (juce::String groupID, juce::String groupName)
     : prefix (std::move (groupID)), title (std::move (groupName)),
       group (std::make_unique<juce::AudioProcessorParameterGroup> (prefix.isEmpty() ? juce::String ("main") : prefix,

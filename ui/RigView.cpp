@@ -7,8 +7,9 @@ namespace barulheira
 namespace
 {
 constexpr int margin = 20, smallWidth = 240, nameHeight = 40, controlsHeight = 104, listHeight = 34;
-constexpr float ampScale = 0.75f, smallAmp = 0.29f;         // of the artwork
-constexpr float cabHeight = 296.0f, smallCab = 132.0f;      // of the box
+constexpr int cabWidth = 700;                               // of the column of a single cabinet
+constexpr float ampScale = 0.75f, pairScale = 0.69f, noAmpScale = 0.29f;    // of the artwork: alone, one of two, and an empty slot
+constexpr float cabHeight = 296.0f;                         // of the box
 
 const CabPicture& pictureOf (CabType::Picture p)
 {
@@ -129,7 +130,7 @@ RigView::RigView (Plugin& p) : plugin (p)
     {
         auto& slot = *(slots[(size_t) i] = std::make_unique<Slot> (plugin, AmpRig::slotID (i)));
         slot.list.setTitle (AmpRig::slotName (i));
-        slot.list.onClick = [this, i] { choose (i); section == Section::amps ? showAmps (i) : showCabs (i); };
+        slot.list.onClick = [this, i] { section == Section::amps ? showAmps (i) : showCabs (i); };
 
         slot.load.setTooltip ("Load an impulse response of your own, a recording of a cabinet");
         slot.load.setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -150,14 +151,6 @@ void RigView::setSection (Section wanted)
     section = wanted;
     setTitle (section == Section::amps ? "Amps" : "Cabinets");
     message.clear();
-    arrange();
-}
-
-void RigView::choose (int slot)
-{
-    if (std::exchange (chosen, slot) != slot)
-        message.clear();
-
     arrange();
 }
 
@@ -197,6 +190,9 @@ void RigView::refresh()
             repaint (column (i));
     }
 
+    if (const auto now = plugin.getAmps().getWiring(); std::exchange (shownWiring, now) != now)
+        repaint();
+
     if (message.isNotEmpty() && juce::Time::getMillisecondCounter() > messageUntil)
     {
         message.clear();
@@ -207,27 +203,36 @@ void RigView::refresh()
 //==============================================================================
 juce::Rectangle<int> RigView::column (int slot) const
 {
-    const auto large = getWidth() - 2 * margin - (AmpRig::slots - 1) * smallWidth;
-    return { margin + slot * smallWidth + (slot > chosen ? large - smallWidth : 0), 0, slot == chosen ? large : smallWidth, getHeight() };
+    const auto page = getLocalBounds().reduced (margin, 0);
+    const auto half = [&page, slot] (int width) { return slot == 0 ? page.withWidth (width) : page.withLeft (page.getRight() - width); };
+    const auto both = isLoaded (0) && isLoaded (1);
+
+    if (section == Section::cabs)
+        return both ? half (page.getWidth() / 2) : isLoaded (slot) ? page.withSizeKeepingCentre (cabWidth, page.getHeight()) : juce::Rectangle<int>();
+
+    if (isLoaded (0) == isLoaded (1))
+        return half (page.getWidth() / 2);
+
+    return half (isLoaded (slot) ? page.getWidth() - smallWidth : smallWidth);
 }
 
 juce::Rectangle<float> RigView::pictureBounds (int slot) const
 {
-    const auto isChosen = slot == chosen;
     auto area = column (slot).withTrimmedTop (nameHeight).withTrimmedBottom (controlsHeight).toFloat();
 
     if (section == Section::amps)
     {
-        const auto box = juce::Rectangle<float> (792.0f, 374.0f) * (isChosen ? ampScale : smallAmp);
-        return box.withCentre (area.getCentre());
+        const auto scale = ! isLoaded (slot) ? noAmpScale : isLoaded (1 - slot) ? pairScale : ampScale;
+        return (juce::Rectangle<float> (792.0f, 374.0f) * scale).withCentre (area.getCentre());
     }
 
-    if (isChosen)
-        area = area.removeFromLeft (area.getWidth() * 0.5f);
+    if (area.isEmpty())
+        return {};
 
+    area = area.removeFromLeft (area.getWidth() * 0.5f);
     const auto* cab = findCabType (choiceOf (slot).cab);
     const auto& box = pictureOf (cab != nullptr ? cab->picture : CabType::Picture::fourByTwelve).box;
-    const auto height = isChosen ? cabHeight : smallCab, scale = juce::jmin (height / box.getHeight(), (area.getWidth() - 14.0f) / box.getWidth());
+    const auto scale = juce::jmin (cabHeight / box.getHeight(), (area.getWidth() - 14.0f) / box.getWidth());
     return (box.withZeroOrigin() * scale).withCentre (area.getCentre());
 }
 
@@ -241,7 +246,7 @@ void RigView::arrange()
     {
         auto& slot = *slots[(size_t) i];
         const auto& choice = choiceOf (i);
-        const auto isChosen = i == chosen, onAmps = section == Section::amps, loaded = slot.amp != nullptr;
+        const auto onAmps = section == Section::amps, loaded = slot.amp != nullptr;
         const auto* cab = findCabType (choice.cab);
         const auto area = column (i);
         const auto picture = pictureBounds (i);
@@ -249,30 +254,27 @@ void RigView::arrange()
         // The list
         auto below = area.withTop (area.getBottom() - controlsHeight).reduced (10, 0);
         slot.list.setButtonText (onAmps ? (loaded ? findAmpType (choice.amp)->name : "Empty")
-                                        : (! loaded ? "No amp" : cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet"));
-        slot.list.setTooltip (! onAmps && ! loaded ? "Choose an amp for this slot first" : juce::String());
-        slot.list.setEnabled (onAmps || loaded);
+                                        : (cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet"));
         slot.list.setBounds (below.withSizeKeepingCentre (juce::jmin (below.getWidth(), 280), listHeight).withY (below.getY() + 26));
-        slot.list.setVisible (true);
+        slot.list.setVisible (onAmps || loaded);
 
-        // The amp. A small one is only a picture: a click makes it large.
         if (loaded)
         {
-            const auto scale = isChosen ? 1.0f : smallAmp / ampScale;
+            const auto scale = picture.getWidth() / slot.amp->body().getWidth();
             const auto box = slot.amp->body() * scale;
-            slot.amp->setTransform (juce::AffineTransform::scale (scale).translated (picture.getX() - box.getX(), picture.getY() - box.getY()));
-            slot.amp->setInterceptsMouseClicks (isChosen, isChosen);
+            if (onAmps)
+                slot.amp->setTransform (juce::AffineTransform::scale (scale).translated (picture.getX() - box.getX(), picture.getY() - box.getY()));
             slot.amp->setVisible (onAmps);
         }
 
         slot.level.setBounds (juce::Rectangle<int> (90, 94).withPosition (slot.list.getRight() + 26, below.getY()));
-        slot.level.setVisible (onAmps && isChosen && loaded);
+        slot.level.setVisible (onAmps && loaded);
 
         slot.load.setBounds (slot.list.getRight() + 12, slot.list.getY(), 84, listHeight);
-        slot.load.setVisible (! onAmps && isChosen && loaded);
+        slot.load.setVisible (! onAmps && loaded);
 
         // The microphone
-        const auto hasCab = ! onAmps && isChosen && loaded, hasMic = hasCab && cab != nullptr && cab->model != nullptr;
+        const auto hasCab = ! onAmps && loaded, hasMic = hasCab && cab != nullptr && cab->model != nullptr;
         auto side = area.withTrimmedTop (nameHeight + 6).withTrimmedBottom (controlsHeight).withTrimmedLeft (area.getWidth() / 2).reduced (24, 0);
         slot.mic.setBounds (side.removeFromTop (32));
         slot.mic.setVisible (hasMic);
@@ -303,17 +305,31 @@ void RigView::paint (juce::Graphics& g)
 {
     g.drawImage (backdrop, getLocalBounds().toFloat());
 
+    const auto wiring = plugin.getAmps().getWiring();
+
     for (int i = 0; i < AmpRig::slots; ++i)
     {
         const auto area = column (i);
-        g.setColour (i == chosen ? colour::accent : colour::dim);
+        const auto side = wiring != AmpRig::Wiring::sides ? juce::String() : i == 0 ? ", LEFT" : ", RIGHT";
+        g.setColour (isLoaded (i) ? colour::accent : colour::dim);
         g.setFont (Look::label (16.0f));
-        g.drawText (AmpRig::slotName (i).toUpperCase(), area.withHeight (nameHeight), juce::Justification::centred);
+        g.drawText (AmpRig::slotName (i).toUpperCase() + side, area.withHeight (nameHeight), juce::Justification::centred);
 
-        if (choiceOf (i).amp.isEmpty())
-            paintNothing (g, pictureBounds (i), section == Section::amps ? "Empty" : "No amp");
-        else if (section == Section::cabs)
+        if (section == Section::cabs && isLoaded (i))
             paintCab (g, i);
+        else if (section == Section::amps && ! isLoaded (i))
+            paintNothing (g, pictureBounds (i), "Empty");
+    }
+
+    if (section == Section::cabs && plugin.getAmps().isEmpty())
+        paintNothing (g, getLocalBounds().toFloat().withSizeKeepingCentre (420.0f, 140.0f), "Choose an amp first");
+
+    // One after the other: the signal goes from the first to the second.
+    if (wiring == AmpRig::Wiring::series)
+    {
+        const auto y = 0.5f * (float) nameHeight, x = 0.5f * (float) getWidth();
+        g.setColour (colour::accent);
+        g.drawArrow ({ x - 60.0f, y, x + 60.0f, y }, 2.0f, 9.0f, 10.0f);
     }
 
     if (message.isNotEmpty())
@@ -360,27 +376,31 @@ void RigView::paintCab (juce::Graphics& g, int slot) const
     const auto radius = picture.radius * scale;
     const auto mic = at (picture.speaker).translated (0.9f * radius * 0.01f * plugin.params.getRawParameterValue (AmpRig::slotID (slot) + "_position")->load(), 0.0f);
     const auto disc = [&g, mic] (float size, juce::Colour c) { g.setColour (c); g.fillEllipse (juce::Rectangle<float> (size, size).withCentre (mic)); };
-    const auto size = slot == chosen ? 17.0f : 9.0f;
-    disc (size + 4.0f, juce::Colours::black.withAlpha (0.55f));
-    disc (size, colour::accent);
-    disc (size * 0.55f, colour::floor);
+    disc (21.0f, juce::Colours::black.withAlpha (0.55f));
+    disc (17.0f, colour::accent);
+    disc (9.0f, colour::floor);
 }
 
 //==============================================================================
 void RigView::mouseMove (const juce::MouseEvent& e)
 {
-    auto over = false;
-    for (int i = 0; i < AmpRig::slots; ++i)
-        over = over || (i != chosen && pictureBounds (i).contains (e.position));
-
-    setMouseCursor (over ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+    setMouseCursor (emptySlotAt (e.position) >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
 }
 
 void RigView::mouseDown (const juce::MouseEvent& e)
 {
+    if (const auto slot = emptySlotAt (e.position); slot >= 0)
+        showAmps (slot);
+}
+
+/** The slot whose empty frame on the page of the amps is there, or -1. */
+int RigView::emptySlotAt (juce::Point<float> position) const
+{
     for (int i = 0; i < AmpRig::slots; ++i)
-        if (i != chosen && pictureBounds (i).contains (e.position))
-            return choose (i);
+        if (section == Section::amps && ! isLoaded (i) && pictureBounds (i).contains (position))
+            return i;
+
+    return -1;
 }
 
 void RigView::showAmps (int slot)

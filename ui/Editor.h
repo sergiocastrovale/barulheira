@@ -29,7 +29,7 @@ public:
     void setTunerOpen (bool);
     /** Shows pedals, amps or cabinets. Closes the tuner, which would cover them. */
     void setSection (Section);
-    /** Goes to the page with this pedal and scrolls to it, or to the amp in the slot with this ID. */
+    /** Goes to the page with this pedal and scrolls to it, or to the amps if it is that of a slot. */
     void show (const juce::String& id);
 
     /** One round of what the timer does. */

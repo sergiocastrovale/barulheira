@@ -6,6 +6,9 @@ namespace barulheira
 {
 using ParameterState = juce::AudioProcessorValueTreeState;
 
+/** Moves a parameter as a hand would, so the DAW hears about it. The value is from 0 to 1. */
+void turn (juce::RangedAudioParameter&, float value);
+
 /** Declares the parameters of one pedal, or of the plugin itself.
 
     IDs become "<group>_<id>" and names "<Group> <Name>", so a DAW shows "Pelo Sustain".

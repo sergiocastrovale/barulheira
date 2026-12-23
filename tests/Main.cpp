@@ -8,7 +8,7 @@
 //                              these parameters (see scripts/win_check.sh)
 //     --render IN OUT [BOARD ID=VALUE...]
 //                              what the plugin makes of IN, to compare with a later version
-//                              centre_amp=NAME, left_amp=NAME and right_amp=NAME choose amps
+//                              amp1_amp=NAME and amp2_amp=NAME choose amps
 //     --parameters             print the ID of every parameter
 
 #include "Testing.h"

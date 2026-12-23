@@ -300,7 +300,7 @@ double swells (const juce::String& id, double speed)
 void tremolos (double)
 {
     // Speeds as the same oscillators have them in SPICE.
-    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "centre_vidro", 3.7, 11.1 }, { "centre_maresia", 3.7, 11.1 }, { "centre_quintal", 3.5, 9.3 } })
+    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_vidro", 3.7, 11.1 }, { "amp1_maresia", 3.7, 11.1 }, { "amp1_quintal", 3.5, 9.3 } })
     {
         const auto slowest = swells (id, 0.0), fastest = swells (id, 100.0);
         std::cout << id << ": tremolo from " << juce::String (slowest, 1) << " to " << juce::String (fastest, 1) << " Hz" << std::endl;
@@ -330,32 +330,32 @@ const std::vector<AmpTest>& ampsToTest()
 {
     static const std::vector<AmpTest> tests {
         { "Trovoada", trovoadaCircuit,
-          { "centre_trovoada", { { "gain", 50.0f } }, { { "gain", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f } },
+          { "amp1_trovoada", { { "gain", 50.0f } }, { { "gain", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f } },
             { { 440.0, -60.0 }, { 1318.5, -36.0 }, { 2637.0, -32.0 } }, 20.0, 1, -60.0, 4.0 },
           { { "gain", 85.0f }, { "master", 40.0f } }, { { "low", 1.0f, {}, -25.0 } } },     // the grid of the next tube then rests elsewhere, so a real amp thumps too
         { "Protesto", protestoCircuit,
-          { "centre_protesto", {}, { { "gain", 100.0f }, { "boost_volume", 100.0f }, { "boost_bass", 100.0f }, { "boost_middle", 100.0f }, { "boost_treble", 100.0f }, { "volume", 100.0f }, { "bass", 100.0f },
+          { "amp1_protesto", {}, { { "gain", 100.0f }, { "boost_volume", 100.0f }, { "boost_bass", 100.0f }, { "boost_middle", 100.0f }, { "boost_treble", 100.0f }, { "volume", 100.0f }, { "bass", 100.0f },
                                      { "treble", 100.0f }, { "master", 100.0f }, { "reverb", 100.0f }, { "presence", 100.0f } },
             { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 20.0, 1, -60.0, 5.0 },
           { { "gain", 80.0f }, { "boost_volume", 60.0f }, { "master", 60.0f }, { "reverb", 0.0f } }, { { "boost", 0.0f } } },
         { "Vidro", vidroCircuit,
-          { "centre_vidro", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
+          { "amp1_vidro", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
             { { 440.0, -85.0 }, { 1318.5, -65.0 }, { 2637.0, -50.0 } }, 20.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
         { "Maresia", maresiaCircuit,
-          { "centre_maresia", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
+          { "amp1_maresia", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
             { { 440.0, -75.0 }, { 1318.5, -59.0 }, { 2637.0, -51.0 } }, 20.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
         { "Quintal", quintalCircuit,
-          { "centre_quintal", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
+          { "amp1_quintal", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
             { { 440.0, -75.0 }, { 1318.5, -31.0 }, { 2637.0, -31.0 } }, 20.0, 1, -60.0, 5.0 },
           { { "volume", 80.0f }, { "reverb", 0.0f } }, {} },
         { "Sino", sinoCircuit,
-          { "centre_sino", {}, { { "normal", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "cut", 0.0f }, { "channel", 1.0f } },
+          { "amp1_sino", {}, { { "normal", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "cut", 0.0f }, { "channel", 1.0f } },
             { { 440.0, -60.0 }, { 1318.5, -47.0 }, { 2637.0, -30.0 } }, 20.0, 1, -60.0, 4.0 },
           { { "volume", 80.0f } }, { { "channel", 0.0f }, { "channel", 1.0f } } },
         { "Palito", palitoCircuit,
-          { "centre_palito", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "volume2", 100.0f }, { "tone", 5.0f }, { "cut", 0.0f }, { "master", 100.0f } },
+          { "amp1_palito", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "volume2", 100.0f }, { "tone", 5.0f }, { "cut", 0.0f }, { "master", 100.0f } },
             { { 440.0, -72.0 }, { 1318.5, -52.0 }, { 2637.0, -32.0 } }, 20.0, 1, -60.0, 4.0 },
           { { "volume", 80.0f }, { "master", 70.0f } }, { { "first", 0.0f }, { "half", 1.0f }, { "tone", 5.0f, { { "first", 0.0f } } } } } };
     return tests;

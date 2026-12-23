@@ -7,7 +7,6 @@ namespace barulheira
 namespace
 {
 constexpr double fastestAmp = 192000.0;         // Hz, the highest wantedRate of all amps
-constexpr double tailSeconds = CabFile::longestSeconds + 0.1;
 
 /** What the amp feels. A file does not tell, and an amp without a load would be damaged, so then it is the usual one. */
 const dsp::circuit::SpeakerLoad* loadOf (const AmpRig::Choice& choice)
@@ -20,10 +19,26 @@ const dsp::circuit::SpeakerLoad* loadOf (const AmpRig::Choice& choice)
 
     return cab != nullptr ? &cab->load : nullptr;
 }
+
+void delay (juce::AudioBuffer<float>& audio, juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None>& line)
+{
+    if (line.getDelay() <= 0.0f)
+        return;
+
+    for (int ch = 0; ch < audio.getNumChannels(); ++ch)
+    {
+        auto* data = audio.getWritePointer (ch);
+        for (int i = 0; i < audio.getNumSamples(); ++i)
+        {
+            line.pushSample (ch, data[i]);
+            data[i] = line.popSample (ch);
+        }
+    }
+}
 }
 
-juce::String AmpRig::slotID (int slot)      { return slot == left ? "left" : slot == centre ? "centre" : "right"; }
-juce::String AmpRig::slotName (int slot)    { return slot == left ? "Left" : slot == centre ? "Centre" : "Right"; }
+juce::String AmpRig::slotID (int slot)      { return "amp" + juce::String (slot + 1); }
+juce::String AmpRig::slotName (int slot)    { return "Amp " + juce::String (slot + 1); }
 
 void AmpRig::addParameters (std::vector<ParameterList>& lists)
 {
@@ -51,7 +66,7 @@ void AmpRig::addParameters (std::vector<ParameterList>& lists)
 AmpRig::Choices AmpRig::ofNewProject()
 {
     Choices result;
-    result[centre] = { ampTypes().front().id, ampTypes().front().cab, nullptr };
+    result[0] = { ampTypes().front().id, ampTypes().front().cab, nullptr };
     return result;
 }
 
@@ -61,7 +76,7 @@ AmpRig::SlotState::SlotState (ParameterState& p, const juce::String& slot)
 {
 }
 
-AmpRig::AmpRig (ParameterState& p) : params (p)
+AmpRig::AmpRig (ParameterState& p) : params (p), mono (*p.getRawParameterValue ("mono"))
 {
     for (int slot = 0; slot < slots; ++slot)
         states[(size_t) slot] = std::make_unique<SlotState> (params, slotID (slot));
@@ -74,9 +89,23 @@ AmpRig::~AmpRig()
     stopTimer();
 }
 
-bool AmpRig::isEmpty() const
+int AmpRig::count (const Choices& c)
 {
-    return std::all_of (choices.begin(), choices.end(), [] (const Choice& c) { return c.amp.isEmpty(); });
+    return (int) std::count_if (c.begin(), c.end(), [] (const Choice& choice) { return choice.amp.isNotEmpty(); });
+}
+
+AmpRig::Wiring AmpRig::wiringOf (bool firstPlays, bool secondPlays) const
+{
+    if (firstPlays && secondPlays)
+        return channels == 1 || mono > 0.5f ? Wiring::series : Wiring::sides;
+
+    return firstPlays ? Wiring::first : secondPlays ? Wiring::second : Wiring::none;
+}
+
+AmpRig::Wiring AmpRig::getWiring() const
+{
+    const auto plays = [this] (size_t slot) { return choices[slot].amp.isNotEmpty() && states[slot]->on > 0.5f; };
+    return wiringOf (plays (0), plays (1));
 }
 
 std::unique_ptr<Amp> AmpRig::build (int slot, const Choice& choice) const
@@ -92,9 +121,9 @@ std::unique_ptr<Amp> AmpRig::build (int slot, const Choice& choice) const
         amp->setSpeaker (*load);
 
     if (sampleRate > 0.0)
-        amp->prepare (sampleRate, maximumBlock, channelsOf (slot));
+        amp->prepare (sampleRate, maximumBlock, channels);
 
-    jassert (amp->getLatency() <= latency);
+    jassert (amp->getLatency() <= ampLatency);
     return amp;
 }
 
@@ -176,30 +205,26 @@ void AmpRig::prepare (double newSampleRate, int newMaximumBlock, int newChannels
     sampleRate = newSampleRate;
     maximumBlock = juce::jmax (1, newMaximumBlock);
     channels = juce::jmax (1, newChannels);
-    latency = oversamplingLatency (sampleRate, fastestAmp);
+    ampLatency = oversamplingLatency (sampleRate, fastestAmp);
 
     const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels };
-    mix.setSize (channels, maximumBlock);
-    passingDelay.prepare (spec);
-    passingDelay.setDelay ((float) latency);
+    right.setSize (channels, maximumBlock);
+    skipped.prepare (spec);
+    fade.reset (sampleRate, fadeSeconds);
 
-    for (int slot = 0; slot < slots; ++slot)
+    for (auto& state : states)
     {
-        auto& state = *states[(size_t) slot];
+        if (state->waiting)
+            take (*state);
 
-        if (state.waiting)
-            take (state);
+        state->incoming.reset();
 
-        state.incoming.reset();
+        if (state->amp != nullptr)
+            state->amp->prepare (sampleRate, maximumBlock, channels);
 
-        if (state.amp != nullptr)
-            state.amp->prepare (sampleRate, maximumBlock, channelsOf (slot));
-
-        state.cabinet.prepare (sampleRate, maximumBlock, channelsOf (slot));
-        state.audio.setSize (channelsOf (slot), maximumBlock);
-        state.padding.prepare ({ sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channelsOf (slot) });
-        state.fade.reset (sampleRate, fadeSeconds);
-        state.gain.reset (sampleRate, 0.030);
+        state->cabinet.prepare (sampleRate, maximumBlock, channels);
+        state->padding.prepare (spec);
+        state->gain.reset (sampleRate, 0.030);
     }
 
     reset();
@@ -207,132 +232,110 @@ void AmpRig::prepare (double newSampleRate, int newMaximumBlock, int newChannels
 
 void AmpRig::reset()
 {
-    auto anyOn = false;
+    wiring = wiringOf (states[0]->isPlaying(), states[1]->isPlaying());
 
     for (auto& state : states)
     {
-        if (state->amp != nullptr)
+        if (state->isPlaying())
         {
             state->amp->reset();
-            anyOn = anyOn || state->on > 0.5f;
+            state->padding.setDelay ((float) (ampLatency - state->amp->getLatency()));
         }
 
         state->cabinet.reset();
         state->padding.reset();
-        state->fade.setCurrentAndTargetValue (1.0f);
         state->gain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (state->level.load()));
-        state->idle = 0;
     }
 
-    passing.prepare (sampleRate, ! anyOn);
-    passingDelay.reset();
+    const auto passed = wiring == Wiring::none ? 0 : wiring == Wiring::series ? 2 : 1;
+    skipped.setDelay ((float) (getSoundingLatency() - passed * ampLatency));
+    skipped.reset();
+    fade.setCurrentAndTargetValue (1.0f);
 }
 
-void AmpRig::process (int slot, const juce::AudioBuffer<float>& in, const Transport& transport)
+/** Fades out, changes amps and cables in silence, and fades in. */
+void AmpRig::rewire()
 {
-    auto& state = *states[(size_t) slot];
-    const auto length = in.getNumSamples(), used = juce::jmin (channelsOf (slot), in.getNumChannels());
+    const auto isWaiting = [] (const auto& state) { return state->waiting.load(); };
 
-    if (state.waiting)
+    if (std::none_of (states.begin(), states.end(), isWaiting) && wiring == wiringOf (states[0]->isPlaying(), states[1]->isPlaying()))
+        return fade.setTargetValue (1.0f);
+
+    if (fade.getCurrentValue() > 0.0f)
+        return fade.setTargetValue (0.0f);
+
+    for (auto& state : states)
     {
-        // Fade out, swap in silence, fade in.
-        state.fade.setTargetValue (0.0f);
-
-        if (state.amp == nullptr || state.fade.getCurrentValue() <= 0.0f)
+        if (state->waiting)
         {
-            const juce::SpinLock::ScopedTryLockType lock (state.handOver);
+            const juce::SpinLock::ScopedTryLockType lock (state->handOver);
 
-            if (lock.isLocked())
-            {
-                take (state);
-                state.fade.setCurrentAndTargetValue (0.0f);
-                state.fade.setTargetValue (1.0f);
-                state.padding.reset();
-            }
+            if (! lock.isLocked())
+                return;             // the next block tries again
+
+            take (*state);
         }
     }
 
-    if (state.amp == nullptr)
-        return;
+    reset();
+    fade.setCurrentAndTargetValue (0.0f);
+    fade.setTargetValue (1.0f);
+}
 
-    // The cabinet rings on for a moment after the amp is off. Then there is nothing left to calculate.
-    state.idle = state.on > 0.5f ? 0 : state.idle + length;
-
-    if (state.idle > (int) (tailSeconds * sampleRate))
-    {
-        state.idle -= length;
-        state.gain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (state.level.load()));
-        return;
-    }
-
-    juce::AudioBuffer<float> audio (state.audio.getArrayOfWritePointers(), used, length);
-
-    for (int ch = 0; ch < used; ++ch)
-        audio.copyFrom (ch, 0, in, slot == right ? in.getNumChannels() - 1 : ch, 0, length);
-
+/** Through an amp, its cabinet and its level. */
+void AmpRig::play (SlotState& state, juce::AudioBuffer<float>& audio, const Transport& transport)
+{
     state.amp->process (audio, transport);
-
-    if (const auto missing = latency - state.amp->getLatency(); missing > 0)
-    {
-        state.padding.setDelay ((float) missing);
-
-        for (int ch = 0; ch < used; ++ch)
-        {
-            auto* data = audio.getWritePointer (ch);
-            for (int i = 0; i < length; ++i)
-            {
-                state.padding.pushSample (ch, data[i]);
-                data[i] = state.padding.popSample (ch);
-            }
-        }
-    }
-
-    if (state.fade.isSmoothing())
-        state.fade.applyGain (audio, length);
-    else if (state.fade.getCurrentValue() <= 0.0f)
-        audio.clear();
-
+    delay (audio, state.padding);
     state.cabinet.process (audio);
     state.gain.setTargetValue (juce::Decibels::decibelsToGain (state.level.load()));
-    state.gain.applyGain (audio, length);
-
-    if (slot == centre)
-        for (int ch = 0; ch < used; ++ch)
-            mix.addFrom (ch, 0, audio, ch, 0, length);
-    else
-        mix.addFrom (slot == left ? 0 : in.getNumChannels() - 1, 0, audio, 0, 0, length);
+    state.gain.applyGain (audio, audio.getNumSamples());
 }
 
 void AmpRig::process (juce::AudioBuffer<float>& block, const Transport& transport)
 {
     const auto length = block.getNumSamples(), used = block.getNumChannels();
-    jassert (length <= maximumBlock && used <= channels);
+    jassert (length <= maximumBlock && used == channels);
 
-    auto anyOn = false;
-    for (const auto& state : states)
-        anyOn = anyOn || (state->amp != nullptr && state->on > 0.5f);
+    rewire();
+    delay (block, skipped);
 
-    mix.clear();
-    for (int slot = 0; slot < slots; ++slot)
-        process (slot, block, transport);
-
-    passing.set (! anyOn);
-
-    for (int ch = 0; ch < used; ++ch)
+    switch (wiring)
     {
-        auto* data = block.getWritePointer (ch);
-        for (int i = 0; i < length; ++i)
+        case Wiring::none:
+            break;
+
+        case Wiring::first:
+            play (*states[0], block, transport);
+            break;
+
+        case Wiring::second:
+            play (*states[1], block, transport);
+            break;
+
+        case Wiring::series:
+            play (*states[0], block, transport);
+            play (*states[1], block, transport);
+            break;
+
+        case Wiring::sides:
         {
-            passingDelay.pushSample (ch, data[i]);
-            data[i] = passingDelay.popSample (ch);
+            // Amps have two channels, so each gets its side twice.
+            juce::AudioBuffer<float> other (right.getArrayOfWritePointers(), used, length);
+            for (int ch = 0; ch < used; ++ch)
+                other.copyFrom (ch, 0, block, 1, 0, length);
+
+            block.copyFrom (1, 0, block, 0, 0, length);
+            play (*states[0], block, transport);
+            play (*states[1], other, transport);
+            block.copyFrom (1, 0, other, 1, 0, length);
+            break;
         }
     }
 
-    for (int i = 0; i < length; ++i)
-    {
-        const auto share = passing.next();
-        for (int ch = 0; ch < used; ++ch)
-            block.setSample (ch, i, share * block.getSample (ch, i) + mix.getSample (ch, i));
-    }
+    if (fade.isSmoothing())
+        fade.applyGain (block, length);
+    else if (fade.getCurrentValue() <= 0.0f)
+        block.clear();
 }
 }

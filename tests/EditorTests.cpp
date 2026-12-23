@@ -193,7 +193,7 @@ void changingTheBoard()
     check (shown() == "pelo,aperto", "pedals added by a preset or project appear");
 }
 
-/** The chain bar has room for every pedal and three amps, over the full width. */
+/** The chain bar has room for every pedal and two amps, over the full width. */
 void chainWithEverything()
 {
     barulheira::Plugin plugin (noPresets());
@@ -201,7 +201,7 @@ void chainWithEverything()
         plugin.setAmp (slot, "trovoada");
 
     Editor editor (plugin);
-    const auto count = plugin.getBoard().getOrder().size() + 2;
+    const auto count = plugin.getBoard().getOrder().size() + 1;
     const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (count).getRight();
     check (left > 66.0f && right > 66.0f, "IN and OUT have room");
     check (left < 100.0f && right < 100.0f, "the row spans the window");
@@ -424,7 +424,7 @@ void ampsInTheRow()
 {
     barulheira::Plugin plugin (noPresets());
     plugin.setBoard ({ "aperto", "amps", "neblina" });
-    plugin.setAmp (AmpRig::left, "trovoada");
+    plugin.setAmp (1, "vidro");
     Editor editor (plugin);
     auto& chain = editor.chain;
     const auto order = [&] { plugin.dispatchPendingMessages(); return plugin.getBoard().getOrder().joinIntoString (","); };
@@ -432,7 +432,7 @@ void ampsInTheRow()
     const auto press = [&] (juce::Point<float> from, juce::Point<float> to) { drag (chain, chain, chain, from, to); };
     const auto isOn = [&] (const juce::String& id) { return *plugin.params.getRawParameterValue (id + "_on") > 0.5f; };
 
-    // Icons now: Aperto, left amp, centre amp, Neblina.
+    // Icons now: Aperto, Trovoada, Vidro, Neblina.
     const auto frame = chain.frameBounds();
     check (frame.contains (chain.iconBounds (1)) && frame.contains (chain.iconBounds (2)), "the frame holds both amps");
     check (! frame.intersects (chain.iconBounds (0)) && ! frame.intersects (chain.iconBounds (3)), "and no pedal");
@@ -448,9 +448,9 @@ void ampsInTheRow()
     order();
 
     press (icon (1), icon (1));
-    check (! isOn ("left") && isOn ("centre"), "a click switches one amp");
+    check (! isOn ("amp1") && isOn ("amp2"), "a click switches one amp");
     press (icon (1), icon (1));
-    check (isOn ("left"), "and on again");
+    check (isOn ("amp1"), "and on again");
 
     const auto button = [&] (juce::Rectangle<float> (barulheira::ChainBar::*bounds) (int) const, int index)
     {
@@ -459,100 +459,119 @@ void ampsInTheRow()
         press (at, at);
     };
     button (&barulheira::ChainBar::showBounds, 1);
-    check (editor.rig.isVisible() && editor.sections.getButton (barulheira::Section::amps).getToggleState() && editor.rig.getChosen() == AmpRig::left, "the eye goes to the amp");
+    check (editor.rig.isVisible() && editor.sections.getButton (barulheira::Section::amps).getToggleState(), "the eye goes to the amps");
     button (&barulheira::ChainBar::removeBounds, 1);
-    check (order() == "aperto,amps,neblina" && plugin.getAmps().get()[AmpRig::left].amp.isEmpty(), "x takes one amp out");
+    check (order() == "aperto,amps,neblina" && plugin.getAmps().get()[0].amp.isEmpty() && plugin.getAmps().get()[1].amp == "vidro", "x takes one amp out");
     button (&barulheira::ChainBar::removeBounds, 1);
     check (order() == "aperto,neblina" && chain.frameBounds().isEmpty(), "with the last amp their place goes too: " + order());
 }
 
-/** One large slot and two small ones, on both pages. */
+/** A column for each slot. On the page of the cabinets only for slots with an amp. */
 void ampPages()
 {
     using barulheira::Section;
     barulheira::Plugin plugin (noPresets());
     Editor editor (plugin);
     auto& rig = editor.rig;
-    const auto click = [&] (juce::Point<float> p) { drag (rig, rig, rig, p, p); };
-    const auto update = [&] { plugin.dispatchPendingMessages(); };
 
-    editor.setSection (Section::amps);
-    check (rig.getChosen() == AmpRig::centre && rig.getAmp (AmpRig::centre) != nullptr && rig.getAmp (AmpRig::left) == nullptr, "a new project shows its amp in the centre");
-    check (rig.getList (AmpRig::centre).getButtonText() == "Trovoada" && rig.getList (AmpRig::left).getButtonText() == "Empty", "the lists tell what is loaded");
-    plugin.setAmp (AmpRig::left, "trovoada");
-    update();
-    check (rig.getAmp (AmpRig::left) != nullptr, "an amp that was added appears");
-
-    for (const auto section : { Section::amps, Section::cabs })
+    const auto checkPage = [&] (Section section, const juce::String& what)
     {
+        plugin.dispatchPendingMessages();
         editor.setSection (section);
-        const auto page = section == Section::amps ? juce::String (" of the amps") : juce::String (" of the cabinets");
+        const auto page = " of the " + juce::String (section == Section::amps ? "amps, " : "cabinets, ") + what;
+        const auto& amps = plugin.getAmps().get();
 
-        for (const auto chosen : { AmpRig::left, AmpRig::right, AmpRig::centre })
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
         {
-            click (rig.pictureBounds (chosen).getCentre());
-            check (rig.getChosen() == chosen, "a click makes a slot large, " + AmpRig::slotID (chosen) + page);
+            const auto wanted = section == Section::amps || amps[(size_t) slot].amp.isNotEmpty();
+            const auto picture = rig.pictureBounds (slot);
+            const auto list = rig.getList (slot).getBounds().toFloat();
+            check (rig.getList (slot).isVisible() == wanted && picture.isEmpty() != wanted, "slot " + juce::String (slot) + (wanted ? " has a column" : " has no column") + page);
 
-            for (int slot = 0; slot < AmpRig::slots; ++slot)
-            {
-                const auto picture = rig.pictureBounds (slot);
-                const auto list = rig.getList (slot).getBounds().toFloat();
-                check (rig.getLocalBounds().toFloat().contains (picture) && rig.getLocalBounds().toFloat().contains (list), "slot " + juce::String (slot) + " is on the page" + page);
-                check (picture.getBottom() < list.getY(), "the list is below the picture" + page);
-                check (slot == chosen || picture.getWidth() < 0.6f * rig.pictureBounds (chosen).getWidth(), "the others are small" + page);
-                if (slot > 0)
-                    check (rig.pictureBounds (slot - 1).getRight() < picture.getX() && rig.getList (slot - 1).getRight() < list.getX(), "left, centre and right stay in order" + page);
-            }
+            if (! wanted)
+                continue;
 
-            // Nothing covers anything else.
-            std::vector<juce::Component*> parts;
-            for (auto* child : rig.getChildren())
-                if (child->isVisible() && dynamic_cast<PedalView*> (child) == nullptr)
-                    parts.push_back (child);
-            for (auto* a : parts)
-                for (auto* b : parts)
-                    check (a == b || ! a->getBounds().intersects (b->getBounds()), "controls do not overlap" + page);
+            check (rig.getLocalBounds().toFloat().contains (picture) && rig.getLocalBounds().toFloat().contains (list), "slot " + juce::String (slot) + " is on the page" + page);
+            check (picture.getBottom() < list.getY(), "the list is below the picture" + page);
         }
-    }
 
-    // The large amp works.
-    editor.setSection (Section::amps);
-    rig.choose (AmpRig::left);
-    auto* amp = rig.getAmp (AmpRig::left);
-    auto knobs = 0, toggles = 0;
-    for (auto* child : amp->getChildren())
+        if (rig.getList (0).isVisible() && rig.getList (1).isVisible())
+            check (rig.pictureBounds (0).getRight() < rig.pictureBounds (1).getX() && rig.getList (0).getRight() < rig.getList (1).getX(), "the first is left of the second" + page);
+
+        // Nothing covers anything else.
+        std::vector<juce::Component*> parts;
+        for (auto* child : rig.getChildren())
+            if (child->isVisible() && dynamic_cast<PedalView*> (child) == nullptr)
+                parts.push_back (child);
+        for (auto* a : parts)
+        {
+            check (rig.getLocalBounds().contains (a->getBounds()), "every control is on the page" + page);
+            for (auto* b : parts)
+                check (a == b || ! a->getBounds().intersects (b->getBounds()), "controls do not overlap" + page);
+        }
+    };
+    const auto checkPages = [&] (const juce::String& what) { checkPage (Section::cabs, what); checkPage (Section::amps, what); };
+
+    checkPages ("one amp");
+    check (rig.getAmp (0) != nullptr && rig.getAmp (1) == nullptr, "a new project shows its amp");
+    check (rig.getList (0).getButtonText() == "Trovoada" && rig.getList (1).getButtonText() == "Empty", "the lists tell what is loaded");
+    check (rig.pictureBounds (1).getWidth() < 0.5f * rig.pictureBounds (0).getWidth(), "the empty slot is small");
+
+    plugin.setAmp (1, "trovoada");
+    checkPages ("two amps");
+    check (rig.getAmp (1) != nullptr, "an amp that was added appears");
+    check (juce::approximatelyEqual (rig.pictureBounds (0).getWidth(), rig.pictureBounds (1).getWidth()), "two amps are equally large");
+
+    // Both amps work.
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
     {
-        check (amp->body().contains (child->getBounds().toFloat().getCentre()), "control is on the amp");
-        knobs += dynamic_cast<barulheira::Knob*> (child) != nullptr;
+        const auto own = AmpRig::slotID (slot), other = AmpRig::slotID (1 - slot);
+        const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
+        auto* amp = rig.getAmp (slot);
+        auto knobs = 0, toggles = 0;
 
-        if (auto* toggle = dynamic_cast<barulheira::Toggle*> (child))
+        for (auto* child : amp->getChildren())
         {
-            ++toggles;
-            if (toggle->getTitle() == "Left On")
+            check (amp->body().contains (child->getBounds().toFloat().getCentre()), "control is on the amp");
+            knobs += dynamic_cast<barulheira::Knob*> (child) != nullptr;
+
+            if (auto* toggle = dynamic_cast<barulheira::Toggle*> (child))
             {
-                toggle->setToggleState (false, juce::sendNotificationSync);
-                check (*plugin.params.getRawParameterValue ("left_on") < 0.5f && *plugin.params.getRawParameterValue ("centre_on") > 0.5f, "Power switches the slot");
+                ++toggles;
+                if (toggle->getTitle() == AmpRig::slotName (slot) + " On")
+                {
+                    toggle->setToggleState (false, juce::sendNotificationSync);
+                    check (value (own + "_on") < 0.5f && value (other + "_on") > 0.5f, "Power switches the slot");
+                    toggle->setToggleState (true, juce::sendNotificationSync);
+                }
+            }
+            if (auto* knob = dynamic_cast<barulheira::Knob*> (child); knob != nullptr && knob->getTitle().endsWith ("Presence"))
+            {
+                const auto before = value (other + "_trovoada_presence");
+                knob->setValue (81.0 + slot, juce::sendNotificationSync);
+                checkNear (value (own + "_trovoada_presence"), 81.0 + slot, 0.5, "a knob of " + own);
+                checkNear (value (other + "_trovoada_presence"), before, 0.01, "leaves the other amp alone");
             }
         }
-        if (auto* knob = dynamic_cast<barulheira::Knob*> (child); knob != nullptr && knob->getTitle().endsWith ("Presence"))
-        {
-            knob->setValue (81.0, juce::sendNotificationSync);
-            checkNear (*plugin.params.getRawParameterValue ("left_trovoada_presence"), 81.0, 0.5, "a knob of the left amp");
-            checkNear (*plugin.params.getRawParameterValue ("centre_trovoada_presence"), 40.0, 0.5, "leaves the centre amp alone");
-        }
+        check (knobs == 6 && toggles == 2, "six knobs and two switches");
     }
-    check (knobs == 6 && toggles == 2, "six knobs and two switches");
 
-    // The page of the cabinets keeps the slot.
-    editor.setSection (Section::cabs);
-    check (rig.getChosen() == AmpRig::left && rig.getList (AmpRig::left).getButtonText() == "4x12 Vintage 30", "cabinets share the chosen slot");
-    check (! rig.getList (AmpRig::right).isEnabled(), "a slot without an amp has no cabinet");
-    plugin.setCab (AmpRig::left, {});
-    update();
-    check (rig.getList (AmpRig::left).getButtonText() == "No cabinet", "no cabinet is shown as such");
-    plugin.setAmp (AmpRig::left, {});
-    update();
-    check (rig.getAmp (AmpRig::left) == nullptr, "an amp that was removed is gone");
+    check (rig.getList (0).isVisible() && plugin.getAmps().getWiring() == AmpRig::Wiring::series, "in mono two amps are in a row");
+    editor.bottom.stereo.onClick();
+    check (plugin.getAmps().getWiring() == AmpRig::Wiring::sides, "the stereo button puts them side by side");
+    editor.bottom.mono.onClick();
+    check (plugin.getAmps().getWiring() == AmpRig::Wiring::series, "and the mono button in a row again");
+
+    plugin.setCab (1, {});
+    checkPage (Section::cabs, "two amps");
+    check (rig.getList (0).getButtonText() == "4x12 Vintage 30" && rig.getList (1).getButtonText() == "No cabinet", "the lists tell which cabinet is loaded");
+
+    // The second amp stays in its slot when the first goes.
+    plugin.setAmp (0, {});
+    checkPages ("only the second amp");
+    check (rig.getAmp (0) == nullptr && rig.getAmp (1) != nullptr, "an amp that was removed is gone");
+    plugin.setAmp (1, {});
+    checkPages ("no amp");
 }
 
 void bottomBar()
@@ -657,22 +676,24 @@ int saveScreenshots (const juce::File& folder)
     }
 
     {
-        // Every amp with its cabinet, between the two that follow it in the list.
+        // Every amp with its cabinet, alone and with the one that follows it in the list.
         const auto& types = barulheira::ampTypes();
 
         for (size_t i = 0; i < types.size(); ++i)
         {
-            plugin.setAmps ({});
-            plugin.setAmp (AmpRig::centre, types[i].id);
-            plugin.setAmp (AmpRig::left, types[(i + 1) % types.size()].id);
-            plugin.setAmp (AmpRig::right, types[(i + 2) % types.size()].id);
-            plugin.dispatchPendingMessages();
-            Editor editor (plugin);
-            editor.setSection (barulheira::Section::amps);
-            editor.rig.choose (AmpRig::centre);
-            ok = ok && savePng (editor, folder.getChildFile ("amp_" + types[i].id + ".png"));
-            editor.setSection (barulheira::Section::cabs);
-            ok = ok && savePng (editor, folder.getChildFile ("cab_" + types[i].id + ".png"));
+            for (const auto* kind : { "", "_pair" })
+            {
+                plugin.setAmps ({});
+                plugin.setAmp (0, types[i].id);
+                if (kind[0] != 0)
+                    plugin.setAmp (1, types[(i + 1) % types.size()].id);
+                plugin.dispatchPendingMessages();
+                Editor editor (plugin);
+                editor.setSection (barulheira::Section::amps);
+                ok = ok && savePng (editor, folder.getChildFile ("amp_" + types[i].id + kind + ".png"));
+                editor.setSection (barulheira::Section::cabs);
+                ok = ok && savePng (editor, folder.getChildFile ("cab_" + types[i].id + kind + ".png"));
+            }
         }
 
         plugin.setAmps (AmpRig::ofNewProject());
@@ -688,16 +709,15 @@ int saveScreenshots (const juce::File& folder)
         ok = ok && savePng (editor, folder.getChildFile (name ("amps")));
         editor.setSection (barulheira::Section::cabs);
         ok = ok && savePng (editor, folder.getChildFile (name ("cabs")));
-        plugin.setAmp (AmpRig::left, "trovoada");
-        plugin.setAmp (AmpRig::right, "trovoada");
-        plugin.setCab (AmpRig::right, {});
+        plugin.setAmp (1, "vidro");
+        plugin.setCab (1, {});
+        plugin.params.getParameter ("mono")->setValueNotifyingHost (0.0f);
         plugin.dispatchPendingMessages();
-        editor.rig.choose (AmpRig::left);
-        ok = ok && savePng (editor, folder.getChildFile (name ("cabs_three")));
+        ok = ok && savePng (editor, folder.getChildFile (name ("cabs_stereo")));
         editor.setSection (barulheira::Section::amps);
-        ok = ok && savePng (editor, folder.getChildFile (name ("amps_three")));
-        plugin.setAmp (AmpRig::left, {});
-        plugin.setAmp (AmpRig::right, {});
+        ok = ok && savePng (editor, folder.getChildFile (name ("amps_stereo")));
+        plugin.params.getParameter ("mono")->setValueNotifyingHost (1.0f);
+        plugin.setAmp (1, {});
     }
     plugin.setUiScale (1.0f);
 

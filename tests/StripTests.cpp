@@ -259,29 +259,37 @@ void presetChecks (double)
         using barulheira::AmpRig;
         load ("Default");
         check (plugin.getAmps().get() == AmpRig::ofNewProject(), "Default has one amp");
-        plugin.setAmp (AmpRig::left, "trovoada");
+        plugin.setAmp (1, "trovoada");
         check (presets.isModified(), "another amp marks the preset as changed");
-        set ("left_trovoada_gain", 12.0f);
+        set ("amp2_trovoada_gain", 12.0f);
         const auto two = plugin.getAmps().get();
         check (presets.save ("Two Amps", false).wasOk() && ! presets.isModified(), "saves amps");
         load ("Brute Riff");
         check (plugin.getAmps().isEmpty(), "a preset without amps takes them away");
         check (load ("Two Amps").wasOk() && plugin.getAmps().get() == two && ! presets.isModified(), "loads amps");
-        checkNear (value ("left_trovoada_gain"), 12.0, 0.01, "with their knobs");
-        plugin.setCab (AmpRig::left, {});
+        checkNear (value ("amp2_trovoada_gain"), 12.0, 0.01, "with their knobs");
+
+        // With two amps, mono or stereo is part of the sound.
+        check (value ("mono") < 0.5f, "and stereo, as it was saved");
+        set ("mono", 1.0f);
+        check (presets.isModified(), "mono marks a preset with two amps as changed");
+        load ("Two Storms");
+        check (value ("mono") < 0.5f && ! presets.isModified(), "a preset with two amps side by side switches to stereo");
+        load ("Two Amps");
+        plugin.setCab (1, {});
         check (presets.isModified(), "another cabinet marks the preset as changed");
 
         // An impulse response stays where it is. The preset only knows the way to it.
         const auto sound = elsewhere.getChildFile ("My Cab.wav");
         juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav").copyFileTo (sound);
-        check (plugin.loadCabFile (AmpRig::left, sound).wasOk() && presets.save ("With File", false).wasOk(), "saves a preset with a file");
+        check (plugin.loadCabFile (1, sound).wasOk() && presets.save ("With File", false).wasOk(), "saves a preset with a file");
         check (folder.getChildFile ("With File.barulheira").getSize() < 40000, "without the sound of the file");
         load ("Default");
-        check (load ("With File").wasOk() && plugin.getAmps().get()[AmpRig::left].getPath() == sound.getFullPathName(), "finds the file again");
+        check (load ("With File").wasOk() && plugin.getAmps().get()[1].getPath() == sound.getFullPathName(), "finds the file again");
         load ("Default");
         sound.deleteFile();
         const auto result = load ("With File");
-        check (result.failed() && result.getErrorMessage().contains ("My Cab.wav") && plugin.getAmps().get()[AmpRig::left].cab == "v30_4x12", "tells when it is gone, and takes the usual cabinet");
+        check (result.failed() && result.getErrorMessage().contains ("My Cab.wav") && plugin.getAmps().get()[1].cab == "v30_4x12", "tells when it is gone, and takes the usual cabinet");
         for (const auto* gone : { "Two Amps", "With File" })
             presets.remove (*presets.find (gone));
 

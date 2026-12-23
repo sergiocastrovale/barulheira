@@ -76,6 +76,7 @@ private:
 
     Plugin& plugin;
     std::vector<Icon> icons;
+    AmpRig::Wiring shownWiring {};
     Hit hovered, pressed;
     juce::String moving;                    // the place that is being dragged
     float grip = 0.0f, shift = 0.0f;        // from the mouse to the middle of what is dragged, and from there to its place

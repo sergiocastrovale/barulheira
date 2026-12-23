@@ -1,4 +1,4 @@
-// Cabinets, and the three slots that hold them and the amps. Each amp by itself is in AmpCircuitTests.cpp.
+// Cabinets, and the two slots that hold them and the amps. Each amp by itself is in AmpCircuitTests.cpp.
 
 #include "CircuitTesting.h"
 
@@ -96,42 +96,65 @@ void slotChecks (double rate)
     const auto length = (int) (0.25 * rate);
     const auto input = noise (2, length, 0.05f);
     const juce::String cab ("v30_4x12");
-    auto left = Rig::ampAt ("left_trovoada", cab), centre = Rig::ampAt ("centre_trovoada", cab), right = Rig::ampAt ("right_trovoada", cab);
-    const auto onLeft = play (left, {}, input), onRight = play (right, {}, input), inMiddle = play (centre, {}, input);
+    const auto one = Rig::ampAt ("amp1_trovoada", cab), second = Rig::ampAt ("amp2_trovoada", cab);
+    const AmpRig::Choices both { one[0], second[1] };
+    const auto alone = play (one, {}, input);
 
-    // Panning, and which channel each amp hears.
-    check (onLeft.getMagnitude (1, 0, length) <= 0.0f && onLeft.getMagnitude (0, 0, length) > 0.01f, "the left amp only plays on the left" + at (rate));
-    check (onRight.getMagnitude (0, 0, length) <= 0.0f && onRight.getMagnitude (1, 0, length) > 0.01f, "the right amp only plays on the right" + at (rate));
-    check (maxDifference (part (onLeft, 0, 0, length), part (inMiddle, 0, 0, length)) < 2.0e-3 * inMiddle.getMagnitude (0, length), "the left amp hears the left input" + at (rate));
-    check (maxDifference (part (onRight, 1, 0, length), part (inMiddle, 1, 0, length)) < 2.0e-3 * inMiddle.getMagnitude (0, length), "the right amp hears the right input" + at (rate));
+    // One amp, in any slot, plays both sides and keeps them apart.
+    auto onlyLeft = input;
+    onlyLeft.clear (1, 0, length);
+    const auto leftAlone = play (one, {}, onlyLeft);
+    check (maxDifference (part (leftAlone, 0, 0, length), part (alone, 0, 0, length)) < 2.0e-3 * alone.getMagnitude (0, length)
+               && leftAlone.getMagnitude (1, 0, length) < 1.0e-3f * leftAlone.getMagnitude (0, 0, length), "one amp keeps the sides apart" + at (rate));
+    check (maxDifference (play (second, {}, input), alone) < 1.0e-6, "it makes no difference which slot it is in" + at (rate));
 
-    // All three are the sum of one each.
-    auto three = left;
-    three[AmpRig::centre] = centre[AmpRig::centre];
-    three[AmpRig::right] = right[AmpRig::right];
-    auto sum = inMiddle;
-    sum.addFrom (0, 0, onLeft, 0, 0, length);
-    sum.addFrom (1, 0, onRight, 1, 0, length);
-    check (maxDifference (play (three, {}, input), sum) < 1.0e-5, "three amps are the sum of each alone" + at (rate));
+    // A second amp delays as much as the first, however they are connected.
+    const auto latency = [&] (const AmpRig::Choices& choices, float mono)
+    {
+        Rig rig ({}, rate, 2, 128, { { "mono", mono } });
+        rig.plugin.setBoard ({ AmpRig::id }, choices);
+        rig.plugin.prepareToPlay (rate, 128);
+        return rig.plugin.getLatencySamples();
+    };
+    const auto late = latency (one, 0.0f);
+    std::cout << "one amp delays by " << late << " samples" << at (rate) << std::endl;
+    check (late < 0.0005 * rate, "an amp delays by less than half a millisecond: " + juce::String (late) + at (rate));
+    check (latency (one, 1.0f) == late && latency (both, 0.0f) == 2 * late && latency (both, 1.0f) == 2 * late, "two amps delay twice as much, in mono and stereo" + at (rate));
 
-    // The same amp in two slots has two sets of knobs.
-    auto sides = left;
-    sides[AmpRig::right] = right[AmpRig::right];
-    const auto different = play (sides, { { "left_trovoada_gain", 10.0f }, { "right_trovoada_gain", 90.0f }, { "right_level", -6.0f } }, input);
-    const auto leftAlone = play (left, { { "left_trovoada_gain", 10.0f } }, input), rightAlone = play (right, { { "right_trovoada_gain", 90.0f }, { "right_level", -6.0f } }, input);
-    check (maxDifference (part (different, 0, 0, length), part (leftAlone, 0, 0, length)) < 1.0e-5 && maxDifference (part (different, 1, 0, length), part (rightAlone, 1, 0, length)) < 1.0e-5
-               && maxDifference (part (leftAlone, 0, 0, length), part (onLeft, 0, 0, length)) > 0.01, "each slot has its own knobs" + at (rate));
+    // In stereo the first is on the left and the second on the right, each with its own knobs.
+    const Settings quiet { { "amp1_trovoada_gain", 10.0f } }, loud { { "amp2_trovoada_gain", 90.0f }, { "amp2_level", -6.0f } };
+    const auto firstAlone = play (one, quiet, input), otherAlone = play (second, loud, input), sides = play (both, with (quiet, loud), input);
+    const auto close = 2.0e-3 * otherAlone.getMagnitude (0, length);
+    check (maxDifference (part (sides, 0, late, length - late), part (firstAlone, 0, 0, length - late)) < close, "in stereo the first amp plays the left side" + at (rate));
+    check (maxDifference (part (sides, 1, late, length - late), part (otherAlone, 1, 0, length - late)) < close, "in stereo the second amp plays the right side" + at (rate));
+    check (maxDifference (part (firstAlone, 0, 0, length), part (otherAlone, 0, 0, length)) > 0.01, "each slot has its own knobs" + at (rate));
 
-    // Off is silent, but without any amp that is on, the signal passes unchanged.
-    check (play (sides, { { "left_on", 0.0f } }, input).getMagnitude (0, 0, length) <= 0.0f, "an amp that is off is silent" + at (rate));
-    Rig off ({}, rate, 2, 128, { { "mono", 0.0f }, { "centre_on", 0.0f } });
-    off.plugin.setBoard ({ AmpRig::id }, centre);
-    off.plugin.prepareToPlay (rate, 128);
-    auto passed = input;
-    off.run (passed);
-    const auto late = off.plugin.getLatencySamples();
-    check (maxDifference (part (passed, 0, late, length - late), part (input, 0, 0, length - late)) < 1.0e-6, "with every amp off the signal passes, delayed as reported" + at (rate));
-    check (late < 0.0005 * rate, "amps delay by less than half a millisecond: " + juce::String (late) + at (rate));
+    // In mono the first, with its cabinet, drives the second. The same as playing what the first makes through the second.
+    const auto inMono = [] (const Settings& s) { return with (s, { { "mono", 1.0f } }); };
+    const auto chained = play (both, inMono (with (quiet, loud)), input), byHand = play (second, inMono (loud), play (one, inMono (quiet), input));
+    check (maxDifference (chained, byHand) < 1.0e-5 && chained.getMagnitude (0, length) > 0.01f, "in mono the first amp drives the second, difference " + juce::String (maxDifference (chained, byHand), 7) + at (rate));
+    check (maxDifference (part (chained, 0, 0, length), part (chained, 1, 0, length)) <= 0.0, "in mono both sides are the same" + at (rate));
+
+    // On a mono track there are no sides.
+    Buffer single (1, length);
+    single.copyFrom (0, 0, input, 0, 0, length);
+    check (maxDifference (play (both, with (quiet, loud), single), part (chained, 0, 0, length)) < 1.0e-5, "on a mono track they are in a row too" + at (rate));
+
+    // An amp that is off counts as not there.
+    for (const auto mono : { 0.0f, 1.0f })
+    {
+        const auto kind = juce::String (mono > 0.0f ? " in mono" : " in stereo") + at (rate);
+        const Settings base { { "mono", mono } };
+        const auto withoutSecond = play (both, with (base, { { "amp2_on", 0.0f } }), input), withoutFirst = play (both, with (base, { { "amp1_on", 0.0f } }), input);
+        const auto expected = play (one, base, input);
+
+        for (int ch = 0; ch < 2; ++ch)
+            check (maxDifference (part (withoutSecond, ch, late, length - late), part (expected, ch, 0, length - late)) < 1.0e-6
+                       && maxDifference (part (withoutFirst, ch, late, length - late), part (expected, ch, 0, length - late)) < 1.0e-6, "with one of two amps off, the other plays both sides" + kind);
+
+        const auto passed = play (both, with (base, { { "amp1_on", 0.0f }, { "amp2_on", 0.0f } }), input);
+        check (maxDifference (part (passed, 0, 2 * late, length - 2 * late), part (input, 0, 0, length - 2 * late)) < 1.0e-6, "with every amp off the signal passes, delayed as reported" + kind);
+    }
 
     // An impulse response from a file: exactly that, and not a sample late.
     const auto file = juce::File::createTempFile (".wav");
@@ -150,13 +173,13 @@ void slotChecks (double rate)
     response.setSample (0, 7, -0.1f);
     response.setSample (1, 3, 1.0f);                // the second channel does not count
     check (writeWav (response, rate), "writes a test file");
-    auto loaded = centre;
+    auto loaded = one;
     juce::String why;
-    loaded[AmpRig::centre].cab = barulheira::CabFile::cabID;
-    loaded[AmpRig::centre].file = barulheira::CabFile::read (file, why);
-    check (loaded[AmpRig::centre].file != nullptr, "reads an impulse response, " + why);
-    auto bare = centre;
-    bare[AmpRig::centre].cab.clear();
+    loaded[0].cab = barulheira::CabFile::cabID;
+    loaded[0].file = barulheira::CabFile::read (file, why);
+    check (loaded[0].file != nullptr, "reads an impulse response, " + why);
+    auto bare = one;
+    bare[0].cab.clear();
     const auto dry = play (bare, {}, input), wet = play (loaded, {}, input);
     const auto scale = (float) loudnessCorrection ([&] { std::vector<float> v (300); v[0] = 0.2f; v[7] = -0.1f; return v; }(), rate);
     auto worst = 0.0f;
@@ -169,30 +192,62 @@ void slotChecks (double rate)
     const auto other = rate > 60000.0 ? 48000.0 : 96000.0;
     const auto impulse = makeImpulse (model, {}, other);
     writeWav (Buffer (std::array { const_cast<float*> (impulse.data()) }.data(), 1, (int) impulse.size()), other);
-    loaded[AmpRig::centre].file = barulheira::CabFile::read (file, why);
+    loaded[0].file = barulheira::CabFile::read (file, why);
     const auto low = sine (rate, 2, 0.4, 700.0, -50.0);
-    const auto own = play (centre, {}, low), foreign = play (loaded, {}, low);
+    const auto own = play (one, {}, low), foreign = play (loaded, {}, low);
     checkNear (analyse (foreign, rate, 700.0, 0.2).levelDb, analyse (own, rate, 700.0, 0.2).levelDb, 0.5, "a file made at " + juce::String (other) + " Hz is as loud" + at (rate));
     file.deleteFile();
 
     // Filters
     const auto level = [&] (double hz, const Settings& s) { return analyse (play (bare, s, sine (rate, 2, 0.4, hz, -50.0)), rate, hz, 0.2).levelDb; };
-    checkNear (level (100.0, { { "centre_lowcut", 200.0f } }) - level (100.0, {}), -12.3, 0.5, "low cut" + at (rate));
-    checkNear (level (8000.0, { { "centre_highcut", 4000.0f } }) - level (8000.0, {}), -12.3, rate < 50000.0 ? 6.0 : 1.5, "high cut" + at (rate));
+    checkNear (level (100.0, { { "amp1_lowcut", 200.0f } }) - level (100.0, {}), -12.3, 0.5, "low cut" + at (rate));
+    checkNear (level (8000.0, { { "amp1_highcut", 4000.0f } }) - level (8000.0, {}), -12.3, rate < 50000.0 ? 6.0 : 1.5, "high cut" + at (rate));
 }
 
 //==============================================================================
+/** A second amp of the same kind starts as a copy of the first. */
+void twins()
+{
+    barulheira::Plugin plugin (noPresets());
+    const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
+    const auto set = [&plugin] (const juce::String& id, float to) { auto& p = *plugin.params.getParameter (id); p.setValueNotifyingHost (p.convertTo0to1 (to)); };
+    const Settings changed { { "trovoada_gain", 33.0f }, { "trovoada_low", 1.0f }, { "level", -4.0f }, { "mic", 2.0f }, { "position", 71.0f }, { "distance", 12.0f }, { "lowcut", 90.0f }, { "highcut", 5000.0f } };
+
+    for (const auto& [id, v] : changed)
+        set ("amp1_" + id, v);
+    set ("amp1_vidro_volume", 11.0f);
+    set ("amp2_vidro_volume", 77.0f);
+    check (plugin.loadCabFile (0, juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav")).wasOk(), "a sound file in the first slot");
+
+    // Another one first: its knobs stay as they are.
+    plugin.setAmp (1, "vidro");
+    checkNear (value ("amp2_vidro_volume"), 77.0, 0.01, "another kind of amp keeps its own knobs");
+    checkNear (value ("amp2_level"), 0.0, 0.01, "and its level");
+
+    plugin.setAmp (1, "trovoada");
+    for (const auto& [id, v] : changed)
+        checkNear (value ("amp2_" + id), value ("amp1_" + id), 1.0e-6, "the second of the same kind copies " + id);
+    checkNear (value ("amp2_vidro_volume"), 77.0, 0.01, "and nothing of other amps");
+    const auto& amps = plugin.getAmps().get();
+    check (amps[1] == amps[0] && amps[1].file != nullptr, "it copies the cabinet with its sound file");
+
+    // From then on they are two.
+    set ("amp2_trovoada_gain", 80.0f);
+    plugin.setAmp (1, "trovoada");
+    checkNear (value ("amp1_trovoada_gain"), 33.0, 0.01, "a knob of the second leaves the first alone");
+    checkNear (value ("amp2_trovoada_gain"), 80.0, 0.01, "choosing the same amp again changes nothing");
+}
+
 /** Amps, cabinets and microphones that change while everything plays. */
 void changes (double)
 {
     constexpr auto rate = 48000.0;
     const auto cab = juce::String ("v30_4x12");
-    const auto one = Rig::ampAt ("centre_trovoada", cab), none = Rig::ampAt ("centre_trovoada"), empty = AmpRig::Choices();
-    auto two = one;
-    two[AmpRig::left] = Rig::ampAt ("left_trovoada", cab)[AmpRig::left];
+    const auto one = Rig::ampAt ("amp1_trovoada", cab), none = Rig::ampAt ("amp1_trovoada"), empty = AmpRig::Choices();
+    const AmpRig::Choices two { one[0], Rig::ampAt ("amp2_vidro", "c12n_2x12")[1] };
 
     // The timer of the rig does not run here, so the test does its work.
-    Rig rig ({}, rate, 2, 64, { { "mono", 0.0f }, { "centre_trovoada_gain", 20.0f }, { "left_trovoada_gain", 20.0f }, { "centre_trovoada_master", 20.0f }, { "left_trovoada_master", 20.0f } });
+    Rig rig ({}, rate, 2, 64, { { "mono", 0.0f }, { "amp1_trovoada_gain", 20.0f }, { "amp1_trovoada_master", 20.0f }, { "amp2_vidro_volume", 20.0f } });
     rig.plugin.setBoard ({ AmpRig::id }, one);
     rig.plugin.prepareToPlay (rate, 64);
     auto& amps = const_cast<AmpRig&> (rig.plugin.getAmps());
@@ -209,12 +264,16 @@ void changes (double)
 
     const std::vector<std::pair<juce::String, std::function<void()>>> actions {
         { "a second amp", [&] { rig.plugin.setAmps (two); } },
+        { "mono", [&] { rig.apply ({ { "mono", 1.0f } }); } },
+        { "switching the first of two off", [&] { rig.apply ({ { "amp1_on", 0.0f } }); } },
+        { "switching it on", [&] { rig.apply ({ { "amp1_on", 1.0f } }); } },
+        { "stereo", [&] { rig.apply ({ { "mono", 0.0f } }); } },
         { "taking it out again", [&] { rig.plugin.setAmps (one); } },
         { "no cabinet", [&] { rig.plugin.setAmps (none); } },
         { "a cabinet", [&] { rig.plugin.setAmps (one); } },
-        { "moving the microphone", [&] { rig.apply ({ { "centre_position", 90.0f }, { "centre_mic", 1.0f } }); amps.refresh(); } },
-        { "switching off", [&] { rig.apply ({ { "centre_on", 0.0f } }); } },
-        { "switching on", [&] { rig.apply ({ { "centre_on", 1.0f } }); } },
+        { "moving the microphone", [&] { rig.apply ({ { "amp1_position", 90.0f }, { "amp1_mic", 1.0f } }); amps.refresh(); } },
+        { "switching off", [&] { rig.apply ({ { "amp1_on", 0.0f } }); } },
+        { "switching on", [&] { rig.apply ({ { "amp1_on", 1.0f } }); } },
         { "taking the last amp out", [&] { rig.plugin.setAmps (empty); } },
         { "the first amp", [&] { rig.plugin.setAmps (one); } } };
 
@@ -231,13 +290,14 @@ void changes (double)
     rig.plugin.setAmps (empty);
     check (rig.plugin.getBoard().getOrder().isEmpty(), "and none without");
     rig.plugin.setBoard ({ "pelo", "neblina" });
-    rig.plugin.setAmp (AmpRig::right, "trovoada");
+    rig.plugin.setAmp (1, "trovoada");
     check (rig.plugin.getBoard().getOrder() == juce::StringArray { "pelo", "amps", "neblina" }, "the first amp goes in front of modulation, echo and reverb");
-    check (amps.get()[AmpRig::right].cab == cab, "it brings its cabinet");
-    rig.plugin.setCab (AmpRig::right, {});
-    check (amps.get()[AmpRig::right].cab.isEmpty(), "no cabinet is a choice");
-    check (rig.plugin.loadCabFile (AmpRig::right, juce::File (TEST_FOLDER).getChildFile ("parameter_ids.txt")).failed(), "refuses a file that is no sound");
-    check (rig.plugin.loadCabFile (AmpRig::right, juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav")).wasOk(), "loads a sound file");
+    check (amps.get()[1].cab == cab, "it brings its cabinet");
+    rig.plugin.setCab (1, {});
+    check (amps.get()[1].cab.isEmpty(), "no cabinet is a choice");
+    twins();
+    check (rig.plugin.loadCabFile (1, juce::File (TEST_FOLDER).getChildFile ("parameter_ids.txt")).failed(), "refuses a file that is no sound");
+    check (rig.plugin.loadCabFile (1, juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav")).wasOk(), "loads a sound file");
 
     // A project keeps the amps and the sound of the file.
     juce::MemoryBlock state;
@@ -245,7 +305,16 @@ void changes (double)
     barulheira::Plugin again (noPresets());
     again.setStateInformation (state.getData(), (int) state.getSize());
     check (again.getAmps().get() == amps.get() && again.getBoard().getOrder() == rig.plugin.getBoard().getOrder(), "a project keeps its amps");
-    check (again.getAmps().get()[AmpRig::right].file != nullptr && again.getAmps().get()[AmpRig::right].file->samples == amps.get()[AmpRig::right].file->samples, "and the sound of a file");
+    check (again.getAmps().get()[1].file != nullptr && again.getAmps().get()[1].file->samples == amps.get()[1].file->samples, "and the sound of a file");
+
+    // One from when there were three slots keeps its first two amps, and they still play side by side.
+    juce::MemoryBlock three;
+    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps' centre_amp='trovoada' centre_cab='v30_4x12' right_amp='vidro' right_cab=''><PARAM id='centre_trovoada_gain' value='12.0'/>"
+                                                            "<PARAM id='right_level' value='-7.0'/><PARAM id='mono' value='1.0'/></Barulheira>"), three);
+    again.setStateInformation (three.getData(), (int) three.getSize());
+    const auto now = [&again] (const char* id) { return again.params.getRawParameterValue (id)->load(); };
+    check (again.getAmps().get() == AmpRig::Choices { one[0], AmpRig::Choice { "vidro", {}, nullptr } }, "a project with three slots keeps two amps");
+    check (juce::approximatelyEqual (now ("amp1_trovoada_gain"), 12.0f) && juce::approximatelyEqual (now ("amp2_level"), -7.0f) && now ("mono") < 0.5f, "with their knobs, side by side");
 
     // One from before there were amps has none, and stays like that.
     juce::MemoryBlock old;
@@ -253,9 +322,9 @@ void changes (double)
     again.setStateInformation (old.getData(), (int) old.getSize());
     check (again.getAmps().isEmpty() && again.getBoard().getOrder() == juce::StringArray { "pelo", "aperto" }, "an old project has no amps");
     juce::MemoryBlock odd;
-    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps,pelo' centre_amp='flying_v' left_amp='trovoada' left_cab='shoebox'/>"), odd);
+    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps,pelo' amp1_amp='flying_v' amp2_amp='trovoada' amp2_cab='shoebox'/>"), odd);
     again.setStateInformation (odd.getData(), (int) odd.getSize());
-    check (again.getAmps().get()[AmpRig::centre].amp.isEmpty() && again.getAmps().get()[AmpRig::left].amp == "trovoada" && again.getAmps().get()[AmpRig::left].cab.isEmpty(), "unknown amps and cabinets count as nothing");
+    check (again.getAmps().get()[0].amp.isEmpty() && again.getAmps().get()[1].amp == "trovoada" && again.getAmps().get()[1].cab.isEmpty(), "unknown amps and cabinets count as nothing");
 
     // Nothing of this may allocate memory on the audio thread.
     AllocationCounter::count = 0;
@@ -277,9 +346,9 @@ void changes (double)
 void ampsCost (double)
 {
     auto all = AmpRig::ofNewProject();
-    const auto cost = [&all] (const juce::String& what, double limit)
+    const auto cost = [&all] (const juce::String& what, float mono, double limit)
     {
-        Rig rig ({}, 48000.0, 2, 128, { { "mono", 0.0f } });
+        Rig rig ({}, 48000.0, 2, 128, { { "mono", mono } });
         rig.plugin.setBoard ({ AmpRig::id }, all);
         rig.plugin.prepareToPlay (48000.0, 128);
         auto audio = chords();
@@ -288,9 +357,10 @@ void ampsCost (double)
         reportCost (start, what, limit);
     };
 
-    cost ("one amp with its cabinet", 20.0);
-    all[AmpRig::left] = all[AmpRig::right] = all[AmpRig::centre];
-    cost ("three amps with cabinets", 60.0);
+    cost ("one amp with its cabinet", 0.0f, 20.0);
+    all[1] = all[0];
+    cost ("two amps side by side", 0.0f, 40.0);
+    cost ("two amps in a row", 1.0f, 40.0);
 }
 }
 

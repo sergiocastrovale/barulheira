@@ -77,24 +77,24 @@ juce::StringArray Board::getOrder() const
     return ids;
 }
 
-int Board::latencyOf (const Order& order) const
+int Board::latencyOf (const Order& order, int latencyOfAmps) const
 {
     auto total = 0;
 
     for (size_t i = 0; i < order.count; ++i)
-        total += with (order.pedal[i], [] (const auto& part) { return part.getLatency(); });
+        total += order.pedal[i] < pedals.size() ? pedals[order.pedal[i]]->getLatency() : latencyOfAmps;
 
     return total;
 }
 
 int Board::getLatency() const
 {
-    return latencyOf (getWanted());
+    return latencyOf (getWanted(), amps.getLatency());
 }
 
 int Board::getMaximumLatency() const
 {
-    auto total = amps.getLatency();
+    auto total = amps.getMaximumLatency();
 
     for (const auto& pedal : pedals)
         total += pedal->getLatency();

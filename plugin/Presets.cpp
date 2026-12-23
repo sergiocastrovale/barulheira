@@ -15,20 +15,9 @@ struct FactoryPreset
     AmpRig::Choices amps {};
 };
 
-/** One amp in the middle, or below, one on each side. */
-AmpRig::Choices centre (const char* amp, const char* cab)
+AmpRig::Choices amps (const char* amp, const char* cab, const char* secondAmp = "", const char* secondCab = "")
 {
-    AmpRig::Choices result;
-    result[AmpRig::centre] = { amp, cab, nullptr };
-    return result;
-}
-
-AmpRig::Choices leftAndRight (const char* leftAmp, const char* leftCab, const char* rightAmp, const char* rightCab)
-{
-    AmpRig::Choices result;
-    result[AmpRig::left] = { leftAmp, leftCab, nullptr };
-    result[AmpRig::right] = { rightAmp, rightCab, nullptr };
-    return result;
+    return { AmpRig::Choice { amp, cab, nullptr }, AmpRig::Choice { secondAmp, secondCab, nullptr } };
 }
 
 // Output levels make them about equally loud, except Solo Lift, which is meant to stand out by 5 dB.
@@ -36,18 +25,18 @@ const std::vector<FactoryPreset>& factoryPresets()
 {
     static const std::vector<FactoryPreset> presets {
         { Presets::defaultName, Board::withAmps (Board::everyPedal()).joinIntoString (","), {}, AmpRig::ofNewProject() },
-        { "Thunder Crunch", "amps", { { "centre_trovoada_gain", 45.0f }, { "centre_trovoada_master", 45.0f }, { "centre_trovoada_middle", 65.0f } }, centre ("trovoada", "v30_4x12") },
-        { "Crest Into Thunder", "crista,amps", { { "crista_on", 1.0f }, { "crista_gain", 15.0f }, { "crista_level", 45.0f }, { "centre_trovoada_gain", 65.0f }, { "centre_trovoada_bass", 40.0f }, { "centre_lowcut", 75.0f },
-                                                  { "gate_on", 1.0f }, { "gate", -60.0f } }, centre ("trovoada", "v30_4x12") },
-        { "Two Storms", "amps", { { "left_trovoada_gain", 60.0f }, { "left_position", 30.0f }, { "right_trovoada_gain", 70.0f }, { "right_trovoada_middle", 45.0f }, { "right_mic", 1.0f }, { "right_position", 25.0f },
-                                  { "gate_on", 1.0f }, { "gate", -60.0f }, { "doubler_on", 1.0f }, { "doubler", 14.0f } }, leftAndRight ("trovoada", "v30_4x12", "trovoada", "v30_4x12") },
-        { "Glass Clean", "amps", { { "centre_vidro_volume", 40.0f }, { "centre_vidro_reverb", 30.0f }, { "centre_vidro_bright", 1.0f }, { "centre_mic", 2.0f }, { "centre_level", 2.0f } }, centre ("vidro", "c12n_2x12") },
-        { "Slow Tide", "amps", { { "centre_maresia_volume", 48.0f }, { "centre_maresia_reverb", 35.0f }, { "centre_maresia_speed", 30.0f }, { "centre_maresia_intensity", 60.0f }, { "centre_mic", 1.0f }, { "centre_level", 1.5f } }, centre ("maresia", "c15n_1x15") },
-        { "Back Porch", "amps", { { "centre_quintal_volume", 75.0f }, { "centre_quintal_treble", 60.0f }, { "centre_quintal_bass", 35.0f }, { "centre_quintal_reverb", 20.0f } }, centre ("quintal", "c10r_1x10") },
-        { "Church Bell", "amps", { { "centre_sino_volume", 52.0f }, { "centre_sino_treble", 60.0f }, { "centre_sino_cut", 25.0f } }, centre ("sino", "blue_2x12") },
-        { "Struck Match", "amps", { { "centre_palito_volume", 62.0f }, { "centre_palito_bass", 40.0f }, { "centre_palito_master", 60.0f } }, centre ("palito", "g12h_2x12") },
-        { "March On", "amps", { { "centre_protesto_gain", 75.0f }, { "centre_protesto_boost_volume", 60.0f }, { "centre_protesto_boost_middle", 70.0f }, { "centre_protesto_reverb", 5.0f }, { "centre_level", 2.0f }, { "centre_lowcut", 75.0f }, { "gate_on", 1.0f }, { "gate", -60.0f } }, centre ("protesto", "g12m_4x12") },
-        { "Bell And Glass", "fado,amps", { { "fado_on", 1.0f }, { "fado_gain", 20.0f }, { "fado_tone", 55.0f }, { "fado_level", 45.0f }, { "left_sino_volume", 45.0f }, { "right_vidro_volume", 42.0f }, { "right_vidro_reverb", 30.0f } }, leftAndRight ("sino", "blue_2x12", "vidro", "c12n_2x12") },
+        { "Thunder Crunch", "amps", { { "amp1_trovoada_gain", 45.0f }, { "amp1_trovoada_master", 45.0f }, { "amp1_trovoada_middle", 65.0f } }, amps ("trovoada", "v30_4x12") },
+        { "Crest Into Thunder", "crista,amps", { { "crista_on", 1.0f }, { "crista_gain", 15.0f }, { "crista_level", 45.0f }, { "amp1_trovoada_gain", 65.0f }, { "amp1_trovoada_bass", 40.0f }, { "amp1_lowcut", 75.0f },
+                                                  { "gate_on", 1.0f }, { "gate", -60.0f } }, amps ("trovoada", "v30_4x12") },
+        { "Two Storms", "amps", { { "mono", 0.0f }, { "amp1_trovoada_gain", 60.0f }, { "amp1_position", 30.0f }, { "amp2_trovoada_gain", 70.0f }, { "amp2_trovoada_middle", 45.0f }, { "amp2_mic", 1.0f }, { "amp2_position", 25.0f },
+                                  { "gate_on", 1.0f }, { "gate", -60.0f }, { "doubler_on", 1.0f }, { "doubler", 14.0f } }, amps ("trovoada", "v30_4x12", "trovoada", "v30_4x12") },
+        { "Glass Clean", "amps", { { "amp1_vidro_volume", 40.0f }, { "amp1_vidro_reverb", 30.0f }, { "amp1_vidro_bright", 1.0f }, { "amp1_mic", 2.0f }, { "amp1_level", 2.0f } }, amps ("vidro", "c12n_2x12") },
+        { "Slow Tide", "amps", { { "amp1_maresia_volume", 48.0f }, { "amp1_maresia_reverb", 35.0f }, { "amp1_maresia_speed", 30.0f }, { "amp1_maresia_intensity", 60.0f }, { "amp1_mic", 1.0f }, { "amp1_level", 1.5f } }, amps ("maresia", "c15n_1x15") },
+        { "Back Porch", "amps", { { "amp1_quintal_volume", 75.0f }, { "amp1_quintal_treble", 60.0f }, { "amp1_quintal_bass", 35.0f }, { "amp1_quintal_reverb", 20.0f } }, amps ("quintal", "c10r_1x10") },
+        { "Church Bell", "amps", { { "amp1_sino_volume", 52.0f }, { "amp1_sino_treble", 60.0f }, { "amp1_sino_cut", 25.0f } }, amps ("sino", "blue_2x12") },
+        { "Struck Match", "amps", { { "amp1_palito_volume", 62.0f }, { "amp1_palito_bass", 40.0f }, { "amp1_palito_master", 60.0f } }, amps ("palito", "g12h_2x12") },
+        { "March On", "amps", { { "amp1_protesto_gain", 75.0f }, { "amp1_protesto_boost_volume", 60.0f }, { "amp1_protesto_boost_middle", 70.0f }, { "amp1_protesto_reverb", 5.0f }, { "amp1_level", 2.0f }, { "amp1_lowcut", 75.0f }, { "gate_on", 1.0f }, { "gate", -60.0f } }, amps ("protesto", "g12m_4x12") },
+        { "Bell And Glass", "fado,amps", { { "mono", 0.0f }, { "fado_on", 1.0f }, { "fado_gain", 20.0f }, { "fado_tone", 55.0f }, { "fado_level", 45.0f }, { "amp1_sino_volume", 45.0f }, { "amp2_vidro_volume", 42.0f }, { "amp2_vidro_reverb", 30.0f } }, amps ("sino", "blue_2x12", "vidro", "c12n_2x12") },
         { "Clean Squeeze", "aperto", { { "aperto_in", 48.0f }, { "aperto_dry", 20.0f }, { "aperto_bass", -1.5f }, { "aperto_treble", 2.0f } } },
         { "Wide Clean", "aperto", { { "aperto_in", 38.0f }, { "aperto_mid", -2.0f }, { "aperto_treble", 2.5f }, { "doubler_on", 1.0f }, { "doubler", 16.0f } } },
         { "Solo Lift", "aperto", { { "aperto_in", 42.0f }, { "aperto_dry", 30.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 8.0f }, { "aperto_mid", 3.0f }, { "output", -6.0f } } },
@@ -101,13 +90,17 @@ Presets::Presets (Plugin& p, juce::File f) : plugin (p), folder (std::move (f))
 {
 }
 
-juce::Array<juce::RangedAudioParameter*> Presets::storedParameters() const
+juce::Array<juce::RangedAudioParameter*> Presets::storedParameters (const AmpRig::Choices& choices) const
 {
+    juce::StringArray left { "input", "bypass" };
+    if (AmpRig::count (choices) < 2)
+        left.add ("mono");
+
     juce::Array<juce::RangedAudioParameter*> result;
 
     for (auto* p : plugin.getParameters())
         if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p))
-            if (! juce::StringArray { "input", "mono", "bypass" }.contains (parameter->getParameterID()))
+            if (! left.contains (parameter->getParameterID()))
                 result.add (parameter);
 
     return result;
@@ -152,6 +145,43 @@ void Presets::updateNames (juce::XmlElement& xml)
     for (auto* child : xml.getChildIterator())
         if (const auto id = child->getStringAttribute ("id"); id.startsWith ("hairy_"))
             child->setAttribute ("id", "pelo_" + id.fromFirstOccurrenceOf ("_", false, false));
+
+    // Amps had three slots before version 1.0 was released: left, centre and right. The first two in use are kept.
+    juce::StringArray used;
+    for (const juce::String slot : { "left", "centre", "right" })
+        if (const auto* child = xml.getChildByAttribute ("name", slot); xml.getStringAttribute (slot + "_amp").isNotEmpty() || (child != nullptr && child->hasTagName (slotTag)))
+            used.add (slot);
+
+    for (int i = 0; i < juce::jmin (AmpRig::slots, used.size()); ++i)
+    {
+        const auto now = AmpRig::slotID (i);
+
+        for (const auto* what : { "_amp", "_cab", "_file", "_sound" })
+            if (xml.hasAttribute (used[i] + what))
+                xml.setAttribute (now + what, xml.getStringAttribute (used[i] + what));
+
+        for (auto* child : xml.getChildIterator())
+        {
+            if (child->hasTagName (slotTag) && child->getStringAttribute ("name") == used[i])
+                child->setAttribute ("name", now);
+            else if (const auto id = child->getStringAttribute ("id"); id.startsWith (used[i] + "_"))
+                child->setAttribute ("id", now + id.substring (used[i].length()));
+        }
+    }
+
+    // Two of them always played side by side, which now takes stereo.
+    if (used.size() > 1)
+    {
+        auto* mono = xml.getChildByAttribute ("id", "mono");
+
+        if (mono == nullptr)
+        {
+            mono = xml.createNewChildElement (xml.hasTagName (rootTag) ? valueTag : "PARAM");
+            mono->setAttribute ("id", "mono");
+        }
+
+        mono->setAttribute ("value", 0.0);
+    }
 }
 
 juce::Result Presets::read (const juce::File& file, Preset& preset)
@@ -219,7 +249,7 @@ Presets::Preset Presets::capture() const
 {
     Preset preset { plugin.getBoard().getOrder(), {}, plugin.getAmps().get() };
 
-    for (const auto* p : storedParameters())
+    for (const auto* p : storedParameters (preset.amps))
         preset.values[p->getParameterID()] = p->convertFrom0to1 (p->getValue());
 
     return preset;
@@ -266,17 +296,13 @@ juce::Result Presets::load (const Entry& entry)
     if (const auto result = read (entry, preset); result.failed())
         return result;
 
-    for (auto* p : storedParameters())
+    for (auto* p : storedParameters (preset.amps))
     {
         const auto stored = preset.values.find (p->getParameterID());
         const auto value = stored != preset.values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();
 
         if (! juce::approximatelyEqual (value, p->getValue()))
-        {
-            p->beginChangeGesture();
-            p->setValueNotifyingHost (value);
-            p->endChangeGesture();
-        }
+            turn (*p, value);
     }
 
     if (preset.board != plugin.getBoard().getOrder() || preset.amps != plugin.getAmps().get())
@@ -382,7 +408,7 @@ bool Presets::isModified() const
     if (current->board != plugin.getBoard().getOrder() || current->amps != plugin.getAmps().get())
         return true;
 
-    for (const auto* p : storedParameters())
+    for (const auto* p : storedParameters (current->amps))
     {
         const auto stored = current->values.find (p->getParameterID());
         const auto value = stored != current->values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();

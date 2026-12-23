@@ -49,7 +49,7 @@ inline juce::File noPresets()
 
     With a pedal, only that one is on the board and switched on, and settings go by the pedal's own
     control names. IDs of the plugin itself work too. The same for an amp without a cabinet, which goes by its
-    slot and name, like "centre_trovoada". An empty name keeps the default board.
+    slot and name, like "amp1_trovoada". An empty name keeps the default board.
 */
 struct Rig
 {
