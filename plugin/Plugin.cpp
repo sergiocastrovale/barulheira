@@ -1,0 +1,290 @@
+#include "Plugin.h"
+#include "Editor.h"
+
+namespace barulheira
+{
+namespace
+{
+namespace property
+{
+const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, tunerReference { "tunerReference" };
+}
+
+ParameterState::ParameterLayout allParameters()
+{
+    ParameterState::ParameterLayout layout;
+
+    ParameterList main ({}, {});
+    main.decibels     ("input",      "Input",       -24.0f, 24.0f, 0.0f);
+    main.onOff        ("mono",       "Mono",        true);
+    main.onOff        ("gate_on",    "Gate On",     false);
+    main.decibels     ("gate",       "Gate",        -90.0f, -20.0f, -65.0f);
+    main.onOff        ("doubler_on", "Doubler On",  false);
+    main.milliseconds ("doubler",    "Doubler",     dsp::Doubler::shortestMs, dsp::Doubler::longestMs, 12.0f);
+    main.decibels     ("output",     "Output",      -24.0f, 24.0f, 0.0f);
+    main.onOff        ("bypass",     "Bypass",      false);
+    layout.add (main.take());
+
+    for (const auto& type : pedalTypes())
+    {
+        ParameterList list (type.id, type.name);
+        type.addParameters (list);
+        layout.add (list.take());
+    }
+
+    return layout;
+}
+
+juce::String defaultBoard()
+{
+    juce::StringArray ids;
+
+    for (const auto& type : pedalTypes())
+        ids.add (type.id);
+
+    return ids.joinIntoString (",");
+}
+}
+
+//==============================================================================
+void TunerFeed::push (const float* samples, int count)
+{
+    const auto scope = fifo.write (juce::jmin (count, fifo.getFreeSpace()));
+    std::copy_n (samples, scope.blockSize1, buffer.begin() + scope.startIndex1);
+    std::copy_n (samples + scope.blockSize1, scope.blockSize2, buffer.begin() + scope.startIndex2);
+}
+
+int TunerFeed::pull (float* destination, int maximum)
+{
+    const auto scope = fifo.read (juce::jmin (maximum, fifo.getNumReady()));
+    std::copy_n (buffer.begin() + scope.startIndex1, scope.blockSize1, destination);
+    std::copy_n (buffer.begin() + scope.startIndex2, scope.blockSize2, destination + scope.blockSize1);
+    return scope.blockSize1 + scope.blockSize2;
+}
+
+//==============================================================================
+Plugin::Plugin (juce::File presetFolder)
+    : AudioProcessor (BusesProperties().withInput  ("Input",  juce::AudioChannelSet::stereo())
+                                       .withOutput ("Output", juce::AudioChannelSet::stereo())),
+      params (*this, nullptr, "Barulheira", allParameters()),
+      presets (*this, std::move (presetFolder)),
+      board (params)
+{
+    params.state.setProperty (property::version, 1, nullptr);
+    params.state.setProperty (property::board, defaultBoard(), nullptr);
+    readBoardFromState();
+    presets.setCurrentByName (Presets::defaultName);
+}
+
+juce::AudioProcessorParameter* Plugin::getBypassParameter() const
+{
+    return params.getParameter ("bypass");
+}
+
+bool Plugin::isBusesLayoutSupported (const BusesLayout& layouts) const
+{
+    const auto in  = layouts.getMainInputChannelSet();
+    const auto out = layouts.getMainOutputChannelSet();
+    const auto one = juce::AudioChannelSet::mono(), two = juce::AudioChannelSet::stereo();
+
+    return (in == one || in == two) && (out == in || (in == one && out == two));
+}
+
+//==============================================================================
+void Plugin::setBoard (const juce::StringArray& pedalIDs)
+{
+    board.setOrder (pedalIDs);
+    params.state.setProperty (property::board, board.getOrder().joinIntoString (","), nullptr);
+    setLatencySamples (board.getLatency());
+    updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+    sendChangeMessage();
+}
+
+void Plugin::readBoardFromState()
+{
+    board.setOrder (juce::StringArray::fromTokens (params.state.getProperty (property::board, defaultBoard()).toString(), ",", {}));
+    setLatencySamples (board.getLatency());
+    sendChangeMessage();
+}
+
+//==============================================================================
+void Plugin::prepareToPlay (double sampleRate, int maximumBlockSize)
+{
+    const auto channels = juce::jmax (1, getTotalNumOutputChannels()), block = juce::jmax (1, maximumBlockSize);
+
+    board.prepare (sampleRate, block, channels);
+    setLatencySamples (board.getLatency());
+
+    dry.setSize (channels, block);
+    dryDelay.setMaximumDelayInSamples (juce::jmax (1, board.getMaximumLatency()));
+    dryDelay.prepare ({ sampleRate, (juce::uint32) block, (juce::uint32) channels });
+
+    for (auto* gain : { &inputGain, &outputGain })
+        gain->reset (sampleRate, 0.030);
+
+    inputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (input.load()));
+    outputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (output.load()));
+    monoSwitch.prepare (sampleRate, mono > 0.5f);
+    effectOn.prepare (sampleRate, bypass < 0.5f);
+    audible.prepare (sampleRate, ! tuner.open);
+    noiseGate.prepare (sampleRate);
+    doubler.prepare (sampleRate, doublerOn > 0.5f, doublerMs);
+}
+
+void Plugin::reset()
+{
+    board.reset();
+    dryDelay.reset();
+    noiseGate.reset();
+    doubler.reset (doublerOn > 0.5f, doublerMs);
+}
+
+void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    const juce::ScopedNoDenormals noDenormals;
+    const auto channels = getTotalNumOutputChannels();
+
+    for (int ch = getTotalNumInputChannels(); ch < channels; ++ch)
+        buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
+
+    // Hosts may send more samples than announced, so work in chunks that fit the prepared buffers.
+    for (int start = 0; start < buffer.getNumSamples(); start += dry.getNumSamples())
+    {
+        juce::AudioBuffer<float> chunk (buffer.getArrayOfWritePointers(), channels, start,
+                                        juce::jmin (dry.getNumSamples(), buffer.getNumSamples() - start));
+        processChunk (chunk);
+    }
+}
+
+void Plugin::processChunk (juce::AudioBuffer<float>& chunk)
+{
+    const auto channels = chunk.getNumChannels(), length = chunk.getNumSamples();
+    auto* const* data = chunk.getArrayOfWritePointers();
+
+    // A host can feed us infinity or "not a number". Nothing after this line has to expect that.
+    if (! isFinite (chunk))
+        chunk.clear();
+
+    for (int ch = 0; ch < channels; ++ch)
+        dry.copyFrom (ch, 0, chunk, ch, 0, length);
+
+    // Input: level, then mono if wanted.
+    inputGain.setTargetValue (juce::Decibels::decibelsToGain (input.load()));
+    inputGain.applyGain (chunk, length);
+
+    if (channels > 1)
+    {
+        monoSwitch.set (mono > 0.5f);
+
+        if (monoSwitch.isFading())
+        {
+            for (int i = 0; i < length; ++i)
+                data[1][i] += monoSwitch.next() * (data[0][i] - data[1][i]);
+        }
+        else if (monoSwitch.current() > 0.5f)
+        {
+            juce::FloatVectorOperations::copy (data[1], data[0], length);     // exact, so pedals can work on one channel
+        }
+    }
+
+    inputMeter.add (chunk);
+
+    if (tuner.open)
+        tuner.push (data[0], length);
+
+    noiseGate.set (gateOn > 0.5f, gate);
+
+    for (int i = 0; i < length; ++i)
+    {
+        auto peak = 0.0f;
+        for (int ch = 0; ch < channels; ++ch)
+            peak = juce::jmax (peak, std::abs (data[ch][i]));
+
+        const auto gain = noiseGate.next (peak);
+        for (int ch = 0; ch < channels; ++ch)
+            data[ch][i] *= gain;
+    }
+
+    board.process (chunk);
+
+    if (channels > 1)
+        doubler.process (data[1], length, doublerOn > 0.5f, doublerMs);
+
+    outputGain.setTargetValue (juce::Decibels::decibelsToGain (output.load()));
+    outputGain.applyGain (chunk, length);
+
+    // Host bypass: the untouched input, delayed like the board delays it.
+    dryDelay.setDelay ((float) board.getSoundingLatency());
+
+    for (int ch = 0; ch < channels; ++ch)
+    {
+        for (int i = 0; i < length; ++i)
+        {
+            dryDelay.pushSample (ch, dry.getSample (ch, i));
+            dry.setSample (ch, i, dryDelay.popSample (ch));
+        }
+    }
+
+    effectOn.set (bypass < 0.5f);
+    audible.set (! tuner.open);
+
+    if (effectOn.isFading() || effectOn.current() < 1.0f)
+    {
+        for (int i = 0; i < length; ++i)
+        {
+            const auto wet = effectOn.next();
+            for (int ch = 0; ch < channels; ++ch)
+                data[ch][i] = dry.getSample (ch, i) + wet * (data[ch][i] - dry.getSample (ch, i));
+        }
+    }
+
+    if (audible.isFading() || audible.current() < 1.0f)
+    {
+        for (int i = 0; i < length; ++i)
+        {
+            const auto gain = audible.next();
+            for (int ch = 0; ch < channels; ++ch)
+                data[ch][i] *= gain;
+        }
+    }
+
+    outputMeter.add (chunk);
+}
+
+//==============================================================================
+juce::AudioProcessorEditor* Plugin::createEditor()
+{
+    return new Editor (*this);
+}
+
+float Plugin::getUiScale() const                    { return (float) params.state.getProperty (property::uiScale, 1.0f); }
+void Plugin::setUiScale (float scale)               { params.state.setProperty (property::uiScale, scale, nullptr); }
+double Plugin::getTunerReference() const            { return juce::jlimit (430.0, 450.0, (double) params.state.getProperty (property::tunerReference, 440.0)); }
+void Plugin::setTunerReference (double hz)          { params.state.setProperty (property::tunerReference, juce::jlimit (430.0, 450.0, hz), nullptr); }
+
+void Plugin::getStateInformation (juce::MemoryBlock& destination)
+{
+    auto state = params.copyState();
+    state.setProperty (property::preset, presets.getCurrentName(), nullptr);
+
+    if (const auto xml = state.createXml())
+        copyXmlToBinary (*xml, destination);
+}
+
+void Plugin::setStateInformation (const void* data, int size)
+{
+    const auto xml = getXmlFromBinary (data, size);
+
+    if (xml == nullptr || ! xml->hasTagName (params.state.getType()))
+        return;
+
+    params.replaceState (juce::ValueTree::fromXml (*xml));
+    readBoardFromState();
+    presets.setCurrentByName (params.state.getProperty (property::preset, Presets::defaultName).toString());
+}
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new barulheira::Plugin();
+}

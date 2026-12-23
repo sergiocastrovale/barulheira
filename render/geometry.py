@@ -5,7 +5,7 @@ import math
 TILT = math.radians(12)          # camera leans towards the player, which shows the front edge
 PX_PER_CM = 36                   # unscaled UI pixels per centimetre
 OVERSAMPLE = 2                   # artwork is rendered at twice the UI size
-CANVAS = (504, 620)              # UI pixels
+CANVAS = (640, 740)              # UI pixels, with room for the shadow
 
 BOX = (12.0, 14.6, 3.4)          # enclosure width, depth, height
 CENTRE = (0.0, 0.0, 1.55)        # point that lands in the middle of the canvas

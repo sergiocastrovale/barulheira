@@ -1,4 +1,4 @@
-// Measures the Aperto pedal through its real processBlock().
+// Measures the Aperto pedal through the plugin's real processBlock().
 
 #include "Testing.h"
 #include "Aperto.h"
@@ -6,7 +6,11 @@
 namespace
 {
 using barulheira::Aperto;
-using Rig = PedalRig<Aperto>;
+
+struct ApertoRig : Rig
+{
+    ApertoRig (double rate, int channels, int block, const Settings& settings) : Rig ("aperto", rate, channels, block, settings) {}
+};
 
 const Settings typical { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 60.0f }, { "blend", 70.0f }, { "bass", 5.0f }, { "treble", -4.0f } };
 
@@ -24,7 +28,7 @@ void transparency (double rate, int channels, int block, const juce::String& whe
              { "comp at 0%",    with (flat, { { "comp_on", 1.0f }, { "comp", 0.0f } }) },
              { "host bypass",   { { "bypass", 1.0f }, { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "bass", 12.0f } } } })
     {
-        Rig rig (rate, channels, block, settings);
+        ApertoRig rig (rate, channels, block, settings);
         auto audio = input;
         rig.run (audio);
         check (maxDifference (audio, input) < 1.0e-6, "transparent with " + name + " " + where);
@@ -35,7 +39,7 @@ void boostAccuracy (double rate)
 {
     for (const auto db : { 1.0f, 6.0f, 12.0f, 24.0f })
     {
-        Rig rig (rate, 1, 256, with (flat, { { "boost_on", 1.0f }, { "boost", db } }));
+        ApertoRig rig (rate, 1, 256, with (flat, { { "boost_on", 1.0f }, { "boost", db } }));
         auto audio = sine (rate, 1, 0.5, 997.0, -30.0);
         rig.run (audio);
         const auto tone = analyse (audio, rate, 997.0, 0.3);
@@ -56,7 +60,7 @@ void equaliser (double rate)
     {
         for (const auto db : { -12.0f, 12.0f })
         {
-            Rig rig (rate, 1, 256, with (flat, { { p.id, db } }));
+            ApertoRig rig (rate, 1, 256, with (flat, { { p.id, db } }));
             auto audio = sine (rate, 1, 1.0, p.hz, -20.0);
             rig.run (audio);
             checkNear (analyse (audio, rate, p.hz, 0.5).levelDb + 20.0, p.share * db, 0.5,
@@ -73,7 +77,7 @@ void compressorCurve (double rate)
     {
         for (const auto level : { -50.0, -30.0, -18.0, -6.0 })
         {
-            Rig rig (rate, 2, 256, with (flat, { { "comp_on", 1.0f }, { "comp", amount }, { "blend", 100.0f } }));
+            ApertoRig rig (rate, 2, 256, with (flat, { { "comp_on", 1.0f }, { "comp", amount }, { "blend", 100.0f } }));
             auto audio = sine (rate, 2, 1.5, 997.0, level);
             rig.run (audio);
 
@@ -89,7 +93,7 @@ void compressorCurve (double rate)
     // Low notes are the hard case: the gain must not follow the waveform.
     for (const auto hz : { 30.9, 41.2, 82.4 })
     {
-        Rig rig (rate, 1, 256, with (flat, { { "comp_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f } }));
+        ApertoRig rig (rate, 1, 256, with (flat, { { "comp_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f } }));
         auto audio = sine (rate, 1, 2.0, hz, -10.0);
         rig.run (audio);
         const auto tone = analyse (audio, rate, hz, 1.0);
@@ -102,7 +106,7 @@ void compressorTiming (double rate)
     using Comp = barulheira::dsp::Compressor;
 
     // Loud for 0.5 s, then 20 dB quieter. Track the gain through the envelope of a high tone.
-    Rig rig (rate, 1, 64, with (flat, { { "comp_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f } }));
+    ApertoRig rig (rate, 1, 64, with (flat, { { "comp_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f } }));
     const auto hz = rate / 8.0;     // the peak of each cycle always lands on a sample
     auto input = sine (rate, 1, 2.0, hz, -40.0);
     const auto loud = (int) (rate * 0.5), quiet = (int) (rate * 1.0);
@@ -143,7 +147,7 @@ void clicks (double rate)
     for (const auto* id : { "comp_on", "boost_on", "bypass" })
     {
         const auto settings = with (flat, { { "comp", 100.0f }, { "blend", 100.0f }, { "boost", 12.0f }, { "bass", 6.0f }, { "bypass", 0.0f } });
-        Rig rig (rate, 1, 64, settings);
+        ApertoRig rig (rate, 1, 64, settings);
         auto audio = sine (rate, 1, 1.0, 110.0, -20.0);
         const auto third = audio.getNumSamples() / 3 / 64 * 64;
         rig.run (audio, 0, third);
@@ -171,23 +175,19 @@ void checksAt (double rate)
     compressorCurve (rate);
     compressorTiming (rate);
     clicks (rate);
-    robustness<Aperto> (rate, { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f },
+    robustness ("aperto", rate, { { "comp_on", 1.0f }, { "boost_on", 1.0f }, { "comp", 100.0f }, { "blend", 100.0f },
                                 { "boost", 24.0f }, { "bass", 12.0f }, { "mid", 12.0f }, { "treble", 12.0f } });
-    blockSizeIndependence<Aperto> (rate, typical);
+    blockSizeIndependence ("aperto", rate, typical);
 }
 
-void generalChecks()
+void cost (double)
 {
-    monoToStereo<Aperto>();
-    realtimeSafety<Aperto> (0);
-    savedState<Aperto> ({ { "comp_on", 0.0f }, { "boost_on", 1.0f }, { "comp", 73.0f }, { "blend", 21.0f }, { "boost", 13.5f },
-                          { "bass", -7.0f }, { "mid", 3.2f }, { "treble", 11.0f }, { "bypass", 1.0f } });
-    editorLayout<Aperto> (10);
-    processingCost<Aperto> (typical, 5.0);
+    processingCost ("aperto", "Aperto", typical, 5.0);
 }
 }
 
-int main (int argc, char** argv)
+std::vector<TestGroup> apertoTests()
 {
-    return runTests<Aperto> (argc, argv, { { "boost_on", 1.0f } }, generalChecks, checksAt, { 44100.0, 48000.0, 96000.0 });
+    return { { "Aperto", { 44100.0, 48000.0, 96000.0 }, checksAt },
+             { "Aperto cost", {}, cost } };
 }

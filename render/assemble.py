@@ -64,6 +64,24 @@ def write_layout(spec, path):
                     f"namespace barulheira::{spec['name'].lower()}_layout\n{{\n" + "\n".join(lines) + "\n}\n")
 
 
+def with_shadow(path):
+    """Puts the shadow of the key light under the enclosure. The light stands at the top left."""
+    box = Image.open(path).convert("RGBA")
+    outline = box.getchannel("A")
+    reach = (1.5 * geo.PX_PER_CM * geo.OVERSAMPLE, 1.9 * geo.PX_PER_CM * geo.OVERSAMPLE)
+    cast = Image.new("L", box.size, 0)
+    steps = 24
+    for i in range(steps):
+        # Points higher up on the box throw their shadow further, and softer.
+        x, y = (round(r * (i + 1) / steps) for r in reach)
+        cast = ImageChops.lighter(cast, ImageChops.offset(outline, x, y).point(lambda v: v * (steps - i // 2) // steps))
+    soft = cast.filter(ImageFilter.GaussianBlur(26))
+    contact = outline.filter(ImageFilter.GaussianBlur(9))
+    shadow = Image.new("RGBA", box.size, (0, 0, 0, 0))
+    shadow.putalpha(ImageChops.lighter(soft.point(lambda v: int(v * 0.72)), contact.point(lambda v: int(v * 0.85))))
+    return Image.alpha_composite(shadow, box)
+
+
 def neutral(image):
     """Removes the enclosure's colour from reflections, so the part suits a pedal of any colour.
     Warm pixels stay: those are the light itself."""
@@ -75,7 +93,7 @@ def neutral(image):
 
 
 def mockup(spec, folder):
-    canvas = Image.open(folder / "enclosure.png").convert("RGBA")
+    canvas = with_shadow(folder / "enclosure.png")
     points = positions(spec)
 
     def place(image, name):
@@ -92,7 +110,8 @@ def mockup(spec, folder):
             place(led_with_glow(folder / "led_on.png"), s["id"] + "Led")
     for i, t in enumerate(spec.get("toggles", [])):
         place(Image.open(folder / ("toggle_down.png" if i else "toggle_up.png")), t["id"] + "Toggle")
-    canvas.convert("RGB").save(folder / "mockup.png")
+    backdrop = Image.new("RGBA", canvas.size, (26, 27, 30, 255))
+    Image.alpha_composite(backdrop, canvas).convert("RGB").save(folder / "mockup.png")
 
 
 def main():
@@ -109,7 +128,7 @@ def main():
     if args.mockup:
         return
 
-    core, plugin = ROOT / "core" / "assets", ROOT / "plugins" / args.pedal
+    core, plugin = ROOT / "core" / "assets", ROOT / "pedals" / args.pedal
     plugin.mkdir(exist_ok=True)
     if has_sprites:
         neutral(knob_sheet(args.renders)).save(core / "knob.png", optimize=True)
@@ -118,7 +137,7 @@ def main():
         neutral(led_with_glow(args.renders / "led_on.png")).save(core / "led_on.png", optimize=True)
     for sprite in args.renders.glob("toggle_*.png"):
         neutral(Image.open(sprite)).save(core / sprite.name, optimize=True)
-    Image.open(args.renders / "enclosure.png").convert("RGB").save(plugin / "enclosure.png", optimize=True)
+    with_shadow(args.renders / "enclosure.png").save(plugin / "enclosure.png", optimize=True)
     write_layout(spec, plugin / f"{spec['name']}Layout.h")
 
 

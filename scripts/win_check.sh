@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Checks the plugin that is installed in VST3\Barulheira, from the outside:
 #   pluginval   Tracktion's plugin validator at its strictest level
-#   REAPER      scans, loads, renders audio offline, and the result is compared with our own code
+#   REAPER      scans, loads, renders, changes the board, saves, opens the project again and renders
+#               again. Both renders are compared with our own code
 # REAPER runs with its own temporary settings folder. Your REAPER setup is not read or changed.
 source "$(dirname "$0")/win_env.sh"
 
-plugin="${1:-Aperto}"
+plugin=Barulheira
 bundle="$vst3/$plugin.vst3"
 [ -d "$bundle" ] || die "$bundle is not installed. Run scripts/win_build.sh first."
-tests="$root/build/tests/${plugin}Tests_artefacts/Release/${plugin}Tests.exe"
+tests="$root/build/tests/BarulheiraTests_artefacts/Release/BarulheiraTests.exe"
 pluginval_version=v1.0.4
 check="$root/check"
 rm -rf "$check"
@@ -50,7 +51,7 @@ run_reaper() {
     cat "$check/reaper.txt" "$check/window.txt"
     grep -q "^done" "$check/reaper.txt"
     grep -q "^$plugin\.vst3" "$list" || die "REAPER did not scan $plugin again"
-    (cd "$check" && "$tests" --compare in.wav out.wav)
+    (cd "$check" && "$tests" --compare in.wav new.wav && "$tests" --compare in.wav reopened.wav hairy,aperto hairy_on=1 hairy_sustain=80)
 }
 
 run_pluginval & validator=$!
@@ -58,6 +59,6 @@ run_reaper > "$check/reaper.log" 2>&1 & daw=$!
 
 status=0
 wait $validator && echo "PASS  pluginval strictness 10" || { status=1; echo "FAIL  pluginval"; tail -40 "$check/pluginval.log"; }
-wait $daw && echo "PASS  REAPER scan, load, render" || { status=1; echo "FAIL  REAPER"; }
+wait $daw && echo "PASS  REAPER scan, load, render, reopen" || { status=1; echo "FAIL  REAPER"; }
 tr -d '\r' < "$check/reaper.log"
 exit $status

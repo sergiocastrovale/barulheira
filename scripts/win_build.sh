@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds on Windows from WSL, runs the tests there and installs into VST3\Barulheira.
+# --no-install stops after the tests.
 source "$(dirname "$0")/win_env.sh"
 
 [ -w "$vst3" ] || die "$win_vst3 is missing or read-only. Run scripts/win_unlock.sh once."
@@ -14,15 +15,16 @@ set "PATH=$build_tools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;$b
 cd /d "$win_root"
 if not exist build\build.ninja cmake -S src -B build -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
 cmake --build build --parallel 20 || exit /b 1
-ctest --test-dir build -j 12 --output-on-failure || exit /b 1
+ctest --test-dir build -j 12 -V > tests.log || (type tests.log & exit /b 1)
 BAT
 sed -i 's/$/\r/' "$root/build.bat"
 (cd "$root" && cmd.exe /c build.bat)
 
-for bundle in "$root"/build/plugins/*/*_artefacts/Release/VST3/*.vst3; do
-    name="$(basename "$bundle")"
-    # Windows refuses to overwrite a plugin that a DAW has loaded.
-    rsync -r --delete --inplace "$bundle" "$vst3/" || die "cannot replace $name. Close your DAW and run this again."
-    cmp "$bundle/Contents/x86_64-win/$name" "$vst3/$name/Contents/x86_64-win/$name" || die "$name was not copied correctly"
-    echo "installed: $win_vst3\\$name"
-done
+[ "${1:-}" != --no-install ] || exit 0
+
+name=Barulheira.vst3
+bundle="$root/build/Barulheira_artefacts/Release/VST3/$name"
+# Windows refuses to overwrite a plugin that a DAW has loaded.
+rsync -r --delete --inplace "$bundle" "$vst3/" || die "cannot replace $name. Close your DAW and run this again."
+cmp "$bundle/Contents/x86_64-win/$name" "$vst3/$name/Contents/x86_64-win/$name" || die "$name was not copied correctly"
+echo "installed: $win_vst3\\$name"

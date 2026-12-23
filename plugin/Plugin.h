@@ -1,0 +1,115 @@
+#pragma once
+
+#include "Board.h"
+#include "Presets.h"
+#include "dsp/Doubler.h"
+#include "dsp/NoiseGate.h"
+
+namespace barulheira
+{
+/** Remembers the highest peak between two looks of the user interface. */
+class LevelMeter
+{
+public:
+    void add (const juce::AudioBuffer<float>& block)
+    {
+        peak = juce::jmax (peak.load(), block.getMagnitude (0, block.getNumSamples()));
+    }
+
+    /** Linear peak since the last call. */
+    float take()                                { return peak.exchange (0.0f); }
+
+private:
+    std::atomic<float> peak { 0.0f };
+};
+
+/** Hands the input signal to the tuner display without blocking the audio thread. */
+class TunerFeed
+{
+public:
+    std::atomic<bool> open { false };           // while open, the plugin is silent
+
+    void push (const float* samples, int count);
+    /** Returns how many samples were copied. */
+    int pull (float* destination, int maximum);
+
+private:
+    juce::AbstractFifo fifo { 1 << 16 };
+    std::vector<float> buffer = std::vector<float> (1 << 16);
+};
+
+//==============================================================================
+/** The plugin: input level, gate, pedalboard, doubler, output level. */
+class Plugin final : public juce::AudioProcessor,
+                     public juce::ChangeBroadcaster     // when the board or the preset changed
+{
+public:
+    explicit Plugin (juce::File presetFolder = Presets::defaultFolder());
+
+    ParameterState params;
+    Presets presets;
+    LevelMeter inputMeter, outputMeter;
+    TunerFeed tuner;
+
+    const Board& getBoard() const                               { return board; }
+    void setBoard (const juce::StringArray& pedalIDs);
+
+    float getUiScale() const;
+    void setUiScale (float);
+    double getTunerReference() const;                           // Hz of the A above middle C
+    void setTunerReference (double);
+
+    //==============================================================================
+    void prepareToPlay (double sampleRate, int maximumBlockSize) override;
+    void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    using juce::AudioProcessor::processBlock;
+    void reset() override;
+    void releaseResources() override                            {}
+
+    juce::AudioProcessorEditor* createEditor() override;
+    bool hasEditor() const override                             { return true; }
+    juce::AudioProcessorParameter* getBypassParameter() const override;
+
+    const juce::String getName() const override                 { return "Barulheira"; }
+    bool isBusesLayoutSupported (const BusesLayout&) const override;
+    bool acceptsMidi() const override                           { return false; }
+    bool producesMidi() const override                          { return false; }
+    double getTailLengthSeconds() const override                { return 0.0; }
+
+    int getNumPrograms() override                               { return 1; }
+    int getCurrentProgram() override                            { return 0; }
+    void setCurrentProgram (int) override                       {}
+    const juce::String getProgramName (int) override            { return "Default"; }
+    void changeProgramName (int, const juce::String&) override  {}
+
+    void getStateInformation (juce::MemoryBlock&) override;
+    void setStateInformation (const void*, int) override;
+
+private:
+    void processChunk (juce::AudioBuffer<float>&);
+    void readBoardFromState();
+
+    const std::atomic<float>& raw (const char* id) const        { return *params.getRawParameterValue (id); }
+
+    Board board;
+
+    const std::atomic<float>& input     = raw ("input");
+    const std::atomic<float>& mono      = raw ("mono");
+    const std::atomic<float>& gateOn    = raw ("gate_on");
+    const std::atomic<float>& gate      = raw ("gate");
+    const std::atomic<float>& doublerOn = raw ("doubler_on");
+    const std::atomic<float>& doublerMs = raw ("doubler");
+    const std::atomic<float>& output    = raw ("output");
+    const std::atomic<float>& bypass    = raw ("bypass");
+
+    juce::SmoothedValue<float> inputGain, outputGain;
+    dsp::SmoothedSwitch monoSwitch, effectOn, audible;
+    dsp::NoiseGate noiseGate { { 0.050, 0.060 } };
+    dsp::Doubler doubler;
+
+    juce::AudioBuffer<float> dry;
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Plugin)
+};
+}

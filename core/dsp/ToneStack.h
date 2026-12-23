@@ -20,18 +20,21 @@ public:
     {
         sampleRate = newSampleRate;
 
+        for (auto& gain : gains)
+            gain.reset (sampleRate, 0.030);
+
+        reset (gainsDb);
+    }
+
+    /** Forgets the past and jumps to these gains. */
+    void reset (std::array<float, numBands> gainsDb)
+    {
         for (size_t b = 0; b < numBands; ++b)
         {
-            gains[b].reset (sampleRate, 0.030);
             gains[b].setCurrentAndTargetValue (gainsDb[b]);
             updateBand (b);
         }
 
-        reset();
-    }
-
-    void reset()
-    {
         for (auto& band : states)
             band.fill ({});
 

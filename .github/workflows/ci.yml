@@ -45,20 +45,19 @@ jobs:
       - name: Measure
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} ctest --test-dir build -j 4 --output-on-failure
 
-      - name: Validate plugins
+      - name: Validate the plugin
         run: |
           mkdir pluginval && cd pluginval
           curl -sfLO "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/${{ matrix.pluginval }}"
           7z x -y "${{ matrix.pluginval }}" > /dev/null || unzip -q "${{ matrix.pluginval }}"
           chmod +x pluginval 2>/dev/null || true
-          for plugin in ../build/plugins/*/*_artefacts/Release/VST3/*.vst3; do
-            ${{ matrix.run }} --strictness-level 10 --validate "$(cd "$plugin" && (pwd -W 2>/dev/null || pwd))"
-          done
+          plugin=../build/Barulheira_artefacts/Release/VST3/Barulheira.vst3
+          ${{ matrix.run }} --strictness-level 10 --validate "$(cd "$plugin" && (pwd -W 2>/dev/null || pwd))"
 
       - name: Collect
         run: |
           mkdir out
-          cp -R build/plugins/*/*_artefacts/Release/VST3/*.vst3 out/
+          cp -R build/Barulheira_artefacts/Release/VST3/Barulheira.vst3 out/
           cp LICENSE out/
 
       - uses: actions/upload-artifact@v4

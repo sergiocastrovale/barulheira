@@ -1,0 +1,296 @@
+#include "Presets.h"
+#include "Plugin.h"
+
+namespace barulheira
+{
+namespace
+{
+constexpr auto rootTag = "BarulheiraPreset", valueTag = "Value";
+
+struct FactoryPreset
+{
+    const char* name;
+    const char* board;
+    std::map<juce::String, float> values;
+};
+
+// Output levels make them about equally loud, except Solo Lift, which is meant to stand out by 5 dB.
+const std::vector<FactoryPreset>& factoryPresets()
+{
+    static const std::vector<FactoryPreset> presets {
+        { Presets::defaultName, "aperto,hairy", {} },
+        { "Clean Squeeze", "aperto", { { "aperto_comp", 55.0f }, { "aperto_blend", 80.0f }, { "aperto_bass", -1.5f }, { "aperto_treble", 2.0f } } },
+        { "Wide Clean", "aperto", { { "aperto_comp", 35.0f }, { "aperto_mid", -2.0f }, { "aperto_treble", 2.5f }, { "doubler_on", 1.0f }, { "doubler", 16.0f } } },
+        { "Solo Lift", "aperto", { { "aperto_comp", 45.0f }, { "aperto_blend", 70.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 8.0f }, { "aperto_mid", 3.0f }, { "output", -4.0f } } },
+        { "Russian Wall", "hairy", { { "hairy_on", 1.0f }, { "hairy_sustain", 85.0f }, { "hairy_tone", 42.0f }, { "gate_on", 1.0f }, { "gate", -62.0f },
+                                     { "doubler_on", 1.0f }, { "doubler", 14.0f }, { "output", -8.0f } } },
+        { "Open Wicker", "aperto,hairy", { { "aperto_comp", 25.0f }, { "hairy_on", 1.0f }, { "hairy_wicker", 1.0f }, { "hairy_sustain", 45.0f }, { "hairy_tone", 55.0f },
+                                           { "hairy_mids_on", 1.0f }, { "hairy_mids", 4.0f }, { "hairy_freq", 900.0f }, { "gate_on", 1.0f }, { "gate", -62.0f }, { "output", -7.0f } } },
+        { "Bass Grit", "aperto,hairy", { { "aperto_comp", 60.0f }, { "aperto_blend", 85.0f }, { "hairy_on", 1.0f }, { "hairy_blend", 50.0f }, { "hairy_sustain", 50.0f },
+                                         { "hairy_tone", 40.0f }, { "hairy_mids_on", 1.0f }, { "hairy_mids", 5.0f }, { "hairy_freq", 750.0f }, { "output", -3.0f } } } };
+    return presets;
+}
+
+juce::StringArray splitBoard (const juce::String& text)
+{
+    return juce::StringArray::fromTokens (text, ",", {});
+}
+}
+
+juce::File Presets::defaultFolder()
+{
+   #if JUCE_MAC
+    return juce::File ("~/Library/Audio/Presets/Barulheira");
+   #else
+    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("Barulheira/Presets");
+   #endif
+}
+
+Presets::Presets (Plugin& p, juce::File f) : plugin (p), folder (std::move (f))
+{
+}
+
+juce::Array<juce::RangedAudioParameter*> Presets::storedParameters() const
+{
+    juce::Array<juce::RangedAudioParameter*> result;
+
+    for (auto* p : plugin.getParameters())
+        if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p))
+            if (! juce::StringArray { "input", "mono", "bypass" }.contains (parameter->getParameterID()))
+                result.add (parameter);
+
+    return result;
+}
+
+std::vector<Presets::Entry> Presets::getEntries() const
+{
+    std::vector<Entry> entries;
+
+    for (const auto& preset : factoryPresets())
+        entries.push_back ({ preset.name, {} });
+
+    auto files = folder.findChildFiles (juce::File::findFiles, false, juce::String ("*") + fileExtension);
+    files.sort();
+
+    for (const auto& file : files)
+        entries.push_back ({ file.getFileNameWithoutExtension(), file });
+
+    return entries;
+}
+
+std::optional<Presets::Entry> Presets::find (const juce::String& name) const
+{
+    for (const auto& entry : getEntries())
+        if (entry.name.equalsIgnoreCase (name))
+            return entry;
+
+    return {};
+}
+
+//==============================================================================
+juce::Result Presets::read (const juce::File& file, Preset& preset)
+{
+    const auto xml = juce::parseXML (file);
+
+    if (xml == nullptr || ! xml->hasTagName (rootTag))
+        return juce::Result::fail ("\"" + file.getFileName() + "\" is not a Barulheira preset, or it is damaged.");
+
+    preset.board = splitBoard (xml->getStringAttribute ("board"));
+
+    for (const auto* child : xml->getChildWithTagNameIterator (valueTag))
+        if (const auto value = child->getDoubleAttribute ("value"); std::isfinite (value))
+            preset.values[child->getStringAttribute ("id")] = (float) value;
+
+    return juce::Result::ok();
+}
+
+juce::Result Presets::read (const Entry& entry, Preset& preset) const
+{
+    if (! entry.isFactory())
+        return read (entry.file, preset);
+
+    for (const auto& factory : factoryPresets())
+    {
+        if (entry.name == factory.name)
+        {
+            preset = { splitBoard (factory.board), factory.values };
+            return juce::Result::ok();
+        }
+    }
+
+    return juce::Result::fail ("There is no preset called \"" + entry.name + "\".");
+}
+
+Presets::Preset Presets::capture() const
+{
+    Preset preset { plugin.getBoard().getOrder(), {} };
+
+    for (const auto* p : storedParameters())
+        preset.values[p->getParameterID()] = p->convertFrom0to1 (p->getValue());
+
+    return preset;
+}
+
+juce::Result Presets::write (const juce::File& file) const
+{
+    const auto preset = capture();
+    juce::XmlElement xml (rootTag);
+    xml.setAttribute ("version", 1);
+    xml.setAttribute ("board", preset.board.joinIntoString (","));
+
+    for (const auto& [id, value] : preset.values)
+    {
+        auto* child = xml.createNewChildElement (valueTag);
+        child->setAttribute ("id", id);
+        child->setAttribute ("value", value);
+    }
+
+    if (const auto made = file.getParentDirectory().createDirectory(); made.failed())
+        return made;
+
+    return xml.writeTo (file) ? juce::Result::ok() : juce::Result::fail ("Cannot write \"" + file.getFullPathName() + "\".");
+}
+
+//==============================================================================
+juce::Result Presets::load (const Entry& entry)
+{
+    Preset preset;
+
+    if (const auto result = read (entry, preset); result.failed())
+        return result;
+
+    for (auto* p : storedParameters())
+    {
+        const auto stored = preset.values.find (p->getParameterID());
+        const auto value = stored != preset.values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();
+
+        if (! juce::approximatelyEqual (value, p->getValue()))
+        {
+            p->beginChangeGesture();
+            p->setValueNotifyingHost (value);
+            p->endChangeGesture();
+        }
+    }
+
+    if (preset.board != plugin.getBoard().getOrder())
+        plugin.setBoard (preset.board);
+
+    currentName = entry.name;
+    current = std::move (preset);
+    plugin.sendChangeMessage();
+    return juce::Result::ok();
+}
+
+juce::Result Presets::step (int direction)
+{
+    const auto entries = getEntries();
+    const auto count = (int) entries.size();
+    auto at = direction > 0 ? -1 : 0;
+
+    for (int i = 0; i < count; ++i)
+        if (entries[(size_t) i].name.equalsIgnoreCase (currentName))
+            at = i;
+
+    return load (entries[(size_t) ((at + direction + count) % count)]);
+}
+
+juce::Result Presets::save (const juce::String& wantedName, bool replace)
+{
+    const auto name = juce::File::createLegalFileName (wantedName.trim()).substring (0, 60).trim();
+
+    if (name.isEmpty())
+        return juce::Result::fail ("Please type a name.");
+
+    if (const auto existing = find (name))
+    {
+        if (existing->isFactory())
+            return juce::Result::fail ("\"" + existing->name + "\" is a factory preset. Please choose another name.");
+
+        if (! replace)
+            return juce::Result::fail ("\"" + existing->name + "\" already exists.");
+    }
+
+    if (const auto result = write (folder.getChildFile (name + fileExtension)); result.failed())
+        return result;
+
+    currentName = name;
+    current = capture();
+    plugin.sendChangeMessage();
+    return juce::Result::ok();
+}
+
+juce::Result Presets::remove (const Entry& entry)
+{
+    if (entry.isFactory())
+        return juce::Result::fail ("Factory presets cannot be deleted.");
+
+    // To the recycle bin, so a slip of the mouse can be undone.
+    if (! entry.file.moveToTrash() && ! entry.file.deleteFile())
+        return juce::Result::fail ("Cannot delete \"" + entry.file.getFullPathName() + "\".");
+
+    if (entry.name == currentName)
+        current.reset();
+
+    plugin.sendChangeMessage();
+    return juce::Result::ok();
+}
+
+juce::Result Presets::import (const juce::File& file)
+{
+    Preset preset;
+
+    if (const auto result = read (file, preset); result.failed())
+        return result;
+
+    auto name = file.getFileNameWithoutExtension();
+
+    if (find (name))
+        name = folder.getNonexistentChildFile (name + " imported", fileExtension).getFileNameWithoutExtension();
+
+    const auto copy = folder.getChildFile (name + fileExtension);
+
+    if (const auto made = folder.createDirectory(); made.failed())
+        return made;
+
+    if (! file.copyFileTo (copy))
+        return juce::Result::fail ("Cannot write \"" + copy.getFullPathName() + "\".");
+
+    return load ({ name, copy });
+}
+
+juce::Result Presets::exportTo (const juce::File& file)
+{
+    return write (file.withFileExtension (fileExtension));
+}
+
+//==============================================================================
+bool Presets::isModified() const
+{
+    if (! current)
+        return true;
+
+    if (current->board != plugin.getBoard().getOrder())
+        return true;
+
+    for (const auto* p : storedParameters())
+    {
+        const auto stored = current->values.find (p->getParameterID());
+        const auto value = stored != current->values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();
+
+        if (std::abs (value - p->getValue()) > 0.0015f)
+            return true;
+    }
+
+    return false;
+}
+
+void Presets::setCurrentByName (const juce::String& name)
+{
+    currentName = name;
+    current.reset();
+
+    if (const auto entry = find (name))
+        if (Preset preset; read (*entry, preset).wasOk())
+            current = std::move (preset);
+}
+}

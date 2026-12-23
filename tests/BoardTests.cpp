@@ -1,0 +1,271 @@
+// The board as a whole: order, changes while playing, delay and cost.
+
+#include "Testing.h"
+
+namespace
+{
+const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" };
+
+const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "hairy_on", 1.0f } };
+
+juce::String at (double rate)       { return " at " + juce::String (rate); }
+
+Buffer play (const juce::StringArray& board, double rate, const Settings& settings, const Buffer& input)
+{
+    Rig rig ({}, rate, input.getNumChannels(), 256, settings);
+    rig.plugin.setBoard (board);
+    rig.plugin.prepareToPlay (rate, 256);
+    auto audio = input;
+    rig.run (audio);
+    return audio;
+}
+
+//==============================================================================
+/** Two pedals on the board must equal the two played one after the other. */
+void order (double rate)
+{
+    const auto input = noise (2, 16384, 0.2f);
+    const auto aperto = play ({ "aperto" }, rate, bothOn, input), hairy = play ({ "hairy" }, rate, bothOn, input);
+    const auto first = play (both, rate, bothOn, input), second = play (reversed, rate, bothOn, input);
+
+    check (maxDifference (first,  play ({ "hairy" },  rate, bothOn, aperto)) < 1.0e-6, "Aperto then Hairy is what sounds" + at (rate));
+    check (maxDifference (second, play ({ "aperto" }, rate, bothOn, hairy)) < 1.0e-6, "Hairy then Aperto is what sounds" + at (rate));
+    check (maxDifference (first, second) > 0.05, "the order makes a difference" + at (rate));
+    check (maxDifference (play ({}, rate, bothOn, input), input) < 1.0e-7, "an empty board changes nothing" + at (rate));
+}
+
+/** What the DAW is told must be the real delay, for every board. */
+void latency (double rate)
+{
+    Buffer click (2, 4096);
+    click.clear();
+    click.setSample (0, 1000, 1.0f);
+    click.setSample (1, 1000, 1.0f);
+
+    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "hairy" }, both, reversed })
+    {
+        for (const auto on : { 0.0f, 1.0f })
+        {
+            // Blend at 0% and Volume at 25% send the clean signal through a pedal that is on.
+            Rig rig ({}, rate, 2, 64, { { "aperto_on", on }, { "aperto_blend", 0.0f }, { "hairy_on", on }, { "hairy_blend", 0.0f } });
+            rig.plugin.setBoard (board);
+            rig.plugin.prepareToPlay (rate, 64);
+            auto audio = click;
+            rig.run (audio);
+            const auto expected = 1000 + rig.plugin.getLatencySamples();
+            check (std::abs (audio.getSample (0, expected) - 1.0f) < 0.001f,
+                   "delay as reported with \"" + board.joinIntoString (",") + "\", pedals " + (on > 0.5f ? "on" : "off") + at (rate));
+        }
+    }
+}
+
+/** Changes the board in the middle of a low tone. No step may be larger than those of the sound itself. */
+void changesDoNotClick (double rate)
+{
+    const Settings quietPedals { { "aperto_on", 1.0f }, { "aperto_comp_on", 0.0f }, { "aperto_bass", 6.0f }, { "hairy_on", 1.0f }, { "hairy_blend", 0.0f } };
+
+    for (const auto& [name, from, to] : std::vector<std::tuple<juce::String, juce::StringArray, juce::StringArray>> {
+             { "reordering", both, reversed }, { "adding", { "aperto" }, both }, { "removing", both, { "aperto" } }, { "emptying", both, {} } })
+    {
+        Rig rig ({}, rate, 2, 64, quietPedals);
+        rig.plugin.setBoard (from);
+        rig.plugin.prepareToPlay (rate, 64);
+        auto audio = sine (rate, 2, 1.0, 110.0, -12.0);
+        const auto half = audio.getNumSamples() / 2 / 64 * 64;
+        rig.run (audio, 0, half);
+        rig.plugin.setBoard (to);
+        rig.run (audio, half);
+
+        const auto steady = maxStep (audio, half / 2, half), changed = maxStep (audio, half - 1, half + (int) (0.1 * rate));
+        const auto fadeLimit = 0.6 / (0.010 * rate);        // the loudest signal here, faded over 10 ms
+        check (changed <= steady + fadeLimit, name + " does not click, step " + juce::String (changed, 5) + ", limit " + juce::String (steady + fadeLimit, 5) + at (rate));
+        check (rig.plugin.getBoard().getOrder() == to, name + " arrives" + at (rate));
+
+        // Afterwards it must sound as if the board had always been like that.
+        const auto expected = play (to, rate, quietPedals, sine (rate, 2, 1.0, 110.0, -12.0));
+        const auto from2 = (int) (0.8 * rate), rest = audio.getNumSamples() - from2;
+        check (maxDifference (Buffer (audio.getArrayOfWritePointers(), 2, from2, rest),
+                              Buffer (const_cast<float**> (expected.getArrayOfReadPointers()), 2, from2, rest)) < 1.0e-3,
+               name + " settles to the new board" + at (rate));
+    }
+}
+
+/** A pedal that slept must wake up without old sound and without a click. */
+void sleeping (double rate)
+{
+    Rig rig ("hairy", rate, 2, 64, { { "sustain", 100.0f }, { "volume", 100.0f } });
+    auto loud = noise (2, (int) rate / 2, 0.5f);
+    rig.run (loud);
+    rig.apply ({ { "on", 0.0f } });
+    Buffer silent (2, (int) rate / 2);
+    silent.clear();
+    rig.run (silent);
+    check (silent.getMagnitude ((int) (0.05 * rate), silent.getNumSamples() - (int) (0.05 * rate)) <= 0.0f, "a pedal that is off adds nothing" + at (rate));
+
+    // Turn knobs while it sleeps. They must be in place at once.
+    rig.apply ({ { "on", 1.0f }, { "volume", 10.0f } });
+    silent.clear();
+    rig.run (silent);
+    const auto db = juce::Decibels::gainToDecibels (silent.getMagnitude (0, silent.getNumSamples()));
+    check (db < -80.0f, "switching on after silence stays silent, " + juce::String (db, 1) + " dB" + at (rate));
+}
+
+void checksAt (double rate)
+{
+    order (rate);
+    latency (rate);
+    changesDoNotClick (rate);
+    sleeping (rate);
+    robustness ({}, rate, { { "mono", 0.0f }, { "input", 24.0f }, { "output", 24.0f }, { "doubler_on", 1.0f }, { "hairy_on", 1.0f }, { "hairy_volume", 100.0f },
+                            { "aperto_boost_on", 1.0f }, { "aperto_boost", 24.0f }, { "aperto_bass", 12.0f } });
+    blockSizeIndependence ({}, rate, { { "mono", 0.0f }, { "hairy_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "aperto_boost_on", 1.0f } }, 1.0e-6);
+}
+
+//==============================================================================
+/** IDs are part of every saved project. If this fails, a rename would break them. New ones go to the end of the file. */
+void parameterIDs()
+{
+    juce::StringArray stored, present;
+    juce::File (TEST_FOLDER).getChildFile ("parameter_ids.txt").readLines (stored);
+    stored.removeEmptyStrings();
+
+    const barulheira::Plugin plugin (noPresets());
+    for (const auto* p : plugin.getParameters())
+        present.add (dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID);
+
+    for (const auto& id : stored)
+        check (present.contains (id), "parameter \"" + id + "\" still exists");
+
+    for (const auto& id : present)
+        check (stored.contains (id), "parameter \"" + id + "\" is listed in tests/parameter_ids.txt");
+}
+
+void monoToStereo()
+{
+    barulheira::Plugin plugin (noPresets());
+    juce::AudioProcessor::BusesLayout layout;
+    layout.inputBuses.add (juce::AudioChannelSet::mono());
+    layout.outputBuses.add (juce::AudioChannelSet::stereo());
+    check (plugin.setBusesLayout (layout), "mono to stereo accepted");
+    plugin.setRateAndBufferSizeDetails (48000.0, 512);
+    plugin.prepareToPlay (48000.0, 512);
+    auto audio = noise (2, 512, 0.5f);
+    juce::MidiBuffer midi;
+    plugin.processBlock (audio, midi);
+    auto worst = 0.0f;
+    for (int i = 0; i < 512; ++i)
+        worst = juce::jmax (worst, std::abs (audio.getSample (0, i) - audio.getSample (1, i)));
+    check (juce::exactlyEqual (worst, 0.0f) && audio.getMagnitude (0, 512) > 0.01f, "mono input fills both outputs");
+}
+
+/** Turns every knob and changes the board while playing, and counts memory allocations. */
+void realtimeSafety()
+{
+    Rig rig ({}, 48000.0, 2, 256, {});
+    const std::vector<juce::StringArray> boards { both, { "hairy" }, reversed, {}, { "aperto" } };
+    juce::MidiBuffer midi;
+    AllocationCounter::count = 0;
+
+    for (int i = 0; i < 400; ++i)
+    {
+        for (auto* p : rig.plugin.getParameters())
+            p->setValueNotifyingHost ((float) ((i * 7 + p->getParameterIndex() * 3) % 11) / 10.0f);
+
+        if (i % 8 == 0)
+            rig.plugin.setBoard (boards[(size_t) (i / 8) % boards.size()]);
+
+        rig.plugin.tuner.open = i % 40 > 30;
+        auto audio = noise (2, 256, 0.5f);
+        AllocationCounter::active = true;
+        rig.plugin.processBlock (audio, midi);
+        AllocationCounter::active = false;
+    }
+
+    check (AllocationCounter::count == 0, "no memory allocation while processing, found " + juce::String (AllocationCounter::count));
+}
+
+void savedState()
+{
+    // Every parameter away from its default.
+    Rig first ({}, 48000.0, 2, 512, {});
+    std::map<juce::String, float> values;
+
+    for (const auto& id : [] { juce::StringArray ids; juce::File (TEST_FOLDER).getChildFile ("parameter_ids.txt").readLines (ids); ids.removeEmptyStrings(); return ids; }())
+    {
+        auto& p = first.parameter (id);
+        p.setValueNotifyingHost (p.getDefaultValue() > 0.5f ? 0.0f : p.getNumSteps() == 2 ? 1.0f : 0.83f);
+        values[id] = *first.plugin.params.getRawParameterValue (id);
+    }
+
+    first.plugin.setBoard (reversed);
+    first.plugin.setUiScale (1.25f);
+    first.plugin.setTunerReference (443.0);
+    first.plugin.tuner.open = true;
+    juce::MemoryBlock saved;
+    first.plugin.getStateInformation (saved);
+
+    barulheira::Plugin second (noPresets());
+    second.setStateInformation (saved.getData(), (int) saved.getSize());
+    second.setRateAndBufferSizeDetails (48000.0, 512);
+    second.prepareToPlay (48000.0, 512);
+
+    for (const auto& [id, value] : values)
+        checkNear (*second.params.getRawParameterValue (id), value, 0.001 * juce::jmax (1.0f, std::abs (value)), "restored " + id);
+
+    check (second.getBoard().getOrder() == reversed, "restored the board");
+    check (second.getLatencySamples() == first.plugin.getLatencySamples(), "restored the delay");
+    checkNear (second.getUiScale(), 1.25, 0.001, "restored window size");
+    checkNear (second.getTunerReference(), 443.0, 0.001, "restored tuner reference");
+    check (! second.tuner.open, "a project never opens with the tuner on, it would be silent");
+
+    second.setStateInformation ("garbage", 7);
+    check (second.getBoard().getOrder() == reversed, "invalid state is ignored");
+
+    // A project from another version: a pedal we do not know, one twice, a parameter missing.
+    const auto load = [] (const juce::String& xml)
+    {
+        juce::MemoryBlock block;
+        juce::AudioProcessor::copyXmlToBinary (*juce::parseXML (xml), block);
+        auto plugin = std::make_unique<barulheira::Plugin> (noPresets());
+        plugin->setStateInformation (block.getData(), (int) block.getSize());
+        return plugin;
+    };
+
+    const auto odd = load ("<Barulheira board='hairy,flanger,hairy,aperto'><PARAM id='hairy_tone' value='12.0'/><PARAM id='flanger_rate' value='3.0'/></Barulheira>");
+    check (odd->getBoard().getOrder() == reversed, "unknown and repeated pedals are ignored");
+    checkNear (*odd->params.getRawParameterValue ("hairy_tone"), 12.0, 0.001, "known values are kept beside unknown ones");
+    checkNear (*odd->params.getRawParameterValue ("hairy_sustain"), 60.0, 0.001, "missing values get their default");
+    check (load ("<Barulheira board=''/>")->getBoard().getOrder().isEmpty(), "an empty board stays empty");
+    check (load ("<Barulheira/>")->getBoard().getOrder() == both, "a project without a board gets the default");
+}
+
+void newInstance()
+{
+    Rig rig ({}, 48000.0, 2, 512, {});
+    check (rig.plugin.getBoard().getOrder() == both, "a new instance has every pedal");
+    check (rig.parameter ("aperto_on").getValue() > 0.5f && rig.parameter ("hairy_on").getValue() < 0.5f, "only Aperto is on");
+    check (rig.plugin.presets.getCurrentName() == "Default" && ! rig.plugin.presets.isModified(), "a new instance is the Default preset");
+}
+
+void pluginChecks (double)
+{
+    parameterIDs();
+    newInstance();
+    monoToStereo();
+    realtimeSafety();
+    savedState();
+}
+
+void cost (double)
+{
+    processingCost ({}, "whole board", with (bothOn, { { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 22.0);
+    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "hairy_on", 0.0f } }, 0.5);
+}
+}
+
+std::vector<TestGroup> boardTests()
+{
+    return { { "Board", { 44100.0, 48000.0, 96000.0, 192000.0 }, checksAt },
+             { "Plugin", {}, pluginChecks },
+             { "Board cost", {}, cost } };
+}

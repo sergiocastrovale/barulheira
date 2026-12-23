@@ -1,13 +1,37 @@
 # Barulheira
 
-Open source guitar and bass pedals as VST3 plugins for Windows, macOS and Linux. Every pedal is its own plugin. They share one core, so they look and behave alike.
+An open source pedalboard for guitar and bass. One VST3 plugin for Windows, macOS and Linux: pick pedals, put them in any order, save the result.
+
+![The pedalboard](docs/barulheira.png)
 
 | Pedal | What it does |
 |---|---|
-| **Aperto** | Compressor and clean boost on separate footswitches, with a three-band EQ |
-| **Hairy** | Russian-style fuzz with blend, gate and parametric mids, modelled part by part |
+| **[Aperto](#aperto)** | Compressor and clean boost on separate footswitches, with a three-band EQ |
+| **[Hairy](#hairy)** | Russian-style fuzz with blend, gate and parametric mids, modelled part by part |
 
-![Aperto](docs/aperto.png) ![Hairy](docs/hairy.png)
+## The board
+
+- **Order:** drag a pedal, or its icon in the bar below. Sound flows from left to right.
+- **On and off:** click a pedal's icon. **Remove:** the x on the icon. **Add:** the + in the bar. Right-click a pedal for all of these.
+- **Knobs:** drag up and down, hold Ctrl (Cmd on macOS) for fine steps, double-click to reset.
+- **Window:** drag the corner, from 50 to 150%.
+
+Everything around the pedals, in the order the signal passes it:
+
+| Control | Range | Notes |
+|---|---|---|
+| Input | ±24 dB | Also sets how hard the pedals are driven |
+| Mono / Stereo | | Mono listens to the left input only, for a guitar in input 1 |
+| Gate | -90 to -20 dB | Silences hiss before it reaches the pedals |
+| *the pedals* | | |
+| Doubler | 1 to 30 ms | Delays the right side, which sounds like two guitars. Summed back to mono it sounds hollow |
+| Output | ±24 dB | |
+
+**Tuner:** from below a low B on a bass to high up the neck, within 1 cent. The output is silent while it is open.
+
+**Presets** hold the pedals, their order, gate, doubler and output. They leave Input, Mono/Stereo and the tuner reference alone, because those belong to your guitar. The `...` menu imports, exports and opens the folder.
+
+**DAW:** every knob and switch can be automated. The order of the pedals cannot, it is saved with the project. Pedals that are off or not on the board use no CPU.
 
 ## Aperto
 
@@ -20,7 +44,7 @@ Signal path: Comp, Boost, EQ. No added latency.
 | Boost | 0 to +24 dB | Clean gain, no clipping inside the pedal |
 | Bass, Mid, Treble | ±12 dB | 100 Hz shelf, 650 Hz bell, 3.5 kHz shelf. Always on, exactly flat at noon |
 
-The Comp light dims as the compressor works harder. Double-click a knob to reset it. Drag the corner to resize the window.
+The Comp light dims as the compressor works harder.
 
 ## Hairy
 
@@ -47,7 +71,7 @@ Hairy is an independent project. It is not made, endorsed or checked by Electro-
 
 ## Install
 
-Download the newest build for your system from the [Actions page](../../actions) (GitHub login needed) and copy the `.vst3` files to:
+Download the newest build for your system from the [Actions page](../../actions) (GitHub login needed) and copy `Barulheira.vst3` to:
 
 | System | Folder |
 |---|---|
@@ -55,7 +79,7 @@ Download the newest build for your system from the [Actions page](../../actions)
 | macOS | `~/Library/Audio/Plug-Ins/VST3` |
 | Linux | `~/.vst3` |
 
-Builds are not signed yet. macOS blocks unsigned downloads until you run `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/*.vst3`.
+Builds are not signed yet. macOS blocks unsigned downloads until you run `xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Barulheira.vst3`.
 
 ## Build
 
@@ -72,22 +96,33 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-The plugins end up in `build/plugins/<name>/<Name>_artefacts/Release/VST3`. `ctest --test-dir build -j 8` measures them: gain and frequency curves, timing, aliasing, clicks, stability, saved state, and Hairy's circuit against SPICE.
+The plugin ends up in `build/Barulheira_artefacts/Release/VST3`. `ctest --test-dir build -j 8` measures it: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and Hairy's circuit against SPICE.
 
 Windows from WSL, with the Visual Studio 2022 Build Tools installed:
 
 ```
 scripts/win_unlock.sh    # once: allows writing to VST3\Barulheira
 scripts/win_build.sh     # build, test, install
-scripts/win_check.sh Hairy    # pluginval and REAPER, against the installed plugin
+scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 ```
 
-## Add a pedal
+## Code
+
+| Folder | Content |
+|---|---|
+| `pedals/<name>` | One pedal: sound, panel layout, artwork |
+| `core` | What every pedal is built on, the board, and shared signal processing |
+| `plugin` | The plugin itself: signal path, presets, saved state |
+| `ui` | The window |
+| `render` | Blender scene that produces the artwork |
+| `tests` | One test program, see `tests/Main.cpp` |
+
+### Add a pedal
 
 1. Describe the panel in `render/pedals/<name>.json`: finish, knobs, toggles, footswitches.
-2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches and lights already exist in `core/assets`.
-3. Add `plugins/<name>/` with a class derived from `BaseProcessor`, and one `barulheira_add_plugin()` call. Copy `plugins/aperto` as a start.
-4. Add `tests/<Name>Tests.cpp`. `tests/Testing.h` has the checks every pedal must pass.
+2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches and lights already exist in `ui/assets`.
+3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start.
+4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
 
 ## Licence
 

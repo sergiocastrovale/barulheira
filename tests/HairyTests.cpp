@@ -1,4 +1,4 @@
-// Measures the Hairy pedal: the circuit against SPICE, everything else through its real processBlock().
+// Measures the Hairy pedal: the circuit against SPICE, everything else through the plugin's real processBlock().
 
 #include "Testing.h"
 #include "Hairy.h"
@@ -6,7 +6,11 @@
 namespace
 {
 using barulheira::Hairy;
-using Rig = PedalRig<Hairy>;
+
+struct HairyRig : Rig
+{
+    HairyRig (double rate, int channels, int block, const Settings& settings) : Rig ("hairy", rate, channels, block, settings) {}
+};
 
 const Settings fuzz { { "volume", 25.0f }, { "blend", 100.0f }, { "tone", 50.0f }, { "sustain", 60.0f }, { "gate", 0.0f },
                       { "mids", 0.0f }, { "freq", 1000.0f }, { "wicker", 0.0f }, { "high_q", 0.0f }, { "mids_on", 0.0f } };
@@ -26,7 +30,7 @@ void circuitAgainstSpice()
     {
         Buffer reference;
         auto rate = 0.0;
-        const auto file = juce::File (SPICE_FOLDER).getChildFile (juce::String ("hairy_") + c.name + ".wav");
+        const auto file = juce::File (TEST_FOLDER).getChildFile ("spice").getChildFile (juce::String ("hairy_") + c.name + ".wav");
 
         if (! readWav (file, reference, rate))
         {
@@ -74,7 +78,7 @@ Spectrum spectrum (double rate, double wantedHz, double peakDb, const Settings& 
 {
     constexpr int order = 15, n = 1 << order;
     const auto bin = (int) std::round (wantedHz * n / rate) | 1;
-    Rig rig (rate, 1, 512, settings);
+    HairyRig rig (rate, 1, 512, settings);
     auto audio = sine (rate, 1, 1.0 + n / rate, bin * rate / n, peakDb);
     rig.run (audio);
 
@@ -146,10 +150,10 @@ void blendAndBypass (double rate, int channels, int block)
     for (const auto& [name, settings] : std::map<juce::String, Settings> { { "blend 0%", with (fuzz, { { "blend", 0.0f } }) },
                                                                            { "host bypass", with (fuzz, { { "bypass", 1.0f } }) } })
     {
-        Rig rig (rate, channels, block, settings);
+        HairyRig rig (rate, channels, block, settings);
         auto audio = input;
         rig.run (audio);
-        const auto delay = rig.pedal.getLatencySamples();
+        const auto delay = rig.plugin.getLatencySamples();
         const Buffer dry (const_cast<float**> (input.getArrayOfReadPointers()), channels, 0, input.getNumSamples() - delay);
         const Buffer wet (audio.getArrayOfWritePointers(), channels, delay, input.getNumSamples() - delay);
         check (maxDifference (dry, wet) < 1.0e-6, name + " is the clean input, delayed as reported" + where);
@@ -186,7 +190,7 @@ void noiseGate (double rate)
     // A note, then only hiss, with the most gain the pedal has.
     const auto play = [&] (float gate)
     {
-        Rig rig (rate, 1, 64, with (fuzz, { { "sustain", 100.0f }, { "gate", gate } }));
+        HairyRig rig (rate, 1, 64, with (fuzz, { { "sustain", 100.0f }, { "gate", gate } }));
         auto audio = noise (1, (int) rate, 0.0003f);
         audio.addFrom (0, 0, sine (rate, 1, 0.5, 196.0, -15.0), 0, 0, (int) (rate * 0.5));
         rig.run (audio);
@@ -203,7 +207,7 @@ void noiseGate (double rate)
 
 void silence (double rate)
 {
-    Rig rig (rate, 2, 512, with (fuzz, { { "sustain", 100.0f }, { "volume", 100.0f } }));
+    HairyRig rig (rate, 2, 512, with (fuzz, { { "sustain", 100.0f }, { "volume", 100.0f } }));
     Buffer audio (2, (int) rate);
     audio.clear();
     rig.run (audio);
@@ -216,7 +220,7 @@ void clicks (double rate)
     // A fuzz is all steps, so listen to silence: only the switch itself can be heard.
     for (const auto* id : { "mids_on", "high_q", "bypass", "wicker" })
     {
-        Rig rig (rate, 1, 64, fuzz);
+        HairyRig rig (rate, 1, 64, fuzz);
         Buffer audio (1, (int) rate);
         audio.clear();
         rig.run (audio, 0, (int) rate / 2 / 64 * 64);
@@ -233,13 +237,13 @@ void sharedCircuit (double rate)
     auto input = noise (2, 24000, 0.2f);
     input.copyFrom (1, 0, input, 0, 0, 12000);
     auto stereo = input;
-    Rig (rate, 2, 256, fuzz).run (stereo);
+    HairyRig (rate, 2, 256, fuzz).run (stereo);
 
     for (int ch = 0; ch < 2; ++ch)
     {
         Buffer mono (1, input.getNumSamples());
         mono.copyFrom (0, 0, input, ch, 0, input.getNumSamples());
-        Rig (rate, 1, 256, fuzz).run (mono);
+        HairyRig (rate, 1, 256, fuzz).run (mono);
         const Buffer side (stereo.getArrayOfWritePointers() + ch, 1, input.getNumSamples());
         check (juce::exactlyEqual (maxDifference (side, mono), 0.0), "stereo channel " + juce::String (ch) + " equals mono at " + juce::String (rate));
     }
@@ -255,29 +259,30 @@ void checksAt (double rate)
     silence (rate);
     clicks (rate);
     sharedCircuit (rate);
-    robustness<Hairy> (rate, { { "volume", 100.0f }, { "sustain", 100.0f }, { "tone", 100.0f }, { "wicker", 1.0f },
+    robustness ("hairy", rate, { { "volume", 100.0f }, { "sustain", 100.0f }, { "tone", 100.0f }, { "wicker", 1.0f },
                                { "mids_on", 1.0f }, { "mids", 10.0f }, { "high_q", 1.0f } });
-    blockSizeIndependence<Hairy> (rate, typical, 1.0e-6);     // JUCE's filters round tiny values at the end of a block
+    blockSizeIndependence ("hairy", rate, typical, 1.0e-6);     // JUCE's filters round tiny values at the end of a block
 
     for (const auto channels : { 1, 2 })
         for (const auto block : { 1, 512 })
             blendAndBypass (rate, channels, block);
 }
 
-void generalChecks()
+void general (double)
 {
     circuitAgainstSpice();
-    monoToStereo<Hairy>();
-    realtimeSafety<Hairy> (Rig (48000.0, 2, 256, {}).pedal.getLatencySamples());
-    savedState<Hairy> ({ { "volume", 61.0f }, { "blend", 42.0f }, { "tone", 73.0f }, { "sustain", 88.0f }, { "gate", 17.0f }, { "mids", -6.5f },
-                         { "freq", 440.0f }, { "wicker", 1.0f }, { "high_q", 1.0f }, { "mids_on", 1.0f }, { "bypass", 1.0f } });
-    editorLayout<Hairy> (13);
-    processingCost<Hairy> (typical, 40.0);
-    processingCost<Hairy> (with (typical, { { "wicker", 1.0f } }), 40.0);
+}
+
+void cost (double)
+{
+    processingCost ("hairy", "Hairy", typical, 20.0);
+    processingCost ("hairy", "Hairy with open Wicker", with (typical, { { "wicker", 1.0f } }), 20.0);
 }
 }
 
-int main (int argc, char** argv)
+std::vector<TestGroup> hairyTests()
 {
-    return runTests<Hairy> (argc, argv, { { "mids_on", 1.0f }, { "wicker", 1.0f } }, generalChecks, checksAt, { 44100.0, 48000.0, 96000.0, 192000.0 });
+    return { { "Hairy", { 44100.0, 48000.0, 96000.0, 192000.0 }, checksAt },
+             { "Hairy circuit", {}, general },
+             { "Hairy cost", {}, cost } };
 }

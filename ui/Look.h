@@ -1,0 +1,31 @@
+#pragma once
+
+#include <juce_gui_basics/juce_gui_basics.h>
+
+namespace barulheira
+{
+namespace colour
+{
+const juce::Colour floor  { 0xff1a1b1e }, strip { 0xff202125 }, raised { 0xff2b2d32 }, line { 0xff34363c },
+                   text   { 0xffe9e8e4 }, dim   { 0xff94979e }, accent { 0xffff8a3c }, good { 0xff74d190 }, bad { 0xffff5a4a };
+}
+
+/** Fonts and flat controls. Everything photographic is in Controls.h. */
+class Look final : public juce::LookAndFeel_V4
+{
+public:
+    Look();
+
+    static juce::Font label (float height);     // Barlow Condensed
+    static juce::Font brand (float height);     // Righteous
+
+    void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height, float position, float startAngle, float endAngle, juce::Slider&) override;
+    juce::Label* createSliderTextBox (juce::Slider&) override;
+    juce::Font getSliderPopupFont (juce::Slider&) override      { return label (17.0f); }
+    juce::Font getPopupMenuFont() override                      { return label (17.0f); }
+    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 36 ? 21.0f : 15.0f); }
+    void drawPopupMenuSectionHeader (juce::Graphics&, const juce::Rectangle<int>&, const juce::String&) override;
+    void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool highlighted, bool down) override;
+    void drawTooltip (juce::Graphics&, const juce::String&, int width, int height) override;
+};
+}

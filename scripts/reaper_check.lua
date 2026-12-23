@@ -5,6 +5,60 @@ local function say(...) log:write(string.format(...), "\n") log:flush() end
 
 local begin = reaper.time_precise()
 
+local digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+local function decode(text)
+  local out, bits, count = {}, 0, 0
+  for c in text:gmatch("[%w%+/]") do
+    bits, count = (bits << 6) | (digits:find(c, 1, true) - 1), count + 6
+    if count >= 8 then
+      count = count - 8
+      out[#out + 1] = string.char((bits >> count) & 255)
+      bits = bits & ((1 << count) - 1)
+    end
+  end
+  return table.concat(out)
+end
+
+local function encode(data)
+  local out = {}
+  for i = 1, #data, 3 do
+    local a, b, c = data:byte(i, i + 2)
+    local bits = (a << 16) | ((b or 0) << 8) | (c or 0)
+    for k = 0, 3 do
+      local digit = (bits >> (18 - 6 * k)) & 63
+      out[#out + 1] = (k == 2 and not b or k == 3 and not c) and "=" or digits:sub(digit + 1, digit + 1)
+    end
+  end
+  return table.concat(out)
+end
+
+local function render(name)
+  -- 32-bit float WAV, whole project, master mix.
+  reaper.GetSetProjectInfo_String(0, "RENDER_FORMAT", "ZXZhdyAAAA==", true)
+  reaper.GetSetProjectInfo_String(0, "RENDER_FILE", dir:sub(1, -2), true)
+  reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", name, true)
+  reaper.GetSetProjectInfo(0, "RENDER_SETTINGS", 0, true)
+  reaper.GetSetProjectInfo(0, "RENDER_BOUNDSFLAG", 1, true)
+  reaper.GetSetProjectInfo(0, "RENDER_SRATE", 48000, true)
+  reaper.GetSetProjectInfo(0, "RENDER_CHANNELS", 2, true)
+  reaper.GetSetProjectInfo(0, "RENDER_ADDTOPROJ", 0, true)
+  reaper.Main_OnCommand(42230, 0)  -- render with the settings above, close the dialog when done
+  local out = io.open(dir .. name .. ".wav", "rb")
+  if not out then return false end
+  out:close()
+  say("rendered %s after %.1f s", name, reaper.time_precise() - begin)
+  return true
+end
+
+local function setByName(track, fx, wanted, value)
+  for i = 0, reaper.TrackFX_GetNumParams(track, fx) - 1 do
+    local _, label = reaper.TrackFX_GetParamName(track, fx, i)
+    if label == wanted then return reaper.TrackFX_SetParamNormalized(track, fx, i, value) end
+  end
+  return false
+end
+
 local function main()
   say("script started")
   reaper.GetSetProjectInfo(0, "PROJECT_SRATE", 48000, true)
@@ -22,23 +76,25 @@ local function main()
   for i = 0, reaper.TrackFX_GetNumParams(track, fx) - 1 do
     local _, label = reaper.TrackFX_GetParamName(track, fx, i)
     local _, value = reaper.TrackFX_GetFormattedParamValue(track, fx, i)
-    say("  %-9s %s", label, value)
+    say("  %-20s %s", label, value)
   end
 
-  -- 32-bit float WAV, whole project, master mix.
-  reaper.GetSetProjectInfo_String(0, "RENDER_FORMAT", "ZXZhdyAAAA==", true)
-  reaper.GetSetProjectInfo_String(0, "RENDER_FILE", dir:sub(1, -2), true)
-  reaper.GetSetProjectInfo_String(0, "RENDER_PATTERN", "out", true)
-  reaper.GetSetProjectInfo(0, "RENDER_SETTINGS", 0, true)
-  reaper.GetSetProjectInfo(0, "RENDER_BOUNDSFLAG", 1, true)
-  reaper.GetSetProjectInfo(0, "RENDER_SRATE", 48000, true)
-  reaper.GetSetProjectInfo(0, "RENDER_CHANNELS", 2, true)
-  reaper.GetSetProjectInfo(0, "RENDER_ADDTOPROJ", 0, true)
-  reaper.Main_OnCommand(42230, 0)  -- render with the settings above, close the dialog when done
-  local out = io.open(dir .. "out.wav", "rb")
-  if not out then return say("FAIL nothing was rendered") end
-  out:close()
-  say("rendered after %.1f s", reaper.time_precise() - begin)
+  if not render("new") then return say("FAIL nothing was rendered") end
+
+  -- Swap the pedals inside the saved state. Both orders have the same length, so nothing else moves.
+  local _, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
+  local state, swapped = decode(chunk):gsub('board="aperto,hairy"', 'board="hairy,aperto"')
+  if swapped ~= 1 then return say("FAIL no board in the saved state") end
+  reaper.TrackFX_SetNamedConfigParm(track, fx, "vst_chunk", encode(state))
+  if not (setByName(track, fx, "Hairy On", 1) and setByName(track, fx, "Hairy Sustain", 0.8)) then return say("FAIL parameters not found") end
+
+  reaper.Main_SaveProjectEx(0, dir .. "check.rpp", 0)
+  reaper.Main_openProject("noprompt:" .. dir .. "check.rpp")
+  track = reaper.GetTrack(0, 0)
+  _, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
+  if not decode(chunk):find('board="hairy,aperto"', 1, true) then return say("FAIL the board was not restored") end
+  say("project saved and opened again with the same board")
+  if not render("reopened") then return say("FAIL nothing was rendered") end
 
   reaper.TrackFX_Show(track, fx, 3)  -- open the plugin window, for win_capture.ps1
   return true

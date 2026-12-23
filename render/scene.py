@@ -179,7 +179,6 @@ def make_materials(finish):
     m["chrome"] = material("Chrome", Base_Color=rgba((0.80, 0.81, 0.83)), Metallic=1.0, Roughness=0.07)[0]
     m["pointer"] = material("Pointer", Base_Color=rgba((0.95, 0.95, 0.93)), Roughness=0.35)[0]
     m["ink"] = material("Ink", Base_Color=rgba((0.010, 0.010, 0.012)), Roughness=0.40)[0]
-    m["rubber"] = material("Rubber", Base_Color=rgba((0.030, 0.030, 0.032)), Roughness=0.42)[0]
 
     m["steel"], tree, shader = material("Steel", Base_Color=rgba((0.62, 0.62, 0.63)), Metallic=1.0, Roughness=0.24)
     noise_bump(tree, shader, 30.0, 0.05)
@@ -397,19 +396,6 @@ def make_led(m, x, y, lit=False):
     return root
 
 
-def make_jack(m, side, y):
-    root = empty("Jack", (side * (geo.BOX[0] / 2 - 0.08), y, 1.75))
-    root.rotation_euler.y = side * math.pi / 2
-
-    def hexagon(angle, _):
-        return math.cos(math.pi / 6) / math.cos((angle % (math.pi / 3)) - math.pi / 6)
-
-    lathe("Jack nut", rounded([(0.0, 0.0), (0.72, 0.0), (0.72, 0.20), (0.0, 0.20)], 0.03), m["chrome"], root, segments=192, shape=hexagon)
-    lathe("Plug", rounded([(0.0, 0.16), (0.52, 0.16), (0.52, 0.40), (0.62, 0.44), (0.62, 3.0), (0.0, 3.0)], 0.05), m["rubber"], root)
-    lathe("Plug ring", rounded([(0.50, 0.17), (0.56, 0.17), (0.56, 0.36), (0.50, 0.36)], 0.02), m["chrome"], root)
-    return root
-
-
 def make_text(body, font, size, x, y, mat, spacing=1.0):
     curve = bpy.data.curves.new(body, "FONT")
     curve.body = body
@@ -564,10 +550,9 @@ def setup_render(quality):
     scene.render.film_transparent = True
 
 
-def render(path, transparent):
+def render(path):
     scene = bpy.context.scene
-    scene.render.film_transparent = transparent
-    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
+    scene.render.image_settings.color_mode = "RGBA"
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
@@ -604,15 +589,13 @@ def main():
 
     setup_render(args.quality)
     m = make_materials(spec["finish"])
-    title_font = bpy.data.fonts.load(os.path.join(HERE, "fonts", "Righteous-Regular.ttf"))
-    label_font = bpy.data.fonts.load(os.path.join(HERE, "fonts", "BarlowCondensed-SemiBold.ttf"))
+    title_font = bpy.data.fonts.load(os.path.join(HERE, "..", "ui", "fonts", "Righteous-Regular.ttf"))
+    label_font = bpy.data.fonts.load(os.path.join(HERE, "..", "ui", "fonts", "BarlowCondensed-SemiBold.ttf"))
 
     make_enclosure(m["paint"])
     floor = bpy.data.meshes.new("Floor")
     floor.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
-    add_object("Floor", floor, m["floor"])
-    make_jack(m, 1, 3.3)
-    make_jack(m, -1, 3.3)
+    add_object("Floor", floor, m["floor"]).visible_camera = False     # it lights and reflects, assemble.py draws the shadow
 
     knobs = [make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
     switches = [make_switch(m, s["x"], s["y"]) for s in spec["switches"]]
@@ -640,13 +623,13 @@ def main():
         for ob in everything:
             ob.visible_camera = ob not in controls
         aim_camera(geo.CENTRE, (geo.CANVAS[0] * scale, geo.CANVAS[1] * scale))
-        render(os.path.join(args.out, "enclosure.png"), transparent=False)
+        render(os.path.join(args.out, "enclosure.png"))
 
     def sprite(root, height, pixels, filename):
         show_only(root, everything)
         x, y, z = root.location
         aim_camera((x, y, z + height), (pixels, pixels))
-        render(os.path.join(args.out, filename), transparent=True)
+        render(os.path.join(args.out, filename))
 
     if "knob" in args.parts:
         knob = knobs[1]

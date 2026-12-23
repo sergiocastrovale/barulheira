@@ -1,0 +1,128 @@
+// The test program.
+//
+//     (nothing)                every check
+//     GROUP [RATE]             one group, or one group at one sample rate
+//     --screenshot DIR         save the window at several sizes, with different boards
+//     --compare IN OUT [BOARD ID=VALUE...]
+//                              check a DAW render of IN, made with a new instance, or with this board and
+//                              these parameters (see scripts/win_check.sh)
+//     --parameters             print the ID of every parameter
+
+#include "Testing.h"
+
+#include <cstdlib>
+#include <new>
+
+thread_local bool AllocationCounter::active = false;
+thread_local int AllocationCounter::count = 0;
+
+void* operator new (std::size_t size)
+{
+    if (AllocationCounter::active)
+        ++AllocationCounter::count;
+
+    if (auto* p = std::malloc (size == 0 ? 1 : size))
+        return p;
+
+    throw std::bad_alloc();
+}
+
+void operator delete (void* p) noexcept                 { std::free (p); }
+void operator delete (void* p, std::size_t) noexcept    { std::free (p); }
+
+std::vector<TestGroup> apertoTests();
+std::vector<TestGroup> hairyTests();
+std::vector<TestGroup> boardTests();
+std::vector<TestGroup> stripTests();
+std::vector<TestGroup> editorTests();
+int saveScreenshots (const juce::File& folder);
+
+namespace
+{
+/** Compares a DAW render against the same run here. */
+int compareRender (const juce::File& inputFile, const juce::File& renderedFile, const juce::StringArray& changes)
+{
+    Buffer input, rendered;
+    double inputRate = 0, renderedRate = 0;
+
+    if (! readWav (inputFile, input, inputRate) || ! readWav (renderedFile, rendered, renderedRate))
+    {
+        std::cout << "FAIL  cannot read the audio files" << std::endl;
+        return 1;
+    }
+
+    check (juce::exactlyEqual (inputRate, renderedRate), "same sample rate");
+    check (input.getNumChannels() == rendered.getNumChannels(), "same channel count");
+    const auto length = juce::jmin (input.getNumSamples(), rendered.getNumSamples());
+    check (length > inputRate, "render is long enough");
+    const Buffer dry (input.getArrayOfWritePointers(), input.getNumChannels(), length);
+    const Buffer daw (rendered.getArrayOfWritePointers(), rendered.getNumChannels(), length);
+    check (maxDifference (dry, daw) > 0.01, "the DAW render was processed");
+
+    Buffer expected;
+    expected.makeCopyOf (dry);
+    Settings settings;
+    for (const auto& change : changes)
+        if (change.contains ("="))
+            settings[change.upToFirstOccurrenceOf ("=", false, false)] = change.fromFirstOccurrenceOf ("=", false, false).getFloatValue();
+
+    Rig rig ({}, inputRate, input.getNumChannels(), 512, settings);
+
+    if (! changes.isEmpty())
+    {
+        rig.plugin.setBoard (juce::StringArray::fromTokens (changes[0], ",", {}));
+        rig.plugin.prepareToPlay (inputRate, 512);
+    }
+
+    rig.run (expected);
+
+    // The DAW has already moved a delayed plugin back into time.
+    const auto delay = rig.plugin.getLatencySamples(), overlap = length - delay;
+    const Buffer ours (expected.getArrayOfWritePointers(), expected.getNumChannels(), delay, overlap);
+    const auto difference = maxDifference (ours, Buffer (rendered.getArrayOfWritePointers(), rendered.getNumChannels(), overlap));
+    std::cout << "largest difference to DAW render: " << juce::String (juce::Decibels::gainToDecibels (difference, -200.0), 1) << " dB" << std::endl;
+    check (difference < 1.0e-4, "DAW render matches");
+    return failures;
+}
+}
+
+int main (int argc, char** argv)
+{
+    const juce::ScopedJuceInitialiser_GUI juce;
+    const juce::StringArray args (argv + 1, argc - 1);
+    const auto path = [] (const juce::String& p) { return juce::File::getCurrentWorkingDirectory().getChildFile (p); };
+
+    if (args[0] == "--screenshot")
+        return saveScreenshots (path (args[1]));
+
+    if (args[0] == "--compare")
+        return compareRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });
+
+    if (args[0] == "--parameters")
+    {
+        const barulheira::Plugin plugin (noPresets());
+        for (const auto* p : plugin.getParameters())
+            std::cout << dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID << std::endl;
+        return 0;
+    }
+
+    for (const auto& groups : { apertoTests(), hairyTests(), boardTests(), stripTests(), editorTests() })
+    {
+        for (const auto& group : groups)
+        {
+            if (! args.isEmpty() && args[0] != group.name)
+                continue;
+
+            if (group.rates.empty())
+                group.run (0.0);
+
+            for (const auto rate : group.rates)
+                if (args.size() < 2 || juce::exactlyEqual (args[1].getDoubleValue(), rate))
+                    group.run (rate);
+        }
+    }
+
+    check (checks > 0, "there is something to check for " + args.joinIntoString (" "));
+    std::cout << checks - failures << " of " << checks << " checks passed" << std::endl;
+    return failures == 0 ? 0 : 1;
+}

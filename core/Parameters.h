@@ -1,0 +1,37 @@
+#pragma once
+
+#include <juce_audio_processors/juce_audio_processors.h>
+
+namespace barulheira
+{
+using ParameterState = juce::AudioProcessorValueTreeState;
+
+/** Declares the parameters of one pedal, or of the plugin itself.
+
+    IDs become "<group>_<id>" and names "<Group> <Name>", so a DAW shows "Hairy Sustain".
+    IDs are part of every saved project. Never change one after a release.
+*/
+class ParameterList
+{
+public:
+    /** An empty group gives plain IDs and names. */
+    ParameterList (juce::String groupID, juce::String groupName);
+
+    void onOff (const juce::String& id, const juce::String& label, bool on);
+    void percent (const juce::String& id, const juce::String& label, float defaultPercent);
+    void decibels (const juce::String& id, const juce::String& label, float low, float high, float defaultDb);
+    void hertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz);
+    void milliseconds (const juce::String& id, const juce::String& label, float low, float high, float defaultMs);
+
+    std::unique_ptr<juce::AudioProcessorParameterGroup> take()      { return std::move (group); }
+
+private:
+    juce::ParameterID idFor (const juce::String& id) const          { return { prefix.isEmpty() ? id : prefix + "_" + id, 1 }; }
+    juce::String nameFor (const juce::String& label) const          { return (title + " " + label).trim(); }
+    void number (const juce::String& id, const juce::String& label, juce::NormalisableRange<float>, float defaultValue,
+                 const juce::String& unit, std::function<juce::String (float)> toText);
+
+    juce::String prefix, title;
+    std::unique_ptr<juce::AudioProcessorParameterGroup> group;
+};
+}

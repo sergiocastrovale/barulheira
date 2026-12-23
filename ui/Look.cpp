@@ -1,0 +1,114 @@
+#include "Look.h"
+#include "UiAssets.h"
+
+namespace barulheira
+{
+Look::Look()
+{
+    setDefaultSansSerifTypeface (label (16.0f).getTypefacePtr());
+
+    setColour (juce::BubbleComponent::backgroundColourId,       colour::raised);
+    setColour (juce::BubbleComponent::outlineColourId,          colour::line);
+    setColour (juce::TooltipWindow::textColourId,               colour::text);
+    setColour (juce::PopupMenu::backgroundColourId,             colour::raised);
+    setColour (juce::PopupMenu::textColourId,                   colour::text);
+    setColour (juce::PopupMenu::headerTextColourId,             colour::dim);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId,  colour::accent);
+    setColour (juce::PopupMenu::highlightedTextColourId,        colour::floor);
+    setColour (juce::TextButton::textColourOffId,               colour::text);
+    setColour (juce::TextButton::textColourOnId,                colour::accent);
+    setColour (juce::Slider::textBoxTextColourId,               colour::text);
+    setColour (juce::Slider::textBoxOutlineColourId,            juce::Colours::transparentBlack);
+    setColour (juce::Label::textWhenEditingColourId,            colour::text);
+    setColour (juce::TextEditor::backgroundColourId,            colour::floor);
+    setColour (juce::TextEditor::textColourId,                  colour::text);
+    setColour (juce::TextEditor::highlightColourId,             colour::accent.withAlpha (0.45f));
+    setColour (juce::TextEditor::highlightedTextColourId,       colour::text);
+    setColour (juce::TextEditor::outlineColourId,               colour::line);
+    setColour (juce::TextEditor::focusedOutlineColourId,        colour::accent);
+    setColour (juce::CaretComponent::caretColourId,             colour::accent);
+}
+
+juce::Font Look::label (float height)
+{
+    static const auto face = juce::Typeface::createSystemTypefaceFor (UiAssets::BarlowCondensedSemiBold_ttf, UiAssets::BarlowCondensedSemiBold_ttfSize);
+    return juce::Font (juce::FontOptions (face).withHeight (height)).withExtraKerningFactor (0.03f);
+}
+
+juce::Font Look::brand (float height)
+{
+    static const auto face = juce::Typeface::createSystemTypefaceFor (UiAssets::RighteousRegular_ttf, UiAssets::RighteousRegular_ttfSize);
+    return juce::Font (juce::FontOptions (face).withHeight (height));
+}
+
+void Look::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float position, float startAngle, float endAngle, juce::Slider& slider)
+{
+    const auto area = juce::Rectangle<int> (x, y, width, height).toFloat();
+    const auto centre = area.getCentre();
+    const auto radius = juce::jmin (area.getWidth(), area.getHeight()) * 0.5f - 3.0f;
+    const auto angle = startAngle + position * (endAngle - startAngle);
+    const auto active = slider.isEnabled() && ! slider.getProperties()["dimmed"];
+
+    const auto arc = [&] (float from, float to, juce::Colour c)
+    {
+        juce::Path path;
+        path.addCentredArc (centre.x, centre.y, radius, radius, 0.0f, from, to, true);
+        g.setColour (c);
+        g.strokePath (path, juce::PathStrokeType (3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    };
+
+    // A control that goes both ways fills from its middle.
+    const auto low = slider.getMinimum(), high = slider.getMaximum();
+    const auto origin = juce::approximatelyEqual (low, -high) ? 0.5f * (startAngle + endAngle) : startAngle;
+
+    arc (startAngle, endAngle, colour::line);
+
+    if (std::abs (angle - origin) > 0.01f)
+        arc (juce::jmin (origin, angle), juce::jmax (origin, angle), active ? colour::accent : colour::dim.withAlpha (0.5f));
+
+    const auto face = radius - 7.0f;
+    g.setGradientFill ({ colour::raised.brighter (0.10f), centre.x, centre.y - face, colour::raised.darker (0.25f), centre.x, centre.y + face, false });
+    g.fillEllipse (juce::Rectangle<float> (2.0f * face, 2.0f * face).withCentre (centre));
+
+    g.setColour (active ? colour::text : colour::dim);
+    g.drawLine ({ centre.getPointOnCircumference (face * 0.35f, angle), centre.getPointOnCircumference (face - 2.0f, angle) }, 2.4f);
+}
+
+juce::Label* Look::createSliderTextBox (juce::Slider& slider)
+{
+    auto* box = LookAndFeel_V4::createSliderTextBox (slider);
+    box->setFont (label (15.0f));
+    box->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
+    box->setColour (juce::Label::textColourId, slider.isEnabled() ? colour::text : colour::dim);
+    return box;
+}
+
+void Look::drawPopupMenuSectionHeader (juce::Graphics& g, const juce::Rectangle<int>& area, const juce::String& name)
+{
+    g.setFont (label (14.0f));
+    g.setColour (findColour (juce::PopupMenu::headerTextColourId));
+    g.drawText (name.toUpperCase(), area.withTrimmedLeft (12), juce::Justification::centredLeft);
+}
+
+void Look::drawButtonBackground (juce::Graphics& g, juce::Button& button, const juce::Colour&, bool highlighted, bool down)
+{
+    const auto area = button.getLocalBounds().toFloat().reduced (0.5f);
+
+    if (button.isEnabled() && (highlighted || down))
+    {
+        g.setColour (colour::raised.brighter (down ? 0.15f : 0.0f));
+        g.fillRoundedRectangle (area, 6.0f);
+    }
+
+    g.setColour (button.getToggleState() ? colour::accent : colour::line);
+    g.drawRoundedRectangle (area, 6.0f, 1.0f);
+}
+
+void Look::drawTooltip (juce::Graphics& g, const juce::String& tip, int width, int height)
+{
+    g.fillAll (colour::raised);
+    g.setColour (colour::text);
+    g.setFont (label (15.0f));
+    g.drawFittedText (tip, { 0, 0, width, height }, juce::Justification::centred, 3);
+}
+}
