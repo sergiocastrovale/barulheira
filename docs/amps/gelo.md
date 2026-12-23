@@ -1,0 +1,216 @@
+# Gelo
+
+Guitar amp after the Roland JC-120 Jazz Chorus, two times 60 watts. Origins are explained in the [index](../README.md).
+
+## How to use it
+
+The clean amp with no tubes. It stays clean at every volume, and its chorus comes from two speakers that play different things.
+
+- **Place:** after overdrives and fuzz, before delay and reverb. Distortion pedals sound sharp and clear through it.
+- **Channel:** Normal, or Effect with distortion, reverb, chorus and vibrato.
+- **Effect:** Chorus and Vibrato both play the plain guitar left and a wavering copy right. Chorus moves at its own slow pace, Vibrato follows Speed and Depth. Off plays both sides alike.
+- **Speed, Depth:** for Vibrato only.
+- **Distortion:** at 0 it is out of the way. It is buzzy, as in the original.
+- **Reverb:** springs, 10 to 30 %.
+- **Bright:** more treble while Volume is low. **Input Low:** 10 dB less, for loud pickups.
+- **Stereo:** alone it needs a stereo track, and then a mono guitar comes out wide. In mono, or together with a second amp, its two speakers are mixed into one side.
+
+| To get | Channel | Volume | Tone | Effect, Reverb | Factory preset |
+|---|---|---|---|---|---|
+| Clean chorus | Effect, Bright | 42 % | Treble, Middle, Bass 50 % | Chorus, 25 % | Black Ice |
+| High gain left, ice right | Effect | 42 % | all 50 % | Chorus, 25 % | Fire And Ice, with [Lava](lava.md) |
+| Plain clean for pedals | Normal | 40 % | Treble 45, Middle 60, Bass 45 % | Off | |
+| Seasick | Effect | 45 % | all 50 % | Vibrato, Speed 40, Depth 60 % | |
+
+## 1. Exact model
+
+| | |
+|---|---|
+| Maker and model | Roland, JC-120 Jazz Chorus |
+| Circuit we follow | Roland service notes, fifth edition, 1982 [1] |
+| Parts that make the sound | Field effect transistors 2SK117 and 2SK246, operational amplifiers 4558, a delay chip MN3007, transistor power amps |
+| Cabinet it is meant for | Its own, open at the back, with two 12-inch speakers. [2x12 Open C12N](../cabs/c12n_2x12.md) here. See Caveats |
+
+## 2. Published specs
+
+| Item | Value | Source |
+|---|---|---|
+| Power | 21.5 V into 8 Ω, about 60 W, for each speaker | manual [1] |
+| Supplies | 37 V for the power amps, 30, 26, 15 and 12.5 V | schematic [1] |
+| Chorus | One round takes 1.2 s, the clock of the delay chip moves between 2.5 and 12 µs | manual [1] |
+| Voltages at rest | Q2 source 13.2 V, Q3 drain 10.4 V, Q15 collector 6.27 V | schematic [1] |
+
+## 3. Circuit
+
+All values: schematic [1]. Both channels use the same part names in the drawing.
+
+### Normal channel
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| R1, R2, C1 | 33 kΩ, 68 kΩ, 100 pF | High and Low input | yes |
+| C3, R6, R5, R7, R3 | 82 nF, 1 kΩ, 1 MΩ, 220 kΩ, 6.8 kΩ | To the first transistor | yes |
+| Q1, R9, R4, C4 | 2SK117, 12 kΩ, 1 kΩ, 47 pF | First transistor | yes |
+| C5, R36, C20, C26, R43 | 150 pF, 100 kΩ, 82 nF, 82 nF or 47 nF, 1 kΩ | Tone controls | yes |
+| Treble, Bass, Middle | 250 kΩ, 250 kΩ, 10 kΩ | Pots | yes |
+| Volume, C6, R10 | 1 MΩ, 330 pF | Volume and Bright | yes |
+| Q2, R8, R17, C10, R18 | 2SK117, 33 kΩ, 2.2 kΩ, 10 µF, 120 Ω | Second transistor | yes |
+
+### Effect channel
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| Q1, tone controls | as above, C26 with 47 nF | First transistor | yes |
+| Q2 | 2SK117 | Follower | yes, as a gain of 0.976 |
+| Q3, R23, R24, C43, R29, VR5, C11 | 2SK117, 15 kΩ, 4.7 kΩ, 1 µF, 330 Ω, 10 kΩ, 100 pF | Distortion | yes |
+| Two silicon diodes | behind C10, 82 nF | Clip what Q3 gives | yes |
+| Q4 | 2SK246 | Lets Distortion in as soon as its knob leaves 0 | yes, 300 Ω |
+| C12, R28, R27, R16, Volume, C5 | 82 nF, 10 kΩ twice, 100 kΩ, 1 MΩ, 220 pF | Volume and Bright | yes |
+| Q5, R80, R35 | 2SK117, 12 kΩ, 1 kΩ | Second transistor | yes |
+| Q15, Q16, R90, R93, R94 | 33 kΩ, 100 kΩ, 8.2 kΩ | A field effect and a bipolar transistor. They lift the signal for the speakers | yes |
+
+### Reverb and chorus
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| IC, R60, R64, R44, R37 | 4558 and two transistors, 47 kΩ, 680 Ω twice, 0.5 Ω | Pushes a current through the springs | yes |
+| Springs | type not named | | as in Fender's amps, see Caveats |
+| IC, R68, R72, VR6 | 4558, 56 kΩ, 1 kΩ, 10 kΩ | Behind the springs, Reverb | yes |
+| R115, C61, R120, C62, R125, C64 | 5.6 kΩ, 2.2 nF, 56 kΩ, 220 pF, 56 kΩ, 100 pF | Filter in front of the delay chip | yes |
+| MN3007 | 1024 steps in 512 pairs | Delay | yes |
+| R137, R136, R135, C75, C69, C70 | 8.2 kΩ each, 3.3 nF, 8.2 nF, 470 pF | Filter behind it | yes |
+| R111, R112, R113, C58 | 47 kΩ, 22 kΩ, 8.2 kΩ, 4.7 nF | Second filter | yes |
+| Oscillator, R140, R148, R149, R150, R153, VR7 | 10, 3.9, 220, 27, 39 kΩ, 100 kΩ | Slow wave for the clock. VR7 is the Speed knob | yes, with 76 kΩ for VR7. See Caveats |
+| Q9, Q10 | 2SK246 | Choose direct or delayed sound for the right speaker | yes, 300 Ω |
+
+### Power amps
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| R11, R38, R58, R70, R61, R59, R66 | 47 kΩ and 100 kΩ | Mix of channels, reverb and delay for each speaker | yes |
+| Q6, Q11 and what follows | gain 28 through 27 kΩ and 1 kΩ | Two power amps | yes, clean up to the edge of the supply |
+| Limit | 34.6 V at the output | Where the supply ends | derived |
+
+## 4. Controls
+
+| Control | Pot | Default | Mapping | Origin |
+|---|---|---|---|---|
+| Volume (both) | 1 MΩ linear | 40 % | divider | schematic |
+| Treble (both) | 250 kΩ linear | 50 % | divider | schematic |
+| Middle (both) | 10 kΩ linear | 50 % | resistance | schematic |
+| Bass (both) | 250 kΩ | 50 % | 15 % at half | schematic; the taper is ours |
+| Distortion | 10 kΩ | 0 % | gain of Q3, 15 % at half | schematic; the taper is ours |
+| Reverb | 10 kΩ linear | 20 % | divider | schematic |
+| Speed | 100 kΩ, 76 kΩ in our model | 40 % | one round in 387 to 94 ms, 15 % at half | schematic; the taper is ours |
+| Depth | 100 kΩ linear | 50 % | how far the clock moves | schematic |
+| Channel | the jack you use | Effect | | ours. The original has inputs for each channel |
+| Effect | Vibrato, Off, Chorus | Chorus | | schematic |
+| Bright (both) | switches | off | | schematic |
+| Input | High or Low | High | Low is a third | schematic |
+| Power | switch | on | takes the amp and its cabinet out | ours |
+
+Defaults are ours.
+
+Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Distortion and Reverb at 0 %, Effect off.
+
+Effect channel:
+
+| Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
+|---|---|---|---|---|---|---|---|---|
+| All at 50 % | -12.5 | -1.3 | 0.9 | -5.5 | -7.7 | 1.0 | 6.6 | -25.0 |
+| Bass 0 / 100 % | -24.7 / -6.2 | -12.3 / 1.9 | -6.6 / 1.2 | -6.4 / -7.0 | -5.7 / -8.2 | 1.7 / 0.9 | 6.8 / 6.6 | -25.0 / -25.0 |
+| Middle 0 / 100 % | -13.8 / -11.4 | -2.7 / -0.2 | -1.0 / 2.6 | -11.0 / -2.1 | -11.7 / -4.7 | -0.3 / 2.2 | 5.8 / 7.3 | -25.7 / -24.5 |
+| Treble 0 / 100 % | -10.9 / -13.8 | 0.4 / -2.8 | 3.2 / -1.0 | -2.1 / -6.6 | -8.4 / -3.9 | -7.5 / 5.3 | -6.9 / 11.3 | -41.1 / -19.6 |
+| Bright | -12.5 | -1.4 | 0.7 | -5.9 | -8.0 | 1.7 | 9.2 | -21.1 |
+| Low input | -22.2 | -11.0 | -8.8 | -15.2 | -17.4 | -8.8 | -3.1 | -34.8 |
+| Distortion 50 % | -10.1 | 5.3 | 9.6 | 3.9 | 1.9 | 10.4 | 15.5 | -17.8 |
+| Volume 100 % | -5.1 | 6.0 | 8.1 | 1.3 | -1.5 | 6.8 | 12.4 | -19.1 |
+
+Normal channel:
+
+| Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
+|---|---|---|---|---|---|---|---|---|
+| All at 50 % | -13.4 | -0.6 | 1.9 | -4.1 | -5.7 | 1.7 | 4.9 | -30.1 |
+| Bass 0 / 100 % | -25.4 / -7.5 | -11.1 / 2.0 | -4.6 / 1.8 | -4.2 / -5.7 | -3.9 / -6.1 | 2.3 / 1.7 | 5.0 / 4.9 | -30.1 / -30.1 |
+| Middle 0 / 100 % | -14.8 / -12.3 | -2.2 / 0.7 | -0.3 / 3.9 | -11.3 / -0.4 | -9.3 / -2.8 | 0.5 / 2.9 | 4.1 / 5.6 | -30.8 / -29.6 |
+| Treble 0 / 100 % | -12.3 / -14.5 | 0.7 / -1.8 | 3.9 / 0.3 | -1.2 / -4.4 | -7.4 / -1.8 | -7.0 / 5.8 | -8.2 / 9.1 | -45.5 / -25.1 |
+| Bright | -13.5 | -0.7 | 1.7 | -4.6 | -5.9 | 2.7 | 8.1 | -23.5 |
+
+A note of 0.2 V at the default settings peaks at -17.6 dBFS.
+
+Chorus, measured in the model:
+
+| Item | Value |
+|---|---|
+| Delay | 1.23 to 6.16 ms |
+| One round | 1.22 s |
+| Pitch | up to 27.5 cents up and down |
+| Delayed sound against the direct one | -1.7 dB at 100 Hz, +0.4 at 1 kHz, +3.2 at 3 kHz, -2.7 at 10 kHz |
+| Vibrato, one round | 387 ms at Speed 0, 241 ms at 50 %, 94 ms at 100 % |
+
+## 5. How our code models it
+
+| File | Role |
+|---|---|
+| `amps/gelo/GeloCircuit.*` | The circuit |
+| `amps/gelo/Gelo.cpp` | Knobs, layout |
+| `core/dsp/BucketBrigade.h` | The delay chip, as in [Saudade](../pedals/saudade.md) |
+| `core/dsp/Springs.*` | The springs, see the [index](README.md) |
+| `core/dsp/Section.h` | Field effect transistor with all of its regions, limits of the operational amplifiers |
+
+- The amp is cut only where nothing flows back, so no prediction is needed, unlike in the tube amps.
+- The oscillator of the chorus is calculated from its parts: it charges, falls and starts again as in the drawing. It stops when nobody plays, as the original does.
+- The 12.6 V supply that Q5, Q15 and Q16 share is part of the model, because they hear each other through it.
+- 192 kHz inside, at 48 kHz. The springs run at a quarter of that.
+- `AmpRig` tells the amp whether it has both sides to itself. If not, both speakers are averaged.
+
+| Constant | Value | Origin |
+|---|---|---|
+| 2SK117 | 13.7 mA/V², threshold -0.547 V | others [2]. Fits the 15 mS of the data sheet |
+| Its capacitances | 3 and 10 pF | manual, typical |
+| 2SK246, switched on | 300 Ω | ours, an estimate |
+| Highest output voltage | 34.6 V peak | derived from the supplies |
+| MN3007 | gain 1.35, bends towards 4 V, leaves 5 % of its charge behind | ours. With this gain the voltages of the service notes come out |
+| Clock | 7.86 µs times the logarithm of the voltage from the oscillator | derived from the drawing, fits the 2.5 to 12 µs of the service notes |
+| VR7 | 76 kΩ instead of 100 kΩ | derived: gives the 1.2 s of the service notes |
+
+At rest the source of Q2 has 13.0 V and the collector of Q15 6.2 V, against 13.2 and 6.27 V in the service notes.
+
+## 6. Checks
+
+`tests/AmpCircuitTests.cpp`, groups "Gelo", "Gelo circuit", "Gelo cost" and "Two speakers". References from `tests/spice/gelo.py`, where ngspice solves the way to the left speaker at once, plucked notes, without reverb.
+
+| Case | Settings | Difference to SPICE | Below 6 kHz |
+|---|---|---|---|
+| normal | Normal channel, Bright: Volume 40, Treble 60 | -44.7 dB | -45 dB |
+| effect | Effect channel, Bright: Volume 40, Treble 70, Middle 70, Bass 40 | -40.0 dB | -40 dB |
+| distortion | Effect channel: Volume 30, Distortion 70 | -36.1 dB | -36 dB |
+| full | Normal channel: Volume 100, Treble 70, Middle 80, Bass 60 | -28.6 dB | -29 dB |
+
+Knobs that are not named are at 50 %.
+
+| Check | Limit | Measured |
+|---|---|---|
+| Power at 1 kHz, below 12 % distortion, for each speaker | 54 to 90 W | 88 W |
+| Unwanted sound, Distortion 50 %, Volume 60 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -77 / -58 / -49 dB | -81 / -63 / -53 dB |
+| Chorus | 1.3 ± 0.2 to 6.1 ± 0.3 ms, one round in 1.2 ± 0.1 s, rests in silence | passes |
+| Sides | left and right differ with Chorus on, and are the same with a second amp or in mono | passes |
+| Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
+| CPU, stereo at 48 kHz, without a cabinet | 20 % of one core | 10.2 % on Linux, 11.8 % on Windows |
+| Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
+
+## 7. Caveats
+
+- Nobody has compared it with a real one, and nobody has judged it by ear yet.
+- **Speakers:** Roland's own speaker has no published curve. We use the Jensen C12N, also 12 inches in an open combo. The real one sounds different.
+- **Springs:** the service notes do not name them. We use the ones of the Fender amps, so tone and length of the reverb are an estimate. The original may be shorter and brighter.
+- **Speed of the chorus:** with all parts as printed, one round would take longer than the 1.2 s of the service notes. We made VR7 smaller to match the time.
+- **Noise:** the delay chip of a real one hisses. We leave that out.
+- In a room, the chorus is mixed by the air between two speakers. In headphones left and right stay apart, which sounds wider than the amp does.
+- The later JC-120 with a loop, and the 22 and 40 models, have other circuits.
+
+## 8. Sources
+
+1. Roland, Service Notes JC-120 and JC-160, fifth edition, 1982: https://music-electronics-forum.com/filedata/fetch?id=834969, the page with the circuit: https://music-electronics-forum.com/filedata/fetch?id=819115
+2. SPICE model of the 2SK117 in a thread at diyAudio: https://www.diyaudio.com/community/goto/post?id=3089980
+3. Springs: see the [index](README.md)

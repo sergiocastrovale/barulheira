@@ -1,0 +1,36 @@
+{
+  "name": "Olhar",
+  "width": 28.0,
+  "height": 13.24,
+  "title": "olhar",
+  "subtitle": "AMERICAN 100 WATT, HIGH GAIN",
+  "covering": [0.018, 0.01, 0.028],
+  "piping": [0.62, 0.6, 0.68],
+  "panel": [0.17, 0.055, 0.3],
+  "panel_height": 7.6,
+  "print": [0.93, 0.9, 0.97],
+  "letters": [0.7, 0.5, 0.95],
+  "title_size": 2.0,
+  "label_size": 0.58,
+  "knobs": [
+    { "id": "gain", "label": "GAIN", "x": -11.55, "y": -0.05 },
+    { "id": "bass", "label": "BASS", "x": -8.85, "y": -0.05 },
+    { "id": "middle", "label": "MIDDLE", "x": -6.15, "y": -0.05 },
+    { "id": "treble", "label": "TREBLE", "x": -3.45, "y": -0.05 },
+    { "id": "master", "label": "MASTER", "x": -0.75, "y": -0.05 },
+    { "id": "presence", "label": "PRESENCE", "x": 1.95, "y": -0.05 },
+    { "id": "clean_volume", "label": "CLEAN VOL.", "x": 6.15, "y": -0.05 },
+    { "id": "clean_bass", "label": "CLEAN BASS", "x": 8.85, "y": -0.05 },
+    { "id": "clean_treble", "label": "CLEAN TREB.", "x": 11.55, "y": -0.05 }
+  ],
+  "toggles": [
+    { "id": "power", "label": "POWER", "x": -11.55, "y": -3.6 },
+    { "id": "channel", "label": "CHANNEL", "x": -7.2, "y": -3.6, "positions": ["CLEAN", "BE", "HBE"] },
+    { "id": "bright", "label": "BRIGHT", "x": -3.45, "y": -3.6, "positions": ["220 PF", "OFF", "100 PF"] },
+    { "id": "voice", "label": "VOICE", "x": 0.4, "y": -3.6, "positions": ["DARK", "NORMAL", "FULL"] },
+    { "id": "fat", "label": "FAT", "x": 4.4, "y": -3.6 },
+    { "id": "c45", "label": "C45", "x": 7.3, "y": -3.6 },
+    { "id": "saturation", "label": "SATURATION", "x": 10.4, "y": -3.6 }
+  ],
+  "lamp": { "x": -9.6, "y": -3.6 }
+}

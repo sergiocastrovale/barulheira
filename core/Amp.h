@@ -22,7 +22,13 @@ public:
         ++speakerChanges;
     }
 
+    /** False while two amps share the two sides, or one drives the other. Then an amp with two speakers mixes them.
+        For the audio thread, before reset(). */
+    void setBothSides (bool both)                               { bothSides = both; }
+
 protected:
+    bool playsBothSides() const                                 { return bothSides; }
+
     /** Null until the first call of setSpeaker(). */
     const dsp::circuit::SpeakerLoad* getSpeaker() const         { return speaker; }
 
@@ -32,6 +38,7 @@ protected:
 private:
     std::atomic<const dsp::circuit::SpeakerLoad*> speaker { nullptr };
     std::atomic<int> speakerChanges { 0 };
+    bool bothSides = true;
 };
 
 /** What the rig and the user interface need to know about a kind of amp before one exists. */

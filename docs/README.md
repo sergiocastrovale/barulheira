@@ -3,7 +3,7 @@
 | Folder or file | What is in it | State |
 |---|---|---|
 | [pedals](pedals/README.md) | One file per pedal | 14 pedals, all built |
-| [amps](amps/README.md) | One file per amp. The real amps we want to follow, and which circuit drawings exist | 12 amps built |
+| [amps](amps/README.md) | One file per amp. The real amps we want to follow, and which circuit drawings exist | 16 amps built |
 | [cabs](cabs/README.md) | One file per cabinet, and how they are calculated. The real cabinets we want to follow | 12 cabinets built |
 | [neural-dsp.md](neural-dsp.md) | Which hardware the Neural DSP plugins are based on. Research only | December 2026 |
 

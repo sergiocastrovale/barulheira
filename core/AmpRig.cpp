@@ -238,6 +238,7 @@ void AmpRig::reset()
     {
         if (state->isPlaying())
         {
+            state->amp->setBothSides (wiring == Wiring::first || wiring == Wiring::second);
             state->amp->reset();
             state->padding.setDelay ((float) (ampLatency - state->amp->getLatency()));
         }

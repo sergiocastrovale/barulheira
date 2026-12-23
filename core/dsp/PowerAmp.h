@@ -198,6 +198,26 @@ struct Feedback
     Pair late (Pair volts, Pair upperGrids, Pair lowerGrids) const      { return volts - (upperGrids - lowerGrids) * Pair (gain); }
 };
 
+/** The same for amps with so much feedback, up to such high notes, that this is not enough.
+
+    The capacitance of the output transformer makes the volts at its windings follow the sum of all currents so far, and forget
+    them slowly. So the last movement of the winding goes on for a part, and the grids add a small one of their own.
+*/
+struct StrongFeedback : Feedback
+{
+    double memory;                          // how much of the last movement goes on
+
+    struct State { Pair winding { 0.0 }, between { 0.0 }; };
+
+    /** What to give to that input in the next step. */
+    Pair late (State& last, Pair volts, Pair upperGrids, Pair lowerGrids) const
+    {
+        const auto next = volts + (volts - last.winding) * Pair (memory) - last.between * Pair (gain);
+        last = { volts, upperGrids - lowerGrids };
+        return next;
+    }
+};
+
 /** The phase inverter of most amps, from its first grid to those of the power tubes: a long-tailed pair of triodes.
 
     An amp can add parts of its own between the nodes, which count as further states.

@@ -1,0 +1,38 @@
+{
+  "name": "Baile",
+  "width": 28.0,
+  "height": 13.24,
+  "title": "baile",
+  "subtitle": "AMERICAN 80 WATT, TWO CHANNELS",
+  "covering": [0.115, 0.006, 0.016],
+  "piping": [0.82, 0.78, 0.68],
+  "panel": [0.58, 0.57, 0.55],
+  "panel_height": 9.9,
+  "letters": [0.9, 0.82, 0.62],
+  "title_size": 1.4,
+  "label_size": 0.62,
+  "texts": [
+    { "text": "1", "x": -12.0, "y": 2.35, "size": 1.3 },
+    { "text": "2", "x": -12.0, "y": -0.85, "size": 1.3 }
+  ],
+  "knobs": [
+    { "id": "volume", "label": "VOLUME", "x": -9.0, "y": 2.35 },
+    { "id": "treble", "label": "TREBLE", "x": -5.7, "y": 2.35 },
+    { "id": "bass", "label": "BASS", "x": -2.4, "y": 2.35 },
+    { "id": "gain", "label": "GAIN", "x": -9.0, "y": -0.85 },
+    { "id": "lead_treble", "label": "TREBLE", "x": -5.7, "y": -0.85 },
+    { "id": "lead_middle", "label": "MIDDLE", "x": -2.4, "y": -0.85 },
+    { "id": "lead_bass", "label": "BASS", "x": 0.9, "y": -0.85 },
+    { "id": "lead_volume", "label": "VOLUME", "x": 4.2, "y": -0.85 },
+    { "id": "master", "label": "MASTER", "x": 8.2, "y": 0.75 },
+    { "id": "presence", "label": "PRESENCE", "x": 11.4, "y": 0.75 }
+  ],
+  "toggles": [
+    { "id": "power", "label": "POWER", "x": -12.0, "y": -4.05 },
+    { "id": "lead", "label": "CHANNEL", "x": -7.4, "y": -4.05, "positions": ["2", "1"] },
+    { "id": "bright", "label": "1: BRIGHT", "x": -3.2, "y": -4.05, "positions": ["ON", "OFF"] },
+    { "id": "lead_bright", "label": "2: BRIGHT", "x": 1.0, "y": -4.05, "positions": ["ON", "OFF"] },
+    { "id": "shift", "label": "2: SHIFT", "x": 5.2, "y": -4.05, "positions": ["ON", "OFF"] }
+  ],
+  "lamp": { "x": -10.1, "y": -4.05 }
+}

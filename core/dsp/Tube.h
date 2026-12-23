@@ -82,7 +82,17 @@ struct TriodeType
         return type;
     }
 
+    /** 5751, a 12AX7 with less gain, fitted to the curves in General Electric's data sheet ETX-245A of 1952. Those do not show the
+        grid current, so that is the one of the ECC83. With two, both halves of the tube are in parallel. */
+    static const TriodeType& tube5751()     { static const TriodeType type = tube5751 (1.0); return type; }
+    static const TriodeType& two5751()      { static const TriodeType type = tube5751 (2.0); return type; }
+
 private:
+    static TriodeType tube5751 (double count)
+    {
+        return { { count * 2.17e-3, 2.329, 1.147, -12.0, 20.0 }, { count * 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 76.94, count * 8.025e-8 };
+    }
+
     static TriodeType ecc81 (double count)
     {
         return { { count * 2.1e-3, 0.7384, 1.605, -30.0, 30.0 }, { count * 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 56.62, count * 8.025e-8 };

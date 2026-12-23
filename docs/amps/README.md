@@ -16,6 +16,10 @@ One file per amp that is built:
 | [motim.md](motim.md) | Motim | EVH 5150 III, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
 | [marco.md](marco.md) | Marco | Mesa/Boogie Mark IIC+, 100 W, with equalizer | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
 | [estrela.md](estrela.md) | Estrela | Mesa/Boogie Lone Star, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
+| [cordel.md](cordel.md) | Cordel | Dumble Steel String Singer #002, 100 W | Good for the circuit and the voltages: a builder's drawing and his measured layout. They disagree about one capacitor. Medium for the transformer |
+| [olhar.md](olhar.md) | Olhar | Friedman BE-100, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
+| [baile.md](baile.md) | Baile | Bogner Shiva with EL34, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
+| [gelo.md](gelo.md) | Gelo | Roland JC-120, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
 
 None of them has been compared with a real unit.
 
@@ -25,12 +29,13 @@ None of them has been compared with a real unit.
 
 | | Connection |
 |---|---|
-| One amp | Plays both sides and keeps them apart |
+| One amp | Plays both sides and keeps them apart. Gelo, which has two speakers, puts one on each side |
 | Two amps, mono | One after the other: amp 1, its cabinet, amp 2, its cabinet. Level of amp 1 sets how hard it drives amp 2 |
 | Two amps, stereo | Side by side: amp 1 hears and plays the left side, amp 2 the right side. The guitar has to be on both, as it is when the track records one mono input |
 
 - For one amp straight into the other, choose "No cabinet" for the first.
 - An amp that is off counts as not there: the other one plays both sides.
+- Next to or behind another amp, and on a mono track, Gelo's two speakers are mixed into one.
 - A second amp of the same kind starts as a copy of the first, with all knobs, the cabinet and the microphone. After that they are independent.
 - A preset with two amps also stores mono or stereo. All other presets leave that alone.
 - One amp delays the sound by 4 samples at 48 kHz, two by 8, which is 0.17 ms.
@@ -39,7 +44,7 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Vidro, Maresia, Quintal, Protesto and Estrela. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Vidro, Maresia, Quintal, Protesto, Estrela, Cordel and Gelo. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -102,15 +107,22 @@ These have the preamp, the power amp and the values. We can start from them.
 | Fender Princeton Reverb | Morgan Suite X, as the ancestor of the PR12 | Added by us | [Fender factory drawing](https://schematicheaven.net/fenderamps/princeton_reverb_aa1164_schem.pdf), AA1164 |
 | EVH 5150 III, 100 W | Gojira X | Community | [Fender service drawing](https://el34world.com/charts/Schematics/files/Fender/Fender_evh_5150iii_amphead_schematics.pdf), 2006, four pages, with voltages at 66 test points and the test conditions |
 
-## Drawing exists, not checked yet
+## Drawing found, harder to read
 
-| Amp | In plugin | Link to the plugin | What there is |
+Built all the same. The file of each amp says what we had to assume.
+
+| Amp | In plugin | Link to the plugin | Drawing |
 |---|---|---|---|
-| Dumble Steel String Singer #002 | John Mayer X | Official | [Layout and reference drawings by a builder](https://github.com/colganr/steel-string-singer-sn-002), without a licence. Forum members report errors in older drawings |
-| Bogner Shiva | Nolly X, Mateus Asato | Community, Artist | A drawing by hand, listed at [Elektrotanya](https://elektrotanya.com/bogner_shiva._hand_drawn_sch.pdf/download.html). Not of the 20th Anniversary version |
-| Friedman BE-100 | Misha Mansoor X, Plini X | Community | "V2 rev 1.5", listed at [Elektrotanya](https://elektrotanya.com/freidman_be100_-v2_rev1.5_amplifier_sch.pdf/download.html) |
-| Roland JC-120 | Cory Wong X, Plini X | Community | Service pages listed at ManualsLib. Transistors, no tubes |
-| Darkglass B7K Ultra and Vintage Ultra | Darkglass Ultimate | Official | An unconfirmed drawing of the older B7K. These are pedals, so they would join the pedals |
+| Dumble Steel String Singer #002 | John Mayer X | Official | [Drawing and layout by a builder](https://github.com/colganr/steel-string-singer-sn-002), without a licence. Forum members report errors in older drawings |
+| Bogner Shiva | Nolly X, Mateus Asato | Community, Artist | [Drawn by hand](https://elektrotanya.com/bogner_shiva._hand_drawn_sch.pdf/download.html) and [redrawn](https://elektrotanya.com/bogner_shiva_sch.pdf/download.html). Not the 20th Anniversary version |
+| Friedman BE-100 | Misha Mansoor X, Plini X | Community | ["V2 rev 1.5"](https://elektrotanya.com/freidman_be100_-v2_rev1.5_amplifier_sch.pdf/download.html), 2011 |
+| Roland JC-120 | Cory Wong X, Plini X | Community | [Roland service notes](https://music-electronics-forum.com/filedata/fetch?id=834969), 1982. Transistors, no tubes |
+
+## Not built
+
+| Pedal | In plugin | Why |
+|---|---|---|
+| Darkglass B7K Ultra and Vintage Ultra | Darkglass Ultimate | Only an unconfirmed drawing of the older B7K exists. Left out by choice |
 
 ## No drawing found: skipped
 
@@ -120,7 +132,7 @@ An honest copy is not possible without a drawing or a real unit to measure, so t
 |---|---|
 | Morgan AC20 | Vox AC30, its declared ancestor. Several drawings exist |
 | Morgan PR12 | Fender Princeton Reverb, its declared ancestor. [Drawing](https://schematicheaven.net/fenderamps/princeton_reverb_aa1164_schem.pdf) opened |
-| Morgan SW50R | Dumble Steel String Singer, if its drawing holds up |
+| Morgan SW50R | Dumble Steel String Singer, built as [Cordel](cordel.md) |
 | Tone King Imperial MKII | Fender Deluxe Reverb for the rhythm channel only |
 | Two-Rock Signature #83 | None. A prototype |
 | Fortin Nameless | Marshall 2203, only a distant relative |

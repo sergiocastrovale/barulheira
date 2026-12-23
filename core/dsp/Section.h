@@ -279,6 +279,52 @@ struct Jfet
     double beta, threshold;     // A/V^2, V
 };
 
+/** The channel of a field effect transistor: up to the pinch-off like a resistor, beyond it almost a constant current. For drains above the source. */
+struct FetChannel
+{
+    double beta, perVolt;                               // A/V^2, rise of the current with the voltage across it
+
+    struct Result { Pair current, perGate, perDrain; };
+
+    /** gate: volts above the threshold. */
+    Result at (Pair gate, Pair drain) const
+    {
+        const auto open = max (gate, Pair (0.0)), used = min (drain, open), longer = Pair (1.0) + Pair (perVolt) * drain;
+        const auto flat = Pair (beta) * used * (open + open - used);
+        return { flat * longer, Pair (2.0 * beta) * used * longer, Pair (2.0 * beta) * (open - used) * longer + flat * Pair (perVolt) + Pair (1.0e-9) };
+    }
+};
+
+/** N-channel junction FET at any voltage. Ports: gate - source, with the current of a gate that is too positive, and drain - source. */
+struct WholeJfet
+{
+    static constexpr size_t ports = 2;
+    static constexpr double saturation = 1.0e-14;
+
+    WholeJfet (double beta, double thresholdVolts, double perVolt) : channel { beta, perVolt }, threshold (thresholdVolts), junction (1.0, saturation) {}
+
+    void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        const auto gate = junctionExp (v[0] * Pair (1.0 / thermalVoltage)) * Pair (saturation);
+        s.current[0] = gate - Pair (saturation);
+        s.slope[0][0] = gate * Pair (1.0 / thermalVoltage) + Pair (1.0e-12);
+        s.slope[0][1] = Pair (0.0);
+
+        // Drain and source look the same. When the drain is the lower one, it takes the part of the source.
+        const auto zero = Pair (0.0), upsideDown = zero - v[1];
+        const auto c = channel.at (v[0] - Pair (threshold) + max (upsideDown, zero), abs (v[1]));
+        s.current[1] = withSign (c.current, v[1]);
+        s.slope[1][0] = withSign (c.perGate, v[1]);
+        s.slope[1][1] = c.perDrain + max (withSign (c.perGate, upsideDown), zero);
+    }
+
+    void limit (Pair* next, const Pair* last) const     { next[0] = limitJunction (junction, next[0], last[0]); }
+
+    FetChannel channel;
+    double threshold;
+    JunctionLimit junction;
+};
+
 /** An inverter of a CMOS logic chip, used as an amplifier: one transistor pulls the output up, one pulls it down,
     and both are always partly on. Ports: input - ground, without a current, and output - ground. */
 struct CmosInverter
@@ -287,7 +333,8 @@ struct CmosInverter
 
     void evaluate (const Pair* v, Slopes<2>& s) const
     {
-        const auto down = half (v[0], v[1]), up = half (Pair (supply) - v[0], Pair (supply) - v[1]);
+        const FetChannel channel { beta, perVolt };
+        const auto down = channel.at (v[0] - Pair (threshold), v[1]), up = channel.at (Pair (supply) - v[0] - Pair (threshold), Pair (supply) - v[1]);
         s.current[0] = Pair (0.0);
         s.current[1] = down.current - up.current;
         s.slope[0][0] = s.slope[0][1] = Pair (0.0);
@@ -299,16 +346,6 @@ struct CmosInverter
     void limit (Pair* next, const Pair*) const          { next[1] = max (min (next[1], Pair (supply + 0.5)), Pair (-0.5)); }
 
     double supply, beta, threshold, perVolt;            // V, A/V^2, V, rise of the current with the voltage across a transistor
-
-private:
-    struct Half { Pair current, perGate, perDrain; };
-
-    Half half (Pair gate, Pair drain) const
-    {
-        const auto open = max (gate - Pair (threshold), Pair (0.0)), used = min (drain, open), longer = Pair (1.0) + Pair (perVolt) * drain;
-        const auto flat = Pair (beta) * used * (open + open - used);
-        return { flat * longer, Pair (2.0 * beta) * used * longer, Pair (2.0 * beta) * (open - used) * longer + flat * Pair (perVolt) + Pair (1.0e-9) };
-    }
 };
 
 /** Bipolar transistor. Two ports, for a PNP: emitter to base, with the base current, and collector to base, with

@@ -2,11 +2,15 @@
 
 #include "CircuitTesting.h"
 
+#include "amps/baile/BaileCircuit.h"
 #include "amps/bloco/BlocoCircuit.h"
+#include "amps/cordel/CordelCircuit.h"
 #include "amps/estrela/EstrelaCircuit.h"
+#include "amps/gelo/GeloCircuit.h"
 #include "amps/lava/LavaCircuit.h"
 #include "amps/marco/MarcoCircuit.h"
 #include "amps/motim/MotimCircuit.h"
+#include "amps/olhar/OlharCircuit.h"
 #include "amps/palito/PalitoCircuit.h"
 #include "amps/protesto/ProtestoCircuit.h"
 #include "amps/quintal/QuintalCircuit.h"
@@ -289,6 +293,144 @@ void estrelaCircuit (double)
                                           { "full", { { usual, C::Channel { 1.0, 0.8, 0.8, 0.5, 1.0, 1.0, 0.0 } }, 1.0, true, true, 0, { false, false }, nullptr }, -21.0 } }, 1);
 }
 
+void cordelCircuit (double)
+{
+    using C = CordelCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.6, 0.5, 0.4, 0.0, 0.0, 0.5, 4, 4, false, true, false, false, nullptr });
+    restsAt ("Cordel", amp.getRest(), { 438.0, 435.0, 406.3, 341.6, 336.9, 388.9 }, 34.6);
+    power<C> ("Cordel", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 0.0, 0.0, 1.0, 6, 6, false, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("cordel", { { "clean", { 0.5, 0.6, 0.5, 0.4, 0.0, 0.0, 0.5, 4, 4, false, true, false, false, nullptr }, -30.0 },
+                                         { "mic", { 0.6, 0.5, 0.5, 0.6, 0.0, 0.0, 0.6, 2, 2, true, false, true, true, nullptr }, -32.0 },
+                                         { "loud", { 0.7, 0.6, 0.6, 0.5, 0.0, 0.0, 0.7, 5, 5, true, false, false, false, nullptr }, -37.0 },
+                                         { "full", { 1.0, 0.8, 0.7, 0.5, 0.0, 0.0, 1.0, 6, 6, true, true, false, true, nullptr }, -23.0 } }, 1);
+}
+
+void olharCircuit (double)
+{
+    using C = OlharCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, C::clean, C::bright100, C::normal, false, false, false, nullptr });
+    restsAt ("Olhar", amp.getRest(), { 470.0, 469.0, 324.4, 272.8, 248.4 }, 31.9);
+    power<C> ("Olhar", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, C::clean, C::brightOff, C::normal, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("olhar", { { "clean", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, C::clean, C::bright100, C::normal, false, false, false, nullptr }, -41.0 },
+                                        { "crunch", { 0.4, 0.4, 0.7, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, C::be, C::brightOff, C::full, false, true, false, nullptr }, -42.0 },
+                                        { "lead", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, C::be, C::brightOff, C::dark, true, false, false, nullptr }, -32.0 },
+                                        { "full", { 1.0, 0.6, 0.8, 0.7, 1.0, 0.8, 0.5, 0.5, 0.5, C::hbe, C::brightOff, C::normal, false, false, true, nullptr }, -28.0 } }, 1);
+}
+
+void baileCircuit (double)
+{
+    using C = BaileCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, true, false, false, nullptr });
+    restsAt ("Baile", amp.getRest(), { 490.0, 488.3, 386.8, 317.2, 293.4 }, 33.9);
+    power<C> ("Baile", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, false, false, false, false, r }; }, 80.0, { 75.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("baile", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, true, false, false, nullptr }, -38.0 },
+                                        { "shift", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.5, 0.5, 0.4, 0.5, true, false, false, true, nullptr }, -30.0 },
+                                        { "lead", { 0.5, 0.5, 0.5, 0.8, 0.6, 0.5, 0.5, 0.6, 0.5, 0.5, true, false, true, false, nullptr }, -29.0 },
+                                        { "full", { 0.5, 0.5, 0.5, 1.0, 0.7, 0.8, 0.6, 1.0, 1.0, 0.8, true, false, false, false, nullptr }, -23.0 } }, 1);
+}
+
+/** SPICE has only the first speaker. */
+struct FirstSpeaker : GeloCircuit
+{
+    circuit::Pair process (circuit::Pair in)
+    {
+        std::array<double, 2> volts;
+        GeloCircuit::process (in).store (volts.data());
+        return circuit::Pair (volts[0]);
+    }
+};
+
+void geloCircuit (double)
+{
+    using C = FirstSpeaker;
+    constexpr auto off = C::off;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, true, false, false, false, off, false });
+    checkNear (amp.getRest()[0], 13.2, 0.4, "volts at the source of Q2, by the service notes");
+    checkNear (amp.getRest()[1], 6.27, 0.2, "volts at the collector of Q15, by the service notes");
+
+    // It is measured into 8 ohms, and power() counts as if it were 16.
+    power<C> ("Gelo", [] (Load) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, true, false, false, false, off, false }; }, 30.0, { 27.0, 45.0 }, 75.0);
+    circuitAgainstSpice<C> ("gelo", { { "normal", { 0.4, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, false, true, false, false, off, false }, -42.0 },
+                                       { "effect", { 0.5, 0.5, 0.5, 0.5, 0.4, 0.7, 0.7, 0.4, 0.0, 0.0, 0.5, 0.5, true, false, true, false, off, false }, -37.0 },
+                                       { "distortion", { 0.5, 0.5, 0.5, 0.5, 0.3, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, 0.5, true, false, false, false, off, false }, -33.0 },
+                                       { "full", { 1.0, 0.7, 0.8, 0.6, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, false, false, false, false, off, false }, -26.0 } }, 1);
+
+    // The chorus, as long as something is heard. The service notes give a period of 1.2 s and the clock 2.5 to 12 us long, so 1.3 to 6.1 ms.
+    amp.reset ({ 0.5, 0.5, 0.5, 0.5, 0.4, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, true, false, false, false, C::chorus, false });
+    const auto play = [&amp] (double seconds, double volts, auto&& each)
+    {
+        for (int i = 0; i < (int) (seconds * C::wantedRate); ++i)
+        {
+            amp.process (Pair (volts * std::sin (juce::MathConstants<double>::twoPi * 220.0 * i / C::wantedRate)));
+            each (i / C::wantedRate, amp.getDelay());
+        }
+    };
+
+    auto shortest = 1.0, longest = 0.0, last = 0.0;
+    std::vector<double> rises;
+    play (2.0, 0.05, [] (double, double) {});
+    play (6.0, 0.05, [&] (double time, double late)
+    {
+        shortest = juce::jmin (shortest, late);
+        longest = juce::jmax (longest, late);
+        if (last > 0.0 && last < 0.003 && late >= 0.003)
+            rises.push_back (time);
+        last = late;
+    });
+    checkNear (1000.0 * shortest, 1.3, 0.2, "shortest delay of the chorus in ms");
+    checkNear (1000.0 * longest, 6.1, 0.3, "longest delay of the chorus in ms");
+    check (rises.size() > 2, "the chorus moves");
+    checkNear (rises.size() < 2 ? 0.0 : (rises.back() - rises.front()) / (double) (rises.size() - 1), 1.2, 0.1, "seconds for one round of the chorus");
+
+    play (2.0, 0.0, [] (double, double) {});
+    shortest = 1.0;
+    longest = 0.0;
+    play (1.0, 0.0, [&] (double, double late) { shortest = juce::jmin (shortest, late); longest = juce::jmax (longest, late); });
+    check (longest - shortest < 1.0e-4, "the chorus rests when nobody plays");
+}
+
+/** An amp with two speakers uses both sides only while it has them to itself. */
+void twoSpeakers (double)
+{
+    constexpr auto rate = 48000.0;
+    constexpr int length = 48000;
+    const auto play = [&] (barulheira::AmpRig::Choices amps, const Settings& settings, int channels)
+    {
+        auto audio = sine (rate, channels, 1.0, 330.0, -26.0);
+        Rig rig ({}, rate, channels, 128, settings);
+        rig.plugin.setBoard ({ barulheira::AmpRig::id }, amps);
+        rig.plugin.prepareToPlay (rate, 128);
+        rig.run (audio);
+        return audio;
+    };
+    const auto width = [&] (const Buffer& audio)
+    {
+        Buffer difference (1, length);
+        difference.copyFrom (0, 0, audio, 0, 0, length);
+        difference.addFrom (0, 0, audio, 1, 0, length, -1.0f);
+        return toDb (difference.getRMSLevel (0, length / 2, length / 2) / audio.getRMSLevel (0, length / 2, length / 2));
+    };
+
+    const juce::String cab ("c12n_2x12");
+    const auto one = Rig::ampAt ("amp1_gelo", cab);
+    const barulheira::AmpRig::Choices two { one[0], Rig::ampAt ("amp2_vidro", cab)[1] };
+    const Settings chorus { { "amp1_gelo_effect", 2.0f }, { "mono", 0.0f } }, none { { "amp1_gelo_effect", 1.0f }, { "mono", 0.0f } };
+
+    check (width (play (one, chorus, 2)) > -6.0, "the chorus of Gelo is wide");
+    check (width (play (one, with (chorus, { { "mono", 1.0f } }), 2)) > -6.0, "also from a guitar that is mono");
+    const auto plain = width (play (one, none, 2));
+    check (plain < -25.0, "without it both speakers play almost the same: " + juce::String (plain, 1) + " dB");
+
+    // Side by side with another amp its own two speakers are heard together, like on a mono track.
+    const auto beside = play (two, chorus, 2), single = play (one, chorus, 1);
+    check (std::abs (toDb (beside.getRMSLevel (0, length / 2, length / 2) / single.getRMSLevel (0, length / 2, length / 2))) < 0.1, "beside another amp it mixes its speakers");
+    check (width (play (two, with (chorus, { { "mono", 1.0f } }), 2)) < -100.0, "in a row with another amp both sides are the same");
+}
+
 //==============================================================================
 /** The springs against what is published about them. */
 void springs (double)
@@ -396,6 +538,7 @@ struct AmpTest
         float value;                                        // what it is changed to
         Settings around {};                                 // where that matters
         double limitDb = -60.0;                             // of the click
+        double hertz = 220.0;                               // of a tone that hears it
     };
     std::vector<Switch> switches;
 };
@@ -458,7 +601,23 @@ const std::vector<AmpTest>& ampsToTest()
                                { "gain2", 100.0f }, { "treble2", 100.0f }, { "middle2", 100.0f }, { "bass2", 100.0f }, { "presence2", 100.0f }, { "master2", 100.0f }, { "reverb2", 100.0f },
                                { "drive", 100.0f }, { "second", 1.0f } },
             { { 440.0, -70.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 20.0, 1, -60.0, 5.0 },
-          { { "second", 1.0f }, { "gain2", 60.0f }, { "drive", 70.0f }, { "master2", 50.0f }, { "reverb1", 0.0f }, { "reverb2", 0.0f } }, { { "second", 1.0f }, { "drive_on", 0.0f, { { "second", 1.0f } }, -54.0 }, { "thick", 2.0f, { { "second", 1.0f } } }, { "half1", 1.0f } } } };
+          { { "second", 1.0f }, { "gain2", 60.0f }, { "drive", 70.0f }, { "master2", 50.0f }, { "reverb1", 0.0f }, { "reverb2", 0.0f } }, { { "second", 1.0f }, { "drive_on", 0.0f, { { "second", 1.0f } }, -54.0 }, { "thick", 2.0f, { { "second", 1.0f } } }, { "half1", 1.0f } } },
+        { "Cordel", cordelCircuit,
+          { "amp1_cordel", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb_send", 100.0f }, { "reverb_return", 100.0f }, { "level", 100.0f }, { "high", 6.0f }, { "low", 6.0f }, { "bright", 1.0f } },
+            { { 440.0, -90.0 }, { 1318.5, -61.0 }, { 2637.0, -42.0 } }, 20.0, 1, -60.0, 5.0 },
+          { { "volume", 80.0f }, { "level", 80.0f }, { "reverb_send", 0.0f } }, { { "bright", 1.0f }, { "deep", 1.0f, {}, -45.0 }, { "microphone", 1.0f }, { "mid", 1.0f }, { "high", 6.0f }, { "low", 0.0f } } },
+        { "Olhar", olharCircuit,
+          { "amp1_olhar", {}, { { "gain", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "master", 100.0f }, { "presence", 100.0f }, { "clean_volume", 100.0f }, { "clean_bass", 100.0f }, { "clean_treble", 100.0f }, { "channel", 2.0f } },
+            { { 440.0, -56.0 }, { 1318.5, -49.0 }, { 2637.0, -37.0 } }, 20.0, 1, -60.0, 7.0 },
+          { { "gain", 70.0f } }, { { "channel", 0.0f }, { "channel", 2.0f, {}, -43.0 }, { "bright", 0.0f, { { "channel", 0.0f } } }, { "voice", 0.0f, {}, -60.0, 3000.0 }, { "voice", 2.0f }, { "fat", 1.0f }, { "c45", 1.0f }, { "saturation", 1.0f } } },
+        { "Baile", baileCircuit,
+          { "amp1_baile", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "gain", 100.0f }, { "lead_treble", 100.0f }, { "lead_middle", 100.0f }, { "lead_bass", 100.0f }, { "lead_volume", 100.0f }, { "master", 100.0f }, { "presence", 100.0f } },
+            { { 440.0, -58.0 }, { 1318.5, -45.0 }, { 2637.0, -23.0 } }, 20.0, 1, -60.0, 5.0 },
+          { { "gain", 70.0f } }, { { "lead", 0.0f }, { "bright", 1.0f, { { "lead", 0.0f } } }, { "lead_bright", 1.0f }, { "shift", 1.0f, {}, -52.0 } } },
+        { "Gelo", geloCircuit,
+          { "amp1_gelo", { { "effect", 1.0f } }, { { "normal_volume", 100.0f }, { "normal_treble", 100.0f }, { "normal_middle", 100.0f }, { "normal_bass", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "distortion", 100.0f }, { "reverb", 100.0f }, { "speed", 100.0f }, { "depth", 100.0f }, { "effect", 1.0f } },
+            { { 440.0, -77.0 }, { 1318.5, -58.0 }, { 2637.0, -49.0 } }, 20.0, 1, -31.0, 2.0 },      // the coupling capacitors of the second speaker differ a little
+          { { "effect", 1.0f }, { "volume", 60.0f }, { "distortion", 50.0f }, { "reverb", 0.0f } }, { { "effect_channel", 0.0f }, { "bright", 1.0f }, { "normal_bright", 1.0f, { { "effect_channel", 0.0f } } }, { "low", 1.0f }, { "effect", 2.0f } } } };
     return tests;
 }
 
@@ -500,11 +659,22 @@ void directions (const AmpTest& t)
                         { "more treble", "presence1", 3000, 300, { { "second", 0.0f } } }, { "more", "gain2", 300, 0, { { "second", 1.0f } } },
                         { "more", "master2", 300, 0, { { "second", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "second", 1.0f } } },
                         { "more middle", "middle2", 700, 100, { { "second", 1.0f } } }, { "more treble", "treble2", 3000, 300, { { "second", 1.0f } } },
-                        { "more treble", "presence2", 3000, 300, { { "second", 1.0f } } }, { "more", "drive", 300, 0, { { "second", 1.0f } } } } } };
+                        { "more treble", "presence2", 3000, 300, { { "second", 1.0f } } }, { "more", "drive", 300, 0, { { "second", 1.0f } } } } },
+        { "Cordel",   { { "more", "volume", 300, 0 }, { "more", "level", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more", "middle", 300, 0 }, { "more treble", "treble", 3000, 300 },
+                        { "more treble", "high", 3000, 300 }, { "more bass", "low", 100, 700 } } },
+        { "Olhar",    { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
+                        { "more treble", "presence", 3000, 300 }, { "more", "clean_volume", 300, 0, { { "channel", 0.0f } } }, { "more bass", "clean_bass", 100, 700, { { "channel", 0.0f } } },
+                        { "more treble", "clean_treble", 3000, 300, { { "channel", 0.0f } } } } },
+        { "Baile",    { { "more", "volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } },
+                        { "more", "gain", 300, 0 }, { "more", "lead_volume", 300, 0 }, { "more bass", "lead_bass", 100, 700 }, { "more middle", "lead_middle", 700, 100 },
+                        { "more treble", "lead_treble", 3000, 300 }, { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 } } },
+        { "Gelo",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "distortion", 300, 0 },
+                        { "more", "normal_volume", 300, 0, { { "effect_channel", 0.0f } } }, { "more bass", "normal_bass", 100, 700, { { "effect_channel", 0.0f } } },
+                        { "more middle", "normal_middle", 700, 100, { { "effect_channel", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "effect_channel", 0.0f } } } } } };
 
     constexpr auto rate = 48000.0;
     Settings dry;
-    for (const auto* reverb : { "reverb", "reverb1", "reverb2" })
+    for (const auto* reverb : { "reverb", "reverb1", "reverb2", "reverb_return" })
         if (t.subject.loudest.contains (reverb))
             dry[reverb] = 0.0f;
 
@@ -517,7 +687,9 @@ void directions (const AmpTest& t)
             return analyse (audio, rate, hz, 0.2).levelDb;
         };
         const auto tilt = [&] (float position) { return level (position, d.hertz) - (d.against > 0.0 ? level (position, d.against) : 0.0); };
-        const auto top = juce::String (d.id) == "tone" ? 5.0f : 90.0f, bottom = juce::String (d.id) == "tone" ? 0.0f : 10.0f;
+        const juce::String knob (d.id);
+        const auto steps = knob == "tone" ? 5.0f : t.name == "Cordel" && (knob == "high" || knob == "low") ? 6.0f : 0.0f;      // of a rotary switch
+        const auto top = steps > 0.0f ? steps : 90.0f, bottom = steps > 0.0f ? 0.0f : 10.0f;
         const auto change = tilt (top) - tilt (bottom);
         check (change > 2.0, juce::String (d.id) + " of " + t.name + " turned up gives " + d.what + ": " + juce::String (change, 1) + " dB");
     }
@@ -531,6 +703,13 @@ void ampChecks (const AmpTest& t, double rate)
 
     if (t.name == "Marco")          // with this and Volume both high it oscillates at about 20 Hz, like its drawing in SPICE. It must survive that
         robustness (s.id, rate, with (s.loudest, { { "lead_drive", 100.0f } }));
+
+    if (t.name == "Gelo")
+        for (const auto effect : { 0.0f, 2.0f })
+        {
+            robustness (s.id, rate, with (s.loudest, { { "effect", effect } }));
+            silence (s.id, rate, with (s.loudest, { { "effect", effect } }));
+        }
 
     silence (s.id, rate, s.loudest);
     blockSizeIndependence (s.id, rate, s.typical, 1.0e-6);
@@ -546,10 +725,9 @@ void ampChecks (const AmpTest& t, double rate)
     }
 
     // A switch changes the sound, and is quiet itself.
-    const auto dry = sine (rate, 1, 0.5, 220.0, -30.0);
-
-    for (const auto& [id, value, around, clickLimit] : t.switches)
+    for (const auto& [id, value, around, clickLimit, hertz] : t.switches)
     {
+        const auto dry = sine (rate, 1, 0.5, hertz, -30.0);
         const auto settings = with (s.typical, around);
         auto before = dry, after = dry;
         Rig (s.id, rate, 1, 128, settings).run (before);
@@ -583,7 +761,7 @@ void ampChecks (const AmpTest& t, double rate)
 
 std::vector<TestGroup> ampCircuitTests()
 {
-    std::vector<TestGroup> groups { { "Tubes", {}, tubes }, { "Springs", {}, springs }, { "Tremolos", {}, tremolos } };
+    std::vector<TestGroup> groups { { "Tubes", {}, tubes }, { "Springs", {}, springs }, { "Tremolos", {}, tremolos }, { "Two speakers", {}, twoSpeakers } };
 
     for (const auto& t : ampsToTest())
     {

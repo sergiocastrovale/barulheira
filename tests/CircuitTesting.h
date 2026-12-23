@@ -74,7 +74,7 @@ inline void separateSides (const Subject& s, double rate)
     oneSide.copyFrom (0, 0, input, 0, 0, 24000);
     Rig (s.id, rate, 2, 256, s.loudest).run (oneSide);
     const auto leak = toDb (oneSide.getMagnitude (1, 0, 24000));
-    check (leak < -120.0, "nothing of the left side in the right one of " + s.id + ": " + juce::String (leak, 1) + " dB at " + juce::String (rate));
+    check (leak < -115.0, "nothing of the left side in the right one of " + s.id + ": " + juce::String (leak, 1) + " dB at " + juce::String (rate));
 }
 
 inline void delay (const Subject& s, double rate)

@@ -1,0 +1,34 @@
+{
+  "name": "Cordel",
+  "width": 28.0,
+  "height": 13.24,
+  "title": "cordel",
+  "subtitle": "AMERICAN 100 WATT, CLEAN",
+  "covering": [0.075, 0.03, 0.012],
+  "piping": [0.86, 0.76, 0.56],
+  "panel": [0.8, 0.66, 0.44],
+  "panel_height": 7.6,
+  "print": [0.03, 0.014, 0.006],
+  "letters": [0.9, 0.72, 0.4],
+  "title_size": 2.0,
+  "label_size": 0.58,
+  "knobs": [
+    { "id": "volume", "label": "VOLUME", "x": -11.55, "y": -0.4 },
+    { "id": "treble", "label": "TREBLE", "x": -8.95, "y": -0.4 },
+    { "id": "middle", "label": "MIDDLE", "x": -6.35, "y": -0.4 },
+    { "id": "bass", "label": "BASS", "x": -3.75, "y": -0.4 },
+    { "id": "high", "label": "HIGH", "x": -0.45, "y": -0.4, "positions": ["1", "2", "3", "4", "5", "6", "7"] },
+    { "id": "low", "label": "LOW", "x": 3.05, "y": -0.4, "positions": ["1", "2", "3", "4", "5", "6", "7"] },
+    { "id": "reverb_send", "label": "SEND", "x": 6.35, "y": -0.4 },
+    { "id": "reverb_return", "label": "RETURN", "x": 8.95, "y": -0.4 },
+    { "id": "level", "label": "LEVEL", "x": 11.55, "y": -0.4 }
+  ],
+  "toggles": [
+    { "id": "power", "label": "POWER", "x": -11.55, "y": -3.75 },
+    { "id": "bright", "label": "BRIGHT", "x": -6.35, "y": -3.75 },
+    { "id": "deep", "label": "DEEP", "x": -3.75, "y": -3.75 },
+    { "id": "microphone", "label": "INPUT", "x": -0.45, "y": -3.75, "positions": ["MIC", "GUITAR"] },
+    { "id": "mid", "label": "MID", "x": 3.05, "y": -3.75 }
+  ],
+  "lamp": { "x": -9.4, "y": -3.75 }
+}

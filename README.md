@@ -35,6 +35,10 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 | **[Motim](docs/amps/motim.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
 | **[Marco](docs/amps/marco.md)** | Mesa/Boogie Mark IIC+ | Fluid leads and tight metal, with a five-band equalizer |
 | **[Estrela](docs/amps/estrela.md)** | Mesa/Boogie Lone Star | Big American clean, a warm drive channel, spring reverb |
+| **[Cordel](docs/amps/cordel.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
+| **[Olhar](docs/amps/olhar.md)** | Friedman BE-100 | Tight hot-rodded high gain and a clean channel |
+| **[Baile](docs/amps/baile.md)** | Bogner Shiva | Warm clean and full lead, each with its own tone controls |
+| **[Gelo](docs/amps/gelo.md)** | Roland JC-120 | Clean without tubes, with stereo chorus, vibrato and spring reverb |
 
 | Cabinet | Speaker |
 |---|---|
@@ -73,28 +77,68 @@ Builds are not signed yet. macOS blocks unsigned downloads until you run `xattr 
 
 ## Build
 
-Needs CMake 3.22 or newer and a C++20 compiler. JUCE is downloaded automatically. On Debian or Ubuntu, install these first:
+Needs CMake 3.22 or newer and a C++20 compiler. JUCE is downloaded automatically. The plugin ends up in `build/Barulheira_artefacts/Release/VST3`.
+
+### macOS
+
+Once: install Apple's command line tools, which bring the compiler and git, and wait until their window says they are done. The full Xcode app is not needed. Then install CMake and Ninja with [Homebrew](https://brew.sh).
+
+```
+xcode-select --install
+```
+```
+brew install cmake ninja
+```
+
+Then build:
+
+```
+git clone https://github.com/sergiocastrovale/barulheira.git
+cd barulheira
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+Install it for your user, and rescan plugins in your DAW. Logic Pro and GarageBand cannot load VST3 plugins.
+
+```
+mkdir -p ~/Library/Audio/Plug-Ins/VST3
+rm -rf ~/Library/Audio/Plug-Ins/VST3/Barulheira.vst3
+cp -R build/Barulheira_artefacts/Release/VST3/Barulheira.vst3 ~/Library/Audio/Plug-Ins/VST3/
+```
+
+The old copy has to go first: macOS may refuse to load a signed program that was overwritten in place. A plugin you built yourself needs no `xattr` command.
+
+The result runs on Apple Silicon and Intel, from macOS 11. To build only for your own Mac, in about half the time, add `-DCMAKE_OSX_ARCHITECTURES=$(uname -m)` to the first `cmake` line.
+
+### Linux
+
+On Debian or Ubuntu, install these first:
 
 ```
 sudo apt install libfreetype-dev libfontconfig1-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
 ```
 
-Then:
+Then, in the folder of the repository:
 
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-The plugin ends up in `build/Barulheira_artefacts/Release/VST3`. `ctest --test-dir build -j 8` measures it: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and the circuits against SPICE.
+### Windows
 
-Windows from WSL, with the Visual Studio 2022 Build Tools installed:
+The same two `cmake` commands as on Linux work with the Visual Studio 2022 Build Tools. From WSL, there are scripts:
 
 ```
 scripts/win_unlock.sh    # once: allows writing to VST3\Barulheira
 scripts/win_build.sh     # build, test, install
 scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 ```
+
+### Test
+
+`ctest --test-dir build -j 8` measures the plugin: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and the circuits against SPICE.
 
 ## Code
 
@@ -125,7 +169,7 @@ An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a lin
 
 Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals, amps and cabinets was measured against a real unit. Names of real products only say what something is based on.
 
-Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman and BE-OD, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
+Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman, BE-OD and BE-100, Dumble and Steel String Singer, Bogner and Shiva, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
 
 ## Licence
 
