@@ -128,32 +128,6 @@ void MeterView::mouseDown (const juce::MouseEvent&)
 }
 
 //==============================================================================
-MonoStereoSwitch::MonoStereoSwitch (ParameterState& params) : juce::Button ("Mono"), attachment (params, "mono", *this)
-{
-    setClickingTogglesState (true);
-    setMouseCursor (juce::MouseCursor::PointingHandCursor);
-    setTooltip ("Mono listens to the left input only, for a guitar in input 1. Stereo keeps left and right apart.");
-}
-
-void MonoStereoSwitch::paintButton (juce::Graphics& g, bool highlighted, bool)
-{
-    const auto area = getLocalBounds().toFloat().reduced (0.5f);
-    g.setColour (colour::floor);
-    g.fillRoundedRectangle (area, 6.0f);
-
-    const auto half = area.getHeight() * 0.5f;
-    const auto chosen = area.withHeight (half).translated (0.0f, getToggleState() ? 0.0f : half).reduced (3.0f);
-    g.setColour (colour::raised.brighter (highlighted ? 0.15f : 0.05f));
-    g.fillRoundedRectangle (chosen, 4.0f);
-
-    g.setFont (Look::label (15.0f));
-    g.setColour (getToggleState() ? colour::accent : colour::dim);
-    g.drawText ("MONO", area.withHeight (half), juce::Justification::centred);
-    g.setColour (getToggleState() ? colour::dim : colour::accent);
-    g.drawText ("STEREO", area.withTrimmedTop (half), juce::Justification::centred);
-}
-
-//==============================================================================
 PresetBar::PresetBar (Plugin& plugin) : presets (plugin.presets)
 {
     for (auto* button : std::initializer_list<juce::Button*> { &previous, &next, &name, &saveButton, &saveAsButton, &moreButton })
@@ -371,29 +345,20 @@ TopStrip::TopStrip (Plugin& p)
       input   (p, "INPUT",   "input",   {}, "Level of your guitar before everything else. Also sets how hard the pedals are driven."),
       gate    (p, "GATE",    "gate",    "gate_on", "Silences hiss below this level, before the pedals."),
       doubler (p, "DOUBLER", "doubler", "doubler_on", "Delays the right side by this much, which sounds like two guitars."),
-      output  (p, "OUTPUT",  "output",  {}, "Level after everything else."),
-      monoStereo (p.params)
+      output  (p, "OUTPUT",  "output",  {}, "Level after everything else.")
 {
-    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &monoStereo, &tunerButton, &presetBar })
+    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &presetBar })
         addAndMakeVisible (child);
-
-    tunerButton.setTooltip ("Open the tuner. The output is silent while it is open.");
-    tunerButton.setMouseCursor (juce::MouseCursor::PointingHandCursor);
-    tunerButton.onClick = [this] { if (onTuner) onTuner(); };
 }
 
-void TopStrip::refresh (bool tunerIsOpen)
+void TopStrip::refresh()
 {
     inputMeter.update (plugin.inputMeter.take());
     outputMeter.update (plugin.outputMeter.take());
-    tunerButton.setToggleState (tunerIsOpen, juce::dontSendNotification);
     presetBar.refresh();
 
-    // Neither makes sense on a mono track.
-    const auto stereo = plugin.getTotalNumOutputChannels() > 1;
-    doubler.setEnabled (stereo);
-    monoStereo.setEnabled (stereo);
-    monoStereo.setAlpha (stereo ? 1.0f : 0.35f);
+    // Makes no sense on a mono track.
+    doubler.setEnabled (plugin.getTotalNumOutputChannels() > 1);
 }
 
 void TopStrip::resized()
@@ -405,13 +370,9 @@ void TopStrip::resized()
 
     input.setBounds (area.removeFromLeft (92));
     gate.setBounds (area.removeFromLeft (92));
-    area.removeFromLeft (10);
-    monoStereo.setBounds (area.removeFromLeft (76).withSizeKeepingCentre (76, 62));
 
     output.setBounds (area.removeFromRight (92));
     doubler.setBounds (area.removeFromRight (92));
-    area.removeFromRight (10);
-    tunerButton.setBounds (area.removeFromRight (76).withSizeKeepingCentre (76, 36));
 
     presetBar.setBounds (area.withSizeKeepingCentre (460, area.getHeight()).withTrimmedTop (4));
 }

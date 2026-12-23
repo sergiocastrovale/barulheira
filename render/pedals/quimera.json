@@ -1,0 +1,22 @@
+{
+  "name": "Quimera",
+  "size": "normal",
+  "title": "quimera",
+  "title_y": -1.6,
+  "subtitle": "CLEAN + DRIVE",
+  "title_size": 1.65,
+  "print": [0.006, 0.003, 0.002],
+  "finish": {
+    "type": "metallic_paint",
+    "color": [0.38, 0.22, 0.055],
+    "flake_color": [0.95, 0.66, 0.24]
+  },
+  "knobs": [
+    { "id": "gain", "label": "GAIN", "x": -1.9, "y": 4.9 },
+    { "id": "treble", "label": "TREBLE", "x": 0.0, "y": 1.75 },
+    { "id": "output", "label": "OUTPUT", "x": 1.9, "y": 4.9 }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
+  ]
+}

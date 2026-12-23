@@ -13,7 +13,8 @@ public:
 
     /** Artwork pixels to user interface pixels: 28 per centimetre instead of 36. */
     static constexpr float scale = 28.0f / 36.0f;
-    static juce::Rectangle<float> body()        { return PedalLayout::body() * scale; }
+    /** The box, without its shadow. */
+    juce::Rectangle<float> body() const         { return box; }
 
     const juce::String& getPedalID() const      { return pedal.getID(); }
 
@@ -44,6 +45,7 @@ private:
         std::function<float()> brightness;
     };
 
+    void addLight (juce::Point<float> centre, std::function<float()> brightness);
     void add (ParameterState&, std::unique_ptr<juce::Slider>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
     void add (ParameterState&, std::unique_ptr<juce::Button>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
     void place (juce::Component&, juce::Point<int> frameSize, juce::Point<float> centre);
@@ -52,6 +54,7 @@ private:
     const std::atomic<float>& on;
     juce::SharedResourcePointer<SharedArtwork> art;
     MipImage enclosure;
+    juce::Rectangle<float> box;
     std::vector<KnobItem> knobs;
     std::vector<SwitchItem> switches;
     std::vector<LedItem> leds;

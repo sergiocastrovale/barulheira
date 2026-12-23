@@ -42,11 +42,14 @@ set(sources
     plugin/Plugin.cpp
     plugin/Presets.cpp
     ui/BoardView.cpp
+    ui/BottomBar.cpp
     ui/ChainBar.cpp
     ui/Controls.cpp
     ui/Editor.cpp
+    ui/Icons.cpp
     ui/Look.cpp
     ui/PedalView.cpp
+    ui/SectionBar.cpp
     ui/TopStrip.cpp
     ui/TunerView.cpp)
 list(TRANSFORM sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")

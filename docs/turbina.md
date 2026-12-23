@@ -2,6 +2,20 @@
 
 Flanger after the MXR M152 Micro Flanger. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it for slow jet-like sweeps, a gentle shimmer on clean chords, or a fast warble.
+
+- **Place:** after distortion, where there are many overtones to sweep through. In front of distortion the effect is rougher and less clear.
+- **Rate:** slow for sweeps you can follow, fast for a warble.
+- **Regen:** low is a soft swirl, high is metallic and ringing.
+
+| To get | Rate | Regen | Factory preset |
+|---|---|---|---|
+| Slow jet | 25% | 65% | Slow Turbine |
+| Gentle movement on clean chords | 20% | 20% | |
+| Warble | 80% | 15% | |
+
 ## 1. Exact model
 
 | | |

@@ -5,20 +5,20 @@
 
 namespace barulheira::feitio_layout
 {
-inline constexpr juce::Point<float> time { 186.80f, 156.60f };
-inline constexpr juce::Point<float> mix { 320.00f, 156.60f };
-inline constexpr juce::Point<float> length { 453.20f, 156.60f };
-inline constexpr juce::Point<float> wet_modify { 186.80f, 269.29f };
-inline constexpr juce::Point<float> clock { 320.00f, 269.29f };
-inline constexpr juce::Point<float> loop_modify { 453.20f, 269.29f };
-inline constexpr juce::Point<float> wetSwitch { 168.80f, 536.27f };
-inline constexpr juce::Point<float> wetLed { 143.60f, 473.37f };
-inline constexpr juce::Point<float> loopSwitch { 471.20f, 536.27f };
-inline constexpr juce::Point<float> loopLed { 496.40f, 473.37f };
-inline constexpr juce::Point<float> wet_modeToggle { 172.40f, 373.91f };
-inline constexpr juce::Point<float> routingToggle { 305.60f, 373.91f };
-inline constexpr juce::Point<float> loop_modeToggle { 438.80f, 373.91f };
-inline constexpr juce::Point<float> freezeToggle { 258.80f, 532.37f };
-inline constexpr juce::Point<float> spreadToggle { 320.00f, 532.37f };
-inline constexpr juce::Point<float> overdubToggle { 381.20f, 532.37f };
+inline constexpr juce::Point<float> time { 231.80f, 161.88f };
+inline constexpr juce::Point<float> mix { 419.00f, 161.88f };
+inline constexpr juce::Point<float> length { 606.20f, 161.88f };
+inline constexpr juce::Point<float> wet_modify { 231.80f, 274.57f };
+inline constexpr juce::Point<float> clock { 419.00f, 274.57f };
+inline constexpr juce::Point<float> loop_modify { 606.20f, 274.57f };
+inline constexpr juce::Point<float> wetSwitch { 192.20f, 541.55f };
+inline constexpr juce::Point<float> wetLed { 192.20f, 478.65f };
+inline constexpr juce::Point<float> loopSwitch { 645.80f, 541.55f };
+inline constexpr juce::Point<float> loopLed { 645.80f, 478.65f };
+inline constexpr juce::Point<float> wet_modeToggle { 221.00f, 375.67f };
+inline constexpr juce::Point<float> routingToggle { 404.60f, 375.67f };
+inline constexpr juce::Point<float> loop_modeToggle { 591.80f, 375.67f };
+inline constexpr juce::Point<float> freezeToggle { 332.60f, 539.42f };
+inline constexpr juce::Point<float> spreadToggle { 419.00f, 539.42f };
+inline constexpr juce::Point<float> overdubToggle { 505.40f, 539.42f };
 }

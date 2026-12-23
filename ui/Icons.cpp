@@ -1,0 +1,88 @@
+#include "Icons.h"
+
+namespace barulheira
+{
+void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
+{
+    // Drawn on a square of 24 by 24.
+    juce::Path lines, dots;
+    const auto ring = [&lines] (float x, float y, float radius) { lines.addEllipse (x - radius, y - radius, 2.0f * radius, 2.0f * radius); };
+    const auto dot = [&dots] (float x, float y, float radius) { dots.addEllipse (x - radius, y - radius, 2.0f * radius, 2.0f * radius); };
+    const auto line = [&lines] (float x1, float y1, float x2, float y2) { lines.startNewSubPath (x1, y1); lines.lineTo (x2, y2); };
+
+    switch (icon)
+    {
+        case Icon::pedals:
+            lines.addRoundedRectangle (5.0f, 2.0f, 14.0f, 20.0f, 2.5f);
+            dot (9.0f, 7.0f, 1.7f);
+            dot (15.0f, 7.0f, 1.7f);
+            ring (12.0f, 16.0f, 2.8f);
+            break;
+
+        case Icon::amps:
+            lines.addRoundedRectangle (1.5f, 6.5f, 21.0f, 13.5f, 2.0f);
+            lines.startNewSubPath (8.0f, 6.5f);
+            lines.lineTo (8.0f, 3.5f);
+            lines.lineTo (16.0f, 3.5f);
+            lines.lineTo (16.0f, 6.5f);
+            line (1.5f, 14.0f, 22.5f, 14.0f);
+            for (const auto x : { 6.0f, 10.0f, 14.0f, 18.0f })
+                dot (x, 17.0f, 1.2f);
+            break;
+
+        case Icon::cabs:
+            lines.addRoundedRectangle (2.0f, 2.0f, 20.0f, 20.0f, 2.0f);
+            for (const auto x : { 7.6f, 16.4f })
+            {
+                for (const auto y : { 7.6f, 16.4f })
+                {
+                    ring (x, y, 3.3f);
+                    dot (x, y, 1.0f);
+                }
+            }
+            break;
+
+        case Icon::tuner:       // a tuning fork
+            lines.startNewSubPath (7.5f, 2.0f);
+            lines.lineTo (7.5f, 9.5f);
+            lines.addArc (7.5f, 5.0f, 9.0f, 9.0f, 1.5f * juce::MathConstants<float>::pi, 0.5f * juce::MathConstants<float>::pi);
+            lines.lineTo (16.5f, 2.0f);
+            line (12.0f, 14.0f, 12.0f, 22.0f);
+            break;
+
+        case Icon::mono:
+            ring (12.0f, 12.0f, 6.5f);
+            break;
+
+        case Icon::stereo:
+            ring (8.0f, 12.0f, 6.5f);
+            ring (16.0f, 12.0f, 6.5f);
+            break;
+    }
+
+    const auto place = juce::AffineTransform::scale (area.getWidth() / 24.0f, area.getHeight() / 24.0f).translated (area.getX(), area.getY());
+    g.strokePath (lines, juce::PathStrokeType (1.7f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded), place);
+    g.fillPath (dots, place);
+}
+
+IconButton::IconButton (Icon i, const juce::String& name, const juce::String& tooltip) : juce::Button (name), icon (i)
+{
+    setTooltip (tooltip);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    const auto area = getLocalBounds().toFloat();
+
+    if (getToggleState() || highlighted || down)
+    {
+        g.setColour (colour::raised.brighter (down ? 0.15f : 0.0f));
+        g.fillRoundedRectangle (area.reduced (2.0f), 5.0f);
+    }
+
+    g.setColour (getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim);
+    const auto size = juce::jmin (area.getWidth(), area.getHeight()) - 12.0f;
+    drawIcon (g, icon, area.withSizeKeepingCentre (size, size));
+}
+}

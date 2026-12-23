@@ -2,6 +2,21 @@
 
 Distortion after the ProCo RAT. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it for anything from a rough edge to near fuzz, for rhythm as well as solos.
+
+- **Place:** after compressor and octave, before modulation and echo.
+- **Filter:** works the other way round from a tone knob: more is darker. Turn it up if the sound is harsh.
+- **Distortion:** past the middle it adds mostly lows and low mids, so the sound gets thicker, not brighter.
+- **On bass, or after Abismo:** keep Distortion below the middle and Filter above it.
+
+| To get | Distortion | Filter | Volume | Factory preset |
+|---|---|---|---|---|
+| Middle of the road | 50% | 40% | 47% | |
+| Gritty lead | 62% | 45% | 42% | Rusty Nail |
+| Thick riffs behind Abismo | 45% | 60% | 44% | Deep Rust |
+
 ## 1. Exact model
 
 | | |

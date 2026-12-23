@@ -5,11 +5,11 @@
 
 namespace barulheira::espiral_layout
 {
-inline constexpr juce::Point<float> rate { 186.80f, 174.21f };
-inline constexpr juce::Point<float> depth { 320.00f, 174.21f };
-inline constexpr juce::Point<float> res { 453.20f, 174.21f };
-inline constexpr juce::Point<float> stage { 381.20f, 300.98f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 536.27f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 487.45f };
-inline constexpr juce::Point<float> syncToggle { 199.40f, 301.73f };
+inline constexpr juce::Point<float> rate { 179.60f, 168.93f };
+inline constexpr juce::Point<float> depth { 316.40f, 168.93f };
+inline constexpr juce::Point<float> res { 172.40f, 295.70f };
+inline constexpr juce::Point<float> stage { 294.80f, 295.70f };
+inline constexpr juce::Point<float> bypassSwitch { 194.00f, 543.31f };
+inline constexpr juce::Point<float> bypassLed { 194.00f, 489.22f };
+inline constexpr juce::Point<float> syncToggle { 312.80f, 534.13f };
 }

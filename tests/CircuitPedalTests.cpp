@@ -7,6 +7,7 @@
 #include "CristaCircuit.h"
 #include "FadoCircuit.h"
 #include "FerrugemCircuit.h"
+#include "QuimeraCircuit.h"
 
 namespace
 {
@@ -15,6 +16,7 @@ using barulheira::BrutoCircuit;
 using barulheira::CristaCircuit;
 using barulheira::FadoCircuit;
 using barulheira::FerrugemCircuit;
+using barulheira::QuimeraCircuit;
 
 //==============================================================================
 const Subject abismo { "abismo",
@@ -31,6 +33,11 @@ const Subject fado { "fado",
                      { { "level", 50.0f }, { "tone", 50.0f }, { "gain", 60.0f } },
                      { { "level", 100.0f }, { "tone", 100.0f }, { "gain", 100.0f } },
                      { { 440.0, -68.0 }, { 1318.5, -54.0 }, { 2637.0, -48.0 } }, 25.0 };
+
+const Subject quimera { "quimera",
+                        { { "gain", 60.0f }, { "treble", 50.0f }, { "output", 50.0f } },
+                        { { "gain", 100.0f }, { "treble", 100.0f }, { "output", 100.0f } },
+                        { { 440.0, -110.0 }, { 1318.5, -78.0 }, { 2637.0, -65.0 } }, 13.0 };
 
 const Subject ferrugem { "ferrugem",
                          { { "distortion", 60.0f }, { "filter", 40.0f }, { "volume", 50.0f } },
@@ -203,6 +210,34 @@ void fadoCircuit (double)
                                                 { "quiet", { 0.8, 0.3, 0.5 }, -72.0 }, { "bass", { 0.6, 0.0, 1.0 }, -38.0 } });
 }
 
+void quimeraChecks (double rate)
+{
+    checksFor (quimera, rate);
+    const Listener ears { quimera, rate };
+    const auto level = [&] (float gain, float treble, double hz, double db = -60.0) { return ears.level ({ { "gain", gain }, { "treble", treble }, { "output", 100.0f } }, hz, db) - db; };
+
+    // What the parts list computes to, at 50 % TREBLE: a clean boost without GAIN, a hump in the mids that grows with it.
+    ears.between (level (0.0f, 50.0f, 100.0), 13.2, 14.2, "clean boost");
+    ears.between (level (100.0f, 50.0f, 800.0), 46.9, 48.9, "gain in the mids");
+    ears.between (level (100.0f, 50.0f, 100.0), 28.0, 30.0, "gain in the bass");
+    ears.between (level (100.0f, 50.0f, 6400.0), 25.7, 27.7, "gain in the treble");
+
+    const auto treble = [&] (float knob, double hz) { return level (0.0f, knob, hz) - level (0.0f, 50.0f, hz); };
+    ears.between (treble (0.0f, 5000.0), -11.0, -9.0, "treble cut");
+    ears.between (treble (100.0f, 5000.0), 12.0, 14.0, "treble boost");
+    ears.between (treble (100.0f, 100.0), -0.5, 0.5, "treble boost in the bass");
+
+    const auto third = [&] (float gain) { const auto h = spectrum ("quimera", rate, 220.0, -10.0, { { "gain", gain }, { "output", 50.0f } }).harmonicDb; return h[2] - h[0]; };
+    ears.between (third (0.0f), -300.0, -100.0, "third harmonic without GAIN");
+    ears.between (third (100.0f), -20.0, -8.0, "third harmonic with all GAIN");
+}
+
+void quimeraCircuit (double)
+{
+    circuitAgainstSpice<QuimeraCircuit> ("quimera", { { "boost", { 0.0, 0.5, 0.8 }, -66.0 }, { "edge",  { 0.4, 0.6, 0.5 }, -66.0 }, { "drive", { 1.0, 1.0, 1.0 }, -58.0 },
+                                                      { "quiet", { 0.8, 0.0, 0.6 }, -62.0 }, { "bass",  { 0.6, 0.3, 0.4 }, -68.0 } });
+}
+
 void ferrugemCircuit (double)
 {
     circuitAgainstSpice<FerrugemCircuit> ("ferrugem", { { "guitar", { 0.6, 0.4, 0.5 }, -61.0 }, { "full",  { 1.0, 0.0, 1.0 }, -61.0 }, { "clean", { 0.0, 0.0, 0.6 }, -80.0 },
@@ -232,6 +267,7 @@ std::vector<TestGroup> circuitPedalTests()
     return { { "Abismo", rates, abismoChecks }, { "Abismo circuit", {}, abismoCircuit }, { "Abismo cost", {}, [] (double) { cost (abismo); } },
              { "Crista", rates, cristaChecks }, { "Crista circuit", {}, cristaCircuit }, { "Crista cost", {}, [] (double) { cost (crista); } },
              { "Fado", rates, fadoChecks },     { "Fado circuit", {}, fadoCircuit },     { "Fado cost", {}, [] (double) { cost (fado); } },
+             { "Quimera", rates, quimeraChecks }, { "Quimera circuit", {}, quimeraCircuit }, { "Quimera cost", {}, [] (double) { cost (quimera); } },
              { "Ferrugem", rates, ferrugemChecks }, { "Ferrugem circuit", {}, ferrugemCircuit }, { "Ferrugem cost", {}, [] (double) { cost (ferrugem); } },
              { "Bruto", rates, brutoChecks },   { "Bruto circuit", {}, brutoCircuit },   { "Bruto cost", {}, [] (double) { cost (bruto); } } };
 }

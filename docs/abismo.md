@@ -2,6 +2,20 @@
 
 One and two octaves down after the Boss OC-2. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it to add one or two octaves below what you play: a bass line under a guitar riff, or a synth-like bass.
+
+- **Place:** early, before distortion and echo. It has to recognise the note, and a clean signal makes that easier. A compressor in front helps long notes hold.
+- **Play:** one note at a time, and mute the other strings. Chords make it stumble.
+- **Direct:** turn it to 0% to hear only the octaves.
+
+| To get | Oct 1 | Oct 2 | Direct | Factory preset |
+|---|---|---|---|---|
+| Guitar with a bass below | 75% | 45% | 60% | Two Below |
+| Heavy riffs, with Ferrugem behind it | 60% | 0% | 80% | Deep Rust |
+| Only the octave | 75% | 0% | 0% | |
+
 ## 1. Exact model
 
 | | |

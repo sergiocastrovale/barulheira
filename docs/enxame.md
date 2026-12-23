@@ -2,6 +2,22 @@
 
 Fuzz, locked oscillator and subharmonics after the EarthQuaker Devices Data Corrupter. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it to turn a guitar or bass into an old synthesizer: stacked intervals, sub-basses, lasers.
+
+- **Place:** first, or right after a compressor. It needs a strong, clean signal, otherwise it loses the note.
+- **Play:** one note at a time, cleanly muted. Chords give chaos, which can be the point.
+- **Start simple:** bring up one voice at a time with Square, Sub and Osc, then choose the intervals.
+- **Pitch and Rate:** Glide slides to each new note. Vibrato swings around it.
+- **Between notes:** the Gate at the top of the window keeps it quiet.
+
+| To get | Square / Sub / Osc | Osc Interval | Sub Interval | Pitch, Rate | Factory preset |
+|---|---|---|---|---|---|
+| A swarm of voices | 35 / 50 / 50% | x3 | /2 | Glide, 80% | Swarm |
+| Laser sounds | 0 / 50 / 70% | x4 | /4 | Vibrato, 55% | Laser Descent |
+| Synth bass | 0 / 60 / 0% | any | /2 | any | |
+
 ## 1. Exact model
 
 | | |

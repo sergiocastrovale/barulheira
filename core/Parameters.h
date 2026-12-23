@@ -8,7 +8,7 @@ using ParameterState = juce::AudioProcessorValueTreeState;
 
 /** Declares the parameters of one pedal, or of the plugin itself.
 
-    IDs become "<group>_<id>" and names "<Group> <Name>", so a DAW shows "Hairy Sustain".
+    IDs become "<group>_<id>" and names "<Group> <Name>", so a DAW shows "Pelo Sustain".
     IDs are part of every saved project. Never change one after a release.
 */
 class ParameterList

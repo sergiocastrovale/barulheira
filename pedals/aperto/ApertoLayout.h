@@ -5,14 +5,20 @@
 
 namespace barulheira::aperto_layout
 {
-inline constexpr juce::Point<float> comp { 186.80f, 174.21f };
-inline constexpr juce::Point<float> blend { 320.00f, 174.21f };
-inline constexpr juce::Point<float> boost { 453.20f, 174.21f };
-inline constexpr juce::Point<float> bass { 186.80f, 297.46f };
-inline constexpr juce::Point<float> mid { 320.00f, 297.46f };
-inline constexpr juce::Point<float> treble { 453.20f, 297.46f };
-inline constexpr juce::Point<float> compSwitch { 194.00f, 536.27f };
-inline constexpr juce::Point<float> compLed { 194.00f, 473.37f };
-inline constexpr juce::Point<float> boostSwitch { 446.00f, 536.27f };
-inline constexpr juce::Point<float> boostLed { 446.00f, 473.37f };
+inline constexpr juce::Point<float> in { 170.60f, 174.21f };
+inline constexpr juce::Point<float> attrel1 { 269.96f, 174.21f };
+inline constexpr juce::Point<float> thru { 369.32f, 174.21f };
+inline constexpr juce::Point<float> attrel2 { 468.68f, 174.21f };
+inline constexpr juce::Point<float> dry { 568.04f, 174.21f };
+inline constexpr juce::Point<float> out { 667.40f, 174.21f };
+inline constexpr juce::Point<float> boost { 269.96f, 297.46f };
+inline constexpr juce::Point<float> bass { 369.32f, 297.46f };
+inline constexpr juce::Point<float> mid { 468.68f, 297.46f };
+inline constexpr juce::Point<float> treble { 568.04f, 297.46f };
+inline constexpr juce::Point<float> compSwitch { 203.00f, 541.55f };
+inline constexpr juce::Point<float> compLed { 203.00f, 480.41f };
+inline constexpr juce::Point<float> boostSwitch { 635.00f, 541.55f };
+inline constexpr juce::Point<float> boostLed { 635.00f, 480.41f };
+inline constexpr juce::Point<float> stage1Light { 365.00f, 531.47f };
+inline constexpr juce::Point<float> stage2Light { 473.00f, 531.47f };
 }

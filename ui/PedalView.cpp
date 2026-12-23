@@ -6,6 +6,7 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
     : pedal (p), on (*params.getRawParameterValue (p.parameterID ("on"))), enclosure (p.createLayout().enclosure)
 {
     const auto layout = pedal.createLayout();
+    box = layout.body() * scale;
     setSize (juce::roundToInt ((float) enclosure.getWidth() * 0.5f * scale), juce::roundToInt ((float) enclosure.getHeight() * 0.5f * scale));
 
     for (const auto& spec : layout.knobs)
@@ -17,14 +18,15 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
 
     for (const auto& spec : layout.footswitches)
     {
-        LedItem item { std::make_unique<Led> (*art), spec.brightness };
-        place (*item.led, item.led->frameSize(), spec.led);
-        leds.push_back (std::move (item));
+        addLight (spec.led, spec.brightness);
 
         auto button = std::make_unique<Footswitch> (*art);
         const auto size = button->frameSize();
         add (params, std::move (button), size, spec.control, spec.centre);
     }
+
+    for (const auto& spec : layout.lights)
+        addLight (spec.centre, spec.brightness);
 
     for (const auto& spec : layout.toggles)
     {
@@ -42,6 +44,13 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
     }
 
     refresh();
+}
+
+void PedalView::addLight (juce::Point<float> centre, std::function<float()> brightness)
+{
+    LedItem item { std::make_unique<Led> (*art), std::move (brightness) };
+    place (*item.led, item.led->frameSize(), centre);
+    leds.push_back (std::move (item));
 }
 
 void PedalView::add (ParameterState& params, std::unique_ptr<juce::Slider> slider, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre)

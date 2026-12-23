@@ -31,7 +31,7 @@ inline double sTaper (double turn)
 class Netlist
 {
 public:
-    static constexpr size_t maxNodes = 18, maxStates = 10, maxPorts = 6, maxInputs = 2, maxOutputs = 2;
+    static constexpr size_t maxNodes = 18, maxStates = 10, maxPorts = 6, maxInputs = 3, maxOutputs = 2;
     static constexpr int ground = 0;
 
     enum Method

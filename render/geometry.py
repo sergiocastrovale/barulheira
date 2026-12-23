@@ -5,9 +5,11 @@ import math
 TILT = math.radians(12)          # camera leans towards the player, which shows the front edge
 PX_PER_CM = 36                   # unscaled UI pixels per centimetre
 OVERSAMPLE = 2                   # artwork is rendered at twice the UI size
-CANVAS = (640, 740)              # UI pixels, with room for the shadow
+MARGIN = 104                     # UI pixels beside the box, with room for the shadow
+CANVAS_HEIGHT = 740
 
-BOX = (12.0, 14.6, 3.4)          # enclosure width, depth, height
+WIDTHS = {"slim": 5.5, "normal": 8.0, "wide": 12.0, "widest": 17.5}     # of the enclosure. The widest is as wide as a wide and a slim one
+DEPTH, HEIGHT = 14.6, 3.4        # of every enclosure
 CENTRE = (0.0, 0.0, 1.55)        # point that lands in the middle of the canvas
 
 # Artwork frame sizes in rendered pixels, and the height above the top face they are centred on.
@@ -20,7 +22,12 @@ KNOB_FRAMES, KNOB_COLUMNS = 101, 10
 KNOB_SWEEP = 300.0               # degrees, centred on twelve o'clock
 
 
-def to_canvas(x, y, height):
+def canvas(size):
+    """Artwork of a pedal of this size, in UI pixels."""
+    return (round(WIDTHS[size] * PX_PER_CM) + 2 * MARGIN, CANVAS_HEIGHT)
+
+
+def to_canvas(size, x, y, height):
     """Where a point above the top face appears, in UI pixels from the top left."""
-    dy = (y - CENTRE[1]) * math.cos(TILT) + (BOX[2] + height - CENTRE[2]) * math.sin(TILT)
-    return (CANVAS[0] / 2 + (x - CENTRE[0]) * PX_PER_CM, CANVAS[1] / 2 - dy * PX_PER_CM)
+    dy = (y - CENTRE[1]) * math.cos(TILT) + (HEIGHT + height - CENTRE[2]) * math.sin(TILT)
+    return (canvas(size)[0] / 2 + (x - CENTRE[0]) * PX_PER_CM, CANVAS_HEIGHT / 2 - dy * PX_PER_CM)

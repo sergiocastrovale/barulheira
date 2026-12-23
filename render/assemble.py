@@ -49,12 +49,14 @@ def knob_sheet(folder):
 
 
 def positions(spec):
-    points = {k["id"]: geo.to_canvas(k["x"], k["y"], geo.KNOB_MID) for k in spec["knobs"]}
+    points = {k["id"]: geo.to_canvas(spec["size"], k["x"], k["y"], geo.KNOB_MID) for k in spec["knobs"]}
     for s in spec["switches"]:
-        points[s["id"] + "Switch"] = geo.to_canvas(s["x"], s["y"], geo.SWITCH_MID)
-        points[s["id"] + "Led"] = geo.to_canvas(s.get("led_x", s["x"]), s["led_y"], geo.LED_MID)
+        points[s["id"] + "Switch"] = geo.to_canvas(spec["size"], s["x"], s["y"], geo.SWITCH_MID)
+        points[s["id"] + "Led"] = geo.to_canvas(spec["size"], s.get("led_x", s["x"]), s["led_y"], geo.LED_MID)
+    for l in spec.get("lights", []):
+        points[l["id"] + "Light"] = geo.to_canvas(spec["size"], l["x"], l["y"], geo.LED_MID)
     for t in spec.get("toggles", []):
-        points[t["id"] + "Toggle"] = geo.to_canvas(t["x"], t["y"], geo.TOGGLE_MID)
+        points[t["id"] + "Toggle"] = geo.to_canvas(spec["size"], t["x"], t["y"], geo.TOGGLE_MID)
     return points
 
 

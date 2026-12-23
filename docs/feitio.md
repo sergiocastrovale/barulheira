@@ -2,6 +2,27 @@
 
 Micro-looper and ambience after the Chase Bliss MOOD MKII. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it to build a background from what you just played: clouds, broken repeats, loops at half speed or backwards.
+
+It has two footswitches. **Wet** is an effect on your playing. **Loop** plays back what you did a moment ago, because the looper records all the time.
+
+1. Switch Wet on and Loop off, choose Reverb, and find a Mix you like.
+2. Play a phrase, then switch Loop on. It repeats.
+3. Set Routing to In + Loop, so the wet channel works on the loop too.
+4. Turn Clock: slower is longer, deeper and rougher.
+
+- **Place:** last, or in front of Neblina to smooth it.
+- **Freeze:** holds the wet sound so you can play over it.
+- **Dub:** records new notes onto the loop.
+
+| To get | Settings | Factory preset |
+|---|---|---|
+| Broken repeats | Wet: Slip, Modify 88%, Time 45%, Clock 24 kHz, Mix 32% | Broken Memory |
+| Loop at another speed or backwards | Loop: Tape, turn its Modify | |
+| Endless pad | Wet: Reverb, high Modify, Freeze on | |
+
 ## 1. Exact model
 
 | | |

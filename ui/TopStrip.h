@@ -48,17 +48,6 @@ private:
     bool clipped = false;
 };
 
-/** Both words are visible, the chosen one is lit. */
-class MonoStereoSwitch final : public juce::Button
-{
-public:
-    explicit MonoStereoSwitch (ParameterState&);
-    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
-
-private:
-    ParameterState::ButtonAttachment attachment;
-};
-
 /** Browse, save and manage presets. */
 class PresetBar final : public juce::Component,
                         private juce::TextEditor::Listener
@@ -103,9 +92,7 @@ class TopStrip final : public juce::Component
 public:
     explicit TopStrip (Plugin&);
 
-    std::function<void()> onTuner;
-
-    void refresh (bool tunerIsOpen);
+    void refresh();
     void paint (juce::Graphics&) override;
     void resized() override;
 
@@ -115,7 +102,5 @@ private:
     Plugin& plugin;
     MeterView inputMeter, outputMeter;
     Dial input, gate, doubler, output;
-    MonoStereoSwitch monoStereo;
-    juce::TextButton tunerButton { "TUNER" };
 };
 }

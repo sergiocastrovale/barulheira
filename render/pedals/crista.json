@@ -1,22 +1,24 @@
 {
   "name": "Crista",
+  "size": "normal",
   "title": "crista",
   "subtitle": "THREE-WAY OVERDRIVE",
-  "brand_x": -3.6,
+  "title_size": 1.4,
+  "title_y": -2.05,
   "finish": {
     "type": "metallic_paint",
-    "color": [0.001, 0.030, 0.028],
-    "flake_color": [0.015, 0.30, 0.24]
+    "color": [0.001, 0.03, 0.028],
+    "flake_color": [0.015, 0.3, 0.24]
   },
   "knobs": [
-    { "id": "level", "label": "LEVEL", "x": -3.7, "y": 5.05 },
-    { "id": "tone",  "label": "TONE",  "x":  0.0, "y": 5.05 },
-    { "id": "gain",  "label": "GAIN",  "x":  3.7, "y": 5.05 }
+    { "id": "level", "label": "LEVEL", "x": -1.9, "y": 5.5 },
+    { "id": "tone", "label": "TONE", "x": 0.0, "y": 2.9 },
+    { "id": "gain", "label": "GAIN", "x": 1.9, "y": 5.5 }
   ],
   "toggles": [
-    { "id": "clipping", "label": "CLIPPING", "x": 0.0, "y": 1.65, "label_dx": 0.0, "label_dy": -1.35, "positions": ["LED", "OPEN", "SILICON"] }
+    { "id": "clipping", "label": "CLIPPING", "x": -0.35, "y": 0.25, "label_dx": 0.35, "label_dy": -1.2, "positions": ["LED", "OPEN", "SILICON"] }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.65, "led_y": -4.0 }
   ]
 }

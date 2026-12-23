@@ -2,6 +2,20 @@
 
 Overdrive after the EarthQuaker Devices Plumes. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it as an always-on overdrive, as a push for a distortion behind it, or as a loud boost.
+
+- **Place:** after compressor and octave, before Bruto or another distortion.
+- **Clipping:** LED is the everyday setting. Open has no diodes, so it is much louder and more open: turn Level down first. Silicon clips earlier and is quieter.
+- **As a push:** Gain low, Level high. The pedal behind it then distorts more.
+
+| To get | Gain | Tone | Level | Clipping | Factory preset |
+|---|---|---|---|---|---|
+| Light overdrive | 35% | 50% | 12% | LED | first pedal in Barber Pole |
+| Loud and open | 65% | 55% | 10% | Open | Open Crest |
+| Push into Bruto | 25% | 50% | 55% | Silicon | Stacked Lead |
+
 ## 1. Exact model
 
 | | |

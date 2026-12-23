@@ -4,9 +4,9 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" }, everyPedal { "aperto", "abismo", "crista", "fado", "ferrugem", "bruto", "hairy", "enxame", "turbina", "espiral", "deriva", "eterno", "saudade", "neblina", "feitio" };
+const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" }, everyPedal { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "enxame", "turbina", "espiral", "saudade", "neblina", "feitio" };
 
-const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "hairy_on", 1.0f } };
+const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "pelo_on", 1.0f } };
 
 juce::String at (double rate)       { return " at " + juce::String (rate); }
 
@@ -25,11 +25,11 @@ Buffer play (const juce::StringArray& board, double rate, const Settings& settin
 void order (double rate)
 {
     const auto input = noise (2, 16384, 0.2f);
-    const auto aperto = play ({ "aperto" }, rate, bothOn, input), hairy = play ({ "hairy" }, rate, bothOn, input);
+    const auto aperto = play ({ "aperto" }, rate, bothOn, input), pelo = play ({ "pelo" }, rate, bothOn, input);
     const auto first = play (both, rate, bothOn, input), second = play (reversed, rate, bothOn, input);
 
-    check (maxDifference (first,  play ({ "hairy" },  rate, bothOn, aperto)) < 1.0e-6, "Aperto then Hairy is what sounds" + at (rate));
-    check (maxDifference (second, play ({ "aperto" }, rate, bothOn, hairy)) < 1.0e-6, "Hairy then Aperto is what sounds" + at (rate));
+    check (maxDifference (first,  play ({ "pelo" },  rate, bothOn, aperto)) < 1.0e-6, "Aperto then Pelo is what sounds" + at (rate));
+    check (maxDifference (second, play ({ "aperto" }, rate, bothOn, pelo)) < 1.0e-6, "Pelo then Aperto is what sounds" + at (rate));
     check (maxDifference (first, second) > 0.05, "the order makes a difference" + at (rate));
     check (maxDifference (play ({}, rate, bothOn, input), input) < 1.0e-7, "an empty board changes nothing" + at (rate));
 }
@@ -42,12 +42,12 @@ void latency (double rate)
     click.setSample (0, 1000, 1.0f);
     click.setSample (1, 1000, 1.0f);
 
-    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "hairy" }, both, reversed, everyPedal })
+    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "pelo" }, both, reversed, everyPedal })
     {
         for (const auto on : { 0.0f, 1.0f })
         {
-            // Blend at 0% and Volume at 25% send the clean signal through a pedal that is on.
-            Rig rig ({}, rate, 2, 64, { { "aperto_on", on }, { "aperto_blend", 0.0f }, { "hairy_on", on }, { "hairy_blend", 0.0f } });
+            // Comp off, or Blend at 0% with Volume at 25%, send the clean signal through a pedal that is on.
+            Rig rig ({}, rate, 2, 64, { { "aperto_on", on }, { "aperto_comp_on", 0.0f }, { "pelo_on", on }, { "pelo_blend", 0.0f } });
             rig.plugin.setBoard (board);
             rig.plugin.prepareToPlay (rate, 64);
             auto audio = click;
@@ -62,7 +62,7 @@ void latency (double rate)
 /** Changes the board in the middle of a low tone. No step may be larger than those of the sound itself. */
 void changesDoNotClick (double rate)
 {
-    const Settings quietPedals { { "aperto_on", 1.0f }, { "aperto_comp_on", 0.0f }, { "aperto_bass", 6.0f }, { "hairy_on", 1.0f }, { "hairy_blend", 0.0f } };
+    const Settings quietPedals { { "aperto_on", 1.0f }, { "aperto_comp_on", 0.0f }, { "aperto_bass", 6.0f }, { "pelo_on", 1.0f }, { "pelo_blend", 0.0f } };
 
     for (const auto& [name, from, to] : std::vector<std::tuple<juce::String, juce::StringArray, juce::StringArray>> {
              { "reordering", both, reversed }, { "adding", { "aperto" }, both }, { "removing", both, { "aperto" } }, { "emptying", both, {} } })
@@ -93,7 +93,7 @@ void changesDoNotClick (double rate)
 /** A pedal that slept must wake up without old sound and without a click. */
 void sleeping (double rate)
 {
-    Rig rig ("hairy", rate, 2, 64, { { "sustain", 100.0f }, { "volume", 100.0f } });
+    Rig rig ("pelo", rate, 2, 64, { { "sustain", 100.0f }, { "volume", 100.0f } });
     auto loud = noise (2, (int) rate / 2, 0.5f);
     rig.run (loud);
     rig.apply ({ { "on", 0.0f } });
@@ -116,9 +116,9 @@ void checksAt (double rate)
     latency (rate);
     changesDoNotClick (rate);
     sleeping (rate);
-    robustness ({}, rate, { { "mono", 0.0f }, { "input", 24.0f }, { "output", 24.0f }, { "doubler_on", 1.0f }, { "hairy_on", 1.0f }, { "hairy_volume", 100.0f },
+    robustness ({}, rate, { { "mono", 0.0f }, { "input", 24.0f }, { "output", 24.0f }, { "doubler_on", 1.0f }, { "pelo_on", 1.0f }, { "pelo_volume", 100.0f },
                             { "aperto_boost_on", 1.0f }, { "aperto_boost", 24.0f }, { "aperto_bass", 12.0f } });
-    blockSizeIndependence ({}, rate, { { "mono", 0.0f }, { "hairy_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "aperto_boost_on", 1.0f } }, 1.0e-6);
+    blockSizeIndependence ({}, rate, { { "mono", 0.0f }, { "pelo_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "aperto_boost_on", 1.0f } }, 1.0e-6);
 }
 
 //==============================================================================
@@ -175,7 +175,7 @@ void monoToStereo()
 void realtimeSafety()
 {
     Rig rig ({}, 48000.0, 2, 256, {});
-    const std::vector<juce::StringArray> boards { everyPedal, { "hairy" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
+    const std::vector<juce::StringArray> boards { everyPedal, { "pelo" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
     juce::MidiBuffer midi;
     AllocationCounter::count = 0;
 
@@ -244,10 +244,14 @@ void savedState()
         return plugin;
     };
 
-    const auto odd = load ("<Barulheira board='hairy,flanger,hairy,aperto'><PARAM id='hairy_tone' value='12.0'/><PARAM id='flanger_rate' value='3.0'/></Barulheira>");
+    const auto odd = load ("<Barulheira board='pelo,flanger,pelo,aperto'><PARAM id='pelo_tone' value='12.0'/><PARAM id='flanger_rate' value='3.0'/></Barulheira>");
     check (odd->getBoard().getOrder() == reversed, "unknown and repeated pedals are ignored");
-    checkNear (*odd->params.getRawParameterValue ("hairy_tone"), 12.0, 0.001, "known values are kept beside unknown ones");
-    checkNear (*odd->params.getRawParameterValue ("hairy_sustain"), 60.0, 0.001, "missing values get their default");
+    checkNear (*odd->params.getRawParameterValue ("pelo_tone"), 12.0, 0.001, "known values are kept beside unknown ones");
+    checkNear (*odd->params.getRawParameterValue ("pelo_sustain"), 60.0, 0.001, "missing values get their default");
+    // Pelo had another name once.
+    const auto old = load ("<Barulheira board='hairy,aperto'><PARAM id='hairy_tone' value='12.0'/></Barulheira>");
+    check (old->getBoard().getOrder() == reversed, "a project with Hairy gets Pelo");
+    checkNear (*old->params.getRawParameterValue ("pelo_tone"), 12.0, 0.001, "and its knobs");
     check (load ("<Barulheira board=''/>")->getBoard().getOrder().isEmpty(), "an empty board stays empty");
     check (load ("<Barulheira/>")->getBoard().getOrder() == everyPedal, "a project without a board gets the default");
 }
@@ -273,8 +277,8 @@ void pluginChecks (double)
 
 void cost (double)
 {
-    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "deriva_on", 1.0f }, { "eterno_on", 1.0f },
-                                                     { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 75.0);
+    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "quimera_on", 1.0f },
+                                                     { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 90.0);
     processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f } }, 0.7);
 }
 }

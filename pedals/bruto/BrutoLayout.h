@@ -12,6 +12,6 @@ inline constexpr juce::Point<float> presence { 469.04f, 174.21f };
 inline constexpr juce::Point<float> tight { 220.64f, 297.46f };
 inline constexpr juce::Point<float> gain { 320.00f, 297.46f };
 inline constexpr juce::Point<float> trim { 419.36f, 297.46f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 536.27f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 476.89f };
+inline constexpr juce::Point<float> bypassSwitch { 320.00f, 550.35f };
+inline constexpr juce::Point<float> bypassLed { 320.00f, 492.74f };
 }

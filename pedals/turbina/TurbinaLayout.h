@@ -5,8 +5,8 @@
 
 namespace barulheira::turbina_layout
 {
-inline constexpr juce::Point<float> rate { 237.20f, 207.66f };
-inline constexpr juce::Point<float> regen { 402.80f, 207.66f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 536.27f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 476.89f };
+inline constexpr juce::Point<float> rate { 203.00f, 179.49f };
+inline constexpr juce::Point<float> regen { 203.00f, 299.22f };
+inline constexpr juce::Point<float> bypassSwitch { 203.00f, 550.35f };
+inline constexpr juce::Point<float> bypassLed { 203.00f, 490.98f };
 }

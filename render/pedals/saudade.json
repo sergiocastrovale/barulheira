@@ -1,21 +1,23 @@
 {
   "name": "Saudade",
+  "size": "normal",
   "title": "saudade",
   "subtitle": "ANALOG ECHO + CHORUS",
-  "brand_x": -3.6,
+  "title_size": 1.4,
+  "title_y": -2.05,
   "finish": {
     "type": "worn_powder_coat",
     "color": [0.34, 0.165, 0.018]
   },
   "knobs": [
-    { "id": "delay",    "label": "DELAY",    "x": -3.7, "y": 5.05 },
-    { "id": "blend",    "label": "BLEND",    "x":  0.0, "y": 5.05 },
-    { "id": "feedback", "label": "FEEDBACK", "x":  3.7, "y": 5.05 }
+    { "id": "delay", "label": "DELAY", "x": -1.9, "y": 5.5 },
+    { "id": "blend", "label": "BLEND", "x": 0.0, "y": 2.9 },
+    { "id": "feedback", "label": "FEEDBACK", "x": 1.9, "y": 5.5 }
   ],
   "toggles": [
-    { "id": "mod", "label": "MOD", "x": 0.0, "y": 1.65, "label_dx": 0.0, "label_dy": -1.35, "positions": ["ON", "", "OFF"] }
+    { "id": "mod", "label": "MOD", "x": -0.2, "y": 0.25, "label_dx": 0.2, "label_dy": -1.2, "positions": ["ON", "", "OFF"] }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.65, "led_y": -4.0 }
   ]
 }

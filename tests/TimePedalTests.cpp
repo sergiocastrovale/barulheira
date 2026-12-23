@@ -1,8 +1,7 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Deriva (random vibrato), Eterno (held sounds), Saudade (echo), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
-#include "DerivaCircuit.h"
 #include "Espiral.h"
 #include "Feitio.h"
 #include "EnxameCircuit.h"
@@ -13,7 +12,6 @@
 namespace
 {
 using barulheira::Ambience;
-using barulheira::DerivaCircuit;
 using barulheira::EnxameCircuit;
 using barulheira::Espiral;
 using barulheira::Feitio;
@@ -25,10 +23,6 @@ using barulheira::TurbinaCircuit;
 using barulheira::dsp::circuit::Pair;
 
 const Subject turbina { "turbina", { { "rate", 35.0f }, { "regen", 50.0f } }, { { "rate", 35.0f }, { "regen", 100.0f } }, {}, 4.0 };
-
-const Subject deriva { "deriva",
-                       { { "rate", 60.0f }, { "damp", 40.0f }, { "depth", 60.0f }, { "lpg", 65.0f }, { "mix", 60.0f }, { "volume", 40.0f } },
-                       { { "rate", 60.0f }, { "damp", 0.0f }, { "depth", 60.0f }, { "lpg", 100.0f }, { "mix", 100.0f }, { "volume", 100.0f } }, {}, 5.0 };
 
 const Subject enxame { "enxame",
                        { { "square", 40.0f }, { "sub", 50.0f }, { "osc", 50.0f }, { "level", 30.0f }, { "osc_interval", 2.0f }, { "sub_interval", 0.0f }, { "rate", 90.0f },
@@ -548,251 +542,6 @@ void enxameCircuit (double)
     circuitAgainstSpice<barulheira::Squarer> ("enxame", { { "loud", {}, -80.0 }, { "soft", {}, -88.0 }, { "tiny", {}, -110.0 } }, 1);
 }
 
-/** How far the pitch of a steady tone strays, in cents: usually, and at most. */
-std::pair<double, double> straying (double rate, const Settings& settings)
-{
-    constexpr double hz = 500.0, seconds = 6.0;
-    Rig rig ("deriva", rate, 1, 512, settings);
-    auto audio = sine (rate, 1, seconds, hz, -18.0);
-    rig.run (audio);
-
-    std::vector<double> crossings;
-    for (int i = (int) (0.5 * rate); i < audio.getNumSamples(); ++i)
-        if (const auto a = audio.getSample (0, i - 1), b = audio.getSample (0, i); a < 0.0f && b >= 0.0f)
-            crossings.push_back (i - b / (b - a));
-
-    auto sum = 0.0, worst = 0.0;
-    auto count = 0;
-
-    for (size_t i = 5; i < crossings.size(); i += 5, ++count)
-    {
-        const auto cents = std::abs (1200.0 * std::log2 (5.0 * rate / hz / (crossings[i] - crossings[i - 5])));
-        sum += cents * cents;
-        worst = juce::jmax (worst, cents);
-    }
-
-    return { std::sqrt (sum / count), worst };
-}
-
-void derivaChecks (double rate)
-{
-    const auto still = [] (Settings s) { return with (s, { { "depth", 0.0f } }); };
-    separateSides (deriva, rate);
-    delay (deriva, rate);
-    quietSwitches (deriva, rate);
-    turningKnobs ({ "deriva", still (deriva.typical), still (deriva.loudest), {}, 0.0 }, rate);
-    silence ("deriva", rate, deriva.loudest);
-    robustness ("deriva", rate, deriva.loudest);
-    blockSizeIndependence ("deriva", rate, deriva.typical, 1.0e-6);
-
-    const Settings wet = with (deriva.typical, { { "depth", 0.0f }, { "lpg", 100.0f }, { "mix", 100.0f }, { "volume", 50.0f } });
-
-    // Without DEPTH: the time that the clock's parts and 1024 stages give.
-    const auto arrival = [&] (float mix)
-    {
-        Rig rig ("deriva", rate, 1, 512, with (wet, { { "mix", mix } }));
-        auto audio = quiet (rate, 1.0, 1);
-        addBurst (audio, rate, 0.1, 1000.0, 0.02, 0.3f);
-        rig.run (audio);
-        return 1000.0 * centre (audio, rate, 0.05, 0.3);
-    };
-    checkNear (arrival (100.0f) - arrival (0.0f), 1000.0 * DerivaCircuit::samples / barulheira::Drift::hertz (barulheira::Drift::resting), 0.3, "delay of deriva at rest in ms" + at (rate));
-
-    // The pitch wanders more with DEPTH and less with DAMP.
-    const auto resting = straying (rate, wet), mild = straying (rate, with (wet, { { "depth", 40.0f } })), wild = straying (rate, with (wet, { { "depth", 100.0f }, { "damp", 0.0f } })),
-               damped = straying (rate, with (wet, { { "depth", 100.0f }, { "damp", 80.0f } }));
-    std::cout << "deriva strays by " << juce::String (resting.first, 2) << " / " << juce::String (mild.first, 1) << " / " << juce::String (wild.first, 1) << " / damped " << juce::String (damped.first, 1)
-              << " cents, at most " << juce::String (mild.second, 1) << " / " << juce::String (wild.second, 1) << " / " << juce::String (damped.second, 1) << at (rate) << std::endl;
-    check (resting.first < 1.0, "deriva holds the pitch without depth" + at (rate));
-    check (mild.first > 2.0 && wild.first > 3.0 * mild.first && damped.first < 0.5 * wild.first, "depth and damp of deriva" + at (rate));
-
-    // The low-pass gate: shut without LPG, and brighter the harder the guitar is played.
-    const auto level = [&] (float lpg, double hz, double db) { return spectrum ("deriva", rate, hz, db, with (wet, { { "lpg", lpg } })).harmonicDb[0] - db; };
-    // C8 lets a trace of the clean signal through, 49 dB down before the output amplifier.
-    check (level (0.0f, 440.0, -12.0) < -38.0, "gate of deriva stays shut without LPG: " + juce::String (level (0.0f, 440.0, -12.0), 1) + at (rate));
-    const auto open = level (100.0f, 440.0, -20.0);
-    within (open, -8.0, 14.0, "gate of deriva is open, level in dB" + at (rate));
-    const auto soft = level (45.0f, 3000.0, -36.0) - level (45.0f, 300.0, -36.0), hard = level (45.0f, 3000.0, -12.0) - level (45.0f, 300.0, -12.0);
-    std::cout << "deriva, 3 kHz against 300 Hz: soft " << juce::String (soft, 1) << ", hard " << juce::String (hard, 1) << " dB; open " << juce::String (open, 1) << at (rate) << std::endl;
-    check (soft < -12.0 && hard > -3.0, "deriva gets brighter with the level: " + juce::String (soft, 1) + " and " + juce::String (hard, 1) + " dB" + at (rate));
-}
-
-/** Runs Eterno and changes HOLD at the given seconds. What the switch does then depends on the mode. */
-Buffer pressing (double rate, Buffer audio, const Settings& settings, const std::vector<double>& changes, int block = 64)
-{
-    Rig rig ("eterno", rate, audio.getNumChannels(), block, settings);
-    auto position = 0;
-    auto on = false;
-
-    for (const auto t : changes)
-    {
-        const auto next = (int) (t * rate) / 2048 * 2048;
-        rig.run (audio, position, next);
-        position = next;
-        on = ! on;
-        rig.apply ({ { "hold", on ? 1.0f : 0.0f } });
-    }
-
-    rig.run (audio, position);
-    return audio;
-}
-
-void eternoChecks (double rate)
-{
-    // Twice the square of the knob: this gives the held sound the level that it was played with.
-    const Settings fast { { "level", 70.7107f }, { "mode", 0.0f }, { "hold", 0.0f } };
-    const auto slow = with (fast, { { "mode", 1.0f } }), latch = with (fast, { { "mode", 2.0f } });
-    const Subject eterno { "eterno", fast, with (latch, { { "level", 100.0f } }), {}, 0.0 };
-
-    separateSides (eterno, rate);
-    delay (eterno, rate);
-    silence ("eterno", rate, eterno.loudest);
-    robustness ("eterno", rate, eterno.loudest);
-    blockSizeIndependence ("eterno", rate, latch);
-
-    const auto level = [&] (const Buffer& b, double from, double to, int ch = 0) { return toDb (b.getRMSLevel (ch, (int) (from * rate), (int) ((to - from) * rate))); };
-    const auto end = [&] (Buffer b, double seconds) { b.clear ((int) (seconds * rate), b.getNumSamples() - (int) (seconds * rate)); return b; };
-
-    // Everything but the held sound passes unchanged.
-    {
-        const auto input = sine (rate, 2, 0.5, 220.0, -12.0);
-        check (maxDifference (pressing (rate, input, latch, {}), input) <= 0.0, "eterno leaves the clean signal alone" + at (rate));
-    }
-
-    // A steady tone goes on where it was: what is added must be the same tone, in step with it.
-    for (const auto hz : { 41.2, 110.0, 987.77, 5000.0 })
-    {
-        const auto input = sine (rate, 1, 2.0, hz, -20.0);
-        auto added = pressing (rate, input, fast, { 0.5 });
-        added.addFrom (0, 0, input, 0, 0, input.getNumSamples(), -2.0f);
-        const auto difference = level (added, 1.0, 1.9) + 23.01;
-        std::cout << "eterno continues " << hz << " Hz with an error of " << juce::String (difference, 1) << " dB" << at (rate) << std::endl;
-        check (difference < -45.0, "eterno continues " + juce::String (hz) + " Hz in step, error " + juce::String (difference, 1) + " dB" + at (rate));
-    }
-
-    // Six strings, held for a minute after the guitar has stopped.
-    {
-        const std::array<double, 6> strings { 82.41, 123.47, 164.81, 207.65, 246.94, 329.63 };
-        Buffer chord (1, (int) (61.0 * rate));
-        chord.clear();
-        for (size_t s = 0; s < strings.size(); ++s)
-            for (int harmonic = 1; harmonic < 6; ++harmonic)
-                for (int i = 0; i < (int) rate; ++i)
-                    chord.addSample (0, i, (float) (0.05 / harmonic * std::sin (juce::MathConstants<double>::twoPi * strings[s] * harmonic * i / rate + (double) s)));
-
-        const auto played = level (chord, 0.5, 1.0);
-        const auto held = pressing (rate, chord, fast, { 0.98 });
-        auto quietest = 100.0, loudest = -100.0;
-        for (auto t = 1.2; t < 60.0; t += 0.2)
-        {
-            quietest = juce::jmin (quietest, level (held, t, t + 0.2) - played);
-            loudest = juce::jmax (loudest, level (held, t, t + 0.2) - played);
-        }
-
-        auto detuned = 0.0;
-        for (const auto hz : strings)
-        {
-            // The nearest peak in 10 s, by turning the tone back to 0 Hz and looking for the most.
-            auto best = 0.0, bestCents = 0.0;
-            for (auto cents = -20.0; cents <= 20.0; cents += 1.0)
-            {
-                std::complex<double> sum;
-                const auto step = juce::MathConstants<double>::twoPi * hz * std::exp2 (cents / 1200.0) / rate;
-                const auto turn = std::polar (1.0, -step);
-                std::complex<double> now (1.0);
-                const auto count = (int) (4.0 * rate);
-                for (int i = 0; i < count; ++i, now *= turn)
-                    sum += now * (double) held.getSample (0, (int) (2.0 * rate) + i) * (0.5 - 0.5 * std::cos (juce::MathConstants<double>::twoPi * i / count));
-                if (std::abs (sum) > best)
-                {
-                    best = std::abs (sum);
-                    bestCents = cents;
-                }
-            }
-            detuned = juce::jmax (detuned, std::abs (bestCents));
-        }
-
-        std::cout << "eterno holds a chord between " << juce::String (quietest, 1) << " and " << juce::String (loudest, 1) << " dB of what was played, at most " << juce::String (detuned, 0) << " cents off" << at (rate) << std::endl;
-        check (quietest > -1.0 && loudest < 1.0, "eterno holds a chord evenly" + at (rate));
-        check (detuned <= 2.0, "eterno keeps a chord in tune" + at (rate));
-        const auto early = level (held, 2.0, 12.0), late = level (held, 50.0, 60.0);
-        checkNear (late, early, 0.1, "eterno does not fade within a minute" + at (rate));
-    }
-
-    // Two sides hold different tones.
-    {
-        auto stereo = sine (rate, 2, 2.0, 220.0, -20.0);
-        stereo.copyFrom (1, 0, sine (rate, 1, 2.0, 330.0, -20.0), 0, 0, stereo.getNumSamples());
-        const auto held = pressing (rate, end (stereo, 0.6), fast, { 0.55 });
-        checkNear (pitch (held, rate, 1.0, 1.9, 0), 220.0, 0.3, "eterno holds the left side" + at (rate));
-        checkNear (pitch (held, rate, 1.0, 1.9, 1), 330.0, 0.3, "eterno holds the right side" + at (rate));
-    }
-
-    // FAST: at once, and gone at once.
-    const auto tone = end (sine (rate, 1, 5.0, 220.0, -20.0), 0.6);
-    {
-        const auto held = pressing (rate, tone, fast, { 0.55, 2.0 });
-        checkNear (level (held, 0.8, 1.9), -23.0, 0.2, "eterno, fast" + at (rate));
-        check (level (held, 2.05, 5.0) < -120.0, "eterno, fast, lets go at once" + at (rate));
-        check (maxStep (held, (int) (0.61 * rate), held.getNumSamples()) < 1.2 * juce::MathConstants<double>::twoPi * 220.0 / rate * 0.1 + 0.1 / (0.009 * rate), "eterno, fast, does not click" + at (rate));
-    }
-
-    // SLOW: 0.2 s in, 1 s out.
-    {
-        const auto held = pressing (rate, tone, slow, { 0.55, 2.0 });
-        const auto full = level (held, 1.0, 1.9);
-        checkNear (full, -23.0, 0.2, "eterno, slow" + at (rate));
-        checkNear (level (held, 2.45, 2.55) - full, -6.0, 1.5, "eterno, slow, half way out" + at (rate));
-        check (level (held, 3.1, 5.0) < -120.0, "eterno, slow, ends" + at (rate));
-    }
-
-    // LATCH: every press holds what is played then. Two quick ones end it.
-    {
-        auto two = sine (rate, 1, 5.0, 220.0, -20.0);
-        two.copyFrom (0, (int) (1.5 * rate), sine (rate, 1, 0.5, 330.0, -20.0), 0, 0, (int) (0.5 * rate));
-        const auto held = pressing (rate, end (two, 2.0), latch, { 0.8, 1.95, 3.5, 3.7 });
-        checkNear (pitch (held, rate, 2.2, 3.4), 330.0, 0.3, "eterno, latch, takes the new sound" + at (rate));
-        checkNear (level (held, 2.2, 3.4), -23.0, 0.3, "eterno, latch, drops the old sound" + at (rate));
-        check (level (held, 3.8, 5.0) < -120.0, "eterno, latch, ends with two presses" + at (rate));
-    }
-
-    // Far more presses than places for sounds, and loud.
-    {
-        std::vector<double> many;
-        for (auto t = 0.3; t < 3.0; t += 0.05)
-            many.push_back (t);
-        const auto input = sine (rate, 2, 4.0, 110.0, -6.0);
-        for (const auto& settings : { fast, slow, latch })
-        {
-            const auto held = pressing (rate, input, settings, many);
-            const auto step = maxStep (held, 0, held.getNumSamples()), limit = 4.0 * maxStep (input, 0, input.getNumSamples()) + 0.5 / (0.009 * rate);
-            check (step < limit && held.getMagnitude (0, held.getNumSamples()) < 2.0f, "eterno survives many presses" + at (rate));
-
-            for (const auto block : { 128, 2048 })
-                check (maxDifference (pressing (rate, input, settings, many, block), held) < 1.0e-6, "eterno, presses with block size " + juce::String (block) + at (rate));
-        }
-    }
-}
-
-/** Five new sounds per second in SLOW, so that several are always fading out. */
-void eternoCost (double)
-{
-    std::vector<double> changes;
-    for (auto t = 0.2; t < 9.9; t += 0.1)
-        changes.push_back (t);
-
-    const auto audio = noise (2, 48000 * 10, 0.1f);
-    const auto start = juce::Time::getMillisecondCounterHiRes();
-    pressing (48000.0, audio, { { "mode", 1.0f } }, changes, 128);
-    reportCost (start, "eterno with four sounds", 6.0);
-}
-
-void derivaCircuit (double)
-{
-    circuitAgainstSpice<DerivaCircuit> ("deriva", { { "dry",  { 0.5, 0.5, 0.0, 0.0, 0.0, 0.5 }, -100.0 }, { "wet",  { 0.5, 0.5, 0.0, 1.0, 1.0, 0.5 }, -43.0 },
-                                                    { "gate", { 0.5, 0.5, 0.0, 0.45, 1.0, 0.6 }, -70.0 }, { "loud", { 0.5, 0.5, 0.0, 0.7, 0.5, 1.0 }, -50.0 } }, 1);
-}
-
 void saudadeChecks (double rate)
 {
     separateSides (saudade, rate);
@@ -1162,15 +911,12 @@ std::vector<TestGroup> timePedalTests()
     return { { "Turbina", rates, turbinaChecks }, { "Turbina circuit", {}, turbinaCircuit },
              { "Espiral", rates, espiralChecks }, { "Espiral numbers", {}, espiralNumbers },
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
-             { "Eterno", rates, eternoChecks }, { "Deriva", rates, derivaChecks }, { "Deriva circuit", {}, derivaCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
                                                                     { " rise", with (espiral.loudest, { { "stage", 5.0f } }) } }, 3.0); } },
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
-             { "Eterno cost", {}, eternoCost },
-             { "Deriva cost", {}, [] (double) { cost ("deriva", { { "", deriva.typical }, { " at its loudest", deriva.loudest } }, deriva.costLimit); } },
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
              { "Neblina cost", {}, [] (double) { cost ("neblina", { { " plate", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f } }) },
                                                                     { " room", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f }, { "verb", 1.0f } }) },

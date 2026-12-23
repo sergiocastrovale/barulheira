@@ -2,6 +2,22 @@
 
 Phaser after the Boss PH-3. Origins are explained in the [index](README.md). One more is used here: **recording** means measured by us in the demo recordings Boss publishes [3].
 
+## How to use it
+
+Use it for a classic swirl, for sweeps that never seem to end, or for movement in time with the song.
+
+- **Place:** after overdrive for a clear sweep, before it for a softer one that blends in.
+- **Stage:** 4 is the classic soft swirl. 8, 10 and 12 are denser. Fall and Rise go in one direction for ever. Step jumps.
+- **Res:** at 0% it is round, higher it gets sharper and more vocal.
+- **Sync:** locks the sweep to the closest note length of the song's tempo.
+- **Rate fully left:** the filter stands still, which works as a fixed tone colour.
+
+| To get | Rate | Depth | Res | Stage | Factory preset |
+|---|---|---|---|---|---|
+| Classic swirl | 2.5 s | 80% | 0% | 4 | Vintage Swirl |
+| Endless rise | 3.4 s | 80% | 65% | Rise | Barber Pole |
+| Rhythmic jumps | to taste, Sync on | 80% | 50% | Step | |
+
 ## 1. Exact model
 
 | | |

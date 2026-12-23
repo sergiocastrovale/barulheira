@@ -46,7 +46,6 @@ struct DiodePair
     struct Type { double is, n; };
     static constexpr Type silicon { 2.52e-9, 1.752 };       // 1N914, 1N4148, BAV99, 1SS133
     static constexpr Type redLed { 3.4e-19, 1.9 };          // 1.64 V at 0.1 mA, 1.90 V at 20 mA
-    static constexpr Type schottky { 2.0e-8, 1.05 };        // BAT48: 0.23 V at 0.1 mA, 0.29 V at 1 mA
     static constexpr Type germanium { 0.3e-6, 1.5 };        // 0.23 V at 0.1 mA, 0.31 V at 1 mA
 
     DiodePair (Type type, int forwardCount, int backwardCount) : fitted (type.is), forward (type.n * forwardCount, type.is), backward (type.n * backwardCount, type.is) {}
@@ -233,27 +232,6 @@ struct Jfet
         const auto open = max (v[0] - Pair (threshold), Pair (0.0));
         s.current[0] = Pair (beta) * open * open;
         s.slope[0][0] = Pair (2.0 * beta) * open;
-    }
-
-    void limit (Pair*, const Pair*) const {}
-
-    double beta, threshold;     // A/V^2, V
-};
-
-/** The same with all of its curves, for amplifiers that run out of supply. Ports: gate - source, without a
-    current, and drain - source, with the drain current. */
-struct JfetAmplifier
-{
-    static constexpr size_t ports = 2;
-
-    void evaluate (const Pair* v, Slopes<2>& s) const
-    {
-        const auto open = max (v[0] - Pair (threshold), Pair (0.0)), used = min (v[1], open);
-        s.current[0] = Pair (0.0);
-        s.current[1] = Pair (beta) * used * (open + open - used);
-        s.slope[0][0] = s.slope[0][1] = Pair (0.0);
-        s.slope[1][0] = Pair (2.0 * beta) * used;
-        s.slope[1][1] = Pair (2.0 * beta) * (open - used);
     }
 
     void limit (Pair*, const Pair*) const {}

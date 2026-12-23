@@ -3,27 +3,30 @@
 namespace barulheira
 {
 Editor::Editor (Plugin& p)
-    : AudioProcessorEditor (p), strip (p), board (p), chain (p), tuner (p), plugin (p)
+    : AudioProcessorEditor (p), strip (p), board (p), chain (p), bottom (p), tuner (p), plugin (p)
 {
     setOpaque (true);
 
     content.setSize (baseWidth, baseHeight);
     addAndMakeVisible (content);
 
-    for (auto* part : std::initializer_list<juce::Component*> { &strip, &board, &chain })
+    for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &board, &chain, &bottom })
         content.addAndMakeVisible (part);
 
     content.addChildComponent (tuner);
 
     auto area = content.getLocalBounds();
     strip.setBounds (area.removeFromTop (stripHeight));
+    sections.setBounds (area.removeFromTop (sectionsHeight));
+    bottom.setBounds (area.removeFromBottom (bottomHeight));
     chain.setBounds (area.removeFromBottom (chainHeight));
     board.setBounds (area);
     tuner.setBounds (area);
 
     setLookAndFeel (&look);     // after adding the parts, which only then hear about it
 
-    strip.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
+    sections.onChange = [this] (Section section) { setSection (section); };
+    bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
 
     setResizable (true, true);
@@ -66,7 +69,17 @@ void Editor::resized()
 void Editor::setTunerOpen (bool open)
 {
     tuner.setOpen (open);
-    strip.refresh (open);
+    bottom.refresh (open);
+}
+
+void Editor::setSection (Section section)
+{
+    if (tuner.isVisible())
+        setTunerOpen (false);
+
+    sections.setSection (section);
+    board.setSection (section);
+    chain.setSection (section);
 }
 
 void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
@@ -78,7 +91,8 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
 
 void Editor::refresh()
 {
-    strip.refresh (tuner.isVisible());
+    strip.refresh();
+    bottom.refresh (tuner.isVisible());
     board.refresh();
     chain.refresh();
     tuner.refresh();

@@ -5,9 +5,9 @@
 
 namespace barulheira::fado_layout
 {
-inline constexpr juce::Point<float> level { 186.80f, 200.62f };
-inline constexpr juce::Point<float> tone { 320.00f, 200.62f };
-inline constexpr juce::Point<float> gain { 453.20f, 200.62f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 536.27f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 476.89f };
+inline constexpr juce::Point<float> level { 179.60f, 179.49f };
+inline constexpr juce::Point<float> tone { 248.00f, 290.41f };
+inline constexpr juce::Point<float> gain { 316.40f, 179.49f };
+inline constexpr juce::Point<float> bypassSwitch { 248.00f, 550.35f };
+inline constexpr juce::Point<float> bypassLed { 248.00f, 490.98f };
 }

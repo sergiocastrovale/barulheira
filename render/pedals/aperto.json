@@ -1,22 +1,33 @@
 {
   "name": "Aperto",
+  "size": "widest",
   "title": "aperto",
-  "subtitle": "COMPRESSOR + CLEAN BOOST",
+  "subtitle": "STACKED COMPRESSOR + CLEAN BOOST",
+  "title_size": 2.1,
+  "title_y": -1.75,
   "finish": {
     "type": "metallic_paint",
     "color": [0.002, 0.011, 0.105],
     "flake_color": [0.012, 0.085, 0.50]
   },
   "knobs": [
-    { "id": "comp",   "label": "COMP",   "x": -3.7, "y": 5.05 },
-    { "id": "blend",  "label": "BLEND",  "x":  0.0, "y": 5.05 },
-    { "id": "boost",  "label": "BOOST",  "x":  3.7, "y": 5.05 },
-    { "id": "bass",   "label": "BASS",   "x": -3.7, "y": 1.55 },
-    { "id": "mid",    "label": "MID",    "x":  0.0, "y": 1.55 },
-    { "id": "treble", "label": "TREBLE", "x":  3.7, "y": 1.55 }
+    { "id": "in", "label": "IN", "x": -6.9, "y": 5.05 },
+    { "id": "attrel1", "label": "ATT/REL 1", "x": -4.14, "y": 5.05 },
+    { "id": "thru", "label": "THRU", "x": -1.38, "y": 5.05 },
+    { "id": "attrel2", "label": "ATT/REL 2", "x": 1.38, "y": 5.05 },
+    { "id": "dry", "label": "DRY", "x": 4.14, "y": 5.05 },
+    { "id": "out", "label": "OUT", "x": 6.9, "y": 5.05 },
+    { "id": "boost", "label": "BOOST", "x": -4.14, "y": 1.55 },
+    { "id": "bass", "label": "BASS", "x": -1.38, "y": 1.55 },
+    { "id": "mid", "label": "MID", "x": 1.38, "y": 1.55 },
+    { "id": "treble", "label": "TREBLE", "x": 4.14, "y": 1.55 }
+  ],
+  "lights": [
+    { "id": "stage1", "label": "STAGE 1", "x": -1.5, "y": -5.0 },
+    { "id": "stage2", "label": "STAGE 2", "x": 1.5, "y": -5.0 }
   ],
   "switches": [
-    { "id": "comp",  "label": "COMP",  "x": -3.5, "y": -5.2, "led_y": -3.35 },
-    { "id": "boost", "label": "BOOST", "x":  3.5, "y": -5.2, "led_y": -3.35 }
+    { "id": "comp",  "label": "COMP",  "x": -6.0, "y": -5.35, "led_y": -3.55 },
+    { "id": "boost", "label": "BOOST", "x":  6.0, "y": -5.35, "led_y": -3.55 }
   ]
 }

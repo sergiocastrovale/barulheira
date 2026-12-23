@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Plugin.h"
+#include "SectionBar.h"
 
 namespace barulheira
 {
@@ -12,6 +13,8 @@ public:
     explicit ChainBar (Plugin&);
 
     void update();
+    /** Shows the same as the board. Only pedals can be added so far. */
+    void setSection (Section);
     /** Repaints if a pedal was switched. */
     void refresh();
 
@@ -22,10 +25,10 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
 
+    /** From the middle of one icon to the next. */
     float pitch() const;
-    float cableLength() const;
     /** Of full size. Smaller when many pedals leave too little room. */
-    float iconScale() const                                     { return juce::jmin (1.0f, pitch() / 70.0f); }
+    float iconScale() const                                     { return juce::jmin (1.0f, pitch() / 84.0f); }
     juce::Rectangle<float> iconBounds (int index) const;        // index == number of pedals: the + button
     juce::Rectangle<float> removeBounds (int index) const;
 
@@ -44,6 +47,7 @@ private:
 
     Plugin& plugin;
     std::vector<Icon> icons;
+    Section section = Section::pedals;
     int hovered = -1, pressed = -1;
     float dragX = 0.0f;
     bool moving = false, onRemove = false;

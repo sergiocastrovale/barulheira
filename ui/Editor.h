@@ -1,19 +1,21 @@
 #pragma once
 
 #include "BoardView.h"
+#include "BottomBar.h"
 #include "ChainBar.h"
 #include "TopStrip.h"
 #include "TunerView.h"
 
 namespace barulheira
 {
-/** The plugin window. Everything is laid out once at 1180 x 740 and scaled as a whole. */
+/** The plugin window. Everything is laid out once at 1180 x 780 and scaled as a whole. */
 class Editor final : public juce::AudioProcessorEditor,
                      private juce::ChangeListener,
                      private juce::Timer
 {
 public:
-    static constexpr int baseWidth = 1180, baseHeight = 740, stripHeight = 128, chainHeight = 96;
+    static constexpr int baseWidth = 1180, baseHeight = 780,
+                         stripHeight = 128, sectionsHeight = 46, chainHeight = 88, bottomHeight = 44;
     static constexpr float minScale = 0.5f, maxScale = 1.5f;
 
     explicit Editor (Plugin&);
@@ -23,13 +25,17 @@ public:
     void paint (juce::Graphics&) override;
 
     void setTunerOpen (bool);
+    /** Shows pedals, amps or cabinets. Closes the tuner, which would cover them. */
+    void setSection (Section);
 
     /** One round of what the timer does. */
     void refresh();
 
     TopStrip strip;
+    SectionBar sections;
     BoardView board;
     ChainBar chain;
+    BottomBar bottom;
     TunerView tuner;
 
 private:

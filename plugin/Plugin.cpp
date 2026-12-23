@@ -288,6 +288,7 @@ void Plugin::setStateInformation (const void* data, int size)
     if (xml == nullptr || ! xml->hasTagName (params.state.getType()))
         return;
 
+    Presets::updateNames (*xml);
     params.replaceState (juce::ValueTree::fromXml (*xml));
     readBoardFromState();
     presets.setCurrentByName (params.state.getProperty (property::preset, Presets::defaultName).toString());

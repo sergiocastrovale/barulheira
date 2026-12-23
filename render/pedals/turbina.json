@@ -1,18 +1,20 @@
 {
   "name": "Turbina",
+  "size": "slim",
   "title": "turbina",
   "subtitle": "MICRO FLANGER",
-  "brand_x": -3.6,
+  "title_size": 1.3,
+  "title_y": -1.5,
   "finish": {
     "type": "metallic_paint",
     "color": [0.13, 0.022, 0.001],
     "flake_color": [0.75, 0.16, 0.012]
   },
   "knobs": [
-    { "id": "rate",  "label": "RATE",  "x": -2.3, "y": 4.10 },
-    { "id": "regen", "label": "REGEN", "x":  2.3, "y": 4.10 }
+    { "id": "rate", "label": "RATE", "x": 0.0, "y": 4.9 },
+    { "id": "regen", "label": "REGEN", "x": 0.0, "y": 1.5 }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
   ]
 }

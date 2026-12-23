@@ -6,8 +6,9 @@ namespace barulheira
 {
 namespace
 {
-constexpr float iconWidth = 46.0f, iconHeight = 54.0f;
-constexpr float brandWidth = 160.0f, margin = 16.0f, labels = 46.0f, shortestCable = 24.0f;      // labels: IN and OUT
+constexpr float iconHeight = 54.0f, plusSize = 34.0f;
+constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
+constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
 }
 
 ChainBar::ChainBar (Plugin& p) : plugin (p)
@@ -21,13 +22,21 @@ void ChainBar::update()
     pressed = hovered = -1;
     moving = false;
 
-    for (const auto& id : plugin.getBoard().getOrder())
+    const auto shown = section == Section::pedals ? plugin.getBoard().getOrder() : juce::StringArray();
+
+    for (const auto& id : shown)
         for (const auto& type : pedalTypes())
             if (type.id == id)
                 icons.push_back ({ id, type.name, type.colour, plugin.getBoard().find (id)->createLayout(),
                                    *plugin.params.getRawParameterValue (id + "_on") > 0.5f });
 
     repaint();
+}
+
+void ChainBar::setSection (Section wanted)
+{
+    section = wanted;
+    update();
 }
 
 void ChainBar::refresh()
@@ -44,23 +53,23 @@ void ChainBar::refresh()
 /** The icons move closer together when there are many. The last one is the "+". */
 float ChainBar::pitch() const
 {
-    const auto available = (float) getWidth() - brandWidth - margin - 2.0f * labels - iconWidth - 2.0f * shortestCable;
-    return juce::jmin (86.0f, available / (float) juce::jmax ((size_t) 1, icons.size()));
-}
-
-/** Of the pieces before the first icon and after the last. */
-float ChainBar::cableLength() const
-{
-    const auto left = (float) getWidth() - brandWidth - margin - 2.0f * labels - iconWidth - pitch() * (float) icons.size();
-    return juce::jlimit (shortestCable, 74.0f, 0.5f * left);
+    // The icons and the + share the cable evenly.
+    return juce::jmin (110.0f, ((float) getWidth() - 2.0f * firstCable) / (float) (icons.size() + 1));
 }
 
 juce::Rectangle<float> ChainBar::iconBounds (int index) const
 {
-    // In the middle of the window, unless that would cover the name on the left.
-    const auto width = pitch() * (float) icons.size(), half = 0.5f * (width + iconWidth) + cableLength() + labels;
-    const auto first = juce::jmax (0.5f * (float) getWidth(), brandWidth + half) - 0.5f * width;
-    return (juce::Rectangle<float> (iconWidth, iconHeight) * iconScale()).withCentre ({ first + pitch() * (float) index, 0.5f * (float) getHeight() - 8.0f });
+    const auto x = 0.5f * (float) getWidth() + pitch() * ((float) index - 0.5f * (float) icons.size());
+    auto size = juce::Rectangle<float> (plusSize, plusSize);
+
+    // As narrow or wide as the pedal.
+    if (index < (int) icons.size())
+    {
+        const auto box = icons[(size_t) index].layout.body();
+        size = juce::Rectangle<float> (iconHeight * box.getWidth() / box.getHeight(), iconHeight) * iconScale();
+    }
+
+    return size.withCentre ({ x, 0.5f * (float) getHeight() - 8.0f });
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
@@ -70,6 +79,9 @@ juce::Rectangle<float> ChainBar::removeBounds (int index) const
 
 int ChainBar::iconAt (juce::Point<float> position) const
 {
+    if (section != Section::pedals)
+        return -1;
+
     for (int i = 0; i <= (int) icons.size(); ++i)
         if (iconBounds (i).expanded (6.0f).contains (position) || (i < (int) icons.size() && removeBounds (i).contains (position)))
             return i;
@@ -87,9 +99,8 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     g.drawRoundedRectangle (area.reduced (0.5f), 5.0f, isHovered ? 1.4f : 1.0f);
 
     // The pedal's own controls, reduced to dots.
-    const auto at = [&area] (juce::Point<float> p)
+    const auto at = [&area, box = icon.layout.body()] (juce::Point<float> p)
     {
-        const auto box = PedalLayout::body();
         return juce::Point<float> (area.getX() + (p.x - box.getX()) / box.getWidth() * area.getWidth(),
                                    area.getY() + (p.y - box.getY()) / box.getHeight() * area.getHeight());
     };
@@ -105,7 +116,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
 
     g.setColour (icon.on ? colour::text : colour::dim);
     g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
-    g.drawText (icon.name, area.withY (area.getBottom() + 3.0f).withHeight (17.0f).expanded (20.0f, 0.0f), juce::Justification::centred);
+    g.drawText (icon.name, area.withY (area.getBottom() + 3.0f).withHeight (17.0f).withSizeKeepingCentre (pitch(), 17.0f), juce::Justification::centred);
 
     const auto led = juce::Rectangle<float> (5.0f, 5.0f).withCentre ({ area.getCentreX(), area.getBottom() - 10.0f });
     g.setColour (icon.on ? colour::accent : juce::Colours::black.withAlpha (0.6f));
@@ -122,7 +133,7 @@ void ChainBar::paint (juce::Graphics& g)
     const auto middle = iconBounds (0).getCentreY();
 
     // The cable, from input to output.
-    const auto start = iconBounds (0).getX() - cableLength(), end = iconBounds (count).getRight() + cableLength();
+    const auto start = firstCable, end = (float) getWidth() - firstCable;
     g.setColour (colour::line.brighter (0.15f));
     g.fillRect (start, middle - 1.0f, end - start, 2.0f);
     g.setColour (colour::dim);
@@ -149,7 +160,10 @@ void ChainBar::paint (juce::Graphics& g)
         }
     }
 
-    const auto plus = juce::Rectangle<float> (34.0f, 34.0f).withCentre (iconBounds (count).getCentre());
+    if (section != Section::pedals)
+        return;
+
+    const auto plus = iconBounds (count);
     g.setColour (colour::strip);
     g.fillEllipse (plus);
     g.setColour (hovered == count ? colour::accent : colour::dim);
@@ -159,10 +173,6 @@ void ChainBar::paint (juce::Graphics& g)
 
     if (moving)
         paintIcon (g, icons[(size_t) pressed], iconBounds (pressed).withCentre ({ dragX, middle }), true);
-
-    g.setColour (colour::dim.withAlpha (0.8f));
-    g.setFont (Look::brand (24.0f));
-    g.drawText ("barulheira", getLocalBounds().withTrimmedLeft (24), juce::Justification::centredLeft);
 }
 
 //==============================================================================

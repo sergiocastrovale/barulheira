@@ -2,6 +2,23 @@
 
 Reverb after the Strymon blueSky V2. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it as a room around your sound, as a surf-style spring, or as a cloud to play into.
+
+- **Place:** last, or just before Feitio.
+- **Verb:** Plate is smooth and dense, Room sounds like a place, Spring drips.
+- **Mix:** equal parts are at 75%, not in the middle, so small amounts are easy to set.
+- **Low and High:** more lets lows and highs ring longer. On bass, turn Low down to keep the bottom clear.
+- **Pre-Delay:** some of it keeps your attack in front of the reverb.
+- **Shimmer:** adds octaves to the tail. Best with long Decay and slow playing.
+
+| To get | Verb | Decay | Mix | Others | Factory preset |
+|---|---|---|---|---|---|
+| Cloud | Plate | 62% | 62% | Shimmer 65%, High 50%, Mod deep | Morning Fog |
+| Surf spring | Spring | 45% | 55% | Pre-Delay 0 ms, Mod off | Drip |
+| A room behind you | Room | 45% | 48% | Mod light | last pedal in Broken Memory |
+
 ## 1. Exact model
 
 | | |

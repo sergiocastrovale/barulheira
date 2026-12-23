@@ -33,12 +33,20 @@ struct PedalLayout
         juce::Point<float> centre;
     };
 
-    /** Where the box is within the artwork. The rest is shadow. */
-    static juce::Rectangle<float> body()    { return { 104.0f, 105.0f, 432.0f, 534.0f }; }
+    /** A light that no switch belongs to, like a meter. */
+    struct Light
+    {
+        juce::Point<float> centre;
+        std::function<float()> brightness;  // as for a footswitch
+    };
 
-    juce::Image enclosure;                  // rendered at twice this size
+    juce::Image enclosure;                  // rendered at twice this size. Its width depends on the size of the pedal
     std::vector<Knob> knobs;
     std::vector<Footswitch> footswitches;
     std::vector<Toggle> toggles {};
+    std::vector<Light> lights {};
+
+    /** Where the box is within the artwork. The rest is shadow. */
+    juce::Rectangle<float> body() const     { return { 104.0f, 105.0f, 0.5f * (float) enclosure.getWidth() - 208.0f, 534.0f }; }
 };
 }

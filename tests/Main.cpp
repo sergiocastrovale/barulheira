@@ -31,7 +31,7 @@ void operator delete (void* p) noexcept                 { std::free (p); }
 void operator delete (void* p, std::size_t) noexcept    { std::free (p); }
 
 std::vector<TestGroup> apertoTests();
-std::vector<TestGroup> hairyTests();
+std::vector<TestGroup> peloTests();
 std::vector<TestGroup> circuitPedalTests();
 std::vector<TestGroup> timePedalTests();
 std::vector<TestGroup> boardTests();
@@ -108,7 +108,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), hairyTests(), circuitPedalTests(), timePedalTests(), boardTests(), stripTests(), editorTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), boardTests(), stripTests(), editorTests() })
     {
         for (const auto& group : groups)
         {

@@ -2,6 +2,20 @@
 
 Overdrive after the Boss BD-2 Blues Driver. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it for overdrive that follows your hands: play softly and it cleans up, dig in and it breaks up.
+
+- **Place:** after compressor and boost, before modulation and echo.
+- **Gain:** adjust it while playing at the loudness you want to be the edge. The volume knob of the guitar does the rest.
+- **With a boost in front:** Quimera or the boost of Aperto adds gain without touching Fado.
+
+| To get | Gain | Tone | Level | Factory preset |
+|---|---|---|---|---|
+| Just breaking up | 30% | 55% | 36% | Edge of Fado |
+| Overdrive, about as loud as the clean signal | 45% | 50% | 32% | |
+| Behind Quimera | 45% | 50% | 21% | Gold Pushes Fado |
+
 ## 1. Exact model
 
 | | |

@@ -5,16 +5,16 @@
 
 namespace barulheira::enxame_layout
 {
-inline constexpr juce::Point<float> square { 163.40f, 156.60f };
-inline constexpr juce::Point<float> sub { 267.80f, 156.60f };
-inline constexpr juce::Point<float> osc { 372.20f, 156.60f };
-inline constexpr juce::Point<float> level { 476.60f, 156.60f };
-inline constexpr juce::Point<float> osc_interval { 199.40f, 283.37f };
-inline constexpr juce::Point<float> sub_interval { 356.00f, 283.37f };
-inline constexpr juce::Point<float> rate { 476.60f, 283.37f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 545.07f };
-inline constexpr juce::Point<float> bypassLed { 453.20f, 547.32f };
-inline constexpr juce::Point<float> osc_rootToggle { 156.20f, 389.76f };
-inline constexpr juce::Point<float> sub_rootToggle { 307.40f, 389.76f };
-inline constexpr juce::Point<float> vibratoToggle { 451.40f, 389.76f };
+inline constexpr juce::Point<float> square { 181.40f, 168.93f };
+inline constexpr juce::Point<float> sub { 300.20f, 168.93f };
+inline constexpr juce::Point<float> osc { 419.00f, 168.93f };
+inline constexpr juce::Point<float> rate { 537.80f, 168.93f };
+inline constexpr juce::Point<float> level { 656.60f, 168.93f };
+inline constexpr juce::Point<float> osc_interval { 289.40f, 297.46f };
+inline constexpr juce::Point<float> sub_interval { 548.60f, 297.46f };
+inline constexpr juce::Point<float> bypassSwitch { 635.00f, 541.55f };
+inline constexpr juce::Point<float> bypassLed { 635.00f, 480.41f };
+inline constexpr juce::Point<float> osc_rootToggle { 181.40f, 532.37f };
+inline constexpr juce::Point<float> sub_rootToggle { 307.40f, 532.37f };
+inline constexpr juce::Point<float> vibratoToggle { 433.40f, 532.37f };
 }

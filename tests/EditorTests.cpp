@@ -1,5 +1,6 @@
 // The window: everything in its place at every size, and the mouse does what it should.
 
+#include "Look.h"
 #include "Testing.h"
 
 using barulheira::Editor;
@@ -59,7 +60,7 @@ void layout()
         checkNear (plugin.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
 
         const auto pedals = pedalsOf (editor);
-        check (pedals.size() == 15, "every pedal is shown" + where);
+        check (pedals.size() == 14, "every pedal is shown" + where);
         std::map<juce::String, int> controls;
 
         for (auto* pedal : pedals)
@@ -67,18 +68,47 @@ void layout()
             for (auto* child : pedal->getChildren())
             {
                 ++controls[pedal->getPedalID()];
-                check (child->getWidth() > 20 && PedalView::body().contains (child->getBounds().toFloat().getCentre()), "control is on the box" + where);
+                check (child->getWidth() > 20 && pedal->body().contains (child->getBounds().toFloat().getCentre()), "control is on the box" + where);
             }
 
-            const auto box = editor.getLocalArea (pedal, PedalView::body());
+            const auto box = editor.getLocalArea (pedal, pedal->body());
             const auto onScreen = editor.board.getScreenBounds().toFloat().expanded (1.0f).contains (box + editor.getScreenPosition().toFloat());
-            check (onScreen == (pedal == pedals[0] || pedal == pedals[1] || pedal == pedals[2]), "the first three pedals fit the board, " + pedal->getPedalID() + where);
+            check (onScreen == (std::find (pedals.begin(), pedals.begin() + 3, pedal) != pedals.begin() + 3), "the first three pedals fit the board, " + pedal->getPedalID() + where);
         }
 
-        check (controls["aperto"] == 10 && controls["hairy"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
-                   && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["abismo"] == 5 && controls["deriva"] == 8 && controls["enxame"] == 12 && controls["eterno"] == 6
+        check (controls["aperto"] == 16 && controls["pelo"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
+                   && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["quimera"] == 5 && controls["abismo"] == 5 && controls["enxame"] == 12
                    && controls["saudade"] == 6 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
     }
+}
+
+/** Four widths, one height. The widest takes the place of a wide and a slim pedal. */
+void sizes()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    std::map<juce::String, juce::Rectangle<float>> boxes;
+    for (auto* pedal : pedalsOf (editor))
+        boxes[pedal->getPedalID()] = pedal->body();
+
+    const auto slim = boxes["turbina"].getWidth(), normal = boxes["quimera"].getWidth(), wide = boxes["bruto"].getWidth(), widest = boxes["pelo"].getWidth();
+    check (slim < 0.75f * normal && normal < 0.75f * wide && wide < 0.75f * widest, "four sizes");
+    checkNear (widest, wide + slim, 1.0, "the widest is as wide as a wide and a slim one");
+
+    for (const auto& [id, box] : boxes)
+    {
+        checkNear (box.getHeight(), boxes["aperto"].getHeight(), 0.01, id + " is as high as the others");
+        const auto isOneOf = [w = box.getWidth()] (std::initializer_list<float> all) { return std::any_of (all.begin(), all.end(), [w] (float x) { return std::abs (w - x) < 0.01f; }); };
+        check (isOneOf ({ slim, normal, wide, widest }), id + " has one of the four sizes");
+    }
+
+    // Knobs share their rows with knobs, switches with switches.
+    for (auto* pedal : pedalsOf (editor))
+        for (auto* knob : pedal->getChildren())
+            if (dynamic_cast<barulheira::Knob*> (knob) != nullptr)
+                for (auto* other : pedal->getChildren())
+                    if (dynamic_cast<barulheira::Knob*> (other) == nullptr)
+                        check (std::abs (knob->getBounds().getCentreY() - other->getBounds().getCentreY()) > 35, knob->getTitle() + " is not in a row with a switch");
 }
 
 void controlsMoveParameters()
@@ -106,7 +136,7 @@ void controlsMoveParameters()
         }
     });
 
-    check (knobs == 6 + 7 + 4 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 6 + 8 + 2, "every knob is connected, found " + juce::String (knobs));
+    check (knobs == 10 + 7 + 4 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 8 + 3, "every knob is connected, found " + juce::String (knobs));
 }
 
 void changingTheBoard()
@@ -124,20 +154,20 @@ void changingTheBoard()
         return ids.joinIntoString (",");
     };
 
-    check (shown() == "aperto,abismo,crista,fado,ferrugem,bruto,hairy,enxame,turbina,espiral,deriva,eterno,saudade,neblina,feitio", "pedals are shown in order");
-    plugin.setBoard ({ "aperto", "hairy" });
-    check (shown() == "aperto,hairy", "taking pedals off leaves the others in order");
+    check (shown() == "aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,enxame,turbina,espiral,saudade,neblina,feitio", "pedals are shown in order");
+    plugin.setBoard ({ "aperto", "pelo" });
+    check (shown() == "aperto,pelo", "taking pedals off leaves the others in order");
 
-    // On the board: take Aperto by its edge and move it past Hairy.
+    // On the board: take Aperto by its edge and move it past Pelo.
     auto* aperto = pedalsOf (editor)[0];
-    const auto grip = editor.board.getLocalPoint (aperto, PedalView::body().getTopLeft().translated (6.0f, 6.0f));
-    drag (editor.board, *aperto, editor.board, grip, grip.translated (330.0f, 0.0f));
-    check (order() == "hairy,aperto" && shown() == "hairy,aperto", "dragging a pedal changes the order: " + order());
+    const auto grip = editor.board.getLocalPoint (aperto, aperto->body().getTopLeft().translated (6.0f, 6.0f));
+    drag (editor.board, *aperto, editor.board, grip, grip.translated (420.0f, 0.0f));
+    check (order() == "pelo,aperto" && shown() == "pelo,aperto", "dragging a pedal changes the order: " + order());
 
     // In the chain bar, which has room for every pedal there is.
     const auto icon = [&] (int i) { return editor.chain.iconBounds (i).getCentre(); };
     drag (editor.chain, editor.chain, editor.chain, icon (0), icon (1));
-    check (order() == "aperto,hairy" && shown() == "aperto,hairy", "dragging an icon changes the order: " + order());
+    check (order() == "aperto,pelo" && shown() == "aperto,pelo", "dragging an icon changes the order: " + order());
 
     const auto click = [&] (juce::Point<float> p) { drag (editor.chain, editor.chain, editor.chain, p, p); };
     click (icon (0));
@@ -146,34 +176,41 @@ void changingTheBoard()
     check (*plugin.params.getRawParameterValue ("aperto_on") > 0.5f, "and on again");
 
     click (editor.chain.removeBounds (0).getCentre());
-    check (order() == "hairy" && shown() == "hairy", "x removes a pedal");
+    check (order() == "pelo" && shown() == "pelo", "x removes a pedal");
     click (editor.chain.removeBounds (0).getCentre());
     check (order().isEmpty() && shown().isEmpty(), "the last one can be removed too");
-    plugin.setBoard ({ "hairy", "aperto" });
-    check (shown() == "hairy,aperto", "pedals added by a preset or project appear");
+    plugin.setBoard ({ "pelo", "aperto" });
+    check (shown() == "pelo,aperto", "pedals added by a preset or project appear");
 }
 
-/** The chain bar has room for every pedal, beside the name on its left. */
+/** The chain bar has room for every pedal, over the full width. */
 void chainWithEveryPedal()
 {
     barulheira::Plugin plugin (noPresets());
     Editor editor (plugin);
     const auto count = plugin.getBoard().getOrder().size();
-    check (editor.chain.iconBounds (0).getX() > 160.0f + 60.0f, "the first icon and IN leave the name free");
-    check (editor.chain.iconBounds (count).getRight() < (float) Editor::baseWidth - 60.0f, "the + button and OUT are inside the window");
+    const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (count).getRight();
+    check (left > 66.0f && right > 66.0f, "IN and OUT have room");
+    check (left < 100.0f && right < 100.0f, "the row spans the window");
 
     for (int i = 0; i < count; ++i)
-        check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 18.0f, "names under the icons have room");
+        check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 12.0f, "icons have room");
+
+    for (const auto& type : barulheira::pedalTypes())
+        check (juce::GlyphArrangement::getStringWidth (barulheira::Look::label (14.0f), type.name) < editor.chain.pitch() - 4.0f, "the name " + type.name + " fits under its icon");
+
+    check (editor.bottom.getY() == editor.chain.getBottom() && editor.bottom.getBottom() == Editor::baseHeight, "the bottom bar is below the row");
 }
 
 /** With more pedals than fit, the row moves one pedal at a time. */
 void scrolling()
 {
     barulheira::Plugin plugin (noPresets());
-    plugin.setBoard ({ "aperto", "crista", "fado", "bruto", "hairy" });
+    plugin.setBoard ({ "fado", "bruto", "neblina", "pelo", "feitio" });
     Editor editor (plugin);
     auto& board = editor.board;
-    const auto leftEdge = [&] (int index) { board.finishMoving(); return board.getLocalArea (pedalsOf (editor)[(size_t) index], PedalView::body()).getX(); };
+    const auto leftEdge = [&] (int index) { board.finishMoving(); auto* pedal = pedalsOf (editor)[(size_t) index]; return board.getLocalArea (pedal, pedal->body()).getX(); };
+    const auto rightGap = [&] (int index) { return (float) board.getWidth() - leftEdge (index) - pedalsOf (editor)[(size_t) index]->body().getWidth(); };
     const auto arrows = [&] { return std::pair { board.getArrow (-1).isVisible(), board.getArrow (1).isVisible() }; };
     const auto start = leftEdge (0);
 
@@ -183,10 +220,13 @@ void scrolling()
     check (arrows() == std::pair { true, true }, "in the middle there are two arrows");
     board.getArrow (1).onClick();
     checkNear (leftEdge (2), start, 1.0, "again, and the third pedal is there");
-    check (arrows() == std::pair { true, false }, "at the end there is only an arrow to the left");
     board.getArrow (1).onClick();
-    checkNear (leftEdge (2), start, 1.0, "the end is the end");
-    checkNear (board.getWidth() - (leftEdge (4) + PedalView::body().getWidth()), start, 1.5, "the last pedal stands as far from the side as the first did");
+    check (arrows() == std::pair { true, false }, "at the end there is only an arrow to the left");
+    checkNear (rightGap (4), start, 1.5, "the last pedal stands as far from the side as the first did");
+    board.getArrow (1).onClick();
+    checkNear (rightGap (4), start, 1.5, "the end is the end");
+    board.getArrow (-1).onClick();
+    checkNear (leftEdge (2), start, 1.0, "back to the third, which was cut off");
 
     // Standing between two pedals, an arrow goes to the next whole one.
     juce::MouseWheelDetails wheel {};
@@ -206,26 +246,26 @@ void scrolling()
                     check (! board.getArrow (direction).getBounds().intersects (area), "arrow beside " + control->getTitle());
 
     // A pedal held against the right side pulls the row along, until it is the last one.
-    auto* aperto = pedalsOf (editor)[0];
-    const auto grip = board.getLocalPoint (aperto, PedalView::body().getTopLeft().translated (6.0f, 6.0f));
+    auto* first = pedalsOf (editor)[0];
+    const auto grip = board.getLocalPoint (first, first->body().getTopLeft().translated (6.0f, 6.0f));
     const juce::Point<float> edge ((float) board.getWidth() - 2.0f, grip.y);
-    const auto event = [&] (juce::Point<float> p) { return mouse (*aperto, aperto->getLocalPoint (&board, p), aperto->getLocalPoint (&board, grip)); };
+    const auto event = [&] (juce::Point<float> p) { return mouse (*first, first->getLocalPoint (&board, p), first->getLocalPoint (&board, grip)); };
     board.mouseDown (event (grip));
     board.mouseDrag (event (edge));
     for (int i = 0; i < 120; ++i)
         board.moveOn();
     board.mouseUp (event (edge));
-    check (plugin.getBoard().getOrder().joinIntoString (",") == "crista,fado,bruto,hairy,aperto", "dragging to the side reaches the far end: " + plugin.getBoard().getOrder().joinIntoString (","));
+    check (plugin.getBoard().getOrder().joinIntoString (",") == "bruto,neblina,pelo,feitio,fado", "dragging to the side reaches the far end: " + plugin.getBoard().getOrder().joinIntoString (","));
 
-    // Pedals that appear come into view, and with three there is nothing to scroll.
+    // Pedals that appear come into view, and with four there is nothing to scroll.
     plugin.dispatchPendingMessages();
-    plugin.setBoard ({ "crista", "fado", "bruto" });
+    plugin.setBoard ({ "bruto", "crista", "fado", "quimera" });
     plugin.dispatchPendingMessages();
-    checkNear (leftEdge (0), start, 1.0, "three pedals fill the board");
-    check (arrows() == std::pair { false, false }, "three pedals need no arrows");
-    plugin.setBoard ({ "crista", "fado", "bruto", "hairy" });
+    checkNear (leftEdge (0), start, 1.0, "four pedals fill the board");
+    check (arrows() == std::pair { false, false }, "four pedals need no arrows");
+    plugin.setBoard ({ "bruto", "crista", "fado", "quimera", "pelo" });
     plugin.dispatchPendingMessages();
-    checkNear (board.getWidth() - (leftEdge (3) + PedalView::body().getWidth()), start, 1.5, "a pedal that was added is in view");
+    checkNear (rightGap (4), start, 1.5, "a pedal that was added is in view");
 }
 
 /** The three-way lever goes where it is clicked. */
@@ -262,15 +302,86 @@ void tunerWindow()
     check (! plugin.tuner.open, "closing the window ends tuning, so the sound comes back");
 }
 
+/** The board and the row below always show the same section. */
+void sections()
+{
+    using barulheira::Section;
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    const auto order = plugin.getBoard().getOrder();
+    const auto count = pedalsOf (editor).size();
+    editor.board.step (1);
+    editor.board.finishMoving();
+    const auto firstX = pedalsOf (editor).front()->getX();
+    const auto wide = editor.chain.pitch();
+
+    for (const auto section : { Section::amps, Section::cabs })
+    {
+        editor.setTunerOpen (true);
+        editor.sections.getButton (section).onClick();
+        check (editor.sections.getButton (section).getToggleState() && ! editor.sections.getButton (Section::pedals).getToggleState(), "the chosen icon is lit");
+        check (! editor.tuner.isVisible(), "choosing a section closes the tuner");
+        check (pedalsOf (editor).empty() && ! editor.board.getArrow (1).isVisible() && ! editor.board.getArrow (-1).isVisible(), "no amps or cabinets on the board");
+        check (editor.chain.pitch() > wide, "nor in the row below");
+
+        const auto plus = editor.chain.iconBounds (0).getCentre();
+        editor.chain.mouseDown (mouse (editor.chain, plus, plus));
+        editor.chain.mouseUp (mouse (editor.chain, plus, plus));
+        check (! juce::PopupMenu::dismissAllActiveMenus(), "and nothing to add");
+        check (plugin.getBoard().getOrder() == order, "the pedals stay in the sound");
+    }
+
+    plugin.setBoard ({ "aperto", "pelo" });
+    editor.board.update();
+    editor.chain.update();
+    check (pedalsOf (editor).empty(), "a preset does not bring the pedals into view");
+    plugin.setBoard (order);
+    editor.board.update();
+    editor.chain.update();
+    editor.sections.getButton (Section::pedals).onClick();
+    check (pedalsOf (editor).size() == count, "the pedals are back");
+
+    editor.board.step (1);
+    editor.board.finishMoving();
+    editor.setSection (Section::amps);
+    editor.setSection (Section::pedals);
+    check (pedalsOf (editor).front()->getX() == firstX, "where they were");
+}
+
+void bottomBar()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    auto& bar = editor.bottom;
+    const auto isMono = [&plugin] { return *plugin.params.getRawParameterValue ("mono") > 0.5f; };
+
+    check (isMono() && bar.mono.getToggleState() && ! bar.stereo.getToggleState(), "starts in mono");
+    bar.mono.onClick();
+    check (isMono(), "clicking mono again changes nothing");
+    bar.stereo.onClick();
+    check (! isMono() && ! bar.mono.getToggleState() && bar.stereo.getToggleState(), "stereo");
+    bar.mono.onClick();
+    check (isMono() && bar.mono.getToggleState(), "and back");
+
+    bar.tuner.onClick();
+    check (editor.tuner.isVisible() && bar.tuner.getToggleState(), "the fork opens the tuner");
+    bar.tuner.onClick();
+    check (! editor.tuner.isVisible() && ! bar.tuner.getToggleState(), "and closes it");
+    check (bar.stereo.getRight() < Editor::baseWidth / 3, "everything stands at the left");
+}
+
 void editorChecks (double)
 {
     layout();
+    sizes();
     controlsMoveParameters();
     changingTheBoard();
     chainWithEveryPedal();
     scrolling();
     leverSwitch();
     tunerWindow();
+    sections();
+    bottomBar();
 }
 
 bool savePng (juce::Component& c, const juce::File& file)
@@ -294,7 +405,7 @@ int saveScreenshots (const juce::File& folder)
     auto ok = true;
 
     // Something to see on the meters.
-    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "hairy_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "deriva_on", 1.0f }, { "eterno_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
+    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
     auto& plugin = rig.plugin;
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
@@ -308,11 +419,13 @@ int saveScreenshots (const juce::File& folder)
 
     plugin.setUiScale (1.0f);
     {
-        // All pedals, three at a time.
+        // All pedals, a part at a time.
         Editor editor (plugin);
-        for (int page = 1; page <= (int) (barulheira::pedalTypes().size() + 2) / 3; ++page)
+        for (int page = 1; page <= 8; ++page)
         {
             ok = ok && savePng (editor, folder.getChildFile ("board_page_" + juce::String (page) + ".png"));
+            if (! editor.board.getArrow (1).isVisible())
+                break;
             for (int i = 0; i < 3; ++i)
                 editor.board.step (1), editor.board.finishMoving();
         }
@@ -326,7 +439,13 @@ int saveScreenshots (const juce::File& folder)
         ok = ok && savePng (editor, folder.getChildFile ("tuner.png"));
     }
 
-    for (const auto& board : { juce::StringArray(), juce::StringArray { "hairy" } })
+    {
+        Editor editor (plugin);
+        editor.setSection (barulheira::Section::amps);
+        ok = ok && savePng (editor, folder.getChildFile ("amps.png"));
+    }
+
+    for (const auto& board : { juce::StringArray(), juce::StringArray { "pelo" } })
     {
         plugin.setBoard (board);
         Editor editor (plugin);

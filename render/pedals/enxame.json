@@ -1,30 +1,31 @@
 {
   "name": "Enxame",
+  "size": "widest",
   "title": "enxame",
-  "title_y": -3.10,
+  "title_y": -1.95,
   "subtitle": "LOCKED OSCILLATOR SWARM",
-  "brand_x": -3.9,
-  "brand_y": -6.15,
+  "subtitle_size": 0.7,
+  "title_size": 2.0,
   "finish": {
     "type": "metallic_paint",
     "color": [0.001, 0.075, 0.12],
     "flake_color": [0.02, 0.46, 0.66]
   },
   "knobs": [
-    { "id": "square",       "label": "SQUARE", "x": -4.35, "y": 5.55 },
-    { "id": "sub",          "label": "SUB",    "x": -1.45, "y": 5.55 },
-    { "id": "osc",          "label": "OSC",    "x":  1.45, "y": 5.55 },
-    { "id": "level",        "label": "LEVEL",  "x":  4.35, "y": 5.55 },
-    { "id": "osc_interval", "label": "OSC INTERVAL", "x": -3.35, "y": 1.95, "label_dy": -1.80, "positions": ["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"] },
-    { "id": "sub_interval", "label": "SUB INTERVAL", "x":  1.00, "y": 1.95, "label_dy": -1.80, "positions": ["/2", "/3", "/4", "/5", "/6", "/7", "/8", "/9"] },
-    { "id": "rate",         "label": "RATE",   "x":  4.35, "y": 1.95 }
+    { "id": "square", "label": "SQUARE", "x": -6.6, "y": 5.2 },
+    { "id": "sub", "label": "SUB", "x": -3.3, "y": 5.2 },
+    { "id": "osc", "label": "OSC", "x": 0.0, "y": 5.2 },
+    { "id": "rate", "label": "RATE", "x": 3.3, "y": 5.2 },
+    { "id": "level", "label": "LEVEL", "x": 6.6, "y": 5.2 },
+    { "id": "osc_interval", "label": "OSC INTERVAL", "x": -3.6, "y": 1.55, "label_dy": -1.8, "positions": ["x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8"] },
+    { "id": "sub_interval", "label": "SUB INTERVAL", "x": 3.6, "y": 1.55, "label_dy": -1.8, "positions": ["/2", "/3", "/4", "/5", "/6", "/7", "/8", "/9"] }
   ],
   "toggles": [
-    { "id": "osc_root", "label": "OSC ROOT", "x": -4.55, "y": -1.05, "label_dx": 0.0, "label_dy": -1.22, "positions": ["UNISON", "-1 OCT", "-2 OCT"] },
-    { "id": "sub_root", "label": "SUB ROOT", "x": -0.35, "y": -1.05, "label_dx": 0.0, "label_dy": -1.22, "positions": ["OSC", "", "UNISON"] },
-    { "id": "vibrato",  "label": "PITCH",    "x":  3.65, "y": -1.05, "label_dx": 0.0, "label_dy": -1.22, "positions": ["VIBRATO", "", "GLIDE"] }
+    { "id": "osc_root", "label": "OSC ROOT", "x": -6.6, "y": -5.1, "label_dx": 0.0, "label_dy": -1.22, "positions": ["UNISON", "-1 OCT", "-2 OCT"] },
+    { "id": "sub_root", "label": "SUB ROOT", "x": -3.1, "y": -5.1, "label_dx": 0.0, "label_dy": -1.22, "positions": ["OSC", "", "UNISON"] },
+    { "id": "vibrato", "label": "PITCH", "x": 0.4, "y": -5.1, "label_dx": 0.0, "label_dy": -1.22, "positions": ["VIBRATO", "", "GLIDE"] }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.45, "led_x": 3.7, "led_y": -5.45 }
+    { "id": "bypass", "label": "BYPASS", "x": 6.0, "y": -5.35, "led_x": 6.0, "led_y": -3.55 }
   ]
 }

@@ -52,6 +52,9 @@ public:
 
     juce::File getFolder() const                { return folder; }
 
+    /** Lets presets and projects from before a pedal got a new name find it. */
+    static void updateNames (juce::XmlElement&);
+
     /** Every parameter a preset stores. */
     juce::Array<juce::RangedAudioParameter*> storedParameters() const;
 

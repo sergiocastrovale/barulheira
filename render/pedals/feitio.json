@@ -1,32 +1,33 @@
 {
   "name": "Feitio",
+  "size": "widest",
   "title": "feitio",
-  "title_y": -3.05,
+  "title_y": -2.9,
   "subtitle": "AMBIENCE + MICRO-LOOPER",
-  "brand_y": -6.80,
+  "title_size": 1.55,
   "finish": {
     "type": "metallic_paint",
-    "color": [0.10, 0.003, 0.045],
+    "color": [0.1, 0.003, 0.045],
     "flake_color": [0.62, 0.035, 0.27]
   },
   "knobs": [
-    { "id": "time",        "label": "TIME",   "x": -3.7, "y": 5.55 },
-    { "id": "mix",         "label": "MIX",    "x":  0.0, "y": 5.55 },
-    { "id": "length",      "label": "LENGTH", "x":  3.7, "y": 5.55 },
-    { "id": "wet_modify",  "label": "MODIFY", "x": -3.7, "y": 2.35 },
-    { "id": "clock",       "label": "CLOCK",  "x":  0.0, "y": 2.35 },
-    { "id": "loop_modify", "label": "MODIFY", "x":  3.7, "y": 2.35 }
+    { "id": "time", "label": "TIME", "x": -5.2, "y": 5.4 },
+    { "id": "mix", "label": "MIX", "x": 0.0, "y": 5.4 },
+    { "id": "length", "label": "LENGTH", "x": 5.2, "y": 5.4 },
+    { "id": "wet_modify", "label": "MODIFY", "x": -5.2, "y": 2.2 },
+    { "id": "clock", "label": "CLOCK", "x": 0.0, "y": 2.2 },
+    { "id": "loop_modify", "label": "MODIFY", "x": 5.2, "y": 2.2 }
   ],
   "toggles": [
-    { "id": "wet_mode",  "label": "WET",     "x": -4.1, "y": -0.60, "label_dx": 0.0, "label_dy": -1.22, "positions": ["REVERB", "DELAY", "SLIP"] },
-    { "id": "routing",   "label": "ROUTING", "x": -0.4, "y": -0.60, "label_dx": 0.0, "label_dy": -1.22, "positions": ["IN", "IN + LOOP", "LOOP"] },
-    { "id": "loop_mode", "label": "LOOP",    "x":  3.3, "y": -0.60, "label_dx": 0.0, "label_dy": -1.22, "positions": ["ENV", "TAPE", "STRETCH"] },
-    { "id": "freeze",    "label": "FREEZE",  "x": -1.7, "y": -5.10, "label_dx": 0.0, "label_dy": -1.15, "label_size": 0.42 },
-    { "id": "spread",    "label": "SPREAD",  "x":  0.0, "y": -5.10, "label_dx": 0.0, "label_dy": -1.15, "label_size": 0.42 },
-    { "id": "overdub",   "label": "DUB",     "x":  1.7, "y": -5.10, "label_dx": 0.0, "label_dy": -1.15, "label_size": 0.42 }
+    { "id": "wet_mode", "label": "WET", "x": -5.5, "y": -0.65, "label_dx": 0.0, "label_dy": -1.22, "positions": ["REVERB", "DELAY", "SLIP"] },
+    { "id": "routing", "label": "ROUTING", "x": -0.4, "y": -0.65, "label_dx": 0.0, "label_dy": -1.22, "positions": ["IN", "IN + LOOP", "LOOP"] },
+    { "id": "loop_mode", "label": "LOOP", "x": 4.8, "y": -0.65, "label_dx": 0.0, "label_dy": -1.22, "positions": ["ENV", "TAPE", "STRETCH"] },
+    { "id": "freeze", "label": "FREEZE", "x": -2.4, "y": -5.3, "label_dx": 0.0, "label_dy": -1.15, "label_size": 0.52 },
+    { "id": "spread", "label": "SPREAD", "x": 0.0, "y": -5.3, "label_dx": 0.0, "label_dy": -1.15, "label_size": 0.52 },
+    { "id": "overdub", "label": "DUB", "x": 2.4, "y": -5.3, "label_dx": 0.0, "label_dy": -1.15, "label_size": 0.52 }
   ],
   "switches": [
-    { "id": "wet",  "label": "WET",  "x": -4.2, "y": -5.2, "led_x": -4.9, "led_y": -3.35 },
-    { "id": "loop", "label": "LOOP", "x":  4.2, "y": -5.2, "led_x":  4.9, "led_y": -3.35 }
+    { "id": "wet", "label": "WET", "x": -6.3, "y": -5.35, "led_x": -6.3, "led_y": -3.5 },
+    { "id": "loop", "label": "LOOP", "x": 6.3, "y": -5.35, "led_x": 6.3, "led_y": -3.5 }
   ]
 }

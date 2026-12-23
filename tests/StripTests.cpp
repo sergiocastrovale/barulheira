@@ -233,26 +233,26 @@ void presetChecks (double)
 
         // Save, change, load
         load ("Default");
-        set ("hairy_sustain", 91.0f);
+        set ("pelo_sustain", 91.0f);
         set ("input", 7.0f);
         set ("mono", 0.0f);
         check (presets.isModified(), "a turned knob marks the preset as changed");
-        plugin.setBoard ({ "hairy", "aperto" });
+        plugin.setBoard ({ "pelo", "aperto" });
         check (presets.save ("  Mein Ton / 1 ", false).wasOk(), "saves");
         const auto name = presets.getCurrentName();
         check (name == "Mein Ton  1" && folder.getChildFile (name + ".barulheira").existsAsFile() && ! presets.isModified(), "saved under a legal file name: " + name);
         check (presets.save (name, false).failed(), "does not overwrite without asking");
 
         load ("Default");
-        checkNear (value ("hairy_sustain"), 60.0, 0.01, "loading another preset resets knobs");
+        checkNear (value ("pelo_sustain"), 60.0, 0.01, "loading another preset resets knobs");
         checkNear (value ("input"), 7.0, 0.01, "presets leave the input level alone");
         check (value ("mono") < 0.5f, "presets leave mono/stereo alone");
         set ("input", -3.0f);
         check (load (name).wasOk(), "loads again");
-        checkNear (value ("hairy_sustain"), 91.0, 0.01, "loads the saved knob");
+        checkNear (value ("pelo_sustain"), 91.0, 0.01, "loads the saved knob");
         checkNear (value ("input"), -3.0, 0.01, "loading leaves the input level alone");
-        check (plugin.getBoard().getOrder() == juce::StringArray { "hairy", "aperto" }, "loads the saved order");
-        plugin.setBoard ({ "hairy" });
+        check (plugin.getBoard().getOrder() == juce::StringArray { "pelo", "aperto" }, "loads the saved order");
+        plugin.setBoard ({ "pelo" });
         check (presets.isModified(), "a changed board marks the preset as changed");
 
         // A project remembers its preset
@@ -277,21 +277,25 @@ void presetChecks (double)
         check (presets.exportTo (elsewhere.getChildFile ("Shared")).wasOk() && elsewhere.getChildFile ("Shared.barulheira").existsAsFile(), "exports");
         load ("Default");
         check (presets.import (elsewhere.getChildFile ("Shared.barulheira")).wasOk() && presets.getCurrentName() == "Shared", "imports");
-        checkNear (value ("hairy_sustain"), 91.0, 0.01, "imported preset sounds the same");
+        checkNear (value ("pelo_sustain"), 91.0, 0.01, "imported preset sounds the same");
         check (presets.import (elsewhere.getChildFile ("Shared.barulheira")).wasOk() && presets.getCurrentName() == "Shared imported", "a second import gets its own name");
 
-        check (presets.import (write ("Future.barulheira", "<BarulheiraPreset board='flanger,hairy'><Value id='hairy_tone' value='33'/><Value id='flanger_x' value='1'/>"
-                                                           "<Value id='hairy_blend' value='nan'/><Value id='hairy_volume' value='99999'/></BarulheiraPreset>")).wasOk(), "loads a preset with an unknown pedal");
-        check (plugin.getBoard().getOrder() == juce::StringArray { "hairy" }, "leaves the unknown pedal out");
-        checkNear (value ("hairy_tone"), 33.0, 0.01, "keeps the known values");
-        checkNear (value ("hairy_blend"), 100.0, 0.01, "ignores what is not a number");
-        checkNear (value ("hairy_volume"), 100.0, 0.01, "limits values to the knob's range");
+        check (presets.import (write ("Future.barulheira", "<BarulheiraPreset board='flanger,pelo'><Value id='pelo_tone' value='33'/><Value id='flanger_x' value='1'/>"
+                                                           "<Value id='pelo_blend' value='nan'/><Value id='pelo_volume' value='99999'/></BarulheiraPreset>")).wasOk(), "loads a preset with an unknown pedal");
+        check (plugin.getBoard().getOrder() == juce::StringArray { "pelo" }, "leaves the unknown pedal out");
+        checkNear (value ("pelo_tone"), 33.0, 0.01, "keeps the known values");
+        checkNear (value ("pelo_blend"), 100.0, 0.01, "ignores what is not a number");
+        checkNear (value ("pelo_volume"), 100.0, 0.01, "limits values to the knob's range");
 
-        const auto before = value ("hairy_tone");
+        check (presets.import (write ("Old.barulheira", "<BarulheiraPreset board='hairy'><Value id='hairy_tone' value='21'/></BarulheiraPreset>")).wasOk(), "loads a preset from before Pelo had its name");
+        check (plugin.getBoard().getOrder() == juce::StringArray { "pelo" }, "puts Pelo on the board");
+        checkNear (value ("pelo_tone"), 21.0, 0.01, "keeps its knobs");
+
+        const auto before = value ("pelo_tone");
         const auto current = presets.getCurrentName();
         for (const auto* text : { "", "hello", "<Other/>", "<BarulheiraPreset board='aperto'><Value" })
             check (presets.import (write ("Broken.barulheira", text)).failed(), "refuses a damaged file");
-        check (juce::exactlyEqual (before, value ("hairy_tone")) && presets.getCurrentName() == current && ! presets.find ("Broken"), "a damaged file changes nothing");
+        check (juce::exactlyEqual (before, value ("pelo_tone")) && presets.getCurrentName() == current && ! presets.find ("Broken"), "a damaged file changes nothing");
         check (presets.import (elsewhere.getChildFile ("missing.barulheira")).failed(), "refuses a missing file");
 
         // Deleted by hand while the plugin runs

@@ -2,6 +2,21 @@
 
 High-gain distortion after the Friedman BE-OD. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it as the distorted channel of an amp: tight riffs, or solos with a lot of gain.
+
+- **Place:** after overdrive and boost, before modulation, echo and reverb.
+- **Tight:** takes lows away before the distortion. Turn it up for fast palm mutes and low tunings, down for a bigger, looser sound.
+- **Bass:** adds lows again after the distortion, so Tight and Bass together give a sound that is both firm and full.
+- **Trim:** a second gain control. Leave it in the middle until Gain alone is not enough.
+- **Hiss:** at this much gain, switch on the Gate at the top of the window.
+
+| To get | Gain | Tight | Bass | Volume | Factory preset |
+|---|---|---|---|---|---|
+| Rhythm | 60% | 65% | 55% | 27% | Brute Riff |
+| Lead, with Crista in front | 50% | 55% | 50% | 27% | Stacked Lead |
+
 ## 1. Exact model
 
 | | |

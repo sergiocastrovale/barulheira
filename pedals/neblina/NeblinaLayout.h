@@ -11,8 +11,8 @@ inline constexpr juce::Point<float> mix { 453.20f, 174.21f };
 inline constexpr juce::Point<float> low { 186.80f, 297.46f };
 inline constexpr juce::Point<float> high { 320.00f, 297.46f };
 inline constexpr juce::Point<float> shimmer { 453.20f, 297.46f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 536.27f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 476.89f };
-inline constexpr juce::Point<float> verbToggle { 168.80f, 509.48f };
-inline constexpr juce::Point<float> modToggle { 435.20f, 509.48f };
+inline constexpr juce::Point<float> bypassSwitch { 320.00f, 550.35f };
+inline constexpr juce::Point<float> bypassLed { 320.00f, 492.74f };
+inline constexpr juce::Point<float> verbToggle { 168.80f, 527.09f };
+inline constexpr juce::Point<float> modToggle { 435.20f, 527.09f };
 }

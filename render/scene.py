@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import geometry as geo  # noqa: E402
 
-TOP = geo.BOX[2]
+TOP = geo.HEIGHT
 
 
 # ---------------------------------------------------------------- materials
@@ -261,8 +261,8 @@ def rounded(profile_corners, radius, steps=5):
     return out
 
 
-def make_enclosure(mat):
-    w, d, h = geo.BOX
+def make_enclosure(mat, width):
+    w, d, h = width, geo.DEPTH, geo.HEIGHT
     corner, draft, edge = 0.75, 0.10, 0.34
     bm = bmesh.new()
 
@@ -597,7 +597,7 @@ def main():
     title_font = bpy.data.fonts.load(os.path.join(HERE, "..", "ui", "fonts", "Righteous-Regular.ttf"))
     label_font = bpy.data.fonts.load(os.path.join(HERE, "..", "ui", "fonts", "BarlowCondensed-SemiBold.ttf"))
 
-    make_enclosure(m["paint"])
+    make_enclosure(m["paint"], geo.WIDTHS[spec["size"]])
     floor = bpy.data.meshes.new("Floor")
     floor.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
     add_object("Floor", floor, m["floor"]).visible_camera = False     # it lights and reflects, assemble.py draws the shadow
@@ -605,6 +605,7 @@ def main():
     knobs = [make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
     switches = [make_switch(m, s["x"], s["y"]) for s in spec["switches"]]
     leds = [make_led(m, s.get("led_x", s["x"]), s["led_y"]) for s in spec["switches"]]
+    leds += [make_led(m, l["x"], l["y"]) for l in spec.get("lights", [])]
     toggles = [make_toggle(m, t["x"], t["y"]) for t in spec.get("toggles", [])]
 
     for k in spec["knobs"]:
@@ -612,15 +613,17 @@ def main():
         make_text(k["label"], label_font, 0.52, k["x"], k["y"] + k.get("label_dy", -1.48), m["print"], 1.12)
     for s in spec["switches"]:
         make_text(s["label"], label_font, 0.52, s.get("led_x", s["x"]) - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
+    for l in spec.get("lights", []):
+        make_text(l["label"], label_font, 0.52, l["x"], l["y"] - 1.0, m["print"], 1.12)
     for t in spec.get("toggles", []):
         make_text(t["label"], label_font, t.get("label_size", 0.52), t["x"] + t["label_dx"], t["y"] + t["label_dy"], m["print"], 1.12)
         for i, position in enumerate(t.get("positions", [])):
             if position:
                 make_text(position, label_font, 0.38, t["x"] + 0.85, t["y"] + 0.62 * (1 - i), m["print"], 1.12, "LEFT")
     title_x, title_y = spec.get("title_x", 0), spec.get("title_y", -1.55)
-    make_text(spec["title"], title_font, 1.55, title_x, title_y, m["print"], 1.02)
-    make_text(spec["subtitle"], label_font, 0.34, title_x, title_y - 0.87, m["print"], 1.25)
-    make_text("barulheira", title_font, 0.50, spec.get("brand_x", 0), spec.get("brand_y", -6.15), m["print"], 1.05)
+    title_size = spec.get("title_size", 1.55)
+    make_text(spec["title"], title_font, title_size, title_x, title_y, m["print"], 1.02)
+    make_text(spec["subtitle"], label_font, spec.get("subtitle_size", 0.6), title_x, title_y - 0.56 * title_size - 0.12, m["print"], 1.08)
 
     make_lights()
     everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT"} and ob.visible_camera]
@@ -630,7 +633,7 @@ def main():
     if "enclosure" in args.parts:
         for ob in everything:
             ob.visible_camera = ob not in controls
-        aim_camera(geo.CENTRE, (geo.CANVAS[0] * scale, geo.CANVAS[1] * scale))
+        aim_camera(geo.CENTRE, tuple(v * scale for v in geo.canvas(spec["size"])))
         render(os.path.join(args.out, "enclosure.png"))
 
     def sprite(root, height, pixels, filename):

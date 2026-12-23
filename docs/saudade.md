@@ -2,6 +2,21 @@
 
 Analog delay after the Electro-Harmonix Memory Toy. Origins are explained in the [index](README.md).
 
+## How to use it
+
+Use it for a warm echo that stays behind your playing, a short doubling, or repeats that run away.
+
+- **Place:** after distortion and before reverb. In front of distortion the repeats melt together.
+- **Blend:** 25 to 40% keeps the echo behind you. 100% is echo only.
+- **Feedback:** near the end it feeds itself and grows louder. Turn it back down, or play the Delay knob: it bends the pitch.
+- **Mod:** adds a slow chorus to the repeats.
+
+| To get | Delay | Blend | Feedback | Mod | Factory preset |
+|---|---|---|---|---|---|
+| Warm echo | 350 ms | 38% | 58% | on | Old Echo |
+| Doubling | 80 ms | 40% | 0% | off | |
+| Runaway repeats | to taste | 50% | near 100% | to taste | |
+
 ## 1. Exact model
 
 | | |

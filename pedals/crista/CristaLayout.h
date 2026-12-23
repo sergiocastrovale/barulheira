@@ -5,10 +5,10 @@
 
 namespace barulheira::crista_layout
 {
-inline constexpr juce::Point<float> level { 186.80f, 174.21f };
-inline constexpr juce::Point<float> tone { 320.00f, 174.21f };
-inline constexpr juce::Point<float> gain { 453.20f, 174.21f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 536.27f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 476.89f };
-inline constexpr juce::Point<float> clippingToggle { 320.00f, 294.68f };
+inline constexpr juce::Point<float> level { 179.60f, 158.36f };
+inline constexpr juce::Point<float> tone { 248.00f, 249.92f };
+inline constexpr juce::Point<float> gain { 316.40f, 158.36f };
+inline constexpr juce::Point<float> bypassSwitch { 248.00f, 552.11f };
+inline constexpr juce::Point<float> bypassLed { 248.00f, 496.26f };
+inline constexpr juce::Point<float> clippingToggle { 235.40f, 343.98f };
 }
