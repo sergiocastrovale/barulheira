@@ -32,7 +32,13 @@ const std::vector<FactoryPreset>& factoryPresets()
         { "Open Crest", "crista", { { "crista_on", 1.0f }, { "crista_gain", 65.0f }, { "crista_tone", 55.0f }, { "crista_clipping", 1.0f }, { "crista_level", 10.0f }, { "output", -9.0f } } },
         { "Brute Riff", "bruto", { { "bruto_on", 1.0f }, { "bruto_gain", 60.0f }, { "bruto_tight", 65.0f }, { "bruto_bass", 55.0f }, { "bruto_volume", 27.0f }, { "gate_on", 1.0f }, { "gate", -58.0f } } },
         { "Stacked Lead", "crista,bruto,aperto", { { "crista_on", 1.0f }, { "crista_gain", 25.0f }, { "crista_level", 55.0f }, { "crista_clipping", 2.0f }, { "bruto_on", 1.0f },
-                                                   { "bruto_gain", 50.0f }, { "bruto_tight", 55.0f }, { "bruto_volume", 27.0f }, { "aperto_comp_on", 0.0f }, { "aperto_mid", 2.5f }, { "gate_on", 1.0f }, { "gate", -62.0f } } } };
+                                                   { "bruto_gain", 50.0f }, { "bruto_tight", 55.0f }, { "bruto_volume", 27.0f }, { "aperto_comp_on", 0.0f }, { "aperto_mid", 2.5f }, { "gate_on", 1.0f }, { "gate", -62.0f } } },
+        { "Slow Turbine", "aperto,turbina", { { "aperto_comp", 35.0f }, { "turbina_on", 1.0f }, { "turbina_rate", 25.0f }, { "turbina_regen", 65.0f }, { "output", -3.0f } } },
+        { "Old Echo", "aperto,saudade", { { "aperto_comp", 30.0f }, { "saudade_on", 1.0f }, { "saudade_delay", 62.0f }, { "saudade_blend", 38.0f }, { "saudade_feedback", 58.0f }, { "saudade_mod", 1.0f } } },
+        { "Morning Fog", "aperto,neblina", { { "aperto_comp", 35.0f }, { "neblina_on", 1.0f }, { "neblina_decay", 62.0f }, { "neblina_mix", 62.0f }, { "neblina_shimmer", 65.0f }, { "neblina_mod", 2.0f }, { "neblina_high", 50.0f } } },
+        { "Drip", "aperto,neblina", { { "aperto_comp", 25.0f }, { "neblina_on", 1.0f }, { "neblina_verb", 2.0f }, { "neblina_decay", 45.0f }, { "neblina_predelay", 0.0f }, { "neblina_mix", 55.0f }, { "neblina_mod", 0.0f } } },
+        { "Broken Memory", "crista,saudade,feitio,neblina", { { "crista_on", 1.0f }, { "crista_gain", 25.0f }, { "crista_level", 12.0f }, { "saudade_on", 1.0f }, { "saudade_blend", 30.0f }, { "feitio_on", 1.0f }, { "feitio_wet_mode", 2.0f },
+                                                             { "feitio_wet_modify", 88.0f }, { "feitio_time", 45.0f }, { "feitio_clock", 70.0f }, { "feitio_mix", 32.0f }, { "neblina_on", 1.0f }, { "neblina_verb", 1.0f }, { "neblina_mix", 48.0f }, { "output", -3.0f } } } };
     return presets;
 }
 

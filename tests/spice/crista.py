@@ -3,8 +3,8 @@
 from reference import audio_taper, create, ohms, opamp, pluck
 
 # EarthQuaker Devices Plumes as traced by PedalPCB ("Greengage", 2019) and PCB Guitar Mania ("Pluma", 2020).
-# They agree on everything but R6: 4.7k and 1k. Builders who compared with a real unit confirm 4.7k,
-# and an audio taper for the gain pot. Supply: 9 V less a Schottky diode, and a TC1044 for the negative side.
+# They agree on everything but R6: 4.7k and 1k. One owner compared with a real unit and found 4.7k.
+# The audio taper of the gain pot rests on one builder's trace: both schematics print B1M. Supply: 9 V less a Schottky diode, and a TC1044 for the negative side.
 NETLIST = """Crista
 {source}
 VP vp 0 8.75

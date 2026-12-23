@@ -83,18 +83,20 @@ local function main()
 
   -- Swap the pedals inside the saved state. Both orders have the same length, so nothing else moves.
   local _, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
-  local state, swapped = decode(chunk):gsub('board="aperto,crista,fado,bruto,hairy"', 'board="hairy,crista,fado,bruto,aperto"')
+  local before, after = 'board="aperto,crista,fado,bruto,hairy,turbina,saudade,neblina,feitio"', 'board="feitio,neblina,saudade,turbina,hairy,bruto,fado,crista,aperto"'
+  local state, swapped = decode(chunk):gsub(before, after)
   if swapped ~= 1 then return say("FAIL no board in the saved state") end
   reaper.TrackFX_SetNamedConfigParm(track, fx, "vst_chunk", encode(state))
   if not (setByName(track, fx, "Hairy On", 1) and setByName(track, fx, "Hairy Sustain", 0.8)
           and setByName(track, fx, "Fado On", 1) and setByName(track, fx, "Crista On", 1)
-          and setByName(track, fx, "Crista Clipping", 0.5)) then return say("FAIL parameters not found") end
+          and setByName(track, fx, "Crista Clipping", 0.5) and setByName(track, fx, "Saudade On", 1)
+          and setByName(track, fx, "Neblina On", 1) and setByName(track, fx, "Neblina Mod", 0)) then return say("FAIL parameters not found") end
 
   reaper.Main_SaveProjectEx(0, dir .. "check.rpp", 0)
   reaper.Main_openProject("noprompt:" .. dir .. "check.rpp")
   track = reaper.GetTrack(0, 0)
   _, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
-  if not decode(chunk):find('board="hairy,crista,fado,bruto,aperto"', 1, true) then return say("FAIL the board was not restored") end
+  if not decode(chunk):find(after, 1, true) then return say("FAIL the board was not restored") end
   say("project saved and opened again with the same board")
   if not render("reopened") then return say("FAIL nothing was rendered") end
 

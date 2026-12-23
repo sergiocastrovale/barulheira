@@ -22,6 +22,8 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
 
+    float pitch() const;
+    float cableLength() const;
     juce::Rectangle<float> iconBounds (int index) const;        // index == number of pedals: the + button
     juce::Rectangle<float> removeBounds (int index) const;
 

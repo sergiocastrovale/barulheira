@@ -1,0 +1,26 @@
+{
+  "name": "Neblina",
+  "title": "neblina",
+  "subtitle": "PLATE + ROOM + SPRING REVERB",
+  "brand_y": -6.85,
+  "finish": {
+    "type": "metallic_paint",
+    "color": [0.10, 0.15, 0.20],
+    "flake_color": [0.42, 0.58, 0.70]
+  },
+  "knobs": [
+    { "id": "decay",    "label": "DECAY",     "x": -3.7, "y": 5.05 },
+    { "id": "predelay", "label": "PRE-DELAY", "x":  0.0, "y": 5.05 },
+    { "id": "mix",      "label": "MIX",       "x":  3.7, "y": 5.05 },
+    { "id": "low",      "label": "LOW",       "x": -3.7, "y": 1.55 },
+    { "id": "high",     "label": "HIGH",      "x":  0.0, "y": 1.55 },
+    { "id": "shimmer",  "label": "SHIMMER",   "x":  3.7, "y": 1.55 }
+  ],
+  "toggles": [
+    { "id": "verb", "label": "VERB", "x": -4.2, "y": -4.45, "label_dx": 0.0, "label_dy": -1.35, "positions": ["PLATE", "ROOM", "SPRING"] },
+    { "id": "mod",  "label": "MOD",  "x":  3.2, "y": -4.45, "label_dx": 0.0, "label_dy": -1.35, "positions": ["OFF", "LIGHT", "DEEP"] }
+  ],
+  "switches": [
+    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.2, "led_y": -3.45 }
+  ]
+}

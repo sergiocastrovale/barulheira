@@ -4,7 +4,7 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" }, everyPedal { "aperto", "crista", "fado", "bruto", "hairy" };
+const juce::StringArray both { "aperto", "hairy" }, reversed { "hairy", "aperto" }, everyPedal { "aperto", "crista", "fado", "bruto", "hairy", "turbina", "saudade", "neblina", "feitio" };
 
 const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "hairy_on", 1.0f } };
 
@@ -140,6 +140,18 @@ void parameterIDs()
         check (stored.contains (id), "parameter \"" + id + "\" is listed in tests/parameter_ids.txt");
 }
 
+/** Knobs that show times and frequencies understand them as well. */
+void typedValues()
+{
+    const barulheira::Plugin plugin (noPresets());
+
+    for (const auto& [id, text, shown] : { std::tuple { "saudade_delay", "290", "290" }, { "neblina_predelay", "75", "75" }, { "feitio_clock", "16", "16" }, { "feitio_clock", "2", "2.0" } })
+    {
+        const auto* p = plugin.params.getParameter (id);
+        check (p->getText (p->getValueForText (text), 64) == shown, juce::String (id) + " understands " + text + ", shows " + p->getText (p->getValueForText (text), 64));
+    }
+}
+
 void monoToStereo()
 {
     barulheira::Plugin plugin (noPresets());
@@ -162,7 +174,7 @@ void monoToStereo()
 void realtimeSafety()
 {
     Rig rig ({}, 48000.0, 2, 256, {});
-    const std::vector<juce::StringArray> boards { everyPedal, { "hairy" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" } };
+    const std::vector<juce::StringArray> boards { everyPedal, { "hairy" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
     juce::MidiBuffer midi;
     AllocationCounter::count = 0;
 
@@ -252,6 +264,7 @@ void pluginChecks (double)
 {
     parameterIDs();
     newInstance();
+    typedValues();
     monoToStereo();
     realtimeSafety();
     savedState();
@@ -259,7 +272,7 @@ void pluginChecks (double)
 
 void cost (double)
 {
-    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 60.0);
+    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 60.0);
     processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f } }, 0.7);
 }
 }

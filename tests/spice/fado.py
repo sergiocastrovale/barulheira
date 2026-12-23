@@ -18,7 +18,7 @@ R19 a3 0 10k
 C15 a3 a4 10u
 R17 a4 vb 100k
 R22 a4 vb 100k
-C16 a4 b1 100n
+C18 a4 b1 100n
 R23 b1 vb 220k
 * first discrete amplifier
 R28 vcc b2 2.2k
@@ -81,7 +81,7 @@ R9 f2 f3 6.8k
 C8 f2 f3 2.2n
 C9 f2 f4 56n
 R21 f4 f5 1.2k
-C16B f4 f6 56n
+C16 f4 f6 56n
 R10 f6 vb 470k
 Q7 vcc f6 f5 C2459
 R20 f5 0 10k

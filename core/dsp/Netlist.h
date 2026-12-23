@@ -31,7 +31,7 @@ inline double sTaper (double turn)
 class Netlist
 {
 public:
-    static constexpr size_t maxNodes = 16, maxStates = 10, maxPorts = 6;
+    static constexpr size_t maxNodes = 18, maxStates = 10, maxPorts = 6, maxInputs = 2, maxOutputs = 2;
     static constexpr int ground = 0;
 
     enum Method
@@ -43,10 +43,10 @@ public:
     int node()                                                  { jassert (nodes < (int) maxNodes); return nodes++; }
 
     /** A node held at a constant voltage. */
-    int supply (double volts)                                   { const auto n = node(); driven.push_back ({ n, volts, false }); return n; }
+    int supply (double volts)                                   { const auto n = node(); driven.push_back ({ n, volts, -1 }); return n; }
 
-    /** The node that follows the incoming signal. */
-    int input()                                                 { const auto n = node(); driven.push_back ({ n, 0.0, true }); return n; }
+    /** The node that follows an incoming signal. The first call is for the first signal, and so on. */
+    int input()                                                 { const auto n = node(); driven.push_back ({ n, 0.0, inputs++ }); return n; }
 
     /** Returns a number for Section::setOhms(). */
     int resistor (int a, int b, double ohms)                    { resistors.push_back ({ a, b, 1.0 / ohms }); return (int) resistors.size() - 1; }
@@ -71,27 +71,31 @@ public:
         ports.push_back ({ inside, ground, ground, ground });
     }
 
+    /** An amplifier without any flaw. Only for places where its bandwidth and supply do not matter. */
+    void idealOpAmp (int plus, int minus, int result)           { idealAmplifiers.push_back ({ plus, minus, result }); }
+
     /** A current that flows from one node to another, controlled by the voltage between two nodes. */
     void port (int plus, int minus, int from, int to)           { ports.push_back ({ plus, minus, from, to }); }
     void port (int plus, int minus)                             { port (plus, minus, plus, minus); }
 
-    /** What the section passes on: the voltage between two nodes. */
-    void output (int plus, int minus = ground)                  { out = { plus, minus }; }
+    /** What the section passes on: the voltage between two nodes. Call once for each signal that leaves it. */
+    void output (int plus, int minus = ground)                  { outputs.push_back ({ plus, minus }); }
 
     size_t numStates() const                                    { return capacitors.size() + amplifiers.size(); }
     size_t numCapacitors() const                                { return capacitors.size(); }
     size_t numPorts() const                                     { return ports.size(); }
+    size_t numInputs() const                                    { return (size_t) inputs; }
+    size_t numOutputs() const                                   { return outputs.size(); }
 
     //==============================================================================
-    /** Rows: next states, port voltages, output. Columns: states, port currents, input, constant. */
-    static constexpr size_t maxRows = maxStates + maxPorts + 1, maxColumns = maxStates + maxPorts + 2;
+    /** Rows: next states, port voltages, outputs. Columns: states, port currents, inputs, constant. */
+    static constexpr size_t maxRows = maxStates + maxPorts + maxOutputs, maxColumns = maxStates + maxPorts + maxInputs + 1;
     using Table = std::array<std::array<double, maxColumns>, maxRows>;
 
     /** Does not allocate. */
     void calculate (double rate, Method method, Table& table) const
     {
-        const auto n = (size_t) nodes, states = numStates(), columns = states + ports.size() + 2;
-        const auto inputColumn = columns - 2, constantColumn = columns - 1;
+        const auto n = (size_t) nodes, states = numStates(), inputColumn = states + ports.size(), constantColumn = inputColumn + numInputs(), columns = constantColumn + 1;
         const auto perFarad = (method == trapezoidal ? 2.0 : 1.0) * rate;
 
         // One equation per node: the currents are in balance, or the voltage is known.
@@ -137,10 +141,18 @@ public:
             rhs (a.out, states + (size_t) a.port) = 1.0;
         }
 
+        // Whatever current it takes, the output keeps both inputs at the same voltage.
+        for (const auto& a : idealAmplifiers)
+        {
+            m[(size_t) a.out] = {};
+            m[(size_t) a.out][(size_t) a.plus] += 1.0;
+            m[(size_t) a.out][(size_t) a.minus] -= 1.0;
+        }
+
         for (const auto& d : driven)
         {
             replace (d.node, ground, ground, 0.0);
-            rhs (d.node, d.isInput ? inputColumn : constantColumn) = d.isInput ? 1.0 : d.volts;
+            rhs (d.node, d.input < 0 ? constantColumn : inputColumn + (size_t) d.input) = d.input < 0 ? d.volts : 1.0;
         }
 
         replace (ground, ground, ground, 0.0);
@@ -174,7 +186,8 @@ public:
             table[states + (size_t) a.port][states + (size_t) a.port] -= 1.0;
         }
 
-        difference (table[states + ports.size()], out.plus, out.minus, 1.0);
+        for (size_t i = 0; i < outputs.size(); ++i)
+            difference (table[states + ports.size() + i], outputs[i].plus, outputs[i].minus, 1.0);
     }
 
 private:
@@ -182,7 +195,8 @@ private:
     struct Capacitor    { int a, b; double farads; };
     struct Amplifier    { int plus, minus, out, port; double bandwidth; };
     struct Port         { int plus, minus, from, to; };
-    struct Driven       { int node; double volts; bool isInput; };
+    struct IdealOpAmp   { int plus, minus, out; };
+    struct Driven       { int node; double volts; int input; };     // -1: constant
     struct Output       { int plus, minus; };
 
     /** Gauss-Jordan elimination. Leaves the solution to the right of the first n columns. */
@@ -210,12 +224,13 @@ private:
         }
     }
 
-    int nodes = 1;
+    int nodes = 1, inputs = 0;
     std::vector<Resistor> resistors;
     std::vector<Capacitor> capacitors;
     std::vector<Amplifier> amplifiers;
+    std::vector<IdealOpAmp> idealAmplifiers;
     std::vector<Port> ports;
     std::vector<Driven> driven;
-    Output out { ground, ground };
+    std::vector<Output> outputs;
 };
 }

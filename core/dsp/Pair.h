@@ -37,6 +37,7 @@ struct Pair
     friend Pair max (Pair a, Pair b)                    { return _mm_max_pd (a.v, b.v); }
     friend Pair min (Pair a, Pair b)                    { return _mm_min_pd (a.v, b.v); }
     friend Pair abs (Pair a)                            { return _mm_andnot_pd (_mm_set1_pd (-0.0), a.v); }
+    friend Pair sqrt (Pair a)                           { return _mm_sqrt_pd (a.v); }
     /** size must not be negative. */
     friend Pair withSign (Pair size, Pair sign)         { return _mm_or_pd (size.v, _mm_and_pd (_mm_set1_pd (-0.0), sign.v)); }
     double largest() const                              { return _mm_cvtsd_f64 (_mm_max_sd (v, _mm_unpackhi_pd (v, v))); }
@@ -60,6 +61,7 @@ struct Pair
     friend Pair max (Pair a, Pair b)                    { return vmaxq_f64 (a.v, b.v); }
     friend Pair min (Pair a, Pair b)                    { return vminq_f64 (a.v, b.v); }
     friend Pair abs (Pair a)                            { return vabsq_f64 (a.v); }
+    friend Pair sqrt (Pair a)                           { return vsqrtq_f64 (a.v); }
     friend Pair withSign (Pair size, Pair sign)         { return vbslq_f64 (vdupq_n_u64 (0x8000000000000000ull), sign.v, size.v); }
     double largest() const                              { return vmaxvq_f64 (v); }
 
@@ -81,6 +83,7 @@ struct Pair
     friend Pair max (Pair a, Pair b)                    { return { std::max (a.v[0], b.v[0]), std::max (a.v[1], b.v[1]) }; }
     friend Pair min (Pair a, Pair b)                    { return { std::min (a.v[0], b.v[0]), std::min (a.v[1], b.v[1]) }; }
     friend Pair abs (Pair a)                            { return { std::abs (a.v[0]), std::abs (a.v[1]) }; }
+    friend Pair sqrt (Pair a)                           { return { std::sqrt (a.v[0]), std::sqrt (a.v[1]) }; }
     friend Pair withSign (Pair size, Pair sign)         { return { std::copysign (size.v[0], sign.v[0]), std::copysign (size.v[1], sign.v[1]) }; }
     double largest() const                              { return std::max (v[0], v[1]); }
 

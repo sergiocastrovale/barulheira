@@ -34,6 +34,32 @@ void ParameterList::percent (const juce::String& id, const juce::String& label, 
     number (id, label, { 0.0f, 100.0f, 0.1f }, defaultPercent, "%", [] (float v) { return juce::String (juce::roundToInt (v)); });
 }
 
+void ParameterList::percentAs (const juce::String& id, const juce::String& label, float defaultPercent, const juce::String& unit, double (*toNumber) (float))
+{
+    const auto toText = [toNumber] (float v, int)
+    {
+        const auto x = toNumber (0.01f * v);
+        return juce::String (x, std::abs (x) < 9.95 ? 1 : 0);
+    };
+
+    // The closest position of the knob, wherever that is.
+    const auto toValue = [toNumber] (const juce::String& text)
+    {
+        const auto wanted = text.getDoubleValue();
+        auto best = 0.0f;
+
+        for (int i = 1; i <= 1000; ++i)
+            if (std::abs (toNumber (0.001f * (float) i) - wanted) < std::abs (toNumber (0.01f * best) - wanted))
+                best = 0.1f * (float) i;
+
+        return best;
+    };
+
+    group->addChild (std::make_unique<juce::AudioParameterFloat> (
+        idFor (id), nameFor (label), juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), defaultPercent,
+        juce::AudioParameterFloatAttributes().withLabel (unit).withStringFromValueFunction (toText).withValueFromStringFunction (toValue)));
+}
+
 void ParameterList::decibels (const juce::String& id, const juce::String& label, float low, float high, float defaultDb)
 {
     number (id, label, { low, high, 0.1f }, defaultDb, "dB", [] (float v)

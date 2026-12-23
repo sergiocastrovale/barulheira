@@ -2,9 +2,10 @@
 
 from reference import audio_taper, create, ohms, opamp, pluck
 
-# Friedman BE-OD. Four independent documents agree on every value (GuitarPCB "Best Ever OD", PCB Guitar
-# Mania "Freeman", PedalPCB "Thermionic Distortion", "Fried Egg" of 2022). The original uses BAV99 diodes,
-# two 1N4148 in one case. Supply: 9 V less a Schottky diode and 10 ohms. VB is the buffered half of it.
+# Friedman BE-OD. Four documents that probably go back to one trace (GuitarPCB "Best Ever OD", PCB Guitar
+# Mania "Freeman", PedalPCB "Thermionic Distortion", "Fried Egg" of 2022). They only differ in the trimmer,
+# 30k in the first and 100k in the others. Part numbers are GuitarPCB's here, and PedalPCB's in BrutoCircuit.h.
+# The original uses BAV99 diodes, two 1N4148 in one case. Supply: 9 V less a Schottky diode and 10 ohms. VB is the buffered half of it.
 NETLIST = """Bruto
 {source}
 VP vp 0 8.67

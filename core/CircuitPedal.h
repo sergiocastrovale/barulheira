@@ -8,7 +8,8 @@ namespace barulheira
 /** A pedal that is its circuit and nothing else: volts in, volts out.
 
     Circuit needs a type Controls and prepare(), reset(), setControls() and process(). The pedal
-    names its knobs and turns their positions into Controls.
+    names its knobs and turns their positions into Controls. The circuit runs at about 384 kHz, or
+    at the rate it asks for with a constant named wantedRate.
 */
 template <typename Circuit>
 class CircuitPedal : public Pedal
@@ -32,6 +33,14 @@ protected:
     double knob (size_t index) const                            { return knobs[index].position.getCurrentValue(); }
 
 private:
+    static constexpr double wantedRate()
+    {
+        if constexpr (requires { Circuit::wantedRate; })
+            return Circuit::wantedRate;
+        else
+            return 384000.0;
+    }
+
     static constexpr int controlInterval = 128;     // oversampled samples between knob updates
 
     struct KnobState
@@ -42,8 +51,9 @@ private:
 
     void prepareEffect() override
     {
-        // Around 384 kHz, whatever the project runs at.
-        const size_t doublings = sampleRate < 60000.0 ? 3 : sampleRate < 120000.0 ? 2 : 1;
+        size_t doublings = 0;
+        while (sampleRate * (double) (1 << doublings) < 0.9 * wantedRate())
+            ++doublings;
 
         oversampling = std::make_unique<juce::dsp::Oversampling<float>> ((size_t) channels, doublings,
                                                                          juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true);
@@ -76,7 +86,8 @@ private:
 
     void updateControls()
     {
-        auto changed = std::exchange (switches, getSwitches()) != switches;
+        const auto before = std::exchange (switches, getSwitches());
+        auto changed = before != switches;
 
         for (auto& k : knobs)
         {

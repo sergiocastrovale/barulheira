@@ -31,7 +31,7 @@ public:
             n.resistor (source, ground, 10.0e3);        // R19
             n.capacitor (source, a4, 10.0e-6);          // C15
             n.resistor (a4, half, 50.0e3);              // R17, R22
-            n.capacitor (a4, out, 100.0e-9);            // C16
+            n.capacitor (a4, out, 100.0e-9);            // C18
             n.resistor (out, half, 220.0e3);            // R23
             n.output (out);
         }
@@ -174,7 +174,7 @@ private:
         apply (lows);
     }
 
-    // 2SK184-GR: 4.1 mA at 0 V and 15 mS, both from its data sheet. 2SA1335 and 2SC2459: ordinary small transistors with a gain of 300.
+    // 2SK184-GR: 4.1 mA at 0 V, inside the 2.6 to 6.5 mA of its data sheet, and 15 mS. 2SA1335 and 2SC2459: ordinary small transistors with a gain of 300.
     static constexpr dsp::circuit::Jfet fet { 13.6e-3, -0.55 };
     static inline const dsp::circuit::Bjt pnp { 2.0e-14, 300.0, 4.0, 100.0 }, npn { 2.0e-14, 300.0, 1.0, 1.0e9 };
     static inline const dsp::circuit::DiodePair diodes { dsp::circuit::DiodePair::silicon, 2, 2 }, protection { dsp::circuit::DiodePair::silicon, 1, 1 };

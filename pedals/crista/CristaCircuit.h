@@ -86,7 +86,7 @@ private:
     void set (const Controls& c)
     {
         using namespace dsp::circuit;
-        clipper.setOhms (gain, 47.0e3 + 1.0e6 * audioTaper (c.gain));       // audio taper: a correction by builders who compared
+        clipper.setOhms (gain, 47.0e3 + 1.0e6 * audioTaper (c.gain));       // audio taper, after one builder's trace. Both schematics print B1M
         clipper.setFarads (treble, 56.0e-12 + (c.clipping == leds ? 30.0e-12 : c.clipping == silicon ? 6.0e-12 : 0.0));
 
         if (std::exchange (fitted, c.clipping) != c.clipping)

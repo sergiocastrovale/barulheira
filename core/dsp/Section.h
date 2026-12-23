@@ -45,7 +45,7 @@ struct DiodePair
 
     struct Type { double is, n; };
     static constexpr Type silicon { 2.52e-9, 1.752 };       // 1N914, 1N4148, BAV99, 1SS133
-    static constexpr Type redLed { 3.4e-19, 1.9 };          // 1.64 V at 0.1 mA, 1.98 V at 20 mA
+    static constexpr Type redLed { 3.4e-19, 1.9 };          // 1.64 V at 0.1 mA, 1.90 V at 20 mA
 
     DiodePair (Type type, int forwardCount, int backwardCount) : fitted (type.is), forward (type.n * forwardCount, type.is), backward (type.n * backwardCount, type.is) {}
 
@@ -170,20 +170,24 @@ struct Bjt
 };
 
 //==============================================================================
-/** A part of a pedal that is solved in one go, between two points where nothing flows back.
+/** A part of a pedal that is solved in one go, between points where nothing flows back.
 
-    The devices belong to the ports of the netlist, in the same order.
+    S capacitors and amplifiers, I signals that enter and O that leave. The devices belong to the
+    ports of the netlist, in the same order.
 */
-template <size_t S, typename... Devices>
-class Section
+template <size_t S, size_t I, size_t O, typename... Devices>
+class MultiSection
 {
 public:
+    using Inputs = std::array<Pair, I>;
+    using Outputs = std::array<Pair, O>;
+
     static constexpr size_t P = (Devices::ports + ... + 0);
     static constexpr size_t maxDevicePorts = 2;
     static constexpr int maxIterations = 40;
     static constexpr double tolerance = 5.0e-4;     // volts of movement in the last iteration; the error left after it is far smaller
 
-    explicit Section (Devices... d) : devices (d...) {}
+    explicit MultiSection (Devices... d) : devices (d...) {}
 
     Netlist net;
     std::tuple<Devices...> devices;
@@ -191,10 +195,10 @@ public:
     juce::int64 evaluations = 0;
 
     /** Finds the voltages of a pedal that has been powered for a while. Slow.
-        Takes the resting voltage of the input and returns that of the output. */
-    double prepare (double sampleRate, double restingInput)
+        Takes the resting voltages of the inputs and returns those of the outputs. */
+    Outputs prepare (double sampleRate, const Inputs& restingInputs)
     {
-        jassert (net.numStates() == S && net.numPorts() == P);
+        jassert (net.numStates() == S && net.numPorts() == P && net.numInputs() == I && net.numOutputs() == O);
         rate = sampleRate;
         x.fill (Pair (0.0));
         at.fill (Pair (0.0));
@@ -208,8 +212,8 @@ public:
                 x[i] = x[i] * Pair (last / step);
 
             load (1.0 / step, Netlist::backward);
-            process (Pair (restingInput));
-            process (Pair (restingInput));
+            process (restingInputs);
+            process (restingInputs);
 
             // Look at the devices exactly where they are now, not just within the tolerance.
             if constexpr (P > 0)
@@ -225,10 +229,10 @@ public:
         restingStates = x;
         restingPorts = at;
         reset();
-        const auto restingOutput = process (Pair (restingInput)).largest();
+        const auto restingOutputs = process (restingInputs);
         reset();
         worstIterations = 0;
-        return restingOutput;
+        return restingOutputs;
     }
 
     /** Back to the resting point. */
@@ -263,7 +267,7 @@ public:
             load (rate, Netlist::trapezoidal);
     }
 
-    forcedinline Pair process (Pair in)
+    forcedinline Outputs process (const Inputs& in)
     {
         std::array<Pair, P> current;
 
@@ -272,7 +276,7 @@ public:
             std::array<Pair, P> open;               // what the ports would see if no current flowed
 
             for (size_t p = 0; p < P; ++p)
-                open[p] = sum (portStates[p], x) + portInput[p] * in + portConstant[p];
+                open[p] = sum (portStates[p], x) + sum (portInputs[p], in) + portConstant[p];
 
             solve (open);
 
@@ -287,11 +291,14 @@ public:
             });
         }
 
-        const auto out = sum (outStates, x) + outInput * in + outConstant + sum (outPorts, current);
+        Outputs out;
+        for (size_t o = 0; o < O; ++o)
+            out[o] = sum (outStates[o], x) + sum (outInputs[o], in) + outConstant[o] + sum (outPorts[o], current);
+
         std::array<Pair, S> after;
 
         for (size_t s = 0; s < S; ++s)
-            after[s] = sum (stateStates[s], x) + stateInput[s] * in + stateConstant[s] + sum (statePorts[s], current);
+            after[s] = sum (stateStates[s], x) + sum (stateInputs[s], in) + stateConstant[s] + sum (statePorts[s], current);
 
         for (size_t s = 0; s < S; ++s)
             x[s] = after[s];
@@ -325,21 +332,22 @@ private:
         Netlist::Table t;
         net.calculate (stepsPerSecond, method, t);
 
-        const auto row = [&t] (size_t r, auto& states, auto& ports, Pair& input, Pair& constant)
+        const auto row = [&t] (size_t r, auto& states, auto& ports, Inputs& inputs, Pair& constant)
         {
             for (size_t c = 0; c < S; ++c) states[c] = Pair (t[r][c]);
             for (size_t c = 0; c < P; ++c) ports[c] = Pair (t[r][S + c]);
-            input = Pair (t[r][S + P]);
-            constant = Pair (t[r][S + P + 1]);
+            for (size_t c = 0; c < I; ++c) inputs[c] = Pair (t[r][S + P + c]);
+            constant = Pair (t[r][S + P + I]);
         };
 
         for (size_t s = 0; s < S; ++s)
-            row (s, stateStates[s], statePorts[s], stateInput[s], stateConstant[s]);
+            row (s, stateStates[s], statePorts[s], stateInputs[s], stateConstant[s]);
 
         for (size_t p = 0; p < P; ++p)
-            row (S + p, portStates[p], portPorts[p], portInput[p], portConstant[p]);
+            row (S + p, portStates[p], portPorts[p], portInputs[p], portConstant[p]);
 
-        row (S + P, outStates, outPorts, outInput, outConstant);
+        for (size_t o = 0; o < O; ++o)
+            row (S + P + o, outStates[o], outPorts[o], outInputs[o], outConstant[o]);
 
         if constexpr (P > 0)
             linearise();
@@ -460,13 +468,16 @@ private:
 
     std::array<std::array<Pair, S>, S> stateStates;
     std::array<std::array<Pair, P>, S> statePorts;
-    std::array<Pair, S> stateInput, stateConstant;
+    std::array<Inputs, S> stateInputs;
+    std::array<Pair, S> stateConstant;
     std::array<std::array<Pair, S>, P> portStates;
     std::array<std::array<Pair, P>, P> portPorts;
-    std::array<Pair, P> portInput, portConstant;
-    std::array<Pair, S> outStates;
-    std::array<Pair, P> outPorts;
-    Pair outInput, outConstant;
+    std::array<Inputs, P> portInputs;
+    std::array<Pair, P> portConstant;
+    std::array<std::array<Pair, S>, O> outStates;
+    std::array<std::array<Pair, P>, O> outPorts;
+    std::array<Inputs, O> outInputs;
+    Outputs outConstant;
 
     std::array<Pair, S> x, restingStates;                                       // capacitor and amplifier memory
     std::array<Pair, P> voltages;                                               // across the devices, now
@@ -474,5 +485,17 @@ private:
     std::array<Pair, P> base, shift;                                            // their currents there, and the effect on the ports
     std::array<std::array<Pair, maxDevicePorts>, P> slope;                      // of each current, for the ports of its own device
     std::array<std::array<Pair, P>, P> lu;
+};
+
+/** The usual case: one signal in, one out. */
+template <size_t S, typename... Devices>
+class Section : public MultiSection<S, 1, 1, Devices...>
+{
+public:
+    using Base = MultiSection<S, 1, 1, Devices...>;
+    using Base::Base;
+
+    double prepare (double sampleRate, double restingInput)     { return Base::prepare (sampleRate, { Pair (restingInput) })[0].largest(); }
+    forcedinline Pair process (Pair in)                         { return Base::process ({ in })[0]; }
 };
 }

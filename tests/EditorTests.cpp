@@ -59,7 +59,7 @@ void layout()
         checkNear (plugin.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
 
         const auto pedals = pedalsOf (editor);
-        check (pedals.size() == 5, "every pedal is shown" + where);
+        check (pedals.size() == 9, "every pedal is shown" + where);
         std::map<juce::String, int> controls;
 
         for (auto* pedal : pedals)
@@ -72,10 +72,11 @@ void layout()
 
             const auto box = editor.getLocalArea (pedal, PedalView::body());
             const auto onScreen = editor.board.getScreenBounds().toFloat().expanded (1.0f).contains (box + editor.getScreenPosition().toFloat());
-            check (onScreen == (pedal != pedals[3] && pedal != pedals[4]), "the first three pedals fit the board, " + pedal->getPedalID() + where);
+            check (onScreen == (pedal == pedals[0] || pedal == pedals[1] || pedal == pedals[2]), "the first three pedals fit the board, " + pedal->getPedalID() + where);
         }
 
-        check (controls["aperto"] == 10 && controls["hairy"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9, "every control is there" + where);
+        check (controls["aperto"] == 10 && controls["hairy"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
+                   && controls["turbina"] == 4 && controls["saudade"] == 6 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
     }
 }
 
@@ -104,7 +105,7 @@ void controlsMoveParameters()
         }
     });
 
-    check (knobs == 6 + 7 + 4 + 3 + 7 + 4, "every knob is connected, found " + juce::String (knobs));
+    check (knobs == 6 + 7 + 4 + 3 + 7 + 4 + 2 + 3 + 8 + 9, "every knob is connected, found " + juce::String (knobs));
 }
 
 void changingTheBoard()
@@ -122,7 +123,7 @@ void changingTheBoard()
         return ids.joinIntoString (",");
     };
 
-    check (shown() == "aperto,crista,fado,bruto,hairy", "pedals are shown in order");
+    check (shown() == "aperto,crista,fado,bruto,hairy,turbina,saudade,neblina,feitio", "pedals are shown in order");
     plugin.setBoard ({ "aperto", "hairy" });
     check (shown() == "aperto,hairy", "taking pedals off leaves the others in order");
 
@@ -132,7 +133,7 @@ void changingTheBoard()
     drag (editor.board, *aperto, editor.board, grip, grip.translated (330.0f, 0.0f));
     check (order() == "hairy,aperto" && shown() == "hairy,aperto", "dragging a pedal changes the order: " + order());
 
-    // In the chain bar.
+    // In the chain bar, which has room for every pedal there is.
     const auto icon = [&] (int i) { return editor.chain.iconBounds (i).getCentre(); };
     drag (editor.chain, editor.chain, editor.chain, icon (0), icon (1));
     check (order() == "aperto,hairy" && shown() == "aperto,hairy", "dragging an icon changes the order: " + order());
@@ -151,10 +152,24 @@ void changingTheBoard()
     check (shown() == "hairy,aperto", "pedals added by a preset or project appear");
 }
 
+/** The chain bar has room for every pedal, beside the name on its left. */
+void chainWithEveryPedal()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    const auto count = plugin.getBoard().getOrder().size();
+    check (editor.chain.iconBounds (0).getX() > 160.0f + 60.0f, "the first icon and IN leave the name free");
+    check (editor.chain.iconBounds (count).getRight() < (float) Editor::baseWidth - 60.0f, "the + button and OUT are inside the window");
+
+    for (int i = 0; i < count; ++i)
+        check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 18.0f, "names under the icons have room");
+}
+
 /** With more pedals than fit, the row moves one pedal at a time. */
 void scrolling()
 {
     barulheira::Plugin plugin (noPresets());
+    plugin.setBoard ({ "aperto", "crista", "fado", "bruto", "hairy" });
     Editor editor (plugin);
     auto& board = editor.board;
     const auto leftEdge = [&] (int index) { board.finishMoving(); return board.getLocalArea (pedalsOf (editor)[(size_t) index], PedalView::body()).getX(); };
@@ -218,7 +233,7 @@ void leverSwitch()
     barulheira::Plugin plugin (noPresets());
     Editor editor (plugin);
     barulheira::Selector* lever = nullptr;
-    visitAll (editor, [&lever] (juce::Component& c) { if (auto* found = dynamic_cast<barulheira::Selector*> (&c)) lever = found; });
+    visitAll (editor, [&lever] (juce::Component& c) { if (auto* found = dynamic_cast<barulheira::Selector*> (&c); found != nullptr && found->getTitle().startsWith ("Crista")) lever = found; });
     check (lever != nullptr, "Crista has a lever");
 
     for (const auto& [share, choice] : { std::pair { 0.75f, 2.0f }, std::pair { 0.5f, 1.0f }, std::pair { 0.25f, 0.0f } })
@@ -251,6 +266,7 @@ void editorChecks (double)
     layout();
     controlsMoveParameters();
     changingTheBoard();
+    chainWithEveryPedal();
     scrolling();
     leverSwitch();
     tunerWindow();
@@ -277,7 +293,7 @@ int saveScreenshots (const juce::File& folder)
     auto ok = true;
 
     // Something to see on the meters.
-    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "hairy_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
+    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "hairy_on", 1.0f }, { "turbina_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
     auto& plugin = rig.plugin;
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
@@ -294,9 +310,14 @@ int saveScreenshots (const juce::File& folder)
         Editor editor (plugin);
         editor.board.step (1);
         editor.board.finishMoving();
+        for (int i = 0; i < 2; ++i)
+            editor.board.step (1), editor.board.finishMoving();
         ok = ok && savePng (editor, folder.getChildFile ("board_middle.png"));
-        editor.board.step (1);
-        editor.board.finishMoving();
+    }
+    {
+        Editor editor (plugin);
+        for (int i = 0; i < 20; ++i)
+            editor.board.step (1), editor.board.finishMoving();
         ok = ok && savePng (editor, folder.getChildFile ("board_end.png"));
     }
     {

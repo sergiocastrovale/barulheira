@@ -11,6 +11,12 @@ An open source pedalboard for guitar and bass. One VST3 plugin for Windows, macO
 | **[Fado](#fado)** | Dynamic overdrive built from FETs and transistors, after the Boss BD-2 |
 | **[Bruto](#bruto)** | High-gain amp-style distortion, after the Friedman BE-OD |
 | **[Hairy](#hairy)** | Russian-style fuzz with blend, gate and parametric mids, modelled part by part |
+| **[Turbina](#turbina)** | Analog flanger with two knobs, after the MXR Micro Flanger |
+| **[Saudade](#saudade)** | Analog echo with modulation, after the Electro-Harmonix Memory Toy |
+| **[Neblina](#neblina)** | Plate, room and spring reverb with shimmer, after the Strymon blueSky |
+| **[Feitio](#feitio)** | Ambience and micro-looper on one shared clock, after the Chase Bliss MOOD MKII |
+
+Every pedal has a file in [docs](docs/README.md) with the exact model, part values, sources, what was checked and what is assumed.
 
 ## The board
 
@@ -83,9 +89,9 @@ After the Friedman BE-OD.
 
 | | Schematic | Difference to SPICE | Finer device models |
 |---|---|---|---|
-| Crista | Two independent traces, [PedalPCB](https://docs.pedalpcb.com/project/Greengage.pdf) and PCB Guitar Mania. They disagree on one resistor (R6); 4.7k is what builders who compared it with an original confirmed. The gain pot is taken as audio taper for the same reason | -37 to -92 dB | -43 dB at most |
+| Crista | Two traces, [PedalPCB](https://docs.pedalpcb.com/project/Greengage.pdf) and PCB Guitar Mania. They disagree on one resistor (R6); one owner of an original measured 4.7k. The audio taper of the gain pot rests on a single builder's trace | -37 to -92 dB | -43 dB at most |
 | Fado | Boss's own factory drawing, 70567645 | -41 to -84 dB | -38 dB at most |
-| Bruto | Four independent traces that agree, among them [PedalPCB](https://docs.pedalpcb.com/project/ThermionicDistortion.pdf) and GuitarPCB | -41 to -82 dB | -27 dB at most |
+| Bruto | Four documents that agree on the sound, among them [PedalPCB](https://docs.pedalpcb.com/project/ThermionicDistortion.pdf) and GuitarPCB. They probably go back to one trace | -41 to -82 dB | -27 dB at most |
 
 - **Difference to SPICE:** how much the plugin differs from a simulation of the same schematic with ngspice, over plucked guitar and bass notes at several settings (`tests/spice`). The larger numbers belong to op amps driven flat out, where the edges land a fraction of a sample earlier or later.
 - **Finer device models:** how much the sound would change with SPICE's complete models of the same diodes and transistors.
@@ -116,6 +122,62 @@ How close is it?
 - **Level:** 0 dBFS counts as 1 volt. If your guitar is recorded quietly, use more Sustain.
 
 Hairy is an independent project. It is not made, endorsed or checked by Electro-Harmonix. Sovtek, Big Muff and Electro-Harmonix are trademarks of New Sensor Corporation.
+
+## Turbina
+
+After the MXR M152 Micro Flanger of 1981. Rate and Regeneration as on the original: one sweep takes from 5 seconds to a fifth of a second, and Regeneration goes from a gentle swirl to a jet engine.
+
+How close is it? The circuit follows MXR's own factory drawing, part by part: both amplifiers, both filters, the delay chip that takes samples on its own clock, and the oscillator that moves that clock. The sound differs from a SPICE simulation by -33 to -64 dB, and the sweep by 2% at most. What the drawing does not tell is how fast the clock runs, so two values are fitted to the 0.39 to 4 ms of the manual. The manual prints the shorter time as 3.9 microseconds, which no such chip can do.
+
+## Saudade
+
+After the Electro-Harmonix Memory Toy.
+
+| Control | Range | Notes |
+|---|---|---|
+| Delay | 30 to 550 ms | Turning it bends the pitch of the repeats |
+| Blend | 0 to 100% | Clean on the left, echo only on the right |
+| Feedback | 0 to 100% | Oscillates by itself near the end |
+| Mod | on/off | Slow chorus on the repeats |
+
+How close is it? No schematic of the Toy is public. Electro-Harmonix says it is based on the Deluxe Memory Man, so the filters, the feedback path and the compander are those of the Memory Man, part by part, with the delay chips and the range of the Toy. The response agrees with the calibration figures that its designer published in 1978, and with SPICE by -34 to -50 dB. Depth of the modulation is judged. The hiss and the whine of the original are left out.
+
+## Neblina
+
+After the Strymon blueSky V2.
+
+| Control | Range | Notes |
+|---|---|---|
+| Decay | Plate 0.5 to 20 s, room 0.3 to 12 s, spring 0.6 to 7 s | The room grows with it |
+| Pre-Delay | 0 to 300 ms | |
+| Mix | 0 to 100% | Equal parts at three o'clock |
+| Low, High | 0 to 100% | How long lows and highs last. Not damped at all on the right |
+| Shimmer | 0 to 100% | Plate: an octave up, again and again. Room: an octave and a fifth up. Spring: an octave down, pulsing faster past the middle |
+| Verb | Plate, Room, Spring | |
+| Mod | Off, Light, Deep | |
+
+How close is it? The controls do what the manual says. The reverb itself is ours: the blueSky is digital and its algorithms are not public.
+
+## Feitio
+
+After the Chase Bliss MOOD MKII. Two channels that feed each other: a wet channel, and a looper that always records. Switch the looper on to repeat what you just played.
+
+| Control | Notes |
+|---|---|
+| Clock | 2 to 64 kHz in eleven steps, the sample rate of both channels. Slower is longer, deeper and rougher. The loop is 1 s long at 64 kHz and 32 s at 2 kHz |
+| Mix | Both the clean signal and the effects are at full level in the middle |
+| Wet: Reverb | Time: size and length. Modify: from single echoes to a smooth cloud |
+| Wet: Delay | Time: delay. Modify: feedback, for ever at the end |
+| Wet: Slip | Plays what you play at another speed. Time: length of the pieces. Modify: half speed in the middle, double at both ends, backwards on the left |
+| Loop: Env | Repeats the present slice for as long as you play. Length: size of the slice. Modify: sensitivity |
+| Loop: Tape | Length: how much of the loop. Modify: speed and direction |
+| Loop: Stretch | Longer without changing the pitch. Length: size of the slices. Modify: amount and direction |
+| Routing | What the wet channel gets: you, you and the loop, or only the loop |
+| Freeze, Spread, Dub | Hold the wet sound. Widen everything. Record onto the loop |
+
+How close is it? Clock steps, loop lengths, speeds and what every control does come from the manuals. The algorithms are ours. The hidden options, the Classic mode and the ramping of the original are not there.
+
+Turbina, Saudade, Neblina and Feitio are independent projects. They are not made, endorsed or checked by Dunlop, Electro-Harmonix, Strymon or Chase Bliss. MXR and Micro Flanger are trademarks of Dunlop Manufacturing, Memory Toy and Memory Man of New Sensor Corporation, Strymon and blueSky of Strymon, and Chase Bliss and MOOD of Chase Bliss Audio. None of the pedals was measured against a real unit.
 
 ## Install
 
@@ -164,6 +226,7 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 | `ui` | The window |
 | `render` | Blender scene that produces the artwork |
 | `tests` | One test program, see `tests/Main.cpp` |
+| `docs` | What every pedal is based on: part values, sources, checks, open questions |
 
 ### Add a pedal
 
@@ -171,6 +234,7 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches and lights already exist in `ui/assets`.
 3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
+5. Write `docs/<name>.md`: the exact model, every value and where it comes from.
 
 ## Licence
 

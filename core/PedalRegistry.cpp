@@ -4,7 +4,11 @@
 #include "Bruto.h"
 #include "Crista.h"
 #include "Fado.h"
+#include "Feitio.h"
 #include "Hairy.h"
+#include "Neblina.h"
+#include "Saudade.h"
+#include "Turbina.h"
 
 namespace barulheira
 {
@@ -15,7 +19,11 @@ const std::vector<PedalType>& pedalTypes()
                                                 Crista::type(),
                                                 Fado::type(),
                                                 Bruto::type(),
-                                                Hairy::type() };
+                                                Hairy::type(),
+                                                Turbina::type(),
+                                                Saudade::type(),
+                                                Neblina::type(),
+                                                Feitio::type() };
     return types;
 }
 }

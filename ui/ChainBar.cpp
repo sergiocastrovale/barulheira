@@ -6,7 +6,8 @@ namespace barulheira
 {
 namespace
 {
-constexpr float iconWidth = 46.0f, iconHeight = 54.0f, pitch = 86.0f;
+constexpr float iconWidth = 46.0f, iconHeight = 54.0f;
+constexpr float brandWidth = 160.0f, margin = 16.0f, labels = 46.0f, shortestCable = 24.0f;      // labels: IN and OUT
 }
 
 ChainBar::ChainBar (Plugin& p) : plugin (p)
@@ -40,10 +41,26 @@ void ChainBar::refresh()
     }
 }
 
+/** The icons move closer together when there are many. The last one is the "+". */
+float ChainBar::pitch() const
+{
+    const auto available = (float) getWidth() - brandWidth - margin - 2.0f * labels - iconWidth - 2.0f * shortestCable;
+    return juce::jmin (86.0f, available / (float) juce::jmax ((size_t) 1, icons.size()));
+}
+
+/** Of the pieces before the first icon and after the last. */
+float ChainBar::cableLength() const
+{
+    const auto left = (float) getWidth() - brandWidth - margin - 2.0f * labels - iconWidth - pitch() * (float) icons.size();
+    return juce::jlimit (shortestCable, 74.0f, 0.5f * left);
+}
+
 juce::Rectangle<float> ChainBar::iconBounds (int index) const
 {
-    const auto first = 0.5f * ((float) getWidth() - pitch * (float) icons.size());
-    return juce::Rectangle<float> (iconWidth, iconHeight).withCentre ({ first + pitch * (float) index, 0.5f * (float) getHeight() - 8.0f });
+    // In the middle of the window, unless that would cover the name on the left.
+    const auto width = pitch() * (float) icons.size(), half = 0.5f * (width + iconWidth) + cableLength() + labels;
+    const auto first = juce::jmax (0.5f * (float) getWidth(), brandWidth + half) - 0.5f * width;
+    return juce::Rectangle<float> (iconWidth, iconHeight).withCentre ({ first + pitch() * (float) index, 0.5f * (float) getHeight() - 8.0f });
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
@@ -105,7 +122,7 @@ void ChainBar::paint (juce::Graphics& g)
     const auto middle = iconBounds (0).getCentreY();
 
     // The cable, from input to output.
-    const auto start = iconBounds (0).getX() - 74.0f, end = iconBounds (count).getRight() + 74.0f;
+    const auto start = iconBounds (0).getX() - cableLength(), end = iconBounds (count).getRight() + cableLength();
     g.setColour (colour::line.brighter (0.15f));
     g.fillRect (start, middle - 1.0f, end - start, 2.0f);
     g.setColour (colour::dim);
@@ -197,7 +214,7 @@ void ChainBar::mouseDrag (const juce::MouseEvent& e)
     moving = true;
     dragX = e.position.x;
 
-    const auto nearest = juce::jlimit (0, count - 1, juce::roundToInt ((dragX - iconBounds (0).getCentreX()) / pitch));
+    const auto nearest = juce::jlimit (0, count - 1, juce::roundToInt ((dragX - iconBounds (0).getCentreX()) / pitch()));
 
     if (nearest != pressed)
     {

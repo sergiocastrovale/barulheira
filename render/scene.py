@@ -599,22 +599,23 @@ def main():
 
     knobs = [make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
     switches = [make_switch(m, s["x"], s["y"]) for s in spec["switches"]]
-    leds = [make_led(m, s["x"], s["led_y"]) for s in spec["switches"]]
+    leds = [make_led(m, s.get("led_x", s["x"]), s["led_y"]) for s in spec["switches"]]
     toggles = [make_toggle(m, t["x"], t["y"]) for t in spec.get("toggles", [])]
 
     for k in spec["knobs"]:
         make_scale(m, k["x"], k["y"])
         make_text(k["label"], label_font, 0.52, k["x"], k["y"] - 1.48, m["print"], 1.12)
     for s in spec["switches"]:
-        make_text(s["label"], label_font, 0.52, s["x"] - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
+        make_text(s["label"], label_font, 0.52, s.get("led_x", s["x"]) - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
     for t in spec.get("toggles", []):
-        make_text(t["label"], label_font, 0.52, t["x"] + t["label_dx"], t["y"] + t["label_dy"], m["print"], 1.12)
+        make_text(t["label"], label_font, t.get("label_size", 0.52), t["x"] + t["label_dx"], t["y"] + t["label_dy"], m["print"], 1.12)
         for i, position in enumerate(t.get("positions", [])):
-            make_text(position, label_font, 0.38, t["x"] + 0.85, t["y"] + 0.62 * (1 - i), m["print"], 1.12, "LEFT")
+            if position:
+                make_text(position, label_font, 0.38, t["x"] + 0.85, t["y"] + 0.62 * (1 - i), m["print"], 1.12, "LEFT")
     title_x, title_y = spec.get("title_x", 0), spec.get("title_y", -1.55)
     make_text(spec["title"], title_font, 1.55, title_x, title_y, m["print"], 1.02)
     make_text(spec["subtitle"], label_font, 0.34, title_x, title_y - 0.87, m["print"], 1.25)
-    make_text("barulheira", title_font, 0.50, spec.get("brand_x", 0), -6.15, m["print"], 1.05)
+    make_text("barulheira", title_font, 0.50, spec.get("brand_x", 0), spec.get("brand_y", -6.15), m["print"], 1.05)
 
     make_lights()
     everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT"} and ob.visible_camera]
