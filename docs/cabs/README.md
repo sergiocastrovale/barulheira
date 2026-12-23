@@ -11,6 +11,11 @@ One file per cabinet that is built:
 | [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | The same |
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Low for the box and the load |
 | [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | The same |
+| [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | The same |
+| [v30_2x12.md](v30_2x12.md) | 2x12 Vintage 30, closed | Celestion Vintage 30 | The same |
+| [creamback_1x12.md](creamback_1x12.md) | 1x12, open back | Celestion G12M-65 Creamback | The same |
+| [evm12l_1x12.md](evm12l_1x12.md) | 1x12, closed | Electro-Voice EVM12L | Good for the speaker: Electro-Voice's curve and values. Medium for the box, whose port we leave out |
+| [lead80_2x12.md](lead80_2x12.md) | 2x12, open back | Celestion Classic Lead 80 | Good for the tone of the speaker: Celestion's curve. Low for the box and the load |
 
 ## How a cabinet is calculated
 
@@ -63,7 +68,7 @@ The list of real cabinets and speakers found while looking at what the [Neural D
 | Celestion G12M Greenback | 4x12 | Misha Mansoor X | Official |
 | Celestion G12M Greenback | 1x12 or 2x12, sources disagree | John Mayer X | Official for the speaker |
 | Celestion Creamback H, mid-1970s | not named | Nolly X | Official |
-| Eminence GA | 1x12 | Misha Mansoor X | Official |
+| Eminence GA | 1x12 | Misha Mansoor X | Official. No published curve found, so it is not built |
 | Probably Eminence made for Tone King, and Celestion G12H-30 | combo | Tone King Imperial MKII X | Our reading of "E33" and "H30" |
 
 ## Not published

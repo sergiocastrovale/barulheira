@@ -29,7 +29,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage knob, switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, ledOff, ledOn;
+    MipImage knob, switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, ledOff, ledOn;
 };
 
 class Knob final : public juce::Slider
@@ -88,6 +88,24 @@ public:
 
 private:
     const SharedArtwork& art;
+};
+
+/** The cap of a slider in its slot. The slot itself belongs to the panel. */
+class Fader final : public juce::Slider
+{
+public:
+    /** travel: way of the cap in unscaled UI pixels. scale: of the panel. */
+    Fader (const SharedArtwork&, float travel, float scale);
+
+    juce::Point<int> frameSize() const;
+    void paint (juce::Graphics&) override;
+    bool hitTest (int x, int y) override;
+
+private:
+    juce::Rectangle<int> capBounds();
+
+    const SharedArtwork& art;
+    const float travel;
 };
 
 class Led final : public juce::Component

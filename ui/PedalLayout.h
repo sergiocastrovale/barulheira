@@ -36,6 +36,14 @@ struct PedalLayout
         juce::Point<float> centre;
     };
 
+    /** A slider that goes up and down, like in a graphic equalizer. */
+    struct Fader
+    {
+        juce::String control;
+        juce::Point<float> centre;
+        float travel;                       // of the cap, from the bottom to the top
+    };
+
     /** A light that no switch belongs to, like a meter. */
     struct Light
     {
@@ -51,6 +59,7 @@ struct PedalLayout
 
     /** Where the box is within the artwork. The rest is shadow. Empty for a pedal, which always has it in the same place. */
     juce::Rectangle<float> box {};
+    std::vector<Fader> faders {};
 
     juce::Rectangle<float> body() const
     {

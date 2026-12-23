@@ -364,6 +364,24 @@ void ProtestoCircuit::reset (const Controls& c)
     now = resting;
 }
 
+/** Tubes that are not solved for a while rest, and draw the current of that. It also counts for the supply of the others. */
+void ProtestoCircuit::sleep (size_t channel)
+{
+    if (channel == 0)
+    {
+        normal.reset();
+        now.normalOut = resting.normalOut;
+    }
+    else
+    {
+        gain.reset();
+        now.v3Grid = resting.v3Grid;
+    }
+
+    now.cathodes[channel] = resting.cathodes[channel];
+    now.plates[channel] = resting.plates[channel];
+}
+
 Pair ProtestoCircuit::process (Pair in)
 {
     const auto& v = supply.volts;
@@ -380,30 +398,20 @@ Pair ProtestoCircuit::process (Pair in)
                 first.refresh();
             }
 
-            if (d.stillAwake <= 0)
-            {
-                if (i == 0)
-                    normal.reset();
-                else
-                    gain.reset();
-
-                now.cathodes[i] = resting.cathodes[i];
-                now.plates[i] = resting.plates[i];
-            }
-
             d.level = juce::jmin (1.0, d.level + doorStep);
             d.stillAwake = awakeFor;
         }
         else if (d.stillAwake > 0)
         {
-            --d.stillAwake;
-
             if (d.level > 0.0 && (d.level -= doorStep) <= 0.0)
             {
                 d.level = 0.0;
                 setMute (i, true);
                 first.refresh();
             }
+
+            if (--d.stillAwake <= 0)
+                sleep (i);
         }
     }
 

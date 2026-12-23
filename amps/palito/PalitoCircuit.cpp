@@ -97,6 +97,14 @@ void PalitoCircuit::setControls (const Controls& c)
     power.refresh();
 }
 
+void PalitoCircuit::rest()
+{
+    screen = restingScreen;
+    screenAmperes = restingScreenAmperes;
+    setScreen (restingCathode);
+    pentode.reset();
+}
+
 void PalitoCircuit::setScreen (Pair cathode)
 {
     std::get<0> (pentode.devices).screen = screen - cathode;
@@ -146,16 +154,15 @@ void PalitoCircuit::prepare (double rate, const Controls& c)
     restingScreen = screen;
     restingScreenAmperes = screenAmperes;
     restingAnode = after[2];
+    restingCathode = after[1];
     reset (c);
 }
 
 void PalitoCircuit::reset (const Controls& c)
 {
     change (c);
-    screen = restingScreen;
-    screenAmperes = restingScreenAmperes;
     first.reset();
-    pentode.reset();
+    rest();
     power.reset (knobs (c), c.speaker);
     untilScreen = 0;
 
@@ -188,21 +195,20 @@ Pair PalitoCircuit::process (Pair in)
 
         if (i == open)
         {
-            if (! d.isAwake())
-            {
-                if (i == 0)
-                    first.reset();
-                else
-                    pentode.reset();
-            }
-
             d.level = juce::jmin (1.0, d.level + doorStep);
             d.stillAwake = awakeFor;
         }
         else if (d.isAwake())
         {
             d.level = juce::jmax (0.0, d.level - doorStep);
-            --d.stillAwake;
+            if (--d.stillAwake > 0)
+                continue;
+
+            // Tubes that are not solved for a while rest, and draw the current of that. It also counts for the supply of the others.
+            if (i == 0)
+                first.reset();
+            else
+                rest();
         }
     }
 

@@ -9,17 +9,17 @@
 
 namespace barulheira::dsp::circuit
 {
-/** Resistance share of a logarithmic pot: 15 % at half a turn, like most guitar pots. */
-inline double audioTaper (double turn)
+/** Resistance share of a logarithmic pot, and what it has reached at half a turn: 15 %, like most guitar pots. */
+inline double audioTaper (double turn, double half = 0.15)
 {
-    constexpr auto root = 1.0 / 0.15 - 1.0;
+    const auto root = 1.0 / half - 1.0;
     return (std::pow (root * root, turn) - 1.0) / (root * root - 1.0);
 }
 
-/** The S-shaped "W" pot of Tube Screamer type tone controls: slow near both ends. */
-inline double sTaper (double turn)
+/** The S-shaped "W" pot of Tube Screamer type tone controls, and of the sliders of graphic equalizers: slow near both ends. */
+inline double sTaper (double turn, double half = 0.15)
 {
-    return turn < 0.5 ? 0.5 * audioTaper (2.0 * turn) : 1.0 - 0.5 * audioTaper (2.0 - 2.0 * turn);
+    return turn < 0.5 ? 0.5 * audioTaper (2.0 * turn, half) : 1.0 - 0.5 * audioTaper (2.0 - 2.0 * turn, half);
 }
 
 /** A circuit drawn part by part, turned into the matrices that Section calculates with.
@@ -31,7 +31,7 @@ inline double sTaper (double turn)
 class Netlist
 {
 public:
-    static constexpr size_t maxNodes = 24, maxStates = 14, maxPorts = 6, maxInputs = 6, maxOutputs = 5;
+    static constexpr size_t maxNodes = 28, maxStates = 14, maxPorts = 6, maxInputs = 6, maxOutputs = 5;
     static constexpr int ground = 0;
 
     enum Method

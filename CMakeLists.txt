@@ -26,6 +26,7 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/toggle_up.png
     ui/assets/toggle_middle.png
     ui/assets/toggle_down.png
+    ui/assets/fader.png
     ui/assets/led_off.png
     ui/assets/led_on.png
     ui/assets/cab_4x12.png

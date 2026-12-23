@@ -17,6 +17,7 @@ KNOB_PX, KNOB_MID = 192, 0.55
 SWITCH_PX, SWITCH_MID = 176, 0.40
 LED_PX, LED_MID = 160, 0.10
 TOGGLE_PX, TOGGLE_MID = 160, 0.45
+FADER_PX, FADER_MID = 144, 0.30     # the cap of a slider
 
 KNOB_FRAMES, KNOB_COLUMNS = 101, 10
 KNOB_SWEEP = 300.0               # degrees, centred on twelve o'clock

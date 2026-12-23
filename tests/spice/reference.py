@@ -50,10 +50,15 @@ def pluck(hz, volts, decay):
     return "Vclk clk 0 PWL(0 0 10 10)\nBin in 0 V=" + PLUCK.format(a=volts, d=decay, w=2 * math.pi * hz)
 
 
-def audio_taper(turn):
-    """Resistance share of a logarithmic pot, 15 % at half a turn. The same curve as dsp::audioTaper()."""
-    base = (1 / 0.15 - 1) ** 2
+def audio_taper(turn, half=0.15):
+    """Resistance share of a logarithmic pot, and what it has reached at half a turn. The same curve as dsp::audioTaper()."""
+    base = (1 / half - 1) ** 2
     return (base ** turn - 1) / (base - 1)
+
+
+def s_taper(turn, half=0.15):
+    """The same curve as dsp::sTaper()."""
+    return 0.5 * audio_taper(2 * turn, half) if turn < 0.5 else 1 - 0.5 * audio_taper(2 - 2 * turn, half)
 
 
 def ohms(value):

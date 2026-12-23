@@ -11,6 +11,11 @@ One file per amp that is built:
 | [quintal.md](quintal.md) | Quintal | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
 | [sino.md](sino.md) | Sino | Vox AC30/6 with Top Boost, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
 | [palito.md](palito.md) | Palito | Matchless DC-30, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
+| [lava.md](lava.md) | Lava | Soldano SLO-100, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Low for the voltages, which neither gives |
+| [bloco.md](bloco.md) | Bloco | Peavey 5150, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
+| [motim.md](motim.md) | Motim | EVH 5150 III, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
+| [marco.md](marco.md) | Marco | Mesa/Boogie Mark IIC+, 100 W, with equalizer | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
+| [estrela.md](estrela.md) | Estrela | Mesa/Boogie Lone Star, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
 
 None of them has been compared with a real unit.
 
@@ -34,7 +39,7 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Vidro, Maresia, Quintal and Protesto. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Vidro, Maresia, Quintal, Protesto and Estrela. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -56,6 +61,14 @@ Kicking the amp to make the springs crash is not possible.
 - **Quintal:** the swing moves the bias of the power tubes.
 
 The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Quintal.
+
+### Channels that rest
+
+Where channels have tubes of their own (Protesto, Palito, Motim), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Lava, Marco and Bloco always calculate all their tubes, because there the channels share tubes or hear each other.
+
+### High gain and the inside rate
+
+Four or five tubes in a row that all clip create overtones far above what 192 kHz can hold. What does not fit comes back as quiet tones that do not belong to the note. The file of each amp says how loud they are. Four times finer steps would lower them by about 20 dB, and would cost four times as much, so we leave it there.
 
 ### Sources
 

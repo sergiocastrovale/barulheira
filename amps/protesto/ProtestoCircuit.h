@@ -59,6 +59,7 @@ private:
     void draw();
     void change (const Controls&);
     void setMute (size_t channel, bool);
+    void sleep (size_t channel);
     void setTolerance (double signal, double power);
     circuit::Supply<4>::Volts getDraws() const;
 

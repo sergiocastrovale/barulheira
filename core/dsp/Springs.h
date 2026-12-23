@@ -96,6 +96,8 @@ public:
         double knob;                                // ohms
         bool intoWiper;                             // the signal enters at the wiper and leaves at the top, not the other way round
         double load;                                // ohms of what follows
+        double driverBypass = 25.0e-6;              // farads across the cathode resistor of the driver
+        double supplyOhms = 0.0;                    // between the supply and the transformer of the driver
     };
 
     explicit SpringReverb (const Parts&);

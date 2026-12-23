@@ -227,6 +227,9 @@ struct Pentodes
         s.slope[0][1] = perDrive * perScreen;
         s.slope[1][0] = total * perAnode - s.slope[0][0];
         s.slope[1][1] = total * perScreen - s.slope[0][1];
+
+        s.current[0] = s.current[0] + min (v[0], zero) * diode;
+        s.slope[0][0] = s.slope[0][0] + (one - positive) * diode;
     }
 
     void limit (Pair*, const Pair*) const {}
@@ -234,6 +237,7 @@ struct Pentodes
     const PentodeType* type;
     double count;
     Pair grid { 0.0 };
+    Pair diode { 0.0 };                             // siemens of a diode from ground to the anode, which some amps have against voltage spikes
 };
 
 /** A pentode for small signals. Ports: grid to cathode, and anode to cathode. The voltage of its screen is known from outside,

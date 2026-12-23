@@ -96,6 +96,12 @@ public:
             section.setOhms (r, perSide);
     }
 
+    /** For amps with diodes that keep the anodes from going below ground. Call once. */
+    void addDiodes()
+    {
+        std::get<0> (section.devices).diode = std::get<1> (section.devices).diode = Pair (0.1);
+    }
+
     /** All voltages count from the cathodes: supply at the centre of the transformer, and for the screens. */
     void prepare (double rate, Pair upperGrids, Pair lowerGrids, Pair supply, Pair screens)
     {
@@ -203,12 +209,13 @@ public:
     struct Parts
     {
         double plate, plateB, cathode, tail, leakB;     // ohms
-        double foot, feedback;                          // ohms: from the tail to ground, and from there to the speaker. 0: none
+        double foot, feedback;                          // ohms: from the tail to ground, and from there to the speaker. 0: none, or drawn by the amp
         double gridB;                                   // farads from the second grid to the foot. 0: that grid comes from outside
         double coupling, leak, stopper;                 // farads, ohms, and ohms again for all tubes of one side together
         double between;                                 // farads between the two sides, including what the power tubes have
         double bias;                                    // volts
         Feedback speaker {};
+        double leakA = 0.0;                             // ohms from the first grid to the tail. 0: too large to matter there
     };
 
     enum Output { upper, lower, cathode, plate, tail };
@@ -231,6 +238,8 @@ public:
         n.resistor (high, plateB, p.plateB);
         n.resistor (common, tailNode, p.cathode);
         n.resistor (tailNode, foot, p.tail);
+        if (p.leakA > 0.0)
+            n.resistor (grid, tailNode, p.leakA);
 
         if (p.gridB > 0.0)
         {
@@ -241,8 +250,11 @@ public:
         if (p.foot > 0.0)
         {
             n.resistor (foot, n.ground, p.foot);
-            n.resistor (feedback, foot, p.feedback);
+            if (p.feedback > 0.0)
+                n.resistor (feedback, foot, p.feedback);
         }
+
+        winding = feedback;
 
         upperSide = n.node();
         lowerSide = n.node();
@@ -296,7 +308,7 @@ public:
     }
 
     Section section;
-    int foot = 0, upperSide = 0, lowerSide = 0;     // nodes
+    int foot = 0, winding = 0, upperSide = 0, lowerSide = 0;     // nodes
 
 private:
     std::array<int, 2> stoppers {};

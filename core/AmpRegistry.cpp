@@ -1,6 +1,11 @@
 #include "Amp.h"
 
+#include "Bloco.h"
+#include "Estrela.h"
+#include "Lava.h"
+#include "Marco.h"
 #include "Maresia.h"
+#include "Motim.h"
 #include "Palito.h"
 #include "Protesto.h"
 #include "Quintal.h"
@@ -13,7 +18,8 @@ namespace barulheira
 // To add an amp: one folder in amps/, and one line here. The first one is in every new project.
 const std::vector<AmpType>& ampTypes()
 {
-    static const std::vector<AmpType> types { Trovoada::type(), Protesto::type(), Vidro::type(), Maresia::type(), Quintal::type(), Sino::type(), Palito::type() };
+    static const std::vector<AmpType> types { Trovoada::type(), Protesto::type(), Vidro::type(), Maresia::type(), Quintal::type(), Sino::type(), Palito::type(),
+                                              Lava::type(), Bloco::type(), Motim::type(), Marco::type(), Estrela::type() };
     return types;
 }
 

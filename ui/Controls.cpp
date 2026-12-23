@@ -78,6 +78,7 @@ SharedArtwork::SharedArtwork()
       toggleUp   (load (UiAssets::toggle_up_png,   UiAssets::toggle_up_pngSize)),
       toggleMiddle (load (UiAssets::toggle_middle_png, UiAssets::toggle_middle_pngSize)),
       toggleDown (load (UiAssets::toggle_down_png, UiAssets::toggle_down_pngSize)),
+      fader      (load (UiAssets::fader_png,       UiAssets::fader_pngSize)),
       ledOff     (load (UiAssets::led_off_png,     UiAssets::led_off_pngSize)),
       ledOn      (load (UiAssets::led_on_png,      UiAssets::led_on_pngSize))
 {
@@ -209,6 +210,36 @@ void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
     reversed.deltaX = -wheel.deltaX;
     reversed.deltaY = -wheel.deltaY;
     juce::Slider::mouseWheelMove (e, reversed);
+}
+
+//==============================================================================
+Fader::Fader (const SharedArtwork& artwork, float way, float scale)
+    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork), travel (way)
+{
+    setMouseDragSensitivity (juce::roundToInt (travel * scale));    // the cap stays under the mouse
+    setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
+}
+
+juce::Point<int> Fader::frameSize() const
+{
+    const auto cap = halfSize (art.fader);
+    return { cap.x, cap.y + juce::roundToInt (travel) };
+}
+
+juce::Rectangle<int> Fader::capBounds()
+{
+    const auto way = (float) (getHeight() - getWidth());
+    return { 0, juce::roundToInt ((1.0 - valueToProportionOfLength (getValue())) * way), getWidth(), getWidth() };
+}
+
+void Fader::paint (juce::Graphics& g)
+{
+    art.fader.draw (g, { art.fader.getWidth(), art.fader.getHeight() }, capBounds());
+}
+
+bool Fader::hitTest (int x, int y)
+{
+    return std::abs (x - getWidth() / 2) < getWidth() / 3 && y > getWidth() / 6 && y < getHeight() - getWidth() / 6;
 }
 
 //==============================================================================

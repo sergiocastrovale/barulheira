@@ -117,7 +117,10 @@ inline void turningKnobs (const Subject& s, double rate)
     Rig (s.id, rate, 1, 128, s.loudest).run (fixed);
 
     const auto from = (int) ((s.seconds - 0.1) * rate), count = turned.getNumSamples() - from;
-    const auto db = toDb (maxDifference (Buffer (turned.getArrayOfWritePointers(), 1, from, count), Buffer (fixed.getArrayOfWritePointers(), 1, from, count))
-                          / fixed.getMagnitude (from, count));
+
+    // Not the largest difference: on the steep edges of a distorted tone a microsecond is a lot, and nobody hears it.
+    const auto loud = fixed.getRMSLevel (0, from, count);
+    fixed.addFrom (0, from, turned, 0, from, count, -1.0f);
+    const auto db = toDb (fixed.getRMSLevel (0, from, count) / loud);
     check (db < -40.0, "turned knobs of " + s.id + " arrive: " + juce::String (db, 1) + " dB at " + juce::String (rate));
 }

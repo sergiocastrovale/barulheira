@@ -24,7 +24,7 @@ barulheira_add_test("Espiral" 44100 48000 96000 192000)
 barulheira_add_test("Saudade" 44100 48000 96000 192000)
 barulheira_add_test("Neblina" 44100 48000 96000 192000)
 barulheira_add_test("Feitio" 44100 48000 96000 192000)
-foreach(amp "Trovoada" "Protesto" "Vidro" "Maresia" "Quintal" "Sino" "Palito")
+foreach(amp "Trovoada" "Protesto" "Vidro" "Maresia" "Quintal" "Sino" "Palito" "Lava" "Bloco" "Motim" "Marco" "Estrela")
     barulheira_add_test("${amp}" 44100 48000 96000 192000)
     add_test(NAME "${amp} circuit" COMMAND BarulheiraTests "${amp} circuit")
 endforeach()
@@ -40,7 +40,7 @@ foreach(group "Pelo circuit" "Abismo circuit" "Crista circuit" "Quimera circuit"
 endforeach()
 
 # Speed can only be measured while nothing else is running.
-foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Neblina" "Feitio" "Trovoada" "Protesto" "Vidro" "Maresia" "Quintal" "Sino" "Palito" "Amps" "Board")
+foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Neblina" "Feitio" "Trovoada" "Protesto" "Vidro" "Maresia" "Quintal" "Sino" "Palito" "Lava" "Bloco" "Motim" "Marco" "Estrela" "Amps" "Board")
     add_test(NAME "${group} cost" COMMAND BarulheiraTests "${group} cost")
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()

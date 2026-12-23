@@ -14,6 +14,13 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
         add (params, std::move (knob), frame, spec.control, spec.centre);
     }
 
+    for (const auto& spec : layout.faders)
+    {
+        auto fader = std::make_unique<Fader> (*art, spec.travel, scale);
+        const auto frame = fader->frameSize();
+        add (params, std::move (fader), frame, spec.control, spec.centre);
+    }
+
     for (const auto& spec : layout.footswitches)
     {
         addLight (spec.led, spec.brightness);

@@ -242,6 +242,26 @@ struct Rails
     JunctionLimit junction;
 };
 
+/** Two Zener diodes back to back, which only conduct beyond that many volts. Port: across both. */
+struct Zeners
+{
+    static constexpr size_t ports = 1;
+    static constexpr double siemens = 0.02;
+
+    explicit Zeners (double limit) : volts (limit) {}
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto zero = Pair (0.0), above = v[0] - Pair (volts), below = v[0] + Pair (volts);
+        s.current[0] = (max (above, zero) + min (below, zero)) * Pair (siemens);
+        s.slope[0][0] = max (withSign (Pair (siemens), above), zero) + max (withSign (Pair (siemens), zero - below), zero);
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    double volts;
+};
+
 /** N-channel junction FET that always has enough voltage across it. Port: gate - source, drain current. */
 struct Jfet
 {
@@ -404,7 +424,7 @@ public:
     void reset()
     {
         x = restingStates;
-        at = restingPorts;
+        at = voltages = restingPorts;
         changed = true;
         refresh();
     }

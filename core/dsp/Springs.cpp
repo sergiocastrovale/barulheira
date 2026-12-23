@@ -148,13 +148,17 @@ SpringReverb::SpringReverb (const Parts& p) : parts (p), driver (Triode (*p.driv
 {
     {
         auto& n = driver.net;
-        const auto in = n.input(), high = n.input();
+        const auto in = n.input(), supply = n.input();
         const auto before = n.node(), grid = n.node(), cathode = n.node(), plate = n.node(), winding = n.node(), coil = n.node();
+        const auto high = p.supplyOhms > 0.0 ? n.node() : supply;
+        if (p.supplyOhms > 0.0)
+            n.resistor (supply, high, p.supplyOhms);
+
         n.resistor (in, before, juce::jmax (1.0, p.source));
         n.capacitor (before, grid, p.coupling);
         n.resistor (grid, n.ground, p.leak);
         n.resistor (cathode, n.ground, p.cathode);
-        n.capacitor (cathode, n.ground, 25.0e-6);
+        n.capacitor (cathode, n.ground, p.driverBypass);
         n.capacitor (grid, plate, p.driver == &TriodeType::twoEcc81() ? 4.0e-12 : 2.3e-12);
         n.capacitor (plate, cathode, juce::jmax (1.0e-12, p.plateToCathode));
 

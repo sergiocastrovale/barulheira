@@ -41,6 +41,8 @@ Cga g a {count * to_anode}p
 .ends"""
 
 
+# Diodes that keep the anodes of the power tubes from going below ground.
+DIODES = "\n".join(f"Bd{side} a{side} 0 I=-0.1*{SOFT.format(c=20, v=f'-V(a{side})')}" for side in "ul")
 ECC83 = triode("ECC83", 2.242e-3, 3.4, 1.26, 103.2)
 ECC81 = triode("ECC81", 2.1e-3, 0.7384, 1.605, 56.62)
 

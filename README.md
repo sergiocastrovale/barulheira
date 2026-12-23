@@ -30,6 +30,11 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 | **[Quintal](docs/amps/quintal.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
 | **[Sino](docs/amps/sino.md)** | Vox AC30 with Top Boost | Chime and bright crunch, two channels |
 | **[Palito](docs/amps/palito.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
+| **[Lava](docs/amps/lava.md)** | Soldano SLO-100 | Thick, singing high gain, and a channel for crunch and clean |
+| **[Bloco](docs/amps/bloco.md)** | Peavey 5150 | Dense, percussive metal rhythm |
+| **[Motim](docs/amps/motim.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
+| **[Marco](docs/amps/marco.md)** | Mesa/Boogie Mark IIC+ | Fluid leads and tight metal, with a five-band equalizer |
+| **[Estrela](docs/amps/estrela.md)** | Mesa/Boogie Lone Star | Big American clean, a warm drive channel, spring reverb |
 
 | Cabinet | Speaker |
 |---|---|
@@ -40,12 +45,17 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 | **[1x10 Open C10R](docs/cabs/c10r_1x10.md)** | Jensen C10R |
 | **[2x12 Open Blue](docs/cabs/blue_2x12.md)** | Celestion Blue |
 | **[2x12 Open G12H](docs/cabs/g12h_2x12.md)** | Celestion G12H Anniversary |
+| **[4x12 EVH](docs/cabs/evh_4x12.md)** | Celestion G12EVH |
+| **[2x12 Vintage 30](docs/cabs/v30_2x12.md)** | Celestion Vintage 30 |
+| **[1x12 Open Creamback](docs/cabs/creamback_1x12.md)** | Celestion G12M-65 Creamback |
+| **[1x12 EVM12L](docs/cabs/evm12l_1x12.md)** | Electro-Voice EVM12L |
+| **[2x12 Open Classic Lead](docs/cabs/lead80_2x12.md)** | Celestion Classic Lead 80 |
 
 Every cabinet has a microphone that can be moved. Your own impulse responses can be loaded too.
 
 ![Two amps](docs/amps.png)
 
-One or two amps play at once, each with its own cabinet. In mono the first drives the second, in stereo the first plays left and the second right. Together they are one block in the row of pedals. One amp takes 10 to 16 % of a processor core.
+One or two amps play at once, each with its own cabinet. In mono the first drives the second, in stereo the first plays left and the second right. Together they are one block in the row of pedals. One amp takes 10 to 19 % of a processor core.
 
 Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 
@@ -115,7 +125,7 @@ An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a lin
 
 Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals, amps and cabinets was measured against a real unit. Names of real products only say what something is based on.
 
-Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, and Friedman and BE-OD are trademarks of their owners.
+Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman and BE-OD, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
 
 ## Licence
 

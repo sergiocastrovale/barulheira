@@ -59,6 +59,7 @@ private:
     void change (const Controls&);
     static TopBoostPower::Knobs knobs (const Controls& c)   { return { c.treble, c.bass, c.cut, c.master, c.half }; }
     Pair processPentode (Pair in);
+    void rest();                                                        // of the pentode
     void setScreen (Pair cathode);
     circuit::MultiSection<5, 6, 3, circuit::SignalPentode, circuit::TriodeGrid>::Inputs pentodeInputs (Pair in, Pair cathode) const;
 
@@ -72,6 +73,6 @@ private:
     double doorStep = 0.0, screenStep = 0.0;
     int awakeFor = 0, untilScreen = 0;
     Pair restingGrid { 0.0 }, restingGridB { 0.0 }, farPlate { 0.0 };   // of the second tube, of the inverter, and what NextGrid makes of its plate
-    Pair screen { 80.0 }, restingScreen { 80.0 }, restingAnode { 0.0 }, screenAmperes { 0.0 }, restingScreenAmperes { 0.0 };
+    Pair screen { 80.0 }, restingScreen { 80.0 }, restingAnode { 0.0 }, restingCathode { 0.0 }, screenAmperes { 0.0 }, restingScreenAmperes { 0.0 };
 };
 }

@@ -177,6 +177,46 @@ def make_speaker(m, x, y, radius):
     return root
 
 
+def make_fader_slot(m, x, y, travel):
+    """The slot of a slider and the scale beside it."""
+    half = travel / 2 + 0.20
+    make_plate("Slot edge", m["steel"], x - 0.13, y - half - 0.05, x + 0.13, y + half + 0.05, TOP + 0.02, 0.03)
+    make_plate("Slot", m["ink"], x - 0.075, y - half, x + 0.075, y + half, TOP + 0.03, 0.03)
+    for i in range(9):
+        height, reach = y + travel * (i / 8 - 0.5), 0.44 if i in (0, 4, 8) else 0.34
+        for side in (-1, 1):
+            near, far = sorted((x + side * 0.22, x + side * reach))
+            make_plate("Mark", m["print"], near, height - 0.018, far, height + 0.018, TOP + 0.006, 0.01)
+
+
+def make_fader(m, x, y):
+    """The cap of a slider."""
+    root = scene.empty("Fader", (x, y, TOP))
+
+    def block(name, mat, width, depth, bottom, top, bevel, slope=1.0):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=(width, depth, top - bottom), verts=bm.verts)
+        bmesh.ops.translate(bm, vec=(0, 0, (bottom + top) / 2), verts=bm.verts)
+        for v in bm.verts:
+            if v.co.z > (bottom + top) / 2:
+                v.co.y *= slope
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        ob = scene.add_object(name, mesh, mat, root)
+        if bevel:
+            rounding = ob.modifiers.new("Bevel", "BEVEL")
+            rounding.width, rounding.segments = bevel, 4
+            mesh.shade_smooth()
+        return ob
+
+    block("Stem", m["steel"], 0.09, 0.22, 0.0, 0.16, 0.0)
+    block("Fader cap", m["knob"], 0.74, 0.62, 0.14, 0.56, 0.05, 0.62)
+    block("Fader line", m["pointer"], 0.70, 0.055, 0.50, 0.566, 0.0)
+    return root
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -222,16 +262,22 @@ def main():
         controls += [scene.make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
         controls += [scene.make_toggle(m, t["x"], t["y"]) for t in spec["toggles"]]
         controls.append(scene.make_led(m, spec["lamp"]["x"], spec["lamp"]["y"]))
+        faders = [make_fader(m, f["x"], f["y"]) for f in spec.get("faders", [])]
+        controls += faders
+        size = spec.get("label_size", 0.50)
         for k in spec["knobs"]:
             scene.make_scale(m, k["x"], k["y"], k.get("positions"), label_font)
-            scene.make_text(k["label"], label_font, 0.50, k["x"], k["y"] - 1.45, m["print"], 1.12)
+            scene.make_text(k["label"], label_font, size, k["x"], k["y"] - 1.45, m["print"], 1.12)
         for t in spec["toggles"]:
-            scene.make_text(t["label"], label_font, 0.50, t["x"], t["y"] - 1.45, m["print"], 1.12)
+            scene.make_text(t["label"], label_font, size, t["x"], t["y"] - 1.45, m["print"], 1.12)
             names = t.get("positions", [])
             for i, position in enumerate(names):
-                scene.make_text(position, label_font, 0.40, t["x"] + 0.72, t["y"] + 0.62 * (1 - 2 * i / (len(names) - 1)), m["print"], 1.10, "LEFT")
+                scene.make_text(position, label_font, 0.80 * size, t["x"] + 0.72, t["y"] + 0.62 * (1 - 2 * i / (len(names) - 1)), m["print"], 1.10, "LEFT")
         for t in spec.get("texts", []):
             scene.make_text(t["text"], label_font, t.get("size", 0.50), t["x"], t["y"], m["print"], 1.22)
+        for f in spec.get("faders", []):
+            make_fader_slot(m, f["x"], f["y"], spec["fader_travel"])
+            scene.make_text(f["label"], label_font, 0.80 * size, f["x"], f["y"] - spec["fader_travel"] / 2 - 0.72, m["print"], 1.04)
 
         letters = material("Letters", Base_Color=rgba(spec.get("letters", (0.86, 0.66, 0.34))), Metallic=1.0, Roughness=0.22)[0]
         size = spec.get("title_size", 2.7)
@@ -251,8 +297,20 @@ def main():
     for ob in bpy.data.objects:
         if ob in hidden:
             ob.visible_camera = False
+    # The caps of sliders travel, so they must not leave their shadows on the panel.
+    caps = [ob for ob in bpy.data.objects if ob.parent and ob.parent.name.startswith("Fader")]
+    for ob in caps:
+        ob.hide_render = True
     scene.aim_camera((0, 0, RIM), tuple(v * geo.OVERSAMPLE for v in geo.amp_canvas(spec)))
     scene.render(os.path.join(args.out, "enclosure.png"))
+
+    if caps:
+        for ob in scene.tree_of(faders[0]):
+            ob.hide_render = False
+        scene.show_only(faders[0], list(bpy.data.objects))
+        x, y, z = faders[0].location
+        scene.aim_camera((x, y, z + geo.FADER_MID), (geo.FADER_PX, geo.FADER_PX))
+        scene.render(os.path.join(args.out, "fader.png"))
 
 
 main()
