@@ -1,5 +1,5 @@
 #include "ChainBar.h"
-#include "BoardView.h"
+#include "Icons.h"
 #include "Look.h"
 
 namespace barulheira
@@ -9,8 +9,67 @@ namespace
 constexpr float iconHeight = 54.0f, plusSize = 34.0f;
 constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
+constexpr float buttonSize = 18.0f;                     // the eye and the x
+
+/** Which slot an ID stands for, or -1. */
+int slotOf (const juce::String& id)
+{
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+        if (id == AmpRig::slotID (slot))
+            return slot;
+
+    return -1;
 }
 
+/** Takes a pedal or an amp out. */
+void remove (Plugin& plugin, const juce::String& id)
+{
+    if (const auto slot = slotOf (id); slot >= 0)
+        return plugin.setAmp (slot, {});
+
+    auto order = plugin.getBoard().getOrder();
+    order.removeString (id);
+    plugin.setBoard (order);
+}
+}
+
+void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& target, bool inTheRow)
+{
+    auto order = plugin.getBoard().getOrder();
+    const auto at = order.indexOf (slotOf (id) >= 0 ? juce::String (AmpRig::id) : id);
+    auto* power = plugin.params.getParameter (id + "_on");
+
+    if (at < 0 || power == nullptr)
+        return;
+
+    const auto move = [&plugin, order, at] (int direction)
+    {
+        auto changed = order;
+        changed.move (at, at + direction);
+        plugin.setBoard (changed);
+    };
+
+    juce::PopupMenu menu;
+    menu.setLookAndFeel (&target.getLookAndFeel());
+    menu.addItem (power->getValue() > 0.5f ? "Switch off" : "Switch on", [power]
+    {
+        power->beginChangeGesture();
+        power->setValueNotifyingHost (power->getValue() > 0.5f ? 0.0f : 1.0f);
+        power->endChangeGesture();
+    });
+
+    if (inTheRow)
+    {
+        menu.addItem ("Move left",  at > 0,                false, [move] { move (-1); });
+        menu.addItem ("Move right", at < order.size() - 1, false, [move] { move (1); });
+    }
+
+    menu.addSeparator();
+    menu.addItem (slotOf (id) >= 0 ? "Remove amp" : "Remove from board", [&plugin, id] { remove (plugin, id); });
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (target).withMousePosition().withDeletionCheck (target));
+}
+
+//==============================================================================
 ChainBar::ChainBar (Plugin& p) : plugin (p)
 {
     setTitle ("Signal chain");
@@ -19,24 +78,32 @@ ChainBar::ChainBar (Plugin& p) : plugin (p)
 void ChainBar::update()
 {
     icons.clear();
-    pressed = hovered = -1;
-    moving = false;
+    hovered = pressed = {};
+    moving.clear();
 
-    const auto shown = section == Section::pedals ? plugin.getBoard().getOrder() : juce::StringArray();
+    const auto isOn = [this] (const juce::String& id) { return *plugin.params.getRawParameterValue (id + "_on") > 0.5f; };
 
-    for (const auto& id : shown)
+    for (const auto& id : plugin.getBoard().getOrder())
+    {
         for (const auto& type : pedalTypes())
             if (type.id == id)
-                icons.push_back ({ id, type.name, type.colour, plugin.getBoard().find (id)->createLayout(),
-                                   *plugin.params.getRawParameterValue (id + "_on") > 0.5f });
+                icons.push_back ({ id, type.name, id, type.colour, plugin.getBoard().find (id)->createLayout(), isOn (id) });
+
+        if (id != AmpRig::id)
+            continue;
+
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
+        {
+            if (const auto* type = findAmpType (plugin.getAmps().get()[(size_t) slot].amp))
+            {
+                PedalLayout shape;
+                shape.box = { 0.0f, 0.0f, 48.0f, 54.0f };       // a head on its cabinet
+                icons.push_back ({ AmpRig::slotID (slot), type->name, id, type->colour, shape, isOn (AmpRig::slotID (slot)) });
+            }
+        }
+    }
 
     repaint();
-}
-
-void ChainBar::setSection (Section wanted)
-{
-    section = wanted;
-    update();
 }
 
 void ChainBar::refresh()
@@ -57,9 +124,14 @@ float ChainBar::pitch() const
     return juce::jmin (110.0f, ((float) getWidth() - 2.0f * firstCable) / (float) (icons.size() + 1));
 }
 
+/** Middle of an icon. Between two whole numbers: of a group. */
+float ChainBar::centreOf (float index) const
+{
+    return 0.5f * (float) getWidth() + pitch() * (index - 0.5f * (float) icons.size());
+}
+
 juce::Rectangle<float> ChainBar::iconBounds (int index) const
 {
-    const auto x = 0.5f * (float) getWidth() + pitch() * ((float) index - 0.5f * (float) icons.size());
     auto size = juce::Rectangle<float> (plusSize, plusSize);
 
     // As narrow or wide as the pedal.
@@ -69,30 +141,76 @@ juce::Rectangle<float> ChainBar::iconBounds (int index) const
         size = juce::Rectangle<float> (iconHeight * box.getWidth() / box.getHeight(), iconHeight) * iconScale();
     }
 
-    return size.withCentre ({ x, 0.5f * (float) getHeight() - 8.0f });
+    return size.withCentre ({ centreOf ((float) index), 0.5f * (float) getHeight() - 8.0f });
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
 {
-    return juce::Rectangle<float> (18.0f, 18.0f).withCentre (iconBounds (index).getTopRight().translated (1.0f, 1.0f));
+    // At the corner, but on a narrow icon far enough from the eye.
+    const auto icon = iconBounds (index);
+    return juce::Rectangle<float> (buttonSize, buttonSize)
+               .withCentre ({ juce::jmax (icon.getRight() + 1.0f, icon.getCentreX() + 0.5f * buttonSize + 2.0f), icon.getY() + 1.0f });
 }
 
-int ChainBar::iconAt (juce::Point<float> position) const
+juce::Rectangle<float> ChainBar::showBounds (int index) const
 {
-    if (section != Section::pedals)
-        return -1;
+    const auto icon = iconBounds (index), cross = removeBounds (index);
+    return cross.withCentre ({ 2.0f * icon.getCentreX() - cross.getCentreX(), cross.getCentreY() });
+}
+
+juce::Rectangle<float> ChainBar::frameBounds() const
+{
+    juce::Rectangle<float> all;
+    for (size_t i = 0; i < icons.size(); ++i)
+        if (icons[i].isAmp())
+            all = all.isEmpty() ? iconBounds ((int) i) : all.getUnion (iconBounds ((int) i));
+
+    // The names are inside, and as wide as their icons are apart.
+    return all.isEmpty() ? all : all.expanded (juce::jmax (4.0f, 0.5f * (pitch() - 48.0f * iconScale()) - 1.0f), 7.0f).withBottom (all.getBottom() + 21.0f);
+}
+
+ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
+{
+    // The buttons of the icon under the mouse come first. They reach into the space of its neighbours.
+    if (const auto count = (int) icons.size(); hovered.index >= 0 && hovered.index < count)
+    {
+        if (removeBounds (hovered.index).contains (position))
+            return { hovered.index, Spot::remove };
+
+        if (showBounds (hovered.index).contains (position))
+            return { hovered.index, Spot::show };
+    }
 
     for (int i = 0; i <= (int) icons.size(); ++i)
-        if (iconBounds (i).expanded (6.0f).contains (position) || (i < (int) icons.size() && removeBounds (i).contains (position)))
-            return i;
+        if (iconBounds (i).expanded (6.0f).contains (position))
+            return { i, Spot::icon };
 
-    return -1;
+    if (frameBounds().contains (position))
+        for (size_t i = 0; i < icons.size(); ++i)
+            if (icons[i].isAmp())
+                return { (int) i, Spot::frame };
+
+    return {};
 }
 
 //==============================================================================
 void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<float> area, bool isHovered) const
 {
+    const auto paintName = [&]
+    {
+        g.setColour (icon.on ? colour::text : colour::dim);
+        g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
+        g.drawText (icon.name, area.withY (area.getBottom() + 3.0f).withHeight (17.0f).withSizeKeepingCentre (pitch(), 17.0f), juce::Justification::centred);
+    };
+
     const auto paintColour = icon.on ? icon.colour : icon.colour.withMultipliedSaturation (0.35f).darker (0.55f);
+
+    if (icon.isAmp())
+    {
+        paintAmp (g, icon, area, isHovered ? colour::text : paintColour);
+        return paintName();
+    }
+
     g.setGradientFill ({ paintColour.brighter (0.25f), area.getX(), area.getY(), paintColour.darker (0.25f), area.getRight(), area.getBottom(), false });
     g.fillRoundedRectangle (area, 5.0f);
     g.setColour (isHovered ? colour::text : paintColour.brighter (0.7f).withAlpha (0.6f));
@@ -114,13 +232,33 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     for (const auto& footswitch : icon.layout.footswitches)
         dot (at (footswitch.centre), 7.0f * iconScale());
 
-    g.setColour (icon.on ? colour::text : colour::dim);
-    g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
-    g.drawText (icon.name, area.withY (area.getBottom() + 3.0f).withHeight (17.0f).withSizeKeepingCentre (pitch(), 17.0f), juce::Justification::centred);
+    paintName();
 
     const auto led = juce::Rectangle<float> (5.0f, 5.0f).withCentre ({ area.getCentreX(), area.getBottom() - 10.0f });
     g.setColour (icon.on ? colour::accent : juce::Colours::black.withAlpha (0.6f));
     g.fillEllipse (led);
+}
+
+/** A head on its cabinet, with the letter of its side. */
+void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<float> area, juce::Colour edge) const
+{
+    const auto head = area.removeFromTop (0.36f * area.getHeight()), panel = head.withTrimmedTop (0.55f * head.getHeight()).reduced (2.0f, 2.0f);
+    const auto cab = area.withTrimmedTop (2.0f);
+
+    g.setColour (colour::floor.brighter (0.06f));
+    g.fillRoundedRectangle (head, 3.0f);
+    g.fillRoundedRectangle (cab, 3.0f);
+    g.setColour (icon.on ? icon.colour : icon.colour.withMultipliedSaturation (0.35f).darker (0.55f));
+    g.fillRect (panel);
+    g.setColour (edge.withAlpha (0.8f));
+    g.drawRoundedRectangle (head.reduced (0.5f), 3.0f, 1.0f);
+    g.drawRoundedRectangle (cab.reduced (0.5f), 3.0f, 1.0f);
+
+    g.setColour (icon.on ? colour::accent : colour::line);
+    g.fillEllipse (juce::Rectangle<float> (4.0f, 4.0f).withCentre ({ head.getCentreX(), head.getY() + 0.3f * head.getHeight() }));
+    g.setColour (icon.on ? colour::text : colour::dim);
+    g.setFont (Look::label (16.0f * iconScale()));
+    g.drawText (icon.id.substring (0, 1).toUpperCase(), cab, juce::Justification::centred);
 }
 
 void ChainBar::paint (juce::Graphics& g)
@@ -141,128 +279,194 @@ void ChainBar::paint (juce::Graphics& g)
     g.drawText ("IN",  juce::Rectangle<float> (start - 38.0f, middle - 10.0f, 30.0f, 20.0f), juce::Justification::centredRight);
     g.drawText ("OUT", juce::Rectangle<float> (end + 8.0f, middle - 10.0f, 40.0f, 20.0f), juce::Justification::centredLeft);
 
-    for (int i = 0; i < count; ++i)
-    {
-        if (moving && i == pressed)
-            continue;
-
-        paintIcon (g, icons[(size_t) i], iconBounds (i), i == hovered);
-
-        if (i == hovered && ! moving)
-        {
-            const auto cross = removeBounds (i);
-            g.setColour (onRemove ? colour::bad : colour::raised.brighter (0.2f));
-            g.fillEllipse (cross);
-            g.setColour (colour::text);
-            const auto arm = cross.reduced (5.5f);
-            g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 1.6f);
-            g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 1.6f);
-        }
-    }
-
-    if (section != Section::pedals)
-        return;
-
     const auto plus = iconBounds (count);
     g.setColour (colour::strip);
     g.fillEllipse (plus);
-    g.setColour (hovered == count ? colour::accent : colour::dim);
+    g.setColour (hovered.index == count ? colour::accent : colour::dim);
     g.drawEllipse (plus.reduced (1.0f), 1.6f);
     g.fillRect (juce::Rectangle<float> (14.0f, 2.0f).withCentre (plus.getCentre()));
     g.fillRect (juce::Rectangle<float> (2.0f, 14.0f).withCentre (plus.getCentre()));
 
-    if (moving)
-        paintIcon (g, icons[(size_t) pressed], iconBounds (pressed).withCentre ({ dragX, middle }), true);
+    // What is held is painted last, above the others.
+    const auto paintFrame = [&] (bool held)
+    {
+        const auto frame = frameBounds().translated (held ? shift : 0.0f, 0.0f);
+
+        if (frame.isEmpty() || held != (moving == AmpRig::id))
+            return;
+
+        g.setColour (colour::floor);
+        g.fillRoundedRectangle (frame, 7.0f);
+        g.setColour (held || hovered.spot == Spot::frame ? colour::accent : colour::line.brighter (0.2f));
+        g.drawRoundedRectangle (frame.reduced (0.5f), 7.0f, 1.2f);
+    };
+
+    for (const auto held : { false, true })
+    {
+        paintFrame (held);
+
+        for (int i = 0; i < count; ++i)
+            if (const auto& icon = icons[(size_t) i]; held == (moving.isNotEmpty() && icon.place == moving))
+                paintIcon (g, icon, iconBounds (i).translated (held ? shift : 0.0f, 0.0f), held || (i == hovered.index && hovered.spot != Spot::frame));
+    }
+
+    if (moving.isEmpty() && hovered.index >= 0 && hovered.index < count && hovered.spot != Spot::frame)
+        paintButtons (g, hovered.index);
+}
+
+void ChainBar::paintButtons (juce::Graphics& g, int index) const
+{
+    const auto disc = [&g] (juce::Rectangle<float> area, juce::Colour fill)
+    {
+        g.setColour (fill);
+        g.fillEllipse (area);
+        g.setColour (colour::strip);
+        g.drawEllipse (area, 1.0f);
+        g.setColour (colour::text);
+    };
+
+    const auto cross = removeBounds (index), eye = showBounds (index);
+    disc (cross, hovered.spot == Spot::remove ? colour::bad : colour::raised.brighter (0.2f));
+    const auto arm = cross.reduced (5.5f);
+    g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 1.6f);
+    g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 1.6f);
+
+    disc (eye, hovered.spot == Spot::show ? colour::accent.darker (0.3f) : colour::raised.brighter (0.2f));
+    drawIcon (g, barulheira::Icon::eye, eye.reduced (3.0f));
 }
 
 //==============================================================================
 void ChainBar::mouseMove (const juce::MouseEvent& e)
 {
-    const auto count = (int) icons.size();
-    const auto now = iconAt (e.position);
-    const auto cross = now >= 0 && now < count && removeBounds (now).contains (e.position);
+    const auto now = hitAt (e.position);
 
-    if (now == hovered && cross == onRemove)
+    if (now == hovered)
         return;
 
     hovered = now;
-    onRemove = cross;
-    setMouseCursor (now >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
-    setTooltip (now < 0 ? juce::String()
-                : now == count ? "Add a pedal"
-                : cross ? "Remove " + icons[(size_t) now].name + " from the board"
-                        : "Click to switch " + icons[(size_t) now].name + (icons[(size_t) now].on ? " off" : " on") + ", drag to move it");
+    setMouseCursor (now.index >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
     repaint();
+
+    if (now.index < 0 || now.index == (int) icons.size())
+        return setTooltip (now.index < 0 ? juce::String() : "Add a pedal or an amp");
+
+    const auto& icon = icons[(size_t) now.index];
+
+    if (now.spot == Spot::frame)
+        return setTooltip ("Drag to move the amps");
+
+    setTooltip (now.spot == Spot::remove ? "Remove " + icon.name
+                : now.spot == Spot::show ? "Show " + icon.name
+                                         : "Click to switch " + icon.name + (icon.on ? " off" : " on") + ", drag to move it");
 }
 
 void ChainBar::mouseExit (const juce::MouseEvent&)
 {
-    if (! moving && std::exchange (hovered, -1) != -1)
+    if (moving.isEmpty() && std::exchange (hovered, {}).index >= 0)
         repaint();
 }
 
 void ChainBar::mouseDown (const juce::MouseEvent& e)
 {
     mouseMove (e);
-    pressed = iconAt (e.position);
-    moving = false;
+    pressed = hitAt (e.position);
+    moving.clear();
 
-    if (pressed >= 0 && pressed < (int) icons.size() && e.mods.isPopupMenu())
+    if (e.mods.isPopupMenu())
     {
-        showPedalMenu (plugin, icons[(size_t) pressed].id, *this);
-        pressed = -1;
+        if (pressed.index >= 0 && pressed.index < (int) icons.size() && pressed.spot != Spot::frame)
+            showPedalMenu (plugin, icons[(size_t) pressed.index].id, *this, true);
+
+        pressed = {};
     }
 }
 
 void ChainBar::mouseDrag (const juce::MouseEvent& e)
 {
-    const auto count = (int) icons.size();
-
-    if (pressed < 0 || pressed >= count || onRemove || (! moving && std::abs (e.getDistanceFromDragStartX()) < 6))
-        return;
-
-    moving = true;
-    dragX = e.position.x;
-
-    const auto nearest = juce::jlimit (0, count - 1, juce::roundToInt ((dragX - iconBounds (0).getCentreX()) / pitch()));
-
-    if (nearest != pressed)
+    if (moving.isEmpty())
     {
-        std::swap (icons[(size_t) pressed], icons[(size_t) (pressed + (nearest > pressed ? 1 : -1))]);
-        pressed += nearest > pressed ? 1 : -1;
+        if ((pressed.spot != Spot::icon && pressed.spot != Spot::frame) || pressed.index == (int) icons.size() || std::abs (e.getDistanceFromDragStartX()) < 6)
+            return;
+
+        moving = icons[(size_t) pressed.index].place;
+        const auto isHeld = [this] (const Icon& icon) { return icon.place == moving; };
+        const auto first = (float) (std::find_if (icons.begin(), icons.end(), isHeld) - icons.begin());
+        const auto count = (float) std::count_if (icons.begin(), icons.end(), isHeld);
+        grip = centreOf (first + 0.5f * (count - 1.0f)) - (float) e.getMouseDownX();
     }
 
+    moveTo (e.position.x + grip);
+}
+
+/** Holds what is being dragged with its middle here, and lets the others make room. */
+void ChainBar::moveTo (float centre)
+{
+    std::vector<Icon> held, others;
+    for (auto& icon : icons)
+        (icon.place == moving ? held : others).push_back (std::move (icon));
+
+    icons.resize (held.size() + others.size());         // centreOf() asks how many there are
+    size_t best = 0;
+    auto closest = std::numeric_limits<float>::max();
+
+    // Every gap that does not split a group.
+    for (size_t i = 0; i <= others.size(); ++i)
+    {
+        if (i > 0 && i < others.size() && others[i].place == others[i - 1].place)
+            continue;
+
+        if (const auto distance = centre - centreOf ((float) i + 0.5f * (float) (held.size() - 1)); std::abs (distance) < closest)
+        {
+            closest = std::abs (distance);
+            shift = distance;
+            best = i;
+        }
+    }
+
+    others.insert (others.begin() + (std::ptrdiff_t) best, std::make_move_iterator (held.begin()), std::make_move_iterator (held.end()));
+    icons = std::move (others);
     repaint();
+}
+
+void ChainBar::setOrder()
+{
+    juce::StringArray order;
+    for (const auto& icon : icons)
+        order.addIfNotAlreadyThere (icon.place);
+
+    plugin.setBoard (order);
 }
 
 void ChainBar::mouseUp (const juce::MouseEvent& e)
 {
-    const auto count = (int) icons.size(), was = std::exchange (pressed, -1);
+    const auto was = std::exchange (pressed, {});
 
-    if (std::exchange (moving, false))
+    if (moving.isNotEmpty())
     {
-        juce::StringArray order;
-        for (const auto& icon : icons)
-            order.add (icon.id);
-
+        moving.clear();
+        hovered = {};
         repaint();
-        return plugin.setBoard (order);
+        return setOrder();
     }
 
-    if (was < 0 || was != iconAt (e.position))
+    if (was.index < 0 || was.spot == Spot::frame || was != hitAt (e.position))
         return;
 
-    if (was == count)
+    if (was.index == (int) icons.size())
         return showAddMenu();
 
-    const auto id = icons[(size_t) was].id;
+    const auto id = icons[(size_t) was.index].id;
 
-    if (removeBounds (was).contains (e.position))
+    if (was.spot == Spot::show)
     {
-        auto order = plugin.getBoard().getOrder();
-        order.removeString (id);
-        return plugin.setBoard (order);
+        if (onShow)
+            onShow (id);
+
+        return;
     }
+
+    if (was.spot == Spot::remove)
+        return remove (plugin, id);
 
     auto* power = plugin.params.getParameter (id + "_on");
     power->beginChangeGesture();
@@ -289,8 +493,26 @@ void ChainBar::showAddMenu()
         });
     }
 
+    if (menu.getNumItems() > 0)
+        menu.addSeparator();
+
+    for (const auto slot : { AmpRig::centre, AmpRig::left, AmpRig::right })
+    {
+        if (plugin.getAmps().get()[(size_t) slot].amp.isNotEmpty())
+            continue;
+
+        // Which one it is can be chosen on its page.
+        menu.addItem ("Amp", [this, slot]
+        {
+            plugin.setAmp (slot, ampTypes().front().id);
+            if (onShow)
+                onShow (AmpRig::slotID (slot));
+        });
+        break;
+    }
+
     if (menu.getNumItems() == 0)
-        menu.addItem ("Every pedal is already on the board", false, false, nullptr);
+        menu.addItem ("Everything is already there", false, false, nullptr);
 
     const auto spot = localAreaToGlobal (iconBounds ((int) icons.size()).toNearestInt());
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withTargetScreenArea (spot).withDeletionCheck (*this));

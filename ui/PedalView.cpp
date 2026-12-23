@@ -2,18 +2,16 @@
 
 namespace barulheira
 {
-PedalView::PedalView (ParameterState& params, Pedal& p)
-    : pedal (p), on (*params.getRawParameterValue (p.parameterID ("on"))), enclosure (p.createLayout().enclosure)
+PedalView::PedalView (ParameterState& params, const juce::String& prefix, const PedalLayout& layout, const juce::String& power, float size)
+    : id (prefix), powerID (power), scale (size), on (*params.getRawParameterValue (power)), enclosure (layout.enclosure), box (layout.body() * size)
 {
-    const auto layout = pedal.createLayout();
-    box = layout.body() * scale;
     setSize (juce::roundToInt ((float) enclosure.getWidth() * 0.5f * scale), juce::roundToInt ((float) enclosure.getHeight() * 0.5f * scale));
 
     for (const auto& spec : layout.knobs)
     {
         auto knob = std::make_unique<Knob> (*art);
-        const auto size = knob->frameSize();
-        add (params, std::move (knob), size, spec.control, spec.centre);
+        const auto frame = knob->frameSize();
+        add (params, std::move (knob), frame, spec.control, spec.centre);
     }
 
     for (const auto& spec : layout.footswitches)
@@ -21,8 +19,8 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
         addLight (spec.led, spec.brightness);
 
         auto button = std::make_unique<Footswitch> (*art);
-        const auto size = button->frameSize();
-        add (params, std::move (button), size, spec.control, spec.centre);
+        const auto frame = button->frameSize();
+        add (params, std::move (button), frame, spec.control, spec.centre);
     }
 
     for (const auto& spec : layout.lights)
@@ -30,20 +28,27 @@ PedalView::PedalView (ParameterState& params, Pedal& p)
 
     for (const auto& spec : layout.toggles)
     {
-        if (dynamic_cast<juce::AudioParameterChoice*> (params.getParameter (pedal.parameterID (spec.control))) != nullptr)
+        if (dynamic_cast<juce::AudioParameterChoice*> (&parameterOf (params, spec.control)) != nullptr)
         {
             auto selector = std::make_unique<Selector> (*art);
-            const auto size = selector->frameSize();
-            add (params, std::move (selector), size, spec.control, spec.centre);
+            const auto frame = selector->frameSize();
+            add (params, std::move (selector), frame, spec.control, spec.centre);
             continue;
         }
 
         auto button = std::make_unique<Toggle> (*art);
-        const auto size = button->frameSize();
-        add (params, std::move (button), size, spec.control, spec.centre);
+        const auto frame = button->frameSize();
+        add (params, std::move (button), frame, spec.control, spec.centre);
     }
 
     refresh();
+}
+
+juce::RangedAudioParameter& PedalView::parameterOf (ParameterState& params, const juce::String& control) const
+{
+    auto* parameter = params.getParameter (control == PedalLayout::powerControl ? powerID : id + "_" + control);
+    jassert (parameter != nullptr);
+    return *parameter;
 }
 
 void PedalView::addLight (juce::Point<float> centre, std::function<float()> brightness)
@@ -55,8 +60,7 @@ void PedalView::addLight (juce::Point<float> centre, std::function<float()> brig
 
 void PedalView::add (ParameterState& params, std::unique_ptr<juce::Slider> slider, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre)
 {
-    auto* parameter = params.getParameter (pedal.parameterID (control));
-    jassert (parameter != nullptr);
+    auto* parameter = &parameterOf (params, control);
 
     slider->setTitle (parameter->getName (64));
     slider->setPopupDisplayEnabled (true, true, this, 1200);
@@ -74,8 +78,7 @@ void PedalView::add (ParameterState& params, std::unique_ptr<juce::Slider> slide
 
 void PedalView::add (ParameterState& params, std::unique_ptr<juce::Button> button, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre)
 {
-    auto* parameter = params.getParameter (pedal.parameterID (control));
-    jassert (parameter != nullptr);
+    auto* parameter = &parameterOf (params, control);
 
     button->setTitle (parameter->getName (64));
     place (*button, frameSize, centre);

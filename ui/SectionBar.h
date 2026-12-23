@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-/** What the board and the row below it show. */
+/** The pages of the window. */
 enum class Section { pedals, amps, cabs };
 
 /** Below the header: chooses between pedals, amps and cabinets. */

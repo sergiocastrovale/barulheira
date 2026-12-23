@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Abismo::Abismo (ParameterState& state) : CircuitPedal (state, "abismo", { "oct2", "direct", "oct1" })
+Abismo::Abismo (ParameterState& state) : CircuitStage (state, "abismo", { "oct2", "direct", "oct1" })
 {
 }
 

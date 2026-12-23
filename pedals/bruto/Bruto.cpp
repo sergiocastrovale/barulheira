@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Bruto::Bruto (ParameterState& state) : CircuitPedal (state, "bruto", { "volume", "bass", "treble", "presence", "tight", "gain", "trim" })
+Bruto::Bruto (ParameterState& state) : CircuitStage (state, "bruto", { "volume", "bass", "treble", "presence", "tight", "gain", "trim" })
 {
 }
 

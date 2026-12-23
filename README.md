@@ -1,27 +1,39 @@
 # Barulheira
 
-An open source pedalboard for guitar and bass. One VST3 plugin for Windows, macOS and Linux: pick pedals, put them in any order, save the result.
+An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 plugin for Windows, macOS and Linux: pick pedals, put them in any order, add up to three amps, save the result.
 
 ![The pedalboard](docs/barulheira.png)
 
 | Pedal | Emulates | What it does |
 |---|---|---|
-| **[Aperto](docs/aperto.md)** | Origin Effects Cali76 Stacked Edition | Two FET-style compressors in a row and a clean boost on separate footswitches, with a three-band EQ |
-| **[Abismo](docs/abismo.md)** | Boss OC-2 | One and two octaves down |
-| **[Crista](docs/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
-| **[Quimera](docs/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
-| **[Fado](docs/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |
-| **[Ferrugem](docs/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
-| **[Bruto](docs/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
-| **[Pelo](docs/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
-| **[Enxame](docs/enxame.md)** | EarthQuaker Devices Data Corrupter | Fuzz, locked oscillator and subharmonics |
-| **[Turbina](docs/turbina.md)** | MXR M152 Micro Flanger | Analog flanger with two knobs |
-| **[Espiral](docs/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
-| **[Saudade](docs/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
-| **[Neblina](docs/neblina.md)** | Strymon blueSky V2 | Plate, room and spring reverb with shimmer |
-| **[Feitio](docs/feitio.md)** | Chase Bliss MOOD MKII | Ambience and micro-looper on one shared clock |
+| **[Aperto](docs/pedals/aperto.md)** | Origin Effects Cali76 Stacked Edition | Two FET-style compressors in a row and a clean boost on separate footswitches, with a three-band EQ |
+| **[Abismo](docs/pedals/abismo.md)** | Boss OC-2 | One and two octaves down |
+| **[Crista](docs/pedals/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
+| **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
+| **[Fado](docs/pedals/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |
+| **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
+| **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
+| **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
+| **[Enxame](docs/pedals/enxame.md)** | EarthQuaker Devices Data Corrupter | Fuzz, locked oscillator and subharmonics |
+| **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger | Analog flanger with two knobs |
+| **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
+| **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
+| **[Neblina](docs/pedals/neblina.md)** | Strymon blueSky V2 | Plate, room and spring reverb with shimmer |
+| **[Feitio](docs/pedals/feitio.md)** | Chase Bliss MOOD MKII | Ambience and micro-looper on one shared clock |
 
-Each name links to the file of that pedal: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
+| Amp | Emulates | What it does |
+|---|---|---|
+| **[Trovoada](docs/amps/trovoada.md)** | Marshall JCM800 2203 | 100 watt head, from crunch to hard rock |
+
+| Cabinet | Speaker |
+|---|---|
+| **[4x12 Vintage 30](docs/cabs/v30_4x12.md)** | Celestion Vintage 30, with a microphone that can be moved. Your own impulse responses can be loaded too |
+
+![Three amps](docs/amps.png)
+
+Up to three amps play at once: left, centre and right, each with its own cabinet. Together they are one block in the row of pedals. One amp takes about 15 % of a processor core.
+
+Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 
 ## Install
 
@@ -65,12 +77,13 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 | Folder | Content |
 |---|---|
 | `pedals/<name>` | One pedal: sound, panel layout, artwork |
-| `core` | What every pedal is built on, the board, and shared signal processing |
+| `amps/<name>` | One amp, built like a pedal |
+| `core` | What every pedal and amp is built on, the board, cabinets, and shared signal processing |
 | `plugin` | The plugin itself: signal path, presets, saved state |
 | `ui` | The window |
 | `render` | Blender scene that produces the artwork |
 | `tests` | One test program, see `tests/Main.cpp` |
-| `docs` | How to use every pedal and what it is based on: part values, sources, checks, open questions |
+| `docs` | How to use every pedal, amp and cabinet and what it is based on: part values, sources, checks, open questions |
 
 ### Add a pedal
 
@@ -78,13 +91,17 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches and lights already exist in `ui/assets`.
 3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
-5. Write `docs/<name>.md`: how to use it, the exact model, every value and where it comes from.
+5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from.
+
+### Add an amp or a cabinet
+
+An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a line in `core/AmpRegistry.cpp`, `docs/amps/<name>.md` and `python3 render/assemble.py <name> /tmp/art` after rendering. See `amps/trovoada`. A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`.
 
 ## Trademarks
 
-Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals was measured against a real unit. Names of real pedals only say what a pedal is based on.
+Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals, amps and cabinets was measured against a real unit. Names of real products only say what something is based on.
 
-Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Klon and Centaur, ProCo and RAT, and Friedman and BE-OD are trademarks of their owners.
+Boss and Blues Driver are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Celestion and Vintage 30 of Celestion. Klon and Centaur, ProCo and RAT, and Friedman and BE-OD are trademarks of their owners.
 
 ## Licence
 

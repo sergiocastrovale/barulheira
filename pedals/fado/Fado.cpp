@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Fado::Fado (ParameterState& state) : CircuitPedal (state, "fado", { "level", "tone", "gain" })
+Fado::Fado (ParameterState& state) : CircuitStage (state, "fado", { "level", "tone", "gain" })
 {
 }
 

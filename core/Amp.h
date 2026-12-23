@@ -1,0 +1,51 @@
+#pragma once
+
+#include "Stage.h"
+#include "dsp/PowerAmp.h"
+
+namespace barulheira
+{
+/** One amplifier in one of the three slots. While switched off it is silent.
+
+    Every slot has its own knobs for every kind of amp, so a prefix like "left_trovoada" names both.
+*/
+class Amp : public Stage
+{
+public:
+    Amp (ParameterState& state, const juce::String& slotAndID)
+        : Stage (state, slotAndID, slotAndID.upToFirstOccurrenceOf ("_", false, false) + "_on", WhenOff::mute) {}
+
+    /** Connects another cabinet. Safe while audio is running. */
+    void setSpeaker (const dsp::circuit::SpeakerLoad& s)
+    {
+        speaker = &s;
+        ++speakerChanges;
+    }
+
+protected:
+    /** Null until the first call of setSpeaker(). */
+    const dsp::circuit::SpeakerLoad* getSpeaker() const         { return speaker; }
+
+    /** Goes up when another cabinet is connected. */
+    int getSpeakerChanges() const                               { return speakerChanges; }
+
+private:
+    std::atomic<const dsp::circuit::SpeakerLoad*> speaker { nullptr };
+    std::atomic<int> speakerChanges { 0 };
+};
+
+/** What the rig and the user interface need to know about a kind of amp before one exists. */
+struct AmpType
+{
+    juce::String id, name;                  // the id is part of every saved project
+    juce::Colour colour;                    // of its icon
+    juce::String cab;                       // the cabinet that goes with it
+    void (*addParameters) (ParameterList&);
+    PedalLayout (*createLayout)();
+    std::unique_ptr<Amp> (*create) (ParameterState&, const juce::String& slotAndID);
+};
+
+/** Every kind of amp there is. Defined in AmpRegistry.cpp. */
+const std::vector<AmpType>& ampTypes();
+const AmpType* findAmpType (const juce::String& id);
+}

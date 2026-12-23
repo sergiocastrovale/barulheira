@@ -164,7 +164,7 @@ private:
     static constexpr double bandwidth = 3.0e6, speed = 13.0e6;                                      // Hz, volts per second
     static constexpr double openLoopGain = 2.0e5, compensation = 100.0e-12;                         // only the ratio to the current counts
 
-    // 0.35 V at 5 mA, as measured in originals. docs/quimera.md tells where the shape of the curve comes from.
+    // 0.35 V at 5 mA, as measured in originals. docs/pedals/quimera.md tells where the shape of the curve comes from.
     static constexpr dsp::circuit::DiodePair::Type germanium { 4.25e-7, 1.3 };
     static constexpr double diodeOhms = 7.0;
 

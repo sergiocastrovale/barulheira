@@ -31,3 +31,23 @@ def to_canvas(size, x, y, height):
     """Where a point above the top face appears, in UI pixels from the top left."""
     dy = (y - CENTRE[1]) * math.cos(TILT) + (HEIGHT + height - CENTRE[2]) * math.sin(TILT)
     return (canvas(size)[0] / 2 + (x - CENTRE[0]) * PX_PER_CM, CANVAS_HEIGHT / 2 - dy * PX_PER_CM)
+
+
+# ---------------------------------------------------------------- amps and cabinets
+# They are built like a pedal that lies on its back: the front looks up, and the controls stand on it. So everything
+# that makes knobs, print and light works for both.
+
+AMP_MARGIN = 64                  # UI pixels around the front, with room for the shadow
+FRAME = 0.62                     # width of the covered frame around the front. What is inside lies this far below it:
+RECESS = 0.32
+
+
+def amp_canvas(spec):
+    """Artwork of an amp or a cabinet, in UI pixels."""
+    return (round(spec["width"] * PX_PER_CM) + 2 * AMP_MARGIN, round(spec["height"] * PX_PER_CM) + 2 * AMP_MARGIN)
+
+
+def amp_to_canvas(spec, x, y, height):
+    """Where a point above the panel appears, in UI pixels from the top left."""
+    width, tall = amp_canvas(spec)
+    return (width / 2 + x * PX_PER_CM, tall / 2 - (y * math.cos(TILT) + (height - RECESS) * math.sin(TILT)) * PX_PER_CM)

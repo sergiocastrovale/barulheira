@@ -13,6 +13,26 @@
 */
 namespace barulheira::dsp::circuit
 {
+/** For small functions inside of functions. Microsoft's compiler makes real calls of them, with everything passed through
+    memory, and the circuits then take nearly twice as long. */
+#if JUCE_MSVC
+ #define BARULHEIRA_INLINE_LAMBDA [[msvc::forceinline]]
+ #define BARULHEIRA_OWN_FUNCTION __declspec (noinline)
+#else
+ #define BARULHEIRA_INLINE_LAMBDA __attribute__ ((always_inline))
+ #define BARULHEIRA_OWN_FUNCTION
+#endif
+
+/** Calls body (0), body (1) and so on, with numbers that are known when compiling. Microsoft's compiler keeps short loops as loops. */
+template <size_t count, typename Body>
+forcedinline void unroll (Body&& body)
+{
+    [&]<size_t... i> (std::index_sequence<i...>) BARULHEIRA_INLINE_LAMBDA
+    {
+        (body (std::integral_constant<size_t, i>()), ...);
+    } (std::make_index_sequence<count>());
+}
+
 /** What a nonlinear part does at the present voltages: current, and how it changes with voltage. */
 template <size_t P>
 struct Slopes
@@ -319,12 +339,13 @@ public:
     static constexpr size_t P = (Devices::ports + ... + 0);
     static constexpr size_t maxDevicePorts = 2;
     static constexpr int maxIterations = 40;
-    static constexpr double tolerance = 5.0e-4;     // volts of movement in the last iteration; the error left after it is far smaller
+    double tolerance = 5.0e-4;                      // volts of movement in the last iteration; the error left after it is far smaller
 
     explicit MultiSection (Devices... d) : devices (d...) {}
 
     Netlist net;
     std::tuple<Devices...> devices;
+    bool highVoltage = false;                       // for tubes: finds the resting voltages more exactly
     int worstIterations = 0;                        // for tests
     juce::int64 evaluations = 0;
 
@@ -340,7 +361,7 @@ public:
         // Switch the supply on and wait, with steps from a microsecond to minutes.
         auto step = 1.0e-6;
 
-        for (auto last = step; step < 100.0; last = step, step *= 1.3)
+        const auto wait = [&] (double last)
         {
             for (size_t i = 0; i < net.numCapacitors(); ++i)
                 x[i] = x[i] * Pair (last / step);
@@ -355,10 +376,20 @@ public:
                 at = voltages;
                 linearise();
             }
-        }
+        };
+
+        for (auto last = step; step < 100.0; last = step, step *= 1.3)
+            wait (last);
+
+        step /= 1.3;
+
+        // In such long steps a few picofarads get lost behind the resistors. At hundreds of volts that can be heard.
+        if (highVoltage)
+            for (auto last = step; step > 1.0e-5; last = step)
+                step *= 0.25, wait (last);
 
         for (size_t i = 0; i < net.numCapacitors(); ++i)
-            x[i] = x[i] * Pair (2.0 * rate * step / 1.3);
+            x[i] = x[i] * Pair (2.0 * rate * step);
 
         restingStates = x;
         restingPorts = at;
@@ -391,6 +422,8 @@ public:
         }
     }
 
+    void setHenries (int inductor, double henries)  { changed |= ! juce::exactlyEqual (std::exchange (net.henries (inductor), henries), henries); }
+
     template <size_t index, typename Device>
     void setDevice (const Device& device)           { std::get<index> (devices) = device; changed = true; }
 
@@ -401,7 +434,7 @@ public:
             load (rate, Netlist::trapezoidal);
     }
 
-    forcedinline Outputs process (const Inputs& in)
+    BARULHEIRA_OWN_FUNCTION Outputs process (const Inputs& in)
     {
         std::array<Pair, P> current;
 
@@ -414,15 +447,7 @@ public:
 
             solve (open);
 
-            forEachDevice ([&] (const auto&, auto first, auto ports)
-            {
-                for (size_t p = first; p < first + ports; ++p)
-                {
-                    current[p] = base[p];
-                    for (size_t c = 0; c < ports; ++c)
-                        current[p] = current[p] + slope[p][c] * voltages[first + c];
-                }
-            });
+            forEachDevice ([&] (const auto&, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addCurrents<decltype (first)::value, decltype (ports)::value> (current); });
         }
 
         Outputs out;
@@ -439,6 +464,24 @@ public:
 
         return out;
     }
+
+    /** The current through a port at the end of the last step. */
+    forcedinline Pair portCurrent (size_t port) const
+    {
+        auto total = lines.base[port];
+
+        forEachDevice ([&] (const auto&, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA
+        {
+            if (port >= first && port < first + ports)
+                for (size_t c = 0; c < ports; ++c)
+                    total = total + lines.slope[port][c] * voltages[first + c];
+        });
+
+        return total;
+    }
+
+    /** Looks at the devices again. Call when one has changed while the netlist has not. */
+    BARULHEIRA_OWN_FUNCTION void deviceChanged()    { linearise(); }
 
 private:
     /** Adds in pairs, then pairs of pairs. The processor can overlap those, unlike a chain of additions,
@@ -491,7 +534,7 @@ private:
     template <typename Body>
     forcedinline void forEachDevice (Body&& body) const
     {
-        [&]<size_t... i> (std::index_sequence<i...>)
+        [&]<size_t... i> (std::index_sequence<i...>) BARULHEIRA_INLINE_LAMBDA
         {
             (body (std::get<i> (devices), std::integral_constant<size_t, firstPort (i)>(), std::integral_constant<size_t, portsOf[i]>()), ...);
         } (std::index_sequence_for<Devices...>());
@@ -507,53 +550,101 @@ private:
         return first;
     }
 
-    /** Replaces every device by a straight line around the voltages "at", and prepares the equations for it. */
-    void linearise()
+    /** The devices as straight lines, and the equations for them. */
+    struct Lines
     {
-        forEachDevice ([&] (const auto& device, auto first, auto ports)
+        std::array<Pair, P> base, shift;                                        // currents at zero volts, and their effect on the ports
+        std::array<std::array<Pair, maxDevicePorts>, P> slope;                  // of each current, for the ports of its own device
+        std::array<std::array<Pair, P>, P> lu;
+    };
+
+    /** One device as a straight line, and its columns of the equations. */
+    template <size_t first, size_t ports, typename Device>
+    forcedinline void addLines (const Device& device, const std::array<Pair, P>& point, Lines& next) const
+    {
+        Slopes<ports> s;
+        device.evaluate (point.data() + first, s);
+
+        unroll<ports> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA
         {
-            Slopes<ports> s;
-            device.evaluate (at.data() + first, s);
-
-            for (size_t r = 0; r < ports; ++r)
+            auto rest = s.current[r];
+            unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA
             {
-                base[first + r] = s.current[r];
-
-                for (size_t c = 0; c < ports; ++c)
-                {
-                    base[first + r] = base[first + r] - s.slope[r][c] * at[first + c];
-                    slope[first + r][c] = s.slope[r][c];
-                }
-            }
-
-            // A device only reacts to its own ports, so these are its columns.
-            for (size_t r = 0; r < P; ++r)
-            {
-                for (size_t c = 0; c < ports; ++c)
-                {
-                    auto total = Pair (r == first + c ? 1.0 : 0.0);
-                    for (size_t k = 0; k < ports; ++k)
-                        total = total - portPorts[r][first + k] * s.slope[k][c];
-                    lu[r][first + c] = total;
-                }
-            }
+                rest = rest - s.slope[r][c] * point[first + c];
+                next.slope[first + r][c] = s.slope[r][c];
+            });
+            next.base[first + r] = rest;
         });
 
-        for (size_t r = 0; r < P; ++r)
-            shift[r] = sum (portPorts[r], base);
-
-        for (size_t k = 0; k < P; ++k)
+        // A device only reacts to its own ports, so these are its columns.
+        unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA
         {
-            lu[k][k] = Pair (1.0) / lu[k][k];
-
-            for (size_t r = k + 1; r < P; ++r)
+            unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA
             {
-                lu[r][k] = lu[r][k] * lu[k][k];
-                for (size_t c = k + 1; c < P; ++c)
-                    lu[r][c] = lu[r][c] - lu[r][k] * lu[k][c];
-            }
-        }
+                auto total = Pair (r == first + c ? 1.0 : 0.0);
+                unroll<ports> ([&] (auto k) BARULHEIRA_INLINE_LAMBDA { total = total - portPorts[r][first + k] * s.slope[k][c]; });
+                next.lu[r][first + c] = total;
+            });
+        });
+    }
 
+    /** Takes row k off row r, so that column k disappears from it. */
+    template <size_t k, size_t r>
+    static forcedinline void eliminate (std::array<std::array<Pair, P>, P>& lu, Pair pivot)
+    {
+        const auto factor = lu[r][k] = lu[r][k] * pivot;
+        unroll<P - 1 - k> ([&] (auto right) BARULHEIRA_INLINE_LAMBDA { lu[r][k + 1 + right] = lu[r][k + 1 + right] - factor * lu[k][k + 1 + right]; });
+    }
+
+    template <size_t first, size_t ports>
+    forcedinline void addCurrents (std::array<Pair, P>& current) const
+    {
+        unroll<ports> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA
+        {
+            auto total = lines.base[first + p];
+            unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA { total = total + lines.slope[first + p][c] * voltages[first + c]; });
+            current[first + p] = total;
+        });
+    }
+
+    template <size_t r>
+    forcedinline void solveDown (const std::array<Pair, P>& open, std::array<Pair, P>& v) const
+    {
+        auto total = open[r] + lines.shift[r];
+        unroll<r> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA { total = total - lines.lu[r][c] * v[c]; });
+        v[r] = total;
+    }
+
+    template <size_t r>
+    forcedinline void solveUp (std::array<Pair, P>& v) const
+    {
+        auto total = v[r];
+        unroll<P - 1 - r> ([&] (auto right) BARULHEIRA_INLINE_LAMBDA { total = total - lines.lu[r][r + 1 + right] * v[r + 1 + right]; });
+        v[r] = total * lines.lu[r][r];
+    }
+
+    /** Replaces every device by a straight line around the voltages "at", and prepares the equations for it.
+
+        Here and in solve() everything happens in local variables, with loops written out. Compilers can keep those
+        in registers. Microsoft's needed nearly twice as long for the same with members.
+    */
+    forcedinline void linearise()
+    {
+        const auto point = at;
+        Lines next;
+
+        forEachDevice ([&] (const auto& device, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addLines<decltype (first)::value, decltype (ports)::value> (device, point, next); });
+        unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { next.shift[r] = sum (portPorts[r], next.base); });
+
+        unroll<P> ([&] (auto column) BARULHEIRA_INLINE_LAMBDA
+        {
+            constexpr size_t k = decltype (column)::value, rest = P - 1 - k;
+            const auto pivot = next.lu[k][k] = Pair (1.0) / next.lu[k][k];
+
+            unroll<rest> ([&] (auto below) BARULHEIRA_INLINE_LAMBDA { eliminate<k, k + 1 + decltype (below)::value> (next.lu, pivot); });
+        });
+
+        lines = next;
         ++evaluations;
     }
 
@@ -562,37 +653,29 @@ private:
     {
         for (auto iteration = 1;; ++iteration)
         {
-            auto& v = voltages;
+            std::array<Pair, P> v;
 
-            for (size_t r = 0; r < P; ++r)
-            {
-                v[r] = open[r] + shift[r];
-                for (size_t c = 0; c < r; ++c)
-                    v[r] = v[r] - lu[r][c] * v[c];
-            }
+            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { solveDown<decltype (r)::value> (open, v); });
+            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { solveUp<P - 1 - decltype (r)::value> (v); });
 
-            for (size_t r = P; r-- > 0;)
-            {
-                for (size_t c = r + 1; c < P; ++c)
-                    v[r] = v[r] - lu[r][c] * v[c];
-                v[r] = v[r] * lu[r][r];
-            }
-
-            auto moved = abs (v[0] - at[0]);
-            for (size_t p = 1; p < P; ++p)
-                moved = max (moved, abs (v[p] - at[p]));
+            auto moved = Pair (0.0);
+            unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { moved = max (moved, abs (v[p] - at[p])); });
 
             if (moved.largest() < tolerance || iteration == maxIterations)
             {
+                voltages = v;
                 worstIterations = juce::jmax (worstIterations, iteration);
                 return;
             }
 
-            forEachDevice ([&] (const auto& device, auto first, auto) { device.limit (v.data() + first, at.data() + first); });
+            forEachDevice ([&] (const auto& device, auto first, auto) BARULHEIRA_INLINE_LAMBDA { device.limit (v.data() + first, at.data() + first); });
 
-            for (size_t p = 0; p < P; ++p)
-                at[p] = v[p];
+            // Tubes bend so softly that a solution usually takes a few steps. If not, the steps jump back and forth
+            // across a bend, and half of a step ends that.
+            if (highVoltage && iteration > 6)
+                unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { v[p] = (v[p] + at[p]) * Pair (0.5); });
 
+            at = v;
             linearise();
         }
     }
@@ -616,9 +699,7 @@ private:
     std::array<Pair, S> x, restingStates;                                       // capacitor and amplifier memory
     std::array<Pair, P> voltages;                                               // across the devices, now
     std::array<Pair, P> at, restingPorts;                                       // where the devices were last looked at
-    std::array<Pair, P> base, shift;                                            // their currents there, and the effect on the ports
-    std::array<std::array<Pair, maxDevicePorts>, P> slope;                      // of each current, for the ports of its own device
-    std::array<std::array<Pair, P>, P> lu;
+    Lines lines;
 };
 
 /** The usual case: one signal in, one out. */

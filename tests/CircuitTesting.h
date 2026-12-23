@@ -49,6 +49,8 @@ struct Subject
     std::vector<std::pair<double, double>> aliasing;    // tone in Hz, limit in dB
     double costLimit;
     int parts = 1;          // see spectrum()
+    double sidesDb = -70.0; // how exactly stereo and mono agree. They are solved together, so not to the last bit
+    double seconds = 1.5;   // until turned knobs have settled. The supply of an amp takes longer
 };
 
 /** Left and right are solved together. One side may not be heard in the other. */
@@ -64,7 +66,7 @@ inline void separateSides (const Subject& s, double rate)
         mono.copyFrom (0, 0, input, ch, 0, input.getNumSamples());
         Rig (s.id, rate, 1, 256, s.typical).run (mono);
         const auto db = toDb (maxDifference (Buffer (stereo.getArrayOfWritePointers() + ch, 1, input.getNumSamples()), mono) / mono.getMagnitude (0, input.getNumSamples()));
-        check (db < -70.0, s.id + " in stereo equals mono, channel " + juce::String (ch) + ": " + juce::String (db, 1) + " dB at " + juce::String (rate));
+        check (db < s.sidesDb, s.id + " in stereo equals mono, channel " + juce::String (ch) + ": " + juce::String (db, 1) + " dB at " + juce::String (rate));
     }
 
     Buffer oneSide (2, 24000);
@@ -72,7 +74,7 @@ inline void separateSides (const Subject& s, double rate)
     oneSide.copyFrom (0, 0, input, 0, 0, 24000);
     Rig (s.id, rate, 2, 256, s.loudest).run (oneSide);
     const auto leak = toDb (oneSide.getMagnitude (1, 0, 24000));
-    check (leak < -150.0, "nothing of the left side in the right one of " + s.id + ": " + juce::String (leak, 1) + " dB at " + juce::String (rate));
+    check (leak < s.sidesDb - 80.0, "nothing of the left side in the right one of " + s.id + ": " + juce::String (leak, 1) + " dB at " + juce::String (rate));
 }
 
 inline void delay (const Subject& s, double rate)
@@ -106,7 +108,7 @@ inline void quietSwitches (const Subject& s, double rate)
 /** A knob that is turned must arrive at the same sound as one that was there from the start. */
 inline void turningKnobs (const Subject& s, double rate)
 {
-    auto turned = sine (rate, 1, 1.5, 220.0, -20.0), fixed = turned;
+    auto turned = sine (rate, 1, s.seconds, 220.0, -20.0), fixed = turned;
     Rig rig (s.id, rate, 1, 128, s.typical);
     const auto third = (int) (0.5 * rate) / 128 * 128;
     rig.run (turned, 0, third);
@@ -114,7 +116,7 @@ inline void turningKnobs (const Subject& s, double rate)
     rig.run (turned, third);
     Rig (s.id, rate, 1, 128, s.loudest).run (fixed);
 
-    const auto from = (int) (1.4 * rate), count = turned.getNumSamples() - from;
+    const auto from = (int) ((s.seconds - 0.1) * rate), count = turned.getNumSamples() - from;
     const auto db = toDb (maxDifference (Buffer (turned.getArrayOfWritePointers(), 1, from, count), Buffer (fixed.getArrayOfWritePointers(), 1, from, count))
                           / fixed.getMagnitude (from, count));
     check (db < -40.0, "turned knobs of " + s.id + " arrive: " + juce::String (db, 1) + " dB at " + juce::String (rate));

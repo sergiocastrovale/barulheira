@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Saudade::Saudade (ParameterState& state) : CircuitPedal (state, "saudade", { "delay", "blend", "feedback" })
+Saudade::Saudade (ParameterState& state) : CircuitStage (state, "saudade", { "delay", "blend", "feedback" })
 {
 }
 

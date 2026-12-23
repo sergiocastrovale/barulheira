@@ -3,7 +3,7 @@
 namespace barulheira
 {
 Editor::Editor (Plugin& p)
-    : AudioProcessorEditor (p), strip (p), board (p), chain (p), bottom (p), tuner (p), plugin (p)
+    : AudioProcessorEditor (p), strip (p), board (p), rig (p), chain (p), bottom (p), tuner (p), plugin (p)
 {
     setOpaque (true);
 
@@ -13,6 +13,7 @@ Editor::Editor (Plugin& p)
     for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &board, &chain, &bottom })
         content.addAndMakeVisible (part);
 
+    content.addChildComponent (rig);
     content.addChildComponent (tuner);
 
     auto area = content.getLocalBounds();
@@ -21,11 +22,13 @@ Editor::Editor (Plugin& p)
     bottom.setBounds (area.removeFromBottom (bottomHeight));
     chain.setBounds (area.removeFromBottom (chainHeight));
     board.setBounds (area);
+    rig.setBounds (area);
     tuner.setBounds (area);
 
     setLookAndFeel (&look);     // after adding the parts, which only then hear about it
 
     sections.onChange = [this] (Section section) { setSection (section); };
+    chain.onShow = [this] (const juce::String& id) { show (id); };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
 
@@ -78,13 +81,31 @@ void Editor::setSection (Section section)
         setTunerOpen (false);
 
     sections.setSection (section);
-    board.setSection (section);
-    chain.setSection (section);
+    board.setVisible (section == Section::pedals);
+    rig.setVisible (section != Section::pedals);
+    if (section != Section::pedals)
+        rig.setSection (section);
+}
+
+void Editor::show (const juce::String& id)
+{
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+    {
+        if (id == AmpRig::slotID (slot))
+        {
+            setSection (Section::amps);
+            return rig.choose (slot);
+        }
+    }
+
+    setSection (Section::pedals);
+    board.show (id);
 }
 
 void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
 {
     board.update();
+    rig.update();
     chain.update();
     strip.presetBar.refresh();
 }
@@ -94,6 +115,7 @@ void Editor::refresh()
     strip.refresh();
     bottom.refresh (tuner.isVisible());
     board.refresh();
+    rig.refresh();
     chain.refresh();
     tuner.refresh();
 }

@@ -1,0 +1,24 @@
+{
+  "name": "Trovoada",
+  "width": 22.0,
+  "height": 10.4,
+  "title": "trovoada",
+  "subtitle": "BRITISH 100 WATT HEAD",
+  "covering": [0.013, 0.013, 0.014],
+  "piping": [0.82, 0.78, 0.68],
+  "panel": [0.72, 0.47, 0.15],
+  "panel_height": 3.7,
+  "knobs": [
+    { "id": "presence", "label": "PRESENCE", "x": -5.45, "y": -2.62 },
+    { "id": "bass",     "label": "BASS",     "x": -3.08, "y": -2.62 },
+    { "id": "middle",   "label": "MIDDLE",   "x": -0.71, "y": -2.62 },
+    { "id": "treble",   "label": "TREBLE",   "x":  1.66, "y": -2.62 },
+    { "id": "master",   "label": "MASTER",   "x":  4.03, "y": -2.62 },
+    { "id": "gain",     "label": "PRE-AMP",  "x":  6.40, "y": -2.62 }
+  ],
+  "toggles": [
+    { "id": "power", "label": "POWER", "x": -9.10, "y": -2.62 },
+    { "id": "low",   "label": "INPUT", "x":  8.55, "y": -2.62, "positions": ["LOW", "HIGH"] }
+  ],
+  "lamp": { "x": -7.55, "y": -2.62 }
+}

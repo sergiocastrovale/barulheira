@@ -1,21 +1,30 @@
 #pragma once
 
 #include "Plugin.h"
-#include "SectionBar.h"
 
 namespace barulheira
 {
-/** The signal path as a row of icons. Click switches a pedal, drag moves it, x removes it, + adds one. */
+/** The actions of a right-click on a pedal: its picture on the board, or its icon in the row, which also offers to move it.
+    For an amp the ID is that of its slot. */
+void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bool inTheRow);
+
+/** The whole signal path as a row of icons, the same on every page, and the only place to change the order.
+
+    A click on an icon switches it, dragging moves it, + adds something. The icon under the mouse also has
+    an eye, which goes to the real thing, and an x, which removes it. The amps stand together in a frame and
+    move as one, because their place in the signal path is the same.
+*/
 class ChainBar final : public juce::Component,
                        public juce::SettableTooltipClient
 {
 public:
     explicit ChainBar (Plugin&);
 
+    /** Told what the eye of an icon was clicked for. */
+    std::function<void (const juce::String& id)> onShow;
+
     void update();
-    /** Shows the same as the board. Only pedals can be added so far. */
-    void setSection (Section);
-    /** Repaints if a pedal was switched. */
+    /** Repaints if something was switched. */
     void refresh();
 
     void paint (juce::Graphics&) override;
@@ -27,29 +36,48 @@ public:
 
     /** From the middle of one icon to the next. */
     float pitch() const;
-    /** Of full size. Smaller when many pedals leave too little room. */
+    /** Of full size. Smaller when many icons leave too little room. */
     float iconScale() const                                     { return juce::jmin (1.0f, pitch() / 84.0f); }
-    juce::Rectangle<float> iconBounds (int index) const;        // index == number of pedals: the + button
+    juce::Rectangle<float> iconBounds (int index) const;        // index == number of icons: the + button
     juce::Rectangle<float> removeBounds (int index) const;
+    juce::Rectangle<float> showBounds (int index) const;
+    /** Around all icons of the amps. Empty without any. */
+    juce::Rectangle<float> frameBounds() const;
 
 private:
     struct Icon
     {
-        juce::String id, name;
+        juce::String id, name;              // the ID of a pedal, or of the slot of an amp
+        juce::String place;                 // in the order of the board. Icons that share one move together
         juce::Colour colour;
         PedalLayout layout;
         bool on = false;
+
+        bool isAmp() const                  { return place == AmpRig::id; }
+    };
+
+    enum class Spot { nothing, icon, remove, show, frame };
+
+    struct Hit
+    {
+        int index = -1;
+        Spot spot = Spot::nothing;
+        bool operator== (const Hit&) const = default;
     };
 
     void paintIcon (juce::Graphics&, const Icon&, juce::Rectangle<float>, bool hovered) const;
+    void paintAmp (juce::Graphics&, const Icon&, juce::Rectangle<float>, juce::Colour paint) const;
+    void paintButtons (juce::Graphics&, int index) const;
     void showAddMenu();
-    int iconAt (juce::Point<float>) const;
+    void moveTo (float centre);
+    void setOrder();
+    float centreOf (float index) const;
+    Hit hitAt (juce::Point<float>) const;
 
     Plugin& plugin;
     std::vector<Icon> icons;
-    Section section = Section::pedals;
-    int hovered = -1, pressed = -1;
-    float dragX = 0.0f;
-    bool moving = false, onRemove = false;
+    Hit hovered, pressed;
+    juce::String moving;                    // the place that is being dragged
+    float grip = 0.0f, shift = 0.0f;        // from the mouse to the middle of what is dragged, and from there to its place
 };
 }

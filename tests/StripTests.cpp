@@ -222,7 +222,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 25, "Default and 24 factory presets");
+        check (factory.size() == 28, "Default and 27 factory presets");
 
         for (const auto& entry : factory)
         {
@@ -254,6 +254,36 @@ void presetChecks (double)
         check (plugin.getBoard().getOrder() == juce::StringArray { "pelo", "aperto" }, "loads the saved order");
         plugin.setBoard ({ "pelo" });
         check (presets.isModified(), "a changed board marks the preset as changed");
+
+        // Amps are part of a preset, and an old one has none
+        using barulheira::AmpRig;
+        load ("Default");
+        check (plugin.getAmps().get() == AmpRig::ofNewProject(), "Default has one amp");
+        plugin.setAmp (AmpRig::left, "trovoada");
+        check (presets.isModified(), "another amp marks the preset as changed");
+        set ("left_trovoada_gain", 12.0f);
+        const auto two = plugin.getAmps().get();
+        check (presets.save ("Two Amps", false).wasOk() && ! presets.isModified(), "saves amps");
+        load ("Brute Riff");
+        check (plugin.getAmps().isEmpty(), "a preset without amps takes them away");
+        check (load ("Two Amps").wasOk() && plugin.getAmps().get() == two && ! presets.isModified(), "loads amps");
+        checkNear (value ("left_trovoada_gain"), 12.0, 0.01, "with their knobs");
+        plugin.setCab (AmpRig::left, {});
+        check (presets.isModified(), "another cabinet marks the preset as changed");
+
+        // An impulse response stays where it is. The preset only knows the way to it.
+        const auto sound = elsewhere.getChildFile ("My Cab.wav");
+        juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav").copyFileTo (sound);
+        check (plugin.loadCabFile (AmpRig::left, sound).wasOk() && presets.save ("With File", false).wasOk(), "saves a preset with a file");
+        check (folder.getChildFile ("With File.barulheira").getSize() < 40000, "without the sound of the file");
+        load ("Default");
+        check (load ("With File").wasOk() && plugin.getAmps().get()[AmpRig::left].getPath() == sound.getFullPathName(), "finds the file again");
+        load ("Default");
+        sound.deleteFile();
+        const auto result = load ("With File");
+        check (result.failed() && result.getErrorMessage().contains ("My Cab.wav") && plugin.getAmps().get()[AmpRig::left].cab == "v30_4x12", "tells when it is gone, and takes the usual cabinet");
+        for (const auto* gone : { "Two Amps", "With File" })
+            presets.remove (*presets.find (gone));
 
         // A project remembers its preset
         juce::MemoryBlock state;

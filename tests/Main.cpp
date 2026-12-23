@@ -6,6 +6,8 @@
 //     --compare IN OUT [BOARD ID=VALUE...]
 //                              check a DAW render of IN, made with a new instance, or with this board and
 //                              these parameters (see scripts/win_check.sh)
+//     --render IN OUT [BOARD ID=VALUE...]
+//                              what the plugin makes of IN, to compare with a later version
 //     --parameters             print the ID of every parameter
 
 #include "Testing.h"
@@ -36,11 +38,48 @@ std::vector<TestGroup> circuitPedalTests();
 std::vector<TestGroup> timePedalTests();
 std::vector<TestGroup> boardTests();
 std::vector<TestGroup> stripTests();
+std::vector<TestGroup> ampTests();
 std::vector<TestGroup> editorTests();
 int saveScreenshots (const juce::File& folder);
 
 namespace
 {
+/** Plays the audio through the plugin, as a new instance or with a board and parameters. Returns its delay. */
+int play (Buffer& audio, double rate, const juce::StringArray& changes)
+{
+    Settings settings;
+    for (const auto& change : changes)
+        if (change.contains ("="))
+            settings[change.upToFirstOccurrenceOf ("=", false, false)] = change.fromFirstOccurrenceOf ("=", false, false).getFloatValue();
+
+    Rig rig ({}, rate, audio.getNumChannels(), 512, settings);
+
+    if (! changes.isEmpty())
+    {
+        rig.plugin.setBoard (juce::StringArray::fromTokens (changes[0], ",", {}));
+        rig.plugin.prepareToPlay (rate, 512);
+    }
+
+    rig.run (audio);
+    return rig.plugin.getLatencySamples();
+}
+
+int saveRender (const juce::File& inputFile, const juce::File& outputFile, const juce::StringArray& changes)
+{
+    Buffer audio;
+    double rate = 0;
+
+    if (! readWav (inputFile, audio, rate))
+        return 1;
+
+    play (audio, rate, changes);
+    outputFile.deleteFile();
+    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (outputFile);
+    const auto writer = juce::WavAudioFormat().createWriterFor (stream, juce::AudioFormatWriterOptions{}.withSampleRate (rate).withNumChannels (audio.getNumChannels()).withBitsPerSample (32)
+                                                                                                        .withSampleFormat (juce::AudioFormatWriterOptions::SampleFormat::floatingPoint));
+    return writer != nullptr && writer->writeFromAudioSampleBuffer (audio, 0, audio.getNumSamples()) ? 0 : 1;
+}
+
 /** Compares a DAW render against the same run here. */
 int compareRender (const juce::File& inputFile, const juce::File& renderedFile, const juce::StringArray& changes)
 {
@@ -63,23 +102,8 @@ int compareRender (const juce::File& inputFile, const juce::File& renderedFile, 
 
     Buffer expected;
     expected.makeCopyOf (dry);
-    Settings settings;
-    for (const auto& change : changes)
-        if (change.contains ("="))
-            settings[change.upToFirstOccurrenceOf ("=", false, false)] = change.fromFirstOccurrenceOf ("=", false, false).getFloatValue();
-
-    Rig rig ({}, inputRate, input.getNumChannels(), 512, settings);
-
-    if (! changes.isEmpty())
-    {
-        rig.plugin.setBoard (juce::StringArray::fromTokens (changes[0], ",", {}));
-        rig.plugin.prepareToPlay (inputRate, 512);
-    }
-
-    rig.run (expected);
-
     // The DAW has already moved a delayed plugin back into time.
-    const auto delay = rig.plugin.getLatencySamples(), overlap = length - delay;
+    const auto delay = play (expected, inputRate, changes), overlap = length - delay;
     const Buffer ours (expected.getArrayOfWritePointers(), expected.getNumChannels(), delay, overlap);
     const auto difference = maxDifference (ours, Buffer (rendered.getArrayOfWritePointers(), rendered.getNumChannels(), overlap));
     std::cout << "largest difference to DAW render: " << juce::String (juce::Decibels::gainToDecibels (difference, -200.0), 1) << " dB" << std::endl;
@@ -100,6 +124,9 @@ int main (int argc, char** argv)
     if (args[0] == "--compare")
         return compareRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });
 
+    if (args[0] == "--render")
+        return saveRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });
+
     if (args[0] == "--parameters")
     {
         const barulheira::Plugin plugin (noPresets());
@@ -108,7 +135,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), boardTests(), stripTests(), editorTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampTests(), boardTests(), stripTests(), editorTests() })
     {
         for (const auto& group : groups)
         {

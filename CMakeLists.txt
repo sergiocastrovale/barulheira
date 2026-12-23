@@ -28,6 +28,10 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/toggle_down.png
     ui/assets/led_off.png
     ui/assets/led_on.png
+    ui/assets/cab_4x12.png
+    ui/assets/cab_2x12.png
+    ui/assets/cab_1x12.png
+    ui/assets/cab_1x15.png
     ui/fonts/BarlowCondensed-SemiBold.ttf
     ui/fonts/Righteous-Regular.ttf)
 set_target_properties(UiAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -35,10 +39,15 @@ set_target_properties(UiAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # All code of the plugin. INTERFACE: compiled into the plugin and into the tests, because
 # JUCE modules are configured per program.
 set(sources
+    core/AmpRegistry.cpp
+    core/AmpRig.cpp
     core/Board.cpp
+    core/CabRegistry.cpp
+    core/Cabinet.cpp
     core/Parameters.cpp
-    core/Pedal.cpp
     core/PedalRegistry.cpp
+    core/Stage.cpp
+    core/dsp/CabinetModel.cpp
     plugin/Plugin.cpp
     plugin/Presets.cpp
     ui/BoardView.cpp
@@ -49,13 +58,14 @@ set(sources
     ui/Icons.cpp
     ui/Look.cpp
     ui/PedalView.cpp
+    ui/RigView.cpp
     ui/SectionBar.cpp
     ui/TopStrip.cpp
     ui/TunerView.cpp)
 list(TRANSFORM sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
 add_library(BarulheiraCode INTERFACE)
 target_sources(BarulheiraCode INTERFACE ${sources})
-target_include_directories(BarulheiraCode INTERFACE core plugin ui)
+target_include_directories(BarulheiraCode INTERFACE . core plugin ui)
 target_compile_definitions(BarulheiraCode INTERFACE
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
@@ -67,9 +77,9 @@ target_link_libraries(BarulheiraCode INTERFACE
     juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags)
 
-# barulheira_add_pedal(<Name> SOURCES <files> ASSETS <images>)
+# barulheira_add_pedal(<Name> SOURCES <files> ASSETS <images>), and the same for an amp
 #
-# Adds a pedal's code and artwork. It also needs a line in core/PedalRegistry.cpp.
+# Adds its code and artwork. A pedal also needs a line in core/PedalRegistry.cpp, an amp one in core/AmpRegistry.cpp.
 function(barulheira_add_pedal name)
     cmake_parse_arguments(ARG "" "" "SOURCES;ASSETS" ${ARGN})
 
@@ -82,9 +92,13 @@ function(barulheira_add_pedal name)
     target_link_libraries(BarulheiraCode INTERFACE ${name}Assets)
 endfunction()
 
-file(GLOB pedals CONFIGURE_DEPENDS pedals/*/CMakeLists.txt)
-foreach(pedal ${pedals})
-    get_filename_component(folder "${pedal}" DIRECTORY)
+function(barulheira_add_amp)
+    barulheira_add_pedal(${ARGV})
+endfunction()
+
+file(GLOB gear CONFIGURE_DEPENDS pedals/*/CMakeLists.txt amps/*/CMakeLists.txt)
+foreach(item ${gear})
+    get_filename_component(folder "${item}" DIRECTORY)
     add_subdirectory("${folder}")
 endforeach()
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AmpRig.h"
 #include "Pedal.h"
 
 namespace barulheira
@@ -7,9 +8,9 @@ namespace barulheira
 /** Every kind of pedal there is, in the order of a new project. Defined in PedalRegistry.cpp. */
 const std::vector<PedalType>& pedalTypes();
 
-/** Owns one pedal of each kind and runs the chosen ones in the chosen order.
+/** Owns one pedal of each kind and the amps, and runs the chosen ones in the chosen order.
 
-    All pedals are prepared up front. Changing the board fades the sound out, swaps, and fades
+    The amps with their cabinets are one place in that order, with the ID AmpRig::id. All pedals are prepared up front. Changing the board fades the sound out, swaps, and fades
     in again, without allocating memory or blocking the audio thread.
 */
 class Board
@@ -17,16 +18,22 @@ class Board
 public:
     explicit Board (ParameterState&);
 
-    /** The board of a new project: one of each. */
+    /** One of each. */
     static juce::StringArray everyPedal();
 
-    /** IDs of the pedals on the board, first to last. Unknown and repeated IDs are ignored. */
+    /** The same order with a place for the amps, behind everything that drives an amp. No change if there is one. */
+    static juce::StringArray withAmps (juce::StringArray);
+
+    /** IDs of the pedals on the board and AmpRig::id, first to last. Unknown and repeated IDs are ignored. */
     void setOrder (const juce::StringArray& ids);
     juce::StringArray getOrder() const;
 
     /** All pedals, on the board or not. */
     const std::vector<std::unique_ptr<Pedal>>& getPedals() const    { return pedals; }
     Pedal* find (const juce::String& id) const;
+
+    AmpRig& getAmps()                                               { return amps; }
+    const AmpRig& getAmps() const                                   { return amps; }
 
     void prepare (double sampleRate, int maximumBlock, int channels);
     void process (juce::AudioBuffer<float>&, const Transport& = {});
@@ -53,7 +60,12 @@ private:
     Order getWanted() const;
     int latencyOf (const Order&) const;
 
+    /** Calls action with the pedal of that number, or with the amps, which come after all pedals. */
+    template <typename Action>
+    decltype (auto) with (size_t number, Action&& action) const     { return number < pedals.size() ? action (*pedals[number]) : action (amps); }
+
     std::vector<std::unique_ptr<Pedal>> pedals;
+    mutable AmpRig amps;
     Order wanted;                       // set by the user interface or the DAW
     Order sounding;                     // used by the audio thread
     mutable juce::SpinLock wantedLock;  // the audio thread only ever tries it

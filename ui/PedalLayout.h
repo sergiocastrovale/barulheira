@@ -7,13 +7,16 @@
 
 namespace barulheira
 {
-/** Everything needed to draw one pedal.
+/** Everything needed to draw one pedal, or the front of an amp.
 
     Positions are in unscaled artwork pixels. They come from the render script, so the
-    controls always line up with the enclosure. Controls go by their ID within the pedal.
+    controls always line up with the enclosure. Controls go by their ID within the pedal or amp.
 */
 struct PedalLayout
 {
+    /** The power switch of an amp belongs to its slot, not to the amp. */
+    static constexpr auto powerControl = "power";
+
     struct Knob
     {
         juce::String control;
@@ -46,7 +49,12 @@ struct PedalLayout
     std::vector<Toggle> toggles {};
     std::vector<Light> lights {};
 
-    /** Where the box is within the artwork. The rest is shadow. */
-    juce::Rectangle<float> body() const     { return { 104.0f, 105.0f, 0.5f * (float) enclosure.getWidth() - 208.0f, 534.0f }; }
+    /** Where the box is within the artwork. The rest is shadow. Empty for a pedal, which always has it in the same place. */
+    juce::Rectangle<float> box {};
+
+    juce::Rectangle<float> body() const
+    {
+        return box.isEmpty() ? juce::Rectangle<float> (104.0f, 105.0f, 0.5f * (float) enclosure.getWidth() - 208.0f, 534.0f) : box;
+    }
 };
 }

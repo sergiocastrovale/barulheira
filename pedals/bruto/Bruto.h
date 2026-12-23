@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CircuitPedal.h"
+#include "CircuitStage.h"
 #include "BrutoCircuit.h"
 
 namespace barulheira

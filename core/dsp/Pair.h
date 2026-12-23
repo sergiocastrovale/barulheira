@@ -42,6 +42,23 @@ struct Pair
     friend Pair withSign (Pair size, Pair sign)         { return _mm_or_pd (size.v, _mm_and_pd (_mm_set1_pd (-0.0), sign.v)); }
     double largest() const                              { return _mm_cvtsd_f64 (_mm_max_sd (v, _mm_unpackhi_pd (v, v))); }
 
+    /** Cuts off the fractions, and gives the whole numbers as indices too. Not for negative values. */
+    Pair whole (size_t& first, size_t& second) const
+    {
+        const auto n = _mm_cvttpd_epi32 (v);
+        first = (size_t) _mm_cvtsi128_si32 (n);
+        second = (size_t) _mm_cvtsi128_si32 (_mm_shuffle_epi32 (n, 1));
+        return _mm_cvtepi32_pd (n);
+    }
+
+    /** Two neighbours from each of two places: the first ones become a pair, and the second ones. */
+    static void loadCrossed (const double* a, const double* b, Pair& firsts, Pair& seconds)
+    {
+        const auto x = _mm_loadu_pd (a), y = _mm_loadu_pd (b);
+        firsts = _mm_unpacklo_pd (x, y);
+        seconds = _mm_unpackhi_pd (x, y);
+    }
+
     /** 2^n, where n is the integer in the low bits. Part of fastExp(). */
     Pair lowBitsAsPowerOfTwo() const
     {
@@ -65,6 +82,21 @@ struct Pair
     friend Pair withSign (Pair size, Pair sign)         { return vbslq_f64 (vdupq_n_u64 (0x8000000000000000ull), sign.v, size.v); }
     double largest() const                              { return vmaxvq_f64 (v); }
 
+    Pair whole (size_t& first, size_t& second) const
+    {
+        const auto n = vcvtq_s64_f64 (v);
+        first = (size_t) vgetq_lane_s64 (n, 0);
+        second = (size_t) vgetq_lane_s64 (n, 1);
+        return vcvtq_f64_s64 (n);
+    }
+
+    static void loadCrossed (const double* a, const double* b, Pair& firsts, Pair& seconds)
+    {
+        const auto x = vld1q_f64 (a), y = vld1q_f64 (b);
+        firsts = vtrn1q_f64 (x, y);
+        seconds = vtrn2q_f64 (x, y);
+    }
+
     Pair lowBitsAsPowerOfTwo() const
     {
         return vreinterpretq_f64_s64 (vaddq_s64 (vshlq_n_s64 (vreinterpretq_s64_f64 (v), 52), vdupq_n_s64 (0x3ff0000000000000ll)));
@@ -86,6 +118,19 @@ struct Pair
     friend Pair sqrt (Pair a)                           { return { std::sqrt (a.v[0]), std::sqrt (a.v[1]) }; }
     friend Pair withSign (Pair size, Pair sign)         { return { std::copysign (size.v[0], sign.v[0]), std::copysign (size.v[1], sign.v[1]) }; }
     double largest() const                              { return std::max (v[0], v[1]); }
+
+    Pair whole (size_t& first, size_t& second) const
+    {
+        first = (size_t) v[0];
+        second = (size_t) v[1];
+        return { (double) first, (double) second };
+    }
+
+    static void loadCrossed (const double* a, const double* b, Pair& firsts, Pair& seconds)
+    {
+        firsts = { a[0], b[0] };
+        seconds = { a[1], b[1] };
+    }
 
     Pair lowBitsAsPowerOfTwo() const
     {

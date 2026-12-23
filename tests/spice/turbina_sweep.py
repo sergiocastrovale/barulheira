@@ -2,7 +2,7 @@
 
     python3 tests/spice/turbina_sweep.py [NGSPICE]
 
-The numbers belong to docs/turbina.md. The clock itself (C15, the inverters and Q3) is not simulated:
+The numbers belong to docs/pedals/turbina.md. The clock itself (C15, the inverters and Q3) is not simulated:
 its period is charge / current + refill, with the two constants of TurbinaCircuit::chipSamples().
 """
 

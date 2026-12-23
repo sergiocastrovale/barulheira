@@ -48,7 +48,8 @@ inline juce::File noPresets()
 /** The whole plugin, playing.
 
     With a pedal, only that one is on the board and switched on, and settings go by the pedal's own
-    control names. IDs of the plugin itself work too. An empty name keeps the default board.
+    control names. IDs of the plugin itself work too. The same for an amp without a cabinet, which goes by its
+    slot and name, like "centre_trovoada". An empty name keeps the default board.
 */
 struct Rig
 {
@@ -63,7 +64,11 @@ struct Rig
 
         if (pedal.isNotEmpty())
         {
-            plugin.setBoard ({ pedal });
+            if (pedal.contains ("_"))
+                plugin.setBoard ({ barulheira::AmpRig::id }, ampAt (pedal));
+            else
+                plugin.setBoard ({ pedal });
+
             apply ({ { "on", 1.0f }, { "mono", 0.0f } });
         }
 
@@ -74,8 +79,20 @@ struct Rig
 
     juce::RangedAudioParameter& parameter (const juce::String& id)
     {
-        auto* own = plugin.params.getParameter (pedal + "_" + id);
-        return own != nullptr ? *own : *plugin.params.getParameter (id);
+        for (const auto& prefix : { pedal + "_", pedal.upToFirstOccurrenceOf ("_", true, false) })
+            if (auto* own = plugin.params.getParameter (prefix + id))
+                return *own;
+
+        return *plugin.params.getParameter (id);
+    }
+
+    static barulheira::AmpRig::Choices ampAt (const juce::String& slotAndID, const juce::String& cab = {})
+    {
+        barulheira::AmpRig::Choices choices;
+        for (int slot = 0; slot < barulheira::AmpRig::slots; ++slot)
+            if (slotAndID.upToFirstOccurrenceOf ("_", false, false) == barulheira::AmpRig::slotID (slot))
+                choices[(size_t) slot] = { slotAndID.fromFirstOccurrenceOf ("_", false, false), cab, nullptr };
+        return choices;
     }
 
     void apply (const Settings& settings)
@@ -258,14 +275,14 @@ inline void robustness (const juce::String& pedal, double rate, const Settings& 
 }
 
 /** Silence must stay silent. settings: the most gain there is. */
-inline void silence (const juce::String& pedal, double rate, const Settings& settings)
+inline void silence (const juce::String& pedal, double rate, const Settings& settings, double limitDb = -100.0)
 {
     Rig rig (pedal, rate, 2, 512, settings);
     Buffer audio (2, (int) rate);
     audio.clear();
     rig.run (audio);
     const auto db = toDb (audio.getMagnitude (0, audio.getNumSamples()));
-    check (db < -100.0, "no thump and no hum from silence: " + juce::String (db, 1) + " dB at " + juce::String (rate));
+    check (db < limitDb, "no thump and no hum from silence: " + juce::String (db, 1) + " dB at " + juce::String (rate));
 }
 
 inline void blockSizeIndependence (const juce::String& pedal, double rate, const Settings& settings, double tolerance = 0.0)
@@ -301,10 +318,9 @@ inline void reportCost (double start, const juce::String& what, double limitPerc
         check (percent < limitPercent, what + " uses less than " + juce::String (limitPercent) + "% of one core");
 }
 
-/** Plays decaying chords with some hiss, different on the left and right, which is the expensive case. */
-inline void processingCost (const juce::String& pedal, const juce::String& what, const Settings& settings, double limitPercent)
+/** Ten seconds of decaying chords with some hiss, different on the left and right, which is the expensive case. */
+inline Buffer chords()
 {
-    Rig rig (pedal, 48000.0, 2, 128, settings);
     auto audio = noise (2, 48000 * 10, 0.0005f);
 
     for (int ch = 0; ch < 2; ++ch)
@@ -317,6 +333,13 @@ inline void processingCost (const juce::String& pedal, const juce::String& what,
         }
     }
 
+    return audio;
+}
+
+inline void processingCost (const juce::String& pedal, const juce::String& what, const Settings& settings, double limitPercent)
+{
+    Rig rig (pedal, 48000.0, 2, 128, settings);
+    auto audio = chords();
     const auto start = juce::Time::getMillisecondCounterHiRes();
     rig.run (audio);
     reportCost (start, what, limitPercent);

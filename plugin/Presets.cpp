@@ -5,20 +5,41 @@ namespace barulheira
 {
 namespace
 {
-constexpr auto rootTag = "BarulheiraPreset", valueTag = "Value";
+constexpr auto rootTag = "BarulheiraPreset", valueTag = "Value", slotTag = "Slot";
 
 struct FactoryPreset
 {
     const char* name;
     juce::String board;
     std::map<juce::String, float> values;
+    AmpRig::Choices amps {};
 };
+
+/** One amp in the middle, or one on each side. */
+AmpRig::Choices centre (const char* amp, const char* cab)
+{
+    AmpRig::Choices result;
+    result[AmpRig::centre] = { amp, cab, nullptr };
+    return result;
+}
+
+AmpRig::Choices sides (const char* amp, const char* cab)
+{
+    AmpRig::Choices result;
+    result[AmpRig::left] = result[AmpRig::right] = { amp, cab, nullptr };
+    return result;
+}
 
 // Output levels make them about equally loud, except Solo Lift, which is meant to stand out by 5 dB.
 const std::vector<FactoryPreset>& factoryPresets()
 {
     static const std::vector<FactoryPreset> presets {
-        { Presets::defaultName, Board::everyPedal().joinIntoString (","), {} },
+        { Presets::defaultName, Board::withAmps (Board::everyPedal()).joinIntoString (","), {}, AmpRig::ofNewProject() },
+        { "Thunder Crunch", "amps", { { "centre_trovoada_gain", 45.0f }, { "centre_trovoada_master", 45.0f }, { "centre_trovoada_middle", 65.0f } }, centre ("trovoada", "v30_4x12") },
+        { "Crest Into Thunder", "crista,amps", { { "crista_on", 1.0f }, { "crista_gain", 15.0f }, { "crista_level", 45.0f }, { "centre_trovoada_gain", 65.0f }, { "centre_trovoada_bass", 40.0f }, { "centre_lowcut", 75.0f },
+                                                  { "gate_on", 1.0f }, { "gate", -60.0f } }, centre ("trovoada", "v30_4x12") },
+        { "Two Storms", "amps", { { "left_trovoada_gain", 60.0f }, { "left_position", 30.0f }, { "right_trovoada_gain", 70.0f }, { "right_trovoada_middle", 45.0f }, { "right_mic", 1.0f }, { "right_position", 25.0f },
+                                  { "gate_on", 1.0f }, { "gate", -60.0f }, { "doubler_on", 1.0f }, { "doubler", 14.0f } }, sides ("trovoada", "v30_4x12") },
         { "Clean Squeeze", "aperto", { { "aperto_in", 48.0f }, { "aperto_dry", 20.0f }, { "aperto_bass", -1.5f }, { "aperto_treble", 2.0f } } },
         { "Wide Clean", "aperto", { { "aperto_in", 38.0f }, { "aperto_mid", -2.0f }, { "aperto_treble", 2.5f }, { "doubler_on", 1.0f }, { "doubler", 16.0f } } },
         { "Solo Lift", "aperto", { { "aperto_in", 42.0f }, { "aperto_dry", 30.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 8.0f }, { "aperto_mid", 3.0f }, { "output", -6.0f } } },
@@ -139,6 +160,33 @@ juce::Result Presets::read (const juce::File& file, Preset& preset)
         if (const auto value = child->getDoubleAttribute ("value"); std::isfinite (value))
             preset.values[child->getStringAttribute ("id")] = (float) value;
 
+    for (const auto* child : xml->getChildWithTagNameIterator (slotTag))
+    {
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
+        {
+            if (child->getStringAttribute ("name") != AmpRig::slotID (slot))
+                continue;
+
+            auto& choice = preset.amps[(size_t) slot];
+            choice = { child->getStringAttribute ("amp"), child->getStringAttribute ("cab"), nullptr };
+
+            if (choice.cab == CabFile::cabID)
+            {
+                const auto path = child->getStringAttribute ("file");
+                juce::String why;
+                choice.file = juce::File::isAbsolutePath (path) ? CabFile::read (juce::File (path), why) : nullptr;
+
+                // Without a cabinet an amp only sounds harsh, so it gets the one that goes with it.
+                if (choice.file == nullptr)
+                {
+                    preset.missingFile = path;
+                    const auto* type = findAmpType (choice.amp);
+                    choice.cab = type != nullptr ? type->cab : juce::String();
+                }
+            }
+        }
+    }
+
     return juce::Result::ok();
 }
 
@@ -151,7 +199,7 @@ juce::Result Presets::read (const Entry& entry, Preset& preset) const
     {
         if (entry.name == factory.name)
         {
-            preset = { splitBoard (factory.board), factory.values };
+            preset = { splitBoard (factory.board), factory.values, factory.amps };
             return juce::Result::ok();
         }
     }
@@ -161,7 +209,7 @@ juce::Result Presets::read (const Entry& entry, Preset& preset) const
 
 Presets::Preset Presets::capture() const
 {
-    Preset preset { plugin.getBoard().getOrder(), {} };
+    Preset preset { plugin.getBoard().getOrder(), {}, plugin.getAmps().get() };
 
     for (const auto* p : storedParameters())
         preset.values[p->getParameterID()] = p->convertFrom0to1 (p->getValue());
@@ -175,6 +223,19 @@ juce::Result Presets::write (const juce::File& file) const
     juce::XmlElement xml (rootTag);
     xml.setAttribute ("version", 1);
     xml.setAttribute ("board", preset.board.joinIntoString (","));
+
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+    {
+        if (const auto& choice = preset.amps[(size_t) slot]; choice.amp.isNotEmpty())
+        {
+            auto* child = xml.createNewChildElement (slotTag);
+            child->setAttribute ("name", AmpRig::slotID (slot));
+            child->setAttribute ("amp", choice.amp);
+            child->setAttribute ("cab", choice.cab);
+            if (choice.file != nullptr)
+                child->setAttribute ("file", choice.file->path);
+        }
+    }
 
     for (const auto& [id, value] : preset.values)
     {
@@ -210,13 +271,16 @@ juce::Result Presets::load (const Entry& entry)
         }
     }
 
-    if (preset.board != plugin.getBoard().getOrder())
-        plugin.setBoard (preset.board);
+    if (preset.board != plugin.getBoard().getOrder() || preset.amps != plugin.getAmps().get())
+        plugin.setBoard (preset.board, preset.amps);
+
+    const auto missing = preset.missingFile;
 
     currentName = entry.name;
     current = std::move (preset);
     plugin.sendChangeMessage();
-    return juce::Result::ok();
+    return missing.isEmpty() ? juce::Result::ok()
+                             : juce::Result::fail ("The preset is loaded, but \"" + missing + "\" is missing. The usual cabinet of the amp takes its place.");
 }
 
 juce::Result Presets::step (int direction)
@@ -307,7 +371,7 @@ bool Presets::isModified() const
     if (! current)
         return true;
 
-    if (current->board != plugin.getBoard().getOrder())
+    if (current->board != plugin.getBoard().getOrder() || current->amps != plugin.getAmps().get())
         return true;
 
     for (const auto* p : storedParameters())

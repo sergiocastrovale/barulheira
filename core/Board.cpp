@@ -12,9 +12,26 @@ juce::StringArray Board::everyPedal()
     return ids;
 }
 
-Board::Board (ParameterState& params)
+juce::StringArray Board::withAmps (juce::StringArray order)
 {
-    jassert (pedalTypes().size() <= maximumPedals);
+    if (! order.contains (AmpRig::id))
+    {
+        // Modulation, echo and reverb sound better behind a distorted amp than in front of it.
+        const juce::StringArray behind { "turbina", "espiral", "saudade", "neblina", "feitio" };
+        auto place = 0;
+
+        while (place < order.size() && ! behind.contains (order[place]))
+            ++place;
+
+        order.insert (place, AmpRig::id);
+    }
+
+    return order;
+}
+
+Board::Board (ParameterState& params) : amps (params)
+{
+    jassert (pedalTypes().size() < maximumPedals);
 
     for (const auto& type : pedalTypes())
         pedals.push_back (type.create (params));
@@ -34,8 +51,8 @@ void Board::setOrder (const juce::StringArray& ids)
     Order order;
 
     for (const auto& id : ids)
-        for (size_t i = 0; i < pedals.size(); ++i)
-            if (pedals[i]->getID() == id && ! order.contains (i))
+        for (size_t i = 0; i <= pedals.size(); ++i)
+            if ((i < pedals.size() ? pedals[i]->getID() : juce::String (AmpRig::id)) == id && ! order.contains (i))
                 order.pedal[order.count++] = (juce::uint8) i;
 
     const juce::SpinLock::ScopedLockType lock (wantedLock);
@@ -55,7 +72,7 @@ juce::StringArray Board::getOrder() const
     juce::StringArray ids;
 
     for (size_t i = 0; i < order.count; ++i)
-        ids.add (pedals[order.pedal[i]]->getID());
+        ids.add (order.pedal[i] < pedals.size() ? pedals[order.pedal[i]]->getID() : juce::String (AmpRig::id));
 
     return ids;
 }
@@ -65,7 +82,7 @@ int Board::latencyOf (const Order& order) const
     auto total = 0;
 
     for (size_t i = 0; i < order.count; ++i)
-        total += pedals[order.pedal[i]]->getLatency();
+        total += with (order.pedal[i], [] (const auto& part) { return part.getLatency(); });
 
     return total;
 }
@@ -77,7 +94,7 @@ int Board::getLatency() const
 
 int Board::getMaximumLatency() const
 {
-    auto total = 0;
+    auto total = amps.getLatency();
 
     for (const auto& pedal : pedals)
         total += pedal->getLatency();
@@ -90,6 +107,8 @@ void Board::prepare (double sampleRate, int maximumBlock, int channels)
     for (auto& pedal : pedals)
         pedal->prepare (sampleRate, maximumBlock, channels);
 
+    amps.prepare (sampleRate, maximumBlock, channels);
+
     const juce::SpinLock::ScopedLockType lock (wantedLock);
     sounding = wanted;
     changed = false;
@@ -101,6 +120,8 @@ void Board::reset()
 {
     for (auto& pedal : pedals)
         pedal->reset();
+
+    amps.reset();
 }
 
 void Board::process (juce::AudioBuffer<float>& block, const Transport& transport)
@@ -121,7 +142,7 @@ void Board::process (juce::AudioBuffer<float>& block, const Transport& transport
                 // Silent now, so swap. A pedal that was off the board must not remember old sound.
                 for (size_t i = 0; i < wanted.count; ++i)
                     if (! sounding.contains (wanted.pedal[i]))
-                        pedals[wanted.pedal[i]]->reset();
+                        with (wanted.pedal[i], [] (auto& part) { part.reset(); });
 
                 sounding = wanted;
                 changed = false;
@@ -135,7 +156,7 @@ void Board::process (juce::AudioBuffer<float>& block, const Transport& transport
     }
 
     for (size_t i = 0; i < sounding.count; ++i)
-        pedals[sounding.pedal[i]]->process (block, transport);
+        with (sounding.pedal[i], [&] (auto& part) { part.process (block, transport); });
 
     if (fade.isSmoothing())
         fade.applyGain (block, block.getNumSamples());

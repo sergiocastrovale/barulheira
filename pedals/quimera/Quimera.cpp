@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Quimera::Quimera (ParameterState& state) : CircuitPedal (state, "quimera", { "gain", "treble", "output" })
+Quimera::Quimera (ParameterState& state) : CircuitStage (state, "quimera", { "gain", "treble", "output" })
 {
 }
 

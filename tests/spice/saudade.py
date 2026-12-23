@@ -6,7 +6,7 @@ of the NE570 are written out from its data sheet: a gain cell controlled by the 
 
 from reference import audio_taper, create, ohms, pluck
 
-# Part numbers of the TotalRecall trace of the Deluxe Memory Man. docs/saudade.md tells why.
+# Part numbers of the TotalRecall trace of the Deluxe Memory Man. docs/pedals/saudade.md tells why.
 NETLIST = """Saudade
 {source}
 * clean signal and feedback

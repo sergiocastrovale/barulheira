@@ -26,12 +26,12 @@ inline double sTaper (double turn)
 
     Everything linear ends up in the matrices. Nonlinear parts are left out as "ports": the solver
     gets the voltage that controls each one, and puts its current back in. This is the nodal
-    discrete K-method (Yeh, Holters, Zoelzer). Node 0 is ground. Units: volts, amperes, ohms, farads.
+    discrete K-method (Yeh, Holters, Zoelzer). Node 0 is ground. Units: volts, amperes, ohms, farads, henries.
 */
 class Netlist
 {
 public:
-    static constexpr size_t maxNodes = 18, maxStates = 10, maxPorts = 6, maxInputs = 3, maxOutputs = 2;
+    static constexpr size_t maxNodes = 20, maxStates = 12, maxPorts = 6, maxInputs = 5, maxOutputs = 5;
     static constexpr int ground = 0;
 
     enum Method
@@ -62,6 +62,13 @@ public:
     int capacitor (int a, int b, double farads)                 { capacitors.push_back ({ a, b, farads }); return (int) capacitors.size() - 1; }
     double& farads (int capacitor)                              { return capacitors[(size_t) capacitor].farads; }
 
+    /** Returns a number for Section::setHenries(). */
+    int inductor (int a, int b, double henries)                 { inductors.push_back ({ a, b, henries }); return (int) inductors.size() - 1; }
+    double& henries (int inductor)                              { return inductors[(size_t) inductor].henries; }
+
+    /** A node that always has the voltage of another one, times a factor. Takes no current from it. */
+    int copy (int source, double factor)                        { const auto n = node(); copies.push_back ({ n, source, factor }); return n; }
+
     /** An amplifier with one dominant pole and 100 ohms at its output. Takes the next port, for the limits of its output. */
     void opAmp (int plus, int minus, int result, double bandwidth)
     {
@@ -81,7 +88,7 @@ public:
     /** What the section passes on: the voltage between two nodes. Call once for each signal that leaves it. */
     void output (int plus, int minus = ground)                  { outputs.push_back ({ plus, minus }); }
 
-    size_t numStates() const                                    { return capacitors.size() + amplifiers.size(); }
+    size_t numStates() const                                    { return capacitors.size() + inductors.size() + amplifiers.size(); }
     size_t numCapacitors() const                                { return capacitors.size(); }
     size_t numPorts() const                                     { return ports.size(); }
     size_t numInputs() const                                    { return (size_t) inputs; }
@@ -119,12 +126,22 @@ public:
             rhs (c.b, i) -= 1.0;
         }
 
+        // The memory of an inductor is the current it already carries, with the opposite sign.
+        for (size_t i = 0; i < inductors.size(); ++i)
+        {
+            const auto& l = inductors[i];
+            connect (l.a, l.b, 1.0 / (l.henries * perFarad));
+            rhs (l.a, capacitors.size() + i) += 1.0;
+            rhs (l.b, capacitors.size() + i) -= 1.0;
+        }
+
         for (size_t i = 0; i < ports.size(); ++i)
         {
             rhs (ports[i].from, states + i) -= 1.0;
             rhs (ports[i].to, states + i) += 1.0;
         }
 
+        const auto firstAmplifier = capacitors.size() + inductors.size();
         const auto replace = [&] (int node, int plus, int minus, double gain)
         {
             m[(size_t) node] = {};
@@ -137,7 +154,7 @@ public:
         {
             const auto& a = amplifiers[i];
             replace (a.out, a.plus, a.minus, juce::MathConstants<double>::twoPi * a.bandwidth / rate);
-            rhs (a.out, capacitors.size() + i) = 1.0;
+            rhs (a.out, firstAmplifier + i) = 1.0;
             rhs (a.out, states + (size_t) a.port) = 1.0;
         }
 
@@ -148,6 +165,9 @@ public:
             m[(size_t) a.out][(size_t) a.plus] += 1.0;
             m[(size_t) a.out][(size_t) a.minus] -= 1.0;
         }
+
+        for (const auto& c : copies)
+            replace (c.node, c.source, ground, c.factor);
 
         for (const auto& d : driven)
         {
@@ -175,6 +195,14 @@ public:
                 table[i][i] -= 1.0;
         }
 
+        for (size_t i = 0; i < inductors.size(); ++i)
+        {
+            const auto& l = inductors[i];
+            auto& row = table[capacitors.size() + i];
+            difference (row, l.a, l.b, (method == trapezoidal ? -2.0 : -1.0) / (l.henries * perFarad));
+            row[capacitors.size() + i] += 1.0;
+        }
+
         for (size_t i = 0; i < ports.size(); ++i)
             difference (table[states + i], ports[i].plus, ports[i].minus, 1.0);
 
@@ -182,7 +210,7 @@ public:
         {
             // The port sees where the output would go without limits.
             const auto& a = amplifiers[i];
-            difference (table[capacitors.size() + i], a.out, ground, 1.0);
+            difference (table[firstAmplifier + i], a.out, ground, 1.0);
             table[states + (size_t) a.port][states + (size_t) a.port] -= 1.0;
         }
 
@@ -193,6 +221,8 @@ public:
 private:
     struct Resistor     { int a, b; double siemens; };
     struct Capacitor    { int a, b; double farads; };
+    struct Inductor     { int a, b; double henries; };
+    struct Copy         { int node, source; double factor; };
     struct Amplifier    { int plus, minus, out, port; double bandwidth; };
     struct Port         { int plus, minus, from, to; };
     struct IdealOpAmp   { int plus, minus, out; };
@@ -227,6 +257,8 @@ private:
     int nodes = 1, inputs = 0;
     std::vector<Resistor> resistors;
     std::vector<Capacitor> capacitors;
+    std::vector<Inductor> inductors;
+    std::vector<Copy> copies;
     std::vector<Amplifier> amplifiers;
     std::vector<IdealOpAmp> idealAmplifiers;
     std::vector<Port> ports;

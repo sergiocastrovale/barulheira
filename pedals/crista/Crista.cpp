@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Crista::Crista (ParameterState& state) : CircuitPedal (state, "crista", { "level", "tone", "gain" })
+Crista::Crista (ParameterState& state) : CircuitStage (state, "crista", { "level", "tone", "gain" })
 {
 }
 

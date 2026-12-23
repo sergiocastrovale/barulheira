@@ -3,6 +3,7 @@
 #include "Look.h"
 #include "Testing.h"
 
+using barulheira::AmpRig;
 using barulheira::Editor;
 using barulheira::PedalView;
 
@@ -21,7 +22,12 @@ void visitAll (juce::Component& c, const std::function<void (juce::Component&)>&
 std::vector<PedalView*> pedalsOf (juce::Component& c)
 {
     std::vector<PedalView*> found;
-    visitAll (c, [&found] (juce::Component& each) { if (auto* view = dynamic_cast<PedalView*> (&each)) found.push_back (view); });
+    visitAll (c, [&found] (juce::Component& each)
+    {
+        // The pictures of amps are of the same kind.
+        if (auto* view = dynamic_cast<PedalView*> (&each); view != nullptr && ! view->getPedalID().contains ("_"))
+            found.push_back (view);
+    });
     std::sort (found.begin(), found.end(), [] (auto* a, auto* b) { return a->getX() < b->getX(); });
     return found;
 }
@@ -158,16 +164,20 @@ void changingTheBoard()
     plugin.setBoard ({ "aperto", "pelo" });
     check (shown() == "aperto,pelo", "taking pedals off leaves the others in order");
 
-    // On the board: take Aperto by its edge and move it past Pelo.
+    plugin.setBoard ({ "aperto", "pelo" });
+
+    // On the board nothing happens to the order, whatever is dragged where.
     auto* aperto = pedalsOf (editor)[0];
     const auto grip = editor.board.getLocalPoint (aperto, aperto->body().getTopLeft().translated (6.0f, 6.0f));
     drag (editor.board, *aperto, editor.board, grip, grip.translated (420.0f, 0.0f));
-    check (order() == "pelo,aperto" && shown() == "pelo,aperto", "dragging a pedal changes the order: " + order());
+    check (order() == "aperto,pelo" && shown() == "aperto,pelo", "dragging a pedal leaves the order alone: " + order());
 
     // In the chain bar, which has room for every pedal there is.
     const auto icon = [&] (int i) { return editor.chain.iconBounds (i).getCentre(); };
     drag (editor.chain, editor.chain, editor.chain, icon (0), icon (1));
-    check (order() == "aperto,pelo" && shown() == "aperto,pelo", "dragging an icon changes the order: " + order());
+    check (order() == "pelo,aperto" && shown() == "pelo,aperto", "dragging an icon changes the order: " + order());
+    drag (editor.chain, editor.chain, editor.chain, icon (1), icon (0).translated (-300.0f, 0.0f));
+    check (order() == "aperto,pelo" && shown() == "aperto,pelo", "also when it is let go beyond the end: " + order());
 
     const auto click = [&] (juce::Point<float> p) { drag (editor.chain, editor.chain, editor.chain, p, p); };
     click (icon (0));
@@ -183,21 +193,29 @@ void changingTheBoard()
     check (shown() == "pelo,aperto", "pedals added by a preset or project appear");
 }
 
-/** The chain bar has room for every pedal, over the full width. */
-void chainWithEveryPedal()
+/** The chain bar has room for every pedal and three amps, over the full width. */
+void chainWithEverything()
 {
     barulheira::Plugin plugin (noPresets());
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+        plugin.setAmp (slot, "trovoada");
+
     Editor editor (plugin);
-    const auto count = plugin.getBoard().getOrder().size();
+    const auto count = plugin.getBoard().getOrder().size() + 2;
     const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (count).getRight();
     check (left > 66.0f && right > 66.0f, "IN and OUT have room");
     check (left < 100.0f && right < 100.0f, "the row spans the window");
 
     for (int i = 0; i < count; ++i)
-        check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 12.0f, "icons have room");
+        check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 9.0f, "icons have room");
 
+    juce::StringArray names;
     for (const auto& type : barulheira::pedalTypes())
-        check (juce::GlyphArrangement::getStringWidth (barulheira::Look::label (14.0f), type.name) < editor.chain.pitch() - 4.0f, "the name " + type.name + " fits under its icon");
+        names.add (type.name);
+    for (const auto& type : barulheira::ampTypes())
+        names.add (type.name);
+    for (const auto& name : names)
+        check (juce::GlyphArrangement::getStringWidth (barulheira::Look::label (12.0f), name) < editor.chain.pitch() - 3.0f, "the name " + name + " fits under its icon");
 
     check (editor.bottom.getY() == editor.chain.getBottom() && editor.bottom.getBottom() == Editor::baseHeight, "the bottom bar is below the row");
 }
@@ -245,17 +263,18 @@ void scrolling()
                 if (const auto area = board.getLocalArea (pedal, control->getBounds()); board.getLocalBounds().contains (area))
                     check (! board.getArrow (direction).getBounds().intersects (area), "arrow beside " + control->getTitle());
 
-    // A pedal held against the right side pulls the row along, until it is the last one.
+    // Dragging takes the row along, from a pedal and from the space around it, and stops at the ends.
     auto* first = pedalsOf (editor)[0];
     const auto grip = board.getLocalPoint (first, first->body().getTopLeft().translated (6.0f, 6.0f));
-    const juce::Point<float> edge ((float) board.getWidth() - 2.0f, grip.y);
-    const auto event = [&] (juce::Point<float> p) { return mouse (*first, first->getLocalPoint (&board, p), first->getLocalPoint (&board, grip)); };
-    board.mouseDown (event (grip));
-    board.mouseDrag (event (edge));
-    for (int i = 0; i < 120; ++i)
-        board.moveOn();
-    board.mouseUp (event (edge));
-    check (plugin.getBoard().getOrder().joinIntoString (",") == "bruto,neblina,pelo,feitio,fado", "dragging to the side reaches the far end: " + plugin.getBoard().getOrder().joinIntoString (","));
+    drag (board, *first, board, grip, grip.translated (-150.0f, 30.0f));
+    checkNear (leftEdge (0), start - 150.0f, 1.0, "dragging a pedal scrolls");
+    drag (board, board, board, { 600.0f, 5.0f }, { 650.0f, 5.0f });
+    checkNear (leftEdge (0), start - 100.0f, 1.0, "dragging the background too");
+    drag (board, board, board, { 1100.0f, 5.0f }, { -9000.0f, 5.0f });
+    checkNear (rightGap (4), start, 1.5, "not beyond the end");
+    drag (board, board, board, { 100.0f, 5.0f }, { 9000.0f, 5.0f });
+    checkNear (leftEdge (0), start, 1.0, "nor beyond the start");
+    check (plugin.getBoard().getOrder().joinIntoString (",") == "fado,bruto,neblina,pelo,feitio", "and the order stays");
 
     // Pedals that appear come into view, and with four there is nothing to scroll.
     plugin.dispatchPendingMessages();
@@ -302,18 +321,29 @@ void tunerWindow()
     check (! plugin.tuner.open, "closing the window ends tuning, so the sound comes back");
 }
 
-/** The board and the row below always show the same section. */
+/** The board changes with the page. The row below shows the whole chain on every page. */
 void sections()
 {
     using barulheira::Section;
     barulheira::Plugin plugin (noPresets());
     Editor editor (plugin);
+    plugin.setBoard (barulheira::Board::everyPedal());
+    plugin.dispatchPendingMessages();
     const auto order = plugin.getBoard().getOrder();
     const auto count = pedalsOf (editor).size();
     editor.board.step (1);
     editor.board.finishMoving();
     const auto firstX = pedalsOf (editor).front()->getX();
-    const auto wide = editor.chain.pitch();
+    const auto row = [&editor] { return editor.createComponentSnapshot (editor.getLocalArea (&editor.chain, editor.chain.getLocalBounds())); };
+    const auto before = row();
+    const auto same = [] (const juce::Image& a, const juce::Image& b)
+    {
+        for (int y = 0; y < a.getHeight(); ++y)
+            for (int x = 0; x < a.getWidth(); ++x)
+                if (a.getPixelAt (x, y) != b.getPixelAt (x, y))
+                    return false;
+        return a.getBounds() == b.getBounds();
+    };
 
     for (const auto section : { Section::amps, Section::cabs })
     {
@@ -321,31 +351,208 @@ void sections()
         editor.sections.getButton (section).onClick();
         check (editor.sections.getButton (section).getToggleState() && ! editor.sections.getButton (Section::pedals).getToggleState(), "the chosen icon is lit");
         check (! editor.tuner.isVisible(), "choosing a section closes the tuner");
-        check (pedalsOf (editor).empty() && ! editor.board.getArrow (1).isVisible() && ! editor.board.getArrow (-1).isVisible(), "no amps or cabinets on the board");
-        check (editor.chain.pitch() > wide, "nor in the row below");
+        check (pedalsOf (editor).empty() && ! editor.board.isVisible() && editor.rig.isVisible(), "no pedals on this page");
+        check (same (before, row()), "the row below is the same on every page");
 
-        const auto plus = editor.chain.iconBounds (0).getCentre();
-        editor.chain.mouseDown (mouse (editor.chain, plus, plus));
-        editor.chain.mouseUp (mouse (editor.chain, plus, plus));
-        check (! juce::PopupMenu::dismissAllActiveMenus(), "and nothing to add");
-        check (plugin.getBoard().getOrder() == order, "the pedals stay in the sound");
+        // It works there too.
+        const auto last = editor.chain.iconBounds (order.size() - 1).getCentre();
+        drag (editor.chain, editor.chain, editor.chain, last, editor.chain.iconBounds (0).getCentre());
+        check (plugin.getBoard().getOrder()[0] == order[order.size() - 1], "pedals can be moved from every page");
+        plugin.setBoard (order);
+        plugin.dispatchPendingMessages();
+        check (pedalsOf (editor).empty(), "a preset does not bring the pedals into view");
     }
 
-    plugin.setBoard ({ "aperto", "pelo" });
-    editor.board.update();
-    editor.chain.update();
-    check (pedalsOf (editor).empty(), "a preset does not bring the pedals into view");
-    plugin.setBoard (order);
-    editor.board.update();
-    editor.chain.update();
     editor.sections.getButton (Section::pedals).onClick();
     check (pedalsOf (editor).size() == count, "the pedals are back");
 
+    editor.board.step (-1);
     editor.board.step (1);
     editor.board.finishMoving();
     editor.setSection (Section::amps);
     editor.setSection (Section::pedals);
     check (pedalsOf (editor).front()->getX() == firstX, "where they were");
+
+    // The eye goes to the pedal, from any page.
+    for (int i = 0; i < order.size(); ++i)
+    {
+        editor.setSection (i % 2 == 0 ? Section::amps : Section::pedals);
+        const auto eye = editor.chain.showBounds (i).getCentre();
+        drag (editor.chain, editor.chain, editor.chain, eye, eye);
+        editor.board.finishMoving();
+        const auto shown = pedalsOf (editor);
+        check (shown.size() == count && editor.sections.getButton (Section::pedals).getToggleState(), "the eye opens the pedals page");
+
+        if (shown.size() == count)
+        {
+            const auto box = editor.board.getLocalArea (shown[(size_t) i], shown[(size_t) i]->body());
+            check (box.getX() >= 0.0f && box.getRight() <= (float) editor.board.getWidth(), "and brings " + order[i] + " into view");
+        }
+
+        check ((*plugin.params.getRawParameterValue (order[i] + "_on") > 0.5f) == (order[i] == "aperto"), "without switching it");
+    }
+}
+
+/** The eye and the x are apart from each other and in reach of the mouse, also on the narrowest icon. */
+void rowButtons()
+{
+    barulheira::Plugin plugin (noPresets());
+
+    for (const auto& board : { barulheira::Board::everyPedal(), juce::StringArray { "turbina" }, juce::StringArray { "pelo", "turbina" } })
+    {
+        plugin.setBoard (board);
+        Editor editor (plugin);
+        auto& chain = editor.chain;
+
+        for (int i = 0; i < board.size(); ++i)
+        {
+            const auto cross = chain.removeBounds (i), eye = chain.showBounds (i), icon = chain.iconBounds (i);
+            check (eye.getRight() < cross.getX(), "the eye and the x of " + board[i] + " do not touch");
+            check (cross.getY() >= 0.0f && icon.getX() - eye.getX() < 20.0f && cross.getRight() - icon.getRight() < 20.0f, "both sit at the corners of " + board[i]);
+
+            chain.mouseMove (mouse (chain, icon.getCentre(), icon.getCentre()));
+            chain.mouseMove (mouse (chain, cross.getCentre(), cross.getCentre()));
+            check (chain.getTooltip().startsWith ("Remove"), "x of " + board[i] + ": " + chain.getTooltip());
+            chain.mouseMove (mouse (chain, eye.getCentre(), eye.getCentre()));
+            check (chain.getTooltip().startsWith ("Show"), "eye of " + board[i] + ": " + chain.getTooltip());
+        }
+    }
+}
+
+/** Amps stand together in a frame in the row and move as one. */
+void ampsInTheRow()
+{
+    barulheira::Plugin plugin (noPresets());
+    plugin.setBoard ({ "aperto", "amps", "neblina" });
+    plugin.setAmp (AmpRig::left, "trovoada");
+    Editor editor (plugin);
+    auto& chain = editor.chain;
+    const auto order = [&] { plugin.dispatchPendingMessages(); return plugin.getBoard().getOrder().joinIntoString (","); };
+    const auto icon = [&] (int i) { return chain.iconBounds (i).getCentre(); };
+    const auto press = [&] (juce::Point<float> from, juce::Point<float> to) { drag (chain, chain, chain, from, to); };
+    const auto isOn = [&] (const juce::String& id) { return *plugin.params.getRawParameterValue (id + "_on") > 0.5f; };
+
+    // Icons now: Aperto, left amp, centre amp, Neblina.
+    const auto frame = chain.frameBounds();
+    check (frame.contains (chain.iconBounds (1)) && frame.contains (chain.iconBounds (2)), "the frame holds both amps");
+    check (! frame.intersects (chain.iconBounds (0)) && ! frame.intersects (chain.iconBounds (3)), "and no pedal");
+
+    press (icon (1), icon (0).translated (-60.0f, 0.0f));
+    check (order() == "amps,aperto,neblina", "dragging one amp moves them all: " + order());
+    const auto edge = chain.frameBounds().getTopLeft().translated (3.0f, chain.frameBounds().getHeight() - 4.0f);
+    press (edge, icon (3).translated (200.0f, 0.0f));
+    check (order() == "aperto,neblina,amps", "so does dragging the frame: " + order());
+    press (icon (0), icon (2));
+    check (order() == "neblina,aperto,amps" || order() == "neblina,amps,aperto", "a pedal never ends up between two amps: " + order());
+    plugin.setBoard ({ "aperto", "amps", "neblina" });
+    order();
+
+    press (icon (1), icon (1));
+    check (! isOn ("left") && isOn ("centre"), "a click switches one amp");
+    press (icon (1), icon (1));
+    check (isOn ("left"), "and on again");
+
+    const auto button = [&] (juce::Rectangle<float> (barulheira::ChainBar::*bounds) (int) const, int index)
+    {
+        chain.mouseMove (mouse (chain, icon (index), icon (index)));
+        const auto at = (chain.*bounds) (index).getCentre();
+        press (at, at);
+    };
+    button (&barulheira::ChainBar::showBounds, 1);
+    check (editor.rig.isVisible() && editor.sections.getButton (barulheira::Section::amps).getToggleState() && editor.rig.getChosen() == AmpRig::left, "the eye goes to the amp");
+    button (&barulheira::ChainBar::removeBounds, 1);
+    check (order() == "aperto,amps,neblina" && plugin.getAmps().get()[AmpRig::left].amp.isEmpty(), "x takes one amp out");
+    button (&barulheira::ChainBar::removeBounds, 1);
+    check (order() == "aperto,neblina" && chain.frameBounds().isEmpty(), "with the last amp their place goes too: " + order());
+}
+
+/** One large slot and two small ones, on both pages. */
+void ampPages()
+{
+    using barulheira::Section;
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    auto& rig = editor.rig;
+    const auto click = [&] (juce::Point<float> p) { drag (rig, rig, rig, p, p); };
+    const auto update = [&] { plugin.dispatchPendingMessages(); };
+
+    editor.setSection (Section::amps);
+    check (rig.getChosen() == AmpRig::centre && rig.getAmp (AmpRig::centre) != nullptr && rig.getAmp (AmpRig::left) == nullptr, "a new project shows its amp in the centre");
+    check (rig.getList (AmpRig::centre).getButtonText() == "Trovoada" && rig.getList (AmpRig::left).getButtonText() == "Empty", "the lists tell what is loaded");
+    plugin.setAmp (AmpRig::left, "trovoada");
+    update();
+    check (rig.getAmp (AmpRig::left) != nullptr, "an amp that was added appears");
+
+    for (const auto section : { Section::amps, Section::cabs })
+    {
+        editor.setSection (section);
+        const auto page = section == Section::amps ? juce::String (" of the amps") : juce::String (" of the cabinets");
+
+        for (const auto chosen : { AmpRig::left, AmpRig::right, AmpRig::centre })
+        {
+            click (rig.pictureBounds (chosen).getCentre());
+            check (rig.getChosen() == chosen, "a click makes a slot large, " + AmpRig::slotID (chosen) + page);
+
+            for (int slot = 0; slot < AmpRig::slots; ++slot)
+            {
+                const auto picture = rig.pictureBounds (slot);
+                const auto list = rig.getList (slot).getBounds().toFloat();
+                check (rig.getLocalBounds().toFloat().contains (picture) && rig.getLocalBounds().toFloat().contains (list), "slot " + juce::String (slot) + " is on the page" + page);
+                check (picture.getBottom() < list.getY(), "the list is below the picture" + page);
+                check (slot == chosen || picture.getWidth() < 0.6f * rig.pictureBounds (chosen).getWidth(), "the others are small" + page);
+                if (slot > 0)
+                    check (rig.pictureBounds (slot - 1).getRight() < picture.getX() && rig.getList (slot - 1).getRight() < list.getX(), "left, centre and right stay in order" + page);
+            }
+
+            // Nothing covers anything else.
+            std::vector<juce::Component*> parts;
+            for (auto* child : rig.getChildren())
+                if (child->isVisible() && dynamic_cast<PedalView*> (child) == nullptr)
+                    parts.push_back (child);
+            for (auto* a : parts)
+                for (auto* b : parts)
+                    check (a == b || ! a->getBounds().intersects (b->getBounds()), "controls do not overlap" + page);
+        }
+    }
+
+    // The large amp works.
+    editor.setSection (Section::amps);
+    rig.choose (AmpRig::left);
+    auto* amp = rig.getAmp (AmpRig::left);
+    auto knobs = 0, toggles = 0;
+    for (auto* child : amp->getChildren())
+    {
+        check (amp->body().contains (child->getBounds().toFloat().getCentre()), "control is on the amp");
+        knobs += dynamic_cast<barulheira::Knob*> (child) != nullptr;
+
+        if (auto* toggle = dynamic_cast<barulheira::Toggle*> (child))
+        {
+            ++toggles;
+            if (toggle->getTitle() == "Left On")
+            {
+                toggle->setToggleState (false, juce::sendNotificationSync);
+                check (*plugin.params.getRawParameterValue ("left_on") < 0.5f && *plugin.params.getRawParameterValue ("centre_on") > 0.5f, "Power switches the slot");
+            }
+        }
+        if (auto* knob = dynamic_cast<barulheira::Knob*> (child); knob != nullptr && knob->getTitle().endsWith ("Presence"))
+        {
+            knob->setValue (81.0, juce::sendNotificationSync);
+            checkNear (*plugin.params.getRawParameterValue ("left_trovoada_presence"), 81.0, 0.5, "a knob of the left amp");
+            checkNear (*plugin.params.getRawParameterValue ("centre_trovoada_presence"), 40.0, 0.5, "leaves the centre amp alone");
+        }
+    }
+    check (knobs == 6 && toggles == 2, "six knobs and two switches");
+
+    // The page of the cabinets keeps the slot.
+    editor.setSection (Section::cabs);
+    check (rig.getChosen() == AmpRig::left && rig.getList (AmpRig::left).getButtonText() == "4x12 Vintage 30", "cabinets share the chosen slot");
+    check (! rig.getList (AmpRig::right).isEnabled(), "a slot without an amp has no cabinet");
+    plugin.setCab (AmpRig::left, {});
+    update();
+    check (rig.getList (AmpRig::left).getButtonText() == "No cabinet", "no cabinet is shown as such");
+    plugin.setAmp (AmpRig::left, {});
+    update();
+    check (rig.getAmp (AmpRig::left) == nullptr, "an amp that was removed is gone");
 }
 
 void bottomBar()
@@ -376,11 +583,14 @@ void editorChecks (double)
     sizes();
     controlsMoveParameters();
     changingTheBoard();
-    chainWithEveryPedal();
+    chainWithEverything();
+    ampsInTheRow();
+    ampPages();
     scrolling();
     leverSwitch();
     tunerWindow();
     sections();
+    rowButtons();
     bottomBar();
 }
 
@@ -405,7 +615,7 @@ int saveScreenshots (const juce::File& folder)
     auto ok = true;
 
     // Something to see on the meters.
-    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } });
+    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "output", -14.0f } });
     auto& plugin = rig.plugin;
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
@@ -441,9 +651,32 @@ int saveScreenshots (const juce::File& folder)
 
     {
         Editor editor (plugin);
-        editor.setSection (barulheira::Section::amps);
-        ok = ok && savePng (editor, folder.getChildFile ("amps.png"));
+        const auto spot = editor.chain.iconBounds (9).getCentre();
+        editor.chain.mouseMove (mouse (editor.chain, spot, spot));
+        ok = ok && savePng (editor, folder.getChildFile ("row.png"));
     }
+
+    for (const auto scale : { 0.5f, 1.0f, 1.5f })
+    {
+        const auto name = [scale] (const char* page) { return juce::String (page) + "_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"; };
+        plugin.setUiScale (scale);
+        Editor editor (plugin);
+        editor.setSection (barulheira::Section::amps);
+        ok = ok && savePng (editor, folder.getChildFile (name ("amps")));
+        editor.setSection (barulheira::Section::cabs);
+        ok = ok && savePng (editor, folder.getChildFile (name ("cabs")));
+        plugin.setAmp (AmpRig::left, "trovoada");
+        plugin.setAmp (AmpRig::right, "trovoada");
+        plugin.setCab (AmpRig::right, {});
+        plugin.dispatchPendingMessages();
+        editor.rig.choose (AmpRig::left);
+        ok = ok && savePng (editor, folder.getChildFile (name ("cabs_three")));
+        editor.setSection (barulheira::Section::amps);
+        ok = ok && savePng (editor, folder.getChildFile (name ("amps_three")));
+        plugin.setAmp (AmpRig::left, {});
+        plugin.setAmp (AmpRig::right, {});
+    }
+    plugin.setUiScale (1.0f);
 
     for (const auto& board : { juce::StringArray(), juce::StringArray { "pelo" } })
     {

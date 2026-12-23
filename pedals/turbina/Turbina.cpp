@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Turbina::Turbina (ParameterState& state) : CircuitPedal (state, "turbina", { "rate", "regen" })
+Turbina::Turbina (ParameterState& state) : CircuitStage (state, "turbina", { "rate", "regen" })
 {
 }
 

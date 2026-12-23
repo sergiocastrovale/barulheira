@@ -11,7 +11,7 @@ namespace barulheira
 /** The reverb of Neblina: only the wet signal, stereo in and out.
 
     It follows the manual of the Strymon blueSky V2 in what every control does. The algorithms of that
-    pedal are not public, these are our own. docs/neblina.md has the numbers and where they come from.
+    pedal are not public, these are our own. docs/pedals/neblina.md has the numbers and where they come from.
 */
 class Reverb
 {

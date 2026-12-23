@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-enum class Icon { pedals, amps, cabs, tuner, mono, stereo };
+enum class Icon { pedals, amps, cabs, tuner, mono, stereo, eye };
 
 /** Draws an icon as lines in the current colour. */
 void drawIcon (juce::Graphics&, Icon, juce::Rectangle<float> area);

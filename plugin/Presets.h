@@ -1,5 +1,7 @@
 #pragma once
 
+#include "AmpRig.h"
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include <map>
@@ -11,7 +13,8 @@ class Plugin;
 
 /** Factory presets, and the user's own presets as files in a folder.
 
-    A preset holds the board, every pedal's knobs, gate, doubler and output level. It leaves alone what
+    A preset holds the board, the amps with their cabinets, every knob, gate, doubler and output level. Of an impulse
+    response it only keeps where the file is, so nobody passes on a bought one by accident. It leaves alone what
     belongs to the guitar and the audio interface: input level, mono/stereo and the tuner reference.
 */
 class Presets
@@ -33,6 +36,8 @@ public:
     /** Factory presets first, then the user's in alphabetical order. Looks at the folder again. */
     std::vector<Entry> getEntries() const;
 
+    /** Fails if the preset cannot be read. If only the file of a cabinet is missing, everything else is loaded, and the
+        result tells which file it was. */
     juce::Result load (const Entry&);
     /** Loads the next (+1) or previous (-1) preset, going round at the ends. */
     juce::Result step (int direction);
@@ -63,6 +68,8 @@ private:
     {
         juce::StringArray board;
         std::map<juce::String, float> values;   // in the parameters' own units; what is missing gets its default
+        AmpRig::Choices amps {};
+        juce::String missingFile {};
     };
 
     static juce::Result read (const juce::File&, Preset&);

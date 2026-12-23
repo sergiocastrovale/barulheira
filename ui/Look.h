@@ -10,6 +10,9 @@ const juce::Colour floor  { 0xff1a1b1e }, strip { 0xff202125 }, raised { 0xff2b2
                    text   { 0xffe9e8e4 }, dim   { 0xff94979e }, accent { 0xffff8a3c }, good { 0xff74d190 }, bad { 0xffff5a4a };
 }
 
+/** What pedals and amps stand on: a pool of light in the middle of the dark. */
+juce::Image makeBackdrop (int width, int height);
+
 /** Fonts and flat controls. Everything photographic is in Controls.h. */
 class Look final : public juce::LookAndFeel_V4
 {

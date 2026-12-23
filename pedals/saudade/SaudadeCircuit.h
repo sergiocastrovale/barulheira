@@ -10,7 +10,7 @@ namespace barulheira
     Electro-Harmonix states that it is based on the Deluxe Memory Man and publishes no schematic, so
     the filters, the compander and the feedback path are those of the Deluxe Memory Man, with the part
     numbers of the TotalRecall trace. The delay chips and the delay range are those of the Memory Toy.
-    docs/saudade.md tells what comes from where. tests/spice/saudade.py holds the filters for ngspice.
+    docs/pedals/saudade.md tells what comes from where. tests/spice/saudade.py holds the filters for ngspice.
 */
 class SaudadeCircuit
 {

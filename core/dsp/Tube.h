@@ -1,0 +1,210 @@
+#pragma once
+
+#include "Section.h"
+
+/** Vacuum tubes for the circuit solver. */
+namespace barulheira::dsp::circuit
+{
+/** The law that every tube current here follows: gain * (ln (1 + exp (sharpness * volts)) / sharpness) ^ exponent.
+
+    Nothing below zero volts, a power law above, and a soft bend between the two. That takes four slow
+    functions, so it is read from a table of cubic pieces instead. Beyond the table it goes on as a straight line.
+*/
+class TubeCurve
+{
+public:
+    TubeCurve (double gain, double sharpness, double exponent, double lowestVolts, double highestVolts)
+        : lowest (lowestVolts), perVolt ((double) pieces / (highestVolts - lowestVolts))
+    {
+        const auto exact = [&] (double volts)
+        {
+            const auto x = sharpness * volts;
+            const auto soft = (x > 30.0 ? x : std::log1p (std::exp (x))) / sharpness, share = x > 30.0 ? 1.0 : 1.0 / (1.0 + std::exp (-x));
+            const auto value = gain * std::pow (soft, exponent);
+            return std::pair (value, exponent * value / soft * share / perVolt);
+        };
+
+        for (size_t i = 0; i < pieces; ++i)
+        {
+            const auto [a, da] = exact (lowest + (double) i / perVolt);
+            const auto [b, db] = exact (lowest + (double) (i + 1) / perVolt);
+            piece[i] = { a, da, 3.0 * (b - a) - 2.0 * da - db, 2.0 * (a - b) + da + db };
+        }
+    }
+
+    struct Point { Pair value, slope; };
+
+    forcedinline Point operator() (Pair volts) const
+    {
+        const auto x = (volts - Pair (lowest)) * Pair (perVolt), inside = min (max (x, Pair (0.0)), Pair ((double) pieces - 1.0e-6));
+
+        size_t left, right;
+        const auto t = inside - inside.whole (left, right), t2 = t * t;
+
+        Pair a, b, c, d;
+        Pair::loadCrossed (piece[left].data(), piece[right].data(), a, b);
+        Pair::loadCrossed (piece[left].data() + 2, piece[right].data() + 2, c, d);
+
+        const auto slope = b + Pair (2.0) * c * t + Pair (3.0) * d * t2;
+        return { a + b * t + (c + d * t) * t2 + slope * (x - inside), slope * Pair (perVolt) };
+    }
+
+private:
+    static constexpr size_t pieces = 1024;
+
+    double lowest, perVolt;
+    std::array<std::array<double, 4>, pieces> piece;
+};
+
+//==============================================================================
+/** A kind of triode, after Dempwolf and Zoelzer, "A physically-motivated triode model for circuit simulations" (DAFx-11). */
+struct TriodeType
+{
+    TubeCurve cathode, grid;
+    double mu, gridLeak;                    // amplification factor; the grid current that is always there, in amperes
+
+    /** ECC83 / 12AX7, a tube they measured. */
+    static const TriodeType& ecc83()
+    {
+        static const TriodeType type { { 2.242e-3, 3.4, 1.26, -12.0, 20.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 103.2, 8.025e-8 };
+        return type;
+    }
+};
+
+/** Ports: grid to cathode, and plate to cathode. */
+struct Triode
+{
+    static constexpr size_t ports = 2;
+
+    explicit Triode (const TriodeType& t) : type (&t) {}
+
+    forcedinline void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        const auto perPlateVolt = Pair (1.0 / type->mu);
+        const auto all = type->cathode (v[0] + v[1] * perPlateVolt), grid = type->grid (v[0]);
+        s.current[0] = grid.value + Pair (type->gridLeak);
+        s.current[1] = all.value - s.current[0];
+        s.slope[0][0] = grid.slope;
+        s.slope[0][1] = Pair (0.0);
+        s.slope[1][0] = all.slope - grid.slope;
+        s.slope[1][1] = all.slope * perPlateVolt;
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    const TriodeType* type;
+};
+
+/** Only the grid of a triode, as the load of the stage before it. See NextGrid. */
+struct TriodeGrid
+{
+    static constexpr size_t ports = 1;
+
+    forcedinline void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto grid = type->grid (v[0] * Pair (share));
+        s.current[0] = grid.value + Pair (type->gridLeak);
+        s.slope[0][0] = grid.slope * Pair (share);
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    const TriodeType* type;
+    double share;
+};
+
+/** What a stage has to know about the tube that it drives, when that tube belongs to the next section.
+
+    Its cathode and its plate move along with its grid. Both are known from the last step only, and using them
+    as they were would make the circuit oscillate. So most of the movement is predicted from the grid itself,
+    and only the rest comes one step late.
+*/
+struct NextGrid
+{
+    double follow, gain;                    // expected movement of the cathode and, downwards, of the plate per volt at the grid
+
+    TriodeGrid device (const TriodeType& type) const            { return { &type, 1.0 - follow }; }
+
+    /** The node that the grid current flows to. The other end of the port. */
+    Pair cathode (Pair grid, Pair actual) const                 { return (actual - grid * Pair (follow)) * Pair (1.0 / (1.0 - follow)); }
+
+    /** The node at the far end of the capacitance between grid and plate, which has to be made larger. */
+    Pair plate (Pair grid, Pair actual) const                   { return (actual + grid * Pair (gain)) * Pair (1.0 / (1.0 + gain)); }
+    double capacitance (double farads) const                    { return farads * (1.0 + gain); }
+};
+
+//==============================================================================
+/** A kind of power pentode. The current that leaves the cathode follows the voltages of both grids and a little of
+    the anode, and an anode at low voltage leaves more of it to the screen. Fitted to data sheets. */
+struct PentodeType
+{
+    TubeCurve cathode, grid;
+    double muScreen, muAnode;               // how much weaker than the control grid they act
+    double share;                           // of the current that reaches the anode at most
+    double kneePerDrive, knee;              // how fast the anode gets it, per volt: with much current, and always
+
+    /** Philips data sheet of January 1969. Its grid current is not in there, so that part is an estimate. */
+    static const PentodeType& el34()
+    {
+        static const PentodeType type { { 1.535e-3, 0.1324, 1.664, -80.0, 100.0 }, { 6.0e-4, 6.0, 1.5, -6.0, 40.0 }, 11.39, 155.2, 0.916, 2.123e-3, 0.01251 };
+        return type;
+    }
+};
+
+/** Any number of equal pentodes in parallel, with their cathodes at ground. Ports: anode and screen, both to ground.
+    The section before knows the voltage of the control grid, so that is no port. */
+struct Pentodes
+{
+    static constexpr size_t ports = 2;
+
+    Pentodes (const PentodeType& t, double number) : type (&t), count (number) {}
+
+    forcedinline void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        const auto zero = Pair (0.0), one = Pair (1.0);
+        const auto perAnode = Pair (1.0 / type->muAnode), perScreen = Pair (1.0 / type->muScreen);
+        const auto drive = grid + v[1] * perScreen + v[0] * perAnode;
+        const auto all = type->cathode (drive);
+
+        const auto anode = max (v[0], zero), slow = anode * Pair (type->knee * type->knee), fast = max (drive * Pair (type->kneePerDrive), zero);
+        const auto open = anode * (fast + slow), below = one / (one + open), part = Pair (type->share) * open * below;
+        const auto partPerOpen = Pair (type->share) * below * below, partPerDrive = partPerOpen * anode * Pair (type->kneePerDrive);
+
+        // The transformer can push an anode far below zero. There it gets nothing, however far that is.
+        const auto positive = max (withSign (one, v[0]), zero);
+
+        const auto scale = Pair (count), perDrive = scale * (all.slope * part + all.value * partPerDrive);
+        const auto current = scale * all.value, total = scale * all.slope;
+        s.current[0] = current * part;
+        s.current[1] = current - s.current[0];
+        s.slope[0][0] = perDrive * perAnode + current * partPerOpen * (fast + slow + slow) * positive;
+        s.slope[0][1] = perDrive * perScreen;
+        s.slope[1][0] = total * perAnode - s.slope[0][0];
+        s.slope[1][1] = total * perScreen - s.slope[0][1];
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    const PentodeType* type;
+    double count;
+    Pair grid { 0.0 };
+};
+
+/** The control grids of those pentodes, as the load of the stage before. Port: grid to ground. */
+struct PentodeGrids
+{
+    static constexpr size_t ports = 1;
+
+    forcedinline void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        const auto grid = type->grid (v[0]);
+        s.current[0] = grid.value * Pair (count);
+        s.slope[0][0] = grid.slope * Pair (count);
+    }
+
+    void limit (Pair*, const Pair*) const {}
+
+    const PentodeType* type;
+    double count;
+};
+}

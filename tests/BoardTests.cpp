@@ -4,7 +4,8 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" }, everyPedal { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "enxame", "turbina", "espiral", "saudade", "neblina", "feitio" };
+const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" }, everyPedal { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "enxame", "turbina", "espiral", "saudade", "neblina", "feitio" },
+                        newBoard { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "enxame", "amps", "turbina", "espiral", "saudade", "neblina", "feitio" };
 
 const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "pelo_on", 1.0f } };
 
@@ -118,7 +119,7 @@ void checksAt (double rate)
     sleeping (rate);
     robustness ({}, rate, { { "mono", 0.0f }, { "input", 24.0f }, { "output", 24.0f }, { "doubler_on", 1.0f }, { "pelo_on", 1.0f }, { "pelo_volume", 100.0f },
                             { "aperto_boost_on", 1.0f }, { "aperto_boost", 24.0f }, { "aperto_bass", 12.0f } });
-    blockSizeIndependence ({}, rate, { { "mono", 0.0f }, { "pelo_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "aperto_boost_on", 1.0f } }, 1.0e-6);
+    blockSizeIndependence ({}, rate, { { "mono", 0.0f }, { "pelo_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "aperto_boost_on", 1.0f } }, 4.0e-6);     // the amp makes the rounding of the pedals before it louder
 }
 
 //==============================================================================
@@ -175,7 +176,7 @@ void monoToStereo()
 void realtimeSafety()
 {
     Rig rig ({}, 48000.0, 2, 256, {});
-    const std::vector<juce::StringArray> boards { everyPedal, { "pelo" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
+    const std::vector<juce::StringArray> boards { newBoard, { "pelo" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
     juce::MidiBuffer midi;
     AllocationCounter::count = 0;
 
@@ -259,7 +260,8 @@ void savedState()
 void newInstance()
 {
     Rig rig ({}, 48000.0, 2, 512, {});
-    check (rig.plugin.getBoard().getOrder() == everyPedal, "a new instance has every pedal");
+    check (rig.plugin.getBoard().getOrder() == newBoard, "a new instance has every pedal and an amp");
+    check (rig.plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && rig.plugin.getAmps().get()[barulheira::AmpRig::centre].amp == "trovoada", "one amp, in the centre");
     for (const auto& id : everyPedal)
         check ((rig.parameter (id + "_on").getValue() > 0.5f) == (id == "aperto"), "only Aperto is on, not " + id);
     check (rig.plugin.presets.getCurrentName() == "Default" && ! rig.plugin.presets.isModified(), "a new instance is the Default preset");
@@ -277,9 +279,9 @@ void pluginChecks (double)
 
 void cost (double)
 {
-    processingCost ({}, "whole board", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "quimera_on", 1.0f },
-                                                     { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 90.0);
-    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f } }, 0.7);
+    processingCost ({}, "whole board with one amp", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "quimera_on", 1.0f },
+                                                     { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 100.0);
+    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "centre_on", 0.0f } }, 0.8);
 }
 }
 

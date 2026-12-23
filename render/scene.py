@@ -678,4 +678,5 @@ def main():
         sprite(lit, geo.LED_MID, geo.LED_PX, "led_on.png")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AbismoCircuit.h"
-#include "CircuitPedal.h"
+#include "CircuitStage.h"
 
 namespace barulheira
 {

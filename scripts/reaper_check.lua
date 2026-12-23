@@ -83,7 +83,7 @@ local function main()
 
   -- Swap the pedals inside the saved state. Both orders have the same length, so nothing else moves.
   local _, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
-  local before, after = 'board="aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,enxame,turbina,espiral,saudade,neblina,feitio"', 'board="feitio,neblina,saudade,espiral,turbina,enxame,pelo,bruto,ferrugem,fado,quimera,crista,abismo,aperto"'
+  local before, after = 'board="aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,enxame,amps,turbina,espiral,saudade,neblina,feitio"', 'board="feitio,neblina,saudade,espiral,turbina,amps,enxame,pelo,bruto,ferrugem,fado,quimera,crista,abismo,aperto"'
   local state, swapped = decode(chunk):gsub(before, after)
   if swapped ~= 1 then return say("FAIL no board in the saved state") end
   reaper.TrackFX_SetNamedConfigParm(track, fx, "vst_chunk", encode(state))

@@ -90,7 +90,7 @@ private:
         output.setOhms (volumeBottom, 100.0e3 * audioTaper (c.volume));
     }
 
-    // LM308 with 30 pF, read from the curves of its data sheet. docs/ferrugem.md tells how.
+    // LM308 with 30 pF, read from the curves of its data sheet. docs/pedals/ferrugem.md tells how.
     static constexpr double bandwidth = 420.0e3, risingSpeed = 0.20e6, fallingSpeed = 0.28e6;       // Hz, volts per second
     static constexpr double openLoopGain = 316.0e3, compensation = 100.0e-12;                       // only the ratio to the current counts
     static constexpr double bend = 0.63, room = 0.7;    // volts that the clamping diodes need, and what stays between the output and the supply

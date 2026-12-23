@@ -32,8 +32,23 @@ ParameterState::ParameterLayout allParameters()
         layout.add (list.take());
     }
 
+    std::vector<ParameterList> amps;
+    AmpRig::addParameters (amps);
+
+    for (auto& list : amps)
+        layout.add (list.take());
+
     return layout;
 }
+
+/** The properties of a slot in a saved project. */
+struct SlotProperties
+{
+    explicit SlotProperties (int slot)
+        : amp (AmpRig::slotID (slot) + "_amp"), cab (AmpRig::slotID (slot) + "_cab"), path (AmpRig::slotID (slot) + "_file"), sound (AmpRig::slotID (slot) + "_sound") {}
+
+    juce::Identifier amp, cab, path, sound;
+};
 }
 //==============================================================================
 void TunerFeed::push (const float* samples, int count)
@@ -60,8 +75,7 @@ Plugin::Plugin (juce::File presetFolder)
       board (params)
 {
     params.state.setProperty (property::version, 1, nullptr);
-    params.state.setProperty (property::board, Board::everyPedal().joinIntoString (","), nullptr);
-    readBoardFromState();
+    setBoard (Board::withAmps (Board::everyPedal()), AmpRig::ofNewProject());
     presets.setCurrentByName (Presets::defaultName);
 }
 
@@ -80,21 +94,113 @@ bool Plugin::isBusesLayoutSupported (const BusesLayout& layouts) const
 }
 
 //==============================================================================
-void Plugin::setBoard (const juce::StringArray& pedalIDs)
+void Plugin::setBoard (juce::StringArray ids, const AmpRig::Choices& choices)
 {
-    board.setOrder (pedalIDs);
-    params.state.setProperty (property::board, board.getOrder().joinIntoString (","), nullptr);
+    auto& amps = board.getAmps();
+    amps.set (choices);
+
+    if (amps.isEmpty())
+        ids.removeString (AmpRig::id);
+    else
+        ids = Board::withAmps (ids);
+
+    board.setOrder (ids);
+    writeBoardToState();
+    boardChanged();
+}
+
+void Plugin::setBoard (const juce::StringArray& ids)        { setBoard (ids, ids.contains (AmpRig::id) ? getAmps().get() : AmpRig::Choices()); }
+void Plugin::setAmps (const AmpRig::Choices& choices)       { setBoard (board.getOrder(), choices); }
+
+void Plugin::setAmp (int slot, const juce::String& ampID)
+{
+    auto choices = getAmps().get();
+    auto& choice = choices[(size_t) slot];
+    const auto* type = findAmpType (ampID);
+
+    if (type == nullptr)
+        choice = {};
+    else if (choice.amp.isEmpty())
+        choice = { ampID, type->cab, nullptr };
+    else
+        choice.amp = ampID;
+
+    setAmps (choices);
+}
+
+void Plugin::setCab (int slot, const juce::String& cabID)
+{
+    auto choices = getAmps().get();
+    choices[(size_t) slot].cab = cabID;
+    choices[(size_t) slot].file = nullptr;
+    setAmps (choices);
+}
+
+juce::Result Plugin::loadCabFile (int slot, const juce::File& file)
+{
+    juce::String why;
+    auto choices = getAmps().get();
+    choices[(size_t) slot].cab = CabFile::cabID;
+    choices[(size_t) slot].file = CabFile::read (file, why);
+
+    if (choices[(size_t) slot].file == nullptr)
+        return juce::Result::fail (why);
+
+    setAmps (choices);
+    return juce::Result::ok();
+}
+
+void Plugin::boardChanged()
+{
     setLatencySamples (board.getLatency());
     updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
     sendChangeMessage();
 }
 
+void Plugin::writeBoardToState()
+{
+    params.state.setProperty (property::board, board.getOrder().joinIntoString (","), nullptr);
+
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+    {
+        const SlotProperties names (slot);
+        const auto& choice = getAmps().get()[(size_t) slot];
+        params.state.setProperty (names.amp, choice.amp, nullptr);
+        params.state.setProperty (names.cab, choice.cab, nullptr);
+
+        // The project keeps the sound of the file too, so it opens on a computer that does not have it.
+        if (choice.file != nullptr)
+        {
+            if (params.state[names.path].toString() != choice.file->path || ! params.state.hasProperty (names.sound))
+                params.state.setProperty (names.sound, choice.file->toText(), nullptr);
+
+            params.state.setProperty (names.path, choice.file->path, nullptr);
+        }
+        else
+        {
+            params.state.removeProperty (names.path, nullptr);
+            params.state.removeProperty (names.sound, nullptr);
+        }
+    }
+}
+
 void Plugin::readBoardFromState()
 {
     const auto saved = params.state.getPropertyPointer (property::board);
-    board.setOrder (saved != nullptr ? juce::StringArray::fromTokens (saved->toString(), ",", {}) : Board::everyPedal());
-    setLatencySamples (board.getLatency());
-    sendChangeMessage();
+    auto ids = saved != nullptr ? juce::StringArray::fromTokens (saved->toString(), ",", {}) : Board::everyPedal();
+    AmpRig::Choices choices;        // a project from before there were amps has none
+
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+    {
+        const SlotProperties names (slot);
+        auto& choice = choices[(size_t) slot];
+        choice = { params.state[names.amp].toString(), params.state[names.cab].toString(), nullptr };
+
+        if (params.state.hasProperty (names.sound))
+            choice.file = CabFile::fromText (params.state[names.sound].toString(), params.state[names.path].toString());
+    }
+
+    setBoard (ids, choices);
 }
 
 //==============================================================================

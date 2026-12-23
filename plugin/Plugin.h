@@ -39,7 +39,7 @@ private:
 };
 
 //==============================================================================
-/** The plugin: input level, gate, pedalboard, doubler, output level. */
+/** The plugin: input level, gate, pedalboard with amps, doubler, output level. */
 class Plugin final : public juce::AudioProcessor,
                      public juce::ChangeBroadcaster     // when the board or the preset changed
 {
@@ -52,7 +52,19 @@ public:
     TunerFeed tuner;
 
     const Board& getBoard() const                               { return board; }
-    void setBoard (const juce::StringArray& pedalIDs);
+    /** Pedals and the place of the amps, first to last. Without that place, all amps go. */
+    void setBoard (const juce::StringArray& ids);
+
+    const AmpRig& getAmps() const                               { return board.getAmps(); }
+    /** The first amp gets a place on the board, and the last one gives it back. */
+    void setAmps (const AmpRig::Choices&);
+    void setBoard (juce::StringArray ids, const AmpRig::Choices&);
+
+    /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. */
+    void setAmp (int slot, const juce::String& ampID);
+    /** An empty ID stands for no cabinet. */
+    void setCab (int slot, const juce::String& cabID);
+    juce::Result loadCabFile (int slot, const juce::File&);
 
     float getUiScale() const;
     void setUiScale (float);
@@ -89,6 +101,8 @@ private:
     void processChunk (juce::AudioBuffer<float>&, const Transport&);
     Transport readTransport() const;
     void readBoardFromState();
+    void writeBoardToState();
+    void boardChanged();
 
     const std::atomic<float>& raw (const char* id) const        { return *params.getRawParameterValue (id); }
 

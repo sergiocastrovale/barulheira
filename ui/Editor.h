@@ -3,6 +3,8 @@
 #include "BoardView.h"
 #include "BottomBar.h"
 #include "ChainBar.h"
+#include "RigView.h"
+#include "SectionBar.h"
 #include "TopStrip.h"
 #include "TunerView.h"
 
@@ -27,6 +29,8 @@ public:
     void setTunerOpen (bool);
     /** Shows pedals, amps or cabinets. Closes the tuner, which would cover them. */
     void setSection (Section);
+    /** Goes to the page with this pedal and scrolls to it, or to the amp in the slot with this ID. */
+    void show (const juce::String& id);
 
     /** One round of what the timer does. */
     void refresh();
@@ -34,6 +38,7 @@ public:
     TopStrip strip;
     SectionBar sections;
     BoardView board;
+    RigView rig;
     ChainBar chain;
     BottomBar bottom;
     TunerView tuner;

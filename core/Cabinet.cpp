@@ -1,0 +1,216 @@
+#include "Cabinet.h"
+
+#include <juce_audio_formats/juce_audio_formats.h>
+
+namespace barulheira
+{
+const CabType* findCabType (const juce::String& id)
+{
+    for (const auto& type : cabTypes())
+        if (type.id == id)
+            return &type;
+
+    return nullptr;
+}
+
+//==============================================================================
+std::shared_ptr<const CabFile> CabFile::read (const juce::File& source, juce::String& why)
+{
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (source));
+
+    if (reader == nullptr || reader->lengthInSamples < 1 || reader->sampleRate < 8000.0 || reader->sampleRate > 400000.0)
+    {
+        why = "\"" + source.getFileName() + "\" is not a sound file that Barulheira can read.";
+        return nullptr;
+    }
+
+    auto result = std::make_shared<CabFile>();
+    result->path = source.getFullPathName();
+    result->sampleRate = reader->sampleRate;
+
+    juce::AudioBuffer<float> audio (1, (int) juce::jmin (reader->lengthInSamples, (juce::int64) (longestSeconds * reader->sampleRate)));
+    reader->read (&audio, 0, audio.getNumSamples(), 0, true, false);
+    result->samples.assign (audio.getReadPointer (0), audio.getReadPointer (0) + audio.getNumSamples());
+
+    for (auto& x : result->samples)
+        if (! std::isfinite (x))
+            x = 0.0f;
+
+    if (juce::exactlyEqual (dsp::loudnessCorrection (result->samples, result->sampleRate), 0.0))
+    {
+        why = "\"" + source.getFileName() + "\" is silent.";
+        return nullptr;
+    }
+
+    return result;
+}
+
+juce::String CabFile::toText() const
+{
+    juce::MemoryOutputStream out;
+
+    for (const auto x : samples)
+        out.writeFloat (x);
+
+    return juce::String (sampleRate) + "," + juce::Base64::toBase64 (out.getData(), out.getDataSize());
+}
+
+std::shared_ptr<const CabFile> CabFile::fromText (const juce::String& text, const juce::String& path)
+{
+    juce::MemoryOutputStream data;
+    auto result = std::make_shared<CabFile>();
+    result->path = path;
+    result->sampleRate = text.upToFirstOccurrenceOf (",", false, false).getDoubleValue();
+
+    if (! juce::Base64::convertFromBase64 (data, text.fromFirstOccurrenceOf (",", false, false)) || result->sampleRate < 8000.0 || result->sampleRate > 400000.0)
+        return nullptr;
+
+    juce::MemoryInputStream in (data.getData(), data.getDataSize(), false);
+    result->samples.resize (juce::jmin (data.getDataSize() / sizeof (float), (size_t) (longestSeconds * result->sampleRate)));
+
+    for (auto& x : result->samples)
+        if (x = in.readFloat(); ! std::isfinite (x))
+            x = 0.0f;
+
+    return result->samples.empty() ? nullptr : result;
+}
+
+//==============================================================================
+Cabinet::Cabinet (ParameterState& params, const juce::String& slot)
+    : mic (*params.getRawParameterValue (slot + "_mic")), position (*params.getRawParameterValue (slot + "_position")),
+      distance (*params.getRawParameterValue (slot + "_distance")), lowCut (*params.getRawParameterValue (slot + "_lowcut")),
+      highCut (*params.getRawParameterValue (slot + "_highcut"))
+{
+    low.setType (juce::dsp::StateVariableTPTFilterType::highpass);
+    high.setType (juce::dsp::StateVariableTPTFilterType::lowpass);
+}
+
+void Cabinet::set (const juce::String& cabID, std::shared_ptr<const CabFile> cabFile)
+{
+    cab = cabID;
+    file = std::move (cabFile);
+    refresh();
+}
+
+Cabinet::Settings Cabinet::getSettings() const
+{
+    const auto* type = findCabType (cab);
+
+    // Only a cabinet with a model has a microphone.
+    if (type == nullptr || type->model == nullptr)
+        return { cab, file, 0.0f, 0.0f, 0.0f };
+
+    return { cab, nullptr, mic, position, distance };
+}
+
+juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s, double& impulseRate) const
+{
+    std::vector<float> impulse { 1.0f };
+    auto gain = 1.0;
+    impulseRate = sampleRate;
+
+    if (s.cab == CabFile::cabID && s.file != nullptr)
+    {
+        impulse = s.file->samples;
+        impulseRate = s.file->sampleRate;
+        gain = dsp::loudnessCorrection (impulse, impulseRate);
+    }
+    else if (const auto* type = findCabType (s.cab); type != nullptr && type->model != nullptr)
+    {
+        impulse = dsp::makeImpulse (*type->model, { (dsp::Microphone::Type) juce::roundToInt (s.mic), 0.01 * s.position, 0.01 * s.distance }, sampleRate);
+    }
+
+    juce::AudioBuffer<float> result (1, (int) impulse.size());
+    result.copyFrom (0, 0, impulse.data(), (int) impulse.size(), (float) gain);
+    return result;
+}
+
+void Cabinet::prepare (double newSampleRate, int maximumBlock, int channels)
+{
+    sampleRate = newSampleRate;
+    made = getSettings();
+    waiting = false;
+
+    double impulseRate = 0.0;
+    auto impulse = makeImpulse (made, impulseRate);
+    const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels };
+
+    // In this order the impulse response is ready for the very first block.
+    convolution.loadImpulseResponse (std::move (impulse), impulseRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
+    convolution.prepare (spec);
+
+    low.prepare (spec);
+    high.prepare (spec);
+    lowHertz.reset (sampleRate, 0.050);
+    highHertz.reset (sampleRate, 0.050);
+    reset();
+}
+
+void Cabinet::refresh()
+{
+    if (sampleRate <= 0.0)
+        return;
+
+    if (const auto wanted = getSettings(); ! (wanted == made))
+    {
+        double impulseRate = 0.0;
+        auto impulse = makeImpulse (wanted, impulseRate);
+        made = wanted;
+
+        const juce::SpinLock::ScopedLockType lock (handOver);
+        std::swap (next, impulse);
+        nextRate = impulseRate;
+        waiting = true;
+    }
+}
+
+void Cabinet::reset()
+{
+    convolution.reset();
+    low.reset();
+    high.reset();
+    lowHertz.setCurrentAndTargetValue (lowCut);
+    highHertz.setCurrentAndTargetValue (highCut);
+}
+
+void Cabinet::process (juce::AudioBuffer<float>& audio)
+{
+    if (waiting)
+    {
+        const juce::SpinLock::ScopedTryLockType lock (handOver);
+
+        if (lock.isLocked())
+        {
+            waiting = false;
+            convolution.loadImpulseResponse (std::move (next), nextRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
+        }
+    }
+
+    juce::dsp::AudioBlock<float> all (audio);
+    convolution.process (juce::dsp::ProcessContextReplacing<float> (all));
+
+    lowHertz.setTargetValue (lowCut);
+    highHertz.setTargetValue (highCut);
+
+    for (size_t start = 0; start < all.getNumSamples(); start += 32)
+    {
+        auto part = all.getSubBlock (start, juce::jmin ((size_t) 32, all.getNumSamples() - start));
+        const juce::dsp::ProcessContextReplacing<float> context (part);
+        const auto from = lowHertz.skip ((int) part.getNumSamples()), to = highHertz.skip ((int) part.getNumSamples());
+
+        if (from > lowestCut)
+        {
+            low.setCutoffFrequency (from);
+            low.process (context);
+        }
+
+        if (to < highestCut)
+        {
+            high.setCutoffFrequency (juce::jmin (to, 0.45f * (float) sampleRate));
+            high.process (context);
+        }
+    }
+}
+}

@@ -8,7 +8,7 @@ namespace barulheira
 /** Phaser with the seven modes of the Boss PH-3.
 
     The original is digital and its program is not public. What is known comes from its manual and from
-    fitting this very model to the recordings Boss made of it. docs/espiral.md tells which number is which.
+    fitting this very model to the recordings Boss made of it. docs/pedals/espiral.md tells which number is which.
 
     Up to twelve first-order all-pass filters turn the phase of the sound. Added to the sound itself, that
     leaves a notch wherever the turn is half a circle. The sum also goes back into the filters (resonance).

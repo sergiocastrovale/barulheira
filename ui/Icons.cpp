@@ -58,6 +58,14 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
             ring (8.0f, 12.0f, 6.5f);
             ring (16.0f, 12.0f, 6.5f);
             break;
+
+        case Icon::eye:
+            lines.startNewSubPath (1.5f, 12.0f);
+            lines.quadraticTo (12.0f, -1.0f, 22.5f, 12.0f);
+            lines.quadraticTo (12.0f, 25.0f, 1.5f, 12.0f);
+            lines.closeSubPath();
+            dot (12.0f, 12.0f, 3.6f);
+            break;
     }
 
     const auto place = juce::AffineTransform::scale (area.getWidth() / 24.0f, area.getHeight() / 24.0f).translated (area.getX(), area.getY());

@@ -3,6 +3,28 @@
 
 namespace barulheira
 {
+juce::Image makeBackdrop (int width, int height)
+{
+    // A little noise hides the
+    // steps between so few shades of dark grey.
+    juce::Image backdrop (juce::Image::RGB, juce::jmax (1, width), juce::jmax (1, height), false);
+    juce::Image::BitmapData pixels (backdrop, juce::Image::BitmapData::writeOnly);
+    juce::Random random (1);
+
+    for (int y = 0; y < pixels.height; ++y)
+    {
+        for (int x = 0; x < pixels.width; ++x)
+        {
+            const auto dx = ((float) x / (float) pixels.width - 0.5f) / 0.55f, dy = ((float) y / (float) pixels.height - 0.35f) / 1.25f;
+            const auto light = 11.0f * juce::jmax (0.0f, 1.0f - std::sqrt (dx * dx + dy * dy)) + random.nextFloat();
+            const auto shade = [light] (juce::uint8 base) { return (juce::uint8) ((float) base + light); };
+            pixels.setPixelColour (x, y, { shade (colour::floor.getRed()), shade (colour::floor.getGreen()), shade (colour::floor.getBlue()) });
+        }
+    }
+
+    return backdrop;
+}
+
 Look::Look()
 {
     setDefaultSansSerifTypeface (label (16.0f).getTypefacePtr());

@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-Ferrugem::Ferrugem (ParameterState& state) : CircuitPedal (state, "ferrugem", { "distortion", "filter", "volume" })
+Ferrugem::Ferrugem (ParameterState& state) : CircuitStage (state, "ferrugem", { "distortion", "filter", "volume" })
 {
 }
 

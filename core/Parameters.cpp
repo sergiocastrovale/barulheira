@@ -71,14 +71,25 @@ void ParameterList::decibels (const juce::String& id, const juce::String& label,
     });
 }
 
+namespace
+{
+/** Equal knob travel per octave. */
+juce::NormalisableRange<float> octaves (float low, float high)
+{
+    return { low, high,
+             [] (float a, float b, float x) { return a * std::pow (b / a, x); },
+             [] (float a, float b, float v) { return std::log (v / a) / std::log (b / a); } };
+}
+}
+
 void ParameterList::hertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz)
 {
-    // Equal knob travel per octave.
-    number (id, label,
-            { low, high,
-              [] (float a, float b, float x) { return a * std::pow (b / a, x); },
-              [] (float a, float b, float v) { return std::log (v / a) / std::log (b / a); } },
-            defaultHz, "Hz", [] (float v) { return juce::String (juce::roundToInt (v)); });
+    number (id, label, octaves (low, high), defaultHz, "Hz", [] (float v) { return juce::String (juce::roundToInt (v)); });
+}
+
+void ParameterList::centimetres (const juce::String& id, const juce::String& label, float low, float high, float defaultCm)
+{
+    number (id, label, octaves (low, high), defaultCm, "cm", [] (float v) { return juce::String (v, 1); });
 }
 
 void ParameterList::milliseconds (const juce::String& id, const juce::String& label, float low, float high, float defaultMs)

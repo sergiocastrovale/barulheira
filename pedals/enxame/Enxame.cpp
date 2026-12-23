@@ -5,7 +5,7 @@
 namespace barulheira
 {
 Enxame::Enxame (ParameterState& state)
-    : CircuitPedal (state, "enxame", { "square", "sub", "osc", "level", "rate" }), oscInterval (raw ("osc_interval")), subInterval (raw ("sub_interval")),
+    : CircuitStage (state, "enxame", { "square", "sub", "osc", "level", "rate" }), oscInterval (raw ("osc_interval")), subInterval (raw ("sub_interval")),
       oscRoot (raw ("osc_root")), subRoot (raw ("sub_root")), vibrato (raw ("vibrato"))
 {
 }

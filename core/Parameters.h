@@ -26,6 +26,7 @@ public:
     void percentAs (const juce::String& id, const juce::String& label, float defaultPercent, const juce::String& unit, double (*toNumber) (float));
     void decibels (const juce::String& id, const juce::String& label, float low, float high, float defaultDb);
     void hertz (const juce::String& id, const juce::String& label, float low, float high, float defaultHz);
+    void centimetres (const juce::String& id, const juce::String& label, float low, float high, float defaultCm);
     void milliseconds (const juce::String& id, const juce::String& label, float low, float high, float defaultMs);
 
     std::unique_ptr<juce::AudioProcessorParameterGroup> take()      { return std::move (group); }
