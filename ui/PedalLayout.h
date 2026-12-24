@@ -44,6 +44,37 @@ struct PedalLayout
         float travel;                       // of the cap, from the bottom to the top
     };
 
+    /** A switch or a light that looks like the one on a real amp. The enclosure shows it switched off, and a picture of the same
+        place shows it switched on. */
+    struct Painted
+    {
+        /** A button whose parameter has three choices is a lever with three positions, and the enclosure shows it at the first.
+            Its other two pictures are beside each other. A rotary is the same, but it turns from left to right.
+            jacks: two, one above the other. The cable is in the upper one when off, and in the lower one when on.
+            A light shows whether its control is on, and is dark while the amp is off. */
+        enum class Kind { button, rotary, jacks, light };
+
+        struct Value
+        {
+            juce::String control;
+            int value;
+        };
+
+        juce::String control;
+        juce::Rectangle<float> area;
+        int picture;                        // where it starts in the row of pictures, in rendered pixels
+        Kind kind = Kind::button;
+
+        /** For a switch or a light that stands for one of several choices, like one of four jacks. It is on while all these
+            controls have these values, and a click sets them. */
+        std::vector<Value> values {};
+        /** The part of the area that can be clicked. Empty: all of it. */
+        juce::Rectangle<float> reach {};
+    };
+
+    /** The knobs of the pedals, or those of a certain make of amp. */
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget };
+
     /** A light that no switch belongs to, like a meter. */
     struct Light
     {
@@ -60,6 +91,11 @@ struct PedalLayout
     /** Where the box is within the artwork. The rest is shadow. Empty for a pedal, which always has it in the same place. */
     juce::Rectangle<float> box {};
     std::vector<Fader> faders {};
+
+    KnobStyle knobStyle = KnobStyle::pedal;
+    juce::Image pictures {};                // of everything below, switched on, in a row
+    std::vector<Painted> painted {};
+    float knobSize = 1.0f;                  // of the knobs, compared to their pictures
 
     juce::Rectangle<float> body() const
     {

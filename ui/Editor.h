@@ -17,7 +17,7 @@ class Editor final : public juce::AudioProcessorEditor,
 {
 public:
     static constexpr int baseWidth = 1180, baseHeight = 780,
-                         stripHeight = 128, sectionsHeight = 46, chainHeight = 88, bottomHeight = 44;
+                         stripHeight = 100, sectionsHeight = 42, chainHeight = 88, bottomHeight = 44;
     static constexpr float minScale = 0.5f, maxScale = 1.5f;
 
     explicit Editor (Plugin&);
@@ -29,7 +29,7 @@ public:
     void setTunerOpen (bool);
     /** Shows pedals, amps or cabinets. Closes the tuner, which would cover them. */
     void setSection (Section);
-    /** Goes to the page with this pedal and scrolls to it, or to the amps if it is that of a slot. */
+    /** Goes to the page with this pedal and scrolls to it, or to the tab of an amp if it is that of a slot. */
     void show (const juce::String& id);
 
     /** One round of what the timer does. */

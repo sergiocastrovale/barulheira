@@ -7,7 +7,7 @@ namespace barulheira
 {
 /** One amplifier in one of the two slots. While switched off it is silent.
 
-    Every slot has its own knobs for every kind of amp, so a prefix like "amp1_trovoada" names both.
+    Every slot has its own knobs for every kind of amp, so a prefix like "amp1_marechal_800_2203" names both.
 */
 class Amp : public Stage
 {

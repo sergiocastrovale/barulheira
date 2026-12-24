@@ -103,4 +103,22 @@ void ParameterList::milliseconds (const juce::String& id, const juce::String& la
 {
     number (id, label, { low, high, 0.1f }, defaultMs, "ms", [] (float v) { return juce::String (v, 1); });
 }
+
+void ParameterList::pan (const juce::String& id, const juce::String& label)
+{
+    const auto toText = [] (float v, int)
+    {
+        const auto percent = juce::roundToInt (v);
+        return percent == 0 ? juce::String ("C") : juce::String (std::abs (percent)) + (percent < 0 ? " L" : " R");
+    };
+    const auto toValue = [] (const juce::String& text)
+    {
+        const auto number = text.retainCharacters ("-.0123456789").getFloatValue();
+        return text.containsIgnoreCase ("l") ? -std::abs (number) : number;
+    };
+
+    group->addChild (std::make_unique<juce::AudioParameterFloat> (
+        idFor (id), nameFor (label), juce::NormalisableRange<float> (-100.0f, 100.0f, 1.0f), 0.0f,
+        juce::AudioParameterFloatAttributes().withStringFromValueFunction (toText).withValueFromStringFunction (toValue)));
+}
 }

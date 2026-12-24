@@ -1,0 +1,634 @@
+"""Amp heads put together from parts: the style "parts" of heads.py. A spec lists what lies on its front, from back to front,
+under "front", and every entry names one of the functions in PARTS. Boxes are [left, bottom, right, top], and lengths are
+centimetres. "z" is how far something lies above the panel.
+"""
+
+import math
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+import geometry as geo
+import heads
+import scene
+from heads import DENSITY, around, block, disc, edge, flat, line, loft, ring, script, smooth_noise, tube, write
+from scene import TOP, material, rgba
+
+
+def paint(color, roughness=0.4, metallic=0.0, coat=0.0, specular=0.4):
+    return material("Paint", Base_Color=rgba(color), Roughness=roughness, Metallic=metallic, Coat_Weight=coat, Coat_Roughness=0.08, Specular_IOR_Level=specular)[0]
+
+
+def glow(color, strength=0.85):
+    return material("Glow", Base_Color=rgba([0.2 * c for c in color]), Roughness=0.15, Specular_IOR_Level=0.35, Emission_Color=rgba(color), Emission_Strength=strength)[0]
+
+
+def finish(p, m):
+    """What a part is made of."""
+    color, kind = p["color"], p.get("finish", "plain")
+    if kind == "brushed":
+        return heads.brushed(color, p.get("roughness", 0.34), p.get("streaks", 0.16))
+    if kind == "metal":
+        return paint(color, p.get("roughness", 0.25), 1.0)
+    if kind == "vinyl":
+        return heads.vinyl(color, *p.get("grain", (8.5, 0.55, 0.10, 0.42)))
+    return paint(color, p.get("roughness", 0.36), 0.0, p.get("coat", 0.0), p.get("specular", 0.3))
+
+
+# ---------------------------------------------------------------- cloth and sheet metal, drawn thread by thread
+
+def grid(shape):
+    return np.mgrid[0:shape[0], 0:shape[1]].astype(float)
+
+
+def cells(y, x, tall, wide, shift=0.0):
+    """Row and column of a pattern, and where in its cell each pixel is. shift: of every second row."""
+    row = np.floor(y / tall)
+    along = x / wide + shift * (row % 2)
+    return row.astype(np.int64), np.floor(along).astype(np.int64), (y / tall) % 1.0, along % 1.0
+
+
+def shades(row, column, rng, low, high):
+    return rng.uniform(low, high, 4096)[(row * 7919 + column * 104729) % 4096]
+
+
+def bump(at, middle, width):
+    return np.exp(-((at - middle) / width) ** 2)
+
+
+def twill_weave(shape, rng):
+    """Dark grey basket weave with pale threads that run up to the right."""
+    y, x = grid(shape)
+    y += 1.2 * smooth_noise(shape, (200, 260), rng)
+    row, column, v, u = cells(y, x, 0.15 * DENSITY, 0.19 * DENSITY, 0.5)
+    slant = bump((u - 0.55 * v) % 1.0, 0.36, 0.20) * np.sin(np.pi * v) ** 0.5
+    bright = 0.10 + 0.90 * slant * shades(row, column, rng, 0.55, 1.35)
+    return slant, bright
+
+
+def wicker_weave(shape, rng):
+    """Black ribbons over and under each other, with fine threads in them."""
+    y, x = grid(shape)
+    y += 1.6 * smooth_noise(shape, (120, 300), rng)
+    x += 1.6 * smooth_noise(shape, (300, 120), rng)
+    row, column, v, u = cells(y, x, 0.27 * DENSITY, 0.25 * DENSITY)
+    over = (row + column) % 2 == 0
+    fine_x, fine_y = 0.5 + 0.5 * np.sin(2 * np.pi * x / (0.045 * DENSITY)), 0.5 + 0.5 * np.sin(2 * np.pi * y / (0.045 * DENSITY))
+    height = np.where(over, np.sin(np.pi * v) ** 0.6, np.sin(np.pi * u) ** 0.6)
+    bright = height * np.where(over, 0.60 + 0.40 * fine_y, 0.32 + 0.35 * fine_x) * shades(row, column, rng, 0.7, 1.25)
+    return height, 0.06 + bright
+
+
+def cane_weave(shape, rng):
+    """Open weave of thick tan threads. One looks through it into the dark."""
+    y, x = grid(shape)
+    y += 2.2 * smooth_noise(shape, (60, 260), rng)
+    x += 2.2 * smooth_noise(shape, (260, 60), rng)
+    row, column, v, u = cells(y, x, 0.21 * DENSITY, 0.225 * DENSITY)
+    across, down = np.clip(1.25 * bump(v, 0.5, 0.30), 0, 1), np.clip(1.25 * bump(u, 0.5, 0.27), 0, 1)
+    over = (row + column) % 2 == 0
+    height = np.maximum(across * np.where(over, 1.0, 0.72), down * np.where(over, 0.72, 1.0))
+    tone = np.where(across >= down, shades(row, 0 * row, rng, 0.72, 1.12), shades(0 * column, column, rng, 0.62, 1.0))
+    solid = np.clip((np.maximum(across, down) - 0.42) * 5, 0, 1)
+    rows = 1.0 + 0.10 * smooth_noise(shape, (30, 900), rng)
+    return height, 0.10 + 0.90 * solid * height ** 0.8 * tone * rows
+
+
+def diamond_weave(shape, rng):
+    """Black cloth with crossing double lines, pale green outside and dark red inside."""
+    y, x = grid(shape)
+    y += 1.5 * smooth_noise(shape, (220, 420), rng)
+    x += 1.5 * smooth_noise(shape, (300, 300), rng)
+    row, column, v, u = cells(y, x, 0.085 * DENSITY, 0.12 * DENSITY, 0.5)
+    ground = np.sin(np.pi * v) ** 0.7 * np.sin(np.pi * u) ** 0.5
+    color = (0.018 + 0.030 * ground * shades(row, column, rng, 0.6, 1.3))[..., None] * np.array([1.0, 1.0, 1.02])
+    wide, tall, stitch = 1.72 * DENSITY, 2.55 * DENSITY, 0.6 + 0.4 * np.sin(2 * np.pi * y / (0.10 * DENSITY))
+    for way in (1, -1):
+        at = (x / wide + way * y / tall) % 1.0
+        for middle, tone in ((0.455, (0.46, 0.74, 0.62)), (0.500, (0.42, 0.030, 0.13)), (0.540, (0.50, 0.70, 0.60))):
+            thread = np.clip(1.5 * bump(at, middle, 0.0125), 0, 1) * stitch
+            color = color * (1 - thread[..., None]) + thread[..., None] * np.array(tone)
+    return ground, color
+
+
+def brick_weave(shape, rng):
+    """Rows of pale thread, and short upright ones between them."""
+    y, x = grid(shape)
+    y += 2.0 * smooth_noise(shape, (80, 300), rng)
+    x += 2.0 * smooth_noise(shape, (300, 80), rng)
+    row, column, v, u = cells(y, x, 0.27 * DENSITY, 0.18 * DENSITY)
+    fine = 0.5 + 0.5 * np.sin(2 * np.pi * x / (0.05 * DENSITY))
+    rows = np.clip(1.3 * bump(v, 0.22, 0.13), 0, 1) * (0.80 + 0.20 * fine) * shades(row, 0 * row, rng, 0.85, 1.1)
+    posts = 0.85 * bump(u, 0.5, 0.13) * bump(v, 0.70, 0.22) * shades(row, column, rng, 0.6, 1.1)
+    thread = np.maximum(rows, posts)[..., None]
+    ground = 0.75 + 0.25 * fine[..., None]
+    return np.maximum(rows, 0.7 * posts), ground * np.array([0.30, 0.095, 0.060]) * (1 - thread) + thread * np.array([0.86, 0.50, 0.34])
+
+
+def grid_weave(shape, rng):
+    """Black cloth with fine white lines both ways."""
+    y, x = grid(shape)
+    y += 1.6 * smooth_noise(shape, (120, 260), rng)
+    x += 1.6 * smooth_noise(shape, (260, 120), rng)
+    row, column, v, u = cells(y, x, 0.30 * DENSITY, 0.30 * DENSITY)
+    fine = np.sin(np.pi * ((y / (0.05 * DENSITY)) % 1.0)) * np.sin(np.pi * ((x / (0.05 * DENSITY)) % 1.0))
+    lines = np.maximum(bump(v, 0.5, 0.062) * shades(row, column // 3, rng, 0.55, 1.1), bump(u, 0.5, 0.062) * shades(row // 3, column, rng, 0.50, 1.0))
+    return lines, 0.012 + 0.020 * fine + 0.46 * lines
+
+
+heads.WEAVES.update(twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
+
+
+def hex_holes(y, x):
+    """How far each pixel is from the edge of the next hole, in centimetres. Above 0 is metal."""
+    pitch, best = 0.66, None
+    for dy, dx in ((0.0, 0.0), (pitch * math.sqrt(3) / 2, pitch / 2)):
+        v = (y - dy + pitch * math.sqrt(3) / 2) % (pitch * math.sqrt(3)) - pitch * math.sqrt(3) / 2
+        u = np.abs((x - dx + pitch / 2) % pitch - pitch / 2)
+        away = np.maximum(u, 0.5 * u + math.sqrt(3) / 2 * np.abs(v)) - 0.275
+        best = away if best is None else np.minimum(best, away)
+    return best
+
+
+def diamond_holes(y, x):
+    wide, tall, best = 1.10, 0.62, None
+    for dy, dx in ((0.0, 0.0), (tall / 2, wide / 2)):
+        v, u = np.abs((y - dy + tall / 2) % tall - tall / 2), np.abs((x - dx + wide / 2) % wide - wide / 2)
+        away = (u / (0.375 * wide) + v / (0.36 * tall) - 1.0) * 0.17
+        best = away if best is None else np.minimum(best, away)
+    return best
+
+
+def round_holes(y, x):
+    pitch, best = 0.46, None
+    for dy, dx in ((0.0, 0.0), (pitch * math.sqrt(3) / 2, pitch / 2)):
+        v = (y - dy + pitch * math.sqrt(3) / 2) % (pitch * math.sqrt(3)) - pitch * math.sqrt(3) / 2
+        u = (x - dx + pitch / 2) % pitch - pitch / 2
+        away = np.hypot(u, v) - 0.175
+        best = away if best is None else np.minimum(best, away)
+    return best
+
+
+HOLES = {"hex": hex_holes, "diamond": diamond_holes, "round": round_holes}
+
+
+def mesh(p, spec, m, fonts):
+    """Sheet metal with holes, and the dark inside of the amp behind it. bars: [x1, y1, x2, y2, width], where it has no holes."""
+    left, bottom, right, top = p["box"]
+    shape = (round((top - bottom) * DENSITY), round((right - left) * DENSITY))
+    y, x = grid(shape)
+    y, x = bottom + (y + 0.5) / DENSITY, left + (x + 0.5) / DENSITY
+    metal = HOLES[p["holes"]](y, x)
+    for x1, y1, x2, y2, width in p.get("bars", []):
+        dx, dy = x2 - x1, y2 - y1
+        t = np.clip(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy), 0, 1)
+        metal = np.maximum(metal, width / 2 - np.hypot(x - x1 - t * dx, y - y1 - t * dy))
+    rim = p.get("rim", 0.25)
+    metal = np.maximum(metal, rim - np.minimum(np.minimum(x - left, right - x), np.minimum(y - bottom, top - y)))
+    pixels = np.ones((*shape, 4), np.float32)
+    pixels[..., 0] = np.clip(metal * DENSITY + 0.5, 0, 1)               # where there is metal
+    pixels[..., 1] = np.clip(metal / 0.055, 0, 1) ** 0.5                 # its edges are round
+    image = bpy.data.images.new("Holes", shape[1], shape[0], alpha=True, float_buffer=True)
+    image.colorspace_settings.name = "Non-Color"
+    image.pixels.foreach_set(pixels.ravel())
+    image.update()
+
+    mat, tree, shader = material("Mesh", Base_Color=rgba(p["color"]), Roughness=p.get("roughness", 0.42), Specular_IOR_Level=0.45)
+    coords, place, picture, split, relief = (tree.nodes.new(kind) for kind in ("ShaderNodeTexCoord", "ShaderNodeMapping", "ShaderNodeTexImage", "ShaderNodeSeparateColor", "ShaderNodeBump"))
+    place.inputs["Location"].default_value = (-left / (right - left), -bottom / (top - bottom), 0)
+    place.inputs["Scale"].default_value = (1 / (right - left), 1 / (top - bottom), 1)
+    picture.image, picture.extension = image, "EXTEND"
+    relief.inputs["Strength"].default_value, relief.inputs["Distance"].default_value = 0.9, 0.05
+    tree.links.new(coords.outputs["Object"], place.inputs[0])
+    tree.links.new(place.outputs[0], picture.inputs["Vector"])
+    tree.links.new(picture.outputs["Color"], split.inputs[0])
+    tree.links.new(split.outputs[0], shader.inputs["Alpha"])
+    tree.links.new(split.outputs[1], relief.inputs["Height"])
+    tree.links.new(relief.outputs["Normal"], shader.inputs["Normal"])
+    flat("Mesh", mat, [[(left, bottom), (right, bottom), (right, top), (left, top)]], p.get("z", 0.0))
+    flat("Inside", m["hole"], [[(left, bottom), (right, bottom), (right, top), (left, top)]], -1.45)
+
+
+def tubes(p, spec, m, fonts):
+    """Tubes and transformers that stand behind the mesh: [x, bottom, top, radius, kind], glass, steel or box."""
+    glass = material("Glass", Base_Color=rgba((0.16, 0.16, 0.17)), Metallic=0.9, Roughness=0.16)[0]
+    steel = paint((0.12, 0.12, 0.13), 0.35, 1.0)
+    warm = glow((1.0, 0.30, 0.06), 0.55)
+    for x, low, high, radius, kind in p["at"]:
+        if kind == "box":
+            block("Transformer", steel, (x - radius, low, x + radius, high), TOP - 1.4, TOP - 0.45, 0.08, 0.06)
+            continue
+        tube("Tube", glass if kind == "glass" else steel, [(x, low, TOP - 0.95), (x, high, TOP - 0.95)], radius)
+        if kind == "glass":
+            tube("Heater", warm, [(x, low + 0.25, TOP - 0.95 + radius), (x, low + 0.55 * (high - low), TOP - 0.95 + radius)], 0.028)
+
+
+# ---------------------------------------------------------------- panels, boards and trims
+
+def cloth(p, spec, m, fonts):
+    heads.cloth(p["weave"], p.get("color", (1, 1, 1)), p["box"], p.get("roughness", 0.85))
+
+
+def panel(p, spec, m, fonts):
+    """A plate of any material. radii: top right, top left, bottom left, bottom right."""
+    z = TOP + p.get("z", 0.0)
+    loft("Panel", finish(p, m), edge(p["box"], p.get("radii", [0.02] * 4), z - p.get("thick", 0.10), z, p.get("soft", 0.02)))
+
+
+def board(p, spec, m, fonts):
+    """A covered board with a hole in it, through which one sees the panel."""
+    z, soft, turn = TOP + p["z"], p.get("soft", 0.16), [math.radians(a) for a in range(0, 91, 10)]
+    rings = [(ring(p["box"], [0.02] * 4), z - 0.4), (ring(p["box"], [0.02] * 4), z)]
+    rings += [(ring(p["hole"], p["radii"], -soft * (1 - math.sin(a))), z - soft + soft * math.cos(a)) for a in turn]
+    rings.append((ring(p["hole"], p["radii"]), TOP - 0.08))
+    loft("Board", finish({"finish": "vinyl", **p}, m), rings, cap=False)
+
+
+def piping(p, spec, m, fonts):
+    """A cord along these points, or around a box. A rope is twisted from two threads."""
+    if "box" in p:
+        points = ring(p["box"], [p.get("corner", 0.10)] * 4, steps=8)
+        points = points + points[:1]
+    else:
+        points = p["points"]
+    z, r, mat = TOP + p["z"], p["radius"], paint(p["color"], 0.42, 0.0, 0.3)
+    if not p.get("rope"):
+        return tube("Piping", mat, [(x, y, z) for x, y in points], r)
+    dark = paint([0.42 * c for c in p["color"]], 0.5)
+    tube("Core", dark, [(x, y, z) for x, y in points], 0.62 * r)
+    along, twist = [], 0.0
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        length = math.hypot(x2 - x1, y2 - y1)
+        steps = max(1, round(length / 0.035))
+        for i in range(steps):
+            t = i / steps
+            along.append((x1 + t * (x2 - x1), y1 + t * (y2 - y1), -(y2 - y1) / length, (x2 - x1) / length, twist + t * length))
+        twist += length
+    for phase in (0.0, math.pi):
+        wave = [(2 * math.pi * s / (2.6 * r * 2) + phase, x, y, nx, ny) for x, y, nx, ny, s in along]
+        tube("Thread", mat, [(x + 0.42 * r * math.cos(a) * nx, y + 0.42 * r * math.cos(a) * ny, z + 0.42 * r * math.sin(a)) for a, x, y, nx, ny in wave], 0.58 * r)
+
+
+def frame_line(box, radius, width, gaps=()):
+    """The outline of a box as print. gaps: [from, to] on its upper edge, for a word."""
+    outer, inner = (ring(box, [radius] * 4, grow, steps=8) for grow in (-width / 2, width / 2))
+    found = []
+    for i in range(len(outer)):
+        j = (i + 1) % len(outer)
+        if math.dist(outer[i], outer[j]) < 1e-6:
+            continue
+        if gaps and abs(outer[i][1] - outer[j][1]) < 1e-6 and outer[i][1] > box[3]:
+            edges = [outer[j][0]] + [x for gap in sorted(gaps) for x in gap] + [outer[i][0]]
+            found += [line(a, box[3], b, box[3], width) for a, b in zip(edges[::2], edges[1::2])]
+        else:
+            found.append([outer[i], outer[j], inner[j], inner[i]])
+    return found
+
+
+def prints(p, spec, m, fonts):
+    """Printed lines: "lines" are [x1, y1, x2, y2, width], "frames" boxes with round corners, "words" text."""
+    mat, z = paint(p["color"], 0.45) if "color" in p else m["print"], p.get("z", 0.004)
+    for f in p.get("frames", []):
+        flat("Frame", mat, frame_line(f["box"], f.get("radius", 0.2), f.get("width", 0.05), f.get("gaps", ())), z)
+    if p.get("lines"):
+        flat("Lines", mat, [line(*l) for l in p["lines"]], z)
+    for w in p.get("words", []):
+        text, x, y, size = w[:4]
+        more = w[4] if len(w) > 4 else {}
+        color = paint(more["color"], 0.45) if "color" in more else mat
+        ob = write(text, fonts[more.get("font", p.get("font", "narrow"))], size, x, y, color, more.get("spacing", 1.02), more.get("align", "CENTER"), TOP + z + 0.001)
+        ob.scale.x = more.get("stretch", 1.0)
+        ob.data.shear = more.get("slant", 0.0)
+        ob.rotation_euler.z = math.radians(more.get("turn", 0.0))
+
+
+def letters(p, spec, m, fonts):
+    """Thick letters with a round edge. grow: how much bolder than the font."""
+    root = script(p["text"], fonts[p["font"]], p["size"], p["x"], p["y"], finish({"roughness": 0.30, "coat": 0.4, **p}, m), TOP + p["z"], p.get("depth", 0.08), p.get("grow", 0.03), p.get("spacing", 1.0), p.get("turn", 0.0))
+    root.scale.x = p.get("stretch", 1.0)
+    return root
+
+
+def plate(p, spec, m, fonts):
+    """A name plate with an edge, held by screws."""
+    x1, y1, x2, y2 = p["box"]
+    z, wide, corner = p["z"], p.get("edge", 0.10), p.get("corner", 0.12)
+    panel({"box": p["box"], "radii": [corner] * 4, "thick": 0.3, "soft": 0.04, "z": z, "color": p["edge_color"], "finish": p.get("edge_finish", "plain"), "roughness": 0.3}, spec, m, fonts)
+    inner = [x1 + wide, y1 + wide, x2 - wide, y2 - wide]
+    panel({"box": inner, "radii": [max(0.02, corner - wide)] * 4, "thick": 0.02, "soft": 0.008, "z": z + 0.012, "color": p["color"], "finish": p.get("finish", "plain"), "roughness": p.get("roughness", 0.4)}, spec, m, fonts)
+    for sx, sy in p.get("screws", []):
+        screw(sx, sy, z + 0.012, 0.12, m["dull"], m)
+
+
+def oval(p, spec, m, fonts):
+    """An oval name plate: a metal edge around brushed metal."""
+    x, y, wide, tall = p["x"], p["y"], p["width"] / 2, p["height"] / 2
+
+    def ellipse(grow):
+        return [(x + (wide + grow) * math.cos(a), y + (tall + grow) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 97)[:-1]]
+
+    z = TOP + p["z"]
+    loft("Oval", m["black"], [(ellipse(0.0), z - 0.3), (ellipse(0.0), z), (ellipse(-0.05), z + 0.03)])
+    loft("Rim", paint((0.80, 0.80, 0.80), 0.25, 1.0), [(ellipse(-0.07), z), (ellipse(-0.07), z + 0.05), (ellipse(-0.10), z + 0.06)])
+    loft("Ring", m["black"], [(ellipse(-0.17), z), (ellipse(-0.17), z + 0.065)])
+    loft("Face", heads.brushed(p["color"], 0.38, 0.12), [(ellipse(-0.24), z), (ellipse(-0.24), z + 0.07)])
+
+
+def screw(x, y, z, r, mat, m, cross=True, turn=25.0):
+    root = scene.empty("Screw", (x, y, TOP + z))
+    disc("Head", [(r, 0.0)] + [(r * math.cos(math.radians(a)), 0.02 + 0.30 * r * math.sin(math.radians(a))) for a in range(0, 91, 15)], mat, root)
+    if cross:
+        for k in (0, 90):
+            slot = block("Slot", m["hole"], around(0, 0, 1.15 * r, 0.20 * r), 0.02, 0.026 + 0.30 * r, 0.005, 0.002, root)
+            slot.rotation_euler.z = math.radians(turn + k)
+    return root
+
+
+def screws(p, spec, m, fonts):
+    """At these points. With a washer if it has a color."""
+    for x, y in p["at"]:
+        if "washer" in p:
+            disc("Washer", scene.rounded([(1.75 * p["r"], 0.0), (1.75 * p["r"], 0.06), (0.9 * p["r"], 0.02)], 0.02), paint(p["washer"], 0.25, 1.0), scene.empty("Washer", (x, y, TOP + p["z"])))
+        screw(x, y, p["z"] + 0.02, p["r"], finish(p, m) if "color" in p else m["dull"], m, p.get("cross", True), 17 * x + 31 * y)
+
+
+def vent(p, spec, m, fonts):
+    """A black plastic grille with four columns of slots."""
+    x1, y1, x2, y2 = p["box"]
+    z = p["z"]
+    panel({"box": p["box"], "radii": [0.10] * 4, "z": z + 0.10, "thick": 0.2, "soft": 0.05, "color": (0.012, 0.012, 0.013), "roughness": 0.45}, spec, m, fonts)
+    panel({"box": [x1 + 0.22, y1 + 0.22, x2 - 0.22, y2 - 0.22], "radii": [0.04] * 4, "z": z + 0.104, "thick": 0.02, "soft": 0.004, "color": (0.0025, 0.0025, 0.003), "roughness": 0.8}, spec, m, fonts)
+    bar = paint((0.014, 0.014, 0.015), 0.42)
+    for i in range(1, p["rows"]):
+        y = y1 + 0.22 + i * (y2 - y1 - 0.44) / p["rows"]
+        block("Bar", bar, (x1 + 0.22, y - 0.055, x2 - 0.22, y + 0.055), TOP + z + 0.05, TOP + z + 0.16, 0.01, 0.03)
+    for i in range(1, 4):
+        x = x1 + i * (x2 - x1) / 4
+        block("Bar", bar, (x - 0.10, y1 + 0.2, x + 0.10, y2 - 0.2), TOP + z + 0.05, TOP + z + 0.165, 0.01, 0.03)
+
+
+def handle(p, spec, m, fonts):
+    """A rubber handle with a pattern of diamonds between two smooth ends, on chrome posts."""
+    root = scene.empty("Handle", (p["x"], p["y"], TOP + p["z"]))
+    half, tall = p["length"] / 2, p["width"]
+    rubber = paint((0.010, 0.010, 0.011), 0.42, 0.0, 0.15)
+    loft("Strap", rubber, edge(around(0, 0, 2 * half, tall), [0.14] * 4, 0.0, 0.42, 0.16), parent=root)
+    end = p.get("end", 0.9)
+    for s in (-1, 1):
+        loft("End", rubber, edge(around(s * (half - end / 2), 0, end, tall + 0.05), [0.16] * 4, 0.0, 0.48, 0.14), parent=root)
+        for v in (-1, 1):
+            x, y = p["posts"][0] * s, p["posts"][1] * v
+            tube("Post", m["chrome"], [(x, y * 0.6, 0.20), (x, y * 0.92, 0.20)], 0.10, parent=root)
+            ball = disc("Ball", [(0.24 * math.cos(math.radians(a)), 0.22 + 0.24 * math.sin(math.radians(a))) for a in range(-50, 91, 10)], m["chrome"], root, x, y)
+            ball.name = "Ball"
+    # The pattern is cut into the rubber.
+    shapes, step = [], p.get("step", 0.46)
+    inner, low = half - end - 0.05, tall / 2 - 0.10
+    k = -inner - 2 * low
+    while k < inner + 2 * low:
+        for way in (1, -1):
+            a, b = Vector((k, -low * way)), Vector((k + 2 * low * 0.75, low * way))
+            t1, t2 = max(0.0, (-inner - a.x) / (b.x - a.x)), min(1.0, (inner - a.x) / (b.x - a.x))
+            if t2 > t1:
+                shapes.append((a.lerp(b, t1), a.lerp(b, t2)))
+        k += step
+    for i, (a, b) in enumerate(shapes):
+        tube("Cut", m["hole"], [(a.x, a.y, 0.405), (b.x, b.y, 0.405)], 0.022, parent=root)
+    if "text" in p:
+        word = write(p["text"], fonts["old"], 0.62 * tall, 0, 0, paint((0.030, 0.030, 0.032), 0.35), 1.1, z=0.425)
+        word.parent = root
+    root.rotation_euler.z = math.radians(p.get("turn", 0.0))
+
+
+PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, handle)}
+
+
+# ---------------------------------------------------------------- corners of the box
+
+def make_corners(spec, m):
+    """Protectors that follow the round edge of the box. where: "all" or "bottom" or "top"."""
+    p = spec["corners"]
+    w, h, (wide, tall), rise = spec["width"] / 2 + 0.04, spec["height"] / 2 + 0.04, p["size"], p.get("rise", 0.08)
+    rim, soft, mat = TOP + spec["recess"], spec["soft"], finish(p, m)
+    for sy in {"all": (-1, 1), "bottom": (-1,), "top": (1,)}[p.get("where", "all")]:
+        for sx in (-1, 1):
+            box = (min(sx * w, sx * (w - wide)), min(sy * h, sy * (h - tall)), max(sx * w, sx * (w - wide)), max(sy * h, sy * (h - tall)))
+            radii = [0.08] * 4
+            outer = {(1, 1): 0, (-1, 1): 1, (-1, -1): 2, (1, -1): 3}[sx, sy]
+            radii[outer], radii[(outer + 2) % 4] = spec["corner"] + 0.04, p.get("inner", 0.40)
+            turn = [math.radians(a) for a in range(0, 91, 6)]
+            rings = [(ring(box, radii), rim - 1.4), (ring(box, radii), rim - soft)]
+            rings += [(ring(box, radii, soft * (1 - math.cos(a))), rim + rise - (soft + rise) * (1 - math.sin(a))) for a in turn]
+            loft("Corner", mat, rings, smooth=60)
+            for nx, ny in p.get("nails", []):
+                screw(sx * (w - nx), sy * (h - ny), spec["recess"] + rise, p.get("nail", 0.12), finish({"finish": "metal", "color": p.get("nail_color", (0.7, 0.7, 0.7))}, m), m, p.get("cross", False))
+
+
+# ---------------------------------------------------------------- knobs
+
+def make_pointer_knob(m, x, y, r, mat, mark, turn=0.5):
+    """A chicken head: a round foot, and a beak that points at the number. r: from the middle to its tip."""
+    root = scene.empty("Knob", (x, y, TOP))
+    disc("Foot", scene.rounded([(0.74 * r, 0.0), (0.74 * r, 0.14), (0.0, 0.18)], 0.04), mat, root)
+    wide, tail, tip = 0.30 * r, 0.72 * r, 0.055 * r
+
+    def outline(k, inset):
+        a = [(-(wide - inset) * math.cos(t), -tail + wide - (wide - inset) * math.sin(t)) for t in np.linspace(0, math.pi, 15)]
+        b = [((tip - 0.3 * inset) * math.cos(t), r - tip - inset * 1.5 + (tip - 0.3 * inset) * math.sin(t)) for t in np.linspace(0, math.pi, 7)]
+        return [(px * k, py * k) for px, py in a + b]
+
+    rings = [(outline(1.0, 0.0), 0.12), (outline(0.99, 0.0), 0.60)]
+    rings += [(outline(0.985, 0.10 * r * (1 - math.cos(math.radians(a)))), 0.60 + 0.20 * math.sin(math.radians(a))) for a in range(15, 91, 15)]
+    loft("Beak", mat, rings, parent=root, smooth=50)
+    block("Line", mark, around(0, 0.50 * r, 0.075 * r, 0.62 * r), 0.70, 0.812, 0.01, 0.004, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_round_knob(m, x, y, r, turn=0.5):
+    """A black knob with a grip and a white line."""
+    root = scene.empty("Knob", (x, y, TOP))
+    body = scene.rounded([(r, 0.02), (r, 0.14), (0.93 * r, 0.20), (0.88 * r, 0.72), (0.4 * r, 0.72)], 0.05)
+
+    def grip(angle, i):
+        return 1.0 - (0.045 if 8 < i < len(body) - 4 else 0.0) * max(0.0, math.cos(18 * angle)) ** 2
+
+    disc("Body", body + [(0.0, 0.72)], m["fluted"], root, shape=grip, segments=432)
+    block("Line", m["white"], around(0, 0.50 * r, 0.085 * r, 0.72 * r), 0.60, 0.732, 0.01, 0.003, root)
+    side = block("Side", m["white"], around(0, 0.945 * r, 0.085 * r, 0.10 * r), 0.10, 0.225, 0.005, 0.003, root)
+    side.name = "Side"
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_metal_knob(m, x, y, r, turn=0.5):
+    """A disc of turned aluminium with a black ring on it and a silver middle."""
+    root, still = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP))
+    disc("Disc", scene.rounded([(r, 0.0), (r, 0.14), (0.0, 0.20)], 0.03), heads.spun("Disc", (0.66, 0.66, 0.67), heads.RAYS, still), root, segments=192)
+    ring_ = scene.rounded([(0.60 * r, 0.10), (0.56 * r, 0.62), (0.3 * r, 0.62)], 0.04)
+    disc("Ring", ring_ + [(0.0, 0.62)], m["fluted"], root, shape=lambda a, i: 1.0 - (0.05 if i < len(ring_) - 6 else 0.0) * max(0.0, math.cos(14 * a)) ** 2, segments=392)
+    disc("Cap", scene.rounded([(0.42 * r, 0.58), (0.42 * r, 0.68), (0.0, 0.68)], 0.015), heads.spun("Cap", (0.86, 0.80, 0.74), heads.RAYS[3:] + heads.RAYS[:3], still), root)
+    block("Line", m["hole"], around(0, 0.24 * r, 0.07 * r, 0.34 * r), 0.60, 0.688, 0.01, 0.002, root)
+    block("Mark", m["hole"], around(0, 0.80 * r, 0.075 * r, 0.32 * r), 0.10, 0.20, 0.01, 0.002, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_silver_knob(m, x, y, r, turn=0.5):
+    """A black foot, and a high silver middle with a black line."""
+    root, still = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP))
+    foot = scene.rounded([(r, 0.0), (r, 0.22), (0.80 * r, 0.40), (0.4 * r, 0.40)], 0.05)
+    disc("Foot", foot + [(0.0, 0.40)], m["fluted"], root, shape=lambda a, i: 1.0 - (0.05 if i < len(foot) - 6 else 0.0) * max(0.0, math.cos(16 * a)) ** 2, segments=384)
+    disc("Cap", scene.rounded([(0.62 * r, 0.36), (0.58 * r, 0.80), (0.0, 0.84)], 0.05), heads.spun("Cap", (0.88, 0.88, 0.88), heads.RAYS, still), root)
+    block("Line", m["hole"], around(0, 0.36 * r, 0.10 * r, 0.42 * r), 0.60, 0.850, 0.01, 0.002, root)
+    block("Mark", m["white"], around(0, 0.86 * r, 0.07 * r, 0.20 * r), 0.20, 0.385, 0.005, 0.002, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_knob(m, style, x, y, r, fonts, turn=0.5):
+    if style in ("gold", "silver"):
+        return heads.make_capped_knob(m, x, y, r, {"gold": (0.92, 0.64, 0.28), "silver": (0.80, 0.79, 0.76)}[style], turn)
+    if style == "dial":
+        return heads.make_skirted_knob(m, x, y, r, None, fonts["plain"], turn, 0)
+    if style == "pointer":
+        return make_pointer_knob(m, x, y, r, m["fluted"], m["white"], turn)
+    if style == "cream":
+        return make_pointer_knob(m, x, y, r, paint((0.78, 0.70, 0.52), 0.34, 0.0, 0.3), m["hole"], turn)
+    return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob}[style](m, x, y, r, turn)
+
+
+# ---------------------------------------------------------------- switches and lights
+
+def make_toggle(m, x, y, position, size=1.0):
+    """A small lever. position: 1 = up, 0 = middle, -1 = down."""
+    root = scene.empty("Toggle", (x, y, TOP))
+    disc("Washer", scene.rounded([(0.36, 0.0), (0.36, 0.04), (0.0, 0.04)], 0.015), m["nickel"], root)
+    disc("Nut", scene.rounded([(0.33, 0.04), (0.33, 0.16), (0.0, 0.18)], 0.02), m["chrome"], root, shape=heads.hexagon, segments=192)
+    disc("Bushing", scene.rounded([(0.20, 0.14), (0.20, 0.30), (0.13, 0.30)], 0.03) + [(0.10, 0.22), (0.0, 0.22)], m["nickel"], root)
+    lever = disc("Lever", scene.rounded([(0.065, 0.0), (0.12, 0.72), (0.105, 0.86), (0.0, 0.88)], 0.05), m["lever"], root)
+    lever.location.z = 0.20
+    lever.rotation_euler.x = math.radians(-31 * position)
+    root.scale = (size,) * 3
+    return root
+
+
+def make_led(m, x, y, r, on, color):
+    root = scene.empty("Light", (x, y, TOP))
+    disc("Ring", scene.rounded([(1.5 * r, 0.0), (1.5 * r, 0.05), (1.05 * r, 0.09)], 0.02) + [(1.0 * r, 0.02)], m["nickel"], root)
+    dome = [(r, 0.02)] + [(r * math.cos(math.radians(a)), 0.05 + 0.7 * r * math.sin(math.radians(a))) for a in range(0, 91, 10)]
+    disc("Lens", dome, glow(color) if on else paint([0.16 * c for c in color], 0.12, 0.0, 1.0), root)
+    return root
+
+
+def make_gem(m, x, y, r, on, color):
+    """The jewel of heads.py in another colour."""
+    root = heads.make_jewel(m, x, y, r, False)
+    lens = next(ob for ob in scene.tree_of(root) if ob.name.startswith("Lens"))
+    lens.data.materials.clear()
+    lens.data.materials.append(heads.lit_jewel(r, color) if on else paint([0.20 * c for c in color], 0.10, 0.0, 1.0))
+    return root
+
+
+def make_key(m, x, y, on, color, width, height):
+    """A small square push button."""
+    root = scene.empty("Key", (x, y, TOP))
+    loft("Edge", m["black"], edge(around(0, 0, width + 0.14, height + 0.14), [0.05] * 4, 0.0, 0.06, 0.03), parent=root)
+    block("Cap", paint(color, 0.35), around(0, 0, width, height), 0.0, 0.09 if on else 0.30, 0.04, 0.04, root)
+    return root
+
+
+def make_hanging_plug(m, x, y, s):
+    """An angled plug whose cable hangs down over the front of the amp."""
+    root = scene.empty("Plug", (x, y, TOP))
+    disc("Plug", scene.rounded([(0.33, 0.08), (0.33, 0.50), (0.24, 0.54), (0.0, 0.54)], 0.06), m["nickel"], root)
+    dx, end, over = s["hang"][0] - x, s["hang"][1] - y, s["hang"][2]
+    tube("Sleeve", m["nickel"], [(0, -0.22, 0.32), (0.2 * dx, -0.56, 0.32)], 0.165, parent=root)
+    tube("Cable", m["dull"], [(0.18 * dx, -0.50, 0.32), (0.5 * dx, -0.95, 0.34), (dx, -1.6, over), (dx, 0.5 * (end - 1.6), over), (dx, end, over)], 0.105, True, root)
+    return root
+
+
+def make_switch(m, s, on, fonts):
+    """on: whether it is on, or which of three positions it has."""
+    kind, x, y = s["kind"], s["x"], s["y"]
+    color = s.get("color", (1.0, 0.018, 0.010))
+    if kind == "toggle":
+        up = -1 if s.get("flip") else 1
+        return [make_toggle(m, x, y, (1 - int(on)) if s.get("positions") == 3 else (up if on else -up), s.get("size", 1.0))]
+    if kind == "rotary":
+        return [make_silver_knob(m, x, y, s["r"], (0.28, 0.5, 0.72)[int(on)])]
+    if kind == "led":
+        return [make_led(m, x, y, s["r"], on, color)]
+    if kind == "gem":
+        return [make_gem(m, x, y, s["r"], on, color)]
+    if kind == "key":
+        roots = [make_key(m, x, y, on, s["cap"], *s["size"])]
+        return roots + ([make_led(m, *s["led"], on, color)] if "led" in s else [])
+    if kind == "pull":
+        return [make_led(m, x, y, s["r"], on, color)]
+    if kind == "plug":
+        return [make_hanging_plug(m, x, y, s)] if on else []
+    if kind == "rocker":
+        root = heads.make_rocker(m, x, y, on, s.get("lamp", False))
+        root.scale = (s.get("size", 1.0),) * 3
+        return [root]
+    if kind == "slide":
+        return [heads.make_slide_switch(m, x, y, bool(on) != bool(s.get("flip")))]
+    return None
+
+
+# ---------------------------------------------------------------- everything together
+
+def make_dial(spec, k, m, fonts):
+    """The scale around a knob: numbers, ticks or dots."""
+    scale = {**spec.get("scale", {}), **k.get("scale", {})}
+    kind, r, x, y = scale.get("kind", "none"), spec["knob_radius"], k["x"], k.get("y", spec["knob_y"])
+    if kind == "none":
+        return
+    mat, shapes = m["print"], []
+    low, high = scale.get("from", 0), scale.get("to", 10)
+    for n in range(low, high + 1):
+        a = math.radians(90 + geo.KNOB_SWEEP / 2 - geo.KNOB_SWEEP * (n - low) / (high - low))
+        c, s, reach = math.cos(a), math.sin(a), r + scale["gap"]
+        if kind == "dots":
+            shapes.append([(x + reach * c + scale["size"] * math.cos(t), y + reach * s + scale["size"] * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]])
+        elif kind == "ticks" or n % scale.get("every", 1):
+            shapes.append(line(x + (reach - 0.06) * c, y + (reach - 0.06) * s, x + (reach + 0.07) * c, y + (reach + 0.07) * s, 0.032))
+        else:
+            write(str(n), fonts[scale.get("font", "narrow")], scale["size"], x + reach * c, y + reach * s, mat, 0.96, z=TOP + 0.013)
+            if scale.get("ticks"):
+                shapes.append(line(x + (r + 0.03) * c, y + (r + 0.03) * s, x + (r + scale["ticks"]) * c, y + (r + scale["ticks"]) * s, 0.034))
+    if shapes:
+        flat("Scale", mat, shapes, 0.013)
+
+
+def build(spec, m, fonts):
+    grain = spec.get("grain", (8.5, 0.55, 0.10, 0.42))
+    heads.make_cabinet(spec, heads.suede(spec["covering"]) if spec.get("cover") == "suede" else heads.vinyl(spec["covering"], *grain))
+    if "corners" in spec:
+        make_corners(spec, m)
+    for p in spec["front"]:
+        PARTS[p["part"]](p, spec, m, fonts)
+    for k in spec["knobs"]:
+        if k.get("label"):
+            write(k["label"], fonts[spec.get("label_font", "narrow")], spec["label_size"], k["x"], k.get("y", spec["knob_y"]) + k.get("label_dy", spec["label_dy"]), m["print"], 1.02, z=TOP + 0.013)
+        make_dial(spec, k, m, fonts)
+    for j in spec.get("jacks", []):
+        if j.get("black"):
+            heads.make_black_jack(m, j["x"], j["y"], j.get("r", 0.45))
+        else:
+            heads.make_nickel_jack(m, j["x"], j["y"], j.get("r", 0.36))
+    for f in spec.get("faders", []):
+        slot = spec["fader_travel"] / 2 + 0.16
+        block("Slot", m["hole"], (f["x"] - 0.085, f["y"] - slot, f["x"] + 0.085, f["y"] + slot), TOP - 0.02, TOP + 0.012, 0.03, 0.004)
+    return [make_knob(m, spec["knob_style"], k["x"], k.get("y", spec["knob_y"]), spec["knob_radius"], fonts) for k in spec["knobs"]]
+
+
+def make_fader(m, x, y):
+    """The cap of a slider: a black block with a ridge."""
+    root = scene.empty("Fader", (x, y, TOP))
+    block("Cap", m["fluted"], around(0, 0, 0.80, 0.46), 0.05, 0.34, 0.05, 0.05, root)
+    block("Ridge", m["fluted"], around(0, 0, 0.76, 0.13), 0.30, 0.52, 0.03, 0.04, root)
+    block("Line", m["white"], around(0, 0, 0.74, 0.035), 0.48, 0.525, 0.005, 0.002, root)
+    return root

@@ -21,7 +21,7 @@ public:
 
     const juce::String& getPedalID() const      { return id; }
 
-    /** Updates the lights. */
+    /** Updates the lights, and the switches that show more than one parameter. */
     void refresh();
 
     void paint (juce::Graphics&) override;
@@ -42,6 +42,28 @@ private:
         std::unique_ptr<State::ButtonAttachment> attachment;
     };
 
+    /** A switch or a light that is on while some parameters have certain values. */
+    struct Values
+    {
+        struct Item
+        {
+            juce::RangedAudioParameter* parameter;
+            const std::atomic<float>* now;
+            float value;
+        };
+
+        std::vector<Item> items;
+
+        bool areSet() const;
+        void set() const;
+    };
+
+    struct ChoiceItem
+    {
+        std::unique_ptr<juce::Button> button;
+        Values values;
+    };
+
     struct LedItem
     {
         std::unique_ptr<Led> led;
@@ -51,7 +73,12 @@ private:
     juce::RangedAudioParameter& parameterOf (ParameterState&, const juce::String& control) const;
     void addLight (juce::Point<float> centre, std::function<float()> brightness);
     void add (ParameterState&, std::unique_ptr<juce::Slider>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
+    void add (ParameterState&, std::unique_ptr<juce::Slider>, const juce::String& control);
     void add (ParameterState&, std::unique_ptr<juce::Button>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
+    void add (ParameterState&, std::unique_ptr<juce::Button>, const juce::String& control);
+    void addChoice (std::unique_ptr<juce::Button>, Values);
+    Values valuesOf (ParameterState&, const PedalLayout::Painted&) const;
+    void addPainted (ParameterState&, const PedalLayout::Painted&);
     void place (juce::Component&, juce::Point<int> frameSize, juce::Point<float> centre);
 
     const juce::String id, powerID;
@@ -59,9 +86,11 @@ private:
     const std::atomic<float>& on;
     juce::SharedResourcePointer<SharedArtwork> art;
     MipImage enclosure;
+    std::optional<MipImage> pictures;           // of the switches of an amp
     juce::Rectangle<float> box;
     std::vector<KnobItem> knobs;
     std::vector<SwitchItem> switches;
+    std::vector<ChoiceItem> choices;
     std::vector<LedItem> leds;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PedalView)

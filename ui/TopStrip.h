@@ -55,19 +55,29 @@ class PresetBar final : public juce::Component,
 public:
     explicit PresetBar (Plugin&);
 
-    /** Shows the current name, with * if something was changed since. */
+    /** Shows folder and name, with * if something was changed since. */
     void refresh();
-    /** Opens the name field, as "Save as" does. */
-    void startNaming();
+    /** Opens the name field, as a choice in "Save as" does. */
+    void startNaming (const juce::String& inFolder);
+    /** Opens the name field for a new folder, and says what happens in it once it is there. */
+    void startFolder (std::function<void (const juce::String& folder)> then = {});
+
+    /** What Enter and Esc do in the name field. */
+    void finishNaming (bool keep);
+
+    /** All presets, folder by folder. */
+    juce::PopupMenu createList();
+    /** The folders of the user and "New folder...". */
+    juce::PopupMenu createFolderList (std::function<void (const juce::String& folder)> choose, const juce::String& ticked);
+    juce::PopupMenu createMore();
 
     void paint (juce::Graphics&) override;
     void resized() override;
 
 private:
     void save();
-    void showList();
-    void showMenu();
-    void finishNaming (bool keep);
+    void show (juce::PopupMenu, juce::Component& below);
+    void ask (const juce::String& title, const juce::String& text, std::function<bool (const juce::String&)> done);
     void report (const juce::Result&, const juce::String& success = {});
     void showMessage (const juce::String&, bool isError);
 
@@ -79,6 +89,8 @@ private:
     juce::ArrowButton previous { "Previous preset", 0.5f, colour::dim }, next { "Next preset", 0.0f, colour::dim };
     juce::TextButton name, saveButton { "Save" }, saveAsButton { "Save as" }, moreButton { "..." };
     juce::TextEditor nameEditor;
+    std::function<bool (const juce::String&)> whenNamed;        // false: keep asking
+    std::function<void()> afterwards;                           // what follows once the field is closed
     std::unique_ptr<juce::FileChooser> chooser;
 
     juce::String message;

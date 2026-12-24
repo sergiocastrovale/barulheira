@@ -76,7 +76,7 @@ Plugin::Plugin (juce::File presetFolder)
 {
     params.state.setProperty (property::version, 1, nullptr);
     setBoard (Board::withAmps (Board::everyPedal()), AmpRig::ofNewProject());
-    presets.setCurrentByName (Presets::defaultName);
+    presets.setCurrentByPath (Presets::defaultName);
 }
 
 juce::AudioProcessorParameter* Plugin::getBypassParameter() const
@@ -137,10 +137,22 @@ void Plugin::setAmp (int slot, const juce::String& ampID)
         choice.amp = ampID;
     }
 
+    if (const auto amps = AmpRig::count (choices), before = AmpRig::count (getAmps().get()); amps != before)
+    {
+        const auto two = amps == AmpRig::slots;
+
+        // Two amps start in stereo, and the one that is left goes back to mono.
+        if (two || before == AmpRig::slots)
+            turn (*params.getParameter ("mono"), two ? 0.0f : 1.0f);
+
+        for (int i = 0; i < AmpRig::slots; ++i)
+            turn (*params.getParameter (AmpRig::slotID (i) + "_pan"), ! two ? 0.5f : i == 0 ? 0.0f : 1.0f);
+    }
+
     setAmps (choices);
 }
 
-/** Everything but the knobs of amps that are not in the slot. */
+/** Everything but where it plays, and the knobs of amps that are not in the slot. */
 void Plugin::copySlot (int from, int to)
 {
     const auto source = AmpRig::slotID (from) + "_", target = AmpRig::slotID (to) + "_", amp = getAmps().get()[(size_t) from].amp;
@@ -151,7 +163,7 @@ void Plugin::copySlot (int from, int to)
         const auto control = id.fromFirstOccurrenceOf ("_", false, false);
         const auto isOfAnother = [&control, &amp] (const AmpType& type) { return type.id != amp && control.startsWith (type.id + "_"); };
 
-        if (id.startsWith (source) && std::none_of (ampTypes().begin(), ampTypes().end(), isOfAnother))
+        if (id.startsWith (source) && control != "pan" && std::none_of (ampTypes().begin(), ampTypes().end(), isOfAnother))
             turn (*params.getParameter (target + control), p->getValue());
     }
 }
@@ -409,7 +421,7 @@ void Plugin::setTunerReference (double hz)          { params.state.setProperty (
 void Plugin::getStateInformation (juce::MemoryBlock& destination)
 {
     auto state = params.copyState();
-    state.setProperty (property::preset, presets.getCurrentName(), nullptr);
+    state.setProperty (property::preset, presets.getCurrentPath(), nullptr);
 
     if (const auto xml = state.createXml())
         copyXmlToBinary (*xml, destination);
@@ -425,7 +437,7 @@ void Plugin::setStateInformation (const void* data, int size)
     Presets::updateNames (*xml);
     params.replaceState (juce::ValueTree::fromXml (*xml));
     readBoardFromState();
-    presets.setCurrentByName (params.state.getProperty (property::preset, Presets::defaultName).toString());
+    presets.setCurrentByPath (params.state.getProperty (property::preset, Presets::defaultName).toString());
 }
 }
 

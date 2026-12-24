@@ -61,7 +61,9 @@ public:
     void setBoard (juce::StringArray ids, const AmpRig::Choices&);
 
     /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. If the other slot
-        has the same amp, this one becomes a copy of it, with its knobs, cabinet and microphone. */
+        has the same amp, this one becomes a copy of it, with its knobs, cabinet and microphone. A second amp turns on
+        stereo and puts the first on the left and itself on the right. Taking one of two
+        out turns on mono and puts the other one in the middle. */
     void setAmp (int slot, const juce::String& ampID);
     /** An empty ID stands for no cabinet. */
     void setCab (int slot, const juce::String& cabID);

@@ -7,6 +7,7 @@ namespace barulheira
 namespace
 {
 constexpr float iconHeight = 54.0f, plusSize = 34.0f;
+constexpr float ampIconWidth = 50.0f, ampIconHeight = 42.0f;    // lower than a pedal, because the names of amps need two lines
 constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
 constexpr float buttonSize = 18.0f;                     // the eye and the x
@@ -95,7 +96,7 @@ void ChainBar::update()
             if (const auto* type = findAmpType (plugin.getAmps().get()[(size_t) slot].amp))
             {
                 PedalLayout shape;
-                shape.box = { 0.0f, 0.0f, 48.0f, 54.0f };       // a head on its cabinet
+                shape.box = { 0.0f, 0.0f, ampIconWidth, ampIconHeight };        // a head on its cabinet
                 icons.push_back ({ AmpRig::slotID (slot), type->name, id, type->colour, shape, isOn (AmpRig::slotID (slot)) });
             }
         }
@@ -114,7 +115,8 @@ void ChainBar::refresh()
             repaint();
     }
 
-    if (const auto now = plugin.getAmps().getWiring(); std::exchange (shownWiring, now) != now)
+    const auto& amps = plugin.getAmps();
+    if (const std::array now { amps.getSide (0), amps.getSide (1), (int) amps.getWiring() }; std::exchange (shownSides, now) != now)
         repaint();
 }
 
@@ -134,15 +136,19 @@ float ChainBar::centreOf (float index) const
 juce::Rectangle<float> ChainBar::iconBounds (int index) const
 {
     auto size = juce::Rectangle<float> (plusSize, plusSize);
+    auto middle = 0.5f * (float) getHeight() - 8.0f;
 
     // As narrow or wide as the pedal.
     if (index < (int) icons.size())
     {
-        const auto box = icons[(size_t) index].layout.body();
-        size = juce::Rectangle<float> (iconHeight * box.getWidth() / box.getHeight(), iconHeight) * iconScale();
+        const auto& icon = icons[(size_t) index];
+        const auto box = icon.layout.body();
+        const auto height = icon.isAmp() ? ampIconHeight : iconHeight;
+        size = juce::Rectangle<float> (height * box.getWidth() / box.getHeight(), height) * iconScale();
+        middle -= 0.5f * (iconHeight - height);
     }
 
-    return size.withCentre ({ centreOf ((float) index), 0.5f * (float) getHeight() - 8.0f });
+    return size.withCentre ({ centreOf ((float) index), middle });
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
@@ -167,7 +173,7 @@ juce::Rectangle<float> ChainBar::frameBounds() const
             all = all.isEmpty() ? iconBounds ((int) i) : all.getUnion (iconBounds ((int) i));
 
     // The names are inside, and as wide as their icons are apart.
-    return all.isEmpty() ? all : all.expanded (juce::jmax (4.0f, 0.5f * (pitch() - 48.0f * iconScale()) - 1.0f), 7.0f).withBottom (all.getBottom() + 21.0f);
+    return all.isEmpty() ? all : all.expanded (juce::jmax (4.0f, 0.5f * (pitch() - ampIconWidth * iconScale()) - 1.0f), 6.0f).withBottom (0.5f * (float) getHeight() + 41.0f);
 }
 
 ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
@@ -201,7 +207,8 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     {
         g.setColour (icon.on ? colour::text : colour::dim);
         g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
-        g.drawText (icon.name, area.withY (area.getBottom() + 3.0f).withHeight (17.0f).withSizeKeepingCentre (pitch(), 17.0f), juce::Justification::centred);
+        const auto below = juce::Rectangle<float> (pitch() - 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (area.getBottom() + 2.0f).withBottom (0.5f * (float) getHeight() + 39.0f);
+        g.drawFittedText (icon.name, below.toNearestInt(), juce::Justification::centred, icon.isAmp() ? 2 : 1, 1.0f);
     };
 
     const auto paintColour = icon.on ? icon.colour : icon.colour.withMultipliedSaturation (0.35f).darker (0.55f);
@@ -264,7 +271,8 @@ void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<fl
     const auto isFirst = icon.id == AmpRig::slotID (0);
     g.setColour (icon.on ? colour::text : colour::dim);
     g.setFont (Look::label (16.0f * iconScale()));
-    g.drawText (plugin.getAmps().getWiring() == AmpRig::Wiring::sides ? (isFirst ? "L" : "R") : (isFirst ? "1" : "2"), cab, juce::Justification::centred);
+    const auto side = plugin.getAmps().getSide (isFirst ? 0 : 1);
+    g.drawText (side < 0 ? "L" : side > 0 ? "R" : isFirst ? "1" : "2", cab, juce::Justification::centred);
 }
 
 void ChainBar::paint (juce::Graphics& g)

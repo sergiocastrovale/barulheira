@@ -1,6 +1,7 @@
-"""Builds and renders the front of an amp or a speaker cabinet in Blender. See scene.py, which has all shared parts.
+"""Builds and renders the front of a speaker cabinet in Blender, or of an amp with heads.py. See scene.py, which has all
+shared parts.
 
-    render/blender.sh trovoada DIR --quality final
+    render/blender.sh marechal_800_2203 DIR --quality final
     render/blender.sh 4x12 DIR --quality final
 """
 
@@ -12,10 +13,10 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import geometry as geo  # noqa: E402
+import heads  # noqa: E402
 import scene  # noqa: E402
 from scene import TOP, material, rgba  # noqa: E402
 
@@ -50,24 +51,6 @@ def covering(color):
     bump.inputs["Strength"].default_value = 0.55
     bump.inputs["Distance"].default_value = 0.022
     tree.links.new(ramp.outputs[0], bump.inputs["Height"])
-    tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
-    return mat
-
-
-def brushed_metal(color):
-    mat, tree, shader = material("Panel", Base_Color=rgba(color), Metallic=1.0, Roughness=0.36)
-    coords = tree.nodes.new("ShaderNodeTexCoord")
-    stretch = tree.nodes.new("ShaderNodeMapping")
-    stretch.inputs["Scale"].default_value = (0.6, 60.0, 1.0)
-    noise = tree.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 1.6
-    noise.inputs["Detail"].default_value = 6.0
-    bump = tree.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.10
-    bump.inputs["Distance"].default_value = 0.01
-    tree.links.new(coords.outputs["Object"], stretch.inputs[0])
-    tree.links.new(stretch.outputs[0], noise.inputs["Vector"])
-    tree.links.new(noise.outputs[0], bump.inputs["Height"])
     tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
     return mat
 
@@ -177,46 +160,6 @@ def make_speaker(m, x, y, radius):
     return root
 
 
-def make_fader_slot(m, x, y, travel):
-    """The slot of a slider and the scale beside it."""
-    half = travel / 2 + 0.20
-    make_plate("Slot edge", m["steel"], x - 0.13, y - half - 0.05, x + 0.13, y + half + 0.05, TOP + 0.02, 0.03)
-    make_plate("Slot", m["ink"], x - 0.075, y - half, x + 0.075, y + half, TOP + 0.03, 0.03)
-    for i in range(9):
-        height, reach = y + travel * (i / 8 - 0.5), 0.44 if i in (0, 4, 8) else 0.34
-        for side in (-1, 1):
-            near, far = sorted((x + side * 0.22, x + side * reach))
-            make_plate("Mark", m["print"], near, height - 0.018, far, height + 0.018, TOP + 0.006, 0.01)
-
-
-def make_fader(m, x, y):
-    """The cap of a slider."""
-    root = scene.empty("Fader", (x, y, TOP))
-
-    def block(name, mat, width, depth, bottom, top, bevel, slope=1.0):
-        bm = bmesh.new()
-        bmesh.ops.create_cube(bm, size=1.0)
-        bmesh.ops.scale(bm, vec=(width, depth, top - bottom), verts=bm.verts)
-        bmesh.ops.translate(bm, vec=(0, 0, (bottom + top) / 2), verts=bm.verts)
-        for v in bm.verts:
-            if v.co.z > (bottom + top) / 2:
-                v.co.y *= slope
-        mesh = bpy.data.meshes.new(name)
-        bm.to_mesh(mesh)
-        bm.free()
-        ob = scene.add_object(name, mesh, mat, root)
-        if bevel:
-            rounding = ob.modifiers.new("Bevel", "BEVEL")
-            rounding.width, rounding.segments = bevel, 4
-            mesh.shade_smooth()
-        return ob
-
-    block("Stem", m["steel"], 0.09, 0.22, 0.0, 0.16, 0.0)
-    block("Fader cap", m["knob"], 0.74, 0.62, 0.14, 0.56, 0.05, 0.62)
-    block("Fader line", m["pointer"], 0.70, 0.055, 0.50, 0.566, 0.0)
-    return root
-
-
 # ---------------------------------------------------------------- main
 
 def main():
@@ -224,6 +167,8 @@ def main():
     parser.add_argument("--pedal", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--quality", choices=("draft", "final"), default="draft")
+    parser.add_argument("--parts", nargs="+", default=["front"], help="of an amp: front, knob, fader")
+    parser.add_argument("--knob-step", type=int, default=1, help="render every Nth knob frame")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     with open(args.pedal, encoding="utf-8") as f:
         spec = json.load(f)
@@ -233,10 +178,9 @@ def main():
         bpy.data.objects.remove(ob)
 
     scene.setup_render(args.quality)
-    fonts = os.path.join(scene.HERE, "..", "ui", "fonts")
-    title_font = bpy.data.fonts.load(os.path.join(fonts, "Righteous-Regular.ttf"))
-    label_font = bpy.data.fonts.load(os.path.join(fonts, "BarlowCondensed-SemiBold.ttf"))
-    m = scene.make_materials({"type": "worn_powder_coat", "color": spec["covering"]}, spec.get("print", (0.012, 0.010, 0.008)))
+    if "knobs" in spec:
+        return heads.build(spec, args.out, args.parts, args.knob_step)
+    m = scene.make_materials({"type": "worn_powder_coat", "color": spec["covering"]})
     piping = material("Piping", Base_Color=rgba(spec["piping"]), Roughness=0.35, Coat_Weight=0.5)[0]
     cover = covering(spec["covering"])
 
@@ -248,69 +192,15 @@ def main():
     floor.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)])
     scene.add_object("Floor", floor, m["floor"]).visible_camera = False
 
-    controls = []
-    if "panel_height" in spec:
-        edge = -top + spec["panel_height"]
-        if "cloth" in spec:
-            make_plate("Behind", material("Behind", Base_Color=rgba((0.004, 0.004, 0.004)), Roughness=0.9)[0], -right, edge, right, top, TOP - 0.10)
-            make_plate("Front", grille_cloth(spec["cloth"]), -right, edge, right, top, TOP - 0.01, 0.01)
-        else:
-            make_plate("Front", cover, -right, edge, right, top, TOP - 0.01)
-        make_plate("Panel", brushed_metal(spec["panel"]), -right + 0.06, -top + 0.06, right - 0.06, edge, TOP)
-        make_piping("Line", piping, [(-right, edge), (right, edge)], False, TOP + 0.02)
-
-        controls += [scene.make_knob(m, k["x"], k["y"]) for k in spec["knobs"]]
-        controls += [scene.make_toggle(m, t["x"], t["y"]) for t in spec["toggles"]]
-        controls.append(scene.make_led(m, spec["lamp"]["x"], spec["lamp"]["y"]))
-        faders = [make_fader(m, f["x"], f["y"]) for f in spec.get("faders", [])]
-        controls += faders
-        size = spec.get("label_size", 0.50)
-        for k in spec["knobs"]:
-            scene.make_scale(m, k["x"], k["y"], k.get("positions"), label_font)
-            scene.make_text(k["label"], label_font, size, k["x"], k["y"] - 1.45, m["print"], 1.12)
-        for t in spec["toggles"]:
-            scene.make_text(t["label"], label_font, size, t["x"], t["y"] - 1.45, m["print"], 1.12)
-            names = t.get("positions", [])
-            for i, position in enumerate(names):
-                scene.make_text(position, label_font, 0.80 * size, t["x"] + 0.72, t["y"] + 0.62 * (1 - 2 * i / (len(names) - 1)), m["print"], 1.10, "LEFT")
-        for t in spec.get("texts", []):
-            scene.make_text(t["text"], label_font, t.get("size", 0.50), t["x"], t["y"], m["print"], 1.22)
-        for f in spec.get("faders", []):
-            make_fader_slot(m, f["x"], f["y"], spec["fader_travel"])
-            scene.make_text(f["label"], label_font, 0.80 * size, f["x"], f["y"] - spec["fader_travel"] / 2 - 0.72, m["print"], 1.04)
-
-        letters = material("Letters", Base_Color=rgba(spec.get("letters", (0.86, 0.66, 0.34))), Metallic=1.0, Roughness=0.22)[0]
-        size = spec.get("title_size", 2.7)
-        title = scene.make_text(spec["title"], title_font, size, 0, (edge + top) / 2 + (0.11 if size > 2 else 0.18) * size, letters, 1.02)
-        title.data.extrude, title.data.bevel_depth = 0.05, 0.015
-        title.location.z = TOP + 0.05
-        scene.make_text(spec["subtitle"], label_font, min(0.62, 0.30 * size), 0, (edge + top) / 2 - (0.574 if size > 2 else 0.47) * size, piping, 1.22)
-    else:
-        m["cone"], tree, shader = material("Paper", Base_Color=rgba((0.20, 0.19, 0.18)), Roughness=0.7)
-        make_plate("Baffle", material("Baffle", Base_Color=rgba((0.004, 0.004, 0.004)), Roughness=0.9)[0], -right, -top, right, top, TOP - 0.64)
-        for x, y in spec["speakers"]:
-            make_speaker(m, x, y, spec["speaker_radius"])
-        make_plate("Cloth", grille_cloth(spec["cloth"]), -right, -top, right, top, TOP - 0.02, 0.01)
+    m["cone"] = material("Paper", Base_Color=rgba((0.20, 0.19, 0.18)), Roughness=0.7)[0]
+    make_plate("Baffle", material("Baffle", Base_Color=rgba((0.004, 0.004, 0.004)), Roughness=0.9)[0], -right, -top, right, top, TOP - 0.64)
+    for x, y in spec["speakers"]:
+        make_speaker(m, x, y, spec["speaker_radius"])
+    make_plate("Cloth", grille_cloth(spec["cloth"]), -right, -top, right, top, TOP - 0.02, 0.01)
 
     scene.make_lights()
-    hidden = {ob for root in controls for ob in scene.tree_of(root)}
-    for ob in bpy.data.objects:
-        if ob in hidden:
-            ob.visible_camera = False
-    # The caps of sliders travel, so they must not leave their shadows on the panel.
-    caps = [ob for ob in bpy.data.objects if ob.parent and ob.parent.name.startswith("Fader")]
-    for ob in caps:
-        ob.hide_render = True
     scene.aim_camera((0, 0, RIM), tuple(v * geo.OVERSAMPLE for v in geo.amp_canvas(spec)))
     scene.render(os.path.join(args.out, "enclosure.png"))
-
-    if caps:
-        for ob in scene.tree_of(faders[0]):
-            ob.hide_render = False
-        scene.show_only(faders[0], list(bpy.data.objects))
-        x, y, z = faders[0].location
-        scene.aim_camera((x, y, z + geo.FADER_MID), (geo.FADER_PX, geo.FADER_PX))
-        scene.render(os.path.join(args.out, "fader.png"))
 
 
 main()

@@ -261,7 +261,7 @@ void newInstance()
 {
     Rig rig ({}, 48000.0, 2, 512, {});
     check (rig.plugin.getBoard().getOrder() == newBoard, "a new instance has every pedal and an amp");
-    check (rig.plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && rig.plugin.getAmps().get()[0].amp == "trovoada", "one amp, in the first slot");
+    check (rig.plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && rig.plugin.getAmps().get()[0].amp == "marechal_800_2203", "one amp, in the first slot");
     for (const auto& id : everyPedal)
         check ((rig.parameter (id + "_on").getValue() > 0.5f) == (id == "aperto"), "only Aperto is on, not " + id);
     check (rig.plugin.presets.getCurrentName() == "Default" && ! rig.plugin.presets.isModified(), "a new instance is the Default preset");

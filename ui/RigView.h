@@ -6,12 +6,13 @@
 
 namespace barulheira
 {
-/** The pages for amps and for cabinets, with a column for each of the two slots.
+/** The pages for amps and for cabinets.
 
-    Beside a single amp the empty slot is a small column, where the second one can be added. Cabinets follow the amps,
-    so on their page a slot without an amp has no column.
+    Each of the two slots has a tab on the page of the amps, where its amp has the whole width. The arrows beside it go
+    through all amps. The page of the cabinets has a column for each slot with an amp.
 */
-class RigView final : public juce::Component
+class RigView final : public juce::Component,
+                      private juce::Timer
 {
 public:
     explicit RigView (Plugin&);
@@ -24,11 +25,23 @@ public:
     /** Updates lights, microphones and how the amps are connected. */
     void refresh();
 
-    /** Opens the list of amps or cabinets for a slot. Its text is what is loaded. Hidden if the slot has no column. */
+    /** Brings the tab of a slot to the front. */
+    void showSlot (int slot);
+    int getShownSlot() const                                    { return shown; }
+    /** Loads the amp before (-1) or after (1) into the slot of the tab in front, and slides it in from that side.
+        Leaves out the amp of the other slot: loading that one would copy its settings and its cabinet. */
+    void step (int direction);
+    /** Ends any movement at once. */
+    void finishMoving();
+
+    juce::Button& getTab (int slot);
+    /** The arrows beside the amp. */
+    juce::Button& getArrow (int direction)                      { return direction < 0 ? previous : next; }
+    /** Opens the list of amps or cabinets for a slot. Its text is what is loaded. Hidden if the slot is not on the page. */
     juce::Button& getList (int slot);
     /** Null for an empty slot. */
     PedalView* getAmp (int slot) const;
-    /** Where the picture of a slot is, without its shadow. Empty if it has no column. */
+    /** Where the picture of a slot is, without its shadow. Empty if it is not on the page. */
     juce::Rectangle<float> pictureBounds (int slot) const;
 
     void paint (juce::Graphics&) override;
@@ -39,16 +52,22 @@ public:
 private:
     struct Slot;
     class List;
+    class Tab;
 
     const AmpRig::Choice& choiceOf (int slot) const             { return plugin.getAmps().get()[(size_t) slot]; }
     bool isLoaded (int slot) const                              { return choiceOf (slot).amp.isNotEmpty(); }
     juce::Rectangle<int> column (int slot) const;
+    bool isOnPage (int slot) const                              { return section == Section::amps ? slot == shown : isLoaded (slot); }
     int emptySlotAt (juce::Point<float>) const;
+    void timerCallback() override;
     void arrange();
+    void placeAmps();
     void showAmps (int slot);
     void showCabs (int slot);
     void loadFile (int slot);
     void showMessage (const juce::String&);
+    void paintAmpPage (juce::Graphics&) const;
+    void paintCabPage (juce::Graphics&) const;
     void paintCab (juce::Graphics&, int slot) const;
     void paintNothing (juce::Graphics&, juce::Rectangle<float>, const juce::String& text) const;
 
@@ -57,7 +76,17 @@ private:
     std::vector<MipImage> cabs;             // in the order of CabType::Picture
     std::array<std::unique_ptr<Slot>, AmpRig::slots> slots;
     Section section = Section::amps;
-    AmpRig::Wiring shownWiring {};
+    int shown = 0;                          // the slot of the tab in front
+
+    // An amp that slides in and the one that it pushes out.
+    juce::Component stage;                  // nothing is drawn outside of it
+    std::unique_ptr<PedalView> leaving;
+    int arrowPressed = 0;                   // direction of the arrow that was pressed last, until its amp is there
+    float offset = 0.0f, slideStart = 0.0f, leavingBy = 0.0f;       // from its place; at the start; of the other one from this one
+    juce::uint32 slideBegan = 0;            // 0: with the next frame
+    ArrowButton previous { -1, "Previous amp" }, next { 1, "Next amp" };
+
+    std::array<int, AmpRig::slots + 1> shownSides {};       // where the amps play, and how they are connected
     std::unique_ptr<juce::FileChooser> chooser;
     juce::String message;
     juce::uint32 messageUntil = 0;

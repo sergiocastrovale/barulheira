@@ -2,21 +2,21 @@
 
 #include "CircuitTesting.h"
 
-#include "amps/baile/BaileCircuit.h"
-#include "amps/bloco/BlocoCircuit.h"
-#include "amps/cordel/CordelCircuit.h"
-#include "amps/estrela/EstrelaCircuit.h"
-#include "amps/gelo/GeloCircuit.h"
-#include "amps/lava/LavaCircuit.h"
-#include "amps/marco/MarcoCircuit.h"
-#include "amps/motim/MotimCircuit.h"
-#include "amps/olhar/OlharCircuit.h"
-#include "amps/palito/PalitoCircuit.h"
-#include "amps/protesto/ProtestoCircuit.h"
-#include "amps/quintal/QuintalCircuit.h"
+#include "amps/bom_silva/BomSilvaCircuit.h"
+#include "amps/ervilha_5150/Ervilha5150Circuit.h"
+#include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
+#include "amps/banco_estrelado/BancoEstreladoCircuit.h"
+#include "amps/orlando_jc_120/OrlandoJC120Circuit.h"
+#include "amps/solnado_100/Solnado100Circuit.h"
+#include "amps/banco_2c/Banco2CCircuit.h"
+#include "amps/helena_5150_3/Helena5150Circuit.h"
+#include "amps/frito_be_100/FritoBE100Circuit.h"
+#include "amps/sem_igual_30/SemIgual30Circuit.h"
+#include "amps/marechal_800_2205/Marechal2205Circuit.h"
+#include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/shared/Blackfaces.h"
-#include "amps/sino/SinoCircuit.h"
-#include "amps/trovoada/TrovoadaCircuit.h"
+#include "amps/voz_30/Voz30Circuit.h"
+#include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "dsp/Springs.h"
 
 namespace
@@ -130,220 +130,220 @@ void restsAt (const juce::String& name, const Rest& rest, std::vector<double> vo
 
 using Load = const circuit::SpeakerLoad*;
 
-void trovoadaCircuit (double)
+void marechal2203Circuit (double)
 {
-    using C = TrovoadaCircuit;
+    using C = Marechal2203Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, nullptr });
     checkNear (amp.getRest().anodes, 470.0, 5.0, "volts at the anodes at rest");
     checkNear (1000.0 * amp.getRest().amperesPerTube, 35.0, 3.0, "mA per power tube at rest");
-    power<C> ("Trovoada", [] (Load r) { return C::Controls { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
-    circuitAgainstSpice<C> ("trovoada", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -43.0 },
+    power<C> ("Marechal2203", [] (Load r) { return C::Controls { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("marechal_800_2203", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -43.0 },
                                           { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -42.0 },
                                           { "quiet",  { 0.4,  0.3, 0.3, 0.0, 1.0, 0.0, false, nullptr }, -28.0 },
                                           { "lead",   { 0.9,  0.7, 0.7, 0.8, 0.7, 0.7, false, nullptr }, -23.0 },
                                           { "full",   { 1.0,  1.0, 1.0, 1.0, 1.0, 1.0, false, nullptr }, -26.0 } }, 1);
 }
 
-void protestoCircuit (double)
+void marechal2205Circuit (double)
 {
-    using C = ProtestoCircuit;
+    using C = Marechal2205Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, true, nullptr });
-    restsAt ("Protesto", amp.getRest(), { 450.0, 447.0, 366.7, 311.7 }, 37.6);
-    power<C> ("Protesto", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.5, false, r }; }, 50.0, { 45.0, 70.0 }, 100.0);
-    circuitAgainstSpice<C> ("protesto", { { "normal", { 0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, false, nullptr }, -40.0 },
+    restsAt ("Marechal2205", amp.getRest(), { 450.0, 447.0, 366.7, 311.7 }, 37.6);
+    power<C> ("Marechal2205", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.5, false, r }; }, 50.0, { 45.0, 70.0 }, 100.0);
+    circuitAgainstSpice<C> ("marechal_800_2205", { { "normal", { 0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, false, nullptr }, -40.0 },
                                           { "crunch", { 0.9, 0.4, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.8, false, nullptr }, -30.0 },
                                           { "boost",  { 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.4, 0.7, 0.0, 0.5, true,  nullptr }, -23.0 },
                                           { "lead",   { 0.5, 0.5, 0.5, 1.0, 0.7, 0.7, 0.8, 0.6, 1.0, 0.0, 0.8, true,  nullptr }, -22.0 } }, 1);
 }
 
-void vidroCircuit (double)
+void fendaDuplaCircuit (double)
 {
-    using C = VidroCircuit;
+    using C = FendaDuplaCircuit;
     C amp;
     amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
-    restsAt ("Vidro", amp.getRest(), { 460.0, 457.6, 444.9, 406.6 }, 24.7);
-    power<C> ("Vidro", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 85.0, { 80.0, 120.0 }, 150.0);
-    circuitAgainstSpice<C> ("vidro", { { "clean",  { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -40.0 },
+    restsAt ("FendaDupla", amp.getRest(), { 460.0, 457.6, 444.9, 406.6 }, 24.7);
+    power<C> ("FendaDupla", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 85.0, { 80.0, 120.0 }, 150.0);
+    circuitAgainstSpice<C> ("fenda_dupla", { { "clean",  { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -40.0 },
                                        { "loud",   { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -42.0 },
                                        { "bright", { { 0.4, 1.0, 0.0, 0.0, 0.0, true  }, 0.5, 0.0, nullptr }, -29.0 },
                                        { "full",   { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -34.0 } }, 1);
 }
 
-void maresiaCircuit (double)
+void fendaVibranteCircuit (double)
 {
-    using C = MaresiaCircuit;
+    using C = FendaVibranteCircuit;
     C amp;
     amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
-    restsAt ("Maresia", amp.getRest(), { 460.0, 458.0, 445.7, 407.4 }, 18.0);
-    power<C> ("Maresia", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 40.0, { 35.0, 60.0 }, 80.0);
-    circuitAgainstSpice<C> ("maresia", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -43.0 },
+    restsAt ("FendaVibrante", amp.getRest(), { 460.0, 458.0, 445.7, 407.4 }, 18.0);
+    power<C> ("FendaVibrante", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 40.0, { 35.0, 60.0 }, 80.0);
+    circuitAgainstSpice<C> ("fenda_vibrante", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -43.0 },
                                          { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -32.0 },
                                          { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -30.0 } }, 1);
 }
 
-void quintalCircuit (double)
+void fendaPrincipeCircuit (double)
 {
-    using C = QuintalCircuit;
+    using C = FendaPrincipeCircuit;
     C amp;
     amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
-    restsAt ("Quintal", amp.getRest(), { 420.0, 406.9, 330.5, 254.1 }, 30.2);
-    power<C> ("Quintal", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 12.0, { 12.0, 36.0 }, 50.0);
-    circuitAgainstSpice<C> ("quintal", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -44.0 },
+    restsAt ("FendaPrincipe", amp.getRest(), { 420.0, 406.9, 330.5, 254.1 }, 30.2);
+    power<C> ("FendaPrincipe", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 12.0, { 12.0, 36.0 }, 50.0);
+    circuitAgainstSpice<C> ("fenda_principe", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -44.0 },
                                          { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -34.0 },
                                          { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, false }, 0.5, 0.0, nullptr }, -30.0 } }, 1);
 }
 
-void sinoCircuit (double)
+void voz30Circuit (double)
 {
-    using C = SinoCircuit;
+    using C = Voz30Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.0, 0.5, 0.5, 0.5, 0.5, C::topBoost, nullptr });
-    restsAt ("Sino", amp.getRest(), { 325.0, 319.9, 294.0, 280.8 }, 47.3);
+    restsAt ("Voz30", amp.getRest(), { 325.0, 319.9, 294.0, 280.8 }, 47.3);
     checkNear (amp.getRest().cathodes, 10.4, 0.5, "volts at the cathodes of the power tubes");
-    power<C> ("Sino", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, 0.5, 0.5, C::topBoost, r }; }, 30.0, { 25.0, 38.0 }, 60.0);
-    circuitAgainstSpice<C> ("sino", { { "clean",  { 0.0, 0.35, 0.5, 0.5, 0.3, C::topBoost, nullptr }, -35.0 },
+    power<C> ("Voz30", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, 0.5, 0.5, C::topBoost, r }; }, 30.0, { 25.0, 38.0 }, 60.0);
+    circuitAgainstSpice<C> ("voz_30", { { "clean",  { 0.0, 0.35, 0.5, 0.5, 0.3, C::topBoost, nullptr }, -35.0 },
                                       { "loud",   { 0.0, 0.6,  0.6, 0.3, 0.0, C::topBoost, nullptr }, -32.0 },
                                       { "normal", { 0.6, 0.0,  0.5, 0.5, 0.5, C::normal,   nullptr }, -31.0 },
                                       { "full",   { 1.0, 1.0,  1.0, 1.0, 0.0, C::both,     nullptr }, -23.0 } }, 1);
 }
 
-void palitoCircuit (double)
+void semIgual30Circuit (double)
 {
-    using C = PalitoCircuit;
+    using C = SemIgual30Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 2, 0.5, 1.0, false, false, nullptr });
-    restsAt ("Palito", amp.getRest(), { 350.0, 339.1, 311.7, 318.2 }, 43.1);     // measured in a real one: 350, 338, 308, 317
+    restsAt ("SemIgual30", amp.getRest(), { 350.0, 339.1, 311.7, 318.2 }, 43.1);     // measured in a real one: 350, 338, 308, 317
     checkNear (amp.getRest().cathodes, 11.75, 0.6, "volts at the cathodes of the power tubes");
-    power<C> ("Palito", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, false, r }; }, 30.0, { 28.0, 46.0 }, 75.0);
-    power<C> ("Palito at half power", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, true, r }; }, 15.0, { 13.0, 24.0 }, 40.0);
-    circuitAgainstSpice<C> ("palito", { { "clean",   { 0.35, 0.5, 0.5, 0.0, 0, 0.3, 1.0, false, false, nullptr }, -36.0 },
+    power<C> ("SemIgual30", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, false, r }; }, 30.0, { 28.0, 46.0 }, 75.0);
+    power<C> ("SemIgual30 at half power", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, true, r }; }, 15.0, { 13.0, 24.0 }, 40.0);
+    circuitAgainstSpice<C> ("sem_igual_30", { { "clean",   { 0.35, 0.5, 0.5, 0.0, 0, 0.3, 1.0, false, false, nullptr }, -36.0 },
                                         { "loud",    { 0.6,  0.3, 0.6, 0.0, 0, 0.0, 0.6, false, false, nullptr }, -31.0 },
                                         { "pentode", { 0.0,  0.5, 0.5, 0.4, 3, 0.3, 1.0, true,  false, nullptr }, -34.0 },
                                         { "drive",   { 0.0,  0.5, 0.5, 0.8, 5, 0.0, 1.0, true,  true,  nullptr }, -30.0 } }, 1);
 }
 
-void lavaCircuit (double)
+void solnado100Circuit (double)
 {
-    using C = LavaCircuit;
+    using C = Solnado100Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr });
-    restsAt ("Lava", amp.getRest(), { 497.0, 496.1, 382.0, 356.1, 364.5 }, 39.0);
-    power<C> ("Lava", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, false, false, false, r }; }, 100.0, { 90.0, 160.0 }, 230.0);
-    circuitAgainstSpice<C> ("lava", { { "clean", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr }, -43.0 },
+    restsAt ("Solnado100", amp.getRest(), { 497.0, 496.1, 382.0, 356.1, 364.5 }, 39.0);
+    power<C> ("Solnado100", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, false, false, false, r }; }, 100.0, { 90.0, 160.0 }, 230.0);
+    circuitAgainstSpice<C> ("solnado_100", { { "clean", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr }, -43.0 },
                                        { "crunch", { 0.9, 0.5, 0.4, 0.7, 0.6, 0.8, 0.5, 0.8, false, true, false, nullptr }, -17.0 },
                                        { "lead", { 0.5, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, true, true, false, nullptr }, -23.0 },
                                        { "full", { 0.5, 1.0, 0.6, 0.8, 0.7, 0.5, 1.0, 0.8, true, true, false, nullptr }, -13.0 } }, 1);
 }
 
-void blocoCircuit (double)
+void ervilha5150Circuit (double)
 {
-    using C = BlocoCircuit;
+    using C = Ervilha5150Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.6, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, 0.5, false, false, true, nullptr });
-    restsAt ("Bloco", amp.getRest(), { 481.0, 474.5, 439.0, 315.3, 299.4 }, 26.4);
-    power<C> ("Bloco", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, 0.5, false, false, false, r }; }, 120.0, { 100.0, 170.0 }, 250.0);
-    circuitAgainstSpice<C> ("bloco", { { "clean", { 0.6, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, 0.5, false, false, true, nullptr }, -38.0 },
+    restsAt ("Ervilha5150", amp.getRest(), { 481.0, 474.5, 439.0, 315.3, 299.4 }, 26.4);
+    power<C> ("Ervilha5150", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, 0.5, false, false, false, r }; }, 120.0, { 100.0, 170.0 }, 250.0);
+    circuitAgainstSpice<C> ("ervilha_5150", { { "clean", { 0.6, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, 0.5, false, false, true, nullptr }, -38.0 },
                                         { "crunch", { 0.8, 0.5, 0.4, 0.7, 0.6, 0.8, 0.5, 0.8, 0.3, false, true, false, nullptr }, -22.0 },
                                         { "lead", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, true, false, false, nullptr }, -15.0 },
                                         { "full", { 0.5, 1.0, 0.6, 0.8, 0.7, 0.5, 1.0, 0.7, 0.9, true, false, false, nullptr }, -21.5 } }, 1);
 }
 
-void motimCircuit (double)
+void helena5150Circuit (double)
 {
-    using C = MotimCircuit;
+    using C = Helena5150Circuit;
     static constexpr C::Channel half { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5 };
     C amp;
     amp.prepare (C::wantedRate, { { C::Channel { 0.7, 0.5, 0.5, 0.5, 0.6, 0.5 }, half, half }, 0, nullptr });
-    restsAt ("Motim", amp.getRest(), { 485.0, 476.9, 401.5, 340.9, 295.4 }, 20.1);
-    power<C> ("Motim", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 1.0, 0.5 }, half, half }, 0, r }; }, 100.0, { 90.0, 150.0 }, 230.0);
-    circuitAgainstSpice<C> ("motim", { { "clean", { { C::Channel { 0.7, 0.5, 0.5, 0.5, 0.6, 0.5 }, half, half }, 0, nullptr }, -34.0 },
+    restsAt ("Helena5150", amp.getRest(), { 485.0, 476.9, 401.5, 340.9, 295.4 }, 20.1);
+    power<C> ("Helena5150", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 1.0, 0.5 }, half, half }, 0, r }; }, 100.0, { 90.0, 150.0 }, 230.0);
+    circuitAgainstSpice<C> ("helena_5150_3", { { "clean", { { C::Channel { 0.7, 0.5, 0.5, 0.5, 0.6, 0.5 }, half, half }, 0, nullptr }, -34.0 },
                                         { "crunch", { { half, C::Channel { 0.7, 0.4, 0.7, 0.6, 0.8, 0.8 }, half }, 1, nullptr }, -31.0 },
                                         { "lead", { { half, half, C::Channel { 0.5, 0.5, 0.5, 0.5, 0.4, 0.5 } }, 2, nullptr }, -21.5 },
                                         { "full", { { half, half, C::Channel { 1.0, 0.6, 0.8, 0.7, 1.0, 0.9 } }, 2, nullptr }, -17.0 } }, 1);
 }
 
-void marcoCircuit (double)
+void banco2CCircuit (double)
 {
-    using C = MarcoCircuit;
+    using C = Banco2CCircuit;
     static constexpr std::array<double, 5> flat { 0.5, 0.5, 0.5, 0.5, 0.5 }, smile { 0.8, 0.6, 0.25, 0.6, 0.75 };
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.6, 0.4, 0.5, 0.6, 0.5, 0.5, 0.5, flat, false, true, false, false, false, false, false, nullptr });
-    restsAt ("Marco", amp.getRest(), { 480.0, 475.6, 417.3, 414.8 }, 30.8);
-    power<C> ("Marco", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, 0.5, flat, false, false, false, false, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 230.0);
-    circuitAgainstSpice<C> ("marco", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.6, 0.5, 0.5, 0.5, flat, false, true, false, false, false, false, false, nullptr }, -39.0 },
+    restsAt ("Banco2C", amp.getRest(), { 480.0, 475.6, 417.3, 414.8 }, 30.8);
+    power<C> ("Banco2C", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, 0.5, flat, false, false, false, false, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 230.0);
+    circuitAgainstSpice<C> ("banco_2c", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.6, 0.5, 0.5, 0.5, flat, false, true, false, false, false, false, false, nullptr }, -39.0 },
                                         { "crunch", { 0.9, 0.7, 0.3, 0.5, 0.8, 0.5, 0.5, 0.7, smile, false, false, true, true, true, false, true, nullptr }, -30.0 },
                                         { "lead", { 0.7, 0.7, 0.2, 0.4, 0.5, 0.7, 0.5, 0.5, smile, true, false, true, false, false, true, true, nullptr }, -22.0 },
                                         { "full", { 1.0, 0.8, 0.4, 0.6, 1.0, 1.0, 1.0, 0.9, flat, true, true, true, true, true, true, true, nullptr }, -25.5 } }, 1);
 }
 
-void estrelaCircuit (double)
+void bancoEstreladoCircuit (double)
 {
-    using C = EstrelaCircuit;
+    using C = BancoEstreladoCircuit;
     static constexpr C::Channel usual { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0 };
     C amp;
     amp.prepare (C::wantedRate, { { C::Channel { 0.5, 0.6, 0.5, 0.4, 0.5, 0.5, 0.0 }, usual }, 0.5, false, false, 0, { false, false }, nullptr });
-    restsAt ("Estrela", amp.getRest(), { 456.0, 454.8, 396.5, 319.4, 305.8 }, 26.4);
-    power<C> ("Estrela", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0 }, usual }, 0.5, false, false, 0, { false, false }, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
-    power<C> ("Estrela at half power", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0 }, usual }, 0.5, false, false, 0, { true, false }, r }; }, 50.0, { 40.0, 80.0 }, 120.0);
-    circuitAgainstSpice<C> ("estrela", { { "clean", { { C::Channel { 0.5, 0.6, 0.5, 0.4, 0.5, 0.5, 0.0 }, usual }, 0.5, false, false, 0, { false, false }, nullptr }, -33.0 },
+    restsAt ("BancoEstrelado", amp.getRest(), { 456.0, 454.8, 396.5, 319.4, 305.8 }, 26.4);
+    power<C> ("BancoEstrelado", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0 }, usual }, 0.5, false, false, 0, { false, false }, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
+    power<C> ("BancoEstrelado at half power", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0 }, usual }, 0.5, false, false, 0, { true, false }, r }; }, 50.0, { 40.0, 80.0 }, 120.0);
+    circuitAgainstSpice<C> ("banco_estrelado", { { "clean", { { C::Channel { 0.5, 0.6, 0.5, 0.4, 0.5, 0.5, 0.0 }, usual }, 0.5, false, false, 0, { false, false }, nullptr }, -33.0 },
                                           { "crunch", { { usual, C::Channel { 0.9, 0.7, 0.6, 0.3, 0.8, 0.6, 0.0 } }, 0.5, true, false, 2, { false, true }, nullptr }, -24.0 },
                                           { "lead", { { usual, C::Channel { 0.7, 0.7, 0.5, 0.3, 0.6, 0.4, 0.0 } }, 0.7, true, true, 1, { false, false }, nullptr }, -24.0 },
                                           { "full", { { usual, C::Channel { 1.0, 0.8, 0.8, 0.5, 1.0, 1.0, 0.0 } }, 1.0, true, true, 0, { false, false }, nullptr }, -21.0 } }, 1);
 }
 
-void cordelCircuit (double)
+void feiticeiro002Circuit (double)
 {
-    using C = CordelCircuit;
+    using C = Feiticeiro002Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.6, 0.5, 0.4, 0.0, 0.0, 0.5, 4, 4, false, true, false, false, nullptr });
-    restsAt ("Cordel", amp.getRest(), { 438.0, 435.0, 406.3, 341.6, 336.9, 388.9 }, 34.6);
-    power<C> ("Cordel", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 0.0, 0.0, 1.0, 6, 6, false, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
-    circuitAgainstSpice<C> ("cordel", { { "clean", { 0.5, 0.6, 0.5, 0.4, 0.0, 0.0, 0.5, 4, 4, false, true, false, false, nullptr }, -30.0 },
+    restsAt ("Feiticeiro002", amp.getRest(), { 438.0, 435.0, 406.3, 341.6, 336.9, 388.9 }, 34.6);
+    power<C> ("Feiticeiro002", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 0.0, 0.0, 1.0, 6, 6, false, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("feiticeiro_002", { { "clean", { 0.5, 0.6, 0.5, 0.4, 0.0, 0.0, 0.5, 4, 4, false, true, false, false, nullptr }, -30.0 },
                                          { "mic", { 0.6, 0.5, 0.5, 0.6, 0.0, 0.0, 0.6, 2, 2, true, false, true, true, nullptr }, -32.0 },
                                          { "loud", { 0.7, 0.6, 0.6, 0.5, 0.0, 0.0, 0.7, 5, 5, true, false, false, false, nullptr }, -37.0 },
                                          { "full", { 1.0, 0.8, 0.7, 0.5, 0.0, 0.0, 1.0, 6, 6, true, true, false, true, nullptr }, -23.0 } }, 1);
 }
 
-void olharCircuit (double)
+void fritoBE100Circuit (double)
 {
-    using C = OlharCircuit;
+    using C = FritoBE100Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, C::clean, C::bright100, C::normal, false, false, false, nullptr });
-    restsAt ("Olhar", amp.getRest(), { 470.0, 469.0, 324.4, 272.8, 248.4 }, 31.9);
-    power<C> ("Olhar", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, C::clean, C::brightOff, C::normal, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
-    circuitAgainstSpice<C> ("olhar", { { "clean", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, C::clean, C::bright100, C::normal, false, false, false, nullptr }, -41.0 },
+    restsAt ("FritoBE100", amp.getRest(), { 470.0, 469.0, 324.4, 272.8, 248.4 }, 31.9);
+    power<C> ("FritoBE100", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, C::clean, C::brightOff, C::normal, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("frito_be_100", { { "clean", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, C::clean, C::bright100, C::normal, false, false, false, nullptr }, -41.0 },
                                         { "crunch", { 0.4, 0.4, 0.7, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, C::be, C::brightOff, C::full, false, true, false, nullptr }, -42.0 },
                                         { "lead", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, C::be, C::brightOff, C::dark, true, false, false, nullptr }, -32.0 },
                                         { "full", { 1.0, 0.6, 0.8, 0.7, 1.0, 0.8, 0.5, 0.5, 0.5, C::hbe, C::brightOff, C::normal, false, false, true, nullptr }, -28.0 } }, 1);
 }
 
-void baileCircuit (double)
+void bomSilvaCircuit (double)
 {
-    using C = BaileCircuit;
+    using C = BomSilvaCircuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, true, false, false, nullptr });
-    restsAt ("Baile", amp.getRest(), { 490.0, 488.3, 386.8, 317.2, 293.4 }, 33.9);
-    power<C> ("Baile", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, false, false, false, false, r }; }, 80.0, { 75.0, 150.0 }, 220.0);
-    circuitAgainstSpice<C> ("baile", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, true, false, false, nullptr }, -38.0 },
+    restsAt ("BomSilva", amp.getRest(), { 490.0, 488.3, 386.8, 317.2, 293.4 }, 33.9);
+    power<C> ("BomSilva", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, false, false, false, false, r }; }, 80.0, { 75.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("bom_silva", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, true, false, false, nullptr }, -38.0 },
                                         { "shift", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.5, 0.5, 0.4, 0.5, true, false, false, true, nullptr }, -30.0 },
                                         { "lead", { 0.5, 0.5, 0.5, 0.8, 0.6, 0.5, 0.5, 0.6, 0.5, 0.5, true, false, true, false, nullptr }, -29.0 },
                                         { "full", { 0.5, 0.5, 0.5, 1.0, 0.7, 0.8, 0.6, 1.0, 1.0, 0.8, true, false, false, false, nullptr }, -23.0 } }, 1);
 }
 
 /** SPICE has only the first speaker. */
-struct FirstSpeaker : GeloCircuit
+struct FirstSpeaker : OrlandoJC120Circuit
 {
     circuit::Pair process (circuit::Pair in)
     {
         std::array<double, 2> volts;
-        GeloCircuit::process (in).store (volts.data());
+        OrlandoJC120Circuit::process (in).store (volts.data());
         return circuit::Pair (volts[0]);
     }
 };
 
-void geloCircuit (double)
+void orlandoJC120Circuit (double)
 {
     using C = FirstSpeaker;
     constexpr auto off = C::off;
@@ -353,8 +353,8 @@ void geloCircuit (double)
     checkNear (amp.getRest()[1], 6.27, 0.2, "volts at the collector of Q15, by the service notes");
 
     // It is measured into 8 ohms, and power() counts as if it were 16.
-    power<C> ("Gelo", [] (Load) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, true, false, false, false, off, false }; }, 30.0, { 27.0, 45.0 }, 75.0);
-    circuitAgainstSpice<C> ("gelo", { { "normal", { 0.4, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, false, true, false, false, off, false }, -42.0 },
+    power<C> ("OrlandoJC120", [] (Load) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, true, false, false, false, off, false }; }, 30.0, { 27.0, 45.0 }, 75.0);
+    circuitAgainstSpice<C> ("orlando_jc_120", { { "normal", { 0.4, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, false, true, false, false, off, false }, -42.0 },
                                        { "effect", { 0.5, 0.5, 0.5, 0.5, 0.4, 0.7, 0.7, 0.4, 0.0, 0.0, 0.5, 0.5, true, false, true, false, off, false }, -37.0 },
                                        { "distortion", { 0.5, 0.5, 0.5, 0.5, 0.3, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, 0.5, true, false, false, false, off, false }, -33.0 },
                                        { "full", { 1.0, 0.7, 0.8, 0.6, 0.5, 0.5, 0.5, 0.5, 0.0, 0.0, 0.5, 0.5, false, false, false, false, off, false }, -26.0 } }, 1);
@@ -416,17 +416,30 @@ void twoSpeakers (double)
     };
 
     const juce::String cab ("c12n_2x12");
-    const auto one = Rig::ampAt ("amp1_gelo", cab);
-    const barulheira::AmpRig::Choices two { one[0], Rig::ampAt ("amp2_vidro", cab)[1] };
-    const Settings chorus { { "amp1_gelo_effect", 2.0f }, { "mono", 0.0f } }, none { { "amp1_gelo_effect", 1.0f }, { "mono", 0.0f } };
+    const auto one = Rig::ampAt ("amp1_orlando_jc_120", cab);
+    const barulheira::AmpRig::Choices two { one[0], Rig::ampAt ("amp2_fenda_dupla", cab)[1] };
+    const Settings chorus { { "amp1_orlando_jc_120_effect", 2.0f }, { "mono", 0.0f } }, none { { "amp1_orlando_jc_120_effect", 1.0f }, { "mono", 0.0f } };
 
-    check (width (play (one, chorus, 2)) > -6.0, "the chorus of Gelo is wide");
+    check (width (play (one, chorus, 2)) > -6.0, "the chorus of OrlandoJC120 is wide");
+
+    // The wavering side has a chip of its own that can be too loud. It should bend then, not fall silent.
+    for (const auto db : { -20.0, -6.0, 0.0 })
+        for (const auto hz : { 110.0, 1000.0 })
+        {
+            auto audio = sine (rate, 2, 1.0, hz, db);
+            Rig rig ({}, rate, 2, 128, chorus);
+            rig.plugin.setBoard ({ barulheira::AmpRig::id }, one);
+            rig.plugin.prepareToPlay (rate, 128);
+            rig.run (audio);
+            const auto left = toDb (audio.getRMSLevel (0, length / 2, length / 2)), right = toDb (audio.getRMSLevel (1, length / 2, length / 2));
+            checkNear (right, left, 4.0, "both speakers of OrlandoJC120 are about as loud at " + juce::String (hz) + " Hz, " + juce::String (db) + " dB");
+        }
     check (width (play (one, with (chorus, { { "mono", 1.0f } }), 2)) > -6.0, "also from a guitar that is mono");
     const auto plain = width (play (one, none, 2));
     check (plain < -25.0, "without it both speakers play almost the same: " + juce::String (plain, 1) + " dB");
 
     // Side by side with another amp its own two speakers are heard together, like on a mono track.
-    const auto beside = play (two, chorus, 2), single = play (one, chorus, 1);
+    const auto beside = play (two, with (chorus, { { "amp1_pan", -100.0f }, { "amp2_pan", 100.0f } }), 2), single = play (one, chorus, 1);
     check (std::abs (toDb (beside.getRMSLevel (0, length / 2, length / 2) / single.getRMSLevel (0, length / 2, length / 2))) < 0.1, "beside another amp it mixes its speakers");
     check (width (play (two, with (chorus, { { "mono", 1.0f } }), 2)) < -100.0, "in a row with another amp both sides are the same");
 }
@@ -516,7 +529,7 @@ double swells (const juce::String& id, double speed)
 void tremolos (double)
 {
     // Speeds as the same oscillators have them in SPICE.
-    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_vidro", 3.7, 11.1 }, { "amp1_maresia", 3.7, 11.1 }, { "amp1_quintal", 3.5, 9.3 } })
+    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 } })
     {
         const auto slowest = swells (id, 0.0), fastest = swells (id, 100.0);
         std::cout << id << ": tremolo from " << juce::String (slowest, 1) << " to " << juce::String (fastest, 1) << " Hz" << std::endl;
@@ -546,77 +559,77 @@ struct AmpTest
 const std::vector<AmpTest>& ampsToTest()
 {
     static const std::vector<AmpTest> tests {
-        { "Trovoada", trovoadaCircuit,
-          { "amp1_trovoada", { { "gain", 50.0f } }, { { "gain", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f } },
-            { { 440.0, -60.0 }, { 1318.5, -36.0 }, { 2637.0, -32.0 } }, 20.0, 1, -60.0, 4.0 },
+        { "Marechal2203", marechal2203Circuit,
+          { "amp1_marechal_800_2203", { { "gain", 50.0f } }, { { "gain", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f } },
+            { { 440.0, -60.0 }, { 1318.5, -36.0 }, { 2637.0, -32.0 } }, 25.0, 1, -60.0, 4.0 },
           { { "gain", 85.0f }, { "master", 40.0f } }, { { "low", 1.0f, {}, -25.0 } } },     // the grid of the next tube then rests elsewhere, so a real amp thumps too
-        { "Protesto", protestoCircuit,
-          { "amp1_protesto", {}, { { "gain", 100.0f }, { "boost_volume", 100.0f }, { "boost_bass", 100.0f }, { "boost_middle", 100.0f }, { "boost_treble", 100.0f }, { "volume", 100.0f }, { "bass", 100.0f },
+        { "Marechal2205", marechal2205Circuit,
+          { "amp1_marechal_800_2205", {}, { { "gain", 100.0f }, { "boost_volume", 100.0f }, { "boost_bass", 100.0f }, { "boost_middle", 100.0f }, { "boost_treble", 100.0f }, { "volume", 100.0f }, { "bass", 100.0f },
                                      { "treble", 100.0f }, { "master", 100.0f }, { "reverb", 100.0f }, { "presence", 100.0f } },
-            { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 20.0, 1, -60.0, 5.0 },
+            { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "gain", 80.0f }, { "boost_volume", 60.0f }, { "master", 60.0f }, { "reverb", 0.0f } }, { { "boost", 0.0f } } },
-        { "Vidro", vidroCircuit,
-          { "amp1_vidro", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
-            { { 440.0, -85.0 }, { 1318.5, -65.0 }, { 2637.0, -50.0 } }, 20.0, 1, -60.0, 5.0 },
+        { "FendaDupla", fendaDuplaCircuit,
+          { "amp1_fenda_dupla", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
+            { { 440.0, -85.0 }, { 1318.5, -65.0 }, { 2637.0, -50.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
-        { "Maresia", maresiaCircuit,
-          { "amp1_maresia", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
-            { { 440.0, -75.0 }, { 1318.5, -59.0 }, { 2637.0, -51.0 } }, 20.0, 1, -60.0, 5.0 },
+        { "FendaVibrante", fendaVibranteCircuit,
+          { "amp1_fenda_vibrante", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
+            { { 440.0, -75.0 }, { 1318.5, -59.0 }, { 2637.0, -51.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
-        { "Quintal", quintalCircuit,
-          { "amp1_quintal", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
-            { { 440.0, -75.0 }, { 1318.5, -31.0 }, { 2637.0, -31.0 } }, 20.0, 1, -60.0, 5.0 },
+        { "FendaPrincipe", fendaPrincipeCircuit,
+          { "amp1_fenda_principe", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
+            { { 440.0, -75.0 }, { 1318.5, -31.0 }, { 2637.0, -31.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 80.0f }, { "reverb", 0.0f } }, {} },
-        { "Sino", sinoCircuit,
-          { "amp1_sino", {}, { { "normal", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "cut", 0.0f }, { "channel", 1.0f } },
-            { { 440.0, -60.0 }, { 1318.5, -47.0 }, { 2637.0, -30.0 } }, 20.0, 1, -60.0, 4.0 },
+        { "Voz30", voz30Circuit,
+          { "amp1_voz_30", {}, { { "normal", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "cut", 0.0f }, { "channel", 1.0f } },
+            { { 440.0, -60.0 }, { 1318.5, -47.0 }, { 2637.0, -30.0 } }, 25.0, 1, -60.0, 4.0 },
           { { "volume", 80.0f } }, { { "channel", 0.0f }, { "channel", 1.0f } } },
-        { "Palito", palitoCircuit,
-          { "amp1_palito", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "volume2", 100.0f }, { "tone", 5.0f }, { "cut", 0.0f }, { "master", 100.0f } },
-            { { 440.0, -72.0 }, { 1318.5, -52.0 }, { 2637.0, -32.0 } }, 20.0, 1, -60.0, 4.0 },
+        { "SemIgual30", semIgual30Circuit,
+          { "amp1_sem_igual_30", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "volume2", 100.0f }, { "tone", 5.0f }, { "cut", 0.0f }, { "master", 100.0f } },
+            { { 440.0, -72.0 }, { 1318.5, -52.0 }, { 2637.0, -32.0 } }, 25.0, 1, -60.0, 4.0 },
           { { "volume", 80.0f }, { "master", 70.0f } }, { { "first", 0.0f }, { "half", 1.0f }, { "tone", 5.0f, { { "first", 0.0f } } } } },
-        { "Lava", lavaCircuit,
-          { "amp1_lava", {}, { { "normal", 100.0f }, { "overdrive", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "normal_master", 100.0f },
+        { "Solnado100", solnado100Circuit,
+          { "amp1_solnado_100", {}, { { "normal", 100.0f }, { "overdrive", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "normal_master", 100.0f },
                             { "overdrive_master", 100.0f }, { "presence", 100.0f } },
-            { { 440.0, -32.0 }, { 1318.5, -30.5 }, { 2637.0, -28.0 } }, 20.0, 1, -60.0, 5.0 },
+            { { 440.0, -32.0 }, { 1318.5, -30.5 }, { 2637.0, -28.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "overdrive", 70.0f }, { "overdrive_master", 40.0f } }, { { "lead", 0.0f, {}, -52.0 }, { "crunch", 0.0f, { { "lead", 0.0f } } }, { "bright", 1.0f, { { "lead", 0.0f } } } } },
-        { "Bloco", blocoCircuit,
-          { "amp1_bloco", {}, { { "rhythm", 100.0f }, { "lead", 100.0f }, { "low", 100.0f }, { "middle", 100.0f }, { "high", 100.0f }, { "rhythm_post", 100.0f }, { "lead_post", 100.0f },
+        { "Ervilha5150", ervilha5150Circuit,
+          { "amp1_ervilha_5150", {}, { { "rhythm", 100.0f }, { "lead", 100.0f }, { "low", 100.0f }, { "middle", 100.0f }, { "high", 100.0f }, { "rhythm_post", 100.0f }, { "lead_post", 100.0f },
                              { "resonance", 100.0f }, { "presence", 100.0f } },
-            { { 440.0, -34.5 }, { 1318.5, -31.0 }, { 2637.0, -28.5 } }, 20.0, 1, -60.0, 5.0 },
+            { { 440.0, -34.5 }, { 1318.5, -31.0 }, { 2637.0, -28.5 } }, 25.0, 1, -60.0, 5.0 },
           { { "lead", 60.0f }, { "lead_post", 40.0f } }, { { "lead_channel", 0.0f, {}, -49.0 }, { "crunch", 0.0f, { { "lead_channel", 0.0f } } }, { "bright", 1.0f, { { "lead_channel", 0.0f } } } } },
-        { "Motim", motimCircuit,
-          { "amp1_motim", {}, { { "gain1", 100.0f }, { "low1", 100.0f }, { "middle1", 100.0f }, { "high1", 100.0f }, { "volume1", 100.0f }, { "presence1", 100.0f }, { "gain2", 100.0f },
+        { "Helena5150", helena5150Circuit,
+          { "amp1_helena_5150_3", {}, { { "gain1", 100.0f }, { "low1", 100.0f }, { "middle1", 100.0f }, { "high1", 100.0f }, { "volume1", 100.0f }, { "presence1", 100.0f }, { "gain2", 100.0f },
                              { "low2", 100.0f }, { "middle2", 100.0f }, { "high2", 100.0f }, { "volume2", 100.0f }, { "presence2", 100.0f }, { "gain3", 100.0f }, { "low3", 100.0f },
                              { "middle3", 100.0f }, { "high3", 100.0f }, { "volume3", 100.0f }, { "presence3", 100.0f }, { "channel", 2.0f } },
-            { { 440.0, -39.5 }, { 1318.5, -32.5 }, { 2637.0, -30.5 } }, 20.0, 1, -60.0, 11.0 },
+            { { 440.0, -39.5 }, { 1318.5, -32.5 }, { 2637.0, -30.5 } }, 25.0, 1, -60.0, 11.0 },
           { { "channel", 2.0f }, { "gain3", 60.0f }, { "volume3", 40.0f } }, { { "channel", 0.0f, {}, -55.0 }, { "channel", 2.0f } } },
-        { "Marco", marcoCircuit,
-          { "amp1_marco", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "master", 100.0f }, { "lead_drive", 70.0f }, { "lead_master", 100.0f },
+        { "Banco2C", banco2CCircuit,
+          { "amp1_banco_2c", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "master", 100.0f }, { "lead_drive", 70.0f }, { "lead_master", 100.0f },
                              { "presence", 100.0f }, { "eq80", 100.0f }, { "eq240", 100.0f }, { "eq750", 100.0f }, { "eq2200", 100.0f }, { "eq6600", 100.0f } },
-            { { 440.0, -34.5 }, { 1318.5, -32.5 }, { 2637.0, -28.0 } }, 20.0, 1, -60.0, 5.0 },
+            { { 440.0, -34.5 }, { 1318.5, -32.5 }, { 2637.0, -28.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "lead_drive", 70.0f }, { "lead_master", 50.0f }, { "master", 50.0f } }, { { "lead", 0.0f, {}, -56.0 }, { "bright", 1.0f }, { "treble_shift", 1.0f }, { "bass_shift", 1.0f }, { "deep", 1.0f }, { "lead_bright", 1.0f }, { "equalizer", 0.0f } } },
-        { "Estrela", estrelaCircuit,
-          { "amp1_estrela", {}, { { "gain1", 100.0f }, { "treble1", 100.0f }, { "middle1", 100.0f }, { "bass1", 100.0f }, { "presence1", 100.0f }, { "master1", 100.0f }, { "reverb1", 100.0f },
+        { "BancoEstrelado", bancoEstreladoCircuit,
+          { "amp1_banco_estrelado", {}, { { "gain1", 100.0f }, { "treble1", 100.0f }, { "middle1", 100.0f }, { "bass1", 100.0f }, { "presence1", 100.0f }, { "master1", 100.0f }, { "reverb1", 100.0f },
                                { "gain2", 100.0f }, { "treble2", 100.0f }, { "middle2", 100.0f }, { "bass2", 100.0f }, { "presence2", 100.0f }, { "master2", 100.0f }, { "reverb2", 100.0f },
                                { "drive", 100.0f }, { "second", 1.0f } },
-            { { 440.0, -70.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 20.0, 1, -60.0, 5.0 },
+            { { 440.0, -70.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "second", 1.0f }, { "gain2", 60.0f }, { "drive", 70.0f }, { "master2", 50.0f }, { "reverb1", 0.0f }, { "reverb2", 0.0f } }, { { "second", 1.0f }, { "drive_on", 0.0f, { { "second", 1.0f } }, -54.0 }, { "thick", 2.0f, { { "second", 1.0f } } }, { "half1", 1.0f } } },
-        { "Cordel", cordelCircuit,
-          { "amp1_cordel", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb_send", 100.0f }, { "reverb_return", 100.0f }, { "level", 100.0f }, { "high", 6.0f }, { "low", 6.0f }, { "bright", 1.0f } },
-            { { 440.0, -90.0 }, { 1318.5, -61.0 }, { 2637.0, -42.0 } }, 20.0, 1, -60.0, 5.0 },
+        { "Feiticeiro002", feiticeiro002Circuit,
+          { "amp1_feiticeiro_002", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb_send", 100.0f }, { "reverb_return", 100.0f }, { "level", 100.0f }, { "high", 6.0f }, { "low", 6.0f }, { "bright", 1.0f } },
+            { { 440.0, -90.0 }, { 1318.5, -61.0 }, { 2637.0, -42.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 80.0f }, { "level", 80.0f }, { "reverb_send", 0.0f } }, { { "bright", 1.0f }, { "deep", 1.0f, {}, -45.0 }, { "microphone", 1.0f }, { "mid", 1.0f }, { "high", 6.0f }, { "low", 0.0f } } },
-        { "Olhar", olharCircuit,
-          { "amp1_olhar", {}, { { "gain", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "master", 100.0f }, { "presence", 100.0f }, { "clean_volume", 100.0f }, { "clean_bass", 100.0f }, { "clean_treble", 100.0f }, { "channel", 2.0f } },
-            { { 440.0, -56.0 }, { 1318.5, -49.0 }, { 2637.0, -37.0 } }, 20.0, 1, -60.0, 7.0 },
+        { "FritoBE100", fritoBE100Circuit,
+          { "amp1_frito_be_100", {}, { { "gain", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "master", 100.0f }, { "presence", 100.0f }, { "clean_volume", 100.0f }, { "clean_bass", 100.0f }, { "clean_treble", 100.0f }, { "channel", 2.0f } },
+            { { 440.0, -56.0 }, { 1318.5, -49.0 }, { 2637.0, -37.0 } }, 25.0, 1, -60.0, 7.0 },
           { { "gain", 70.0f } }, { { "channel", 0.0f }, { "channel", 2.0f, {}, -43.0 }, { "bright", 0.0f, { { "channel", 0.0f } } }, { "voice", 0.0f, {}, -60.0, 3000.0 }, { "voice", 2.0f }, { "fat", 1.0f }, { "c45", 1.0f }, { "saturation", 1.0f } } },
-        { "Baile", baileCircuit,
-          { "amp1_baile", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "gain", 100.0f }, { "lead_treble", 100.0f }, { "lead_middle", 100.0f }, { "lead_bass", 100.0f }, { "lead_volume", 100.0f }, { "master", 100.0f }, { "presence", 100.0f } },
-            { { 440.0, -58.0 }, { 1318.5, -45.0 }, { 2637.0, -23.0 } }, 20.0, 1, -60.0, 5.0 },
+        { "BomSilva", bomSilvaCircuit,
+          { "amp1_bom_silva", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "gain", 100.0f }, { "lead_treble", 100.0f }, { "lead_middle", 100.0f }, { "lead_bass", 100.0f }, { "lead_volume", 100.0f }, { "master", 100.0f }, { "presence", 100.0f } },
+            { { 440.0, -58.0 }, { 1318.5, -45.0 }, { 2637.0, -23.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "gain", 70.0f } }, { { "lead", 0.0f }, { "bright", 1.0f, { { "lead", 0.0f } } }, { "lead_bright", 1.0f }, { "shift", 1.0f, {}, -52.0 } } },
-        { "Gelo", geloCircuit,
-          { "amp1_gelo", { { "effect", 1.0f } }, { { "normal_volume", 100.0f }, { "normal_treble", 100.0f }, { "normal_middle", 100.0f }, { "normal_bass", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "distortion", 100.0f }, { "reverb", 100.0f }, { "speed", 100.0f }, { "depth", 100.0f }, { "effect", 1.0f } },
-            { { 440.0, -77.0 }, { 1318.5, -58.0 }, { 2637.0, -49.0 } }, 20.0, 1, -31.0, 2.0 },      // the coupling capacitors of the second speaker differ a little
+        { "OrlandoJC120", orlandoJC120Circuit,
+          { "amp1_orlando_jc_120", { { "effect", 1.0f } }, { { "normal_volume", 100.0f }, { "normal_treble", 100.0f }, { "normal_middle", 100.0f }, { "normal_bass", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "distortion", 100.0f }, { "reverb", 100.0f }, { "speed", 100.0f }, { "depth", 100.0f }, { "effect", 1.0f } },
+            { { 440.0, -77.0 }, { 1318.5, -58.0 }, { 2637.0, -49.0 } }, 25.0, 1, -31.0, 2.0 },      // the coupling capacitors of the second speaker differ a little
           { { "effect", 1.0f }, { "volume", 60.0f }, { "distortion", 50.0f }, { "reverb", 0.0f } }, { { "effect_channel", 0.0f }, { "bright", 1.0f }, { "normal_bright", 1.0f, { { "effect_channel", 0.0f } } }, { "low", 1.0f }, { "effect", 2.0f } } } };
     return tests;
 }
@@ -626,23 +639,23 @@ void directions (const AmpTest& t)
 {
     struct Direction { const char *what, *id; double hertz, against; Settings around {}; };     // turned up, the first pitch gains on the second, or by itself
     static const std::map<juce::String, std::vector<Direction>> all {
-        { "Trovoada", { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
-        { "Protesto", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },
+        { "Marechal2203", { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "Marechal2205", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },
                         { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 },
                         { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },
-        { "Vidro",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
-        { "Maresia",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
-        { "Quintal",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
-        { "Sino",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
-        { "Palito",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },
+        { "FendaDupla",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
+        { "FendaVibrante",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
+        { "FendaPrincipe",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
+        { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
+        { "SemIgual30",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },
                         { "more", "volume2", 300, 0, { { "first", 0.0f } } }, { "more bass", "tone", 100, 3000, { { "first", 0.0f } } } } },
-        { "Lava",     { { "more", "overdrive", 300, 0 }, { "more", "overdrive_master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 },
+        { "Solnado100",     { { "more", "overdrive", 300, 0 }, { "more", "overdrive_master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 },
                         { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 }, { "more", "normal", 300, 0, { { "lead", 0.0f } } },
                         { "more", "normal_master", 300, 0, { { "lead", 0.0f } } } } },
-        { "Bloco",    { { "more", "lead", 300, 0 }, { "more", "lead_post", 300, 0 }, { "more bass", "low", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "high", 3000, 300 },
+        { "Ervilha5150",    { { "more", "lead", 300, 0 }, { "more", "lead_post", 300, 0 }, { "more bass", "low", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "high", 3000, 300 },
                         { "more treble", "presence", 3000, 300 }, { "more bass", "resonance", 100, 700 }, { "more", "rhythm", 300, 0, { { "lead_channel", 0.0f } } },
                         { "more", "rhythm_post", 300, 0, { { "lead_channel", 0.0f } } } } },
-        { "Motim",    { { "more", "gain1", 300, 0, { { "channel", 0.0f } } }, { "more", "volume1", 300, 0, { { "channel", 0.0f } } }, { "more bass", "low1", 100, 700, { { "channel", 0.0f } } },
+        { "Helena5150",    { { "more", "gain1", 300, 0, { { "channel", 0.0f } } }, { "more", "volume1", 300, 0, { { "channel", 0.0f } } }, { "more bass", "low1", 100, 700, { { "channel", 0.0f } } },
                         { "more middle", "middle1", 700, 100, { { "channel", 0.0f } } }, { "more treble", "high1", 3000, 300, { { "channel", 0.0f } } },
                         { "more treble", "presence1", 3000, 300, { { "channel", 0.0f } } }, { "more", "gain2", 300, 0, { { "channel", 1.0f } } },
                         { "more", "volume2", 300, 0, { { "channel", 1.0f } } }, { "more bass", "low2", 100, 700, { { "channel", 1.0f } } },
@@ -651,24 +664,24 @@ void directions (const AmpTest& t)
                         { "more", "volume3", 300, 0, { { "channel", 2.0f } } }, { "more bass", "low3", 100, 700, { { "channel", 2.0f } } },
                         { "more middle", "middle3", 700, 100, { { "channel", 2.0f } } }, { "more treble", "high3", 3000, 300, { { "channel", 2.0f } } },
                         { "more treble", "presence3", 3000, 300, { { "channel", 2.0f } } } } },
-        { "Marco",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more", "middle", 300, 0, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } }, { "more", "master", 300, 0 },
+        { "Banco2C",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more", "middle", 300, 0, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } }, { "more", "master", 300, 0 },
                         { "more", "lead_drive", 300, 0 }, { "more", "lead_master", 300, 0 }, { "more treble", "presence", 3000, 300 }, { "more at 80 Hz", "eq80", 80, 750, { { "lead", 0.0f } } },
                         { "more at 240 Hz", "eq240", 240, 2200, { { "lead", 0.0f } } }, { "more at 750 Hz", "eq750", 750, 80, { { "lead", 0.0f } } }, { "more at 2200 Hz", "eq2200", 2200, 240, { { "lead", 0.0f } } }, { "more at 6600 Hz", "eq6600", 6600, 240, { { "lead", 0.0f } } } } },
-        { "Estrela",  { { "more", "gain1", 300, 0, { { "second", 0.0f } } }, { "more", "master1", 300, 0, { { "second", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "second", 0.0f } } },
+        { "BancoEstrelado",  { { "more", "gain1", 300, 0, { { "second", 0.0f } } }, { "more", "master1", 300, 0, { { "second", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "second", 0.0f } } },
                         { "more middle", "middle1", 700, 100, { { "second", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "second", 0.0f } } },
                         { "more treble", "presence1", 3000, 300, { { "second", 0.0f } } }, { "more", "gain2", 300, 0, { { "second", 1.0f } } },
                         { "more", "master2", 300, 0, { { "second", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "second", 1.0f } } },
                         { "more middle", "middle2", 700, 100, { { "second", 1.0f } } }, { "more treble", "treble2", 3000, 300, { { "second", 1.0f } } },
                         { "more treble", "presence2", 3000, 300, { { "second", 1.0f } } }, { "more", "drive", 300, 0, { { "second", 1.0f } } } } },
-        { "Cordel",   { { "more", "volume", 300, 0 }, { "more", "level", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more", "middle", 300, 0 }, { "more treble", "treble", 3000, 300 },
+        { "Feiticeiro002",   { { "more", "volume", 300, 0 }, { "more", "level", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more", "middle", 300, 0 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "high", 3000, 300 }, { "more bass", "low", 100, 700 } } },
-        { "Olhar",    { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
+        { "FritoBE100",    { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 }, { "more", "clean_volume", 300, 0, { { "channel", 0.0f } } }, { "more bass", "clean_bass", 100, 700, { { "channel", 0.0f } } },
                         { "more treble", "clean_treble", 3000, 300, { { "channel", 0.0f } } } } },
-        { "Baile",    { { "more", "volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } },
+        { "BomSilva",    { { "more", "volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } },
                         { "more", "gain", 300, 0 }, { "more", "lead_volume", 300, 0 }, { "more bass", "lead_bass", 100, 700 }, { "more middle", "lead_middle", 700, 100 },
                         { "more treble", "lead_treble", 3000, 300 }, { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 } } },
-        { "Gelo",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "distortion", 300, 0 },
+        { "OrlandoJC120",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "distortion", 300, 0 },
                         { "more", "normal_volume", 300, 0, { { "effect_channel", 0.0f } } }, { "more bass", "normal_bass", 100, 700, { { "effect_channel", 0.0f } } },
                         { "more middle", "normal_middle", 700, 100, { { "effect_channel", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "effect_channel", 0.0f } } } } } };
 
@@ -688,7 +701,7 @@ void directions (const AmpTest& t)
         };
         const auto tilt = [&] (float position) { return level (position, d.hertz) - (d.against > 0.0 ? level (position, d.against) : 0.0); };
         const juce::String knob (d.id);
-        const auto steps = knob == "tone" ? 5.0f : t.name == "Cordel" && (knob == "high" || knob == "low") ? 6.0f : 0.0f;      // of a rotary switch
+        const auto steps = knob == "tone" ? 5.0f : t.name == "Feiticeiro002" && (knob == "high" || knob == "low") ? 6.0f : 0.0f;      // of a rotary switch
         const auto top = steps > 0.0f ? steps : 90.0f, bottom = steps > 0.0f ? 0.0f : 10.0f;
         const auto change = tilt (top) - tilt (bottom);
         check (change > 2.0, juce::String (d.id) + " of " + t.name + " turned up gives " + d.what + ": " + juce::String (change, 1) + " dB");
@@ -701,10 +714,10 @@ void ampChecks (const AmpTest& t, double rate)
 
     robustness (s.id, rate, s.loudest);
 
-    if (t.name == "Marco")          // with this and Volume both high it oscillates at about 20 Hz, like its drawing in SPICE. It must survive that
+    if (t.name == "Banco2C")          // with this and Volume both high it oscillates at about 20 Hz, like its drawing in SPICE. It must survive that
         robustness (s.id, rate, with (s.loudest, { { "lead_drive", 100.0f } }));
 
-    if (t.name == "Gelo")
+    if (t.name == "OrlandoJC120")
         for (const auto effect : { 0.0f, 2.0f })
         {
             robustness (s.id, rate, with (s.loudest, { { "effect", effect } }));
@@ -747,7 +760,7 @@ void ampChecks (const AmpTest& t, double rate)
         check (click < clickLimit, "no click from " + id + " of " + t.name + ": " + juce::String (click, 1) + " dB" + at (rate));
     }
 
-    if (t.name == "Trovoada")
+    if (t.name == "Marechal2203")
     {
         // The other input has no first tube, so it is much quieter.
         auto high = sine (rate, 1, 0.5, 220.0, -30.0), low = high;

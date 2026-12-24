@@ -1,0 +1,54 @@
+{
+  "name": "Feiticeiro 002",
+  "class": "Feiticeiro002",
+  "style": "parts",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [1.10, 0.90, 1.10, 0.95],
+  "recess": 0.42,
+  "corner": 0.55,
+  "soft": 0.30,
+  "covering": [0.40, 0.33, 0.25],
+  "cover": "suede",
+  "corners": { "where": "all", "size": [1.05, 1.05], "finish": "metal", "color": [0.52, 0.26, 0.14], "roughness": 0.18, "rise": 0.06, "inner": 0.20 },
+  "print": [0.016, 0.016, 0.017],
+  "knob_style": "metal",
+  "knob_radius": 0.74,
+  "knob_y": 2.86,
+  "label_font": "square",
+  "label_size": 0.33,
+  "label_dy": -1.20,
+  "scale": { "kind": "dots", "gap": 0.17, "size": 0.045 },
+  "front": [
+    { "part": "cloth", "weave": "diamond", "box": [-14.5, -4.55, 14.5, 1.15] },
+    { "part": "panel", "box": [-14.45, 1.02, 14.45, 4.60], "finish": "brushed", "color": [0.55, 0.555, 0.57], "roughness": 0.42, "streaks": 0.10 },
+    { "part": "panel", "box": [-14.45, 0.88, 14.45, 1.22], "finish": "metal", "color": [0.52, 0.52, 0.53], "roughness": 0.30, "z": 0.10, "soft": 0.06 },
+    { "part": "panel", "box": [-14.45, -4.55, 14.45, -4.26], "finish": "metal", "color": [0.45, 0.45, 0.46], "roughness": 0.34, "z": 0.10, "soft": 0.06 },
+    { "part": "screws", "at": [[-14.12, 2.70], [14.12, 2.70]], "r": 0.10, "z": 0.0, "color": [0.7, 0.7, 0.7], "finish": "metal" },
+    { "part": "prints", "font": "square", "words": [
+      ["FET", -13.62, 4.05, 0.30], ["NOR", -13.62, 1.66, 0.30],
+      ["BRIGHT", -10.55, 3.92, 0.36, { "font": "narrow" }], ["DEEP", -9.45, 3.92, 0.36, { "font": "narrow" }], ["GUITAR", -8.35, 3.92, 0.36, { "font": "narrow" }], ["MIC", -8.35, 1.74, 0.36, { "font": "narrow" }],
+      ["FILTER", 0.02, 4.10, 0.29], ["REVERB", 4.12, 4.10, 0.29], ["MID", 6.55, 3.92, 0.36, { "font": "narrow" }],
+      ["\u201cFEITI-", 10.62, 3.62, 0.86, { "font": "soft" }], ["CEIRO", 11.02, 2.80, 0.86, { "font": "soft" }], ["002\u201d", 11.62, 1.98, 0.86, { "font": "soft" }]] }
+  ],
+  "knobs": [
+    { "id": "volume",        "label": "VOLUME", "x": -11.95 },
+    { "id": "treble",        "label": "TREBLE", "x": -6.95 },
+    { "id": "middle",        "label": "MIDDLE", "x": -4.95 },
+    { "id": "bass",          "label": "BASS",   "x": -2.95 },
+    { "id": "high",          "label": "HIGH",   "x": -0.95 },
+    { "id": "low",           "label": "LOW",    "x":  1.05 },
+    { "id": "reverb_send",   "label": "SEND",   "x":  3.10 },
+    { "id": "reverb_return", "label": "RETURN", "x":  5.15 },
+    { "id": "level",         "label": "LEVEL",  "x":  7.95 }
+  ],
+  "jacks": [ { "x": -13.62, "y": 3.42, "r": 0.42 }, { "x": -13.62, "y": 2.30, "r": 0.42 } ],
+  "switches": [
+    { "id": "bright",     "kind": "slide", "x": -10.55, "y": 2.84, "area": [-11.07, 2.24, -10.03, 3.44] },
+    { "id": "deep",       "kind": "slide", "x": -9.45, "y": 2.84, "area": [-9.97, 2.24, -8.93, 3.44] },
+    { "id": "microphone", "kind": "slide", "flip": true, "x": -8.35, "y": 2.84, "area": [-8.87, 2.24, -7.83, 3.44] },
+    { "id": "mid",        "kind": "slide", "x": 6.55, "y": 2.84, "area": [6.03, 2.24, 7.07, 3.44] },
+    { "id": "power",      "kind": "gem", "r": 0.33, "x": 13.35, "y": 2.84, "area": [12.70, 2.12, 14.05, 3.56] }
+  ]
+}

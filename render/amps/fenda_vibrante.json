@@ -1,0 +1,44 @@
+{
+  "name": "Fenda Vibrante",
+  "class": "FendaVibrante",
+  "style": "fender",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [1.15, 0.85, 1.15, 1.00],
+  "recess": 0.30,
+  "corner": 0.62,
+  "soft": 0.34,
+  "corner_size": [1.25, 1.05],
+  "covering": [0.016, 0.016, 0.017],
+  "cloth": [0.78, 0.71, 0.55],
+  "panel": [0.006, 0.006, 0.007],
+  "panel_height": 4.35,
+  "print": [0.86, 0.87, 0.87],
+  "knob_style": "skirt",
+  "knob_cap": [0.86, 0.86, 0.88],
+  "knob_radius": 1.00,
+  "knob_y": 2.25,
+  "label_dy": -1.52,
+  "label_size": 0.58,
+  "knobs": [
+    { "id": "volume", "label": "VOLUME", "x": -9.10 },
+    { "id": "treble", "label": "TREBLE", "x": -6.50 },
+    { "id": "bass", "label": "BASS", "x": -3.90 },
+    { "id": "reverb", "label": "REVERB", "x": -1.30 },
+    { "id": "speed", "label": "SPEED", "x": 1.30 },
+    { "id": "intensity", "label": "INTENSITY", "x": 3.90 }
+  ],
+  "jacks": [ { "x": -13.40, "y": 2.25 }, { "x": -12.25, "y": 2.25 } ],
+  "switches": [
+    { "id": "bright", "kind": "slide", "x": -10.85, "y": 2.20, "area": [-11.35, 1.60, -10.35, 2.80] },
+    { "id": "power", "kind": "jewel", "r": 0.42, "x": 12.95, "y": 2.25, "area": [12.05, 1.35, 13.85, 3.15] }
+  ],
+  "texts": [
+    { "text": "1", "x": -13.40, "y": 3.10, "size": 0.52 }, { "text": "2", "x": -12.25, "y": 3.10, "size": 0.52 },
+    { "text": "VIBRATO", "x": -12.83, "y": 0.73, "size": 0.56 }, { "text": "BRIGHT", "x": -10.85, "y": 3.10, "size": 0.42 },
+    { "text": "Vibrante", "x": 7.75, "y": 2.80, "size": 1.68, "turn": 6, "grow": 0.004 },
+    { "text": "Amp", "x": 9.95, "y": 1.75, "size": 1.27, "turn": 6, "grow": 0.004 }
+  ],
+  "badge": { "text": "Fenda", "x": -10.90, "y": -2.30, "size": 2.7, "grow": 0.03, "border": 0.17, "turn": 14 }
+}

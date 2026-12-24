@@ -1,0 +1,187 @@
+# Marechal 800-2203
+
+Guitar amp after the Marshall JCM800 2203, 100 watts. Origins are explained in the [index](../README.md).
+
+## How to use it
+
+One channel, from clean with the volume of the guitar turned down to the hard rock sound of the 1980s. Its distortion comes from the preamp and from the power tubes, and the two sound different.
+
+- **Place:** after overdrives and fuzz, before delay and reverb. All amps and cabinets are one block in the row.
+- **Pre-Amp:** how hard the preamp tubes are driven. This is the main gain knob.
+- **Master:** how hard the power tubes are driven. Above about 50 % they compress, and the sound gets thicker rather than louder.
+- **Presence:** treble of the power amp. It works around the feedback, so it does less when the power tubes are driven hard.
+- **High and Low jack:** click the free one to move the cable there. Low leaves out the first tube. Much less gain, for a clean sound or for a strong pedal in front.
+- **Level** (below the amp): loudness only. The sound stays the same.
+
+| To get | Pre-Amp | Master | Bass / Middle / Treble | Presence | Factory preset |
+|---|---|---|---|---|---|
+| Crunch | 45 % | 45 % | 50 / 65 / 60 % | 40 % | Thunder Crunch |
+| Tight lead, with Crista in front at low gain and high level | 65 % | 40 % | 40 / 60 / 60 % | 40 % | Crest Into Thunder |
+| Wide rhythm, one amp per side | 60 and 70 % | 40 % | 50 / 60 and 45 / 60 % | 40 % | Two Storms |
+| Clean | 20 % | 50 % | 50 / 50 / 60 % | 50 % | |
+
+## 1. Exact model
+
+| | |
+|---|---|
+| Maker and model | Marshall, JCM800 "Master Model 100 W Mk 2 Lead", type 2203 |
+| Circuit we follow | Factory drawings "2203 STD Preamp", issue 4, 19 May 1988, and "2203 STD Output Stage & PSU", issue 6, 7 December 1988 [1] |
+| Tubes | Three ECC83 in the preamp and phase inverter, four EL34 |
+| Cabinet it is meant for | 16 ohms, [4x12 Vintage 30](../cabs/v30_4x12.md) here |
+
+## 2. Published specs
+
+| Item | Value | Source |
+|---|---|---|
+| Power | 100 W | name of the drawing [1] |
+| Feedback | From the 4 ohm winding, through R22, 100 kΩ | [1] |
+| Low input | Bypasses V1a | [1] |
+| Voltage at the anodes of the power tubes | Not on the drawing. Owners measured 454 to 485 V | others [5] to [8] |
+| Idle current | Not on the drawing. 35 to 40 mA per tube is usual | others [5] to [8] |
+
+## 3. Circuit
+
+All values: schematic [1], unless noted.
+
+### Preamp
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| R3 | 68 kΩ | In front of the first grid | yes |
+| V1a, R4, R1, C1, C2 | ECC83, 100 kΩ, 2.7 kΩ, 0.68 µF, 100 pF | First tube. Less gain for bass | yes |
+| C3, R5, C4 | 22 nF, 470 kΩ, 470 pF | Into the knob. Treble passes R5 | yes |
+| VR1, C5 | 1 MΩ audio, 1 nF | Pre-Amp. Low settings are brighter | yes |
+| V1b, R7, R6 | ECC83, 100 kΩ, 10 kΩ | Cold tube: cuts one half of the wave early | yes |
+| C7, R10, C8, R11 | 22 nF, 470 kΩ, 470 pF, 470 kΩ | Halves the level, except for treble | yes |
+| V2a, R12, R9 | ECC83, 100 kΩ, 820 Ω | Third gain stage | yes |
+| V2b, R13 | ECC83, 100 kΩ | Follower, drives the tone controls | yes |
+| C10, VR3, R15, C11, C12, VR5, VR4 | 470 pF, 220 kΩ linear, 33 kΩ, 22 nF, 22 nF, 1 MΩ audio, 22 kΩ linear | Treble, Bass, Middle | yes |
+| VR2, C9 | 1 MΩ audio, 22 nF | Master | yes |
+
+### Power amp
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| V3, R18, R21 | ECC83, 82 kΩ, 100 kΩ | Phase inverter | yes |
+| R16, R20, R17, R19, C15 | 470 Ω, 10 kΩ, 1 MΩ, 1 MΩ, 0.1 µF | Its bias | yes |
+| R22, R23, C17, VR6 | 100 kΩ, 4.7 kΩ, 0.1 µF, 22 kΩ linear | Feedback and Presence | yes |
+| C14, C16, C18 | 22 nF, 22 nF, 47 pF | To the power tubes | yes |
+| R24, R25, R31 to R34 | 220 kΩ, 5.6 kΩ each | Grids of the power tubes | yes |
+| V4 to V7, R35 to R38 | EL34, 1 kΩ each | Power tubes and their screens | yes, two and two as one |
+| Output transformer | not specified | | from a data sheet, see below |
+
+### Supply
+
+| Part | Value | Function | In our model |
+|---|---|---|---|
+| C23, T3, C22 | 100 µF, choke, 100 µF | Anodes, then screens | yes, choke 5 H and 115 Ω |
+| R29, C21, R8, C21 | 10 kΩ, 50 µF, 10 kΩ, 50 µF | V2 and V3, then V1 | yes |
+| Mains transformer, diodes | | Voltage falls while the amp plays loud | as 110 Ω in front of C23 |
+| Hum of the mains | | | no |
+
+## 4. Controls
+
+| Control | Pot | Default | Mapping | Origin |
+|---|---|---|---|---|
+| Presence | 22 kΩ linear | 40 % | resistance in series with C17 | schematic |
+| Bass | 1 MΩ audio | 50 % | 15 % of the resistance at half | schematic; the taper is ours |
+| Middle | 22 kΩ linear | 60 % | divider | schematic |
+| Treble | 220 kΩ linear | 60 % | divider | schematic |
+| Master | 1 MΩ audio | 40 % | 15 % at half | schematic; the taper is ours |
+| Pre-Amp | 1 MΩ audio | 55 % | 15 % at half | schematic; the taper is ours |
+| Low Input | two jacks | High | switch | schematic |
+| Power | rocker switch, lit when on | on | takes the amp and its cabinet out | ours |
+
+Defaults are ours.
+
+The front follows a photo of a JCM800 head: order of the knobs from Presence to Pre-Amp, knobs with gold caps, white piping, scales from 0 to 10. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The Standby switch is only painted.
+
+Level in dB for very quiet notes, through the 4x12 with its microphone as preset. Every other knob at 50 %, Presence at 0 %:
+
+| Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
+|---|---|---|---|---|---|---|---|---|
+| All at 50 % | -14.9 | 4.6 | 9.8 | 7.5 | 8.0 | 19.6 | 28.1 | -1.4 |
+| Bass 0 / 100 % | -25.1 / -12.3 | -3.0 / 5.8 | 5.0 / 9.9 | 6.5 / 7.0 | 9.4 / 7.7 | 20.3 / 19.5 | 28.3 / 28.1 | -1.4 / -1.4 |
+| Middle 0 / 100 % | -15.3 / -14.6 | 4.4 / 4.8 | 9.6 / 10.2 | 6.2 / 9.0 | 1.6 / 10.6 | 15.4 / 21.4 | 25.4 / 29.4 | -3.7 / -0.3 |
+| Treble 0 / 100 % | -14.2 / -15.6 | 5.4 / 3.9 | 10.8 / 8.8 | 8.9 / 6.3 | 8.3 / 9.2 | 16.2 / 22.8 | 22.4 / 32.1 | -7.9 / 2.9 |
+| Presence 100 % | -15.2 | 3.6 | 10.2 | 9.1 | 11.2 | 24.5 | 35.5 | 8.3 |
+| Pre-Amp 100 % | 1.5 | 20.5 | 24.3 | 19.9 | 18.2 | 26.9 | 32.4 | 1.0 |
+| Low input | -42.8 | -25.3 | -22.9 | -27.3 | -27.5 | -16.0 | -6.9 | -35.3 |
+
+Normal playing comes out with peaks near -16.5 dBFS at every setting that distorts.
+
+## 5. How our code models it
+
+| File | Role |
+|---|---|
+| `amps/marechal_800_2203/Marechal2203Circuit.*` | The circuit |
+| `amps/marechal_800_2203/Marechal2203.cpp` | Knobs, layout |
+| `render/amps/marechal_800_2203.json` | The front |
+| `core/dsp/Tube.h` | Triode and power tube |
+| `core/dsp/PowerAmp.h` | Output transformer, speaker, supply |
+| `core/dsp/Section.h` | Solves the circuit |
+
+- One big matrix would be too slow, so the amp is cut in four: V1, V2 with the tone controls, V3, and the power tubes with transformer and speaker. Every part includes the grid of the next tube, because a grid that is driven above its cathode takes current and moves the bias.
+- What the next tube does to that grid is mostly predicted, and only the rest arrives one step late. The same goes for the feedback. One step is 5.2 µs.
+- The speaker is part of the last matrix. Its resonance and its coil push back into the power tubes.
+- 192 kHz inside, at 48 kHz. The output is scaled so that 904 V at the speaker are 0 dBFS. With a cabinet, a cranked amp is then about as loud as a pedal.
+
+| Constant | Value | Origin |
+|---|---|---|
+| ECC83 | Model and constants of Dempwolf and Zölzer, "RSD-1" | others [2] [3] |
+| EL34 | Fitted to the curves of Philips | derived from the data sheet [4]; errors of a few percent |
+| Grid current of the EL34 | 0.6 mA/V^1.5 | ours. The data sheet does not have it |
+| Output transformer | 1700 Ω, 8.85 H, leakage 7.97 mH, wire 31.9 Ω and 0.320 Ω | manual: Hammond 1750U, sold as a replacement [9]. The original may differ |
+| Its capacitance | 2 nF | ours, an estimate |
+| Idle voltage at the anodes | 470 V | ours, inside of what owners measured |
+| Bias | -40.4 V, which gives 35.3 mA per tube | derived |
+| Mains transformer and diodes | 110 Ω | ours, an estimate |
+| Choke | 5 H, 115 Ω | manual: Hammond 194F, a usual replacement |
+| Capacitance from grid to plate | 2.3 pF: 1.6 pF in the tube, the rest wiring | manual; the wiring is ours |
+
+## 6. Checks
+
+`tests/AmpCircuitTests.cpp`, groups "Marechal2203", "Marechal2203 circuit" and "Marechal2203 cost". References from `tests/spice/marechal_800_2203.py`, where ngspice solves the whole amp at once, with real windings, plucked notes.
+
+| Case | Note, peak voltage | Pre-Amp / Master / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
+|---|---|---|---|---|
+| clean | 196 Hz, 30 mV | 25 / 50 / 50 / 50 / 50 / 50 | -44.8 dB | -43 |
+| crunch | 110 Hz, 0.2 V | 50 / 40 / 50 / 60 / 60 / 40 | -43.7 dB | -42 |
+| quiet | 440 Hz, 2 mV | 40 / 30 / 30 / 0 / 100 / 0 | -29.9 dB | -28 |
+| lead | 329.6 Hz, 0.2 V | 90 / 70 / 70 / 80 / 70 / 70 | -25.2 dB | -23 |
+| full | 82.4 Hz, 0.6 V | 100 / 100 / 100 / 100 / 100 / 100 | -28.0 dB | -26 |
+
+The pedals come much closer to SPICE. The rest here is the price of cutting the amp in four.
+
+| Check | Limit | Measured |
+|---|---|---|
+| Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 137 W |
+| Power at most | below 220 W | 191 W |
+| At rest | 465 to 475 V, 32 to 38 mA per tube | passes |
+| ECC83 and EL34 at the typical values of their data sheets | see the test | passes |
+| Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -36 / -32 dB | -65 / -40 / -35 dB |
+| Every knob does what its name says | 2 dB | passes |
+| Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
+| CPU, stereo at 48 kHz, one amp with its cabinet | 25 % of one core | 15 % on Linux, 15 % on Windows |
+| Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
+
+## 7. Caveats
+
+- Nobody has compared it with a real 2203, and nobody has judged it by ear yet.
+- High notes at full gain contain sound that is not harmonic, a side effect of calculating in steps: around -20 dB with every knob at 100 %. Twice the internal rate would lower it by 10 to 14 dB and cost nearly twice the time.
+- 137 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
+- Switching the Input thumps a little, at -45 dB. The grid of the next tube rests at another voltage then, so a real amp does the same.
+- Tubes, transformers and pots differ from amp to amp. Older 2203 amps also have other filter capacitors and other values around V1.
+- The amp does not know the volume in a room. A real one sounds different at stage level, because ears and guitar strings react to it.
+
+## 8. Sources
+
+1. Marshall, factory drawings of the 2203: https://schematicheaven.net/marshallamps/jcm800_lead_mstvol_100w_2203.pdf
+2. Kristjan Dempwolf and Udo Zölzer, "A physically-motivated triode model for circuit simulations", DAFx-11: https://www.dafx.de/paper-archive/2011/Papers/76_e.pdf
+3. The same constants in a paper from CCRMA, table 1: https://ccrma.stanford.edu/~jingjiez/publications/Real-Time%20Wave%20Digital%20Simulation%20of%20Cascaded%20Vacuum%20Tube%20Amplifiers%20using%20Modified%20Blockwise%20Method.pdf
+4. Philips, EL34 data sheet, January 1969: https://frank.pocnet.net/sheets/010/e/EL34.pdf
+5. EL34 World forum, measured voltages: https://el34world.com
+6. Marshall Forum, measured voltages and bias: https://www.marshallforum.com
+7. The Amp Garage, measured voltages: https://ampgarage.com
+8. Tone Lizard, biasing Marshall amps: https://tone-lizard.com/marshall-bias
+9. Hammond 1750U, data sheet: https://www.farnell.com/datasheets/4011642.pdf

@@ -19,4 +19,18 @@ public:
 private:
     const Icon icon;
 };
+
+/** A round button with a chevron, for going to what is before (-1) or after (1). */
+class ArrowButton final : public juce::Button
+{
+public:
+    static constexpr int size = 40;
+
+    ArrowButton (int direction, const juce::String& name);
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    bool hitTest (int x, int y) override;
+
+private:
+    const float direction;
+};
 }

@@ -202,6 +202,51 @@ void tunerChecks (double rate)
 }
 
 //==============================================================================
+/** A slip in one of the files would otherwise only be a sound that is not what it should be. */
+void factoryFiles (barulheira::Plugin& plugin)
+{
+    for (const auto& file : juce::File (TEST_FOLDER).getSiblingFile ("presets").findChildFiles (juce::File::findFiles, false, "*.json"))
+    {
+        const auto json = juce::JSON::parse (file);
+        check (json["folder"].toString() == file.getFileNameWithoutExtension(), file.getFileName() + " has the name of its folder");
+
+        for (const auto& preset : *json["presets"].getArray())
+        {
+            const auto name = "factory preset " + preset["name"].toString();
+            const auto board = juce::StringArray::fromTokens (preset["board"].toString(), ",", {});
+            plugin.setBoard (board, barulheira::AmpRig::ofNewProject());
+            check (plugin.getBoard().getOrder() == barulheira::Board::withAmps (board), name + " only has pedals that exist");
+            check (board.contains ("amps") == (preset["amps"].size() > 0), name + " has the amps in the row if there are any");
+
+            for (int i = 0; i < preset["amps"].size(); ++i)
+                check (barulheira::findAmpType (preset["amps"][i]["amp"].toString()) != nullptr && barulheira::findCabType (preset["amps"][i]["cab"].toString()) != nullptr, name + " has amps and cabinets that exist");
+
+            for (const auto& value : preset["values"].getDynamicObject()->getProperties())
+            {
+                const auto id = value.name.toString();
+                const auto* parameter = plugin.params.getParameter (id);
+                check (parameter != nullptr, name + ": there is a knob " + id);
+                if (parameter == nullptr)
+                    continue;
+
+                const auto& range = parameter->getNormalisableRange();
+                check ((float) value.value >= range.start && (float) value.value <= range.end, name + ": " + id + " is in its range");
+
+                // Knobs of what is not there would do nothing.
+                const auto owner = id.upToFirstOccurrenceOf ("_", false, false);
+                const auto slot = owner == "amp1" ? 0 : owner == "amp2" ? 1 : -1;
+                if (slot >= 0)
+                {
+                    const auto rest = id.fromFirstOccurrenceOf ("_", false, false);
+                    check (slot < preset["amps"].size() && (! rest.containsChar ('_') || rest.startsWith (preset["amps"][slot]["amp"].toString() + "_")), name + ": " + id + " belongs to an amp of it");
+                }
+                else if (barulheira::Board::everyPedal().contains (owner))
+                    check (board.contains (owner), name + ": " + id + " belongs to a pedal of it");
+            }
+        }
+    }
+}
+
 void presetChecks (double)
 {
     const auto folder = juce::File::createTempFile ("barulheira-presets");
@@ -222,7 +267,19 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 45, "Default and 44 factory presets");
+        check (factory.size() == 201 && factory.front().path() == "Default", "Default and 200 factory presets");
+        juce::StringArray names, folders;
+
+        for (const auto& entry : factory)
+        {
+            names.addIfNotAlreadyThere (entry.name, true);
+            folders.addIfNotAlreadyThere (entry.folder);
+            check (entry.name == presets.legalName (entry.name) && (entry.folder.isEmpty() || entry.genre.isNotEmpty()), "factory preset " + entry.name + " has a usable name and a genre");
+        }
+
+        check (names.size() == (int) factory.size(), "every name is there once");
+        check (folders.joinIntoString (",") == ",Clean,Dirty,Rhythm,Heavy,Lead,Ambient,Weird,Bass,Pedals Only", "the folders have their order: " + folders.joinIntoString (","));
+        factoryFiles (plugin);
 
         for (const auto& entry : factory)
         {
@@ -259,18 +316,19 @@ void presetChecks (double)
         using barulheira::AmpRig;
         load ("Default");
         check (plugin.getAmps().get() == AmpRig::ofNewProject(), "Default has one amp");
-        plugin.setAmp (1, "trovoada");
+        plugin.setAmp (1, "marechal_800_2203");
         check (presets.isModified(), "another amp marks the preset as changed");
-        set ("amp2_trovoada_gain", 12.0f);
+        set ("amp2_marechal_800_2203_gain", 12.0f);
         const auto two = plugin.getAmps().get();
         check (presets.save ("Two Amps", false).wasOk() && ! presets.isModified(), "saves amps");
         load ("Brute Riff");
         check (plugin.getAmps().isEmpty(), "a preset without amps takes them away");
         check (load ("Two Amps").wasOk() && plugin.getAmps().get() == two && ! presets.isModified(), "loads amps");
-        checkNear (value ("amp2_trovoada_gain"), 12.0, 0.01, "with their knobs");
+        checkNear (value ("amp2_marechal_800_2203_gain"), 12.0, 0.01, "with their knobs");
 
         // With two amps, mono or stereo is part of the sound.
         check (value ("mono") < 0.5f, "and stereo, as it was saved");
+        check (juce::approximatelyEqual (value ("amp1_pan"), -100.0f) && juce::approximatelyEqual (value ("amp2_pan"), 100.0f), "and Pan");
         set ("mono", 1.0f);
         check (presets.isModified(), "mono marks a preset with two amps as changed");
         load ("Two Storms");
@@ -281,7 +339,7 @@ void presetChecks (double)
 
         // An impulse response stays where it is. The preset only knows the way to it.
         const auto sound = elsewhere.getChildFile ("My Cab.wav");
-        juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav").copyFileTo (sound);
+        juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav").copyFileTo (sound);
         check (plugin.loadCabFile (1, sound).wasOk() && presets.save ("With File", false).wasOk(), "saves a preset with a file");
         check (folder.getChildFile ("With File.barulheira").getSize() < 40000, "without the sound of the file");
         load ("Default");
@@ -300,6 +358,31 @@ void presetChecks (double)
         barulheira::Plugin again (folder);
         again.setStateInformation (state.getData(), (int) state.getSize());
         check (again.presets.getCurrentName() == name && ! again.presets.isModified(), "a project knows its preset");
+
+        // Folders
+        check (presets.getFolders().isEmpty() && presets.createFolder (" Live / Set. ").wasOk() && presets.getFolders() == juce::StringArray { "Live  Set" }, "makes a folder with a legal name");
+        check (presets.createFolder ("live  set").failed() && presets.createFolder ("..").failed() && presets.createFolder (" ").failed(), "refuses a folder that exists, and names that are none");
+        presets.createFolder ("Another");
+        check (presets.getFolders() == juce::StringArray { "Another", "Live  Set" }, "folders are in alphabetical order");
+        load ("Default");
+        set ("pelo_sustain", 12.0f);
+        check (presets.save (name, false, "Live  Set").wasOk() && presets.getCurrentPath() == "Live  Set/" + name && presets.getCurrentName() == name && presets.getCurrentFolder() == "Live  Set", "the same name can be in another folder");
+        check (presets.save (name, false, "Live  Set").failed() && presets.save ("Jazz Club Corner", true, "Live  Set").failed(), "but not twice in one, and not that of a factory preset");
+        load (name);
+        checkNear (value ("pelo_sustain"), 91.0, 0.01, "the name alone finds the one without a folder");
+        load ("Live  Set/" + name);
+        checkNear (value ("pelo_sustain"), 12.0, 0.01, "with the folder it finds the other");
+        plugin.getStateInformation (state);
+        again.setStateInformation (state.getData(), (int) state.getSize());
+        check (again.presets.getCurrentPath() == "Live  Set/" + name && ! again.presets.isModified(), "a project knows the folder of its preset");
+        check (presets.move (*presets.getCurrent(), {}).failed(), "does not move a preset over another");
+        check (presets.move (*presets.getCurrent(), "Another").wasOk() && presets.getCurrentPath() == "Another/" + name && ! presets.isModified() && presets.find ("Another/" + name), "moves a preset");
+        check (presets.move (*presets.find ("Glass Clean"), "Another").failed(), "a factory preset stays where it is");
+        const auto all = presets.getEntries();
+        check (all.back().path() == "Another/" + name && all[all.size() - 2].path() == name, "folders come last");
+        check (presets.removeFolder ("Another").wasOk() && ! presets.getCurrent() && presets.isModified() && ! folder.getChildFile ("Another").exists(), "removes a folder with its presets");
+        check (presets.removeFolder ("..").failed() && presets.removeFolder ("Clean").failed() && presets.removeFolder ({}).failed() && folder.isDirectory(), "only removes folders of its own");
+        check (presets.removeFolder ("Live  Set").wasOk() && presets.getFolders().isEmpty(), "removes an empty folder");
 
         // Browsing goes round
         const auto count = (int) presets.getEntries().size();
@@ -369,7 +452,7 @@ double loudnessOf (const Buffer& audio, double rate, int from)
 }
 
 /** Stepping through the presets should not make anyone jump. */
-void presetLevels (double)
+void presetLevels (const juce::String& folder)
 {
     constexpr auto rate = 48000.0;
     const auto guitar = chords();
@@ -379,6 +462,9 @@ void presetLevels (double)
 
     for (const auto& entry : plugin.presets.getEntries())
     {
+        if (entry.folder != folder)
+            continue;
+
         plugin.presets.load (entry);
         plugin.prepareToPlay (rate, 512);
         Buffer audio (2, 4 * 48000);
@@ -386,15 +472,22 @@ void presetLevels (double)
         for (int ch = 0; ch < 2; ++ch)
             audio.copyFrom (ch, 0, guitar, ch, 0, audio.getNumSamples());
 
+        const auto start = juce::Time::getMillisecondCounterHiRes();
+
         for (int from = 0; from + 512 <= audio.getNumSamples(); from += 512)
         {
             Buffer block (audio.getArrayOfWritePointers(), 2, from, 512);
             plugin.processBlock (block, midi);
         }
 
+        const auto percent = (juce::Time::getMillisecondCounterHiRes() - start) / 10.0 * rate / audio.getNumSamples();
+
         const auto loudness = loudnessOf (audio, rate, 48000);
-        std::cout << "Preset " << entry.name.paddedRight (' ', 20) << juce::String (loudness, 1) << " LUFS, peak " << juce::String (toDb (audio.getMagnitude (0, audio.getNumSamples())), 1) << " dB" << std::endl;
+        const auto side = [&] (int ch) { Buffer one (audio.getArrayOfWritePointers() + ch, 1, audio.getNumSamples()); return juce::String (loudnessOf (one, rate, 48000), 1); };
+        std::cout << "Preset " << entry.name.paddedRight (' ', 24) << juce::String (loudness, 1) << " LUFS, left " << side (0) << ", right " << side (1)
+                  << ", peak " << juce::String (toDb (audio.getMagnitude (0, audio.getNumSamples())), 1) << " dB, " << juce::roundToInt (percent) << "% of a core" << std::endl;
         check (loudness > -25.0 && loudness < -16.0, "preset " + entry.name + " is about as loud as the others: " + juce::String (loudness, 1) + " LUFS");
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 0.9f, "preset " + entry.name + " does not clip");
     }
 }
 }
@@ -402,5 +495,11 @@ void presetLevels (double)
 std::vector<TestGroup> stripTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    return { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "Preset levels", {}, presetLevels } };
+    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks } };
+
+    // One for each folder, so they can run at the same time.
+    for (const auto* folder : { "", "Clean", "Dirty", "Rhythm", "Heavy", "Lead", "Ambient", "Weird", "Bass", "Pedals Only" })
+        groups.push_back ({ (juce::String ("Preset levels ") + folder).trim(), {}, [folder] (double) { presetLevels (folder); } });
+
+    return groups;
 }

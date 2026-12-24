@@ -43,6 +43,25 @@ FRAME = 0.62                     # width of the covered frame around the front. 
 RECESS = 0.32
 
 
+def tilt_of(spec):
+    """Of the camera in front of this amp or cabinet."""
+    return math.radians(spec["tilt"]) if "tilt" in spec else TILT
+
+
+def pictures_of(spec):
+    """How many pictures of its front show all states of the switches of a head."""
+    return 3 if any(s.get("positions") == 3 or s.get("pass") == 2 for s in spec["switches"]) else 2
+
+
+# Radius of the knobs of heads, as they are rendered. An amp may show them larger or smaller.
+KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "round": 0.68, "metal": 0.74, "midget": 0.60}
+
+
+def knob_frame(spec):
+    """Size of the picture of the knob of a head, in rendered pixels. Can be halved twice."""
+    return 8 * math.ceil(spec["knob_radius"] * 2.3 * PX_PER_CM * OVERSAMPLE / 8)
+
+
 def amp_canvas(spec):
     """Artwork of an amp or a cabinet, in UI pixels."""
     return (round(spec["width"] * PX_PER_CM) + 2 * AMP_MARGIN, round(spec["height"] * PX_PER_CM) + 2 * AMP_MARGIN)
@@ -51,4 +70,5 @@ def amp_canvas(spec):
 def amp_to_canvas(spec, x, y, height):
     """Where a point above the panel appears, in UI pixels from the top left."""
     width, tall = amp_canvas(spec)
-    return (width / 2 + x * PX_PER_CM, tall / 2 - (y * math.cos(TILT) + (height - RECESS) * math.sin(TILT)) * PX_PER_CM)
+    tilt = tilt_of(spec)
+    return (width / 2 + x * PX_PER_CM, tall / 2 - (y * math.cos(tilt) + (height - RECESS) * math.sin(tilt)) * PX_PER_CM)

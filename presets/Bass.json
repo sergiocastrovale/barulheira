@@ -1,0 +1,29 @@
+{
+    "folder": "Bass",
+    "presets": [
+        { "name": "Motown Thumb", "genre": "soul bass", "board": "aperto,amps",
+          "amps": [{ "amp": "fenda_dupla", "cab": "c15n_1x15" }],
+          "values": { "aperto_in": 48, "aperto_attrel1": 40, "aperto_dry": 20, "aperto_bass": 1.5, "aperto_treble": -3, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 35, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 55, "amp1_fenda_dupla_reverb": 0, "amp1_mic": 1, "amp1_position": 65, "amp1_highcut": 5000, "output": 4 } },
+        { "name": "Slap Shine", "genre": "funk, slap bass", "board": "aperto,amps",
+          "amps": [{ "amp": "feiticeiro_002", "cab": "evm12l_1x12" }],
+          "values": { "aperto_in": 56, "aperto_attrel1": 45, "aperto_dry": 15, "aperto_bass": 3, "aperto_mid": -3, "aperto_treble": 4, "amp1_feiticeiro_002_volume": 66, "amp1_feiticeiro_002_level": 92, "amp1_feiticeiro_002_treble": 58, "amp1_feiticeiro_002_middle": 45, "amp1_feiticeiro_002_bass": 72, "amp1_feiticeiro_002_bright": 1, "amp1_feiticeiro_002_deep": 1, "amp1_feiticeiro_002_high": 5, "amp1_feiticeiro_002_reverb_return": 0, "amp1_mic": 2, "amp1_position": 25, "gate_on": 1, "gate": -66, "output": 1 } },
+        { "name": "Pick And Growl", "genre": "rock bass", "board": "aperto,fado,amps",
+          "amps": [{ "amp": "marechal_800_2205", "cab": "g12m_4x12" }],
+          "values": { "aperto_in": 46, "aperto_dry": 20, "fado_on": 1, "fado_gain": 42, "fado_tone": 52, "fado_level": 34, "amp1_marechal_800_2205_boost": 0, "amp1_marechal_800_2205_volume": 50, "amp1_marechal_800_2205_bass": 62, "amp1_marechal_800_2205_treble": 56, "amp1_marechal_800_2205_master": 70, "amp1_marechal_800_2205_reverb": 0, "output": -0.5 } },
+        { "name": "Fuzz Bass Blend", "genre": "indie, stoner bass", "board": "aperto,pelo,amps",
+          "amps": [{ "amp": "fenda_dupla", "cab": "evm12l_1x12" }],
+          "values": { "aperto_in": 48, "aperto_dry": 15, "pelo_on": 1, "pelo_blend": 52, "pelo_sustain": 58, "pelo_tone": 44, "pelo_volume": 26, "pelo_mids_on": 1, "pelo_mids": 4, "pelo_freq": 750, "amp1_fenda_dupla_volume": 36, "amp1_fenda_dupla_middle": 68, "amp1_fenda_dupla_bass": 52, "amp1_fenda_dupla_reverb": 0, "gate_on": 1, "gate": -62, "output": 1 } },
+        { "name": "Sub Synth", "genre": "electronic bass", "board": "aperto,enxame,amps",
+          "amps": [{ "amp": "feiticeiro_002", "cab": "evm12l_1x12" }],
+          "values": { "aperto_in": 52, "aperto_dry": 0, "enxame_on": 1, "enxame_square": 0, "enxame_sub": 62, "enxame_osc": 0, "enxame_sub_interval": 0, "enxame_level": 30, "amp1_feiticeiro_002_volume": 66, "amp1_feiticeiro_002_level": 92, "amp1_feiticeiro_002_treble": 35, "amp1_feiticeiro_002_bass": 75, "amp1_feiticeiro_002_deep": 1, "amp1_feiticeiro_002_reverb_return": 0, "amp1_mic": 1, "amp1_position": 60, "amp1_highcut": 4000, "gate_on": 1, "gate": -52, "output": 3.5 } },
+        { "name": "Dub Foundation", "genre": "reggae, dub bass", "board": "aperto,amps",
+          "amps": [{ "amp": "fenda_vibrante", "cab": "c15n_1x15" }],
+          "values": { "aperto_in": 52, "aperto_attrel1": 35, "aperto_dry": 10, "aperto_bass": 3, "aperto_mid": -2, "aperto_treble": -6, "amp1_fenda_vibrante_volume": 34, "amp1_fenda_vibrante_treble": 25, "amp1_fenda_vibrante_bass": 62, "amp1_fenda_vibrante_reverb": 0, "amp1_mic": 1, "amp1_position": 80, "amp1_highcut": 2800, "output": 0.5 } },
+        { "name": "Clank And Roll", "genre": "metal bass", "board": "aperto,bruto,amps",
+          "amps": [{ "amp": "ervilha_5150", "cab": "evh_4x12" }, { "amp": "feiticeiro_002", "cab": "evm12l_1x12" }],
+          "values": { "aperto_in": 52, "aperto_dry": 15, "aperto_bass": 2, "bruto_on": 1, "bruto_gain": 36, "bruto_tight": 30, "bruto_bass": 58, "bruto_treble": 62, "bruto_presence": 58, "bruto_volume": 24, "amp1_ervilha_5150_lead_channel": 0, "amp1_ervilha_5150_crunch": 0, "amp1_ervilha_5150_rhythm": 45, "amp1_ervilha_5150_low": 60, "amp1_ervilha_5150_middle": 45, "amp1_ervilha_5150_high": 60, "amp1_ervilha_5150_rhythm_post": 62, "amp1_mic": 2, "amp2_feiticeiro_002_volume": 68, "amp2_feiticeiro_002_level": 92, "amp2_feiticeiro_002_bass": 75, "amp2_feiticeiro_002_deep": 1, "amp2_feiticeiro_002_reverb_return": 0, "amp2_mic": 1, "mono": 0, "amp1_pan": -100, "amp2_pan": 100, "gate_on": 1, "gate": -54, "amp1_level": 3, "amp2_level": -3, "output": 7.5 } },
+        { "name": "Shrine Groove", "genre": "afrobeat bass", "board": "aperto,amps",
+          "amps": [{ "amp": "fenda_principe", "cab": "c15n_1x15" }],
+          "values": { "aperto_in": 50, "aperto_attrel1": 42, "aperto_dry": 20, "aperto_bass": 1, "aperto_mid": 2.5, "aperto_treble": -3, "amp1_fenda_principe_volume": 36, "amp1_fenda_principe_treble": 42, "amp1_fenda_principe_bass": 48, "amp1_fenda_principe_reverb": 0, "amp1_mic": 1, "amp1_position": 50, "amp1_lowcut": 45, "output": -0.5 } }
+    ]
+}

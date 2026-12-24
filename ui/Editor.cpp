@@ -91,7 +91,10 @@ void Editor::show (const juce::String& id)
 {
     for (int slot = 0; slot < AmpRig::slots; ++slot)
         if (id == AmpRig::slotID (slot))
+        {
+            rig.showSlot (slot);
             return setSection (Section::amps);
+        }
 
     setSection (Section::pedals);
     board.show (id);

@@ -6,9 +6,12 @@ namespace barulheira
 {
 namespace
 {
-constexpr int margin = 20, smallWidth = 240, nameHeight = 40, controlsHeight = 104, listHeight = 34;
+constexpr int margin = 20, nameHeight = 40, controlsHeight = 104, listHeight = 34, listWidth = 280, dialWidth = 90, dialGap = 18;
+// The page of the amps: tabs, list, amp, and the row with Level and Pan, which keeps away from the chain below it.
+constexpr int tabsHeight = 40, tabWidth = 220, ampListHeight = 30, aboveHeight = ampListHeight + 14, dialHeight = 78, belowHeight = dialHeight + 24;
+constexpr double slideMs = 280.0;
 constexpr int cabWidth = 700;                               // of the column of a single cabinet
-constexpr float ampScale = 0.75f, pairScale = 0.69f, noAmpScale = 0.29f;    // of the artwork: alone, one of two, and an empty slot
+constexpr float ampWidth = 928.0f, ampHeight = 320.0f;       // of the box, at most
 constexpr float cabHeight = 296.0f;                         // of the box
 
 const CabPicture& pictureOf (CabType::Picture p)
@@ -94,10 +97,41 @@ public:
     }
 };
 
+/** Tells what is in a slot and brings it to the front. */
+class RigView::Tab final : public juce::Button
+{
+public:
+    Tab() : juce::Button (juce::String())                       { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
+
+    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
+    {
+        const auto area = getLocalBounds().toFloat();
+        const auto front = getToggleState();
+
+        if (front || highlighted || down)
+        {
+            juce::Path shape;
+            shape.addRoundedRectangle (area.getX(), area.getY(), area.getWidth(), area.getHeight(), 7.0f, 7.0f, true, true, false, false);
+            g.setColour (colour::raised.withAlpha (front ? 1.0f : 0.55f));
+            g.fillPath (shape);
+        }
+        if (front)
+        {
+            g.setColour (colour::accent);
+            g.fillRect (area.withTop (area.getBottom() - 2.0f));
+        }
+
+        g.setColour (front || highlighted ? colour::text : colour::dim);
+        g.setFont (Look::label (18.0f));
+        g.drawFittedText (getButtonText(), getLocalBounds().reduced (12, 0), juce::Justification::centred, 1, 0.8f);
+    }
+};
+
 struct RigView::Slot
 {
     Slot (Plugin& p, const juce::String& id)
         : level (p, "Level", id + "_level", {}, "How loud this amp is"),
+          pan (p, "Pan", id + "_pan", {}, "Where this amp plays, from left to right. Two amps need stereo for it: in mono the first plays into the second"),
           mic (p, id + "_mic"),
           position (p, "Position", id + "_position", {}, "From the middle of the cone, which is bright, to its edge, which is dark"),
           distance (p, "Distance", id + "_distance", {}, "From the microphone to the speaker. Close up there is more bass"),
@@ -108,9 +142,10 @@ struct RigView::Slot
 
     juce::String ampID;                     // of the view
     std::unique_ptr<PedalView> amp;
+    Tab tab;
     List list;
     juce::TextButton load { "Load IR" };
-    Dial level;
+    Dial level, pan;
     Words mic;
     Dial position, distance, lowCut, highCut;
     float shownPosition = -1.0f;
@@ -126,9 +161,18 @@ RigView::RigView (Plugin& p) : plugin (p)
     load (UiAssets::cab_1x15_png, UiAssets::cab_1x15_pngSize);
     load (UiAssets::cab_1x10_png, UiAssets::cab_1x10_pngSize);
 
+    stage.setComponentID ("stage");
+    stage.setInterceptsMouseClicks (false, true);
+    addChildComponent (stage);
+    previous.onClick = [this] { step (-1); };
+    next.onClick = [this] { step (1); };
+    addChildComponent (previous);
+    addChildComponent (next);
+
     for (int i = 0; i < AmpRig::slots; ++i)
     {
         auto& slot = *(slots[(size_t) i] = std::make_unique<Slot> (plugin, AmpRig::slotID (i)));
+        slot.tab.onClick = [this, i] { showSlot (i); };
         slot.list.setTitle (AmpRig::slotName (i));
         slot.list.onClick = [this, i] { section == Section::amps ? showAmps (i) : showCabs (i); };
 
@@ -136,13 +180,14 @@ RigView::RigView (Plugin& p) : plugin (p)
         slot.load.setMouseCursor (juce::MouseCursor::PointingHandCursor);
         slot.load.onClick = [this, i] { loadFile (i); };
 
-        for (auto* part : std::initializer_list<juce::Component*> { &slot.list, &slot.load, &slot.level, &slot.mic, &slot.position, &slot.distance, &slot.lowCut, &slot.highCut })
+        for (auto* part : std::initializer_list<juce::Component*> { &slot.tab, &slot.list, &slot.load, &slot.level, &slot.pan, &slot.mic, &slot.position, &slot.distance, &slot.lowCut, &slot.highCut })
             addChildComponent (part);
     }
 }
 
 RigView::~RigView() = default;
 
+juce::Button& RigView::getTab (int slot)                        { return slots[(size_t) slot]->tab; }
 juce::Button& RigView::getList (int slot)                       { return slots[(size_t) slot]->list; }
 PedalView* RigView::getAmp (int slot) const                     { return slots[(size_t) slot]->amp.get(); }
 
@@ -151,11 +196,37 @@ void RigView::setSection (Section wanted)
     section = wanted;
     setTitle (section == Section::amps ? "Amps" : "Cabinets");
     message.clear();
+    finishMoving();
     arrange();
+}
+
+void RigView::showSlot (int slot)
+{
+    finishMoving();
+    shown = slot;
+    arrange();
+}
+
+void RigView::step (int direction)
+{
+    const auto& types = ampTypes();
+    const auto count = (int) types.size();
+    const auto indexOf = [&types] (const juce::String& id) { return (int) std::distance (types.begin(), std::find_if (types.begin(), types.end(), [&id] (const AmpType& type) { return type.id == id; })); };
+
+    // An empty slot stands before the first amp and after the last one.
+    auto index = isLoaded (shown) ? indexOf (choiceOf (shown).amp) : direction > 0 ? -1 : count;
+    do
+        index = (index + direction + count) % count;
+    while (types[(size_t) index].id == choiceOf (1 - shown).amp);
+
+    arrowPressed = direction;
+    plugin.setAmp (shown, types[(size_t) index].id);
 }
 
 void RigView::update()
 {
+    const auto pressed = std::exchange (arrowPressed, 0);
+
     for (int i = 0; i < AmpRig::slots; ++i)
     {
         auto& slot = *slots[(size_t) i];
@@ -164,16 +235,91 @@ void RigView::update()
         if (std::exchange (slot.ampID, id) == id)
             continue;
 
+        // A project or preset with an amp in the other slot only.
+        if (! isLoaded (shown) && id.isNotEmpty())
+        {
+            finishMoving();
+            shown = i;
+        }
+
+        const auto slides = pressed != 0 && i == shown && section == Section::amps;
+
+        if (i == shown)
+        {
+            const auto from = offset;
+            finishMoving();
+
+            if (slides)
+            {
+                leaving = std::move (slot.amp);
+                leavingBy = (float) -pressed * (float) stage.getWidth();
+                offset = slideStart = from - leavingBy;
+                slideBegan = 0;
+                startTimerHz (60);
+            }
+        }
+
         slot.amp.reset();
 
         if (const auto* type = findAmpType (id))
         {
-            slot.amp = std::make_unique<PedalView> (plugin.params, AmpRig::slotID (i) + "_" + id, type->createLayout(), AmpRig::slotID (i) + "_on", ampScale);
-            addChildComponent (*slot.amp);
+            const auto layout = type->createLayout();
+            const auto box = layout.body();
+            slot.amp = std::make_unique<PedalView> (plugin.params, AmpRig::slotID (i) + "_" + id, layout, AmpRig::slotID (i) + "_on",
+                                                    juce::jmin (ampWidth / box.getWidth(), ampHeight / box.getHeight()));
+            stage.addChildComponent (*slot.amp);
         }
     }
 
+    // While they move, both are pictures that are only copied.
+    if (isTimerRunning())
+        for (auto* amp : { leaving.get(), slots[(size_t) shown]->amp.get() })
+            if (amp != nullptr)
+                amp->setBufferedToImage (true);
+
+    if (leaving != nullptr)
+        leaving->setInterceptsMouseClicks (false, false);
+
     arrange();
+}
+
+void RigView::timerCallback()
+{
+    const auto now = juce::Time::getMillisecondCounter();
+
+    // Loading the amp took a while, so the clock starts here.
+    if (slideBegan == 0)
+        slideBegan = now;
+
+    const auto left = 1.0 - (double) (now - slideBegan) / slideMs;
+
+    if (left <= 0.0)
+        return finishMoving();
+
+    offset = slideStart * (float) (left * left * left);
+    placeAmps();
+}
+
+void RigView::finishMoving()
+{
+    stopTimer();
+    leaving.reset();
+    offset = 0.0f;
+
+    if (auto* amp = slots[(size_t) shown]->amp.get())
+        amp->setBufferedToImage (false);
+
+    placeAmps();
+}
+
+/** Puts the amp of the tab in front, and the one that leaves, where they are now. */
+void RigView::placeAmps()
+{
+    const auto place = pictureBounds (shown).getCentre() - stage.getPosition().toFloat();
+
+    for (const auto& [amp, x] : { std::pair { slots[(size_t) shown]->amp.get(), offset }, std::pair { leaving.get(), offset + leavingBy } })
+        if (amp != nullptr)
+            amp->setTopLeftPosition ((place + juce::Point<float> (x, 0.0f) - amp->body().getCentre()).roundToInt());
 }
 
 void RigView::refresh()
@@ -187,10 +333,15 @@ void RigView::refresh()
 
         // The microphone moves in the picture.
         if (const auto now = plugin.params.getRawParameterValue (AmpRig::slotID (i) + "_position")->load(); ! juce::exactlyEqual (std::exchange (slot.shownPosition, now), now))
-            repaint (column (i));
+            if (section == Section::cabs)
+                repaint (column (i));
     }
 
-    if (const auto now = plugin.getAmps().getWiring(); std::exchange (shownWiring, now) != now)
+    const auto& amps = plugin.getAmps();
+    for (auto& slot : slots)
+        slot->pan.setEnabled (amps.canPan());
+
+    if (const std::array now { amps.getSide (0), amps.getSide (1), (int) amps.getWiring() }; std::exchange (shownSides, now) != now)
         repaint();
 
     if (message.isNotEmpty() && juce::Time::getMillisecondCounter() > messageUntil)
@@ -201,34 +352,29 @@ void RigView::refresh()
 }
 
 //==============================================================================
+/** On the page of the cabinets. */
 juce::Rectangle<int> RigView::column (int slot) const
 {
     const auto page = getLocalBounds().reduced (margin, 0);
     const auto half = [&page, slot] (int width) { return slot == 0 ? page.withWidth (width) : page.withLeft (page.getRight() - width); };
     const auto both = isLoaded (0) && isLoaded (1);
 
-    if (section == Section::cabs)
-        return both ? half (page.getWidth() / 2) : isLoaded (slot) ? page.withSizeKeepingCentre (cabWidth, page.getHeight()) : juce::Rectangle<int>();
-
-    if (isLoaded (0) == isLoaded (1))
-        return half (page.getWidth() / 2);
-
-    return half (isLoaded (slot) ? page.getWidth() - smallWidth : smallWidth);
+    return both ? half (page.getWidth() / 2) : isLoaded (slot) ? page.withSizeKeepingCentre (cabWidth, page.getHeight()) : juce::Rectangle<int>();
 }
 
 juce::Rectangle<float> RigView::pictureBounds (int slot) const
 {
-    auto area = column (slot).withTrimmedTop (nameHeight).withTrimmedBottom (controlsHeight).toFloat();
+    if (! isOnPage (slot))
+        return {};
 
     if (section == Section::amps)
     {
-        const auto scale = ! isLoaded (slot) ? noAmpScale : isLoaded (1 - slot) ? pairScale : ampScale;
-        return (juce::Rectangle<float> (792.0f, 374.0f) * scale).withCentre (area.getCentre());
+        const auto* amp = slots[(size_t) slot]->amp.get();
+        const auto box = amp != nullptr ? amp->body() : juce::Rectangle<float> (ampWidth, ampHeight);
+        return getLocalBounds().withTrimmedTop (tabsHeight + aboveHeight).withTrimmedBottom (belowHeight).toFloat().withSizeKeepingCentre (box.getWidth(), box.getHeight());
     }
 
-    if (area.isEmpty())
-        return {};
-
+    auto area = column (slot).withTrimmedTop (nameHeight).withTrimmedBottom (controlsHeight).toFloat();
     area = area.removeFromLeft (area.getWidth() * 0.5f);
     const auto* cab = findCabType (choiceOf (slot).cab);
     const auto& box = pictureOf (cab != nullptr ? cab->picture : CabType::Picture::fourByTwelve).box;
@@ -242,55 +388,73 @@ void RigView::arrange()
     if (getWidth() <= 0)
         return;
 
+    const auto onAmps = section == Section::amps;
+    const auto page = getLocalBounds().withTrimmedTop (tabsHeight);
+    const auto ampRow = page.withTrimmedTop (aboveHeight).withTrimmedBottom (belowHeight);
+    const auto dials = page.withTop (ampRow.getBottom() + 2).withHeight (dialHeight).withSizeKeepingCentre (2 * dialWidth + dialGap, dialHeight);
+
+    stage.setBounds (page);
+    stage.setVisible (onAmps);
+
+    for (auto* arrow : { &previous, &next })
+    {
+        const auto x = arrow == &previous ? margin : getWidth() - margin - ArrowButton::size;
+        arrow->setBounds (x, ampRow.getCentreY() - ArrowButton::size / 2, ArrowButton::size, ArrowButton::size);
+        arrow->setVisible (onAmps);
+    }
+
     for (int i = 0; i < AmpRig::slots; ++i)
     {
         auto& slot = *slots[(size_t) i];
         const auto& choice = choiceOf (i);
-        const auto onAmps = section == Section::amps, loaded = slot.amp != nullptr;
+        const auto loaded = slot.amp != nullptr, inFront = onAmps && i == shown;
         const auto* cab = findCabType (choice.cab);
         const auto area = column (i);
-        const auto picture = pictureBounds (i);
+        const auto name = loaded ? findAmpType (choice.amp)->name : juce::String();
 
-        // The list
+        slot.tab.setButtonText (AmpRig::slotName (i) + ": " + (loaded ? name : "(empty)"));
+        slot.tab.setToggleState (i == shown, juce::dontSendNotification);
+        slot.tab.setBounds (getWidth() / 2 + (i == 0 ? -tabWidth - 2 : 2), 6, tabWidth, tabsHeight - 6);
+        slot.tab.setVisible (onAmps);
+
+        // The list, with the button for files beside it on the page of the cabinets
         auto below = area.withTop (area.getBottom() - controlsHeight).reduced (10, 0);
-        slot.list.setButtonText (onAmps ? (loaded ? findAmpType (choice.amp)->name : "Empty")
+        slot.list.setButtonText (onAmps ? (loaded ? name : "Empty")
                                         : (cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet"));
-        slot.list.setBounds (below.withSizeKeepingCentre (juce::jmin (below.getWidth(), 280), listHeight).withY (below.getY() + 26));
-        slot.list.setVisible (onAmps || loaded);
+        slot.list.setBounds (onAmps ? page.withHeight (aboveHeight).withSizeKeepingCentre (listWidth, ampListHeight)
+                                    : below.withSizeKeepingCentre (juce::jmin (below.getWidth(), listWidth), listHeight).withY (below.getY() + 26));
+        slot.list.setVisible (isOnPage (i));
 
         if (loaded)
-        {
-            const auto scale = picture.getWidth() / slot.amp->body().getWidth();
-            const auto box = slot.amp->body() * scale;
-            if (onAmps)
-                slot.amp->setTransform (juce::AffineTransform::scale (scale).translated (picture.getX() - box.getX(), picture.getY() - box.getY()));
-            slot.amp->setVisible (onAmps);
-        }
+            slot.amp->setVisible (inFront);
 
-        slot.level.setBounds (juce::Rectangle<int> (90, 94).withPosition (slot.list.getRight() + 26, below.getY()));
-        slot.level.setVisible (onAmps && loaded);
+        slot.level.setBounds (dials.withWidth (dialWidth));
+        slot.pan.setBounds (dials.withLeft (dials.getRight() - dialWidth));
+        slot.level.setVisible (inFront && loaded);
+        slot.pan.setVisible (inFront && loaded);
 
         slot.load.setBounds (slot.list.getRight() + 12, slot.list.getY(), 84, listHeight);
         slot.load.setVisible (! onAmps && loaded);
 
         // The microphone
         const auto hasCab = ! onAmps && loaded, hasMic = hasCab && cab != nullptr && cab->model != nullptr;
-        auto side = area.withTrimmedTop (nameHeight + 6).withTrimmedBottom (controlsHeight).withTrimmedLeft (area.getWidth() / 2).reduced (24, 0);
-        slot.mic.setBounds (side.removeFromTop (32));
+        auto controls = area.withTrimmedTop (nameHeight + 6).withTrimmedBottom (controlsHeight).withTrimmedLeft (area.getWidth() / 2).reduced (24, 0);
+        slot.mic.setBounds (controls.removeFromTop (32));
         slot.mic.setVisible (hasMic);
-        side.removeFromTop (22);
+        controls.removeFromTop (22);
 
-        for (const auto& [dials, visible] : { std::pair { slot.micDials(), hasMic }, std::pair { std::array<Dial*, 2> { &slot.lowCut, &slot.highCut }, hasCab } })
+        for (const auto& [inRow, visible] : { std::pair { slot.micDials(), hasMic }, std::pair { std::array<Dial*, 2> { &slot.lowCut, &slot.highCut }, hasCab } })
         {
-            auto row = side.removeFromTop (112);
-            for (auto* dial : dials)
+            auto row = controls.removeFromTop (112);
+            for (auto* dial : inRow)
             {
-                dial->setBounds (row.removeFromLeft (row.getWidth() / (dial == dials[0] ? 2 : 1)).withSizeKeepingCentre (96, 104));
+                dial->setBounds (row.removeFromLeft (row.getWidth() / (dial == inRow[0] ? 2 : 1)).withSizeKeepingCentre (96, 100));
                 dial->setVisible (visible);
             }
         }
     }
 
+    placeAmps();
     repaint();
 }
 
@@ -305,23 +469,46 @@ void RigView::paint (juce::Graphics& g)
 {
     g.drawImage (backdrop, getLocalBounds().toFloat());
 
+    if (section == Section::amps)
+        paintAmpPage (g);
+    else
+        paintCabPage (g);
+
+    if (message.isNotEmpty())
+    {
+        g.setColour (colour::bad);
+        g.setFont (Look::label (16.0f));
+        g.drawFittedText (message, getLocalBounds().removeFromBottom (36).reduced (margin, 0), juce::Justification::centred, 2);
+    }
+}
+
+void RigView::paintAmpPage (juce::Graphics& g) const
+{
+    g.setColour (colour::line);
+    g.fillRect (0, tabsHeight - 1, getWidth(), 1);
+
+    if (! isLoaded (shown))
+        paintNothing (g, pictureBounds (shown), "Empty. Click to choose an amp");
+}
+
+void RigView::paintCabPage (juce::Graphics& g) const
+{
     const auto wiring = plugin.getAmps().getWiring();
 
     for (int i = 0; i < AmpRig::slots; ++i)
     {
-        const auto area = column (i);
-        const auto side = wiring != AmpRig::Wiring::sides ? juce::String() : i == 0 ? ", LEFT" : ", RIGHT";
-        g.setColour (isLoaded (i) ? colour::accent : colour::dim);
-        g.setFont (Look::label (16.0f));
-        g.drawText (AmpRig::slotName (i).toUpperCase() + side, area.withHeight (nameHeight), juce::Justification::centred);
+        if (! isLoaded (i))
+            continue;
 
-        if (section == Section::cabs && isLoaded (i))
-            paintCab (g, i);
-        else if (section == Section::amps && ! isLoaded (i))
-            paintNothing (g, pictureBounds (i), "Empty");
+        const auto place = plugin.getAmps().getSide (i);
+        const auto side = juce::String (place < 0 ? ", LEFT" : place > 0 ? ", RIGHT" : "");
+        g.setColour (colour::accent);
+        g.setFont (Look::label (16.0f));
+        g.drawText (AmpRig::slotName (i).toUpperCase() + side, column (i).withHeight (nameHeight), juce::Justification::centred);
+        paintCab (g, i);
     }
 
-    if (section == Section::cabs && plugin.getAmps().isEmpty())
+    if (plugin.getAmps().isEmpty())
         paintNothing (g, getLocalBounds().toFloat().withSizeKeepingCentre (420.0f, 140.0f), "Choose an amp first");
 
     // One after the other: the signal goes from the first to the second.
@@ -330,13 +517,6 @@ void RigView::paint (juce::Graphics& g)
         const auto y = 0.5f * (float) nameHeight, x = 0.5f * (float) getWidth();
         g.setColour (colour::accent);
         g.drawArrow ({ x - 60.0f, y, x + 60.0f, y }, 2.0f, 9.0f, 10.0f);
-    }
-
-    if (message.isNotEmpty())
-    {
-        g.setColour (colour::bad);
-        g.setFont (Look::label (16.0f));
-        g.drawFittedText (message, getLocalBounds().removeFromBottom (36).reduced (margin, 0), juce::Justification::centred, 2);
     }
 }
 

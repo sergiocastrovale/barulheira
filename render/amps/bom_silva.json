@@ -1,0 +1,55 @@
+{
+  "name": "Bom Silva",
+  "class": "BomSilva",
+  "style": "parts",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [0.95, 0.85, 0.95, 0.85],
+  "recess": 0.44,
+  "corner": 0.60,
+  "soft": 0.34,
+  "covering": [0.012, 0.012, 0.013],
+  "grain": [7.0, 0.60, 0.12, 0.42],
+  "print": [0.016, 0.012, 0.006],
+  "knob_style": "round",
+  "knob_radius": 0.68,
+  "knob_y": 2.40,
+  "label_font": "plain",
+  "label_size": 0.38,
+  "label_dy": 1.14,
+  "front": [
+    { "part": "cloth", "weave": "brick", "box": [-14.65, -4.60, 14.65, -0.80] },
+    { "part": "panel", "box": [-13.3, 0.80, 13.3, 4.70], "finish": "brushed", "color": [0.44, 0.29, 0.060], "roughness": 0.36, "streaks": 0.24 },
+    { "part": "board", "box": [-14.65, -0.92, 14.65, 4.95], "hole": [-12.95, 1.10, 12.95, 4.76], "radii": [0.05, 0.05, 0.50, 0.50], "z": 0.24, "color": [0.014, 0.014, 0.015], "grain": [7.0, 0.60, 0.12, 0.42] },
+    { "part": "piping", "box": [-14.42, -4.37, 14.42, 4.37], "corner": 0.08, "radius": 0.060, "z": 0.27, "color": [0.66, 0.44, 0.13], "rope": true },
+    { "part": "piping", "points": [[-14.42, -0.95], [14.42, -0.95]], "radius": 0.060, "z": 0.24, "color": [0.66, 0.44, 0.13], "rope": true },
+    { "part": "letters", "text": "Bom Silva", "font": "sign script", "size": 3.7, "x": 0, "y": -2.55, "z": 0.06, "depth": 0.05, "grow": 0.075, "color": [0.55, 0.36, 0.12] },
+    { "part": "letters", "text": "Bom Silva", "font": "sign script", "size": 3.7, "x": 0, "y": -2.55, "z": 0.13, "depth": 0.05, "grow": 0.045, "color": [0.84, 0.85, 0.84] },
+    { "part": "prints", "font": "plain", "words": [
+      ["BRIGHT", -10.66, 3.36, 0.30], ["CH. 2", -4.56, 3.34, 0.33], ["CH. 1", -4.62, 1.46, 0.33], ["BRIGHT", -3.36, 3.36, 0.30], ["SHIFT", 2.90, 3.30, 0.31], ["PLAY", 12.12, 3.54, 0.36], ["OFF", 12.12, 1.42, 0.36]] }
+  ],
+  "knobs": [
+    { "id": "volume",      "label": "VOL. 1",   "x": -9.35 },
+    { "id": "bass",        "label": "BASS",     "x": -7.55 },
+    { "id": "treble",      "label": "TREBLE",   "x": -5.75 },
+    { "id": "gain",        "label": "GAIN 2",   "x": -2.10 },
+    { "id": "lead_bass",   "label": "BASS",     "x": -0.20 },
+    { "id": "lead_middle", "label": "MIDDLE",   "x":  1.70 },
+    { "id": "lead_treble", "label": "TREBLE",   "x":  4.10 },
+    { "id": "lead_volume", "label": "VOL. 2",   "x":  6.00 },
+    { "id": "master",      "label": "MASTER",   "x":  8.02 },
+    { "id": "presence",    "label": "PRESENCE", "x":  9.92 }
+  ],
+  "jacks": [ { "x": -12.05, "y": 2.40, "r": 0.44 } ],
+  "switches": [
+    { "id": "bright",      "kind": "toggle", "size": 0.80, "x": -10.62, "y": 2.40, "area": [-11.10, 1.78, -10.06, 3.02] },
+    { "id": "lead",        "kind": "toggle", "size": 0.80, "x": -4.62, "y": 2.40, "area": [-5.05, 1.78, -4.05, 3.02] },
+    { "id": "lead_bright", "kind": "toggle", "size": 0.80, "x": -3.30, "y": 2.40, "area": [-3.85, 1.78, -2.82, 3.02] },
+    { "id": "shift",       "kind": "toggle", "size": 0.80, "x": 2.90, "y": 2.40, "area": [2.40, 1.78, 3.40, 3.02] },
+    { "id": "first_light", "kind": "led", "r": 0.10, "x": -8.42, "y": 3.54, "area": [-8.65, 3.31, -8.19, 3.77] },
+    { "id": "lead_light",  "kind": "led", "r": 0.10, "x": -1.13, "y": 3.54, "area": [-1.36, 3.31, -0.90, 3.77] },
+    { "id": "power",       "kind": "toggle", "x": 12.12, "y": 2.48, "area": [11.55, 1.72, 12.70, 3.24] },
+    { "id": "lamp",        "kind": "gem", "r": 0.24, "x": 11.10, "y": 1.62, "color": [0.002, 0.55, 0.20], "glow": [40, 255, 120], "area": [10.75, 1.22, 11.50, 2.02] }
+  ]
+}

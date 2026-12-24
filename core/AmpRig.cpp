@@ -47,6 +47,7 @@ void AmpRig::addParameters (std::vector<ParameterList>& lists)
         ParameterList common (slotID (slot), slotName (slot));
         common.onOff       ("on",       "On",       true);
         common.decibels    ("level",    "Level",    -24.0f, 12.0f, 0.0f);
+        common.pan         ("pan",      "Pan");
         common.choice      ("mic",      "Mic",      { "Dynamic", "Ribbon", "Condenser" }, 0);
         common.percent     ("position", "Position", 40.0f);
         common.centimetres ("distance", "Distance", 1.0f, 30.0f, 2.5f);
@@ -72,7 +73,7 @@ AmpRig::Choices AmpRig::ofNewProject()
 
 //==============================================================================
 AmpRig::SlotState::SlotState (ParameterState& p, const juce::String& slot)
-    : on (*p.getRawParameterValue (slot + "_on")), level (*p.getRawParameterValue (slot + "_level")), cabinet (p, slot)
+    : on (*p.getRawParameterValue (slot + "_on")), level (*p.getRawParameterValue (slot + "_level")), pan (*p.getRawParameterValue (slot + "_pan")), cabinet (p, slot)
 {
 }
 
@@ -106,6 +107,19 @@ AmpRig::Wiring AmpRig::getWiring() const
 {
     const auto plays = [this] (size_t slot) { return choices[slot].amp.isNotEmpty() && states[slot]->on > 0.5f; };
     return wiringOf (plays (0), plays (1));
+}
+
+int AmpRig::getSide (int slot) const
+{
+    const auto pan = canPan() ? juce::roundToInt (states[(size_t) slot]->pan.load()) : 0;
+    return pan < 0 ? -1 : pan > 0 ? 1 : 0;
+}
+
+/** The same as canPan(), for what the audio thread plays right now. */
+float AmpRig::placeOf (const SlotState& state) const
+{
+    const auto intoEachOther = mono > 0.5f && states[0]->amp != nullptr && states[1]->amp != nullptr;
+    return channels == 1 || intoEachOther ? 0.0f : 0.01f * state.pan;
 }
 
 std::unique_ptr<Amp> AmpRig::build (int slot, const Choice& choice) const
@@ -225,6 +239,7 @@ void AmpRig::prepare (double newSampleRate, int newMaximumBlock, int newChannels
         state->cabinet.prepare (sampleRate, maximumBlock, channels);
         state->padding.prepare (spec);
         state->gain.reset (sampleRate, 0.030);
+        state->place.reset (sampleRate, 0.030);
     }
 
     reset();
@@ -246,6 +261,7 @@ void AmpRig::reset()
         state->cabinet.reset();
         state->padding.reset();
         state->gain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain (state->level.load()));
+        state->place.setCurrentAndTargetValue (placeOf (*state));
     }
 
     const auto passed = wiring == Wiring::none ? 0 : wiring == Wiring::series ? 2 : 1;
@@ -283,7 +299,7 @@ void AmpRig::rewire()
     fade.setTargetValue (1.0f);
 }
 
-/** Through an amp, its cabinet and its level. */
+/** Through an amp, its cabinet, its level and its pan. */
 void AmpRig::play (SlotState& state, juce::AudioBuffer<float>& audio, const Transport& transport)
 {
     state.amp->process (audio, transport);
@@ -291,6 +307,19 @@ void AmpRig::play (SlotState& state, juce::AudioBuffer<float>& audio, const Tran
     state.cabinet.process (audio);
     state.gain.setTargetValue (juce::Decibels::decibelsToGain (state.level.load()));
     state.gain.applyGain (audio, audio.getNumSamples());
+
+    // The side that it moves away from gets quieter. In the middle and at the ends nothing changes for the other one.
+    state.place.setTargetValue (placeOf (state));
+
+    if (audio.getNumChannels() < 2 || (! state.place.isSmoothing() && juce::exactlyEqual (state.place.getCurrentValue(), 0.0f)))
+        return;
+
+    for (int i = 0; i < audio.getNumSamples(); ++i)
+    {
+        const auto place = state.place.getNextValue();
+        audio.getWritePointer (0)[i] *= juce::jmin (1.0f, 1.0f - place);
+        audio.getWritePointer (1)[i] *= juce::jmin (1.0f, 1.0f + place);
+    }
 }
 
 void AmpRig::process (juce::AudioBuffer<float>& block, const Transport& transport)
@@ -329,7 +358,8 @@ void AmpRig::process (juce::AudioBuffer<float>& block, const Transport& transpor
             block.copyFrom (1, 0, block, 0, 0, length);
             play (*states[0], block, transport);
             play (*states[1], other, transport);
-            block.copyFrom (1, 0, other, 1, 0, length);
+            for (int ch = 0; ch < used; ++ch)
+                block.addFrom (ch, 0, other, ch, 0, length);
             break;
         }
     }

@@ -23,22 +23,22 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 
 | Amp | Emulates | What it does |
 |---|---|---|
-| **[Trovoada](docs/amps/trovoada.md)** | Marshall JCM800 2203 | 100 watt head, from crunch to hard rock |
-| **[Protesto](docs/amps/protesto.md)** | Marshall JCM800 2205 | 50 watt head with two channels, tight and compressed, with spring reverb |
-| **[Vidro](docs/amps/vidro.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
-| **[Maresia](docs/amps/maresia.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
-| **[Quintal](docs/amps/quintal.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
-| **[Sino](docs/amps/sino.md)** | Vox AC30 with Top Boost | Chime and bright crunch, two channels |
-| **[Palito](docs/amps/palito.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
-| **[Lava](docs/amps/lava.md)** | Soldano SLO-100 | Thick, singing high gain, and a channel for crunch and clean |
-| **[Bloco](docs/amps/bloco.md)** | Peavey 5150 | Dense, percussive metal rhythm |
-| **[Motim](docs/amps/motim.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
-| **[Marco](docs/amps/marco.md)** | Mesa/Boogie Mark IIC+ | Fluid leads and tight metal, with a five-band equalizer |
-| **[Estrela](docs/amps/estrela.md)** | Mesa/Boogie Lone Star | Big American clean, a warm drive channel, spring reverb |
-| **[Cordel](docs/amps/cordel.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
-| **[Olhar](docs/amps/olhar.md)** | Friedman BE-100 | Tight hot-rodded high gain and a clean channel |
-| **[Baile](docs/amps/baile.md)** | Bogner Shiva | Warm clean and full lead, each with its own tone controls |
-| **[Gelo](docs/amps/gelo.md)** | Roland JC-120 | Clean without tubes, with stereo chorus, vibrato and spring reverb |
+| **[Marechal 800-2203](docs/amps/marechal_800_2203.md)** | Marshall JCM800 2203 | 100 watt head, from crunch to hard rock |
+| **[Marechal 800-2205](docs/amps/marechal_800_2205.md)** | Marshall JCM800 2205 | 50 watt head with two channels, tight and compressed, with spring reverb |
+| **[Fenda Dupla](docs/amps/fenda_dupla.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
+| **[Fenda Vibrante](docs/amps/fenda_vibrante.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
+| **[Fenda Príncipe](docs/amps/fenda_principe.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
+| **[Voz 30](docs/amps/voz_30.md)** | Vox AC30 with Top Boost | Chime and bright crunch, two channels |
+| **[Sem Igual 30](docs/amps/sem_igual_30.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
+| **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 | Thick, singing high gain, and a channel for crunch and clean |
+| **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150 | Dense, percussive metal rhythm |
+| **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
+| **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ | Fluid leads and tight metal, with a five-band equalizer |
+| **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star | Big American clean, a warm drive channel, spring reverb |
+| **[Feiticeiro 002](docs/amps/feiticeiro_002.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
+| **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 | Tight hot-rodded high gain and a clean channel |
+| **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva | Warm clean and full lead, each with its own tone controls |
+| **[Orlando JC-120](docs/amps/orlando_jc_120.md)** | Roland JC-120 | Clean without tubes, with stereo chorus, vibrato and spring reverb |
 
 | Cabinet | Speaker |
 |---|---|
@@ -57,9 +57,11 @@ An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 
 
 Every cabinet has a microphone that can be moved. Your own impulse responses can be loaded too.
 
-![Two amps](docs/amps.png)
+![The page of the amps](docs/amps.png)
 
-One or two amps play at once, each with its own cabinet. In mono the first drives the second, in stereo the first plays left and the second right. Together they are one block in the row of pedals. One amp takes 10 to 19 % of a processor core.
+One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 10 to 20 % of a processor core.
+
+There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. Your own can be sorted into folders too: "New folder..." is at the end of the list of presets, and "Save as" asks for the folder.
 
 Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 
@@ -70,9 +72,18 @@ Download the zip for your system from the [Releases page](../../releases), unpac
 | System | Folder |
 |---|---|
 | Windows | `C:\Program Files\Common Files\VST3` |
+| macOS | `~/Library/Audio/Plug-Ins/VST3` |
 | Linux | `~/.vst3` |
 
-The Linux build needs glibc 2.38 or newer, such as Ubuntu 24.04. On older systems, [build it yourself](#build). There is no macOS download yet, so build it there too. The builds are not signed.
+The Linux build needs glibc 2.38 or newer, such as Ubuntu 24.04. On older systems, [build it yourself](#build).
+
+The macOS build runs on Apple Silicon and Intel, from macOS 11. It is not signed by a known developer, so macOS blocks it after a download. This command, once, allows it:
+
+```
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Barulheira.vst3
+```
+
+In Ableton Live, turn on "Use VST3 Plug-in System Folders" in Settings, Plug-Ins, and rescan there. Logic Pro and GarageBand cannot load VST3 plugins.
 
 ## Build
 
@@ -98,7 +109,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-Install it for your user, and rescan plugins in your DAW. Logic Pro and GarageBand cannot load VST3 plugins.
+Install it for your user, and rescan plugins in your DAW:
 
 ```
 mkdir -p ~/Library/Audio/Plug-Ins/VST3
@@ -147,6 +158,7 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 | `amps/<name>` | One amp, built like a pedal |
 | `core` | What every pedal and amp is built on, the board, cabinets, and shared signal processing |
 | `plugin` | The plugin itself: signal path, presets, saved state |
+| `presets` | The factory presets, one file for each folder |
 | `ui` | The window |
 | `render` | Blender scene that produces the artwork |
 | `tests` | One test program, see `tests/Main.cpp` |
@@ -160,9 +172,17 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
 5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from.
 
+### Add a preset
+
+See [docs/presets.md](docs/presets.md#write-one).
+
 ### Add an amp or a cabinet
 
-An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a line in `core/AmpRegistry.cpp`, `docs/amps/<name>.md` and `python3 render/assemble.py <name> /tmp/art` after rendering. See `amps/trovoada`. A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`.
+An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a line in `core/AmpRegistry.cpp`, `docs/amps/<name>.md` and `python3 render/assemble.py <name> /tmp/art` after rendering. See `amps/solnado_100`.
+
+Its JSON lists everything on the front from back to front: cloth, grille, panel, piping, name plate, print. Each `part` is a function in `render/parts.py`. The styles `marshall` and `fender` in `render/heads.py` build whole fronts at once. Switches and lights belong to the picture: `enclosure.png` shows all of them switched off, and `switches.png` has each one switched on. If the knobs do not exist in `ui/assets` yet, render all of their positions with `--parts front knob`. Write names in your own lettering, never with a traced logo. Render one amp at a time: several at once can crash the graphics driver.
+
+A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`.
 
 ## Trademarks
 
@@ -172,4 +192,4 @@ Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. VST is a registered trademark of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed, SIL Open Font License.
+[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. VST is a registered trademark of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License.

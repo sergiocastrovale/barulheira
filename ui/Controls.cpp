@@ -40,6 +40,12 @@ bool insideCircle (const juce::Component& c, int x, int y, float fraction)
     return centre.getDistanceFrom ({ (float) x, (float) y }) < fraction * (float) juce::jmin (c.getWidth(), c.getHeight());
 }
 
+/** The part of a component in which it draws something that lies here in its parent. */
+juce::Rectangle<float> inside (const juce::Component& c, juce::Rectangle<float> placeInParent)
+{
+    return placeInParent - c.getPosition().toFloat();
+}
+
 juce::Point<int> halfSize (const MipImage& image, int columns = 1, int rows = 1)
 {
     return { image.getWidth() / columns / 2, image.getHeight() / rows / 2 };
@@ -56,14 +62,28 @@ MipImage::MipImage (juce::Image fullSize)
         levels.push_back (halved (levels.back()));
 }
 
-void MipImage::draw (juce::Graphics& g, juce::Rectangle<int> source, juce::Rectangle<int> destination) const
+size_t MipImage::levelFor (juce::Graphics& g, int sourceWidth, float width) const
 {
-    const auto physical = (float) destination.getWidth() * g.getInternalContext().getPhysicalPixelScaleFactor();
+    const auto physical = width * g.getInternalContext().getPhysicalPixelScaleFactor();
     size_t level = 0;
 
-    while (level + 1 < levels.size() && (float) (source.getWidth() >> (level + 1)) >= physical * 0.98f)
+    while (level + 1 < levels.size() && (float) (sourceWidth >> (level + 1)) >= physical * 0.98f)
         ++level;
 
+    return level;
+}
+
+void MipImage::draw (juce::Graphics& g, juce::Rectangle<int> source, juce::Rectangle<float> destination) const
+{
+    const auto level = levelFor (g, source.getWidth(), destination.getWidth());
+    const auto shift = (int) level;
+    g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+    g.drawImage (levels[level].getClippedImage ({ source.getX() >> shift, source.getY() >> shift, source.getWidth() >> shift, source.getHeight() >> shift }), destination);
+}
+
+void MipImage::draw (juce::Graphics& g, juce::Rectangle<int> source, juce::Rectangle<int> destination) const
+{
+    const auto level = levelFor (g, source.getWidth(), (float) destination.getWidth());
     const auto shift = (int) level;
     g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
     g.drawImage (levels[level],
@@ -72,8 +92,7 @@ void MipImage::draw (juce::Graphics& g, juce::Rectangle<int> source, juce::Recta
 }
 
 SharedArtwork::SharedArtwork()
-    : knob       (load (UiAssets::knob_png,        UiAssets::knob_pngSize)),
-      switchUp   (load (UiAssets::switch_up_png,   UiAssets::switch_up_pngSize)),
+    : switchUp   (load (UiAssets::switch_up_png,   UiAssets::switch_up_pngSize)),
       switchDown (load (UiAssets::switch_down_png, UiAssets::switch_down_pngSize)),
       toggleUp   (load (UiAssets::toggle_up_png,   UiAssets::toggle_up_pngSize)),
       toggleMiddle (load (UiAssets::toggle_middle_png, UiAssets::toggle_middle_pngSize)),
@@ -84,8 +103,37 @@ SharedArtwork::SharedArtwork()
 {
 }
 
+const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
+{
+    const auto found = knobs.find (style);
+
+    if (found != knobs.end())
+        return found->second;
+
+    const auto [data, size] = [style]() -> std::pair<const char*, int>
+    {
+        switch (style)
+        {
+            case PedalLayout::KnobStyle::gold:      return { UiAssets::knob_gold_png, UiAssets::knob_gold_pngSize };
+            case PedalLayout::KnobStyle::silver:    return { UiAssets::knob_silver_png, UiAssets::knob_silver_pngSize };
+            case PedalLayout::KnobStyle::skirt:     return { UiAssets::knob_skirt_png, UiAssets::knob_skirt_pngSize };
+            case PedalLayout::KnobStyle::dial:      return { UiAssets::knob_dial_png, UiAssets::knob_dial_pngSize };
+            case PedalLayout::KnobStyle::pointer:   return { UiAssets::knob_pointer_png, UiAssets::knob_pointer_pngSize };
+            case PedalLayout::KnobStyle::cream:     return { UiAssets::knob_cream_png, UiAssets::knob_cream_pngSize };
+            case PedalLayout::KnobStyle::round:     return { UiAssets::knob_round_png, UiAssets::knob_round_pngSize };
+            case PedalLayout::KnobStyle::metal:     return { UiAssets::knob_metal_png, UiAssets::knob_metal_pngSize };
+            case PedalLayout::KnobStyle::midget:    return { UiAssets::knob_midget_png, UiAssets::knob_midget_pngSize };
+            case PedalLayout::KnobStyle::pedal:     break;
+        }
+
+        return { UiAssets::knob_png, UiAssets::knob_pngSize };
+    }();
+
+    return knobs.emplace (style, load (data, size)).first->second;
+}
+
 //==============================================================================
-Knob::Knob (const SharedArtwork& artwork)
+Knob::Knob (const MipImage& artwork)
     : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork)
 {
     setMouseDragSensitivity (220);
@@ -95,7 +143,7 @@ Knob::Knob (const SharedArtwork& artwork)
 
 juce::Point<int> Knob::frameSize() const
 {
-    return halfSize (art.knob, SharedArtwork::knobColumns, (SharedArtwork::knobFrames + SharedArtwork::knobColumns - 1) / SharedArtwork::knobColumns);
+    return halfSize (art, SharedArtwork::knobColumns, (SharedArtwork::knobFrames + SharedArtwork::knobColumns - 1) / SharedArtwork::knobColumns);
 }
 
 void Knob::paint (juce::Graphics& g)
@@ -103,9 +151,7 @@ void Knob::paint (juce::Graphics& g)
     const auto size  = frameSize() * 2;
     const auto frame = juce::roundToInt (valueToProportionOfLength (getValue()) * (SharedArtwork::knobFrames - 1));
 
-    art.knob.draw (g,
-                   { (frame % SharedArtwork::knobColumns) * size.x, (frame / SharedArtwork::knobColumns) * size.y, size.x, size.y },
-                   getLocalBounds());
+    art.draw (g, { (frame % SharedArtwork::knobColumns) * size.x, (frame / SharedArtwork::knobColumns) * size.y, size.x, size.y }, getLocalBounds());
 }
 
 bool Knob::hitTest (int x, int y)
@@ -162,34 +208,71 @@ bool Toggle::hitTest (int x, int y)
 }
 
 //==============================================================================
-Selector::Selector (const SharedArtwork& artwork)
-    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), art (artwork)
+PaintedSwitch::PaintedSwitch (const MipImage& artwork, juce::Rectangle<int> from, juce::Rectangle<float> to, juce::Rectangle<float> clickable, PedalLayout::Painted::Kind what)
+    : juce::Button ({}), pictures (artwork), source (from), place (to), reach (clickable), kind (what)
 {
+    setBounds (place.getSmallestIntegerContainer());
+    setClickingTogglesState (true);
+    setTriggeredOnMouseDown (true);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+void PaintedSwitch::paintButton (juce::Graphics& g, bool, bool)
+{
+    if (getToggleState())
+        pictures.draw (g, source, inside (*this, place));
+}
+
+bool PaintedSwitch::hitTest (int x, int y)
+{
+    if (! reach.contains (juce::Point<int> (x, y).toFloat() + getPosition().toFloat()))
+        return false;
+
+    return kind != PedalLayout::Painted::Kind::jacks || (y < getHeight() / 2) == getToggleState();
+}
+
+//==============================================================================
+Selector::Selector (const SharedArtwork& art)
+    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), positions { &art.toggleUp, &art.toggleMiddle, &art.toggleDown },
+      source (art.toggleUp.getWidth(), art.toggleUp.getHeight()), sideways (false)
+{
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+Selector::Selector (const MipImage& pictures, juce::Rectangle<int> from, juce::Rectangle<float> to, bool turns)
+    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), positions { nullptr, &pictures, &pictures }, source (from), place (to), sideways (turns)
+{
+    setBounds (place.getSmallestIntegerContainer());
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
 juce::Point<int> Selector::frameSize() const
 {
-    return halfSize (art.toggleUp);
+    return { source.getWidth() / 2, source.getHeight() / 2 };
 }
 
 void Selector::paint (juce::Graphics& g)
 {
-    const std::array<const MipImage*, 3> images { &art.toggleUp, &art.toggleMiddle, &art.toggleDown };
-    const auto& image = *images[(size_t) juce::jlimit (0, 2, juce::roundToInt (getValue()))];
-    image.draw (g, { image.getWidth(), image.getHeight() }, getLocalBounds());
+    const auto position = juce::jlimit (0, 2, juce::roundToInt (getValue()));
+    const auto* image = positions[(size_t) position];
+
+    if (place.isEmpty())
+        image->draw (g, source, getLocalBounds());
+    else if (image != nullptr)
+        image->draw (g, source.translated ((position - 1) * (source.getWidth() + 8), 0), inside (*this, place));
 }
 
 bool Selector::hitTest (int x, int y)
 {
-    return insideCircle (*this, x, y, 0.48f);
+    return ! place.isEmpty() || insideCircle (*this, x, y, 0.48f);
 }
 
-/** The lever goes where the mouse points: to the upper, middle or lower third of the switch. */
+/** The lever goes where the mouse points: to the upper, middle or lower third of the switch, or a knob to the left, middle or right one. */
 void Selector::mouseDown (const juce::MouseEvent& e)
 {
-    // The lever covers the middle half of its picture.
-    const auto along = (e.position.y / (float) getHeight() - 0.25f) / 0.5f;
+    const auto at = sideways ? e.position.x / (float) getWidth() : e.position.y / (float) getHeight();
+    // The lever of a pedal covers the middle half of its picture.
+    const auto along = place.isEmpty() ? (at - 0.25f) / 0.5f : at;
     const auto choice = juce::jlimit (0, 2, (int) std::floor (along * 3.0f));
 
     if (choice != juce::roundToInt (getValue()))
@@ -239,18 +322,24 @@ void Fader::paint (juce::Graphics& g)
 
 bool Fader::hitTest (int x, int y)
 {
-    return std::abs (x - getWidth() / 2) < getWidth() / 3 && y > getWidth() / 6 && y < getHeight() - getWidth() / 6;
+    return std::abs (x - getWidth() / 2) < getWidth() / 4 && y > getWidth() / 6 && y < getHeight() - getWidth() / 6;
 }
 
 //==============================================================================
-Led::Led (const SharedArtwork& artwork) : art (artwork)
+Led::Led (const SharedArtwork& artwork) : off (&artwork.ledOff), on (artwork.ledOn), source (artwork.ledOff.getWidth(), artwork.ledOff.getHeight())
 {
+    setInterceptsMouseClicks (false, false);
+}
+
+Led::Led (const MipImage& pictures, juce::Rectangle<int> from, juce::Rectangle<float> to) : off (nullptr), on (pictures), source (from), place (to)
+{
+    setBounds (place.getSmallestIntegerContainer());
     setInterceptsMouseClicks (false, false);
 }
 
 juce::Point<int> Led::frameSize() const
 {
-    return halfSize (art.ledOff);
+    return { source.getWidth() / 2, source.getHeight() / 2 };
 }
 
 void Led::setBrightness (float newBrightness)
@@ -268,13 +357,15 @@ void Led::setBrightness (float newBrightness)
 
 void Led::paint (juce::Graphics& g)
 {
-    const juce::Rectangle<int> source (art.ledOff.getWidth(), art.ledOff.getHeight());
-    art.ledOff.draw (g, source, getLocalBounds());
+    const auto area = place.isEmpty() ? getLocalBounds().toFloat() : inside (*this, place);
+
+    if (off != nullptr)
+        off->draw (g, source, area);
 
     if (brightness > 0.0f)
     {
         g.setOpacity (brightness);
-        art.ledOn.draw (g, source, getLocalBounds());
+        on.draw (g, source, area);
     }
 }
 }

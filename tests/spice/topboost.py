@@ -1,4 +1,4 @@
-"""What the Vox AC30 with Top Boost and the Matchless DC-30 share, for sino.py and palito.py."""
+"""What the Vox AC30 with Top Boost and the Matchless DC-30 share, for voz_30.py and sem_igual_30.py."""
 
 from reference import audio_taper, ohms
 from tubeamp import split

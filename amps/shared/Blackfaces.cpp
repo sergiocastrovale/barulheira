@@ -4,7 +4,7 @@ namespace barulheira::dsp
 {
 using namespace circuit;
 
-BlackfaceCircuit::Parts VidroCircuit::parts()
+BlackfaceCircuit::Parts FendaDuplaCircuit::parts()
 {
     return {
         { 0.0, 0.1e-6, 0.047e-6, 1.64e3, 12.5e-6, 220.0e3, 3.3e6, fenderReverb (0.003e-6, 1.64e3, 12.5e-6) },
@@ -15,7 +15,7 @@ BlackfaceCircuit::Parts VidroCircuit::parts()
         { { { 100.0, 0.0, 35.0e-6 }, { 100.0, 4.0, 20.0e-6 }, { 1.0e3, 0.0, 20.0e-6 }, { 4.7e3, 0.0, 20.0e-6 } } }, 460.0 };
 }
 
-BlackfaceCircuit::Parts MaresiaCircuit::parts()
+BlackfaceCircuit::Parts FendaVibranteCircuit::parts()
 {
     return {
         { 6.8e3, 0.1e-6, 0.033e-6, 1.64e3, 12.5e-6, 220.0e3, 4.7e6, fenderReverb (0.003e-6, 1.64e3, 12.5e-6) },

@@ -1,8 +1,9 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include "PedalLayout.h"
 
-#include <vector>
+#include <array>
+#include <map>
 
 namespace barulheira
 {
@@ -17,8 +18,12 @@ public:
 
     /** Draws a region given in full-size pixels. */
     void draw (juce::Graphics&, juce::Rectangle<int> source, juce::Rectangle<int> destination) const;
+    /** The same for a place between the pixels. The source has to start and end at multiples of four. */
+    void draw (juce::Graphics&, juce::Rectangle<int> source, juce::Rectangle<float> destination) const;
 
 private:
+    size_t levelFor (juce::Graphics&, int sourceWidth, float width) const;
+
     std::vector<juce::Image> levels;
 };
 
@@ -29,20 +34,26 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage knob, switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, ledOff, ledOn;
+    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, ledOff, ledOn;
+
+    /** All positions of a knob. Loaded when the first pedal or amp needs it. */
+    const MipImage& knob (PedalLayout::KnobStyle);
+
+private:
+    std::map<PedalLayout::KnobStyle, MipImage> knobs;
 };
 
 class Knob final : public juce::Slider
 {
 public:
-    explicit Knob (const SharedArtwork&);
+    explicit Knob (const MipImage& allPositions);
 
     juce::Point<int> frameSize() const;     // unscaled UI pixels
     void paint (juce::Graphics&) override;
     bool hitTest (int x, int y) override;
 
 private:
-    const SharedArtwork& art;
+    const MipImage& art;
 };
 
 class Footswitch final : public juce::Button
@@ -72,11 +83,31 @@ private:
     const SharedArtwork& art;
 };
 
-/** The same lever with three positions. The first choice is up. */
+/** A switch of a real amp. The enclosure has it switched off, and this puts the picture of it switched on in its place. */
+class PaintedSwitch final : public juce::Button
+{
+public:
+    /** source: in the pictures. place: in the amp. reach: the part of it that can be clicked. */
+    PaintedSwitch (const MipImage&, juce::Rectangle<int> source, juce::Rectangle<float> place, juce::Rectangle<float> reach, PedalLayout::Painted::Kind);
+
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    /** Of two jacks only the free one can be clicked. */
+    bool hitTest (int x, int y) override;
+
+private:
+    const MipImage& pictures;
+    const juce::Rectangle<int> source;
+    const juce::Rectangle<float> place, reach;
+    const PedalLayout::Painted::Kind kind;
+};
+
+/** A lever with three positions. The first choice is up. On a real amp it can also be a knob, which has the first choice at the left. */
 class Selector final : public juce::Slider
 {
 public:
     explicit Selector (const SharedArtwork&);
+    /** Of a real amp. The enclosure shows the first position, and the pictures of the others are beside each other. */
+    Selector (const MipImage& pictures, juce::Rectangle<int> source, juce::Rectangle<float> place, bool sideways);
 
     juce::Point<int> frameSize() const;
     void paint (juce::Graphics&) override;
@@ -87,7 +118,10 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
 private:
-    const SharedArtwork& art;
+    std::array<const MipImage*, 3> positions;       // none where the enclosure shows it
+    const juce::Rectangle<int> source;
+    const juce::Rectangle<float> place;             // empty: wherever this is
+    const bool sideways;
 };
 
 /** The cap of a slider in its slot. The slot itself belongs to the panel. */
@@ -112,13 +146,18 @@ class Led final : public juce::Component
 {
 public:
     explicit Led (const SharedArtwork&);
+    /** A light of a real amp, which the enclosure shows dark. source: in the pictures. place: in the amp. */
+    Led (const MipImage& pictures, juce::Rectangle<int> source, juce::Rectangle<float> place);
 
     juce::Point<int> frameSize() const;
     void setBrightness (float);
     void paint (juce::Graphics&) override;
 
 private:
-    const SharedArtwork& art;
+    const MipImage* const off;
+    const MipImage& on;
+    const juce::Rectangle<int> source;
+    const juce::Rectangle<float> place;         // empty: wherever this is
     float brightness = 0.0f;
 };
 }

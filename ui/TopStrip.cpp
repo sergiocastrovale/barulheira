@@ -2,6 +2,12 @@
 
 namespace barulheira
 {
+namespace
+{
+constexpr int nameHeight = 36, buttonHeight = 26;       // of the presets
+constexpr int meterHeight = 83;
+}
+
 //==============================================================================
 Dial::Dial (Plugin& plugin, const juce::String& text, const juce::String& parameterID, const juce::String& switchID, const juce::String& tooltip)
 {
@@ -18,7 +24,8 @@ Dial::Dial (Plugin& plugin, const juce::String& text, const juce::String& parame
     slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 78, 18);
     slider.setMouseDragSensitivity (220);
     slider.setVelocityModeParameters (0.4, 1, 0.09, false);
-    slider.setTextValueSuffix (" " + parameter->getLabel());
+    if (parameter->getLabel().isNotEmpty())
+        slider.setTextValueSuffix (" " + parameter->getLabel());
     addAndMakeVisible (slider);
     sliderAttachment = std::make_unique<ParameterState::SliderAttachment> (plugin.params, parameterID, slider);
     slider.setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
@@ -53,7 +60,7 @@ void Dial::enablementChanged()
 void Dial::resized()
 {
     auto area = getLocalBounds();
-    title.setBounds (area.removeFromTop (22));
+    title.setBounds (area.removeFromTop (18));
     slider.setBounds (area);
 }
 
@@ -139,20 +146,19 @@ PresetBar::PresetBar (Plugin& plugin) : presets (plugin.presets)
     previous.setTooltip ("Previous preset");
     next.setTooltip ("Next preset");
     name.setTooltip ("Choose a preset");
-    moreButton.setTooltip ("Import, export, delete, open folder");
+    moreButton.setTooltip ("Folders, import, export, delete");
     moreButton.setTitle ("More preset actions");
 
     previous.onClick     = [this] { report (presets.step (-1)); };
     next.onClick         = [this] { report (presets.step (1)); };
-    name.onClick         = [this] { showList(); };
+    name.onClick         = [this] { show (createList(), name); };
     saveButton.onClick   = [this] { save(); };
-    saveAsButton.onClick = [this] { startNaming(); };
-    moreButton.onClick   = [this] { showMenu(); };
+    saveAsButton.onClick = [this] { show (createFolderList ([this] (const juce::String& folder) { startNaming (folder); }, presets.getCurrent() && ! presets.getCurrent()->isFactory() ? presets.getCurrentFolder() : juce::String()), saveAsButton); };
+    moreButton.onClick   = [this] { show (createMore(), moreButton); };
 
     nameEditor.setFont (Look::label (21.0f));
     nameEditor.setJustification (juce::Justification::centred);
     nameEditor.setInputRestrictions (60);
-    nameEditor.setTitle ("Preset name");
     nameEditor.addListener (this);
     addChildComponent (nameEditor);
 
@@ -161,7 +167,8 @@ PresetBar::PresetBar (Plugin& plugin) : presets (plugin.presets)
 
 void PresetBar::refresh()
 {
-    name.setButtonText (presets.getCurrentName() + (presets.isModified() ? " *" : ""));
+    const auto folder = presets.getCurrentFolder();
+    name.setButtonText ((folder.isEmpty() ? juce::String() : folder + " / ") + presets.getCurrentName() + (presets.isModified() ? " *" : ""));
 
     if (message.isNotEmpty() && juce::Time::getMillisecondCounter() > messageUntil)
     {
@@ -186,79 +193,163 @@ void PresetBar::showMessage (const juce::String& text, bool isError)
 
 void PresetBar::save()
 {
-    const auto entry = presets.find (presets.getCurrentName());
+    const auto entry = presets.getCurrent();
 
     if (entry && ! entry->isFactory())
-        report (presets.save (entry->name, true), "Saved");
+        report (presets.save (entry->name, true, entry->folder), "Saved");
     else
-        startNaming();
+        saveAsButton.onClick();
 }
 
-void PresetBar::startNaming()
+void PresetBar::ask (const juce::String& title, const juce::String& text, std::function<bool (const juce::String&)> done)
 {
-    const auto entry = presets.find (presets.getCurrentName());
+    whenNamed = std::move (done);
     mayReplace = false;
-    nameEditor.setText (entry && entry->isFactory() ? "My " + entry->name : presets.getCurrentName(), false);
+    nameEditor.setTitle (title);
+    nameEditor.setText (text, false);
     nameEditor.setVisible (true);
     name.setVisible (false);
     nameEditor.selectAll();
     nameEditor.grabKeyboardFocus();
-    showMessage ("Type a name and press Enter. Esc cancels.", false);
+    showMessage (title + ": type and press Enter. Esc cancels.", false);
     messageUntil = juce::Time::getMillisecondCounter() + 60000;
+}
+
+void PresetBar::startNaming (const juce::String& inFolder)
+{
+    const auto entry = presets.getCurrent();
+    const auto suggestion = entry && entry->isFactory() ? "My " + entry->name : presets.getCurrentName();
+
+    ask (inFolder.isEmpty() ? juce::String ("Name of the preset") : "Name of the preset in \"" + inFolder + "\"", suggestion, [this, inFolder] (const juce::String& wanted)
+    {
+        const auto result = presets.save (wanted, mayReplace, inFolder);
+
+        if (result.failed())
+        {
+            const auto path = Presets::Entry { Presets::legalName (wanted), {}, inFolder, {} }.path();
+            const auto existing = presets.find (path);
+            mayReplace = existing && ! existing->isFactory() && existing->path().equalsIgnoreCase (path);
+            showMessage (result.getErrorMessage() + (mayReplace ? " Press Enter again to replace it." : ""), true);
+            return false;
+        }
+
+        showMessage ("Saved", false);
+        return true;
+    });
+}
+
+void PresetBar::startFolder (std::function<void (const juce::String&)> then)
+{
+    ask ("Name of the new folder", {}, [this, then] (const juce::String& wanted)
+    {
+        const auto result = presets.createFolder (wanted);
+        showMessage (result.wasOk() ? juce::String ("Folder made") : result.getErrorMessage(), result.failed());
+
+        if (result.wasOk() && then != nullptr)
+            afterwards = [then, folder = Presets::legalName (wanted)] { then (folder); };         // may ask for a name again
+
+        return result.wasOk();
+    });
 }
 
 void PresetBar::finishNaming (bool keep)
 {
-    if (keep)
-    {
-        const auto wanted = nameEditor.getText();
-        const auto result = presets.save (wanted, mayReplace);
+    if (! nameEditor.isVisible() || (keep && ! whenNamed (nameEditor.getText())))
+        return;
 
-        if (result.failed())
-        {
-            const auto existing = presets.find (wanted.trim());
-            mayReplace = existing && ! existing->isFactory();
-            showMessage (result.getErrorMessage() + (mayReplace ? " Press Enter again to replace it." : ""), true);
-            return;
-        }
-
-        showMessage ("Saved", false);
-    }
-    else
-    {
+    if (! keep)
         showMessage ({}, false);
-    }
 
     nameEditor.setVisible (false);
     name.setVisible (true);
     refresh();
+
+    if (const auto then = std::exchange (afterwards, nullptr))
+        then();
 }
 
-void PresetBar::showList()
+void PresetBar::show (juce::PopupMenu menu, juce::Component& below)
+{
+    menu.setLookAndFeel (&getLookAndFeel());
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (below).withDeletionCheck (*this).withMinimumWidth (below.getWidth()));
+}
+
+juce::PopupMenu PresetBar::createList()
+{
+    const auto entries = presets.getEntries();
+    const auto current = presets.getCurrentPath();
+
+    // Those of one folder. The genre is at the right, where other menus have the keys.
+    const auto addAll = [&] (juce::PopupMenu& menu, bool factory, const juce::String& folder)
+    {
+        for (const auto& entry : entries)
+            if (entry.isFactory() == factory && entry.folder == folder)
+            {
+                juce::PopupMenu::Item item (entry.name);
+                item.shortcutKeyDescription = entry.genre;
+                menu.addItem (item.setTicked (entry.path() == current).setAction ([this, entry] { report (presets.load (entry)); }));
+            }
+    };
+
+    const auto addFolder = [&] (juce::PopupMenu& menu, bool factory, const juce::String& folder)
+    {
+        juce::PopupMenu inside;
+        addAll (inside, factory, folder);
+        const auto isCurrent = presets.getCurrentFolder() == folder && presets.getCurrent() && presets.getCurrent()->isFactory() == factory;
+
+        if (inside.getNumItems() == 0)
+            inside.addItem ("(empty)", false, false, nullptr);
+
+        menu.addSubMenu (folder, inside, true, nullptr, isCurrent);
+    };
+
+    juce::PopupMenu menu;
+    menu.addSectionHeader ("Factory");
+    addAll (menu, true, {});
+
+    juce::StringArray folders;
+    for (const auto& entry : entries)
+        if (entry.isFactory() && entry.folder.isNotEmpty())
+            folders.addIfNotAlreadyThere (entry.folder);
+
+    for (const auto& folder : folders)
+        addFolder (menu, true, folder);
+
+    menu.addSectionHeader ("Yours");
+    addAll (menu, false, {});
+
+    for (const auto& folder : presets.getFolders())
+        addFolder (menu, false, folder);
+
+    menu.addItem ("New folder...", [this] { startFolder(); });
+    return menu;
+}
+
+juce::PopupMenu PresetBar::createFolderList (std::function<void (const juce::String&)> choose, const juce::String& ticked)
 {
     juce::PopupMenu menu;
-    menu.setLookAndFeel (&getLookAndFeel());
-    auto mine = false;
-    menu.addSectionHeader ("Factory");
+    menu.addItem ("No folder", true, ticked.isEmpty(), [choose] { choose ({}); });
 
-    for (const auto& entry : presets.getEntries())
-    {
-        if (! entry.isFactory() && ! std::exchange (mine, true))
-            menu.addSectionHeader ("Yours");
+    for (const auto& folder : presets.getFolders())
+        menu.addItem (folder, true, folder == ticked, [choose, folder] { choose (folder); });
 
-        menu.addItem (entry.name, true, entry.name == presets.getCurrentName(), [this, entry] { report (presets.load (entry)); });
-    }
-
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (name).withDeletionCheck (*this).withMinimumWidth (name.getWidth()));
+    menu.addSeparator();
+    menu.addItem ("New folder...", [this, choose] { startFolder (choose); });
+    return menu;
 }
 
-void PresetBar::showMenu()
+juce::PopupMenu PresetBar::createMore()
 {
-    const auto current = presets.find (presets.getCurrentName());
+    const auto current = presets.getCurrent();
     const auto pattern = juce::String ("*") + Presets::fileExtension;
 
     juce::PopupMenu menu;
-    menu.setLookAndFeel (&getLookAndFeel());
+    menu.addItem ("New folder...", [this] { startFolder(); });
+
+    if (current && ! current->isFactory())
+        menu.addSubMenu ("Move \"" + current->name + "\" to", createFolderList ([this, entry = *current] (const juce::String& folder) { report (presets.move (entry, folder), "Moved"); }, current->folder));
+
+    menu.addSeparator();
     menu.addItem ("Import...", [this, pattern]
     {
         chooser = std::make_unique<juce::FileChooser> ("Import a preset", juce::File::getSpecialLocation (juce::File::userHomeDirectory), pattern);
@@ -297,18 +388,37 @@ void PresetBar::showMenu()
         menu.addItem ("Delete (not possible for factory presets)", false, false, nullptr);
     }
 
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (moreButton).withDeletionCheck (*this));
+    if (const auto folders = presets.getFolders(); ! folders.isEmpty())
+    {
+        juce::PopupMenu choice;
+
+        for (const auto& folder : folders)
+        {
+            auto count = 0;
+            for (const auto& entry : presets.getEntries())
+                count += ! entry.isFactory() && entry.folder == folder ? 1 : 0;
+
+            juce::PopupMenu confirm;
+            confirm.addItem (count == 0 ? juce::String ("Yes, delete it") : "Yes, delete it with " + juce::String (count) + (count == 1 ? " preset" : " presets"),
+                             [this, folder] { report (presets.removeFolder (folder), "Deleted"); });
+            choice.addSubMenu (folder, confirm);
+        }
+
+        menu.addSubMenu ("Delete a folder", choice);
+    }
+
+    return menu;
 }
 
 void PresetBar::resized()
 {
-    auto top = getLocalBounds().removeFromTop (40);
-    previous.setBounds (top.removeFromLeft (40).reduced (12, 11));
-    next.setBounds (top.removeFromRight (40).reduced (12, 11));
+    auto top = getLocalBounds().removeFromTop (nameHeight);
+    previous.setBounds (top.removeFromLeft (40).reduced (12, 9));
+    next.setBounds (top.removeFromRight (40).reduced (12, 9));
     name.setBounds (top);
-    nameEditor.setBounds (top.reduced (0, 4));
+    nameEditor.setBounds (top.reduced (0, 2));
 
-    auto row = getLocalBounds().withTrimmedTop (46).removeFromTop (28).withSizeKeepingCentre (76 + 88 + 48, 28);
+    auto row = getLocalBounds().withTrimmedTop (nameHeight + 5).removeFromTop (buttonHeight).withSizeKeepingCentre (76 + 88 + 48, buttonHeight);
     saveButton.setBounds (row.removeFromLeft (76).reduced (4, 0));
     saveAsButton.setBounds (row.removeFromLeft (88).reduced (4, 0));
     moreButton.setBounds (row.reduced (4, 0));
@@ -317,7 +427,7 @@ void PresetBar::resized()
 void PresetBar::paint (juce::Graphics& g)
 {
     g.setColour (colour::floor);
-    g.fillRoundedRectangle (getLocalBounds().removeFromTop (40).toFloat(), 7.0f);
+    g.fillRoundedRectangle (getLocalBounds().removeFromTop (nameHeight).toFloat(), 7.0f);
 
     if (name.isVisible())
     {
@@ -335,7 +445,7 @@ void PresetBar::paint (juce::Graphics& g)
     {
         g.setColour (messageIsError ? colour::accent : colour::dim);
         g.setFont (Look::label (14.0f));
-        g.drawFittedText (message, getLocalBounds().withTrimmedTop (76), juce::Justification::centred, 1);
+        g.drawFittedText (message, getLocalBounds().withTrimmedTop (nameHeight + 5 + buttonHeight), juce::Justification::centred, 1);
     }
 }
 
@@ -363,9 +473,9 @@ void TopStrip::refresh()
 
 void TopStrip::resized()
 {
-    auto area = getLocalBounds().reduced (20, 12);
-    inputMeter.setBounds (area.removeFromLeft (10));
-    outputMeter.setBounds (area.removeFromRight (10));
+    auto area = getLocalBounds().reduced (20, 6);
+    inputMeter.setBounds (area.removeFromLeft (10).withSizeKeepingCentre (10, meterHeight));
+    outputMeter.setBounds (area.removeFromRight (10).withSizeKeepingCentre (10, meterHeight));
     area.reduce (10, 0);
 
     input.setBounds (area.removeFromLeft (92));
@@ -374,7 +484,7 @@ void TopStrip::resized()
     output.setBounds (area.removeFromRight (92));
     doubler.setBounds (area.removeFromRight (92));
 
-    presetBar.setBounds (area.withSizeKeepingCentre (460, area.getHeight()).withTrimmedTop (4));
+    presetBar.setBounds (area.withSizeKeepingCentre (460, area.getHeight()));
 }
 
 void TopStrip::paint (juce::Graphics& g)

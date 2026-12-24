@@ -1,0 +1,62 @@
+{
+  "name": "Marechal 800-2205",
+  "class": "Marechal2205",
+  "style": "marshall",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [1.20, 0.70, 1.20, 1.20],
+  "recess": 0.45,
+  "corner": 0.75,
+  "soft": 0.36,
+  "corner_size": [1.36, 1.46],
+  "covering": [0.009, 0.011, 0.014],
+  "piping": [0.82, 0.68, 0.50],
+  "cloth": [0.026, 0.024, 0.027],
+  "panel": [0.70, 0.49, 0.22],
+  "panel_height": 4.75,
+  "print": [0.020, 0.018, 0.016],
+  "logo": { "text": "Marechal", "size": 3.44, "grow": 0.045, "color": [0.84, 0.77, 0.62], "dy": 0.0 },
+  "knob_style": "silver",
+  "knob_radius": 0.70,
+  "knob_cap": [0.80, 0.79, 0.76],
+  "knob_body": [0.022, 0.017, 0.012],
+  "knob_y": -2.20,
+  "label_dy": 1.42,
+  "label_size": 0.56,
+  "number_gap": 0.20,
+  "number_size": 0.37,
+  "group_dy": -1.28,
+  "knobs": [
+    { "id": "presence", "label": "PRESENCE", "x": -9.8 },
+    { "id": "master", "label": "VOLUME", "x": -7.735 },
+    { "id": "reverb", "label": "REVERB", "x": -5.67 },
+    { "id": "boost_bass", "label": "BASS", "x": -3.605 },
+    { "id": "boost_middle", "label": "MIDDLE", "x": -1.54 },
+    { "id": "boost_treble", "label": "TREBLE", "x": 0.525 },
+    { "id": "boost_volume", "label": "VOLUME", "x": 2.59 },
+    { "id": "gain", "label": "GAIN", "x": 4.655 },
+    { "id": "bass", "label": "BASS", "x": 7.67 },
+    { "id": "treble", "label": "TREBLE", "x": 9.735 },
+    { "id": "volume", "label": "VOLUME", "x": 11.8 }
+  ],
+  "groups": [
+    { "x": [-9.8, -7.735, -5.67], "label": "MASTER", "label_x": -7.735 },
+    { "x": [-3.605, -1.54, 0.525, 2.59, 4.655, 6.16], "label": "BOOST", "label_x": 1.5575, "up": { "6.16": -2.75 } },
+    { "x": [7.67, 9.735, 11.8], "label": "NORMAL", "label_x": 9.735 },
+    { "x": [13.45], "label": "INPUT", "label_x": 13.45, "up": { "13.45": -2.72 } }
+  ],
+  "jacks": [ { "x": 13.45, "y": -2.20 } ],
+  "switches": [
+    { "id": "power", "kind": "rocker", "lamp": true, "x": -13.30, "y": -2.80, "area": [-13.96, -3.70, -12.64, -1.90] },
+    { "id": "boost", "kind": "button", "x": 6.16, "y": -2.45, "area": [5.66, -2.97, 6.66, -1.93] },
+    { "id": "channel", "kind": "light", "r": 0.18, "x": 6.16, "y": -1.42, "area": [5.66, -1.90, 6.66, -0.94] }
+  ],
+  "dead": [ { "kind": "rocker", "x": -11.70, "y": -2.80 } ],
+  "texts": [
+    { "text": "0", "x": -13.30, "y": -1.76, "size": 0.40 }, { "text": "1", "x": -13.30, "y": -3.84, "size": 0.40 }, { "text": "POWER", "x": -13.30, "y": -4.22, "size": 0.46 },
+    { "text": "0", "x": -11.70, "y": -1.76, "size": 0.40 }, { "text": "1", "x": -11.70, "y": -3.84, "size": 0.40 }, { "text": "STANDBY", "x": -11.70, "y": -4.22, "size": 0.46 },
+    { "text": "800-2205", "font": "slanted", "x": -13.90, "y": -0.52, "size": 0.74, "align": "LEFT", "spacing": 1.0 },
+    { "text": "LEAD SERIES", "font": "slanted", "x": -13.87, "y": -1.18, "size": 0.485, "align": "LEFT", "spacing": 1.0 }
+  ]
+}

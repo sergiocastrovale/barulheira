@@ -93,4 +93,32 @@ void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     const auto size = juce::jmin (area.getWidth(), area.getHeight()) - 12.0f;
     drawIcon (g, icon, area.withSizeKeepingCentre (size, size));
 }
+
+ArrowButton::ArrowButton (int d, const juce::String& name) : juce::Button (name), direction ((float) d)
+{
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setTooltip (name);
+}
+
+void ArrowButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    const auto circle = getLocalBounds().toFloat().reduced (2.0f);
+    const auto centre = circle.getCentre();
+    g.setColour ((down ? colour::line : colour::raised).withAlpha (0.94f));
+    g.fillEllipse (circle);
+    g.setColour (highlighted ? colour::accent : colour::line.brighter (0.25f));
+    g.drawEllipse (circle, 1.4f);
+
+    juce::Path chevron;
+    chevron.startNewSubPath (centre.translated (-3.0f * direction, -7.0f));
+    chevron.lineTo (centre.translated (4.0f * direction, 0.0f));
+    chevron.lineTo (centre.translated (-3.0f * direction, 7.0f));
+    g.setColour (highlighted ? colour::accent : colour::text);
+    g.strokePath (chevron, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+}
+
+bool ArrowButton::hitTest (int x, int y)
+{
+    return getLocalBounds().toFloat().getCentre().getDistanceFrom ({ (float) x, (float) y }) < 0.5f * (float) getWidth();
+}
 }

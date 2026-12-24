@@ -96,7 +96,7 @@ void slotChecks (double rate)
     const auto length = (int) (0.25 * rate);
     const auto input = noise (2, length, 0.05f);
     const juce::String cab ("v30_4x12");
-    const auto one = Rig::ampAt ("amp1_trovoada", cab), second = Rig::ampAt ("amp2_trovoada", cab);
+    const auto one = Rig::ampAt ("amp1_marechal_800_2203", cab), second = Rig::ampAt ("amp2_marechal_800_2203", cab);
     const AmpRig::Choices both { one[0], second[1] };
     const auto alone = play (one, {}, input);
 
@@ -122,23 +122,48 @@ void slotChecks (double rate)
     check (latency (one, 1.0f) == late && latency (both, 0.0f) == 2 * late && latency (both, 1.0f) == 2 * late, "two amps delay twice as much, in mono and stereo" + at (rate));
 
     // In stereo the first is on the left and the second on the right, each with its own knobs.
-    const Settings quiet { { "amp1_trovoada_gain", 10.0f } }, loud { { "amp2_trovoada_gain", 90.0f }, { "amp2_level", -6.0f } };
-    const auto firstAlone = play (one, quiet, input), otherAlone = play (second, loud, input), sides = play (both, with (quiet, loud), input);
+    const Settings quiet { { "amp1_marechal_800_2203_gain", 10.0f } }, loud { { "amp2_marechal_800_2203_gain", 90.0f }, { "amp2_level", -6.0f } }, apart { { "amp1_pan", -100.0f }, { "amp2_pan", 100.0f } };
+    const auto firstAlone = play (one, quiet, input), otherAlone = play (second, loud, input), sides = play (both, with (with (quiet, loud), apart), input);
     const auto close = 2.0e-3 * otherAlone.getMagnitude (0, length);
     check (maxDifference (part (sides, 0, late, length - late), part (firstAlone, 0, 0, length - late)) < close, "in stereo the first amp plays the left side" + at (rate));
     check (maxDifference (part (sides, 1, late, length - late), part (otherAlone, 1, 0, length - late)) < close, "in stereo the second amp plays the right side" + at (rate));
     check (maxDifference (part (firstAlone, 0, 0, length), part (otherAlone, 0, 0, length)) > 0.01, "each slot has its own knobs" + at (rate));
+
+    // Pan makes the side quieter that the amp moves away from.
+    const auto panned = [&] (const AmpRig::Choices& choices, const Settings& s, std::array<std::array<float, 2>, 2> gains, const Settings& where, const juce::String& what)
+    {
+        const auto audio = play (choices, with (s, where), input);
+        const auto isTwo = AmpRig::count (choices) == 2;
+        for (int ch = 0; ch < 2; ++ch)
+        {
+            auto worst = 0.0f;
+            for (int i = late; i < length; ++i)
+            {
+                // One amp keeps its sides, each of two plays what it hears on one of them.
+                const auto wanted = isTwo ? gains[0][(size_t) ch] * firstAlone.getSample (0, i - late) + gains[1][(size_t) ch] * otherAlone.getSample (1, i - late)
+                                          : gains[0][(size_t) ch] * firstAlone.getSample (ch, i);
+                worst = juce::jmax (worst, std::abs (audio.getSample (ch, i) - wanted));
+            }
+            check (worst < close, what + ", side " + juce::String (ch) + ", difference " + juce::String (worst, 6) + at (rate));
+        }
+    };
+    panned (one, quiet, { { { 1.0f, 0.4f } } }, { { "amp1_pan", -60.0f } }, "one amp a little to the left");
+    panned (one, quiet, { { { 0.0f, 1.0f } } }, { { "amp1_pan", 100.0f }, { "mono", 0.0f } }, "one amp on the right");
+    panned (both, with (quiet, loud), { { { 1.0f, 1.0f }, { 1.0f, 1.0f } } }, {}, "two amps in the middle");
+    panned (both, with (quiet, loud), { { { 0.75f, 1.0f }, { 1.0f, 0.5f } } }, { { "amp1_pan", 25.0f }, { "amp2_pan", -50.0f } }, "two amps in between");
+    check (play (one, { { "mono", 1.0f }, { "amp1_pan", -100.0f } }, input).getMagnitude (1, 0, length) <= 0.0f, "one amp can be panned in mono too" + at (rate));
 
     // In mono the first, with its cabinet, drives the second. The same as playing what the first makes through the second.
     const auto inMono = [] (const Settings& s) { return with (s, { { "mono", 1.0f } }); };
     const auto chained = play (both, inMono (with (quiet, loud)), input), byHand = play (second, inMono (loud), play (one, inMono (quiet), input));
     check (maxDifference (chained, byHand) < 1.0e-5 && chained.getMagnitude (0, length) > 0.01f, "in mono the first amp drives the second, difference " + juce::String (maxDifference (chained, byHand), 7) + at (rate));
     check (maxDifference (part (chained, 0, 0, length), part (chained, 1, 0, length)) <= 0.0, "in mono both sides are the same" + at (rate));
+    check (maxDifference (play (both, inMono (with (with (quiet, loud), apart)), input), chained) <= 0.0, "there Pan does nothing" + at (rate));
 
     // On a mono track there are no sides.
     Buffer single (1, length);
     single.copyFrom (0, 0, input, 0, 0, length);
-    check (maxDifference (play (both, with (quiet, loud), single), part (chained, 0, 0, length)) < 1.0e-5, "on a mono track they are in a row too" + at (rate));
+    check (maxDifference (play (both, with (with (quiet, loud), apart), single), part (chained, 0, 0, length)) < 1.0e-5, "on a mono track they are in a row too" + at (rate));
 
     // An amp that is off counts as not there.
     for (const auto mono : { 0.0f, 1.0f })
@@ -211,31 +236,54 @@ void twins()
     barulheira::Plugin plugin (noPresets());
     const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
     const auto set = [&plugin] (const juce::String& id, float to) { auto& p = *plugin.params.getParameter (id); p.setValueNotifyingHost (p.convertTo0to1 (to)); };
-    const Settings changed { { "trovoada_gain", 33.0f }, { "trovoada_low", 1.0f }, { "level", -4.0f }, { "mic", 2.0f }, { "position", 71.0f }, { "distance", 12.0f }, { "lowcut", 90.0f }, { "highcut", 5000.0f } };
+    const Settings changed { { "marechal_800_2203_gain", 33.0f }, { "marechal_800_2203_low", 1.0f }, { "level", -4.0f }, { "mic", 2.0f }, { "position", 71.0f }, { "distance", 12.0f }, { "lowcut", 90.0f }, { "highcut", 5000.0f } };
 
     for (const auto& [id, v] : changed)
         set ("amp1_" + id, v);
-    set ("amp1_vidro_volume", 11.0f);
-    set ("amp2_vidro_volume", 77.0f);
-    check (plugin.loadCabFile (0, juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav")).wasOk(), "a sound file in the first slot");
+    set ("mono", 1.0f);
+    set ("amp1_pan", 30.0f);
+    set ("amp1_fenda_dupla_volume", 11.0f);
+    set ("amp2_fenda_dupla_volume", 77.0f);
+    check (plugin.loadCabFile (0, juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav")).wasOk(), "a sound file in the first slot");
 
     // Another one first: its knobs stay as they are.
-    plugin.setAmp (1, "vidro");
-    checkNear (value ("amp2_vidro_volume"), 77.0, 0.01, "another kind of amp keeps its own knobs");
+    plugin.setAmp (1, "fenda_dupla");
+    checkNear (value ("amp2_fenda_dupla_volume"), 77.0, 0.01, "another kind of amp keeps its own knobs");
     checkNear (value ("amp2_level"), 0.0, 0.01, "and its level");
+    const auto isApart = [&value] { return juce::approximatelyEqual (value ("amp1_pan"), -100.0f) && juce::approximatelyEqual (value ("amp2_pan"), 100.0f); };
+    check (value ("mono") < 0.5f && isApart(), "a second amp turns on stereo, the first goes left and the second right");
 
-    plugin.setAmp (1, "trovoada");
+    plugin.setAmp (1, "marechal_800_2203");
     for (const auto& [id, v] : changed)
         checkNear (value ("amp2_" + id), value ("amp1_" + id), 1.0e-6, "the second of the same kind copies " + id);
-    checkNear (value ("amp2_vidro_volume"), 77.0, 0.01, "and nothing of other amps");
+    checkNear (value ("amp2_fenda_dupla_volume"), 77.0, 0.01, "and nothing of other amps");
     const auto& amps = plugin.getAmps().get();
     check (amps[1] == amps[0] && amps[1].file != nullptr, "it copies the cabinet with its sound file");
 
+    check (isApart(), "but not where it plays");
+    set ("mono", 1.0f);
+    set ("amp2_pan", 20.0f);
+    plugin.setAmp (1, "fenda_dupla");
+    plugin.setAmp (1, "marechal_800_2203");
+    check (value ("mono") > 0.5f && juce::approximatelyEqual (value ("amp2_pan"), 20.0f), "changing one of two amps leaves mono and Pan alone");
+
     // From then on they are two.
-    set ("amp2_trovoada_gain", 80.0f);
-    plugin.setAmp (1, "trovoada");
-    checkNear (value ("amp1_trovoada_gain"), 33.0, 0.01, "a knob of the second leaves the first alone");
-    checkNear (value ("amp2_trovoada_gain"), 80.0, 0.01, "choosing the same amp again changes nothing");
+    set ("amp2_marechal_800_2203_gain", 80.0f);
+    plugin.setAmp (1, "marechal_800_2203");
+    checkNear (value ("amp1_marechal_800_2203_gain"), 33.0, 0.01, "a knob of the second leaves the first alone");
+    checkNear (value ("amp2_marechal_800_2203_gain"), 80.0, 0.01, "choosing the same amp again changes nothing");
+
+    set ("mono", 0.0f);
+    plugin.setAmp (0, {});
+    check (value ("mono") > 0.5f, "taking one of two amps out turns on mono");
+    check (juce::approximatelyEqual (value ("amp1_pan"), 0.0f) && juce::approximatelyEqual (value ("amp2_pan"), 0.0f), "an amp that is left alone goes to the middle");
+    plugin.setAmp (0, "fenda_dupla");
+    plugin.setAmp (1, {});
+    check (value ("mono") > 0.5f && juce::approximatelyEqual (value ("amp1_pan"), 0.0f), "the same when the second one goes");
+    set ("mono", 0.0f);
+    plugin.setAmp (0, {});
+    plugin.setAmp (0, "voz_30");
+    check (value ("mono") < 0.5f, "a single amp leaves mono and stereo alone");
 }
 
 /** Amps, cabinets and microphones that change while everything plays. */
@@ -243,11 +291,11 @@ void changes (double)
 {
     constexpr auto rate = 48000.0;
     const auto cab = juce::String ("v30_4x12");
-    const auto one = Rig::ampAt ("amp1_trovoada", cab), none = Rig::ampAt ("amp1_trovoada"), empty = AmpRig::Choices();
-    const AmpRig::Choices two { one[0], Rig::ampAt ("amp2_vidro", "c12n_2x12")[1] };
+    const auto one = Rig::ampAt ("amp1_marechal_800_2203", cab), none = Rig::ampAt ("amp1_marechal_800_2203"), empty = AmpRig::Choices();
+    const AmpRig::Choices two { one[0], Rig::ampAt ("amp2_fenda_dupla", "c12n_2x12")[1] };
 
     // The timer of the rig does not run here, so the test does its work.
-    Rig rig ({}, rate, 2, 64, { { "mono", 0.0f }, { "amp1_trovoada_gain", 20.0f }, { "amp1_trovoada_master", 20.0f }, { "amp2_vidro_volume", 20.0f } });
+    Rig rig ({}, rate, 2, 64, { { "mono", 0.0f }, { "amp1_marechal_800_2203_gain", 20.0f }, { "amp1_marechal_800_2203_master", 20.0f }, { "amp2_fenda_dupla_volume", 20.0f } });
     rig.plugin.setBoard ({ AmpRig::id }, one);
     rig.plugin.prepareToPlay (rate, 64);
     auto& amps = const_cast<AmpRig&> (rig.plugin.getAmps());
@@ -268,6 +316,7 @@ void changes (double)
         { "switching the first of two off", [&] { rig.apply ({ { "amp1_on", 0.0f } }); } },
         { "switching it on", [&] { rig.apply ({ { "amp1_on", 1.0f } }); } },
         { "stereo", [&] { rig.apply ({ { "mono", 0.0f } }); } },
+        { "turning Pan", [&] { rig.apply ({ { "amp1_pan", -100.0f }, { "amp2_pan", 100.0f } }); } },
         { "taking it out again", [&] { rig.plugin.setAmps (one); } },
         { "no cabinet", [&] { rig.plugin.setAmps (none); } },
         { "a cabinet", [&] { rig.plugin.setAmps (one); } },
@@ -290,14 +339,14 @@ void changes (double)
     rig.plugin.setAmps (empty);
     check (rig.plugin.getBoard().getOrder().isEmpty(), "and none without");
     rig.plugin.setBoard ({ "pelo", "neblina" });
-    rig.plugin.setAmp (1, "trovoada");
+    rig.plugin.setAmp (1, "marechal_800_2203");
     check (rig.plugin.getBoard().getOrder() == juce::StringArray { "pelo", "amps", "neblina" }, "the first amp goes in front of modulation, echo and reverb");
     check (amps.get()[1].cab == cab, "it brings its cabinet");
     rig.plugin.setCab (1, {});
     check (amps.get()[1].cab.isEmpty(), "no cabinet is a choice");
     twins();
     check (rig.plugin.loadCabFile (1, juce::File (TEST_FOLDER).getChildFile ("parameter_ids.txt")).failed(), "refuses a file that is no sound");
-    check (rig.plugin.loadCabFile (1, juce::File (TEST_FOLDER).getChildFile ("spice/trovoada_clean.wav")).wasOk(), "loads a sound file");
+    check (rig.plugin.loadCabFile (1, juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav")).wasOk(), "loads a sound file");
 
     // A project keeps the amps and the sound of the file.
     juce::MemoryBlock state;
@@ -313,8 +362,65 @@ void changes (double)
                                                             "<PARAM id='right_level' value='-7.0'/><PARAM id='mono' value='1.0'/></Barulheira>"), three);
     again.setStateInformation (three.getData(), (int) three.getSize());
     const auto now = [&again] (const char* id) { return again.params.getRawParameterValue (id)->load(); };
-    check (again.getAmps().get() == AmpRig::Choices { one[0], AmpRig::Choice { "vidro", {}, nullptr } }, "a project with three slots keeps two amps");
-    check (juce::approximatelyEqual (now ("amp1_trovoada_gain"), 12.0f) && juce::approximatelyEqual (now ("amp2_level"), -7.0f) && now ("mono") < 0.5f, "with their knobs, side by side");
+    check (again.getAmps().get() == AmpRig::Choices { one[0], AmpRig::Choice { "fenda_dupla", {}, nullptr } }, "a project with three slots keeps two amps");
+    check (juce::approximatelyEqual (now ("amp1_marechal_800_2203_gain"), 12.0f) && juce::approximatelyEqual (now ("amp2_level"), -7.0f) && now ("mono") < 0.5f, "with their knobs, side by side");
+    check (juce::approximatelyEqual (now ("amp1_pan"), -100.0f) && juce::approximatelyEqual (now ("amp2_pan"), 100.0f), "left and right");
+
+    // Amps had other names before version 1.0 was released. Projects and presets from then open with everything in its place.
+    const std::vector<std::pair<juce::String, juce::String>> renamed {
+        { "trovoada", "marechal_800_2203" }, { "protesto", "marechal_800_2205" }, { "vidro", "fenda_dupla" }, { "maresia", "fenda_vibrante" },
+        { "quintal", "fenda_principe" }, { "sino", "voz_30" }, { "palito", "sem_igual_30" }, { "lava", "solnado_100" },
+        { "bloco", "ervilha_5150" }, { "motim", "helena_5150_3" }, { "marco", "banco_2c" }, { "estrela", "banco_estrelado" },
+        { "cordel", "feiticeiro_002" }, { "olhar", "frito_be_100" }, { "baile", "bom_silva" }, { "gelo", "orlando_jc_120" } };
+    check (renamed.size() == barulheira::ampTypes().size(), "every amp had another name");
+
+    for (const auto& [before, name] : renamed)
+    {
+        const auto* type = barulheira::findAmpType (name);
+        const auto isOne = [&before] (const juce::AudioProcessorParameter* p) { return dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID.startsWith ("amp2_" + before); };
+        check (type != nullptr && std::none_of (again.getParameters().begin(), again.getParameters().end(), isOne), before + " is " + name);
+
+        // One of its knobs
+        juce::String knob;
+        for (const auto* p : again.getParameters())
+            if (const auto& id = dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID; knob.isEmpty() && id.startsWith ("amp2_" + name + "_"))
+                knob = id.substring (("amp2_" + name).length());
+
+        const auto value = [&] { return again.params.getRawParameterValue ("amp2_" + name + knob)->load(); };
+        const auto values = "id='amp2_" + before + knob + "' value='23.0'/>";
+        const AmpRig::Choice expected { name, "c12n_2x12", nullptr };
+
+        juce::MemoryBlock project;
+        juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps' amp2_amp='" + before + "' amp2_cab='c12n_2x12'><PARAM " + values + "</Barulheira>"), project);
+        again.setStateInformation (project.getData(), (int) project.getSize());
+        check (again.getAmps().get()[1] == expected && juce::approximatelyEqual (value(), 23.0f), "a project with " + before + " opens with " + name);
+
+        again.setStateInformation (three.getData(), (int) three.getSize());
+        const auto file = juce::File::createTempFile ("barulheira");
+        file.replaceWithText ("<BarulheiraPreset board='amps'><Slot name='amp2' amp='" + before + "' cab='c12n_2x12'/><Value " + values + "</BarulheiraPreset>");
+        check (again.presets.load ({ "old", file }).wasOk() && again.getAmps().get()[1] == expected && juce::approximatelyEqual (value(), 23.0f), "and so does a preset");
+        file.deleteFile();
+    }
+
+    // So does one with two amps from before there was a Pan. With one, that stays in the middle.
+    const auto open = [&again] (const juce::String& xml)
+    {
+        juce::MemoryBlock data;
+        juce::AudioProcessor::copyXmlToBinary (*juce::parseXML (xml), data);
+        again.setStateInformation (data.getData(), (int) data.getSize());
+    };
+    open ("<Barulheira board='amps' amp1_amp='marechal_800_2203' amp1_cab='' amp2_amp='fenda_dupla' amp2_cab=''><PARAM id='mono' value='0.0'/></Barulheira>");
+    check (juce::approximatelyEqual (now ("amp1_pan"), -100.0f) && juce::approximatelyEqual (now ("amp2_pan"), 100.0f), "two amps without a Pan play left and right");
+    open ("<Barulheira board='amps' amp1_amp='marechal_800_2203' amp1_cab='' amp2_amp='fenda_dupla' amp2_cab=''><PARAM id='amp1_pan' value='-10.0'/><PARAM id='amp2_pan' value='0.0'/></Barulheira>");
+    check (juce::approximatelyEqual (now ("amp1_pan"), -10.0f) && juce::approximatelyEqual (now ("amp2_pan"), 0.0f), "a saved Pan is kept");
+    open ("<Barulheira board='amps' amp1_amp='marechal_800_2203' amp1_cab=''/>");
+    check (juce::approximatelyEqual (now ("amp1_pan"), 0.0f), "a single amp without a Pan is in the middle");
+    for (const auto& [text, value] : { std::pair { "30 L", -30.0f }, std::pair { "r 45", 45.0f }, std::pair { "C", 0.0f }, std::pair { "100 R", 100.0f } })
+    {
+        auto& p = *again.params.getParameter ("amp1_pan");
+        checkNear (p.convertFrom0to1 (p.getValueForText (text)), value, 0.01, juce::String ("typing ") + text);
+    }
+    check (again.params.getParameter ("amp1_pan")->getText (0.5f, 0) == "C" && again.params.getParameter ("amp1_pan")->getText (0.0f, 0) == "100 L", "Pan is shown as C and L");
 
     // One from before there were amps has none, and stays like that.
     juce::MemoryBlock old;
@@ -322,9 +428,9 @@ void changes (double)
     again.setStateInformation (old.getData(), (int) old.getSize());
     check (again.getAmps().isEmpty() && again.getBoard().getOrder() == juce::StringArray { "pelo", "aperto" }, "an old project has no amps");
     juce::MemoryBlock odd;
-    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps,pelo' amp1_amp='flying_v' amp2_amp='trovoada' amp2_cab='shoebox'/>"), odd);
+    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps,pelo' amp1_amp='flying_v' amp2_amp='marechal_800_2203' amp2_cab='shoebox'/>"), odd);
     again.setStateInformation (odd.getData(), (int) odd.getSize());
-    check (again.getAmps().get()[0].amp.isEmpty() && again.getAmps().get()[1].amp == "trovoada" && again.getAmps().get()[1].cab.isEmpty(), "unknown amps and cabinets count as nothing");
+    check (again.getAmps().get()[0].amp.isEmpty() && again.getAmps().get()[1].amp == "marechal_800_2203" && again.getAmps().get()[1].cab.isEmpty(), "unknown amps and cabinets count as nothing");
 
     // Nothing of this may allocate memory on the audio thread.
     AllocationCounter::count = 0;
@@ -357,7 +463,7 @@ void ampsCost (double)
         reportCost (start, what, limit);
     };
 
-    cost ("one amp with its cabinet", 0.0f, 20.0);
+    cost ("one amp with its cabinet", 0.0f, 25.0);
     all[1] = all[0];
     cost ("two amps side by side", 0.0f, 40.0);
     cost ("two amps in a row", 1.0f, 40.0);

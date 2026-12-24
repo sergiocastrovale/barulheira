@@ -6,7 +6,7 @@ Closed cabinet with four 12-inch Celestion G12EVH. Origins are explained in the 
 
 A Greenback made for one player: the warm mids of the [4x12 Greenback](g12m_4x12.md), and a little firmer.
 
-- **Goes with:** [Motim](../amps/motim.md), which picks it by itself. Every other amp can use it too.
+- **Goes with:** [Helena 5150-3](../amps/helena_5150_3.md), which picks it by itself. Every other amp can use it too.
 - **Position:** the most important knob. 0 % is the middle of the cone, bright and sharp. Towards 100 % it gets darker and softer.
 - **Distance:** close up there is more bass. Above about 10 cm the other speakers join in.
 - **Microphone:** Dynamic pushes the upper mids. Ribbon is dark and has the most bass close up. Condenser is the most even one.

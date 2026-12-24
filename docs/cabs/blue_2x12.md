@@ -6,7 +6,7 @@ Combo cabinet, open at the back, with two 12-inch Celestion Blue. Origins are ex
 
 The chime of the British combo: a peak near 2.4 kHz, a dip near 1.5 kHz, and open bass.
 
-- **Goes with:** [Sino](../amps/sino.md), which picks it by itself. Every other amp can use it too.
+- **Goes with:** [Voz 30](../amps/voz_30.md), which picks it by itself. Every other amp can use it too.
 - **Position:** the most important knob. 0 % is the middle of the cone, bright and sharp. Towards 100 % it gets darker and softer.
 - **Distance:** close up there is more bass. Further away, the sound from the open back arrives as well and takes some of the bass away.
 - **Microphone:** Dynamic pushes the upper mids. Ribbon is dark and has the most bass close up. Condenser is the most even one.

@@ -21,6 +21,15 @@ FetchContent_MakeAvailable(JUCE)
 
 juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/knob.png
+    ui/assets/knob_gold.png
+    ui/assets/knob_silver.png
+    ui/assets/knob_skirt.png
+    ui/assets/knob_dial.png
+    ui/assets/knob_pointer.png
+    ui/assets/knob_cream.png
+    ui/assets/knob_round.png
+    ui/assets/knob_metal.png
+    ui/assets/knob_midget.png
     ui/assets/switch_up.png
     ui/assets/switch_down.png
     ui/assets/toggle_up.png
@@ -37,6 +46,19 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/fonts/BarlowCondensed-SemiBold.ttf
     ui/fonts/Righteous-Regular.ttf)
 set_target_properties(UiAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# In the order of the list of presets.
+juce_add_binary_data(PresetAssets NAMESPACE PresetAssets HEADER_NAME PresetAssets.h SOURCES
+    "presets/Clean.json"
+    "presets/Dirty.json"
+    "presets/Rhythm.json"
+    "presets/Heavy.json"
+    "presets/Lead.json"
+    "presets/Ambient.json"
+    "presets/Weird.json"
+    "presets/Bass.json"
+    "presets/Pedals Only.json")
+set_target_properties(PresetAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # All code of the plugin. INTERFACE: compiled into the plugin and into the tests, because
 # JUCE modules are configured per program.
@@ -74,6 +96,7 @@ target_compile_definitions(BarulheiraCode INTERFACE
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(BarulheiraCode INTERFACE
+    PresetAssets
     UiAssets
     juce::juce_audio_processors
     juce::juce_dsp

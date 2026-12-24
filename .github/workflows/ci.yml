@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: What to build
+        type: choice
+        options: [All, Windows, macOS, Linux]
 
 permissions:
   contents: read
@@ -11,15 +17,12 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    # Built on an older Ubuntu, so the plugin also loads on older distributions.
+    runs-on: ${{ fromJSON('{ "Windows":"windows-2022", "macOS":"macos-15", "Linux":"ubuntu-22.04" }')[matrix.name] }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: Windows, os: windows-2022, pluginval: pluginval_Windows.zip, run: ./pluginval.exe }
-          - { name: macOS, os: macos-15, pluginval: pluginval_macOS.zip, run: ./pluginval.app/Contents/MacOS/pluginval }
-          # Built on an older Ubuntu, so the plugin also loads on older distributions.
-          - { name: Linux, os: ubuntu-22.04, pluginval: pluginval_Linux.zip, run: xvfb-run -a ./pluginval }
+        name: ${{ fromJSON(inputs.system && inputs.system != 'All' && format('["{0}"]', inputs.system) || '["Windows", "macOS", "Linux"]') }}
     defaults:
       run:
         shell: bash
@@ -48,17 +51,31 @@ jobs:
       - name: Validate the plugin
         run: |
           mkdir pluginval && cd pluginval
-          curl -sfLO "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/${{ matrix.pluginval }}"
-          7z x -y "${{ matrix.pluginval }}" > /dev/null || unzip -q "${{ matrix.pluginval }}"
+          curl -sfLO "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${{ matrix.name }}.zip"
+          7z x -y pluginval_*.zip > /dev/null || unzip -q pluginval_*.zip
           chmod +x pluginval 2>/dev/null || true
           plugin=../build/Barulheira_artefacts/Release/VST3/Barulheira.vst3
-          ${{ matrix.run }} --strictness-level 10 --validate "$(cd "$plugin" && (pwd -W 2>/dev/null || pwd))"
+          case "${{ matrix.name }}" in
+            Windows) run="./pluginval.exe" ;;
+            macOS)   run="./pluginval.app/Contents/MacOS/pluginval" ;;
+            Linux)   run="xvfb-run -a ./pluginval" ;;
+          esac
+          $run --strictness-level 10 --validate "$(cd "$plugin" && (pwd -W 2>/dev/null || pwd))"
 
       - name: Collect
         run: |
           mkdir out
           cp -R build/Barulheira_artefacts/Release/VST3/Barulheira.vst3 out/
           cp LICENSE out/
+
+      # An artifact forgets which files are programs, and then macOS refuses the plugin. A zip inside it does not.
+      - name: Pack for macOS
+        if: runner.os == 'macOS'
+        run: |
+          lipo -archs out/Barulheira.vst3/Contents/MacOS/Barulheira
+          codesign --verify --deep --strict --verbose=2 out/Barulheira.vst3 || codesign --force --deep --sign - out/Barulheira.vst3
+          ditto -c -k --norsrc out Barulheira-macOS.zip
+          rm -r out && mkdir out && mv Barulheira-macOS.zip out/
 
       - uses: actions/upload-artifact@v4
         with:

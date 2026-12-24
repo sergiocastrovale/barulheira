@@ -8,8 +8,8 @@ namespace barulheira
 /** One or two amps, each with a cabinet.
 
     One amp plays on both sides and keeps them apart. Two are connected as the plugin listens: in mono one after the
-    other, so the first with its cabinet drives the second, and in stereo side by side, the first on the left and the
-    second on the right. An amp that is switched off counts as not there. Without any, the signal passes.
+    other, so the first with its cabinet drives the second, and in stereo side by side, the first hears the left side and
+    the second the right one. Where they play is up to their Pan. An amp that is switched off counts as not there. Without any, the signal passes.
 
     An amp is built on the message thread and handed to the audio thread, which changes amps and cables in silence and
     hands the old amp back.
@@ -52,6 +52,10 @@ public:
     static int count (const Choices&);
     bool isEmpty() const                                    { return count (choices) == 0; }
     Wiring getWiring() const;
+    /** False for two amps in mono, which play into each other, and on a mono track. Then Pan does nothing. */
+    bool canPan() const                                     { return channels != 1 && (mono < 0.5f || count (choices) < slots); }
+    /** Where a slot plays: -1 left, 1 right, 0 both sides alike. */
+    int getSide (int slot) const;
 
     void prepare (double sampleRate, int maximumBlock, int channels);
     void process (juce::AudioBuffer<float>&, const Transport&);
@@ -75,12 +79,12 @@ private:
         SlotState (ParameterState&, const juce::String& slot);
         bool isPlaying() const                              { return amp != nullptr && on > 0.5f; }
 
-        const std::atomic<float> &on, &level;
+        const std::atomic<float> &on, &level, &pan;
         std::unique_ptr<Amp> amp;                           // belongs to the audio thread
         std::unique_ptr<Amp> incoming;                      // guarded by handOver. After the swap this is the old one
         juce::SpinLock handOver;                            // the audio thread only ever tries it
         std::atomic<bool> waiting { false };
-        juce::SmoothedValue<float> gain;
+        juce::SmoothedValue<float> gain, place;             // place: -1 left, 1 right
         Cabinet cabinet;
         juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> padding { 64 };   // up to the latency of the slowest amp
     };
@@ -92,6 +96,7 @@ private:
     void take (SlotState&);
     void rewire();
     void play (SlotState&, juce::AudioBuffer<float>&, const Transport&);
+    float placeOf (const SlotState&) const;
 
     ParameterState& params;
     const std::atomic<float>& mono;

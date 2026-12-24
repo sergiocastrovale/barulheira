@@ -504,7 +504,7 @@ def make_lights():
     background.inputs["Strength"].default_value = 0.16
 
 
-def aim_camera(centre, pixels):
+def aim_camera(centre, pixels, tilt=geo.TILT):
     scene = bpy.context.scene
     data = scene.camera.data if scene.camera else bpy.data.cameras.new("Camera")
     if not scene.camera:
@@ -516,9 +516,9 @@ def aim_camera(centre, pixels):
     scene.render.resolution_x, scene.render.resolution_y = pixels
     scene.render.resolution_percentage = 100
     data.ortho_scale = pixels[0] / (geo.PX_PER_CM * geo.OVERSAMPLE)
-    back = Vector((0, -math.sin(geo.TILT), math.cos(geo.TILT)))
+    back = Vector((0, -math.sin(tilt), math.cos(tilt)))
     scene.camera.location = Vector(centre) + back * 60
-    scene.camera.rotation_euler = Euler((geo.TILT, 0, 0))
+    scene.camera.rotation_euler = Euler((tilt, 0, 0))
 
 
 def setup_render(quality):

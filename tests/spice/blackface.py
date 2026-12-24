@@ -1,4 +1,4 @@
-"""Fender's amps from 1963 to 1967, Vibrato channel without reverb and tremolo, for vidro.py, maresia.py and quintal.py."""
+"""Fender's amps from 1963 to 1967, Vibrato channel without reverb and tremolo, for fenda_dupla.py, fenda_vibrante.py and fenda_principe.py."""
 
 from reference import audio_taper, ohms
 from tubeamp import split

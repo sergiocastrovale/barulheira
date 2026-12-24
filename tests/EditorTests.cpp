@@ -51,6 +51,13 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
     target.mouseUp (event (to));
 }
 
+/** Lets time pass for everything that moves. */
+void runTimers (int milliseconds)
+{
+    for (const auto end = juce::Time::getMillisecondCounter() + (juce::uint32) milliseconds; juce::Time::getMillisecondCounter() < end; juce::Thread::sleep (5))
+        juce::Timer::callPendingTimersSynchronously();
+}
+
 //==============================================================================
 void layout()
 {
@@ -198,7 +205,7 @@ void chainWithEverything()
 {
     barulheira::Plugin plugin (noPresets());
     for (int slot = 0; slot < AmpRig::slots; ++slot)
-        plugin.setAmp (slot, "trovoada");
+        plugin.setAmp (slot, "marechal_800_2203");
 
     Editor editor (plugin);
     const auto count = plugin.getBoard().getOrder().size() + 1;
@@ -209,13 +216,21 @@ void chainWithEverything()
     for (int i = 0; i < count; ++i)
         check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 9.0f, "icons have room");
 
+    // The name of a pedal has one line, that of an amp two.
+    const auto nameWidth = [] (const juce::String& name) { return juce::GlyphArrangement::getStringWidth (barulheira::Look::label (12.0f), name); };
     juce::StringArray names;
     for (const auto& type : barulheira::pedalTypes())
         names.add (type.name);
     for (const auto& type : barulheira::ampTypes())
-        names.add (type.name);
+    {
+        if (nameWidth (type.name) < editor.chain.pitch() - 3.0f)
+            continue;
+
+        names.add (type.name.upToLastOccurrenceOf (" ", false, false));
+        names.add (type.name.fromLastOccurrenceOf (" ", false, false));
+    }
     for (const auto& name : names)
-        check (juce::GlyphArrangement::getStringWidth (barulheira::Look::label (12.0f), name) < editor.chain.pitch() - 3.0f, "the name " + name + " fits under its icon");
+        check (nameWidth (name) < editor.chain.pitch() - 3.0f, "the name " + name + " fits under its icon");
 
     check (editor.bottom.getY() == editor.chain.getBottom() && editor.bottom.getBottom() == Editor::baseHeight, "the bottom bar is below the row");
 }
@@ -424,7 +439,7 @@ void ampsInTheRow()
 {
     barulheira::Plugin plugin (noPresets());
     plugin.setBoard ({ "aperto", "amps", "neblina" });
-    plugin.setAmp (1, "vidro");
+    plugin.setAmp (1, "fenda_dupla");
     Editor editor (plugin);
     auto& chain = editor.chain;
     const auto order = [&] { plugin.dispatchPendingMessages(); return plugin.getBoard().getOrder().joinIntoString (","); };
@@ -432,7 +447,7 @@ void ampsInTheRow()
     const auto press = [&] (juce::Point<float> from, juce::Point<float> to) { drag (chain, chain, chain, from, to); };
     const auto isOn = [&] (const juce::String& id) { return *plugin.params.getRawParameterValue (id + "_on") > 0.5f; };
 
-    // Icons now: Aperto, Trovoada, Vidro, Neblina.
+    // Icons now: Aperto, Marechal 800-2203, Fenda Dupla, Neblina.
     const auto frame = chain.frameBounds();
     check (frame.contains (chain.iconBounds (1)) && frame.contains (chain.iconBounds (2)), "the frame holds both amps");
     check (! frame.intersects (chain.iconBounds (0)) && ! frame.intersects (chain.iconBounds (3)), "and no pedal");
@@ -461,12 +476,12 @@ void ampsInTheRow()
     button (&barulheira::ChainBar::showBounds, 1);
     check (editor.rig.isVisible() && editor.sections.getButton (barulheira::Section::amps).getToggleState(), "the eye goes to the amps");
     button (&barulheira::ChainBar::removeBounds, 1);
-    check (order() == "aperto,amps,neblina" && plugin.getAmps().get()[0].amp.isEmpty() && plugin.getAmps().get()[1].amp == "vidro", "x takes one amp out");
+    check (order() == "aperto,amps,neblina" && plugin.getAmps().get()[0].amp.isEmpty() && plugin.getAmps().get()[1].amp == "fenda_dupla", "x takes one amp out");
     button (&barulheira::ChainBar::removeBounds, 1);
     check (order() == "aperto,neblina" && chain.frameBounds().isEmpty(), "with the last amp their place goes too: " + order());
 }
 
-/** A column for each slot. On the page of the cabinets only for slots with an amp. */
+/** A tab for each slot, and a column for each cabinet of a slot with an amp. */
 void ampPages()
 {
     using barulheira::Section;
@@ -483,16 +498,41 @@ void ampPages()
 
         for (int slot = 0; slot < AmpRig::slots; ++slot)
         {
-            const auto wanted = section == Section::amps || amps[(size_t) slot].amp.isNotEmpty();
+            const auto wanted = section == Section::amps ? slot == rig.getShownSlot() : amps[(size_t) slot].amp.isNotEmpty();
             const auto picture = rig.pictureBounds (slot);
             const auto list = rig.getList (slot).getBounds().toFloat();
-            check (rig.getList (slot).isVisible() == wanted && picture.isEmpty() != wanted, "slot " + juce::String (slot) + (wanted ? " has a column" : " has no column") + page);
+            check (rig.getList (slot).isVisible() == wanted && picture.isEmpty() != wanted, "slot " + juce::String (slot) + (wanted ? " is shown" : " is not shown") + page);
+            check (rig.getTab (slot).isVisible() == (section == Section::amps) && rig.getTab (slot).getToggleState() == (slot == rig.getShownSlot()), "tab " + juce::String (slot) + page);
 
             if (! wanted)
                 continue;
 
             check (rig.getLocalBounds().toFloat().contains (picture) && rig.getLocalBounds().toFloat().contains (list), "slot " + juce::String (slot) + " is on the page" + page);
-            check (picture.getBottom() < list.getY(), "the list is below the picture" + page);
+            if (section == Section::cabs)
+            {
+                check (picture.getBottom() < list.getY(), "the list is below the picture" + page);
+                continue;
+            }
+
+            check (rig.getTab (slot).getBottom() < (int) list.getY() && list.getBottom() < picture.getY(), "the list is between the tabs and the amp" + page);
+            check (std::abs (list.getCentreX() - 0.5f * (float) rig.getWidth()) < 1.0f, "the list is in the middle" + page);
+
+            juce::Rectangle<int> row;
+            for (auto* child : rig.getChildren())
+                if (child->isVisible() && dynamic_cast<barulheira::Dial*> (child) != nullptr)
+                    row = row.getUnion (child->getBounds());
+            if (rig.getAmp (slot) != nullptr)
+            {
+                check (std::abs (row.getCentreX() - rig.getWidth() / 2) < 2, "Level and Pan are in the middle" + page);
+                check ((float) row.getY() > picture.getBottom() && rig.getHeight() - row.getBottom() >= 20, "they are below the amp and away from the chain" + page);
+            }
+            check (std::abs (rig.getTab (0).getBounds().getUnion (rig.getTab (1).getBounds()).getCentreX() - rig.getWidth() / 2) < 2, "so are the tabs" + page);
+
+            const auto before = rig.getArrow (-1).getBounds().toFloat(), after = rig.getArrow (1).getBounds().toFloat();
+            check (std::abs (picture.getCentreX() - 0.5f * (float) rig.getWidth()) < 1.0f && before.getRight() < picture.getX() && picture.getRight() < after.getX(), "the amp is in the middle between the arrows" + page);
+            check (std::abs (before.getCentreY() - picture.getCentreY()) < 1.0f && std::abs (after.getCentreY() - picture.getCentreY()) < 1.0f, "the arrows are at half the height of the amp" + page);
+            if (auto* amp = rig.getAmp (slot))
+                check (rig.getLocalArea (amp, amp->body()).getCentre().getDistanceFrom (picture.getCentre()) < 1.5f && std::abs (amp->body().getWidth() - picture.getWidth()) < 1.0f, "the amp is in its place" + page);
         }
 
         if (rig.getList (0).isVisible() && rig.getList (1).isVisible())
@@ -501,30 +541,34 @@ void ampPages()
         // Nothing covers anything else.
         std::vector<juce::Component*> parts;
         for (auto* child : rig.getChildren())
-            if (child->isVisible() && dynamic_cast<PedalView*> (child) == nullptr)
+            if (child->isVisible() && child->getComponentID() != "stage")
                 parts.push_back (child);
         for (auto* a : parts)
         {
             check (rig.getLocalBounds().contains (a->getBounds()), "every control is on the page" + page);
+            if (section == Section::amps)
+                check (! a->getBounds().toFloat().intersects (rig.pictureBounds (rig.getShownSlot())), "nothing covers the amp" + page);
             for (auto* b : parts)
                 check (a == b || ! a->getBounds().intersects (b->getBounds()), "controls do not overlap" + page);
         }
     };
-    const auto checkPages = [&] (const juce::String& what) { checkPage (Section::cabs, what); checkPage (Section::amps, what); };
+    const auto checkPages = [&] (const juce::String& what) { checkPage (Section::cabs, what); for (const auto slot : { 1, 0 }) { rig.showSlot (slot); checkPage (Section::amps, what); } };
 
     checkPages ("one amp");
     check (rig.getAmp (0) != nullptr && rig.getAmp (1) == nullptr, "a new project shows its amp");
-    check (rig.getList (0).getButtonText() == "Trovoada" && rig.getList (1).getButtonText() == "Empty", "the lists tell what is loaded");
-    check (rig.pictureBounds (1).getWidth() < 0.5f * rig.pictureBounds (0).getWidth(), "the empty slot is small");
+    check (rig.getList (0).getButtonText() == "Marechal 800-2203" && rig.getList (1).getButtonText() == "Empty", "the lists tell what is loaded");
+    check (rig.getTab (0).getButtonText() == "Amp 1: Marechal 800-2203" && rig.getTab (1).getButtonText() == "Amp 2: (empty)", "and so do the tabs");
 
-    plugin.setAmp (1, "trovoada");
+    plugin.setAmp (1, "marechal_800_2203");
     checkPages ("two amps");
     check (rig.getAmp (1) != nullptr, "an amp that was added appears");
-    check (juce::approximatelyEqual (rig.pictureBounds (0).getWidth(), rig.pictureBounds (1).getWidth()), "two amps are equally large");
+    check (rig.getTab (1).getButtonText() == "Amp 2: Marechal 800-2203", "its tab has its name");
 
     // Both amps work.
     for (int slot = 0; slot < AmpRig::slots; ++slot)
     {
+        rig.getTab (slot).onClick();
+        check (rig.getAmp (slot)->isVisible() && ! rig.getAmp (1 - slot)->isVisible(), "a tab shows its own amp only");
         const auto own = AmpRig::slotID (slot), other = AmpRig::slotID (1 - slot);
         const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
         auto* amp = rig.getAmp (slot);
@@ -535,7 +579,7 @@ void ampPages()
             check (amp->body().contains (child->getBounds().toFloat().getCentre()), "control is on the amp");
             knobs += dynamic_cast<barulheira::Knob*> (child) != nullptr;
 
-            if (auto* toggle = dynamic_cast<barulheira::Toggle*> (child))
+            if (auto* toggle = dynamic_cast<barulheira::PaintedSwitch*> (child))
             {
                 ++toggles;
                 if (toggle->getTitle() == AmpRig::slotName (slot) + " On")
@@ -547,16 +591,18 @@ void ampPages()
             }
             if (auto* knob = dynamic_cast<barulheira::Knob*> (child); knob != nullptr && knob->getTitle().endsWith ("Presence"))
             {
-                const auto before = value (other + "_trovoada_presence");
+                const auto before = value (other + "_marechal_800_2203_presence");
                 knob->setValue (81.0 + slot, juce::sendNotificationSync);
-                checkNear (value (own + "_trovoada_presence"), 81.0 + slot, 0.5, "a knob of " + own);
-                checkNear (value (other + "_trovoada_presence"), before, 0.01, "leaves the other amp alone");
+                checkNear (value (own + "_marechal_800_2203_presence"), 81.0 + slot, 0.5, "a knob of " + own);
+                checkNear (value (other + "_marechal_800_2203_presence"), before, 0.01, "leaves the other amp alone");
             }
         }
         check (knobs == 6 && toggles == 2, "six knobs and two switches");
     }
 
-    check (rig.getList (0).isVisible() && plugin.getAmps().getWiring() == AmpRig::Wiring::series, "in mono two amps are in a row");
+    check (plugin.getAmps().getWiring() == AmpRig::Wiring::sides && editor.bottom.stereo.getToggleState(), "the second amp turned on stereo");
+    editor.bottom.mono.onClick();
+    check (plugin.getAmps().getWiring() == AmpRig::Wiring::series && ! plugin.getAmps().canPan(), "in mono two amps are in a row");
     editor.bottom.stereo.onClick();
     check (plugin.getAmps().getWiring() == AmpRig::Wiring::sides, "the stereo button puts them side by side");
     editor.bottom.mono.onClick();
@@ -572,6 +618,224 @@ void ampPages()
     check (rig.getAmp (0) == nullptr && rig.getAmp (1) != nullptr, "an amp that was removed is gone");
     plugin.setAmp (1, {});
     checkPages ("no amp");
+
+    // A preset that has an amp in the second slot only.
+    rig.showSlot (0);
+    plugin.setAmp (1, "fenda_dupla");
+    plugin.dispatchPendingMessages();
+    check (rig.getShownSlot() == 1, "the only amp comes to the front");
+    editor.setSection (Section::pedals);
+    plugin.setAmp (0, "voz_30");
+    plugin.dispatchPendingMessages();
+    editor.show (AmpRig::slotID (0));
+    check (rig.isVisible() && rig.getShownSlot() == 0, "the eye opens the tab of its amp");
+}
+
+/** Every amp has a control for each of its parameters, on its front, and none covers another. */
+void ampFronts()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    editor.setSection (barulheira::Section::amps);
+    const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
+
+    for (const auto& type : barulheira::ampTypes())
+    {
+        plugin.setAmp (0, type.id);
+        plugin.dispatchPendingMessages();
+        auto* amp = editor.rig.getAmp (0);
+        const auto body = amp->body().toNearestInt();
+        const auto what = " of " + type.id;
+        std::vector<juce::Component*> controls;
+        std::vector<barulheira::PaintedSwitch*> choices;     // each stands for one of several values
+        juce::StringArray titles;
+        juce::String chosen;
+
+        for (auto* child : amp->getChildren())
+        {
+            check (body.contains (child->getBounds().reduced (child->getWidth() / 5)), child->getTitle() + what + " is on its front");
+
+            if (dynamic_cast<barulheira::Led*> (child) == nullptr)
+            {
+                controls.push_back (child);
+                titles.add (child->getTitle());
+            }
+
+            check (dynamic_cast<barulheira::Toggle*> (child) == nullptr, "its switches look like the real ones" + what);
+
+            if (auto* button = dynamic_cast<barulheira::PaintedSwitch*> (child); button != nullptr && ! button->getClickingTogglesState())
+            {
+                choices.push_back (button);
+                chosen << button->getTitle() << ", ";
+            }
+        }
+
+        check (titles.contains ("Amp 1 On"), "it can be switched on" + what);
+
+        for (const auto* p : plugin.getParameters())
+            if (const auto& id = dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID; id.startsWith ("amp1_" + type.id + "_"))
+                check (titles.contains (p->getName (64)) || chosen.contains (p->getName (64) + " "), "there is a control for " + id);
+
+        const auto isAt = [] (juce::Component* c, juce::Point<int> at) { return c->getBounds().contains (at) && c->hitTest (at.x - c->getX(), at.y - c->getY()); };
+        std::map<juce::Component*, juce::Rectangle<int>> reach;
+        juce::StringArray shared;
+
+        for (int y = body.getY(); y < body.getBottom(); y += 2)
+        {
+            for (int x = body.getX(); x < body.getRight(); x += 2)
+            {
+                juce::Component* first = nullptr;
+
+                for (auto* c : controls)
+                {
+                    if (! isAt (c, { x, y }))
+                        continue;
+
+                    reach[c] = reach[c].isEmpty() ? juce::Rectangle<int> (x, y, 2, 2) : reach[c].getUnion ({ x, y, 2, 2 });
+
+                    if (first != nullptr)
+                        shared.addIfNotAlreadyThere (first->getTitle() + " and " + c->getTitle());
+
+                    first = c;
+                }
+            }
+        }
+
+        check (shared.isEmpty(), "no control covers another" + what + ": " + shared.joinIntoString (", "));
+
+        // 18 knobs in a row, or five sliders in a small field, leave less room.
+        const auto least = [] (auto* c) { return dynamic_cast<barulheira::Fader*> (c) != nullptr ? 22 : dynamic_cast<barulheira::Knob*> (c) != nullptr ? 26 : 28; };
+        for (auto* c : controls)
+            check (reach[c].getWidth() >= least (c) && reach[c].getHeight() >= least (c), c->getTitle() + what + " is easy to hit: " + reach[c].toString());
+
+        for (auto* c : controls)
+        {
+            auto* button = dynamic_cast<barulheira::PaintedSwitch*> (c);
+
+            if (button == nullptr || ! button->getClickingTogglesState())
+                continue;
+
+            juce::String id;
+            for (const auto* p : plugin.getParameters())
+                if (p->getName (64) == button->getTitle())
+                    id = dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID;
+
+            const auto before = value (id);
+            button->setToggleState (before < 0.5f, juce::sendNotificationSync);
+            check (! juce::approximatelyEqual (value (id), before), "the picture of " + id + " switches it");
+            button->setToggleState (before > 0.5f, juce::sendNotificationSync);
+            check (juce::approximatelyEqual (value (id), before), "and back");
+
+            if (button->getTitle().endsWith ("Low Input"))
+            {
+                const auto x = button->getWidth() / 2, upper = button->getHeight() / 4, lower = 3 * button->getHeight() / 4;
+                check (before < 0.5f && ! button->hitTest (x, upper) && button->hitTest (x, lower), "the cable is in the upper jack, so the lower one can be clicked");
+                button->setToggleState (true, juce::sendNotificationSync);
+                check (button->hitTest (x, upper) && ! button->hitTest (x, lower), "and the other way round");
+            }
+        }
+
+        // From the last to the first and back, so that every one is pressed while another one is on.
+        const auto isOn = [] (const auto* button) { return button->getToggleState(); };
+        check (choices.empty() || std::count_if (choices.begin(), choices.end(), isOn) == 1, "one of the choices is on" + what);
+        for (size_t i = 0; i < 2 * choices.size(); ++i)
+        {
+            auto* button = choices[i < choices.size() ? choices.size() - 1 - i : i - choices.size()];
+            button->onClick();
+            check (button->getToggleState() && std::count_if (choices.begin(), choices.end(), isOn) == 1, "a click chooses " + button->getTitle());
+        }
+
+        for (auto* c : controls)
+        {
+            auto* lever = dynamic_cast<barulheira::Selector*> (c);
+
+            if (lever == nullptr)
+                continue;
+
+            const auto sideways = type.id == "orlando_jc_120";      // the only one that turns
+            for (const auto& [share, choice] : { std::pair { 0.85f, 2.0 }, std::pair { 0.5f, 1.0 }, std::pair { 0.15f, 0.0 } })
+            {
+                const auto p = juce::Point<float> (sideways ? share : 0.5f, sideways ? 0.5f : share) * juce::Point<float> ((float) lever->getWidth(), (float) lever->getHeight());
+                lever->mouseDown (mouse (*lever, p, p));
+                checkNear (lever->getValue(), choice, 0.0, "a click at " + juce::String (share) + " of " + lever->getTitle() + what);
+            }
+        }
+    }
+
+    plugin.setAmp (0, "orlando_jc_120");
+    plugin.dispatchPendingMessages();
+    for (auto* child : editor.rig.getAmp (0)->getChildren())
+        if (auto* button = dynamic_cast<barulheira::PaintedSwitch*> (child); button != nullptr && button->getTitle() == "Amp 1 Orlando JC-120 Effect Channel Off, Amp 1 Orlando JC-120 Low Input On")
+            button->onClick();
+    check (value ("amp1_orlando_jc_120_effect_channel") < 0.5f && value ("amp1_orlando_jc_120_low") > 0.5f, "a jack chooses channel and input in one click");
+}
+
+/** The arrows go through all amps, and each one slides in from the side of the arrow. */
+void ampArrows()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    auto& rig = editor.rig;
+    editor.setSection (barulheira::Section::amps);
+    const auto& types = barulheira::ampTypes();
+    const auto count = (int) types.size();
+    const auto loaded = [&plugin] (int slot) { return plugin.getAmps().get()[(size_t) slot].amp; };
+    const auto left = [&rig] (int slot) { return rig.getLocalArea (rig.getAmp (slot), rig.getAmp (slot)->body()).getX(); };
+    const auto place = [&rig] { return rig.pictureBounds (0).getX(); };
+
+    for (const auto direction : { 1, -1 })
+    {
+        const auto start = loaded (0);
+        juce::StringArray seen;
+
+        for (int i = 0; i < count; ++i)
+        {
+            rig.getArrow (direction).onClick();
+            plugin.dispatchPendingMessages();
+            seen.addIfNotAlreadyThere (loaded (0));
+            check ((float) direction * (left (0) - place()) > 700.0f, "the amp comes from the side of the arrow");
+            rig.finishMoving();
+            checkNear (left (0), place(), 1.0, "and ends in its place");
+        }
+        check (seen.size() == count && loaded (0) == start, "the arrows go through every amp and come back");
+    }
+
+    // By itself, and pressed again on the way.
+    rig.getArrow (1).onClick();
+    plugin.dispatchPendingMessages();
+    runTimers (120);
+    const auto half = left (0);
+    check (half > place() + 1.0f && half < place() + 900.0f, "it is on its way: " + juce::String (half));
+    rig.getArrow (1).onClick();
+    plugin.dispatchPendingMessages();
+    check (left (0) > half, "the next one follows behind it");
+    runTimers (600);
+    checkNear (left (0), place(), 1.0, "it arrives by itself");
+
+    // The amp of the other slot is left out, which would copy its cabinet and knobs.
+    rig.getTab (1).onClick();
+    rig.getArrow (1).onClick();
+    plugin.dispatchPendingMessages();
+    check (loaded (1) == types.front().id, "from an empty slot the first amp comes next");
+    plugin.setCab (1, {});
+
+    for (int i = 0; i < count; ++i)
+    {
+        rig.getArrow (1).onClick();
+        plugin.dispatchPendingMessages();
+        check (loaded (1) != loaded (0) && plugin.getAmps().get()[1].cab.isEmpty(), "the arrows keep the cabinet");
+    }
+
+    // Leaving in the middle of it
+    rig.getArrow (1).onClick();
+    plugin.dispatchPendingMessages();
+    rig.getTab (0).onClick();
+    checkNear (left (0), place(), 1.0, "changing the tab ends the movement");
+    rig.getArrow (-1).onClick();
+    plugin.dispatchPendingMessages();
+    editor.setSection (barulheira::Section::cabs);
+    editor.setSection (barulheira::Section::amps);
+    checkNear (left (0), place(), 1.0, "and so does changing the page");
 }
 
 void bottomBar()
@@ -596,6 +860,90 @@ void bottomBar()
     check (bar.stereo.getRight() < Editor::baseWidth / 3, "everything stands at the left");
 }
 
+/** All choices of a menu that can be clicked, as "Folder/Name". */
+void collect (const juce::PopupMenu& menu, const juce::String& path, std::map<juce::String, juce::PopupMenu::Item>& found)
+{
+    for (juce::PopupMenu::MenuItemIterator i (menu); i.next();)
+    {
+        const auto& item = i.getItem();
+
+        if (item.subMenu != nullptr)
+            collect (*item.subMenu, path + item.text + "/", found);
+        else if (item.action != nullptr)
+            found[path + item.text] = item;
+    }
+}
+
+void presetMenus()
+{
+    const juce::TemporaryFile place;
+    const auto folder = place.getFile().getSiblingFile (place.getFile().getFileNameWithoutExtension() + "-presets");
+
+    {
+        barulheira::Plugin plugin (folder);
+        Editor editor (plugin);
+        auto& bar = editor.strip.presetBar;
+        auto& presets = plugin.presets;
+        juce::TextEditor* field = nullptr;
+        for (auto* child : bar.getChildren())
+            if (auto* text = dynamic_cast<juce::TextEditor*> (child))
+                field = text;
+
+        const auto choices = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
+        const auto type = [&bar, field] (const juce::String& text) { field->setText (text, false); bar.finishNaming (true); };
+
+        auto list = choices (bar.createList());
+        check (list.size() == 202, "the list has all presets and a way to make a folder: " + juce::String ((int) list.size()));
+        list["Heavy/Djent Machine"].action();
+        check (presets.getCurrentPath() == "Heavy/Djent Machine" && choices (bar.createList())["Heavy/Djent Machine"].isTicked, "a choice loads the preset and is ticked");
+        check (list["Heavy/Djent Machine"].shortcutKeyDescription == "djent", "it tells the genre");
+
+        list["New folder..."].action();
+        check (field->isVisible(), "a new folder asks for a name");
+        type ("  ");
+        check (field->isVisible() && presets.getFolders().isEmpty(), "keeps asking without one");
+        type ("Live");
+        check (! field->isVisible() && presets.getFolders() == juce::StringArray { "Live" }, "makes the folder");
+        check (! choices (bar.createList()).contains ("Live/(empty)"), "an empty folder has nothing to click");
+
+        // "Save as", into the folder and into one that is made on the way
+        auto chosen = juce::String ("-");
+        choices (bar.createFolderList ([&chosen] (const juce::String& name) { chosen = name; }, {}))["Live"].action();
+        check (chosen == "Live", "the list of folders passes on what was chosen");
+        bar.startNaming ("Live");
+        check (field->getText() == "My Djent Machine", "suggests a name");
+        type ("Set opener");
+        check (presets.getCurrentPath() == "Live/Set opener" && ! field->isVisible(), "saves into the folder");
+        bar.startNaming ("Live");
+        type ("Set opener");
+        check (field->isVisible(), "asks before it replaces");
+        type ("Set opener");
+        check (! field->isVisible(), "a second Enter replaces");
+        bar.startNaming ({});
+        bar.finishNaming (false);
+        check (! field->isVisible() && presets.getCurrentPath() == "Live/Set opener", "Esc leaves everything as it was");
+        choices (bar.createFolderList ([&bar] (const juce::String& name) { bar.startNaming (name); }, {}))["New folder..."].action();
+        type ("Studio");
+        check (field->isVisible() && presets.getFolders().contains ("Studio"), "a new folder on the way to a preset asks for the preset next");
+        type ("Take one");
+        check (presets.getCurrentPath() == "Studio/Take one", "and saves it there");
+
+        // The other menu
+        auto more = choices (bar.createMore());
+        check (more.contains ("Move \"Take one\" to/Live") && more.contains ("Delete \"Take one\"/Yes, delete it") && more.contains ("Delete a folder/Live/Yes, delete it with 1 preset"), "moves and deletes");
+        more["Move \"Take one\" to/Live"].action();
+        check (presets.getCurrentPath() == "Live/Take one", "moves the preset");
+        more = choices (bar.createMore());
+        check (more.contains ("Delete a folder/Live/Yes, delete it with 2 presets") && more.contains ("Delete a folder/Studio/Yes, delete it"), "tells how much is in a folder");
+        more["Delete a folder/Studio/Yes, delete it"].action();
+        check (presets.getFolders() == juce::StringArray { "Live" }, "deletes the folder");
+        choices (bar.createList())["Default"].action();
+        check (! choices (bar.createMore()).contains ("Delete \"Default\"/Yes, delete it"), "a factory preset cannot be deleted");
+    }
+
+    folder.deleteRecursively();
+}
+
 void editorChecks (double)
 {
     layout();
@@ -605,12 +953,15 @@ void editorChecks (double)
     chainWithEverything();
     ampsInTheRow();
     ampPages();
+    ampFronts();
+    ampArrows();
     scrolling();
     leverSwitch();
     tunerWindow();
     sections();
     rowButtons();
     bottomBar();
+    presetMenus();
 }
 
 bool savePng (juce::Component& c, const juce::File& file)
@@ -669,6 +1020,26 @@ int saveScreenshots (const juce::File& folder)
     }
 
     {
+        // The list of presets, and one of its folders
+        plugin.presets.load (*plugin.presets.find ("Pedals Only/Gold Pushes Fado"));
+        Editor editor (plugin);
+        auto& bar = editor.strip.presetBar;
+        const auto show = [&] (juce::PopupMenu menu, const juce::String& name)
+        {
+            menu.setLookAndFeel (&editor.getLookAndFeel());
+            menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (bar).withParentComponent (&editor));
+            ok = ok && savePng (editor, folder.getChildFile (name));
+            juce::PopupMenu::dismissAllActiveMenus();
+        };
+        const auto list = bar.createList();
+        show (list, "presets.png");
+        for (juce::PopupMenu::MenuItemIterator i (list); i.next();)
+            if (i.getItem().text == "Heavy")
+                show (*i.getItem().subMenu, "presets_heavy.png");
+        plugin.presets.load (*plugin.presets.find (barulheira::Presets::defaultName));
+    }
+
+    {
         Editor editor (plugin);
         const auto spot = editor.chain.iconBounds (9).getCentre();
         editor.chain.mouseMove (mouse (editor.chain, spot, spot));
@@ -690,7 +1061,8 @@ int saveScreenshots (const juce::File& folder)
                 plugin.dispatchPendingMessages();
                 Editor editor (plugin);
                 editor.setSection (barulheira::Section::amps);
-                ok = ok && savePng (editor, folder.getChildFile ("amp_" + types[i].id + kind + ".png"));
+                if (kind[0] == 0)
+                    ok = ok && savePng (editor, folder.getChildFile ("amp_" + types[i].id + ".png"));
                 editor.setSection (barulheira::Section::cabs);
                 ok = ok && savePng (editor, folder.getChildFile ("cab_" + types[i].id + kind + ".png"));
             }
@@ -709,13 +1081,21 @@ int saveScreenshots (const juce::File& folder)
         ok = ok && savePng (editor, folder.getChildFile (name ("amps")));
         editor.setSection (barulheira::Section::cabs);
         ok = ok && savePng (editor, folder.getChildFile (name ("cabs")));
-        plugin.setAmp (1, "vidro");
+        plugin.setAmp (1, "fenda_dupla");
         plugin.setCab (1, {});
         plugin.params.getParameter ("mono")->setValueNotifyingHost (0.0f);
         plugin.dispatchPendingMessages();
         ok = ok && savePng (editor, folder.getChildFile (name ("cabs_stereo")));
         editor.setSection (barulheira::Section::amps);
         ok = ok && savePng (editor, folder.getChildFile (name ("amps_stereo")));
+        editor.rig.getArrow (1).onClick();
+        plugin.dispatchPendingMessages();
+        runTimers (100);
+        ok = ok && savePng (editor, folder.getChildFile (name ("amps_sliding")));
+        plugin.setAmps (AmpRig::ofNewProject());
+        plugin.dispatchPendingMessages();
+        editor.rig.showSlot (1);
+        ok = ok && savePng (editor, folder.getChildFile (name ("amps_empty")));
         plugin.params.getParameter ("mono")->setValueNotifyingHost (1.0f);
         plugin.setAmp (1, {});
     }

@@ -4,22 +4,22 @@ One file per amp that is built:
 
 | File | Amp | Real amp it follows | Quality of the evidence |
 |---|---|---|---|
-| [trovoada.md](trovoada.md) | Trovoada | Marshall JCM800 2203, 100 W | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages, which the drawings do not give |
-| [protesto.md](protesto.md) | Protesto | Marshall JCM800 2205, 50 W, two channels | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages. Low for the springs, which the drawings do not name |
-| [vidro.md](vidro.md) | Vidro | Fender Twin Reverb AB763, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
-| [maresia.md](maresia.md) | Maresia | Fender Vibroverb AA763, 40 W | The same |
-| [quintal.md](quintal.md) | Quintal | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
-| [sino.md](sino.md) | Sino | Vox AC30/6 with Top Boost, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
-| [palito.md](palito.md) | Palito | Matchless DC-30, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
-| [lava.md](lava.md) | Lava | Soldano SLO-100, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Low for the voltages, which neither gives |
-| [bloco.md](bloco.md) | Bloco | Peavey 5150, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
-| [motim.md](motim.md) | Motim | EVH 5150 III, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
-| [marco.md](marco.md) | Marco | Mesa/Boogie Mark IIC+, 100 W, with equalizer | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
-| [estrela.md](estrela.md) | Estrela | Mesa/Boogie Lone Star, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
-| [cordel.md](cordel.md) | Cordel | Dumble Steel String Singer #002, 100 W | Good for the circuit and the voltages: a builder's drawing and his measured layout. They disagree about one capacitor. Medium for the transformer |
-| [olhar.md](olhar.md) | Olhar | Friedman BE-100, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
-| [baile.md](baile.md) | Baile | Bogner Shiva with EL34, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
-| [gelo.md](gelo.md) | Gelo | Roland JC-120, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
+| [marechal_800_2203.md](marechal_800_2203.md) | Marechal 800-2203 | Marshall JCM800 2203, 100 W | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages, which the drawings do not give |
+| [marechal_800_2205.md](marechal_800_2205.md) | Marechal 800-2205 | Marshall JCM800 2205, 50 W, two channels | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages. Low for the springs, which the drawings do not name |
+| [fenda_dupla.md](fenda_dupla.md) | Fenda Dupla | Fender Twin Reverb AB763, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
+| [fenda_vibrante.md](fenda_vibrante.md) | Fenda Vibrante | Fender Vibroverb AA763, 40 W | The same |
+| [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
+| [voz_30.md](voz_30.md) | Voz 30 | Vox AC30/6 with Top Boost, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
+| [sem_igual_30.md](sem_igual_30.md) | Sem Igual 30 | Matchless DC-30, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
+| [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Low for the voltages, which neither gives |
+| [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
+| [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
+| [banco_2c.md](banco_2c.md) | Banco 2C+ | Mesa/Boogie Mark IIC+, 100 W, with equalizer | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
+| [banco_estrelado.md](banco_estrelado.md) | Banco Estrelado | Mesa/Boogie Lone Star, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
+| [feiticeiro_002.md](feiticeiro_002.md) | Feiticeiro 002 | Dumble Steel String Singer #002, 100 W | Good for the circuit and the voltages: a builder's drawing and his measured layout. They disagree about one capacitor. Medium for the transformer |
+| [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
+| [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
+| [orlando_jc_120.md](orlando_jc_120.md) | Orlando JC-120 | Roland JC-120, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
 
 None of them has been compared with a real unit.
 
@@ -29,14 +29,16 @@ None of them has been compared with a real unit.
 
 | | Connection |
 |---|---|
-| One amp | Plays both sides and keeps them apart. Gelo, which has two speakers, puts one on each side |
+| One amp | Plays both sides and keeps them apart. Orlando JC-120, which has two speakers, puts one on each side |
 | Two amps, mono | One after the other: amp 1, its cabinet, amp 2, its cabinet. Level of amp 1 sets how hard it drives amp 2 |
-| Two amps, stereo | Side by side: amp 1 hears and plays the left side, amp 2 the right side. The guitar has to be on both, as it is when the track records one mono input |
+| Two amps, stereo | Side by side: amp 1 hears the left side, amp 2 the right side. The guitar has to be on both, as it is when the track records one mono input. Pan decides where each one plays |
 
 - For one amp straight into the other, choose "No cabinet" for the first.
-- An amp that is off counts as not there: the other one plays both sides.
-- Next to or behind another amp, and on a mono track, Gelo's two speakers are mixed into one.
-- A second amp of the same kind starts as a copy of the first, with all knobs, the cabinet and the microphone. After that they are independent.
+- **Pan** goes from 100 L over C to 100 R. It makes the side quieter that the amp moves away from, so C changes nothing. It works for one amp, and for two in stereo. In mono amp 1 plays into amp 2, and Pan does nothing.
+- Adding a second amp turns on stereo and sets Pan to 100 L for amp 1 and 100 R for amp 2. When one of them is taken out, mono comes back and the other goes to C.
+- An amp that is off counts as not there: the other one plays, where its Pan says.
+- Next to or behind another amp, and on a mono track, Orlando JC-120's two speakers are mixed into one.
+- A second amp of the same kind starts as a copy of the first, with all knobs, the cabinet and the microphone, but not Pan. After that they are independent.
 - A preset with two amps also stores mono or stereo. All other presets leave that alone.
 - One amp delays the sound by 4 samples at 48 kHz, two by 8, which is 0.17 ms.
 
@@ -44,7 +46,7 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Vidro, Maresia, Quintal, Protesto, Estrela, Cordel and Gelo. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Príncipe, Marechal 800-2205, Banco Estrelado, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -62,14 +64,14 @@ Kicking the amp to make the springs crash is not possible.
 
 `amps/shared/Tremolo.*`. In all three Fender amps one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
 
-- **Vidro, Maresia:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
-- **Quintal:** the swing moves the bias of the power tubes.
+- **Fenda Dupla, Fenda Vibrante:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
+- **Fenda Príncipe:** the swing moves the bias of the power tubes.
 
-The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Quintal.
+The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Fenda Príncipe.
 
 ### Channels that rest
 
-Where channels have tubes of their own (Protesto, Palito, Motim), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Lava, Marco and Bloco always calculate all their tubes, because there the channels share tubes or hear each other.
+Where channels have tubes of their own (Marechal 800-2205, Sem Igual 30, Helena 5150-3), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Solnado 100, Banco 2C+ and Ervilha 5150 always calculate all their tubes, because there the channels share tubes or hear each other.
 
 ### High gain and the inside rate
 
@@ -132,7 +134,7 @@ An honest copy is not possible without a drawing or a real unit to measure, so t
 |---|---|
 | Morgan AC20 | Vox AC30, its declared ancestor. Several drawings exist |
 | Morgan PR12 | Fender Princeton Reverb, its declared ancestor. [Drawing](https://schematicheaven.net/fenderamps/princeton_reverb_aa1164_schem.pdf) opened |
-| Morgan SW50R | Dumble Steel String Singer, built as [Cordel](cordel.md) |
+| Morgan SW50R | Dumble Steel String Singer, built as [Feiticeiro 002](feiticeiro_002.md) |
 | Tone King Imperial MKII | Fender Deluxe Reverb for the rhythm channel only |
 | Two-Rock Signature #83 | None. A prototype |
 | Fortin Nameless | Marshall 2203, only a distant relative |

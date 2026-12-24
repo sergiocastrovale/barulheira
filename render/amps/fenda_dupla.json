@@ -1,0 +1,45 @@
+{
+  "name": "Fenda Dupla",
+  "class": "FendaDupla",
+  "style": "fender",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [1.15, 0.85, 1.15, 1.00],
+  "recess": 0.30,
+  "corner": 0.62,
+  "soft": 0.34,
+  "corner_size": [1.25, 1.05],
+  "covering": [0.013, 0.013, 0.014],
+  "cloth": [0.62, 0.62, 0.60],
+  "panel": [0.006, 0.006, 0.007],
+  "panel_height": 4.35,
+  "print": [0.86, 0.87, 0.87],
+  "knob_style": "skirt",
+  "knob_cap": [0.86, 0.86, 0.88],
+  "knob_radius": 1.00,
+  "knob_y": 2.25,
+  "label_dy": -1.52,
+  "label_size": 0.58,
+  "knobs": [
+    { "id": "volume", "label": "VOLUME", "x": -9.10 },
+    { "id": "treble", "label": "TREBLE", "x": -6.90 },
+    { "id": "middle", "label": "MIDDLE", "x": -4.70 },
+    { "id": "bass", "label": "BASS", "x": -2.50 },
+    { "id": "reverb", "label": "REVERB", "x": -0.30 },
+    { "id": "speed", "label": "SPEED", "x": 1.90 },
+    { "id": "intensity", "label": "INTENSITY", "x": 4.10 }
+  ],
+  "jacks": [ { "x": -13.40, "y": 2.25 }, { "x": -12.25, "y": 2.25 } ],
+  "switches": [
+    { "id": "bright", "kind": "slide", "x": -10.85, "y": 2.20, "area": [-11.35, 1.60, -10.35, 2.80] },
+    { "id": "power", "kind": "jewel", "r": 0.42, "x": 12.95, "y": 2.25, "area": [12.05, 1.35, 13.85, 3.15] }
+  ],
+  "texts": [
+    { "text": "1", "x": -13.40, "y": 3.10, "size": 0.52 }, { "text": "2", "x": -12.25, "y": 3.10, "size": 0.52 },
+    { "text": "VIBRATO", "x": -12.83, "y": 0.73, "size": 0.56 }, { "text": "BRIGHT", "x": -10.85, "y": 3.10, "size": 0.42 },
+    { "text": "Dupla", "x": 7.10, "y": 2.95, "size": 1.65, "turn": 6, "grow": 0.004 },
+    { "text": "Reverb-Amp", "x": 8.95, "y": 1.85, "size": 1.27, "turn": 6, "grow": 0.004 }
+  ],
+  "badge": { "text": "Fenda", "x": -10.90, "y": -2.30, "size": 2.7, "grow": 0.03, "border": 0.17, "turn": 14 }
+}

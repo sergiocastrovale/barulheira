@@ -1,0 +1,261 @@
+# Presets
+
+The factory presets, folder by folder. Two amps play side by side, the first left, the second right.
+
+## Write one
+
+1. Set the sound up in the plugin and export it. The exported file has the ID and value of every control.
+2. Add it to the file of its folder in [presets](../presets), in the form of its neighbours: only the controls that differ from their default. `BarulheiraTests --ranges` prints all controls with their ranges.
+3. Run `scripts/preset_docs.py`, which writes this page.
+4. Run the tests "Presets" and "Preset levels" with the name of the folder behind it. They check names, controls, ranges and loudness.
+
+Names must be there only once. A name cannot change after a release, because projects remember it.
+
+## Clean
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Glass Clean | country, pop | [Fenda Dupla](amps/fenda_dupla.md) |  |
+| Slow Tide | blues, surf | [Fenda Vibrante](amps/fenda_vibrante.md) |  |
+| Night Sky | pop, ballad | [Banco Estrelado](amps/banco_estrelado.md) | [Saudade](pedals/saudade.md) |
+| Woodcut Clean | jazz, blues | [Feiticeiro 002](amps/feiticeiro_002.md) |  |
+| Black Ice | new wave, pop | [Orlando JC-120](amps/orlando_jc_120.md) |  |
+| Bell And Glass | indie | [Voz 30](amps/voz_30.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Fado](pedals/fado.md) |
+| Jazz Club Corner | jazz | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md) |
+| Archtop At Midnight | jazz | [Fenda Dupla](amps/fenda_dupla.md) |  |
+| Smoky Trio | jazz | [Feiticeiro 002](amps/feiticeiro_002.md) |  |
+| Chord Melody | jazz | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md) |
+| Bossa Terrace | bossa nova | [Fenda Vibrante](amps/fenda_vibrante.md) | [Aperto](pedals/aperto.md) |
+| Funk Scratch | funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md) |
+| Tight Sixteenths | funk | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md) |
+| Slow Phase Funk | funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md) |
+| Lagos Nights | afrobeat | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md) |
+| Highlife Sparkle | highlife | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
+| Interlocking Tenor | afrobeat | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md) |
+| Pop Shimmer | pop | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Radio Chorus | pop | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
+| Stadium Morning | worship | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Indie Jangle | indie | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md) |
+| Bedroom Window | indie | [Fenda Vibrante](amps/fenda_vibrante.md) | [Saudade](pedals/saudade.md) |
+| Telegraph Twang | country | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
+| Slapback Diner | rockabilly | [Fenda Príncipe](amps/fenda_principe.md) | [Saudade](pedals/saudade.md) |
+| Surf Report | surf | [Fenda Vibrante](amps/fenda_vibrante.md) | [Neblina](pedals/neblina.md) |
+| Sunday Soul | soul, gospel | [Banco Estrelado](amps/banco_estrelado.md) | [Aperto](pedals/aperto.md) |
+| Fusion Glass | fusion | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Math Tapping | math rock | [Voz 30](amps/voz_30.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md) |
+| Eighties Rack Clean | new wave | [Orlando JC-120](amps/orlando_jc_120.md) and [Helena 5150-3](amps/helena_5150_3.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
+| Island Skank | reggae | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
+| Ballad Room | ballad | [Bom Silva](amps/bom_silva.md) and [Feiticeiro 002](amps/feiticeiro_002.md) | [Neblina](pedals/neblina.md) |
+| Before The Storm | metal | [Helena 5150-3](amps/helena_5150_3.md) | [Aperto](pedals/aperto.md), [Turbina](pedals/turbina.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+
+## Dirty
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Thunder Crunch | rock | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Back Porch | blues | [Fenda Príncipe](amps/fenda_principe.md) |  |
+| Church Bell | indie, rock | [Voz 30](amps/voz_30.md) |  |
+| Struck Match | rock | [Sem Igual 30](amps/sem_igual_30.md) |  |
+| Delta Porch | blues | [Fenda Príncipe](amps/fenda_principe.md) |  |
+| Smokestack | blues | [Fenda Vibrante](amps/fenda_vibrante.md) |  |
+| Texas Shuffle | blues rock | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md) |
+| Corner Bar Crunch | rock | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Garage Weekend | garage rock | [Sem Igual 30](amps/sem_igual_30.md) |  |
+| Beat Combo | sixties rock | [Voz 30](amps/voz_30.md) |  |
+| Everything On Ten | garage rock | [Fenda Príncipe](amps/fenda_principe.md) |  |
+| Indie Grit | indie | [Voz 30](amps/voz_30.md) | [Crista](pedals/crista.md) |
+| Thrift Store Fuzz | indie, lo-fi | [Fenda Príncipe](amps/fenda_principe.md) | [Pelo](pedals/pelo.md) |
+| Basement Tapes | lo-fi | [Fenda Príncipe](amps/fenda_principe.md) | [Fado](pedals/fado.md) |
+| Grunge Verse | grunge | [Fenda Dupla](amps/fenda_dupla.md) | [Ferrugem](pedals/ferrugem.md), [Espiral](pedals/espiral.md) |
+| Flannel Shirt | grunge | [Marechal 800-2203](amps/marechal_800_2203.md) | [Ferrugem](pedals/ferrugem.md) |
+| Wet Cardboard | sludge, grunge | [Marechal 800-2205](amps/marechal_800_2205.md) | [Pelo](pedals/pelo.md) |
+| Three Chords | punk | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Skate Park | punk, pop punk | [Marechal 800-2205](amps/marechal_800_2205.md) | [Crista](pedals/crista.md) |
+| Rude Boy | ska punk | [Sem Igual 30](amps/sem_igual_30.md) |  |
+| Velvet Overdrive | soul, R&B | [Banco Estrelado](amps/banco_estrelado.md) | [Quimera](pedals/quimera.md) |
+| Slow Burn | fusion | [Feiticeiro 002](amps/feiticeiro_002.md) | [Fado](pedals/fado.md) |
+| Afro Rock Fuzz | afro rock | [Fenda Príncipe](amps/fenda_principe.md) | [Pelo](pedals/pelo.md) |
+| Psychedelic Sunday | psychedelic rock | [Fenda Vibrante](amps/fenda_vibrante.md) | [Pelo](pedals/pelo.md), [Espiral](pedals/espiral.md) |
+| Alternative Radio | alternative rock | [Frito BE-100](amps/frito_be_100.md) |  |
+| Half Stack At Home | classic rock | [Bom Silva](amps/bom_silva.md) |  |
+| Split Personality | indie rock | [Voz 30](amps/voz_30.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Desert Highway | desert rock | [Sem Igual 30](amps/sem_igual_30.md) | [Ferrugem](pedals/ferrugem.md) |
+
+## Rhythm
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Two Storms | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| March On | hard rock | [Marechal 800-2205](amps/marechal_800_2205.md) |  |
+| Red Ballroom | rock | [Bom Silva](amps/bom_silva.md) |  |
+| Highway Rhythm | classic rock | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 800-2205](amps/marechal_800_2205.md) |  |
+| Arena Eighties | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Crista](pedals/crista.md), [Neblina](pedals/neblina.md) |
+| Hot Rod Strip | hard rock | [Helena 5150-3](amps/helena_5150_3.md) | [Espiral](pedals/espiral.md) |
+| Punk Downstrokes | punk | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Pop Punk Chorus | pop punk | [Frito BE-100](amps/frito_be_100.md) and [Marechal 800-2205](amps/marechal_800_2205.md) |  |
+| Melodic Skate | melodic punk | [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md) |
+| Funk Rock Strut | funk rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md) |
+| Indie Strum Wall | indie rock | [Voz 30](amps/voz_30.md) and [Sem Igual 30](amps/sem_igual_30.md) | [Neblina](pedals/neblina.md) |
+| Post Punk Drive | post-punk | [Orlando JC-120](amps/orlando_jc_120.md) | [Fado](pedals/fado.md), [Turbina](pedals/turbina.md) |
+| Seattle Stack | grunge | [Marechal 800-2203](amps/marechal_800_2203.md) and [Banco Estrelado](amps/banco_estrelado.md) | [Ferrugem](pedals/ferrugem.md) |
+| Country Rock Drive | country rock | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md) |
+| Blues Rock Backline | blues rock | [Fenda Vibrante](amps/fenda_vibrante.md) and [Fenda Príncipe](amps/fenda_principe.md) |  |
+| Fusion Comping | fusion | [Bom Silva](amps/bom_silva.md) | [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
+| Gospel Drive | gospel | [Banco Estrelado](amps/banco_estrelado.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md) |
+| Afrobeat Engine | afrobeat | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md) |
+| Pop Rock Stack | pop rock | [Sem Igual 30](amps/sem_igual_30.md) and [Frito BE-100](amps/frito_be_100.md) |  |
+| Thrash Downpicking | thrash metal | [Banco 2C+](amps/banco_2c.md) | [Crista](pedals/crista.md) |
+| Leather Jacket | eighties metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Crista](pedals/crista.md) |
+| Nineties Alternative | alternative rock | [Solnado 100](amps/solnado_100.md) |  |
+| Odd Meter | progressive rock | [Banco 2C+](amps/banco_2c.md) | [Neblina](pedals/neblina.md) |
+| Reggae Rock | reggae rock | [Marechal 800-2205](amps/marechal_800_2205.md) | [Aperto](pedals/aperto.md) |
+| Low Rider Groove | stoner rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Ferrugem](pedals/ferrugem.md) |
+
+## Heavy
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Concrete Wall | metal | [Ervilha 5150](amps/ervilha_5150.md) | [Crista](pedals/crista.md) |
+| Riot Act | modern metal | [Helena 5150-3](amps/helena_5150_3.md) |  |
+| Evil Eye | modern metal | [Frito BE-100](amps/frito_be_100.md) |  |
+| Djent Machine | djent | [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md) |
+| Low Tuned Geometry | djent | [Ervilha 5150](amps/ervilha_5150.md) and [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md) |
+| Polyrhythm Engine | djent | [Banco 2C+](amps/banco_2c.md) | [Crista](pedals/crista.md) |
+| Eight String Floor | djent | [Frito BE-100](amps/frito_be_100.md) | [Crista](pedals/crista.md) |
+| Metalcore Breakdown | metalcore | [Ervilha 5150](amps/ervilha_5150.md) | [Crista](pedals/crista.md) |
+| Metalcore Harmony | metalcore | [Frito BE-100](amps/frito_be_100.md) and [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md) |
+| Swedish Saw | death metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Bruto](pedals/bruto.md) |
+| Bay Area Thrash | thrash metal | [Banco 2C+](amps/banco_2c.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Crista](pedals/crista.md) |
+| Black Frost | black metal | [Orlando JC-120](amps/orlando_jc_120.md) | [Ferrugem](pedals/ferrugem.md), [Neblina](pedals/neblina.md) |
+| Doom Procession | doom metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Pelo](pedals/pelo.md) |
+| Sludge Tide | sludge metal | [Ervilha 5150](amps/ervilha_5150.md) | [Ferrugem](pedals/ferrugem.md) |
+| Stoner Monolith | stoner metal | [Sem Igual 30](amps/sem_igual_30.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Pelo](pedals/pelo.md) |
+| Bounce Riff | nu metal | [Banco Estrelado](amps/banco_estrelado.md) and [Ervilha 5150](amps/ervilha_5150.md) |  |
+| Industrial Press | industrial metal | [Orlando JC-120](amps/orlando_jc_120.md) | [Bruto](pedals/bruto.md) |
+| Two Step | hardcore | [Ervilha 5150](amps/ervilha_5150.md) | [Ferrugem](pedals/ferrugem.md) |
+| Deathcore Drop | deathcore | [Ervilha 5150](amps/ervilha_5150.md) and [Frito BE-100](amps/frito_be_100.md) | [Crista](pedals/crista.md) |
+| Power Metal Gallop | power metal | [Solnado 100](amps/solnado_100.md) | [Crista](pedals/crista.md) |
+| Groove Stomp | groove metal | [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md) |
+| Melodic Death Twins | melodic death metal | [Ervilha 5150](amps/ervilha_5150.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Crista](pedals/crista.md) |
+| Precision Tools | progressive metal | [Banco 2C+](amps/banco_2c.md) and [Frito BE-100](amps/frito_be_100.md) | [Crista](pedals/crista.md) |
+| Leather And Studs | heavy metal | [Marechal 800-2205](amps/marechal_800_2205.md) | [Crista](pedals/crista.md) |
+| Post Metal Wall | post-metal | [Frito BE-100](amps/frito_be_100.md) and [Banco Estrelado](amps/banco_estrelado.md) | [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Blast Chamber | grindcore | [Ervilha 5150](amps/ervilha_5150.md) | [Bruto](pedals/bruto.md) |
+| Hard Rock Colossus | hard rock | [Bom Silva](amps/bom_silva.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Modern Rock Drop | modern rock | [Solnado 100](amps/solnado_100.md) and [Bom Silva](amps/bom_silva.md) | [Crista](pedals/crista.md) |
+| Orchestral Metal Bed | symphonic metal | [Solnado 100](amps/solnado_100.md) and [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md), [Neblina](pedals/neblina.md) |
+
+## Lead
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Crest Into Thunder | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Crista](pedals/crista.md) |
+| Molten Lead | rock, metal | [Solnado 100](amps/solnado_100.md) | [Saudade](pedals/saudade.md) |
+| Landmark Solo | fusion, metal | [Banco 2C+](amps/banco_2c.md) |  |
+| Fire And Ice | metal, progressive rock | [Solnado 100](amps/solnado_100.md) and [Orlando JC-120](amps/orlando_jc_120.md) |  |
+| Blues Crier | blues | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md) |
+| Lone Star Lead | blues rock | [Fenda Dupla](amps/fenda_dupla.md) | [Fado](pedals/fado.md) |
+| Soul Bend | soul | [Banco Estrelado](amps/banco_estrelado.md) | [Quimera](pedals/quimera.md) |
+| Fusion Legato | fusion | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md), [Saudade](pedals/saudade.md) |
+| Liquid Lines | fusion | [Banco 2C+](amps/banco_2c.md) | [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Velvet Lounge Lead | smooth jazz | [Bom Silva](amps/bom_silva.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Shred Academy | shred | [Solnado 100](amps/solnado_100.md) | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Candlelight Run | neoclassical metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Hair Metal Solo | glam metal | [Marechal 800-2205](amps/marechal_800_2205.md) | [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Arena Solo | classic rock | [Marechal 800-2203](amps/marechal_800_2203.md) and [Solnado 100](amps/solnado_100.md) | [Saudade](pedals/saudade.md) |
+| Rainy City Solo | grunge | [Marechal 800-2203](amps/marechal_800_2203.md) | [Pelo](pedals/pelo.md), [Saudade](pedals/saudade.md) |
+| Garage Fuzz Solo | garage rock | [Voz 30](amps/voz_30.md) | [Pelo](pedals/pelo.md) |
+| Psychedelic Flight | psychedelic rock | [Fenda Dupla](amps/fenda_dupla.md) | [Pelo](pedals/pelo.md), [Espiral](pedals/espiral.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Indie Hook | indie | [Voz 30](amps/voz_30.md) | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Eight Bar Pop Solo | pop | [Bom Silva](amps/bom_silva.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Metalcore Lead | metalcore | [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Cloud Solo | djent | [Banco 2C+](amps/banco_2c.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Thrash Solo | thrash metal | [Ervilha 5150](amps/ervilha_5150.md) | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md) |
+| Chicken Lead | country | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md), [Saudade](pedals/saudade.md) |
+| Horn Section Solo | afrobeat | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md), [Espiral](pedals/espiral.md) |
+| Funk Lead | funk | [Bom Silva](amps/bom_silva.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md), [Espiral](pedals/espiral.md) |
+| Prog Ballad Solo | progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+
+## Ambient
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Cathedral Swell | ambient, worship | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Shoegaze Wall | shoegaze | [Voz 30](amps/voz_30.md) and [Orlando JC-120](amps/orlando_jc_120.md) | [Pelo](pedals/pelo.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Dream Pop Haze | dream pop | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Post Rock Dawn | post-rock | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Post Rock Crescendo | post-rock | [Sem Igual 30](amps/sem_igual_30.md) and [Voz 30](amps/voz_30.md) | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Slow Motion Loop | ambient | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Feitio](pedals/feitio.md), [Neblina](pedals/neblina.md) |
+| Frozen Lake | ambient | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Feitio](pedals/feitio.md), [Neblina](pedals/neblina.md) |
+| Shimmer Choir | ambient, worship | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Tape Memories | lo-fi, ambient | [Fenda Príncipe](amps/fenda_principe.md) | [Fado](pedals/fado.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Northern Lights | ambient | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Blue Hour Jazz | ambient jazz | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Film Score Pad | cinematic | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Feitio](pedals/feitio.md), [Neblina](pedals/neblina.md) |
+| Vapour Trail Chords | shoegaze | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md), [Turbina](pedals/turbina.md), [Neblina](pedals/neblina.md) |
+| Sunken Cathedral | ambient | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md), [Neblina](pedals/neblina.md) |
+
+## Weird
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Broken Radio | lo-fi | [Fenda Príncipe](amps/fenda_principe.md) | [Bruto](pedals/bruto.md), [Feitio](pedals/feitio.md) |
+| Robot Bass Line | synthwave | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Enxame](pedals/enxame.md), [Saudade](pedals/saudade.md) |
+| Eight Bit Arcade | chiptune | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Enxame](pedals/enxame.md), [Feitio](pedals/feitio.md) |
+| Haunted Carousel | horror score | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Insect Swarm | experimental | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Enxame](pedals/enxame.md), [Turbina](pedals/turbina.md), [Neblina](pedals/neblina.md) |
+| Ring The Alarm | noise rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Ferrugem](pedals/ferrugem.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Backwards Street | psychedelic | [Fenda Vibrante](amps/fenda_vibrante.md) | [Aperto](pedals/aperto.md), [Feitio](pedals/feitio.md), [Neblina](pedals/neblina.md) |
+| Seasick Surf | surf | [Orlando JC-120](amps/orlando_jc_120.md) | [Neblina](pedals/neblina.md) |
+| Octave Monster | experimental metal | [Ervilha 5150](amps/ervilha_5150.md) | [Abismo](pedals/abismo.md), [Pelo](pedals/pelo.md) |
+| Alien Funk | funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md), [Turbina](pedals/turbina.md) |
+| Glitch Garden | electronica | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Feitio](pedals/feitio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Falling Forever | psychedelic | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md), [Espiral](pedals/espiral.md), [Turbina](pedals/turbina.md), [Neblina](pedals/neblina.md) |
+| Toy Organ | lo-fi pop | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Abismo](pedals/abismo.md), [Neblina](pedals/neblina.md) |
+| Time Machine | experimental | [Sem Igual 30](amps/sem_igual_30.md) | [Crista](pedals/crista.md), [Feitio](pedals/feitio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+
+## Bass
+
+For bass guitar.
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Motown Thumb | soul bass | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md) |
+| Slap Shine | funk, slap bass | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md) |
+| Pick And Growl | rock bass | [Marechal 800-2205](amps/marechal_800_2205.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md) |
+| Fuzz Bass Blend | indie, stoner bass | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md) |
+| Sub Synth | electronic bass | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Enxame](pedals/enxame.md) |
+| Dub Foundation | reggae, dub bass | [Fenda Vibrante](amps/fenda_vibrante.md) | [Aperto](pedals/aperto.md) |
+| Clank And Roll | metal bass | [Ervilha 5150](amps/ervilha_5150.md) and [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Bruto](pedals/bruto.md) |
+| Shrine Groove | afrobeat bass | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md) |
+
+## Pedals Only
+
+Without amps, for use in front of a real amp or another amp plugin.
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| Clean Squeeze | any |  | [Aperto](pedals/aperto.md) |
+| Wide Clean | pop |  | [Aperto](pedals/aperto.md) |
+| Solo Lift | any |  | [Aperto](pedals/aperto.md) |
+| Russian Wall | grunge, stoner rock |  | [Pelo](pedals/pelo.md) |
+| Open Wicker | indie, garage rock |  | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md) |
+| Bass Grit | rock bass |  | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md) |
+| Golden Touch | blues, rock |  | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md) |
+| Gold Pushes Fado | blues rock |  | [Quimera](pedals/quimera.md), [Fado](pedals/fado.md) |
+| Rusty Nail | punk, rock |  | [Aperto](pedals/aperto.md), [Ferrugem](pedals/ferrugem.md) |
+| Two Below | experimental |  | [Aperto](pedals/aperto.md), [Abismo](pedals/abismo.md) |
+| Deep Rust | sludge metal |  | [Abismo](pedals/abismo.md), [Ferrugem](pedals/ferrugem.md) |
+| Swarm | experimental |  | [Aperto](pedals/aperto.md), [Enxame](pedals/enxame.md), [Saudade](pedals/saudade.md) |
+| Laser Descent | experimental |  | [Enxame](pedals/enxame.md) |
+| Edge of Fado | blues |  | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md) |
+| Open Crest | rock |  | [Crista](pedals/crista.md) |
+| Brute Riff | metal |  | [Bruto](pedals/bruto.md) |
+| Stacked Lead | hard rock |  | [Crista](pedals/crista.md), [Bruto](pedals/bruto.md), [Aperto](pedals/aperto.md) |
+| Slow Turbine | psychedelic rock |  | [Aperto](pedals/aperto.md), [Turbina](pedals/turbina.md) |
+| Vintage Swirl | psychedelic, soul |  | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md) |
+| Barber Pole | psychedelic rock |  | [Crista](pedals/crista.md), [Espiral](pedals/espiral.md) |
+| Old Echo | indie, dub |  | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
+| Morning Fog | ambient |  | [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
+| Drip | surf |  | [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
+| Broken Memory | ambient, experimental |  | [Crista](pedals/crista.md), [Saudade](pedals/saudade.md), [Feitio](pedals/feitio.md), [Neblina](pedals/neblina.md) |

@@ -1,0 +1,52 @@
+{
+  "name": "Marechal 800-2203",
+  "class": "Marechal2203",
+  "style": "marshall",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [1.35, 0.70, 1.35, 1.20],
+  "recess": 0.45,
+  "corner": 0.75,
+  "soft": 0.36,
+  "corner_size": [1.42, 1.50],
+  "covering": [0.008, 0.008, 0.009],
+  "piping": [0.90, 0.90, 0.88],
+  "cloth": [0.019, 0.019, 0.020],
+  "panel": [0.72, 0.51, 0.25],
+  "panel_height": 4.75,
+  "print": [0.012, 0.010, 0.008],
+  "logo": { "text": "Marechal", "size": 3.44, "grow": 0.05, "color": [0.88, 0.88, 0.87], "dy": 0.0 },
+  "knob_style": "gold",
+  "knob_radius": 0.90,
+  "knob_cap": [0.92, 0.64, 0.28],
+  "knob_y": -2.25,
+  "label_dy": 1.72,
+  "label_size": 0.58,
+  "number_gap": 0.29,
+  "number_size": 0.46,
+  "group_dy": -1.45,
+  "knobs": [
+    { "id": "presence", "label": "PRESENCE", "x": -5.40 },
+    { "id": "bass",     "label": "BASS",     "x": -2.60 },
+    { "id": "middle",   "label": "MIDDLE",   "x":  0.20 },
+    { "id": "treble",   "label": "TREBLE",   "x":  3.00 },
+    { "id": "master",   "label": "MASTER",   "x":  5.85 },
+    { "id": "gain",     "label": "PRE-AMP",  "x":  8.65 }
+  ],
+  "groups": [ { "x": [-5.40, -2.60, 0.20, 3.00] } ],
+  "jacks": [ { "x": 11.15, "y": -1.60 }, { "x": 11.15, "y": -2.90 } ],
+  "switches": [
+    { "id": "power", "kind": "rocker", "lamp": true, "size": 1.22, "x": -13.00, "y": -2.25, "area": [-13.80, -3.35, -12.20, -1.15] },
+    { "id": "low", "kind": "jacks", "apart": 1.30, "x": 11.15, "y": -2.25, "cable": [10.25, -4.80], "cable_low": [10.25, -4.80], "area": [9.85, -4.80, 11.85, -0.85] }
+  ],
+  "dead": [ { "kind": "rocker", "size": 1.22, "x": -11.25, "y": -2.25 } ],
+  "texts": [
+    { "text": "0", "x": -13.00, "y": -0.90, "size": 0.46 }, { "text": "1", "x": -13.00, "y": -3.60, "size": 0.46 }, { "text": "POWER", "x": -13.00, "y": -4.05, "size": 0.50 },
+    { "text": "0", "x": -11.25, "y": -0.90, "size": 0.46 }, { "text": "1", "x": -11.25, "y": -3.60, "size": 0.46 }, { "text": "STANDBY", "x": -11.25, "y": -4.05, "size": 0.50 },
+    { "text": "800-2203", "font": "slanted", "x": -10.20, "y": -1.90, "size": 0.78, "align": "LEFT", "spacing": 1.0 },
+    { "text": "LEAD SERIES", "font": "slanted", "x": -10.17, "y": -2.62, "size": 0.515, "align": "LEFT", "spacing": 1.0 },
+    { "text": "VOLUME", "x": 5.85, "y": -4.02 }, { "text": "VOLUME", "x": 8.65, "y": -4.02 },
+    { "text": "HIGH", "x": 11.95, "y": -1.60, "size": 0.54, "align": "LEFT" }, { "text": "SENSITIVITY", "x": 11.95, "y": -2.25, "size": 0.54, "align": "LEFT" }, { "text": "LOW", "x": 11.95, "y": -2.90, "size": 0.54, "align": "LEFT" }
+  ]
+}

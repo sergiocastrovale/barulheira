@@ -11,7 +11,8 @@ namespace barulheira
 {
 class Plugin;
 
-/** Factory presets, and the user's own presets as files in a folder.
+/** Factory presets, and the user's own presets as files in a folder. Both are sorted into folders, one level deep.
+    The factory presets are in presets/.
 
     A preset holds the board, the amps with their cabinets, every knob, gate, doubler and output level. Of an impulse
     response it only keeps where the file is, so nobody passes on a bought one by accident. It leaves alone what
@@ -29,13 +30,19 @@ public:
     {
         juce::String name;
         juce::File file;                        // empty for factory presets
+        juce::String folder {}, genre {};       // genre: only of factory presets
         bool isFactory() const                  { return file == juce::File(); }
+        /** Tells it from others of the same name. */
+        juce::String path() const               { return folder.isEmpty() ? name : folder + "/" + name; }
     };
 
     Presets (Plugin&, juce::File folder);
 
-    /** Factory presets first, then the user's in alphabetical order. Looks at the folder again. */
+    /** Factory presets first, then the user's: those without a folder, then folder by folder in alphabetical order.
+        Looks at the disk again. */
     std::vector<Entry> getEntries() const;
+    /** Those of the user, also empty ones. */
+    juce::StringArray getFolders() const;
 
     /** Fails if the preset cannot be read. If only the file of a cabinet is missing, everything else is loaded, and the
         result tells which file it was. */
@@ -43,18 +50,31 @@ public:
     /** Loads the next (+1) or previous (-1) preset, going round at the ends. */
     juce::Result step (int direction);
 
-    /** Fails if the name is taken, unless replacing is allowed. Factory presets can never be replaced. */
-    juce::Result save (const juce::String& name, bool replace);
+    /** Fails if the name is taken in this folder, unless replacing is allowed. The names of factory presets are never free.
+        Makes the folder if there is none. */
+    juce::Result save (const juce::String& name, bool replace, const juce::String& inFolder = {});
     juce::Result remove (const Entry&);
+    /** To another folder of the user, or out of all folders with an empty name. */
+    juce::Result move (const Entry&, const juce::String& toFolder);
+    juce::Result createFolder (const juce::String& name);
+    /** With everything in it. */
+    juce::Result removeFolder (const juce::String& name);
+    /** What a preset or a folder is called on the disk. Empty if that is not possible. */
+    static juce::String legalName (const juce::String&);
     juce::Result import (const juce::File&);
     juce::Result exportTo (const juce::File&);
 
-    juce::String getCurrentName() const         { return currentName; }
-    std::optional<Entry> find (const juce::String& name) const;
+    juce::String getCurrentName() const         { return currentPath.fromLastOccurrenceOf ("/", false, false); }
+    juce::String getCurrentFolder() const       { return currentPath.upToLastOccurrenceOf ("/", false, false); }
+    juce::String getCurrentPath() const         { return currentPath; }
+    /** Nothing if it was deleted. */
+    std::optional<Entry> getCurrent() const;
+    /** By "folder/name", or else the first one with this name. */
+    std::optional<Entry> find (const juce::String& pathOrName) const;
     /** True if knobs or board differ from the preset as it was stored. */
     bool isModified() const;
     /** For a loaded project: remembers which preset it started from, without loading it. */
-    void setCurrentByName (const juce::String& name);
+    void setCurrentByPath (const juce::String& path);
 
     juce::File getFolder() const                { return folder; }
 
@@ -80,7 +100,7 @@ private:
 
     Plugin& plugin;
     const juce::File folder;
-    juce::String currentName;
+    juce::String currentPath;
     std::optional<Preset> current;              // as stored
 };
 }

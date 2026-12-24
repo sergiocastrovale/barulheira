@@ -1,50 +1,11 @@
 #include "BoardView.h"
 #include "ChainBar.h"
-#include "Look.h"
+#include "Icons.h"
 
 namespace barulheira
 {
-namespace
-{
-/** A round button at the side of the board. */
-class Arrow final : public juce::Button
-{
-public:
-    Arrow (int d, const juce::String& name) : juce::Button (name), direction ((float) d)
-    {
-        setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        setTooltip (name);
-    }
-
-    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
-    {
-        const auto circle = getLocalBounds().toFloat().reduced (2.0f);
-        const auto centre = circle.getCentre();
-        g.setColour ((down ? colour::line : colour::raised).withAlpha (0.94f));
-        g.fillEllipse (circle);
-        g.setColour (highlighted ? colour::accent : colour::line.brighter (0.25f));
-        g.drawEllipse (circle, 1.4f);
-
-        juce::Path chevron;
-        chevron.startNewSubPath (centre.translated (-3.0f * direction, -7.0f));
-        chevron.lineTo (centre.translated (4.0f * direction, 0.0f));
-        chevron.lineTo (centre.translated (-3.0f * direction, 7.0f));
-        g.setColour (highlighted ? colour::accent : colour::text);
-        g.strokePath (chevron, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    }
-
-    bool hitTest (int x, int y) override
-    {
-        return getLocalBounds().toFloat().getCentre().getDistanceFrom ({ (float) x, (float) y }) < 0.5f * (float) getWidth();
-    }
-
-private:
-    const float direction;
-};
-}
-
 BoardView::BoardView (Plugin& p)
-    : plugin (p), left (std::make_unique<Arrow> (-1, "Show the pedal before")), right (std::make_unique<Arrow> (1, "Show the next pedal"))
+    : plugin (p), left (std::make_unique<ArrowButton> (-1, "Show the pedal before")), right (std::make_unique<ArrowButton> (1, "Show the next pedal"))
 {
     setTitle ("Pedalboard");
     left->onClick  = [this] { step (-1); };
@@ -189,7 +150,7 @@ void BoardView::resized()
 {
     backdrop = makeBackdrop (getWidth(), getHeight());
 
-    const auto size = 40;
+    const auto size = ArrowButton::size;
     left->setBounds  (6, getHeight() / 2 - size / 2, size, size);
     right->setBounds (getWidth() - 6 - size, getHeight() / 2 - size / 2, size, size);
 

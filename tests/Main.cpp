@@ -9,7 +9,10 @@
 //     --render IN OUT [BOARD ID=VALUE...]
 //                              what the plugin makes of IN, to compare with a later version
 //                              amp1_amp=NAME and amp2_amp=NAME choose amps
+//     --presets IN DIR [FOLDER]
+//                              what every factory preset, or those of one folder, make of IN
 //     --parameters             print the ID of every parameter
+//     --ranges                 the same with its range, its default and its choices, for writing presets
 
 #include "Testing.h"
 
@@ -72,6 +75,15 @@ int play (Buffer& audio, double rate, const juce::StringArray& changes)
     return rig.plugin.getLatencySamples();
 }
 
+int saveWav (const Buffer& audio, double rate, const juce::File& outputFile)
+{
+    outputFile.deleteFile();
+    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (outputFile);
+    const auto writer = juce::WavAudioFormat().createWriterFor (stream, juce::AudioFormatWriterOptions{}.withSampleRate (rate).withNumChannels (audio.getNumChannels()).withBitsPerSample (32)
+                                                                                                        .withSampleFormat (juce::AudioFormatWriterOptions::SampleFormat::floatingPoint));
+    return writer != nullptr && writer->writeFromAudioSampleBuffer (audio, 0, audio.getNumSamples()) ? 0 : 1;
+}
+
 int saveRender (const juce::File& inputFile, const juce::File& outputFile, const juce::StringArray& changes)
 {
     Buffer audio;
@@ -81,11 +93,34 @@ int saveRender (const juce::File& inputFile, const juce::File& outputFile, const
         return 1;
 
     play (audio, rate, changes);
-    outputFile.deleteFile();
-    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (outputFile);
-    const auto writer = juce::WavAudioFormat().createWriterFor (stream, juce::AudioFormatWriterOptions{}.withSampleRate (rate).withNumChannels (audio.getNumChannels()).withBitsPerSample (32)
-                                                                                                        .withSampleFormat (juce::AudioFormatWriterOptions::SampleFormat::floatingPoint));
-    return writer != nullptr && writer->writeFromAudioSampleBuffer (audio, 0, audio.getNumSamples()) ? 0 : 1;
+    return saveWav (audio, rate, outputFile);
+}
+
+int savePresets (const juce::File& inputFile, const juce::File& folder, const juce::String& presetFolder)
+{
+    Buffer input;
+    double rate = 0;
+
+    if (! readWav (inputFile, input, rate) || folder.createDirectory().failed())
+        return 1;
+
+    auto failed = 0;
+
+    for (const auto& entry : barulheira::Plugin (noPresets()).presets.getEntries())
+    {
+        if (presetFolder.isNotEmpty() && entry.folder != presetFolder)
+            continue;
+
+        Rig rig ({}, rate, input.getNumChannels(), 512, {});
+        rig.plugin.presets.load (entry);
+        rig.plugin.prepareToPlay (rate, 512);
+        Buffer audio;
+        audio.makeCopyOf (input);
+        rig.run (audio);
+        failed += saveWav (audio, rate, folder.getChildFile (entry.name + ".wav"));
+    }
+
+    return failed;
 }
 
 /** Compares a DAW render against the same run here. */
@@ -135,11 +170,28 @@ int main (int argc, char** argv)
     if (args[0] == "--render")
         return saveRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });
 
+    if (args[0] == "--presets")
+        return savePresets (path (args[1]), path (args[2]), args[3]);
+
     if (args[0] == "--parameters")
     {
         const barulheira::Plugin plugin (noPresets());
         for (const auto* p : plugin.getParameters())
             std::cout << dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID << std::endl;
+        return 0;
+    }
+
+    if (args[0] == "--ranges")
+    {
+        const barulheira::Plugin plugin (noPresets());
+        for (const auto* p : plugin.getParameters())
+        {
+            const auto& parameter = dynamic_cast<const juce::RangedAudioParameter&> (*p);
+            const auto* choice = dynamic_cast<const juce::AudioParameterChoice*> (p);
+            const auto range = parameter.getNormalisableRange();
+            std::cout << parameter.paramID << " " << range.start << " to " << range.end << parameter.getLabel() << ", " << parameter.convertFrom0to1 (parameter.getDefaultValue())
+                      << (choice != nullptr ? " of " + choice->choices.joinIntoString (" | ") : juce::String()) << std::endl;
+        }
         return 0;
     }
 
