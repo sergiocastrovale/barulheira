@@ -15,13 +15,14 @@ public:
     std::function<void (juce::Graphics&, int row, juce::Rectangle<int>)> draw;
     std::function<juce::String (int row)> nameOf;
     std::function<void (int row, juce::Point<int>)> onClick;
+    std::function<void (int row)> onMenu;                       // a right-click. Without it, that is a click
     std::function<void()> onDoubleClick;
 
 private:
     int getNumRows() override                                                   { return count != nullptr ? count() : 0; }
     juce::String getNameForRow (int row) override                               { return nameOf (row); }
     void paintListBoxItem (int row, juce::Graphics&, int width, int height, bool) override;
-    void listBoxItemClicked (int row, const juce::MouseEvent& e) override       { onClick (row, e.getPosition()); }
+    void listBoxItemClicked (int row, const juce::MouseEvent& e) override       { if (onMenu != nullptr && e.mods.isPopupMenu()) onMenu (row); else onClick (row, e.getPosition()); }
     void listBoxItemDoubleClicked (int, const juce::MouseEvent&) override       { if (onDoubleClick != nullptr) onDoubleClick(); }
 };
 }

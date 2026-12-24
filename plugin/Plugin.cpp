@@ -9,7 +9,8 @@ namespace
 {
 namespace property
 {
-const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, tunerReference { "tunerReference" };
+const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, tunerReference { "tunerReference" }, live { "live" },
+                       tempo { "tempo" }, beatsPerBar { "beatsPerBar" }, metronomeLevel { "metronomeLevel" }, studio { "studio" };
 }
 
 ParameterState::ParameterLayout allParameters()
@@ -279,6 +280,11 @@ void Plugin::prepareToPlay (double sampleRate, int maximumBlockSize)
     noiseGate.prepare (sampleRate);
     doubler.prepare (sampleRate, doublerOn > 0.5f, doublerMs);
     limiter.prepare (sampleRate);
+    sumLimiter.prepare (sampleRate);
+    metronome.prepare (sampleRate);
+
+    if (isApp())
+        studio.prepare (sampleRate, block, channels);
 }
 
 void Plugin::reset()
@@ -293,6 +299,9 @@ void Plugin::reset()
 Transport Plugin::readTransport() const
 {
     Transport transport;
+
+    if (isApp())
+        return { tempo.get(), metronome.getBeat(), tempo.metronome };
 
     if (auto* host = getPlayHead())
     {
@@ -316,6 +325,10 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
         buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
 
     auto transport = readTransport();
+    tempo.played = transport.beatsPerMinute;
+
+    if (! isApp() && std::floor (std::exchange (lastBeat, transport.beat)) < std::floor (transport.beat) && transport.playing)
+        ++tempo.beats;
 
     // Hosts may send more samples than announced, so work in chunks that fit the prepared buffers.
     for (int start = 0; start < buffer.getNumSamples(); start += dry.getNumSamples())
@@ -323,7 +336,7 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
         juce::AudioBuffer<float> chunk (buffer.getArrayOfWritePointers(), channels, start,
                                         juce::jmin (dry.getNumSamples(), buffer.getNumSamples() - start));
         processChunk (chunk, transport);
-        transport.beat += chunk.getNumSamples() / getSampleRate() * transport.beatsPerMinute / 60.0;
+        transport.beat = isApp() ? metronome.getBeat() : transport.beat + chunk.getNumSamples() / getSampleRate() * transport.beatsPerMinute / 60.0;
     }
 }
 
@@ -335,6 +348,17 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     // A host can feed us infinity or "not a number". Nothing after this line has to expect that.
     if (! isFinite (chunk))
         chunk.clear();
+
+    if (isApp())
+    {
+        const auto clicks = tempo.metronome.load();
+
+        // A recording starts with the first beat of a bar.
+        if (studio.begin (chunk, clicks) || (clicks && ! clicked))
+            metronome.restart();
+
+        clicked = clicks;
+    }
 
     for (int ch = 0; ch < channels; ++ch)
         dry.copyFrom (ch, 0, chunk, ch, 0, length);
@@ -360,7 +384,7 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
 
     inputMeter.add (chunk);
 
-    if (tuner.open)
+    if (tuner.open || tuner.listening)
         tuner.push (data[0], length);
 
     noiseGate.set (gateOn > 0.5f, gate);
@@ -428,6 +452,9 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
         }
     }
 
+    if (isApp())
+        addTrackAndClicks (chunk, dry);
+
     if (audible.isFading() || audible.current() < 1.0f)
     {
         for (int i = 0; i < length; ++i)
@@ -441,6 +468,39 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     outputMeter.add (chunk);
 }
 
+/** Records what the player hears, and only then adds what is not part of it. */
+void Plugin::addTrackAndClicks (juce::AudioBuffer<float>& chunk, const juce::AudioBuffer<float>& delayedDry)
+{
+    const auto channels = chunk.getNumChannels(), length = chunk.getNumSamples();
+    auto* const* data = chunk.getArrayOfWritePointers();
+
+    const auto hasTrack = studio.end (chunk, delayedDry);
+    const auto level = clicked ? juce::Decibels::decibelsToGain (tempo.levelDb.load(), Tempo::quietestDb) : 0.0f;
+
+    if (metronome.process (data, channels, length, tempo.get(), tempo.beatsPerBar, level))
+        ++tempo.beats;
+
+    // Alone, the guitar has been through a limiter already.
+    sumLimiter.set (limiterOn > 0.5f && (hasTrack || clicked));
+    auto lowest = 1.0f;
+
+    for (int i = 0; i < length; ++i)
+    {
+        auto peak = 0.0f;
+        for (int ch = 0; ch < channels; ++ch)
+            peak = juce::jmax (peak, std::abs (data[ch][i]));
+
+        if (const auto gain = sumLimiter.next (peak); gain < 1.0f)
+        {
+            lowest = juce::jmin (lowest, gain);
+            for (int ch = 0; ch < channels; ++ch)
+                data[ch][i] *= gain;
+        }
+    }
+
+    limiterLight.add (lowest);
+}
+
 //==============================================================================
 juce::AudioProcessorEditor* Plugin::createEditor()
 {
@@ -449,6 +509,8 @@ juce::AudioProcessorEditor* Plugin::createEditor()
 
 float Plugin::getUiScale() const                    { return (float) params.state.getProperty (property::uiScale, 1.0f); }
 void Plugin::setUiScale (float scale)               { params.state.setProperty (property::uiScale, scale, nullptr); }
+bool Plugin::isLive() const                         { return params.state.getProperty (property::live, false); }
+void Plugin::setLive (bool live)                    { params.state.setProperty (property::live, live, nullptr); }
 double Plugin::getTunerReference() const            { return juce::jlimit (430.0, 450.0, (double) params.state.getProperty (property::tunerReference, 440.0)); }
 void Plugin::setTunerReference (double hz)          { params.state.setProperty (property::tunerReference, juce::jlimit (430.0, 450.0, hz), nullptr); }
 
@@ -456,6 +518,14 @@ void Plugin::getStateInformation (juce::MemoryBlock& destination)
 {
     auto state = params.copyState();
     state.setProperty (property::preset, presets.getCurrentPath(), nullptr);
+
+    if (isApp())
+    {
+        state.setProperty (property::tempo, tempo.get(), nullptr);
+        state.setProperty (property::beatsPerBar, tempo.beatsPerBar.load(), nullptr);
+        state.setProperty (property::metronomeLevel, tempo.levelDb.load(), nullptr);
+        state.setProperty (property::studio, studio.getSettings().toText(), nullptr);
+    }
 
     if (const auto xml = state.createXml())
         copyXmlToBinary (*xml, destination);
@@ -496,6 +566,15 @@ void Plugin::setStateInformation (const void* data, int size)
     readBoardFromState();
     presets.setCurrentByPath (params.state.getProperty (property::preset, Presets::defaultName).toString());
     history.clear();
+
+    if (isApp())
+    {
+        const auto& state = params.state;
+        tempo.set (state.getProperty (property::tempo, Tempo::initial));
+        tempo.beatsPerBar = juce::jlimit (Tempo::fewestBeats, Tempo::mostBeats, (int) state.getProperty (property::beatsPerBar, Tempo::initialBeats));
+        tempo.levelDb = juce::jlimit (Tempo::quietestDb, Tempo::loudestDb, (float) state.getProperty (property::metronomeLevel, Tempo::initialDb));
+        studio.setSettings (Studio::Settings::fromText (state.getProperty (property::studio).toString()));
+    }
 }
 }
 

@@ -2,11 +2,14 @@
 
 namespace barulheira
 {
-SectionBar::SectionBar()
-    : buttons { std::make_unique<IconButton> (Icon::pedals, "Pedals", "Pedals"),
-                std::make_unique<IconButton> (Icon::amps, "Amps", "Amps"),
-                std::make_unique<IconButton> (Icon::cabs, "Cabinets", "Cabinets") }
+SectionBar::SectionBar (bool withStudio)
 {
+    buttons.push_back (std::make_unique<IconButton> (Icon::pedals, "Pedals", "Pedals"));
+    buttons.push_back (std::make_unique<IconButton> (Icon::amps, "Amps", "Amps"));
+    buttons.push_back (std::make_unique<IconButton> (Icon::cabs, "Cabinets", "Cabinets"));
+    if (withStudio)
+        buttons.push_back (std::make_unique<IconButton> (Icon::studio, "Studio", "Studio: record, and play along to a track"));
+
     for (size_t i = 0; i < buttons.size(); ++i)
     {
         addAndMakeVisible (*buttons[i]);
@@ -20,6 +23,12 @@ void SectionBar::setSection (Section section)
 {
     for (size_t i = 0; i < buttons.size(); ++i)
         buttons[i]->setToggleState (i == (size_t) section, juce::dontSendNotification);
+}
+
+void SectionBar::setRecording (bool recording)
+{
+    if (hasStudio())
+        buttons.back()->setAlert (recording);
 }
 
 void SectionBar::resized()

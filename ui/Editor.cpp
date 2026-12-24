@@ -3,7 +3,8 @@
 namespace barulheira
 {
 Editor::Editor (Plugin& p)
-    : AudioProcessorEditor (p), strip (p), board (p), rig (p), chain (p), bottom (p), tuner (p), browser (p), plugin (p)
+    : AudioProcessorEditor (p), strip (p), sections (p.isApp()), board (p), rig (p), chain (p), bottom (p), tuner (p), browser (p),
+      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), plugin (p)
 {
     setOpaque (true);
 
@@ -16,8 +17,14 @@ Editor::Editor (Plugin& p)
     content.addChildComponent (rig);
     content.addChildComponent (tuner);
     content.addChildComponent (browser);
+    if (studio != nullptr)
+        content.addChildComponent (*studio);
+    content.addChildComponent (live);
+    content.addAndMakeVisible (liveSwitch);     // above both views
 
     auto area = content.getLocalBounds();
+    live.setBounds (area);
+    liveSwitch.setBounds (232, 6, 46, stripHeight - 12);
     strip.setBounds (area.removeFromTop (stripHeight));
     browser.setBounds (area);
     sections.setBounds (area.removeFromTop (sectionsHeight));
@@ -26,10 +33,13 @@ Editor::Editor (Plugin& p)
     board.setBounds (area);
     rig.setBounds (area);
     tuner.setBounds (area);
+    if (studio != nullptr)
+        studio->setBounds (area);
 
     setLookAndFeel (&look);     // after adding the parts, which only then hear about it
 
-    sections.onChange = [this] (Section section) { setSection (section); };
+    sections.onChange = [this] (Section wanted) { setSection (wanted); };
+    liveSwitch.onClick = [this] { setLive (liveSwitch.getToggleState()); };
     chain.onShow = [this] (const juce::String& id) { show (id); };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
@@ -92,12 +102,15 @@ void Editor::setBrowserOpen (bool open)
 bool Editor::keyPressed (const juce::KeyPress& key)
 {
     const auto isUndo = key == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0);
+    const auto isPlay = key == juce::KeyPress (juce::KeyPress::spaceKey) && studio != nullptr && studio->isVisible();
     const auto isRedo = key == juce::KeyPress ('z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0) || key == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0);
 
-    if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo))
+    if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo && ! isPlay))
         return false;
 
-    if (isUndo)
+    if (isPlay)
+        studio->togglePlay();
+    else if (isUndo)
         plugin.history.undo();
     else
         plugin.history.redo();
@@ -105,16 +118,45 @@ bool Editor::keyPressed (const juce::KeyPress& key)
     return true;
 }
 
-void Editor::setSection (Section section)
+void Editor::setLive (bool wanted)
+{
+    if (wanted)
+    {
+        setTunerOpen (false);
+        setBrowserOpen (false);
+    }
+
+    liveSwitch.setToggleState (wanted, juce::dontSendNotification);
+    live.setOpen (wanted);
+    showPages();
+    refresh();
+
+    if (plugin.isLive() != wanted)
+        plugin.setLive (wanted);
+}
+
+void Editor::setSection (Section wanted)
 {
     if (tuner.isVisible())
         setTunerOpen (false);
 
+    section = wanted;
     sections.setSection (section);
-    board.setVisible (section == Section::pedals);
-    rig.setVisible (section != Section::pedals);
-    if (section != Section::pedals)
+    if (section == Section::amps || section == Section::cabs)
         rig.setSection (section);
+    showPages();
+}
+
+void Editor::showPages()
+{
+    const auto all = ! live.isVisible();
+    for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &chain, &bottom })
+        part->setVisible (all);
+
+    board.setVisible (all && section == Section::pedals);
+    rig.setVisible (all && (section == Section::amps || section == Section::cabs));
+    if (studio != nullptr)
+        studio->setVisible (all && section == Section::studio);
 }
 
 void Editor::show (const juce::String& id)
@@ -137,11 +179,24 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
     chain.update();
     strip.presetBar.update();
     browser.update();
+
+    if (plugin.isLive() != live.isVisible())
+        setLive (plugin.isLive());
+    else if (live.isVisible())
+        live.update();
 }
 
 void Editor::refresh()
 {
     plugin.history.update();
+
+    if (studio != nullptr)
+        studio->refresh();
+
+    if (live.isVisible())
+        return live.refresh();
+
+    sections.setRecording (plugin.studio.isRecording());
     strip.refresh();
     bottom.refresh (tuner.isVisible());
     board.refresh();

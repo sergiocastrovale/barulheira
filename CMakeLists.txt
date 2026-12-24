@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 
-project(Barulheira VERSION 1.1.0 LANGUAGES C CXX)
+project(Barulheira VERSION 1.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -62,6 +62,8 @@ juce_add_binary_data(PresetAssets NAMESPACE PresetAssets HEADER_NAME PresetAsset
     "presets/Pedals Only.json")
 set_target_properties(PresetAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+include(studio/Libraries.cmake)
+
 # All code of the plugin. INTERFACE: compiled into the plugin and into the tests, because
 # JUCE modules are configured per program.
 set(sources
@@ -79,6 +81,9 @@ set(sources
     plugin/History.cpp
     plugin/Plugin.cpp
     plugin/Presets.cpp
+    studio/SoundFiles.cpp
+    studio/Studio.cpp
+    studio/Takes.cpp
     ui/BoardView.cpp
     ui/BottomBar.cpp
     ui/ChainBar.cpp
@@ -86,14 +91,19 @@ set(sources
     ui/Editor.cpp
     ui/Icons.cpp
     ui/IrFolder.cpp
+    ui/LiveView.cpp
     ui/Look.cpp
     ui/PedalView.cpp
+    ui/PitchReader.cpp
     ui/PresetBrowser.cpp
     ui/RigView.cpp
     ui/Rows.cpp
     ui/SectionBar.cpp
+    ui/StudioView.cpp
+    ui/TempoBar.cpp
     ui/TopStrip.cpp
-    ui/TunerView.cpp)
+    ui/TunerView.cpp
+    ui/WaveView.cpp)
 list(TRANSFORM sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
 add_library(BarulheiraCode INTERFACE)
 target_sources(BarulheiraCode INTERFACE ${sources})
@@ -103,8 +113,10 @@ target_compile_definitions(BarulheiraCode INTERFACE
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(BarulheiraCode INTERFACE
+    BarulheiraStudio
     PresetAssets
     UiAssets
+    juce::juce_audio_formats
     juce::juce_audio_processors
     juce::juce_dsp
     juce::juce_recommended_config_flags

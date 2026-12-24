@@ -5,23 +5,26 @@
 namespace barulheira
 {
 /** The pages of the window. */
-enum class Section { pedals, amps, cabs };
+enum class Section { pedals, amps, cabs, studio };
 
-/** Below the header: chooses between pedals, amps and cabinets. */
+/** Below the header: chooses between pedals, amps and cabinets. The app also has the Studio. */
 class SectionBar final : public juce::Component
 {
 public:
-    SectionBar();
+    explicit SectionBar (bool withStudio);
 
     std::function<void (Section)> onChange;
 
     void setSection (Section);
     juce::Button& getButton (Section section)                   { return *buttons[(size_t) section]; }
+    bool hasStudio() const                                      { return buttons.size() > (size_t) Section::studio; }
+    /** Seen from every page. */
+    void setRecording (bool);
 
     void paint (juce::Graphics&) override;
     void resized() override;
 
 private:
-    std::array<std::unique_ptr<IconButton>, 3> buttons;         // in the order of Section
+    std::vector<std::unique_ptr<IconButton>> buttons;           // in the order of Section
 };
 }

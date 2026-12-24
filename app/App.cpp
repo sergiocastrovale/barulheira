@@ -38,6 +38,12 @@ public:
         holder.deviceManager.removeChangeListener (this);
     }
 
+    /** Samples from the output back to the input, as the sound card tells. */
+    static int getDelay (juce::AudioIODevice& device)
+    {
+        return juce::jmax (device.getCurrentBufferSizeSamples(), device.getInputLatencyInSamples() + device.getOutputLatencyInSamples());     // these include the buffer
+    }
+
     juce::String getStatus() const
     {
         auto* device = holder.deviceManager.getCurrentAudioDevice();
@@ -50,10 +56,9 @@ public:
 
         const auto rate = device->getCurrentSampleRate();
         const auto buffer = device->getCurrentBufferSizeSamples();
-        const auto delay = juce::jmax (buffer, device->getInputLatencyInSamples() + device->getOutputLatencyInSamples());     // these include the buffer
 
         return device->getName() + ", " + juce::String (rate / 1000.0, 1) + " kHz, " + juce::String (buffer)
-             + " samples, about " + juce::String (juce::roundToInt (1000.0 * delay / juce::jmax (1.0, rate))) + " ms from string to speaker";
+             + " samples, about " + juce::String (juce::roundToInt (1000.0 * getDelay (*device) / juce::jmax (1.0, rate))) + " ms from string to speaker";
     }
 
     void paint (juce::Graphics& g) override
@@ -83,6 +88,11 @@ private:
         input.setButtonText (muted ? "Input is off" : "Input is on");
         input.setToggleState (! muted, juce::dontSendNotification);
         repaint();
+
+        auto& studio = dynamic_cast<Plugin&> (*holder.processor).studio;
+        auto* device = holder.deviceManager.getCurrentAudioDevice();
+        studio.inputIsOff = muted || device == nullptr || device->getActiveInputChannels().isZero();
+        studio.roundTrip = device != nullptr ? getDelay (*device) : 0;
     }
 
     void showSettings()
@@ -143,6 +153,7 @@ public:
     }
 
     juce::ComponentBoundsConstrainer* getConstrainer() const    { return editor->getConstrainer(); }
+    Editor& getEditor()                                         { return dynamic_cast<Editor&> (*editor); }
     juce::String getStatus() const                              { return bar.getStatus(); }
 
 private:
@@ -246,7 +257,8 @@ struct AppLook final : Look
     }
 };
 
-/** With "--self-test <folder>" it starts with its own settings, saves a picture of itself and the state of the sound card there, and quits. */
+/** With "--self-test <folder>" it starts with its own settings, records for two seconds, saves pictures of itself and the state of
+    the sound card there, and quits. */
 class App final : public juce::JUCEApplication
 {
 public:
@@ -282,7 +294,14 @@ public:
         window->setVisible (true);
 
         if (test != juce::File())
-            juce::Timer::callAfterDelay (3000, [this, test] { finishTest (test); });
+        {
+            juce::Timer::callAfterDelay (1500, [this, test]
+            {
+                getStudio().getTakes().setFolder (test, false);
+                dynamic_cast<Plugin&> (*window->getHolder().processor).record();
+            });
+            juce::Timer::callAfterDelay (3500, [this, test] { finishTest (test); });
+        }
     }
 
     void shutdown() override
@@ -296,7 +315,10 @@ public:
     void systemRequestedQuit() override
     {
         if (window != nullptr)
+        {
             window->getHolder().savePluginState();
+            getStudio().finish();
+        }
 
         // An open dialog has to close first.
         if (juce::ModalComponentManager::getInstance()->cancelAllModalComponents())
@@ -306,6 +328,8 @@ public:
     }
 
 private:
+    Studio& getStudio()     { return dynamic_cast<Plugin&> (*window->getHolder().processor).studio; }
+
     juce::File getTestFolder() const
     {
         const auto words = getCommandLineParameterArray();
@@ -316,12 +340,24 @@ private:
     void finishTest (const juce::File& folder)
     {
         auto& content = window->getContent();
-        const auto picture = folder.getChildFile ("app.png");
-        picture.deleteFile();
-        juce::FileOutputStream stream (picture);
+        auto& editor = content.getEditor();
+        const auto takePicture = [&] (const juce::String& name)
+        {
+            const auto picture = folder.getChildFile (name);
+            picture.deleteFile();
+            juce::FileOutputStream stream (picture);
+            return stream.openedOk() && juce::PNGImageFormat().writeImageToStream (content.createComponentSnapshot (content.getLocalBounds()), stream);
+        };
 
-        const auto saved = stream.openedOk() && juce::PNGImageFormat().writeImageToStream (content.createComponentSnapshot (content.getLocalBounds()), stream)
-                        && folder.getChildFile ("app.txt").replaceWithText (content.getStatus() + "\n");
+        auto saved = takePicture ("app.png");
+        const auto seconds = getStudio().getRecordedSeconds();
+        getStudio().stop();
+        getStudio().wait();
+        editor.setSection (Section::studio);
+        editor.refresh();
+        saved = takePicture ("studio.png") && saved;
+        saved = folder.getChildFile ("app.txt").replaceWithText (content.getStatus() + "\nrecorded " + juce::String (seconds, 2) + " s, " + juce::String (getStudio().getTakes().find().size())
+                                                                 + " recording, " + juce::String (getStudio().roundTrip.load()) + " samples round trip: " + getStudio().getMessage().text + "\n") && saved;
         setApplicationReturnValue (saved ? 0 : 1);
         systemRequestedQuit();
     }

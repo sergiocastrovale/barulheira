@@ -1,0 +1,114 @@
+# Development
+
+How to build and test Barulheira, how the code is organised, and how to add to it. How to install and use it is in the [README](../README.md).
+
+## Build
+
+Needs CMake 3.22 or newer and a C++20 compiler. JUCE, LAME and Signalsmith Stretch are downloaded automatically. The plugin ends up in `build/Barulheira_artefacts/Release/VST3`, the app in `Standalone` next to it.
+
+### macOS
+
+Once: install Apple's command line tools, which bring the compiler and git, and wait until their window says they are done. The full Xcode app is not needed. Then install CMake and Ninja with [Homebrew](https://brew.sh).
+
+```
+xcode-select --install
+```
+```
+brew install cmake ninja
+```
+
+Then build:
+
+```
+git clone https://github.com/sergiocastrovale/barulheira.git
+cd barulheira
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+Install it for your user, and rescan plugins in your DAW:
+
+```
+mkdir -p ~/Library/Audio/Plug-Ins/VST3
+rm -rf ~/Library/Audio/Plug-Ins/VST3/Barulheira.vst3
+cp -R build/Barulheira_artefacts/Release/VST3/Barulheira.vst3 ~/Library/Audio/Plug-Ins/VST3/
+```
+
+The old copy has to go first: macOS may refuse to load a signed program that was overwritten in place. A plugin you built yourself needs no `xattr` command.
+
+The result runs on Apple Silicon and Intel, from macOS 11. To build only for your own Mac, in about half the time, add `-DCMAKE_OSX_ARCHITECTURES=$(uname -m)` to the first `cmake` line.
+
+### Linux
+
+On Debian or Ubuntu, install these first:
+
+```
+sudo apt install libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
+```
+
+Then, in the folder of the repository:
+
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+### Windows
+
+The same two `cmake` commands as on Linux work with the Visual Studio 2022 Build Tools. From WSL, there are scripts:
+
+```
+scripts/win_unlock.sh    # once: allows writing to VST3\Barulheira
+scripts/win_build.sh     # build, test, install
+scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
+```
+
+### Test
+
+`ctest --test-dir build -j 8` measures the plugin: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and the circuits against SPICE.
+
+Speed is measured too, in the tests with "cost" in their name. They need a computer that is doing nothing else.
+
+## Code
+
+| Folder | Content |
+|---|---|
+| `pedals/<name>` | One pedal: sound, panel layout, artwork |
+| `amps/<name>` | One amp, built like a pedal |
+| `core` | What every pedal and amp is built on, the board, cabinets, and shared signal processing |
+| `plugin` | The plugin itself: signal path, presets, saved state |
+| `app` | The window of the app around the same plugin, with the sound card |
+| `studio` | Recordings and the track to play along with |
+| `presets` | The factory presets, one file for each folder |
+| `ui` | The window |
+| `render` | Blender scene that produces the artwork |
+| `tests` | One test program, see `tests/Main.cpp` |
+| `docs` | How to use every pedal, amp and cabinet and what it is based on: part values, sources, checks, open questions |
+
+### How circuits are calculated
+
+`Netlist` turns a schematic into equations, and `MultiSection` in `core/dsp/Section.h` solves them for every sample. Three things make that fast:
+
+- **Zeros are left out.** Most parts of a circuit do not touch each other, so many numbers in the equations are always zero. `core/dsp/Patterns.h` lists where, and the compiler leaves those out. The list is generated. Write it again after a change to a schematic: `BarulheiraTests --patterns > /tmp/Patterns.h && mv /tmp/Patterns.h core/dsp/Patterns.h`, then build again. The test "Patterns" fails if it is out of date. For a circuit that is not in the list, everything is calculated.
+- **Every circuit is compiled twice.** One version is for processors with AVX2 and FMA (Intel since 2013, AMD since 2015), the other for all older ones. The plugin chooses when it starts. They sound the same: the test "Fast circuits" allows a difference of -90 dB. `core/Fast.h` explains how it works. `BarulheiraTests --plain` runs any test with the version for older processors. ARM processors have only one version.
+- **Silent amps rest.** See `core/CircuitStage.h`. If a circuit does something on its own, such as a tremolo, give it a constant named `neverRests`. The tests "at rest" compare every amp with one that never rests.
+
+### Add a pedal
+
+1. Describe the panel in `render/pedals/<name>.json`: size, finish, knobs, toggles, sliders, footswitches. There are four sizes, all equally high: `slim` for one column of knobs, `normal` for two columns or a triangle, `wide` for three or four, and `widest`, as wide as a wide and a slim one, for more. Keep switches out of the rows of knobs.
+2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches, sliders and lights already exist in `ui/assets`.
+3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
+4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
+5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from.
+
+### Add a preset
+
+See [presets.md](presets.md#write-one).
+
+### Add an amp or a cabinet
+
+An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a line in `core/AmpRegistry.cpp`, `docs/amps/<name>.md` and `python3 render/assemble.py <name> /tmp/art` after rendering. See `amps/solnado_100`.
+
+Its JSON lists everything on the front from back to front: cloth, grille, panel, piping, name plate, print. Each `part` is a function in `render/parts.py`. The styles `marshall` and `fender` in `render/heads.py` build whole fronts at once. Switches and lights belong to the picture: `enclosure.png` shows all of them switched off, and `switches.png` has each one switched on. If the knobs do not exist in `ui/assets` yet, render all of their positions with `--parts front knob`. Write names in your own lettering, never with a traced logo. Render one amp at a time: several at once can crash the graphics driver.
+
+A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`.

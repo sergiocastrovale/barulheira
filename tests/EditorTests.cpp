@@ -1,10 +1,11 @@
 // The window: everything in its place at every size, and the mouse does what it should.
 
 #include "Look.h"
-#include "Testing.h"
+#include "AppTesting.h"
 
 using barulheira::AmpRig;
 using barulheira::Editor;
+using barulheira::Part;
 using barulheira::PedalView;
 
 namespace
@@ -91,7 +92,7 @@ void layout()
 
         check (controls["aperto"] == 16 && controls["pelo"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
                    && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["quimera"] == 5 && controls["abismo"] == 5 && controls["enxame"] == 12 && controls["dezena"] == 14
-                   && controls["saudade"] == 6 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
+                   && controls["saudade"] == 7 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
     }
 }
 
@@ -1023,7 +1024,7 @@ void bottomBar()
     check (editor.tuner.isVisible() && bar.tuner.getToggleState(), "the fork opens the tuner");
     bar.tuner.onClick();
     check (! editor.tuner.isVisible() && ! bar.tuner.getToggleState(), "and closes it");
-    check (bar.stereo.getRight() < Editor::baseWidth / 3, "everything stands at the left");
+    check (bar.stereo.getRight() < Editor::baseWidth / 3, "these stand at the left");
 }
 
 /** All choices of a menu that can be clicked, as "Folder/Name". */
@@ -1038,6 +1039,267 @@ void collect (const juce::PopupMenu& menu, const juce::String& path, std::map<ju
         else if (item.action != nullptr)
             found[path + item.text] = item;
     }
+}
+
+const auto choicesOf = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
+
+/** The tempo at the right end of the bottom row. */
+void tempoRow()
+{
+    {
+        // A DAW has its own.
+        barulheira::Plugin plugin (noPresets());
+        Editor editor (plugin);
+        check (editor.studio == nullptr && ! editor.sections.hasStudio(), "no Studio in a DAW");
+        check (editor.bottom.tempo.isVisible() && ! editor.bottom.tempo.tap.isVisible() && ! editor.bottom.tempo.metronome.isVisible() && ! editor.bottom.tempo.number.isEditable(), "in a DAW the tempo is only shown");
+    }
+
+    AppRig rig ({}, 48000.0, 512, {});
+    auto& tempo = rig.plugin.tempo;
+    Editor editor (rig.plugin);
+    auto& bar = editor.bottom.tempo;
+    const auto logo = 0.5f * juce::GlyphArrangement::getStringWidth (barulheira::Look::brand (18.0f), "barulheira");
+    check ((float) bar.getX() > 0.5f * (float) Editor::baseWidth + logo && editor.bottom.getWidth() - bar.getRight() == 20, "tempo, TAP and metronome are at the right, after the name");
+    check (bar.number.getRight() <= bar.tap.getX() && bar.tap.getRight() < bar.metronome.getX() && bar.metronome.getRight() <= bar.getWidth(), "side by side");
+    check (bar.number.getText() == "120.0 BPM", "shows the tempo: " + bar.number.getText());
+
+    const auto type = [&bar] (const juce::String& text)
+    {
+        bar.number.showEditor();
+        bar.number.getCurrentTextEditor()->setText (text, false);
+        bar.number.hideEditor (false);
+        return bar.number.getText();
+    };
+    check (type ("93,5") == "93.5 BPM" && juce::exactlyEqual (tempo.get(), 93.5), "typing sets it, also with a comma");
+    check (type ("") == "93.5 BPM" && type ("0") == "93.5 BPM", "nothing changes nothing");
+    check (type ("999") == "300.0 BPM" && type ("5") == "30.0 BPM", "within its limits");
+
+    type ("100");
+    drag (static_cast<juce::Component&> (bar.number), bar.number, bar.number, { 20.0f, 20.0f }, { 20.0f, -40.0f });
+    checkNear (tempo.get(), 120.0, 0.01, "dragging up makes it faster");
+    bar.tap.onClick();
+    check (juce::exactlyEqual (tempo.get(), 120.0), "one tap does nothing yet");
+
+    bar.metronome.onClick();
+    check (tempo.metronome && bar.metronome.getToggleState(), "the metronome goes on");
+    bar.metronome.onClick();
+    check (! tempo.metronome && ! bar.metronome.getToggleState(), "and off");
+
+    auto choices = choicesOf (bar.createMenu());
+    choices["Beats in a bar/7"].action();
+    choices["Level/-24 dB"].action();
+    choices = choicesOf (bar.createMenu());
+    check (tempo.beatsPerBar == 7 && tempo.levelDb <= -24.0f && choices["Beats in a bar/7"].isTicked && choices["Level/-24 dB"].isTicked && ! choices["Level/-12 dB"].isTicked, "its menu has beats and level");
+}
+
+void liveView()
+{
+    const auto test = [] (barulheira::Plugin& plugin, const juce::String& where)
+    {
+        Editor editor (plugin);
+        auto& live = editor.live;
+        const auto place = editor.liveSwitch.getBounds();
+        juce::Component* gate = nullptr;
+        visitAll (editor.strip, [&gate] (juce::Component& c) { if (c.getTitle() == "Gate") gate = &c; });
+        check (gate != nullptr && editor.getLocalArea (gate, gate->getLocalBounds()).getRight() <= place.getX() && place.getX() - editor.getLocalArea (gate, gate->getLocalBounds()).getRight() < 20
+                   && place.getHeight() > place.getWidth(), "the switch is upright, right beside the gate" + where);
+        visitAll (editor.strip, [&] (juce::Component& c) { if (c.getNumChildComponents() == 0 && &c != &editor.strip) check (! editor.getLocalArea (&c, c.getLocalBounds()).intersects (place), "and covers nothing" + where); });
+
+        const auto flip = [&editor] { editor.liveSwitch.setToggleState (! editor.liveSwitch.getToggleState(), juce::dontSendNotification); editor.liveSwitch.onClick(); };
+        editor.setSection (barulheira::Section::amps);
+        editor.setTunerOpen (true);
+        flip();
+        check (live.isVisible() && live.getBounds() == juce::Rectangle<int> (Editor::baseWidth, Editor::baseHeight) && plugin.isLive(), "it opens the live view" + where);
+        check (! editor.strip.isVisible() && ! editor.rig.isVisible() && ! editor.chain.isVisible() && ! editor.bottom.isVisible() && ! editor.tuner.isVisible(), "and nothing else is there" + where);
+        check (editor.liveSwitch.isVisible() && editor.liveSwitch.getBounds() == place, "but the switch is in the same place" + where);
+        check (plugin.tuner.listening && ! plugin.tuner.open, "the tuner works without silence" + where);
+        check (live.tempo.tap.isVisible() == plugin.isApp() && live.tempo.metronome.isVisible() == plugin.isApp(), "TAP and metronome are for the app" + where);
+
+        // Any number of tiles
+        for (int count = 0; count <= 17; ++count)
+        {
+            auto board = barulheira::Board::everyPedal();
+            board.removeString (AmpRig::id);
+            board.removeRange (juce::jmin (15, count), board.size());
+            plugin.setAmps ({});
+            plugin.setBoard (board);
+            for (int slot = 0; slot < count - 15; ++slot)
+                plugin.setAmp (slot, "fenda_dupla");
+            plugin.dispatchPendingMessages();
+
+            const auto& tiles = live.getTiles();
+            check ((int) tiles.size() == count, juce::String (count) + " tiles" + where);
+
+            for (size_t i = 0; i < tiles.size(); ++i)
+            {
+                check (live.getLocalBounds().contains (tiles[i]->getBounds()) && tiles[i]->getWidth() > 110 && tiles[i]->getHeight() > 60, "a tile is easy to hit, " + juce::String (count) + where);
+                for (auto* other : live.getChildren())
+                    check (other == tiles[i].get() || ! other->getBounds().intersects (tiles[i]->getBounds()), "and covers nothing, " + juce::String (count) + where);
+                if (i > 0)
+                    check (tiles[i]->getY() > tiles[i - 1]->getY() || tiles[i]->getX() > tiles[i - 1]->getX(), "in the order of the signal" + where);
+            }
+        }
+
+        const auto& tile = *live.getTiles().front();
+        const auto isOn = [&] { return *plugin.params.getRawParameterValue (tile.id + "_on") > 0.5f; };
+        const auto before = isOn();
+        live.getTiles().front()->setToggleState (! before, juce::sendNotificationSync);
+        check (isOn() != before, "a tile switches its pedal" + where);
+        live.getTiles().front()->setToggleState (before, juce::sendNotificationSync);
+        check (isOn() == before, "and back" + where);
+
+        const auto preset = plugin.presets.getCurrentPath();
+        live.next.onClick();
+        check (plugin.presets.getCurrentPath() != preset, "the arrows change the preset" + where);
+        plugin.dispatchPendingMessages();
+        check (live.isVisible(), "and the view stays" + where);
+
+        flip();
+        check (! live.isVisible() && editor.strip.isVisible() && editor.rig.isVisible() && editor.chain.isVisible() && ! plugin.isLive() && ! plugin.tuner.listening, "back to the page from before" + where);
+
+        // Projects know it.
+        plugin.setLive (true);
+        juce::MemoryBlock state;
+        plugin.getStateInformation (state);
+        plugin.setLive (false);
+        plugin.setStateInformation (state.getData(), (int) state.getSize());
+        plugin.dispatchPendingMessages();
+        check (live.isVisible() && Editor (plugin).live.isVisible(), "a project opens with its view" + where);
+    };
+
+    {
+        barulheira::Plugin plugin (noPresets());
+        test (plugin, " in a DAW");
+        check (! plugin.tuner.listening, "closing the window ends listening");
+    }
+
+    AppRig rig ({}, 48000.0, 512, {});
+    test (rig.plugin, " in the app");
+}
+
+void studioPage()
+{
+    AppRig rig ({}, 48000.0, 512, {});
+    auto& plugin = rig.plugin;
+    auto& studio = rig.studio();
+    Editor editor (plugin);
+    check (editor.sections.hasStudio() && editor.studio != nullptr, "the app has a Studio");
+    check (editor.sections.getButton (barulheira::Section::studio).getX() > editor.sections.getButton (barulheira::Section::cabs).getX(), "beside the cabinets");
+    editor.sections.getButton (barulheira::Section::studio).onClick();
+    auto& page = *editor.studio;
+    check (page.isVisible() && ! editor.board.isVisible() && ! editor.rig.isVisible() && editor.chain.isVisible() && page.getBounds() == editor.board.getBounds(), "its button opens the page");
+
+    const auto places = [&page] (const juce::String& when)
+    {
+        for (auto* a : page.getChildren())
+            for (auto* b : page.getChildren())
+                if (a->isVisible() && b->isVisible())
+                    check (page.getLocalBounds().contains (a->getBounds()) && (a == b || ! a->getBounds().intersects (b->getBounds())), "everything has its place on the page " + when + ": " + a->getTitle() + a->getName() + ", " + b->getTitle() + b->getName());
+    };
+    const auto play = [&rig] (int blocks) { auto audio = noise (2, 512 * blocks, 0.2f); rig.run (audio); };
+    const auto settle = [&] { studio.wait(); editor.refresh(); };
+
+    editor.refresh();
+    places ("at first");
+    check (page.getTakes().empty() && ! page.playButton.isEnabled() && ! page.mix.isEnabled() && page.record.isEnabled(), "without a track there is nothing to play or to mix");
+
+    page.record.onClick();
+    play (20);
+    editor.refresh();
+    check (studio.isRecording() && page.record.getToggleState() && page.getTakes().empty(), "the red button records");
+    editor.setSection (barulheira::Section::pedals);
+    play (20);
+    editor.refresh();
+    check (studio.isRecording(), "also while another page is open");
+    editor.setSection (barulheira::Section::studio);
+    editor.refresh();
+    check (! page.guitar.getButton (0).isEnabled() && ! page.format.getButton (0).isEnabled(), "what is recorded cannot change now");
+    page.record.onClick();
+    settle();
+    check (! studio.isRecording() && page.getTakes().size() == 1 && page.getStatus() == "Saved", "and stops: " + page.getStatus());
+
+    // Playing it from the list
+    const auto width = 272;
+    const auto centre = [&] (int row, Part part) { return barulheira::StudioView::partBounds (page.getTakes()[(size_t) row], part, width).getCentre(); };
+    check (! barulheira::StudioView::partBounds (page.getTakes()[0], Part::dry, width).intersects (barulheira::StudioView::partBounds (page.getTakes()[0], Part::chain, width)), "a button for each file");
+    page.clickTake (0, { 40, 10 });
+    settle();
+    check (studio.getTrack() != nullptr && studio.getTrack()->file == page.getTakes()[0].file (Part::chain) && studio.isPlaying() && ! page.amps.isVisible(), "a click on the name plays the sound");
+    page.clickTake (0, centre (0, Part::dry));
+    settle();
+    check (studio.getTrack()->file == page.getTakes()[0].file (Part::dry) && page.amps.isVisible() && page.amps.getToggleState() && ! page.mix.isEnabled(), "the other button plays the dry guitar, through the amps");
+    places ("with a dry track");
+    page.amps.onClick();
+    check (! studio.isThroughAmps() && page.mix.isEnabled(), "or not through them");
+    page.togglePlay();
+    check (! studio.isPlaying(), "stops");
+    page.togglePlay();
+    check (studio.isPlaying(), "and goes on");
+    page.togglePlay();
+
+    // On the track
+    auto& wave = page.trackWave;
+    const auto seconds = studio.getTrack()->seconds;
+    const auto at = [&wave, seconds] (double share) { return juce::Point<float> (wave.xOf (share * seconds), 40.0f); };
+    drag (wave, wave, wave, at (0.7), at (0.3));
+    checkNear (studio.getLoop().getStart(), 0.3 * seconds, 0.01, "dragging chooses a part, from here");
+    checkNear (studio.getLoop().getEnd(), 0.7 * seconds, 0.01, "to there");
+    drag (wave, wave, wave, at (0.5), at (0.5));
+    play (1);
+    check (! studio.getLoop().isEmpty() && std::abs (studio.getPosition() - 0.5 * seconds) < 0.02, "a click in it goes there");
+    drag (wave, wave, wave, at (0.9), at (0.9));
+    check (studio.getLoop().isEmpty(), "a click outside ends it");
+    page.level.setValue (-9.0, juce::sendNotificationSync);
+    page.speed.setValue (75.0, juce::sendNotificationSync);
+    settle();
+    check (studio.getSettings().trackDb <= -9.0f && juce::exactlyEqual (studio.getSpeed(), 0.75) && ! studio.isLoading(), "level and speed");
+
+    // What to record
+    page.guitar.getButton (1).onClick();
+    page.format.getButton (1).onClick();
+    page.record.onClick();
+    play (30);
+    page.record.onClick();
+    settle();
+    const auto takes = page.getTakes();
+    check (takes.size() == 2 && ! takes[0].has (Part::dry) && takes[0].file (Part::chain).hasFileExtension ("flac") && takes[0].file (Part::mix).hasFileExtension ("flac"), "chain and mix as FLAC");
+
+    // The menu of a recording
+    auto choices = choicesOf (page.createTakeMenu (1));
+    check (choices.count ("Rename") == 1 && choices.count ("Show in folder") == 1 && choices.count ("Delete/Yes, move all 2 files to the recycle bin") == 1, "rename, show, delete");
+    choices["Rename"].action();
+    check (page.getField().isVisible() && page.getStatus().startsWith ("New name"), "asks for the name");
+    page.getField().setText ("Solo", false);
+    page.finishAsking (true);
+    settle();
+    check (! page.getField().isVisible() && page.getTakes()[1].name == "Solo", "and changes it");
+    choices = choicesOf (page.createTakeMenu (1));
+    choices["Rename"].action();
+    page.getField().setText ("Other", false);
+    page.finishAsking (false);
+    check (page.getTakes()[1].name == "Solo", "Esc keeps the old one");
+    choices["Convert and replace the WAV/MP3 320"].action();
+    settle();
+    check (page.getTakes()[1].name == "Solo" && page.getTakes()[1].file (Part::dry).hasFileExtension ("mp3") && page.getTakes()[1].file (Part::chain).hasFileExtension ("mp3"), "converts all its files, and it keeps its place");
+
+    choices = choicesOf (page.createMenu());
+    for (auto& [text, item] : choices)
+        if (text.startsWith ("Timing"))
+            item.action();
+    page.getField().setText ("-3,5", false);
+    page.finishAsking (true);
+    check (juce::exactlyEqual (studio.getSettings().timingMs, -3.5), "timing in milliseconds");
+
+    // Files from outside
+    check (page.isInterestedInFileDrag ({ "/a/Song.MP3" }) && page.isInterestedInFileDrag ({ "/a/b.opus" }) && ! page.isInterestedInFileDrag ({ "/a/b.txt" }) && ! page.isInterestedInFileDrag ({ "/a.wav", "/b.wav" }), "takes one sound file");
+    page.filesDropped ({ takes[0].file (Part::mix).getFullPathName() }, 0, 0);
+    settle();
+    check (studio.getTrack()->file == takes[0].file (Part::mix) && ! studio.isPlaying(), "a dropped file becomes the track");
+    page.unloadButton.onClick();
+    settle();
+    check (studio.getTrack() == nullptr && ! page.playButton.isEnabled(), "and goes again");
+    studio.inputIsOff = true;
+    check (page.getStatus().startsWith ("The input is off"), "tells why there is nothing to hear");
 }
 
 void presetMenus()
@@ -1288,6 +1550,9 @@ void editorChecks (double)
     sections();
     rowButtons();
     bottomBar();
+    tempoRow();
+    liveView();
+    studioPage();
     presetMenus();
     presetBrowser();
     undoAndCompare();
@@ -1308,14 +1573,108 @@ std::vector<TestGroup> editorTests()
     return { { "Editor", {}, editorChecks } };
 }
 
-int saveScreenshots (const juce::File& folder)
+/** The pages that only the app has, and the live view. */
+static bool saveAppScreenshots (const juce::File& folder)
+{
+    auto ok = true;
+    const auto name = [] (const char* page, float scale) { return juce::String (page) + "_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"; };
+
+    AppRig rig ({}, 48000.0, 512, { { "output", -8.0f }, { "gate_on", 1.0f } });
+    auto& plugin = rig.plugin;
+    auto& studio = rig.studio();
+    plugin.presets.load (*plugin.presets.find ("Heavy/Djent Machine"));
+    plugin.prepareToPlay (48000.0, 512);
+    const auto song = chords();
+    const auto play = [&] (double seconds)
+    {
+        auto audio = song;
+        audio.applyGain (0.8f);
+        rig.run (audio, 0, (int) (seconds * 48000.0));
+    };
+
+    {
+        Editor editor (plugin);
+        ok = savePng (editor, folder.getChildFile ("app_board.png")) && ok;
+        editor.setSection (barulheira::Section::studio);
+        editor.refresh();
+        ok = savePng (editor, folder.getChildFile ("studio_empty.png")) && ok;
+    }
+
+    for (const auto format : { barulheira::sound_files::Format::wav, barulheira::sound_files::Format::flac, barulheira::sound_files::Format::mp3 })
+    {
+        rig.set ([format] (auto& s) { s.format = format; s.guitar = format == barulheira::sound_files::Format::mp3 ? barulheira::Studio::Guitar::chain : barulheira::Studio::Guitar::both; });
+        plugin.record();
+        play (2.0);
+        studio.stop();
+        studio.wait();
+        rig.loadTrack (song, 48000.0, "Backing track in E minor.wav");
+    }
+
+    rig.set ([] (auto& s) { s = {}; s.trackDb = -3.0f; });
+    studio.setLoop ({ 1.2, 2.6 });
+    studio.play();
+
+    for (const auto scale : { 0.5f, 1.0f, 1.5f })
+    {
+        plugin.setUiScale (scale);
+        Editor editor (plugin);
+        editor.setSection (barulheira::Section::studio);
+        play (3.0);
+        plugin.record();
+        play (2.5);
+        editor.refresh();
+        ok = savePng (editor, folder.getChildFile (name ("studio", scale))) && ok;
+        studio.stop();
+        studio.wait();
+        studio.play();
+        plugin.tempo.metronome = true;
+
+        for (const auto& [page, preset] : { std::pair ("live_few", "Heavy/Djent Machine"), { "live_many", "" } })
+        {
+            if (preset[0] != 0)
+            {
+                plugin.presets.load (*plugin.presets.find (preset));
+            }
+            else
+            {
+                plugin.setBoard (barulheira::Board::everyPedal());
+                plugin.setAmp (1, "fenda_dupla");
+                for (const auto* id : { "aperto", "pelo", "saudade", "neblina", "dezena", "turbina" })
+                    plugin.params.getParameter (juce::String (id) + "_on")->setValueNotifyingHost (1.0f);
+            }
+
+            plugin.dispatchPendingMessages();
+            editor.setLive (true);
+            auto note = sine (48000.0, 2, 1.0, 110.4, -14.0);
+            rig.run (note);
+            for (int i = 0; i < 4; ++i)
+                editor.refresh();
+            ok = savePng (editor, folder.getChildFile (name (page, scale))) && ok;
+            editor.setLive (false);
+        }
+
+        plugin.presets.load (*plugin.presets.find ("Heavy/Djent Machine"));
+        plugin.dispatchPendingMessages();
+        plugin.tempo.metronome = false;
+    }
+
+    return ok;
+}
+
+int saveScreenshots (const juce::File& folder, bool onlyApp)
 {
     folder.createDirectory();
-    auto ok = true;
+    auto ok = saveAppScreenshots (folder);
+
+    if (onlyApp)
+        return ok ? 0 : 1;
 
     // Something to see on the meters.
-    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "output", -14.0f }, { "limiter", 1.0f } });
+    AppRig rig ({}, 48000.0, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "output", -14.0f }, { "limiter", 1.0f } });
     auto& plugin = rig.plugin;
+    plugin.setAmps (AmpRig::ofNewProject());
+    plugin.setBoard (barulheira::Plugin (noPresets()).getBoard().getOrder());
+    plugin.prepareToPlay (48000.0, 512);
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
     for (const auto scale : { 0.5f, 1.0f, 1.5f })

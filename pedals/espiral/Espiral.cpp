@@ -1,6 +1,7 @@
 #include "Espiral.h"
 #include "EspiralAssets.h"
 #include "EspiralLayout.h"
+#include "NoteLength.h"
 
 namespace barulheira
 {
@@ -22,18 +23,6 @@ PedalType Espiral::type()
                  p.onOff     ("sync",  "Sync",  false);
              },
              [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Espiral> (state); } };
-}
-
-double Espiral::nearestNote (double beats)
-{
-    auto best = 1.0;
-
-    for (auto note = 1.0 / 32.0; note < 100.0; note *= 2.0)
-        for (const auto length : { note, 1.5 * note })
-            if (std::abs (std::log (length / beats)) < std::abs (std::log (best / beats)))
-                best = length;
-
-    return best;
 }
 
 Phaser::Settings Espiral::settings() const

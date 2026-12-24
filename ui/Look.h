@@ -26,7 +26,7 @@ public:
     juce::Label* createSliderTextBox (juce::Slider&) override;
     juce::Font getSliderPopupFont (juce::Slider&) override      { return label (17.0f); }
     juce::Font getPopupMenuFont() override                      { return label (17.0f); }
-    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 34 ? 21.0f : 15.0f); }
+    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 50 ? 30.0f : height > 34 ? 21.0f : 15.0f); }
     void drawPopupMenuSectionHeader (juce::Graphics&, const juce::Rectangle<int>&, const juce::String&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool highlighted, bool down) override;
     void drawTooltip (juce::Graphics&, const juce::String&, int width, int height) override;

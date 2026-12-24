@@ -15,7 +15,8 @@
     { "id": "feedback", "label": "FEEDBACK", "x": 1.9, "y": 5.5 }
   ],
   "toggles": [
-    { "id": "mod", "label": "MOD", "x": -0.2, "y": 0.25, "label_dx": 0.2, "label_dy": -1.2, "positions": ["ON", "", "OFF"] }
+    { "id": "mod", "label": "MOD", "x": -1.9, "y": 0.25, "label_dx": 0.2, "label_dy": -1.2, "positions": ["ON", "", "OFF"] },
+    { "id": "sync", "label": "SYNC", "x": 1.5, "y": 0.25, "label_dx": 0.2, "label_dy": -1.2, "positions": ["ON", "", "OFF"] }
   ],
   "switches": [
     { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.65, "led_y": -4.0 }

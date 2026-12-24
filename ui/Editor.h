@@ -3,9 +3,11 @@
 #include "BoardView.h"
 #include "BottomBar.h"
 #include "ChainBar.h"
+#include "LiveView.h"
 #include "PresetBrowser.h"
 #include "RigView.h"
 #include "SectionBar.h"
+#include "StudioView.h"
 #include "TopStrip.h"
 #include "TunerView.h"
 
@@ -28,10 +30,12 @@ public:
     void paint (juce::Graphics&) override;
 
     void setTunerOpen (bool);
-    /** Shows pedals, amps or cabinets. Closes the tuner, which would cover them. */
+    /** From all controls to the view for the stage, and back. */
+    void setLive (bool);
+    /** Shows pedals, amps, cabinets or the Studio. Closes the tuner, which would cover them. */
     void setSection (Section);
     void setBrowserOpen (bool);
-    /** Undo and redo, in the app. A DAW has these keys for itself. */
+    /** Undo, redo, and space to play in the Studio, in the app. A DAW has these keys for itself. */
     bool keyPressed (const juce::KeyPress&) override;
     /** Goes to the page with this pedal and scrolls to it, or to the tab of an amp if it is that of a slot. */
     void show (const juce::String& id);
@@ -47,15 +51,20 @@ public:
     BottomBar bottom;
     TunerView tuner;
     PresetBrowser browser;
+    std::unique_ptr<StudioView> studio;                 // only in the app
+    LiveView live;
+    LiveSwitch liveSwitch;
 
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void timerCallback() override                       { refresh(); }
+    void showPages();
 
     Plugin& plugin;
     Look look;
     juce::Component content;
     juce::TooltipWindow tooltips { &content, 700 };
+    Section section = Section::pedals;
     bool ready = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Editor)

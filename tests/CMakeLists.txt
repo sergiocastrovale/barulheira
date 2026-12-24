@@ -1,5 +1,5 @@
 juce_add_console_app(BarulheiraTests PRODUCT_NAME BarulheiraTests)
-target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp EditorTests.cpp PatternTests.cpp)
+target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp StudioTests.cpp EditorTests.cpp PatternTests.cpp)
 target_link_libraries(BarulheiraTests PRIVATE BarulheiraCode juce::juce_audio_formats)
 target_compile_definitions(BarulheiraTests PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 
@@ -9,7 +9,7 @@ function(barulheira_add_test group)
     foreach(rate ${ARGN})
         add_test(NAME "${group} ${rate}" COMMAND BarulheiraTests "${group}" ${rate})
     endforeach()
-    if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64" AND NOT group MATCHES "Cabinet|Board|Strip|Tuner")
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64" AND NOT group MATCHES "Cabinet|Board|Strip|Tuner|Tempo|Studio")
         add_test(NAME "${group} plain" COMMAND BarulheiraTests --plain "${group}" 48000)
     endif()
 endfunction()
@@ -42,15 +42,17 @@ barulheira_add_test("Amps"   44100 48000 96000 192000)
 barulheira_add_test("Board"  44100 48000 96000 192000)
 barulheira_add_test("Strip"  44100 48000 96000 192000)
 barulheira_add_test("Tuner"  44100 48000 96000 192000)
+barulheira_add_test("Tempo"  44100 48000 96000 192000)
+barulheira_add_test("Studio" 44100 48000 96000 192000)
 
 foreach(group "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
-              "Plugin" "Presets" "Old projects" "History" "Preset levels" "Preset levels Clean" "Preset levels Dirty" "Preset levels Rhythm" "Preset levels Heavy" "Preset levels Lead"
+              "Plugin" "Sound files" "Takes" "Presets" "Old projects" "History" "Preset levels" "Preset levels Clean" "Preset levels Dirty" "Preset levels Rhythm" "Preset levels Heavy" "Preset levels Lead"
               "Preset levels Ambient" "Preset levels Weird" "Preset levels Bass" "Preset levels Pedals Only" "Editor")
     add_test(NAME "${group}" COMMAND BarulheiraTests "${group}")
 endforeach()
 
 # Speed can only be measured while nothing else is running.
-foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Neblina" "Feitio" "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Amps" "Board")
+foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Neblina" "Feitio" "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Amps" "Board" "Studio")
     add_test(NAME "${group} cost" COMMAND BarulheiraTests "${group} cost")
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()

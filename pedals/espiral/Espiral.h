@@ -14,9 +14,6 @@ public:
 
     PedalLayout createLayout() override;
 
-    /** The note length closest to a time, in beats. Dotted notes count too. */
-    static double nearestNote (double beats);
-
 private:
     void prepareEffect() override               { phaser.prepare (sampleRate); }
     void processEffect (juce::AudioBuffer<float>&) override;

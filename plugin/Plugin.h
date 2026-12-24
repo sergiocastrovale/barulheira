@@ -3,9 +3,12 @@
 #include "Board.h"
 #include "History.h"
 #include "Presets.h"
+#include "Tempo.h"
 #include "dsp/Doubler.h"
 #include "dsp/Limiter.h"
+#include "dsp/Metronome.h"
 #include "dsp/NoiseGate.h"
+#include "studio/Studio.h"
 
 namespace barulheira
 {
@@ -43,6 +46,7 @@ class TunerFeed
 {
 public:
     std::atomic<bool> open { false };           // while open, the plugin is silent
+    std::atomic<bool> listening { false };      // the same signal, but the sound goes on
 
     void push (const float* samples, int count);
     /** Returns how many samples were copied. */
@@ -54,7 +58,8 @@ private:
 };
 
 //==============================================================================
-/** The plugin: input level, gate, pedalboard with amps, doubler, output level, limiter. */
+/** The plugin: input level, gate, pedalboard with amps, doubler, output level, limiter. The app adds what a DAW has already:
+    a tempo with a metronome, and the Studio. */
 class Plugin final : public juce::AudioProcessor,
                      public juce::ChangeBroadcaster     // when the board or the preset changed
 {
@@ -66,7 +71,12 @@ public:
     LevelMeter inputMeter, outputMeter;
     LimiterLight limiterLight;
     TunerFeed tuner;
+    Tempo tempo;
+    Studio studio { presets.getFolder().getChildFile ("Recordings folder.txt") };
     History history { *this };
+
+    /** The app, and not a plugin in a DAW. */
+    bool isApp() const                                          { return wrapperType == wrapperType_Standalone; }
 
     const Board& getBoard() const                               { return board; }
     /** Pedals and the place of the amps, first to last. Without that place, all amps go. */
@@ -90,8 +100,13 @@ public:
 
     float getUiScale() const;
     void setUiScale (float);
+    bool isLive() const;                                        // which view is open
+    void setLive (bool);
     double getTunerReference() const;                           // Hz of the A above middle C
     void setTunerReference (double);
+
+    /** Records with the name of the preset. */
+    void record()                                               { studio.record (presets.getCurrentName(), getLatencySamples(), mono > 0.5f || getTotalNumOutputChannels() < 2); }
 
     //==============================================================================
     void prepareToPlay (double sampleRate, int maximumBlockSize) override;
@@ -121,6 +136,8 @@ public:
 
 private:
     void processChunk (juce::AudioBuffer<float>&, const Transport&);
+    void addTrackAndClicks (juce::AudioBuffer<float>&, const juce::AudioBuffer<float>& dry);
+    /** Of the DAW, or our own in the app. */
     Transport readTransport() const;
     void addMissingParameters (juce::XmlElement&) const;
     void readBoardFromState();
@@ -147,7 +164,10 @@ private:
     dsp::SmoothedSwitch monoSwitch, effectOn, audible;
     dsp::NoiseGate noiseGate { { 0.050, 0.060 } };
     dsp::Doubler doubler;
-    dsp::Limiter limiter;
+    dsp::Limiter limiter, sumLimiter;                           // the second one also holds the track and the metronome
+    dsp::Metronome metronome;
+    double lastBeat = 0.0;                                      // of the DAW
+    bool clicked = false;                                       // the metronome was on in the last block
 
     juce::AudioBuffer<float> dry;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };

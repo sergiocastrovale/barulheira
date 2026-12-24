@@ -7,7 +7,7 @@ namespace
 constexpr double inTuneCents = 2.0;
 }
 
-TunerView::TunerView (Plugin& p) : plugin (p)
+TunerView::TunerView (Plugin& p) : plugin (p), pitch (p)
 {
     setTitle ("Tuner");
 
@@ -31,11 +31,9 @@ TunerView::~TunerView()
 
 void TunerView::setOpen (bool open)
 {
-    // Sound from the last time is of no use.
-    while (open && ! plugin.tuner.open && plugin.tuner.pull (samples.data(), (int) samples.size()) > 0) {}
+    if (open && ! plugin.tuner.open)
+        pitch.start();
 
-    hz = 0.0;
-    detectorRate = 0.0;
     plugin.tuner.open = open;
     setVisible (open);
 }
@@ -56,39 +54,7 @@ TunerView::Note TunerView::noteFor (double frequency, double reference)
 
 void TunerView::refresh()
 {
-    if (! isVisible())
-        return;
-
-    if (const auto rate = plugin.getSampleRate(); rate > 0.0 && ! juce::exactlyEqual (rate, detectorRate))
-    {
-        detectorRate = rate;
-        detector.prepare (rate);
-    }
-
-    if (detectorRate <= 0.0)
-        return;
-
-    while (const auto count = plugin.tuner.pull (samples.data(), (int) samples.size()))
-        detector.push (samples.data(), count);
-
-    if (++ticks % 2 != 0)
-        return;
-
-    const auto before = hz;
-
-    if (const auto pitch = detector.detect())
-    {
-        // Follow a new note at once, and calm down small wobbles of the same one.
-        const auto sameNote = hz > 0.0 && std::abs (std::log2 (pitch->hz / hz)) < 0.03;
-        hz = sameNote ? hz + 0.35 * (pitch->hz - hz) : pitch->hz;
-        silentTicks = 0;
-    }
-    else if (++silentTicks > 12)
-    {
-        hz = 0.0;
-    }
-
-    if (! juce::exactlyEqual (before, hz))
+    if (isVisible() && pitch.refresh())
         repaint();
 }
 
@@ -107,6 +73,7 @@ void TunerView::paint (juce::Graphics& g)
     const auto area = getLocalBounds().toFloat();
     const auto centre = area.getCentreX();
     const auto reference = plugin.getTunerReference();
+    const auto hz = pitch.getHz();
     const auto active = hz > 0.0;
     const auto note = active ? noteFor (hz, reference) : Note { "-", 0, 0.0 };
     const auto inTune = active && std::abs (note.cents) <= inTuneCents;

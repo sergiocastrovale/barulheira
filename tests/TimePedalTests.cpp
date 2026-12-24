@@ -5,6 +5,7 @@
 #include "Espiral.h"
 #include "Feitio.h"
 #include "EnxameCircuit.h"
+#include "NoteLength.h"
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
 #include "TurbinaCircuit.h"
@@ -385,7 +386,7 @@ void espiralChecks (double rate)
         Rig rig ("espiral", rate, 1, 480, { { "rate", 48.0f }, { "depth", 80.0f }, { "res", 0.0f }, { "stage", 0.0f }, { "sync", 1.0f } });
         auto audio = sine (rate, 1, 9.0, 700.0, -12.0);
         runInSong (rig, song, audio);
-        const auto cycle = Espiral::nearestNote (Phaser::cycleSeconds (0.48f) * 2.0) / 2.0;
+        const auto cycle = barulheira::nearestNote (Phaser::cycleSeconds (0.48f) * 2.0) / 2.0;
         checkNear (cycle, 2.0, 1.0e-9, "1.95 s at 120 beats per minute become a bar");
 
         // Seconds in the song where a bar begins.
@@ -419,7 +420,7 @@ void espiralNumbers (double)
     checkNear (Phaser::feedback (0.80f), 0.63, 0.06, "feedback of the resonant 4-stage recording");
 
     for (const auto& [beats, note] : { std::pair (3.9, 4.0), { 1.1, 1.0 }, { 0.77, 0.75 }, { 0.4, 0.375 }, { 11.0, 12.0 } })
-        checkNear (Espiral::nearestNote (beats), note, 1.0e-9, "note closest to " + juce::String (beats) + " beats");
+        checkNear (barulheira::nearestNote (beats), note, 1.0e-9, "note closest to " + juce::String (beats) + " beats");
 }
 
 //==============================================================================
@@ -560,6 +561,19 @@ void saudadeChecks (double rate)
         addBurst (audio, rate, 0.1, 700.0, 0.02, 0.3f);
         rig.run (audio);
         checkNear (1000.0 * (centre (audio, rate, 0.0, 0.8) - 0.11) - 1000.0 * rig.plugin.getLatencySamples() / rate, milliseconds, 1.5, "delay of saudade in ms at " + juce::String (knob) + "%" + at (rate));
+    }
+
+    // SYNC: the closest note of the song that the pedal can reach. Without a tempo, the knob counts.
+    for (const auto& [knob, tempo, milliseconds] : { std::tuple (50.0f, 120.0, 250.0), { 50.0f, 100.0, 300.0 }, { 60.0f, 80.0, 375.0 }, { 100.0f, 60.0, 500.0 }, { 0.0f, 240.0, 31.25 }, { 50.0f, 0.0, 290.0 } })
+    {
+        Rig rig ("saudade", rate, 2, 512, { { "delay", knob }, { "blend", 100.0f }, { "feedback", 0.0f }, { "sync", 1.0f } });
+        Song song;
+        song.tempo = tempo;
+        auto audio = quiet (rate, 0.9);
+        addBurst (audio, rate, 0.2, 700.0, 0.02, 0.3f);
+        runInSong (rig, song, audio);
+        checkNear (1000.0 * (centre (audio, rate, 0.1, 0.9) - 0.21) - 1000.0 * rig.plugin.getLatencySamples() / rate, milliseconds, 1.5,
+                   "delay of saudade in ms at " + juce::String (knob) + "% and " + juce::String (tempo) + " BPM" + at (rate));
     }
 
     // Repeats: louder with more feedback, and without end at the end of the knob, but never beyond the supply.

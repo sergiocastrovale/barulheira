@@ -48,7 +48,8 @@ std::vector<TestGroup> ampTests();
 std::vector<TestGroup> ampCircuitTests();
 std::vector<TestGroup> editorTests();
 std::vector<TestGroup> patternTests();
-int saveScreenshots (const juce::File& folder);
+std::vector<TestGroup> studioTests();
+int saveScreenshots (const juce::File& folder, bool onlyApp);
 int printPatterns();
 
 namespace
@@ -175,7 +176,7 @@ int main (int argc, char** argv)
         return printPatterns();
 
     if (args[0] == "--screenshot")
-        return saveScreenshots (path (args[1]));
+        return saveScreenshots (path (args[1]), args[2] == "app");
 
     if (args[0] == "--compare")
         return compareRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });
@@ -208,7 +209,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), editorTests(), patternTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), editorTests(), patternTests() })
     {
         for (const auto& group : groups)
         {

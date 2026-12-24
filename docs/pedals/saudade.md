@@ -10,12 +10,14 @@ Use it for a warm echo that stays behind your playing, a short doubling, or repe
 - **Blend:** 25 to 40% keeps the echo behind you. 100% is echo only.
 - **Feedback:** near the end it feeds itself and grows louder. Turn it back down, or play the Delay knob: it bends the pitch.
 - **Mod:** adds a slow chorus to the repeats.
+- **Sync:** makes the delay the closest note length at the tempo of the song, so the repeats fall into the rhythm. In the app that is the tempo in the bottom row.
 
 | To get | Delay | Blend | Feedback | Mod | Factory preset |
 |---|---|---|---|---|---|
 | Warm echo | 350 ms | 38% | 58% | on | Old Echo |
 | Doubling | 80 ms | 40% | 0% | off | |
 | Runaway repeats | to taste | 50% | near 100% | to taste | |
+| Dotted eighths at 120 BPM | 375 ms, Sync on | 45% | 40% | off | |
 
 ## 1. Exact model
 
@@ -172,6 +174,7 @@ Howard Davis wrote a calibration procedure for the Deluxe Memory Man in 1978. Da
 | Blend | clean to delayed | linear crossfade | manual; 10 kΩ linear in the Deluxe Memory Man |
 | Feedback | none to self-oscillation | 10 kΩ audio | manual; pot from the Deluxe Memory Man |
 | Mod | on/off | fixed speed and depth | manual |
+| Sync | none | Delay jumps to the closest note, dotted ones included, that is between 30 and 550 ms | ours: the Memory Toy has no tempo |
 
 Internal trimmers of the Memory Toy, as worked out by owners [4]:
 
@@ -191,6 +194,7 @@ The Toy has no input level knob and no choice between chorus and vibrato.
 |---|---|
 | `pedals/saudade/SaudadeCircuit.h` | The circuit, part by part |
 | `pedals/saudade/Saudade.cpp` | Knobs, defaults, layout |
+| `core/NoteLength.h` | The closest note for Sync |
 | `core/dsp/BucketBrigade.h` | The delay chips |
 | `core/CircuitStage.h`, `core/dsp/Netlist.h`, `core/dsp/Section.h` | Oversampling and the equations of the circuit |
 
@@ -245,6 +249,7 @@ Before the chips the sheet asks for a flat response to 900 Hz, about +2.5 dB at 
 | | Result |
 |---|---|
 | Delay at 0 / 50 / 100 % | 30 / 290 / 550 ms, within 1.5 ms |
+| Delay with Sync | on the note, within 1.5 ms. Without a tempo as without Sync |
 | Feedback at half | dies away |
 | Feedback where it starts to oscillate | about 91 % (at 186 ms) |
 | Everything that is neither the note nor a harmonic, 300 Hz to 1 kHz at 0.8 V | -74 dB |

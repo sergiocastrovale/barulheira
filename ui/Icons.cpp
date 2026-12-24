@@ -84,6 +84,38 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
         case Icon::fullStar:
             (icon == Icon::star ? lines : dots).addStar ({ 12.0f, 12.8f }, 5, 4.9f, 11.0f);
             break;
+
+        case Icon::studio:      // a wave
+            for (const auto& [x, half] : { std::pair (2.5f, 2.0f), { 6.3f, 6.0f }, { 10.1f, 10.0f }, { 13.9f, 4.5f }, { 17.7f, 8.0f }, { 21.5f, 2.5f } })
+                line (x, 12.0f - half, x, 12.0f + half);
+            break;
+
+        case Icon::metronome:
+            lines.startNewSubPath (8.5f, 2.0f);
+            lines.lineTo (15.5f, 2.0f);
+            lines.lineTo (20.0f, 21.5f);
+            lines.lineTo (4.0f, 21.5f);
+            lines.closeSubPath();
+            line (5.4f, 16.0f, 18.6f, 16.0f);
+            line (12.0f, 16.0f, 18.5f, 5.0f);
+            break;
+
+        case Icon::record:
+            dot (12.0f, 12.0f, 8.0f);
+            break;
+
+        case Icon::play:
+            dots.addTriangle (6.0f, 3.0f, 6.0f, 21.0f, 21.0f, 12.0f);
+            break;
+
+        case Icon::stop:
+            dots.addRoundedRectangle (5.0f, 5.0f, 14.0f, 14.0f, 1.5f);
+            break;
+
+        case Icon::toStart:
+            dots.addTriangle (20.0f, 4.0f, 20.0f, 20.0f, 7.0f, 12.0f);
+            line (4.5f, 4.5f, 4.5f, 19.5f);
+            break;
     }
 
     const auto place = juce::AffineTransform::scale (area.getWidth() / 24.0f, area.getHeight() / 24.0f).translated (area.getX(), area.getY());
@@ -97,6 +129,26 @@ IconButton::IconButton (Icon i, const juce::String& name, const juce::String& to
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
+void IconButton::setIcon (Icon wanted)
+{
+    if (std::exchange (icon, wanted) != wanted)
+        repaint();
+}
+
+void IconButton::setAlert (bool wanted)
+{
+    if (std::exchange (alert, wanted) != wanted)
+        repaint();
+}
+
+void IconButton::mouseDown (const juce::MouseEvent& e)
+{
+    if (onMenu != nullptr && e.mods.isPopupMenu())
+        onMenu();
+    else
+        juce::Button::mouseDown (e);
+}
+
 void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
     const auto area = getLocalBounds().toFloat();
@@ -107,7 +159,7 @@ void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
         g.fillRoundedRectangle (area.reduced (2.0f), 5.0f);
     }
 
-    g.setColour ((getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim).withMultipliedAlpha (isEnabled() ? 1.0f : 0.35f));
+    g.setColour ((alert ? colour::bad : getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim).withMultipliedAlpha (isEnabled() ? 1.0f : 0.35f));
     const auto size = juce::jmin (area.getWidth(), area.getHeight()) - 12.0f;
     drawIcon (g, icon == Icon::star && getToggleState() ? Icon::fullStar : icon, area.withSizeKeepingCentre (size, size));
 }

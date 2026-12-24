@@ -1,8 +1,7 @@
 #pragma once
 
 #include "Look.h"
-#include "Plugin.h"
-#include "dsp/PitchDetector.h"
+#include "PitchReader.h"
 
 namespace barulheira
 {
@@ -29,10 +28,7 @@ private:
     void changeReference (double step);
 
     Plugin& plugin;
-    dsp::PitchDetector detector;
-    std::vector<float> samples = std::vector<float> (8192);
-    double detectorRate = 0.0, hz = 0.0;
-    int ticks = 0, silentTicks = 0;
+    PitchReader pitch;
     juce::TextButton lower { "-" }, higher { "+" }, close { "Close" };
 };
 }

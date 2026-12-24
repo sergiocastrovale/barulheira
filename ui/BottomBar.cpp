@@ -3,7 +3,7 @@
 namespace barulheira
 {
 BottomBar::BottomBar (Plugin& p)
-    : plugin (p), attachment (*p.params.getParameter ("mono"), [this] (float value)
+    : tempo (p), plugin (p), attachment (*p.params.getParameter ("mono"), [this] (float value)
       {
           mono.setToggleState (value > 0.5f, juce::dontSendNotification);
           stereo.setToggleState (value <= 0.5f, juce::dontSendNotification);
@@ -11,6 +11,7 @@ BottomBar::BottomBar (Plugin& p)
 {
     for (auto* button : { &tuner, &mono, &stereo })
         addAndMakeVisible (button);
+    addAndMakeVisible (tempo);
 
     tuner.onClick  = [this] { if (onTuner) onTuner(); };
     mono.onClick   = [this] { attachment.setValueAsCompleteGesture (1.0f); };
@@ -21,6 +22,7 @@ BottomBar::BottomBar (Plugin& p)
 void BottomBar::refresh (bool tunerIsOpen)
 {
     tuner.setToggleState (tunerIsOpen, juce::dontSendNotification);
+    tempo.refresh();
 
     // The choice makes no sense on a mono track.
     const auto possible = plugin.getTotalNumOutputChannels() > 1;
@@ -38,6 +40,7 @@ void BottomBar::resized()
     row.removeFromLeft (12);
     mono.setBounds (row.removeFromLeft (44));
     stereo.setBounds (row.removeFromLeft (44));
+    tempo.setBounds (row.removeFromRight (TempoBar::widthFor (row.getHeight(), plugin.isApp())));
 }
 
 void BottomBar::paint (juce::Graphics& g)

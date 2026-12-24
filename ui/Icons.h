@@ -4,7 +4,7 @@
 
 namespace barulheira
 {
-enum class Icon { pedals, amps, cabs, tuner, mono, stereo, eye, undo, redo, star, fullStar };
+enum class Icon { pedals, amps, cabs, tuner, mono, stereo, eye, undo, redo, star, fullStar, studio, metronome, record, play, stop, toStart };
 
 /** Draws an icon as lines in the current colour. */
 void drawIcon (juce::Graphics&, Icon, juce::Rectangle<float> area);
@@ -15,9 +15,17 @@ class IconButton final : public juce::Button
 public:
     IconButton (Icon, const juce::String& name, const juce::String& tooltip);
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    void mouseDown (const juce::MouseEvent&) override;
+
+    void setIcon (Icon);
+    /** Red, whether it is on or not. */
+    void setAlert (bool);
+
+    std::function<void()> onMenu;                               // a right-click, if there is something for it
 
 private:
-    const Icon icon;
+    Icon icon;
+    bool alert = false;
 };
 
 /** A round button with a chevron, for going to what is before (-1) or after (1). */

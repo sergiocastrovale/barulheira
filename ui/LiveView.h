@@ -1,0 +1,74 @@
+#pragma once
+
+#include "PitchReader.h"
+#include "TempoBar.h"
+#include "TopStrip.h"
+
+namespace barulheira
+{
+/** The lever that goes from the normal view to the live view and back. It has the same place in both. */
+class LiveSwitch final : public juce::Button
+{
+public:
+    LiveSwitch();
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+};
+
+/** The whole window for the stage: which preset, what is on, whether the guitar is in tune, how loud it is. No knobs. */
+class LiveView final : public juce::Component
+{
+public:
+    explicit LiveView (Plugin&);
+    ~LiveView() override;
+
+    /** Listens to the guitar while it is open. The sound goes on. */
+    void setOpen (bool);
+    /** After presets, board or amps have changed. */
+    void update();
+    void refresh();
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+    /** One pedal or amp. Lit in its own colour while it is on. A click switches it. */
+    class Tile final : public juce::Button
+    {
+    public:
+        Tile (Plugin&, const juce::String& id, const juce::String& name, const juce::String& cab, juce::Colour);
+        void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+        const juce::String id, cab;
+
+    private:
+        const juce::Colour colour;
+        ParameterState::ButtonAttachment attachment;
+    };
+
+    const std::vector<std::unique_ptr<Tile>>& getTiles() const  { return tiles; }
+
+    juce::TextButton previous { "Previous preset" }, next { "Next preset" };
+    TempoBar tempo;
+
+private:
+    struct Name { juce::String folder, preset; bool operator== (const Name&) const = default; };
+
+    Name nameNow() const;
+    void placeTiles();
+    void paintTuner (juce::Graphics&, juce::Rectangle<float>) const;
+
+    /** previous and next draw big triangles instead of their names. */
+    struct Arrows final : public Look
+    {
+        void drawButtonText (juce::Graphics&, juce::TextButton&, bool highlighted, bool down) override;
+    };
+
+    Plugin& plugin;
+    PitchReader pitch;
+    Arrows arrows;
+    MeterView inputMeter, outputMeter;
+    LimiterButton limiter;
+    std::vector<std::unique_ptr<Tile>> tiles;
+    Name shown;
+    juce::String recorded;                                      // time of the recording that is being made
+};
+}

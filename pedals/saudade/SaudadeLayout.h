@@ -10,5 +10,6 @@ inline constexpr juce::Point<float> blend { 248.00f, 249.92f };
 inline constexpr juce::Point<float> feedback { 316.40f, 158.36f };
 inline constexpr juce::Point<float> bypassSwitch { 248.00f, 552.11f };
 inline constexpr juce::Point<float> bypassLed { 248.00f, 496.26f };
-inline constexpr juce::Point<float> modToggle { 240.80f, 343.98f };
+inline constexpr juce::Point<float> modToggle { 179.60f, 343.98f };
+inline constexpr juce::Point<float> syncToggle { 302.00f, 343.98f };
 }
