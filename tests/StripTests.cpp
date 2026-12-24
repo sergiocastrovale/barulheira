@@ -384,6 +384,30 @@ void presetChecks (double)
         check (presets.removeFolder ("..").failed() && presets.removeFolder ("Clean").failed() && presets.removeFolder ({}).failed() && folder.isDirectory(), "only removes folders of its own");
         check (presets.removeFolder ("Live  Set").wasOk() && presets.getFolders().isEmpty(), "removes an empty folder");
 
+        // Favourites
+        const auto isFavourite = [&presets] (const juce::String& path) { return presets.find (path)->isFavourite; };
+        presets.createFolder ("Live");
+        load ("Default");
+        presets.save ("Opener", false, "Live");
+        load ("Default");
+        check (presets.getCurrentFolder().isEmpty() && presets.getCurrentName() == "Default", "a preset without a folder has none");
+        check (presets.getFavourites().isEmpty() && ! isFavourite ("Heavy/Djent Machine"), "no favourites at first");
+        check (presets.setFavourite (*presets.find ("Heavy/Djent Machine"), true).wasOk() && presets.setFavourite (*presets.find ("Live/Opener"), true).wasOk(), "stores favourites");
+        presets.setFavourite (*presets.find ("Live/Opener"), true);
+        check (presets.getFavourites() == juce::StringArray { "Heavy/Djent Machine", "Live/Opener" } && isFavourite ("Live/Opener") && ! isFavourite ("Default"), "each of them once");
+        check (barulheira::Plugin (folder).presets.find ("Live/Opener")->isFavourite, "another plugin knows them");
+        presets.move (*presets.find ("Live/Opener"), {});
+        check (isFavourite ("Opener") && presets.getFavourites().size() == 2, "a favourite can move");
+        presets.move (*presets.find ("Opener"), "Live");
+        presets.removeFolder ("Live");
+        check (presets.getFavourites() == juce::StringArray { "Heavy/Djent Machine" }, "a folder takes its favourites with it");
+        presets.save ("Opener", false);
+        presets.setFavourite (*presets.find ("Opener"), true);
+        presets.remove (*presets.find ("Opener"));
+        presets.setFavourite (*presets.find ("Heavy/Djent Machine"), false);
+        check (presets.getFavourites().isEmpty() && ! isFavourite ("Heavy/Djent Machine"), "takes favourites back");
+        check (presets.find ("Glass Clean")->amps == "Fenda Dupla", "knows the amps of a factory preset: " + presets.find ("Glass Clean")->amps);
+
         // Browsing goes round
         const auto count = (int) presets.getEntries().size();
         load ("Default");
@@ -427,6 +451,202 @@ void presetChecks (double)
 
     folder.deleteRecursively();
     elsewhere.deleteRecursively();
+}
+
+//==============================================================================
+/** Undo, redo, and comparing two sounds. */
+void historyChecks (double)
+{
+    using barulheira::AmpRig;
+    barulheira::Plugin plugin (noPresets());
+    auto& history = plugin.history;
+    const auto parameter = [&plugin] (const juce::String& id) { return plugin.params.getParameter (id); };
+    const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
+    const auto turn = [&] (const juce::String& id, float v) { barulheira::turn (*parameter (id), parameter (id)->convertTo0to1 (v)); };
+    const auto act = [&] (const juce::String& id, float v) { turn (id, v); history.update(); };
+
+    /** Everything that can be heard, and the name of the preset. */
+    const auto everything = [&plugin]
+    {
+        juce::String text = plugin.getBoard().getOrder().joinIntoString (",") + ";" + plugin.presets.getCurrentPath();
+        for (const auto& choice : plugin.getAmps().get())
+            text << ";" << choice.amp << "," << choice.cab;
+        for (const auto* p : plugin.getParameters())
+            text << ";" << juce::String (p->getValue(), 5);
+        return text;
+    };
+
+    // One control
+    history.update();
+    check (! history.canUndo() && ! history.canRedo(), "nothing to undo at first");
+    history.undo();
+    history.redo();
+    const auto start = everything();
+    const auto tone = value ("pelo_tone");
+    act ("pelo_sustain", 91.0f);
+    act ("pelo_tone", 12.0f);
+    check (history.canUndo() && history.getUndoText() == "Pelo Tone", "names the control: " + history.getUndoText());
+    history.undo();
+    checkNear (value ("pelo_tone"), tone, 0.01, "undoes the last one");
+    checkNear (value ("pelo_sustain"), 91.0, 0.01, "and only that");
+    history.undo();
+    check (everything() == start && ! history.canUndo() && history.canRedo(), "goes back to the start");
+    history.redo();
+    checkNear (value ("pelo_sustain"), 91.0, 0.01, "redoes");
+    act ("pelo_volume", 5.0f);
+    check (! history.canRedo(), "something new ends what could be redone");
+
+    // A wheel makes many small moves, and a drag is one that is held.
+    act ("pelo_blend", 40.0f);
+    act ("pelo_blend", 50.0f);
+    act ("pelo_blend", 60.0f);
+    history.undo();
+    checkNear (value ("pelo_blend"), parameter ("pelo_blend")->convertFrom0to1 (parameter ("pelo_blend")->getDefaultValue()), 0.01, "quick moves of one control are one step");
+    auto* held = parameter ("pelo_sustain");
+    held->beginChangeGesture();
+    held->setValueNotifyingHost (0.2f);
+    history.update();
+    held->setValueNotifyingHost (0.3f);
+    history.undo();
+    checkNear (held->getValue(), 0.3, 0.001, "a control that is held cannot be undone");
+    held->endChangeGesture();
+    history.undo();
+    checkNear (value ("pelo_sustain"), 91.0, 0.01, "once let go it can, in one step");
+
+    // The DAW moves controls too.
+    act ("pelo_tone", 77.0f);
+    parameter ("pelo_volume")->setValueNotifyingHost (0.9f);
+    history.update();
+    check (history.getUndoText() == "Pelo Tone", "what the DAW does is no step");
+    history.undo();
+    checkNear (parameter ("pelo_volume")->getValue(), 0.9, 0.001, "and stays when something is undone");
+
+    // Many things at once
+    const auto before = everything();
+    plugin.presets.load (*plugin.presets.find ("Heavy/Djent Machine"));
+    history.update();
+    const auto loaded = everything();
+    check (history.getUndoText() == "load \"Djent Machine\"" && loaded != before, "a preset is one step: " + history.getUndoText());
+    history.undo();
+    check (everything() == before, "undoing it brings back the board, the amps, every control and the name");
+    history.redo();
+    check (everything() == loaded && ! plugin.presets.isModified(), "and redoing it the preset");
+    plugin.presets.load (*plugin.presets.find ("Default"));
+    history.update();
+    const auto single = everything();
+    plugin.setAmp (1, "voz_30");
+    history.update();
+    check (value ("mono") < 0.5f && history.getUndoText() == "change of amp or cabinet", "a second amp is one step");
+    history.undo();
+    check (everything() == single && value ("mono") > 0.5f, "undoing it also brings back mono and Pan");
+    plugin.setBoard ({ "pelo", "amps" });
+    history.update();
+    check (history.getUndoText() == "change of pedals", "so is a change of the board");
+    history.undo();
+    check (everything() == single, "which comes back too");
+
+    // Two sounds
+    check (history.getSide() == 0, "starts with A");
+    history.switchSide();
+    check (history.getSide() == 1 && everything() == single, "B is a copy at first");
+    act ("pelo_sustain", 33.0f);
+    turn ("input", 5.0f);
+    plugin.setAmp (0, "voz_30");
+    history.update();
+    const auto second = everything();
+    history.switchSide();
+    checkNear (value ("input"), 5.0, 0.01, "the input level stays");
+    check (history.getSide() == 0 && plugin.getAmps().get()[0].amp == AmpRig::ofNewProject()[0].amp && std::abs (value ("pelo_sustain") - 33.0f) > 1.0f, "A is as it was");
+    history.switchSide();
+    check (everything() == second, "and so is B");
+    check (history.getUndoText() == "switch to B", "switching can be undone");
+    history.undo();
+    check (history.getSide() == 0, "back to A");
+    act ("mono", 0.0f);
+    history.switchSide();
+    check (value ("mono") < 0.5f, "mono and stereo are the same for both with one amp each");
+    history.copyToOtherSide();
+    const auto copied = everything();
+    history.switchSide();
+    check (everything() == copied, "copies one to the other");
+
+    // What B was at each point comes back with it.
+    history.clear();
+    history.update();
+    check (! history.canUndo() && history.getSide() == 0, "can be cleared");
+    act ("pelo_tone", 10.0f);
+    history.switchSide();
+    act ("pelo_tone", 20.0f);
+    history.switchSide();
+    act ("pelo_tone", 30.0f);
+    history.switchSide();
+    for (int i = 0; i < 3; ++i)
+        history.undo();
+    check (history.getSide() == 1, "three steps back is B");
+    checkNear (value ("pelo_tone"), 20.0, 0.01, "as it was");
+    history.switchSide();
+    checkNear (value ("pelo_tone"), 10.0, 0.01, "and A as it was then");
+
+    // Anything, in any order
+    history.clear();
+    history.update();
+    juce::Random random (7);
+    const auto entries = plugin.presets.getEntries();
+    std::vector<juce::String> was { everything() + juce::String (history.getSide()) };
+
+    for (int i = 0; i < 120; ++i)
+    {
+        const auto kind = random.nextInt (6);
+        auto* p = parameter (juce::StringArray { "pelo_sustain", "aperto_on", "output", "amp1_level", "mono" }[random.nextInt (5)]);
+
+        if (kind < 2)
+            barulheira::turn (*p, p->convertTo0to1 (p->convertFrom0to1 (random.nextFloat())));
+        else if (kind == 2)
+            plugin.presets.load (entries[(size_t) random.nextInt ((int) entries.size())]);
+        else if (kind == 3)
+            plugin.setAmp (random.nextInt (2), random.nextInt (4) == 0 ? juce::String() : barulheira::ampTypes()[(size_t) random.nextInt ((int) barulheira::ampTypes().size())].id);
+        else if (kind == 4)
+            plugin.setBoard ({ "pelo", "amps", "aperto" });
+        else
+            history.switchSide();
+
+        history.update();
+
+        if (auto now = everything() + juce::String (history.getSide()); now != was.back())
+            was.push_back (std::move (now));
+    }
+
+    // Quick turns of one control may have become one step, so every state on the way back has to be one of those seen, in order.
+    const auto inOrder = [&] (bool back)
+    {
+        auto at = back ? (int) was.size() - 1 : 0;
+
+        while (back ? history.canUndo() : history.canRedo())
+        {
+            back ? history.undo() : history.redo();
+            const auto now = everything() + juce::String (history.getSide());
+            while (juce::isPositiveAndBelow (at, was.size()) && was[(size_t) at] != now)
+                at += back ? -1 : 1;
+        }
+
+        return at == (back ? 0 : (int) was.size() - 1);
+    };
+    check (was.size() > 80 && inOrder (true), "goes back through everything that was done");
+    check (inOrder (false), "and forward again");
+
+    // A project that is loaded has no past.
+    juce::MemoryBlock state;
+    plugin.getStateInformation (state);
+    plugin.setStateInformation (state.getData(), (int) state.getSize());
+    history.update();
+    check (! history.canUndo() && ! history.canRedo() && history.getSide() == 0, "a loaded project starts anew");
+
+    for (int i = 0; i < 2 * barulheira::History::maximumSteps + 10; ++i)
+        act (i % 2 == 0 ? "pelo_sustain" : "pelo_tone", (float) (i % 90));
+    auto steps = 0;
+    for (; history.canUndo(); ++steps)
+        history.undo();
+    check (steps == barulheira::History::maximumSteps, "keeps a limited number of steps: " + juce::String (steps));
 }
 
 //==============================================================================
@@ -495,7 +715,7 @@ void presetLevels (const juce::String& folder)
 std::vector<TestGroup> stripTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks } };
+    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "History", {}, historyChecks } };
 
     // One for each folder, so they can run at the same time.
     for (const auto* folder : { "", "Clean", "Dirty", "Rhythm", "Heavy", "Lead", "Ambient", "Weird", "Bass", "Pedals Only" })

@@ -438,6 +438,7 @@ void Plugin::setStateInformation (const void* data, int size)
     params.replaceState (juce::ValueTree::fromXml (*xml));
     readBoardFromState();
     presets.setCurrentByPath (params.state.getProperty (property::preset, Presets::defaultName).toString());
+    history.clear();
 }
 }
 

@@ -3,7 +3,7 @@
 namespace barulheira
 {
 Editor::Editor (Plugin& p)
-    : AudioProcessorEditor (p), strip (p), board (p), rig (p), chain (p), bottom (p), tuner (p), plugin (p)
+    : AudioProcessorEditor (p), strip (p), board (p), rig (p), chain (p), bottom (p), tuner (p), browser (p), plugin (p)
 {
     setOpaque (true);
 
@@ -15,9 +15,11 @@ Editor::Editor (Plugin& p)
 
     content.addChildComponent (rig);
     content.addChildComponent (tuner);
+    content.addChildComponent (browser);
 
     auto area = content.getLocalBounds();
     strip.setBounds (area.removeFromTop (stripHeight));
+    browser.setBounds (area);
     sections.setBounds (area.removeFromTop (sectionsHeight));
     bottom.setBounds (area.removeFromBottom (bottomHeight));
     chain.setBounds (area.removeFromBottom (chainHeight));
@@ -31,6 +33,13 @@ Editor::Editor (Plugin& p)
     chain.onShow = [this] (const juce::String& id) { show (id); };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
+    strip.presetBar.onBrowse = [this] { setBrowserOpen (! browser.isVisible()); };
+    browser.onLoad = [this] (const Presets::Entry& entry) { strip.presetBar.load (entry); };
+    browser.onFavourite = [this] (const Presets::Entry& entry, bool wanted) { strip.presetBar.setFavourite (entry, wanted); };
+    browser.onNewFolder = [this] { strip.presetBar.startFolder(); };
+
+    plugin.history.letGo();
+    setWantsKeyboardFocus (juce::JUCEApplicationBase::isStandaloneApp());
 
     setResizable (true, true);
     getConstrainer()->setFixedAspectRatio ((double) baseWidth / baseHeight);
@@ -75,6 +84,27 @@ void Editor::setTunerOpen (bool open)
     bottom.refresh (open);
 }
 
+void Editor::setBrowserOpen (bool open)
+{
+    browser.setOpen (open);
+}
+
+bool Editor::keyPressed (const juce::KeyPress& key)
+{
+    const auto isUndo = key == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0);
+    const auto isRedo = key == juce::KeyPress ('z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0) || key == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0);
+
+    if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo))
+        return false;
+
+    if (isUndo)
+        plugin.history.undo();
+    else
+        plugin.history.redo();
+
+    return true;
+}
+
 void Editor::setSection (Section section)
 {
     if (tuner.isVisible())
@@ -105,11 +135,13 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
     board.update();
     rig.update();
     chain.update();
-    strip.presetBar.refresh();
+    strip.presetBar.update();
+    browser.update();
 }
 
 void Editor::refresh()
 {
+    plugin.history.update();
     strip.refresh();
     bottom.refresh (tuner.isVisible());
     board.refresh();

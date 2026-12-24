@@ -66,6 +66,24 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
             lines.closeSubPath();
             dot (12.0f, 12.0f, 3.6f);
             break;
+
+        case Icon::undo:
+        case Icon::redo:        // an arrow that turns back
+            lines.startNewSubPath (8.5f, 3.5f);
+            lines.lineTo (3.0f, 9.0f);
+            lines.lineTo (8.5f, 14.5f);
+            lines.startNewSubPath (3.0f, 9.0f);
+            lines.lineTo (15.0f, 9.0f);
+            lines.cubicTo (23.0f, 9.0f, 23.0f, 20.5f, 15.0f, 20.5f);
+            lines.lineTo (10.0f, 20.5f);
+            if (icon == Icon::redo)
+                lines.applyTransform (juce::AffineTransform::scale (-1.0f, 1.0f, 12.0f, 12.0f));
+            break;
+
+        case Icon::star:
+        case Icon::fullStar:
+            (icon == Icon::star ? lines : dots).addStar ({ 12.0f, 12.8f }, 5, 4.9f, 11.0f);
+            break;
     }
 
     const auto place = juce::AffineTransform::scale (area.getWidth() / 24.0f, area.getHeight() / 24.0f).translated (area.getX(), area.getY());
@@ -89,9 +107,9 @@ void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
         g.fillRoundedRectangle (area.reduced (2.0f), 5.0f);
     }
 
-    g.setColour (getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim);
+    g.setColour ((getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim).withMultipliedAlpha (isEnabled() ? 1.0f : 0.35f));
     const auto size = juce::jmin (area.getWidth(), area.getHeight()) - 12.0f;
-    drawIcon (g, icon, area.withSizeKeepingCentre (size, size));
+    drawIcon (g, icon == Icon::star && getToggleState() ? Icon::fullStar : icon, area.withSizeKeepingCentre (size, size));
 }
 
 ArrowButton::ArrowButton (int d, const juce::String& name) : juce::Button (name), direction ((float) d)

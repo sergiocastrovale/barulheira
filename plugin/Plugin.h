@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Board.h"
+#include "History.h"
 #include "Presets.h"
 #include "dsp/Doubler.h"
 #include "dsp/NoiseGate.h"
@@ -50,6 +51,7 @@ public:
     Presets presets;
     LevelMeter inputMeter, outputMeter;
     TunerFeed tuner;
+    History history { *this };
 
     const Board& getBoard() const                               { return board; }
     /** Pedals and the place of the amps, first to last. Without that place, all amps go. */

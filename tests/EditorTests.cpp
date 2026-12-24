@@ -892,19 +892,13 @@ void presetMenus()
         const auto choices = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
         const auto type = [&bar, field] (const juce::String& text) { field->setText (text, false); bar.finishNaming (true); };
 
-        auto list = choices (bar.createList());
-        check (list.size() == 202, "the list has all presets and a way to make a folder: " + juce::String ((int) list.size()));
-        list["Heavy/Djent Machine"].action();
-        check (presets.getCurrentPath() == "Heavy/Djent Machine" && choices (bar.createList())["Heavy/Djent Machine"].isTicked, "a choice loads the preset and is ticked");
-        check (list["Heavy/Djent Machine"].shortcutKeyDescription == "djent", "it tells the genre");
-
-        list["New folder..."].action();
+        presets.load (*presets.find ("Heavy/Djent Machine"));
+        choices (bar.createMore())["New folder..."].action();
         check (field->isVisible(), "a new folder asks for a name");
         type ("  ");
         check (field->isVisible() && presets.getFolders().isEmpty(), "keeps asking without one");
         type ("Live");
         check (! field->isVisible() && presets.getFolders() == juce::StringArray { "Live" }, "makes the folder");
-        check (! choices (bar.createList()).contains ("Live/(empty)"), "an empty folder has nothing to click");
 
         // "Save as", into the folder and into one that is made on the way
         auto chosen = juce::String ("-");
@@ -937,11 +931,174 @@ void presetMenus()
         check (more.contains ("Delete a folder/Live/Yes, delete it with 2 presets") && more.contains ("Delete a folder/Studio/Yes, delete it"), "tells how much is in a folder");
         more["Delete a folder/Studio/Yes, delete it"].action();
         check (presets.getFolders() == juce::StringArray { "Live" }, "deletes the folder");
-        choices (bar.createList())["Default"].action();
+        presets.load (*presets.find ("Default"));
         check (! choices (bar.createMore()).contains ("Delete \"Default\"/Yes, delete it"), "a factory preset cannot be deleted");
     }
 
     folder.deleteRecursively();
+}
+
+void presetBrowser()
+{
+    using Kind = barulheira::PresetBrowser::Group::Kind;
+    const juce::TemporaryFile place;
+    const auto folder = place.getFile().getSiblingFile (place.getFile().getFileNameWithoutExtension() + "-presets");
+
+    {
+        barulheira::Plugin plugin (folder);
+        Editor editor (plugin);
+        auto& presets = plugin.presets;
+        auto& browser = editor.browser;
+        const auto shown = [&browser] { juce::StringArray names; for (const auto& entry : browser.getShown()) names.add (entry.path()); return names; };
+        const auto press = [&browser] (int key) { return browser.keyPressed (juce::KeyPress (key)); };
+        const auto settle = [&plugin] { plugin.dispatchPendingMessages(); };
+
+        check (! browser.isVisible(), "the browser is closed at first");
+        editor.strip.presetBar.onBrowse();
+        check (browser.isVisible() && shown().size() == 201, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
+
+        // Folders
+        browser.setGroup ({ Kind::factory, "Heavy" });
+        check (shown().contains ("Heavy/Djent Machine") && shown().size() == (int) std::count_if (browser.getShown().begin(), browser.getShown().end(), [] (const auto& e) { return e.folder == "Heavy"; }), "shows one folder");
+        const auto heavy = shown();
+        browser.setGroup ({ Kind::title, "Factory" });
+        check (shown() == heavy, "a title is no folder");
+        browser.click (heavy.indexOf ("Heavy/Djent Machine"), false);
+        settle();
+        check (presets.getCurrentPath() == "Heavy/Djent Machine" && browser.isVisible() && shown() == heavy, "a click loads the preset and leaves the browser open");
+
+        // Keys
+        const auto at = heavy.indexOf ("Heavy/Djent Machine");
+        press (juce::KeyPress::downKey);
+        check (presets.getCurrentPath() == heavy[at + 1], "down loads the next one");
+        press (juce::KeyPress::upKey);
+        check (presets.getCurrentPath() == heavy[at], "up the one before");
+        for (int i = 0; i < heavy.size() + 3; ++i)
+            press (juce::KeyPress::downKey);
+        check (presets.getCurrentPath() == heavy[heavy.size() - 1], "stops at the end");
+
+        // Search
+        browser.setSearch ("djent mach");
+        check (shown() == juce::StringArray { "Heavy/Djent Machine" }, "finds a preset by parts of its name: " + shown().joinIntoString (", "));
+        browser.setSearch ("  HEAVY  machine ");
+        check (shown().contains ("Heavy/Djent Machine"), "with the folder, in capitals, with spaces");
+        browser.setSearch ("principe");
+        check (! shown().isEmpty() && std::all_of (browser.getShown().begin(), browser.getShown().end(), [] (const auto& e) { return e.amps.contains (juce::String::fromUTF8 ("Príncipe")) || e.name.containsIgnoreCase ("principe"); }), "by its amp, without the accent");
+        browser.setSearch ("xyzzy");
+        check (shown().isEmpty() && press (juce::KeyPress::returnKey) && ! browser.isVisible(), "finds nothing, and Enter does no harm");
+        editor.setBrowserOpen (true);
+        browser.setSearch ("glass clean");
+        press (juce::KeyPress::returnKey);
+        check (presets.getCurrentPath() == "Clean/Glass Clean" && ! browser.isVisible(), "Enter takes the first and closes");
+        editor.setBrowserOpen (true);
+        check (shown().contains ("Clean/Glass Clean") && ! shown().contains ("Heavy/Djent Machine"), "opens at the folder of the preset, without the old search");
+        browser.setSearch ("fuzz");
+        press (juce::KeyPress::escapeKey);
+        check (browser.isVisible() && shown().contains ("Clean/Glass Clean"), "Esc empties the search");
+        press (juce::KeyPress::escapeKey);
+        check (! browser.isVisible(), "and closes the browser");
+
+        // Favourites
+        editor.setBrowserOpen (true);
+        browser.setGroup ({ Kind::favourites, {} });
+        check (shown().isEmpty(), "no favourites at first");
+        browser.setGroup ({ Kind::factory, "Heavy" });
+        const auto current = presets.getCurrentPath();
+        browser.click (at, true);
+        settle();
+        check (browser.getShown()[(size_t) at].isFavourite && presets.getCurrentPath() == current, "a click on the star makes a favourite and loads nothing");
+        browser.setGroup ({ Kind::favourites, {} });
+        check (shown() == juce::StringArray { "Heavy/Djent Machine" }, "it is among the favourites");
+        barulheira::IconButton* star = nullptr;
+        for (auto* child : editor.strip.presetBar.getChildren())
+            if (auto* icon = dynamic_cast<barulheira::IconButton*> (child); icon != nullptr && icon->getName() == "Favourite")
+                star = icon;
+        check (! star->getToggleState(), "the star above is for the current preset");
+        star->onClick();
+        settle();
+        check (star->getToggleState() && shown().size() == 2, "and makes it a favourite too");
+        browser.click (0, true);
+        settle();
+        check (shown().size() == 1, "a star can be taken back");
+        editor.setBrowserOpen (false);
+        editor.setBrowserOpen (true);
+        check (shown().size() == 1, "opens at the favourites again");
+
+        // Own folders come and go while it is open.
+        presets.createFolder ("Live");
+        presets.save ("Opener", false, "Live");
+        settle();
+        const auto hasGroup = [&browser] (Kind kind, const juce::String& name) { const auto& all = browser.getGroups(); return std::find (all.begin(), all.end(), barulheira::PresetBrowser::Group { kind, name }) != all.end(); };
+        check (hasGroup (Kind::yours, "Live") && ! hasGroup (Kind::yours, {}), "shows folders of the user");
+        browser.setGroup ({ Kind::yours, "Live" });
+        check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
+        presets.removeFolder ("Live");
+        settle();
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 201, "shows all when the folder is gone");
+
+        browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
+        check (browser.isVisible(), "a click inside leaves it open");
+        browser.mouseDown (mouse (browser, { 20.0f, 300.0f }, { 20.0f, 300.0f }));
+        check (! browser.isVisible(), "a click beside it closes it");
+    }
+
+    folder.deleteRecursively();
+}
+
+void undoAndCompare()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    auto& bar = editor.strip.presetBar;
+    std::map<juce::String, juce::Button*> buttons;
+    std::vector<juce::Component*> parts;
+
+    for (auto* child : bar.getChildren())
+    {
+        if (auto* button = dynamic_cast<juce::Button*> (child))
+            buttons[button->getName()] = button;
+        if (child->isVisible())
+            parts.push_back (child);
+    }
+
+    for (size_t i = 0; i < parts.size(); ++i)
+    {
+        check (bar.getLocalBounds().contains (parts[i]->getBounds()) && parts[i]->getWidth() >= 16, "part of the preset bar is inside it");
+        for (size_t k = i + 1; k < parts.size(); ++k)
+            check (! parts[i]->getBounds().intersects (parts[k]->getBounds()), "parts of the preset bar do not overlap: " + parts[i]->getName() + ", " + parts[k]->getName());
+    }
+
+    auto *undo = buttons["Undo"], *redo = buttons["Redo"], *compare = buttons["Compare A and B"];
+    check (! undo->isEnabled() && ! redo->isEnabled(), "nothing to undo in a new window");
+
+    // Turned like a hand does it
+    juce::Slider* knob = nullptr;
+    visitAll (editor.board, [&knob] (juce::Component& c) { if (knob == nullptr) knob = dynamic_cast<juce::Slider*> (&c); });
+    const auto before = knob->getValue();
+    const auto centre = knob->getLocalBounds().toFloat().getCentre();
+    drag (*knob, *knob, *knob, centre, centre.translated (0.0f, before > 0.5 * (knob->getMinimum() + knob->getMaximum()) ? 60.0f : -60.0f));
+    const auto after = knob->getValue();
+    editor.refresh();
+    check (std::abs (after - before) > 1.0 && undo->isEnabled() && undo->getTooltip().startsWith ("Undo: "), "turning a knob can be undone: " + undo->getTooltip());
+    undo->onClick();
+    checkNear (knob->getValue(), before, 0.01, "the knob goes back");
+    check (! undo->isEnabled() && redo->isEnabled(), "and could be turned again");
+    redo->onClick();
+    checkNear (knob->getValue(), after, 0.01, "which it does");
+
+    compare->onClick();
+    check (plugin.history.getSide() == 1 && compare->getTooltip().contains ("You hear B"), "goes to B");
+    plugin.setAmp (0, "voz_30");
+    editor.refresh();
+    compare->onClick();
+    check (plugin.history.getSide() == 0 && plugin.getAmps().get()[0].amp == AmpRig::ofNewProject()[0].amp, "and back to A");
+    std::map<juce::String, juce::PopupMenu::Item> more;
+    collect (bar.createMore(), {}, more);
+    more["Copy A to B"].action();
+    compare->onClick();
+    check (plugin.getAmps().get()[0].amp == AmpRig::ofNewProject()[0].amp, "A can be copied to B");
+    check (! editor.keyPressed (juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0)), "the keys belong to the DAW");
 }
 
 void editorChecks (double)
@@ -962,6 +1119,8 @@ void editorChecks (double)
     rowButtons();
     bottomBar();
     presetMenus();
+    presetBrowser();
+    undoAndCompare();
 }
 
 bool savePng (juce::Component& c, const juce::File& file)
@@ -1020,22 +1179,13 @@ int saveScreenshots (const juce::File& folder)
     }
 
     {
-        // The list of presets, and one of its folders
-        plugin.presets.load (*plugin.presets.find ("Pedals Only/Gold Pushes Fado"));
+        // The browser: a folder, and a search
+        plugin.presets.load (*plugin.presets.find ("Heavy/Djent Machine"));
         Editor editor (plugin);
-        auto& bar = editor.strip.presetBar;
-        const auto show = [&] (juce::PopupMenu menu, const juce::String& name)
-        {
-            menu.setLookAndFeel (&editor.getLookAndFeel());
-            menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (bar).withParentComponent (&editor));
-            ok = ok && savePng (editor, folder.getChildFile (name));
-            juce::PopupMenu::dismissAllActiveMenus();
-        };
-        const auto list = bar.createList();
-        show (list, "presets.png");
-        for (juce::PopupMenu::MenuItemIterator i (list); i.next();)
-            if (i.getItem().text == "Heavy")
-                show (*i.getItem().subMenu, "presets_heavy.png");
+        editor.setBrowserOpen (true);
+        ok = ok && savePng (editor, folder.getChildFile ("presets.png"));
+        editor.browser.setSearch ("fenda");
+        ok = ok && savePng (editor, folder.getChildFile ("presets_search.png"));
         plugin.presets.load (*plugin.presets.find (barulheira::Presets::defaultName));
     }
 

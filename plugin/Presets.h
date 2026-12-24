@@ -31,6 +31,8 @@ public:
         juce::String name;
         juce::File file;                        // empty for factory presets
         juce::String folder {}, genre {};       // genre: only of factory presets
+        juce::String amps {};                   // their names, only of factory presets
+        bool isFavourite = false;
         bool isFactory() const                  { return file == juce::File(); }
         /** Tells it from others of the same name. */
         juce::String path() const               { return folder.isEmpty() ? name : folder + "/" + name; }
@@ -43,6 +45,10 @@ public:
     std::vector<Entry> getEntries() const;
     /** Those of the user, also empty ones. */
     juce::StringArray getFolders() const;
+
+    /** Paths of presets. They are in a text file beside the presets, so all projects share them. */
+    juce::StringArray getFavourites() const;
+    juce::Result setFavourite (const Entry&, bool);
 
     /** Fails if the preset cannot be read. If only the file of a cabinet is missing, everything else is loaded, and the
         result tells which file it was. */
@@ -65,7 +71,7 @@ public:
     juce::Result exportTo (const juce::File&);
 
     juce::String getCurrentName() const         { return currentPath.fromLastOccurrenceOf ("/", false, false); }
-    juce::String getCurrentFolder() const       { return currentPath.upToLastOccurrenceOf ("/", false, false); }
+    juce::String getCurrentFolder() const       { return currentPath.contains ("/") ? currentPath.upToLastOccurrenceOf ("/", false, false) : juce::String(); }
     juce::String getCurrentPath() const         { return currentPath; }
     /** Nothing if it was deleted. */
     std::optional<Entry> getCurrent() const;
@@ -85,6 +91,9 @@ public:
     juce::Array<juce::RangedAudioParameter*> storedParameters (const AmpRig::Choices&) const;
 
 private:
+    static constexpr auto favouritesFile = "Favourites.txt";
+    juce::Result setFavourites (const juce::StringArray&) const;
+
     struct Preset
     {
         juce::StringArray board;

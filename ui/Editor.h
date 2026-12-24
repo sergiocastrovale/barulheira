@@ -3,6 +3,7 @@
 #include "BoardView.h"
 #include "BottomBar.h"
 #include "ChainBar.h"
+#include "PresetBrowser.h"
 #include "RigView.h"
 #include "SectionBar.h"
 #include "TopStrip.h"
@@ -29,6 +30,9 @@ public:
     void setTunerOpen (bool);
     /** Shows pedals, amps or cabinets. Closes the tuner, which would cover them. */
     void setSection (Section);
+    void setBrowserOpen (bool);
+    /** Undo and redo, in the app. A DAW has these keys for itself. */
+    bool keyPressed (const juce::KeyPress&) override;
     /** Goes to the page with this pedal and scrolls to it, or to the tab of an amp if it is that of a slot. */
     void show (const juce::String& id);
 
@@ -42,6 +46,7 @@ public:
     ChainBar chain;
     BottomBar bottom;
     TunerView tuner;
+    PresetBrowser browser;
 
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;

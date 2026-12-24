@@ -61,7 +61,11 @@ Every cabinet has a microphone that can be moved. Your own impulse responses can
 
 One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 9 to 18 % of a processor core. Without a signal most of them stop after half a minute and take almost nothing. Those with a tremolo or a chorus go on.
 
-There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. Your own can be sorted into folders too: "New folder..." is at the end of the list of presets, and "Save as" asks for the folder.
+There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+
+![The preset browser](docs/presets.png)
+
+Undo and redo are left of "Save" and take back what you did in the window: knobs, presets, amps and pedals. In the app, Ctrl+Z and Ctrl+Shift+Z do the same, or Cmd on a Mac. Knobs that the DAW automates are left alone. A and B hold two sounds to compare. B starts as a copy of A, and "Copy A to B" is in the menu "...". Undo steps and the sound you do not hear are not saved with the project.
 
 Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 

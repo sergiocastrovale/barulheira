@@ -74,6 +74,7 @@ set(sources
     core/Stage.cpp
     core/dsp/CabinetModel.cpp
     core/dsp/Springs.cpp
+    plugin/History.cpp
     plugin/Plugin.cpp
     plugin/Presets.cpp
     ui/BoardView.cpp
@@ -84,6 +85,7 @@ set(sources
     ui/Icons.cpp
     ui/Look.cpp
     ui/PedalView.cpp
+    ui/PresetBrowser.cpp
     ui/RigView.cpp
     ui/SectionBar.cpp
     ui/TopStrip.cpp

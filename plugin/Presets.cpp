@@ -105,7 +105,14 @@ std::vector<Presets::Entry> Presets::getEntries() const
     std::vector<Entry> entries;
 
     for (const auto& preset : factoryPresets())
-        entries.push_back ({ preset.name, {}, preset.folder, preset.genre });
+    {
+        juce::StringArray amps;
+        for (const auto& choice : preset.amps)
+            if (const auto* type = findAmpType (choice.amp))
+                amps.add (type->name);
+
+        entries.push_back ({ preset.name, {}, preset.folder, preset.genre, amps.joinIntoString (" ") });
+    }
 
     const auto add = [&entries] (const juce::File& place, const juce::String& inFolder)
     {
@@ -120,7 +127,43 @@ std::vector<Presets::Entry> Presets::getEntries() const
     for (const auto& name : getFolders())
         add (folder.getChildFile (name), name);
 
+    const auto favourites = getFavourites();
+    for (auto& entry : entries)
+        entry.isFavourite = favourites.contains (entry.path(), true);
+
     return entries;
+}
+
+juce::StringArray Presets::getFavourites() const
+{
+    juce::StringArray paths;
+    paths.addLines (folder.getChildFile (favouritesFile).loadFileAsString());
+    paths.trim();
+    paths.removeEmptyStrings();
+    return paths;
+}
+
+juce::Result Presets::setFavourites (const juce::StringArray& paths) const
+{
+    const auto file = folder.getChildFile (favouritesFile);
+
+    if (const auto made = folder.createDirectory(); made.failed())
+        return made;
+
+    return file.replaceWithText (paths.joinIntoString ("\n") + "\n") ? juce::Result::ok() : juce::Result::fail ("Cannot write \"" + file.getFullPathName() + "\".");
+}
+
+juce::Result Presets::setFavourite (const Entry& entry, bool wanted)
+{
+    auto paths = getFavourites();
+    paths.removeString (entry.path(), true);
+
+    if (wanted)
+        paths.add (entry.path());
+
+    const auto result = setFavourites (paths);
+    plugin.sendChangeMessage();
+    return result;
 }
 
 juce::StringArray Presets::getFolders() const
@@ -440,7 +483,9 @@ juce::Result Presets::createFolder (const juce::String& wantedName)
     if (getFolders().contains (name, true))
         return juce::Result::fail ("There is already a folder called \"" + name + "\".");
 
-    return folder.getChildFile (name).createDirectory();
+    const auto result = folder.getChildFile (name).createDirectory();
+    plugin.sendChangeMessage();
+    return result;
 }
 
 juce::Result Presets::removeFolder (const juce::String& name)
@@ -453,6 +498,14 @@ juce::Result Presets::removeFolder (const juce::String& name)
     // Only to the recycle bin, because there may be more in it than we know of. An empty one can go at once.
     if (! place.moveToTrash() && (place.getNumberOfChildFiles (juce::File::findFilesAndDirectories) > 0 || ! place.deleteFile()))
         return juce::Result::fail ("Cannot move \"" + place.getFullPathName() + "\" to the recycle bin.");
+
+    auto favourites = getFavourites();
+    const auto count = favourites.size();
+    for (int i = count; --i >= 0;)
+        if (favourites[i].startsWithIgnoreCase (name + "/"))
+            favourites.remove (i);
+    if (favourites.size() != count)
+        setFavourites (favourites);
 
     if (! getCurrent())
         current.reset();
@@ -477,6 +530,12 @@ juce::Result Presets::move (const Entry& entry, const juce::String& toFolder)
     if (! entry.file.moveFileTo (moved.file))
         return juce::Result::fail ("Cannot move \"" + entry.file.getFullPathName() + "\".");
 
+    if (auto favourites = getFavourites(); favourites.contains (entry.path(), true))
+    {
+        favourites.set (favourites.indexOf (entry.path(), true), moved.path());
+        setFavourites (favourites);
+    }
+
     if (entry.path() == currentPath)
         currentPath = moved.path();
 
@@ -492,6 +551,12 @@ juce::Result Presets::remove (const Entry& entry)
     // To the recycle bin, so a slip of the mouse can be undone.
     if (! entry.file.moveToTrash() && ! entry.file.deleteFile())
         return juce::Result::fail ("Cannot delete \"" + entry.file.getFullPathName() + "\".");
+
+    if (auto favourites = getFavourites(); favourites.contains (entry.path(), true))
+    {
+        favourites.removeString (entry.path(), true);
+        setFavourites (favourites);
+    }
 
     if (entry.path() == currentPath)
         current.reset();

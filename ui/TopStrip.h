@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Icons.h"
 #include "Look.h"
 #include "Plugin.h"
 
@@ -48,15 +49,33 @@ private:
     bool clipped = false;
 };
 
-/** Browse, save and manage presets. */
+/** Shows A and B, and which of them is heard. */
+class CompareButton final : public juce::Button
+{
+public:
+    CompareButton() : juce::Button ("Compare A and B") {}
+    void setSide (int);
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+private:
+    int side = -1;
+};
+
+/** Browse, save and manage presets. Undo, redo and the comparison of two sounds are beside them. */
 class PresetBar final : public juce::Component,
                         private juce::TextEditor::Listener
 {
 public:
     explicit PresetBar (Plugin&);
 
+    std::function<void()> onBrowse;                             // a click on the name
+
     /** Shows folder and name, with * if something was changed since. */
     void refresh();
+    /** After presets or files have changed. */
+    void update();
+    void load (const Presets::Entry&);
+    void setFavourite (const Presets::Entry&, bool);
     /** Opens the name field, as a choice in "Save as" does. */
     void startNaming (const juce::String& inFolder);
     /** Opens the name field for a new folder, and says what happens in it once it is there. */
@@ -65,8 +84,6 @@ public:
     /** What Enter and Esc do in the name field. */
     void finishNaming (bool keep);
 
-    /** All presets, folder by folder. */
-    juce::PopupMenu createList();
     /** The folders of the user and "New folder...". */
     juce::PopupMenu createFolderList (std::function<void (const juce::String& folder)> choose, const juce::String& ticked);
     juce::PopupMenu createMore();
@@ -85,8 +102,11 @@ private:
     void textEditorEscapeKeyPressed (juce::TextEditor&) override     { finishNaming (false); }
     void textEditorTextChanged (juce::TextEditor&) override          { mayReplace = false; }
 
+    History& history;
     Presets& presets;
     juce::ArrowButton previous { "Previous preset", 0.5f, colour::dim }, next { "Next preset", 0.0f, colour::dim };
+    IconButton star { Icon::star, "Favourite", "Add this preset to the favourites" }, undo { Icon::undo, "Undo", {} }, redo { Icon::redo, "Redo", {} };
+    CompareButton compare;
     juce::TextButton name, saveButton { "Save" }, saveAsButton { "Save as" }, moreButton { "..." };
     juce::TextEditor nameEditor;
     std::function<bool (const juce::String&)> whenNamed;        // false: keep asking

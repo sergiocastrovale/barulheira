@@ -135,9 +135,42 @@ void MeterView::mouseDown (const juce::MouseEvent&)
 }
 
 //==============================================================================
-PresetBar::PresetBar (Plugin& plugin) : presets (plugin.presets)
+void CompareButton::setSide (int wanted)
 {
-    for (auto* button : std::initializer_list<juce::Button*> { &previous, &next, &name, &saveButton, &saveAsButton, &moreButton })
+    if (wanted == side)
+        return;
+
+    side = wanted;
+    setTooltip ("Keeps two sounds to compare. You hear " + History::sideName (side) + ". Click for " + History::sideName (1 - side) + ".");
+    repaint();
+}
+
+void CompareButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    const auto area = getLocalBounds().toFloat();
+    g.setColour (colour::raised.brighter (down ? 0.15f : highlighted ? 0.07f : 0.0f));
+    g.fillRoundedRectangle (area, 5.0f);
+    g.setFont (Look::label (16.0f));
+
+    for (int i = 0; i < 2; ++i)
+    {
+        const auto half = area.withWidth (0.5f * area.getWidth()).translated (0.5f * area.getWidth() * (float) i, 0.0f);
+
+        if (i == side)
+        {
+            g.setColour (colour::accent);
+            g.fillRoundedRectangle (half.reduced (3.0f), 3.5f);
+        }
+
+        g.setColour (i == side ? colour::floor : colour::dim);
+        g.drawText (History::sideName (i), half, juce::Justification::centred, false);
+    }
+}
+
+//==============================================================================
+PresetBar::PresetBar (Plugin& plugin) : history (plugin.history), presets (plugin.presets)
+{
+    for (auto* button : std::initializer_list<juce::Button*> { &previous, &next, &star, &name, &undo, &redo, &saveButton, &saveAsButton, &moreButton, &compare })
     {
         button->setMouseCursor (juce::MouseCursor::PointingHandCursor);
         addAndMakeVisible (button);
@@ -146,12 +179,16 @@ PresetBar::PresetBar (Plugin& plugin) : presets (plugin.presets)
     previous.setTooltip ("Previous preset");
     next.setTooltip ("Next preset");
     name.setTooltip ("Choose a preset");
-    moreButton.setTooltip ("Folders, import, export, delete");
+    moreButton.setTooltip ("Folders, import, export, delete, copy to the other sound");
     moreButton.setTitle ("More preset actions");
 
     previous.onClick     = [this] { report (presets.step (-1)); };
     next.onClick         = [this] { report (presets.step (1)); };
-    name.onClick         = [this] { show (createList(), name); };
+    name.onClick         = [this] { if (onBrowse != nullptr) onBrowse(); };
+    star.onClick         = [this] { if (const auto current = presets.getCurrent()) setFavourite (*current, ! current->isFavourite); };
+    undo.onClick         = [this] { history.undo(); refresh(); };
+    redo.onClick         = [this] { history.redo(); refresh(); };
+    compare.onClick      = [this] { history.switchSide(); refresh(); };
     saveButton.onClick   = [this] { save(); };
     saveAsButton.onClick = [this] { show (createFolderList ([this] (const juce::String& folder) { startNaming (folder); }, presets.getCurrent() && ! presets.getCurrent()->isFactory() ? presets.getCurrentFolder() : juce::String()), saveAsButton); };
     moreButton.onClick   = [this] { show (createMore(), moreButton); };
@@ -162,11 +199,41 @@ PresetBar::PresetBar (Plugin& plugin) : presets (plugin.presets)
     nameEditor.addListener (this);
     addChildComponent (nameEditor);
 
+    update();
+}
+
+void PresetBar::update()
+{
+    const auto current = presets.getCurrent();
+    star.setEnabled (current.has_value());
+    star.setToggleState (current && current->isFavourite, juce::dontSendNotification);
+    star.setTooltip (star.getToggleState() ? "Take this preset out of the favourites" : "Add this preset to the favourites");
     refresh();
+}
+
+void PresetBar::load (const Presets::Entry& entry)
+{
+    report (presets.load (entry));
+}
+
+void PresetBar::setFavourite (const Presets::Entry& entry, bool wanted)
+{
+    report (presets.setFavourite (entry, wanted));
 }
 
 void PresetBar::refresh()
 {
+    // In a DAW these keys belong to the DAW.
+    const auto show = [] (juce::Button& button, bool possible, const juce::String& what, const juce::String& step, const juce::KeyPress& key)
+    {
+        button.setEnabled (possible);
+        button.setTooltip (! possible ? "Nothing to " + what.toLowerCase()
+                                      : what + ": " + step + (juce::JUCEApplicationBase::isStandaloneApp() ? " (" + key.getTextDescription() + ")" : juce::String()));
+    };
+    show (undo, history.canUndo(), "Undo", history.getUndoText(), { 'z', juce::ModifierKeys::commandModifier, 0 });
+    show (redo, history.canRedo(), "Redo", history.getRedoText(), { 'z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0 });
+    compare.setSide (history.getSide());
+
     const auto folder = presets.getCurrentFolder();
     name.setButtonText ((folder.isEmpty() ? juce::String() : folder + " / ") + presets.getCurrentName() + (presets.isModified() ? " *" : ""));
 
@@ -274,57 +341,6 @@ void PresetBar::show (juce::PopupMenu menu, juce::Component& below)
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (below).withDeletionCheck (*this).withMinimumWidth (below.getWidth()));
 }
 
-juce::PopupMenu PresetBar::createList()
-{
-    const auto entries = presets.getEntries();
-    const auto current = presets.getCurrentPath();
-
-    // Those of one folder. The genre is at the right, where other menus have the keys.
-    const auto addAll = [&] (juce::PopupMenu& menu, bool factory, const juce::String& folder)
-    {
-        for (const auto& entry : entries)
-            if (entry.isFactory() == factory && entry.folder == folder)
-            {
-                juce::PopupMenu::Item item (entry.name);
-                item.shortcutKeyDescription = entry.genre;
-                menu.addItem (item.setTicked (entry.path() == current).setAction ([this, entry] { report (presets.load (entry)); }));
-            }
-    };
-
-    const auto addFolder = [&] (juce::PopupMenu& menu, bool factory, const juce::String& folder)
-    {
-        juce::PopupMenu inside;
-        addAll (inside, factory, folder);
-        const auto isCurrent = presets.getCurrentFolder() == folder && presets.getCurrent() && presets.getCurrent()->isFactory() == factory;
-
-        if (inside.getNumItems() == 0)
-            inside.addItem ("(empty)", false, false, nullptr);
-
-        menu.addSubMenu (folder, inside, true, nullptr, isCurrent);
-    };
-
-    juce::PopupMenu menu;
-    menu.addSectionHeader ("Factory");
-    addAll (menu, true, {});
-
-    juce::StringArray folders;
-    for (const auto& entry : entries)
-        if (entry.isFactory() && entry.folder.isNotEmpty())
-            folders.addIfNotAlreadyThere (entry.folder);
-
-    for (const auto& folder : folders)
-        addFolder (menu, true, folder);
-
-    menu.addSectionHeader ("Yours");
-    addAll (menu, false, {});
-
-    for (const auto& folder : presets.getFolders())
-        addFolder (menu, false, folder);
-
-    menu.addItem ("New folder...", [this] { startFolder(); });
-    return menu;
-}
-
 juce::PopupMenu PresetBar::createFolderList (std::function<void (const juce::String&)> choose, const juce::String& ticked)
 {
     juce::PopupMenu menu;
@@ -349,6 +365,12 @@ juce::PopupMenu PresetBar::createMore()
     if (current && ! current->isFactory())
         menu.addSubMenu ("Move \"" + current->name + "\" to", createFolderList ([this, entry = *current] (const juce::String& folder) { report (presets.move (entry, folder), "Moved"); }, current->folder));
 
+    menu.addSeparator();
+    menu.addItem ("Copy " + History::sideName (history.getSide()) + " to " + History::sideName (1 - history.getSide()), [this]
+    {
+        history.copyToOtherSide();
+        showMessage ("Copied to " + History::sideName (1 - history.getSide()), false);
+    });
     menu.addSeparator();
     menu.addItem ("Import...", [this, pattern]
     {
@@ -415,10 +437,17 @@ void PresetBar::resized()
     auto top = getLocalBounds().removeFromTop (nameHeight);
     previous.setBounds (top.removeFromLeft (40).reduced (12, 9));
     next.setBounds (top.removeFromRight (40).reduced (12, 9));
+    star.setBounds (top.removeFromLeft (30).withSizeKeepingCentre (30, 30));
+    top.removeFromRight (6);
     name.setBounds (top);
     nameEditor.setBounds (top.reduced (0, 2));
 
-    auto row = getLocalBounds().withTrimmedTop (nameHeight + 5).removeFromTop (buttonHeight).withSizeKeepingCentre (76 + 88 + 48, buttonHeight);
+    const auto below = getLocalBounds().withTrimmedTop (nameHeight + 5).removeFromTop (buttonHeight);
+    undo.setBounds (below.withWidth (32).translated (28, 0));
+    redo.setBounds (below.withWidth (32).translated (62, 0));
+    compare.setBounds (below.withLeft (below.getRight() - 94).withWidth (64));
+
+    auto row = below.withSizeKeepingCentre (76 + 88 + 48, buttonHeight);
     saveButton.setBounds (row.removeFromLeft (76).reduced (4, 0));
     saveAsButton.setBounds (row.removeFromLeft (88).reduced (4, 0));
     moreButton.setBounds (row.reduced (4, 0));
