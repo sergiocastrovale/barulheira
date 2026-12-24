@@ -13,6 +13,7 @@ constexpr double slideMs = 280.0;
 constexpr int cabWidth = 700;                               // of the column of a single cabinet
 constexpr float ampWidth = 928.0f, ampHeight = 320.0f;       // of the box, at most
 constexpr float cabHeight = 296.0f;                         // of the box
+constexpr int cabListWidth = 256, cabArrowSize = 32, micRowHeight = 42, cutsWidth = 124;
 
 const CabPicture& pictureOf (CabType::Picture p)
 {
@@ -127,18 +128,87 @@ public:
     }
 };
 
+/** One of the two microphones of a slot. */
+struct RigView::Mic
+{
+    Mic (Plugin& p, const juce::String& slot, const juce::String& number)
+        : type (p, slot + "_mic" + number),
+          position (p, "Position", slot + "_position" + number, {}, "From the middle of the cone, which is bright, to its edge, which is dark"),
+          distance (p, "Distance", slot + "_distance" + number, {}, "From the microphone to the speaker. Close up there is more bass") {}
+
+    Words type;
+    Dial position, distance;
+};
+
+/** Chooses which microphone the controls below belong to, and how much of each is heard. */
+class RigView::MicBlend final : public juce::Component
+{
+public:
+    MicBlend (Plugin& plugin, const juce::String& parameterID)
+        : attachment (plugin.params, parameterID, slider)
+    {
+        for (int i = 0; i < 2; ++i)
+        {
+            auto& button = buttons[(size_t) i];
+            button.setButtonText ("Mic " + juce::String (i + 1));
+            button.setTooltip ("Shows the controls of this microphone");
+            button.setMouseCursor (juce::MouseCursor::PointingHandCursor);
+            button.onClick = [this, i] { choose (i); };
+            addAndMakeVisible (button);
+        }
+
+        slider.setTitle (plugin.params.getParameter (parameterID)->getName (64));
+        slider.setTooltip ("How much of each microphone is heard. All the way to the left there is only the first");
+        slider.setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
+        slider.onValueChange = [this] { repaint(); };
+        addAndMakeVisible (slider);
+        choose (0);
+    }
+
+    std::function<void()> onChoose;
+    int getChosen() const                                       { return chosen; }
+
+    void choose (int number)
+    {
+        chosen = number;
+        for (int i = 0; i < 2; ++i)
+            buttons[(size_t) i].setToggleState (i == chosen, juce::dontSendNotification);
+        if (onChoose != nullptr)
+            onChoose();
+    }
+
+    void resized() override
+    {
+        auto area = getLocalBounds();
+        buttons[0].setBounds (area.removeFromLeft (58).withSizeKeepingCentre (54, 30));
+        buttons[1].setBounds (area.removeFromRight (58).withSizeKeepingCentre (54, 30));
+        slider.setBounds (area.withTrimmedBottom (14));
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        const auto second = juce::roundToInt (slider.getValue());
+        g.setColour (colour::dim);
+        g.setFont (Look::label (14.0f));
+        g.drawText (juce::String (100 - second) + " : " + juce::String (second), slider.getBounds().withTop (slider.getBottom() - 2).withBottom (getHeight()), juce::Justification::centred);
+    }
+
+private:
+    std::array<juce::TextButton, 2> buttons;
+    juce::Slider slider { juce::Slider::LinearHorizontal, juce::Slider::NoTextBox };
+    ParameterState::SliderAttachment attachment;
+    int chosen = 0;
+};
+
 struct RigView::Slot
 {
     Slot (Plugin& p, const juce::String& id)
         : level (p, "Level", id + "_level", {}, "How loud this amp is"),
           pan (p, "Pan", id + "_pan", {}, "Where this amp plays, from left to right. Two amps need stereo for it: in mono the first plays into the second"),
-          mic (p, id + "_mic"),
-          position (p, "Position", id + "_position", {}, "From the middle of the cone, which is bright, to its edge, which is dark"),
-          distance (p, "Distance", id + "_distance", {}, "From the microphone to the speaker. Close up there is more bass"),
+          mics { Mic { p, id, {} }, Mic { p, id, "2" } },
+          blend (p, id + "_blend"),
           lowCut (p, "Low Cut", id + "_lowcut", {}, "Takes away what is below"),
           highCut (p, "High Cut", id + "_highcut", {}, "Takes away what is above") {}
-
-    std::array<Dial*, 2> micDials()                             { return { &position, &distance }; }
 
     juce::String ampID;                     // of the view
     std::unique_ptr<PedalView> amp;
@@ -146,9 +216,12 @@ struct RigView::Slot
     List list;
     juce::TextButton load { "Load IR" };
     Dial level, pan;
-    Words mic;
-    Dial position, distance, lowCut, highCut;
-    float shownPosition = -1.0f;
+    std::array<Mic, 2> mics;
+    MicBlend blend;
+    Dial lowCut, highCut;
+    ArrowButton previousCab { -1, "Previous cabinet" }, nextCab { 1, "Next cabinet" };
+    IrFolder folder;
+    std::array<float, 3> shownMics {};      // both positions, and the blend
 };
 
 //==============================================================================
@@ -180,8 +253,17 @@ RigView::RigView (Plugin& p) : plugin (p)
         slot.load.setMouseCursor (juce::MouseCursor::PointingHandCursor);
         slot.load.onClick = [this, i] { loadFile (i); };
 
-        for (auto* part : std::initializer_list<juce::Component*> { &slot.tab, &slot.list, &slot.load, &slot.level, &slot.pan, &slot.mic, &slot.position, &slot.distance, &slot.lowCut, &slot.highCut })
+        slot.previousCab.onClick = [this, i] { stepCab (i, -1); };
+        slot.nextCab.onClick = [this, i] { stepCab (i, 1); };
+        slot.blend.onChoose = [this] { arrange(); };
+        slot.folder.onChoose = [this, i] (const juce::File& file) { this->load (i, file); };
+
+        for (auto* part : std::initializer_list<juce::Component*> { &slot.tab, &slot.list, &slot.load, &slot.level, &slot.pan, &slot.blend, &slot.lowCut, &slot.highCut, &slot.previousCab, &slot.nextCab, &slot.folder })
             addChildComponent (part);
+
+        for (auto& mic : slot.mics)
+            for (auto* part : std::initializer_list<juce::Component*> { &mic.type, &mic.position, &mic.distance })
+                addChildComponent (part);
     }
 }
 
@@ -190,6 +272,14 @@ RigView::~RigView() = default;
 juce::Button& RigView::getTab (int slot)                        { return slots[(size_t) slot]->tab; }
 juce::Button& RigView::getList (int slot)                       { return slots[(size_t) slot]->list; }
 PedalView* RigView::getAmp (int slot) const                     { return slots[(size_t) slot]->amp.get(); }
+IrFolder& RigView::getFolder (int slot)                         { return slots[(size_t) slot]->folder; }
+void RigView::showMic (int slot, int number)                    { slots[(size_t) slot]->blend.choose (number); }
+
+juce::Button& RigView::getCabArrow (int slot, int direction)
+{
+    auto& s = *slots[(size_t) slot];
+    return direction < 0 ? s.previousCab : s.nextCab;
+}
 
 void RigView::setSection (Section wanted)
 {
@@ -198,6 +288,30 @@ void RigView::setSection (Section wanted)
     message.clear();
     finishMoving();
     arrange();
+
+    // Files may have come or gone.
+    if (section == Section::cabs)
+        for (int i = 0; i < AmpRig::slots; ++i)
+            if (hasFile (i))
+                getFolder (i).update();
+}
+
+void RigView::stepCab (int slot, int direction)
+{
+    if (hasFile (slot))
+    {
+        if (! getFolder (slot).step (direction))
+            showMessage ("The folder of this impulse response is not on this computer.");
+        return;
+    }
+
+    const auto& types = cabTypes();
+    const auto count = (int) types.size();
+    const auto now = (int) std::distance (types.begin(), std::find_if (types.begin(), types.end(), [this, slot] (const CabType& type) { return type.id == choiceOf (slot).cab; }));
+
+    // "No cabinet" stands before the first and after the last one.
+    const auto index = now == count ? (direction > 0 ? 0 : count - 1) : (now + direction + count) % count;
+    plugin.setCab (slot, types[(size_t) index].id);
 }
 
 void RigView::showSlot (int slot)
@@ -331,8 +445,9 @@ void RigView::refresh()
         if (slot.amp != nullptr)
             slot.amp->refresh();
 
-        // The microphone moves in the picture.
-        if (const auto now = plugin.params.getRawParameterValue (AmpRig::slotID (i) + "_position")->load(); ! juce::exactlyEqual (std::exchange (slot.shownPosition, now), now))
+        // The microphones move in the picture.
+        const auto value = [this, i] (const char* id) { return plugin.params.getRawParameterValue (AmpRig::slotID (i) + id)->load(); };
+        if (const std::array now { value ("_position"), value ("_position2"), value ("_blend") }; std::exchange (slot.shownMics, now) != now)
             if (section == Section::cabs)
                 repaint (column (i));
     }
@@ -375,6 +490,11 @@ juce::Rectangle<float> RigView::pictureBounds (int slot) const
     }
 
     auto area = column (slot).withTrimmedTop (nameHeight).withTrimmedBottom (controlsHeight).toFloat();
+
+    // The names of files need the width, and there is no microphone.
+    if (hasFile (slot))
+        return area.withTrimmedLeft (10.0f).withTrimmedRight ((float) cutsWidth).withSizeKeepingCentre (area.getWidth() - (float) cutsWidth - 10.0f, cabHeight + 36.0f);
+
     area = area.removeFromLeft (area.getWidth() * 0.5f);
     const auto* cab = findCabType (choiceOf (slot).cab);
     const auto& box = pictureOf (cab != nullptr ? cab->picture : CabType::Picture::fourByTwelve).box;
@@ -422,7 +542,7 @@ void RigView::arrange()
         slot.list.setButtonText (onAmps ? (loaded ? name : "Empty")
                                         : (cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet"));
         slot.list.setBounds (onAmps ? page.withHeight (aboveHeight).withSizeKeepingCentre (listWidth, ampListHeight)
-                                    : below.withSizeKeepingCentre (juce::jmin (below.getWidth(), listWidth), listHeight).withY (below.getY() + 26));
+                                    : below.withSizeKeepingCentre (cabListWidth, listHeight).withY (below.getY() + 26));
         slot.list.setVisible (isOnPage (i));
 
         if (loaded)
@@ -433,25 +553,48 @@ void RigView::arrange()
         slot.level.setVisible (inFront && loaded);
         slot.pan.setVisible (inFront && loaded);
 
-        slot.load.setBounds (slot.list.getRight() + 12, slot.list.getY(), 84, listHeight);
+        for (const auto direction : { -1, 1 })
+        {
+            auto& arrow = getCabArrow (i, direction);
+            const auto x = direction < 0 ? slot.list.getX() - 6 - cabArrowSize : slot.list.getRight() + 6;
+            arrow.setBounds (juce::Rectangle<int> (x, slot.list.getY(), cabArrowSize, listHeight).withSizeKeepingCentre (cabArrowSize, cabArrowSize));
+            arrow.setVisible (! onAmps && loaded);
+        }
+
+        slot.load.setBounds (slot.nextCab.getRight() + 8, slot.list.getY(), 78, listHeight);
         slot.load.setVisible (! onAmps && loaded);
 
-        // The microphone
-        const auto hasCab = ! onAmps && loaded, hasMic = hasCab && cab != nullptr && cab->model != nullptr;
-        auto controls = area.withTrimmedTop (nameHeight + 6).withTrimmedBottom (controlsHeight).withTrimmedLeft (area.getWidth() / 2).reduced (24, 0);
-        slot.mic.setBounds (controls.removeFromTop (32));
-        slot.mic.setVisible (hasMic);
-        controls.removeFromTop (22);
+        // The microphones, and the filters below them. Without microphones the filters stand beside the files.
+        const auto hasCab = ! onAmps && loaded, hasMics = hasCab && cab != nullptr && cab->model != nullptr, files = hasCab && hasFile (i);
+        const auto place = [] (Dial& dial, juce::Rectangle<int> cell, bool visible) { dial.setBounds (cell.withSizeKeepingCentre (96, 100)); dial.setVisible (visible); };
+        const auto left = [] (juce::Rectangle<int> row) { return row.withWidth (row.getWidth() / 2); };
+        const auto right = [] (juce::Rectangle<int> row) { return row.withTrimmedLeft (row.getWidth() / 2); };
 
-        for (const auto& [inRow, visible] : { std::pair { slot.micDials(), hasMic }, std::pair { std::array<Dial*, 2> { &slot.lowCut, &slot.highCut }, hasCab } })
+        auto controls = area.withTrimmedTop (nameHeight + 2).withTrimmedBottom (controlsHeight).withTrimmedLeft (area.getWidth() / 2).reduced (24, 0);
+        slot.blend.setBounds (controls.removeFromTop (micRowHeight));
+        slot.blend.setVisible (hasMics);
+        controls.removeFromTop (8);
+        const auto words = controls.removeFromTop (32);
+        controls.removeFromTop (14);
+        const auto upper = controls.removeFromTop (112), lower = controls.removeFromTop (112);
+
+        for (int number = 0; number < 2; ++number)
         {
-            auto row = controls.removeFromTop (112);
-            for (auto* dial : inRow)
-            {
-                dial->setBounds (row.removeFromLeft (row.getWidth() / (dial == inRow[0] ? 2 : 1)).withSizeKeepingCentre (96, 100));
-                dial->setVisible (visible);
-            }
+            auto& mic = slot.mics[(size_t) number];
+            const auto visible = hasMics && number == slot.blend.getChosen();
+            mic.type.setBounds (words);
+            mic.type.setVisible (visible);
+            place (mic.position, left (upper), visible);
+            place (mic.distance, right (upper), visible);
         }
+
+        const auto cuts = area.withLeft (area.getRight() - cutsWidth);
+        place (slot.lowCut, files ? cuts.withTop (upper.getY()).withHeight (112) : left (lower), hasCab);
+        place (slot.highCut, files ? cuts.withTop (lower.getY()).withHeight (112) : right (lower), hasCab);
+
+        slot.folder.setLoaded (hasFile (i) ? choice.file->path : juce::String());
+        slot.folder.setBounds (files ? pictureBounds (i).toNearestInt() : juce::Rectangle<int>());
+        slot.folder.setVisible (files && slot.folder.isUsable());
     }
 
     placeAmps();
@@ -540,7 +683,8 @@ void RigView::paintCab (juce::Graphics& g, int slot) const
     const auto* cab = findCabType (choice.cab);
 
     if (cab == nullptr)
-        return paintNothing (g, area, choice.file != nullptr ? choice.file->getName() : "No cabinet");
+        return hasFile (slot) && slots[(size_t) slot]->folder.isUsable() ? void()
+                                                                         : paintNothing (g, area, hasFile (slot) ? choice.file->getName() + "\n(its folder is not on this computer)" : juce::String ("No cabinet"));
 
     const auto& picture = pictureOf (cab->picture);
     const auto& image = cabs[(size_t) cab->picture];
@@ -552,13 +696,37 @@ void RigView::paintCab (juce::Graphics& g, int slot) const
     if (cab->model == nullptr)
         return;
 
-    // The microphone, seen from the front.
-    const auto radius = picture.radius * scale;
-    const auto mic = at (picture.speaker).translated (0.9f * radius * 0.01f * plugin.params.getRawParameterValue (AmpRig::slotID (slot) + "_position")->load(), 0.0f);
-    const auto disc = [&g, mic] (float size, juce::Colour c) { g.setColour (c); g.fillEllipse (juce::Rectangle<float> (size, size).withCentre (mic)); };
-    disc (21.0f, juce::Colours::black.withAlpha (0.55f));
-    disc (17.0f, colour::accent);
-    disc (9.0f, colour::floor);
+    // The microphones, seen from the front: the first to the right of the middle, the second to the left. The one that
+    // is not heard is only shown while its controls are.
+    const auto value = [this, slot] (const char* id) { return 0.01f * plugin.params.getRawParameterValue (AmpRig::slotID (slot) + id)->load(); };
+    const auto radius = 0.9f * picture.radius * scale, share = value ("_blend");
+    const auto chosen = slots[(size_t) slot]->blend.getChosen();
+    const auto both = share > 0.0f || chosen == 1;
+
+    for (const auto number : { 1 - chosen, chosen })
+    {
+        const auto weight = number == 0 ? 1.0f - share : share;
+
+        if (weight <= 0.0f && number != chosen)
+            continue;
+
+        const auto mic = at (picture.speaker).translated (radius * (number == 0 ? value ("_position") : -value ("_position2")), 0.0f);
+        const auto disc = [&g, mic] (float size, juce::Colour c) { g.setColour (c); g.fillEllipse (juce::Rectangle<float> (size, size).withCentre (mic)); };
+        const auto ring = weight > 0.0f ? colour::accent : colour::dim;
+        disc (both ? 24.0f : 21.0f, juce::Colours::black.withAlpha (0.55f));
+        disc (both ? 20.0f : 17.0f, ring);
+
+        if (both)
+        {
+            g.setColour (colour::floor);
+            g.setFont (Look::label (17.0f));
+            g.drawText (juce::String (number + 1), juce::Rectangle<float> (20.0f, 20.0f).withCentre (mic), juce::Justification::centred);
+        }
+        else
+        {
+            disc (9.0f, colour::floor);
+        }
+    }
 }
 
 //==============================================================================
@@ -619,13 +787,18 @@ void RigView::showCabs (int slot)
 void RigView::loadFile (int slot)
 {
     const auto& choice = choiceOf (slot);
-    chooser = std::make_unique<juce::FileChooser> ("Load an impulse response", choice.file != nullptr ? juce::File (choice.file->path) : juce::File(), "*.wav;*.aif;*.aiff;*.flac");
+    chooser = std::make_unique<juce::FileChooser> ("Load an impulse response", getFolder (slot).isUsable() ? juce::File (choice.file->path) : plugin.getCabFolder(), "*.wav;*.aif;*.aiff;*.flac");
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this, slot] (const juce::FileChooser& c)
     {
         if (const auto file = c.getResult(); file != juce::File())
-            if (const auto result = plugin.loadCabFile (slot, file); result.failed())
-                showMessage (result.getErrorMessage());
+            load (slot, file);
     });
+}
+
+void RigView::load (int slot, const juce::File& file)
+{
+    if (const auto result = plugin.loadCabFile (slot, file); result.failed())
+        showMessage (result.getErrorMessage());
 }
 
 void RigView::showMessage (const juce::String& text)

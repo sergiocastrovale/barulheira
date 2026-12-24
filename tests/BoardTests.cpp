@@ -4,8 +4,8 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" }, everyPedal { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "enxame", "turbina", "espiral", "saudade", "neblina", "feitio" },
-                        newBoard { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "enxame", "amps", "turbina", "espiral", "saudade", "neblina", "feitio" };
+const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" }, everyPedal { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "dezena", "enxame", "turbina", "espiral", "saudade", "neblina", "feitio" },
+                        newBoard { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "dezena", "enxame", "amps", "turbina", "espiral", "saudade", "neblina", "feitio" };
 
 const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "pelo_on", 1.0f } };
 

@@ -40,6 +40,29 @@ def led_with_glow(path):
     return Image.alpha_composite(lit, bloom)
 
 
+def with_cap_shadow(cap):
+    """The cap of a slider moves, so it brings its own shadow, which falls to the lower right."""
+    outline = cap.getchannel("A")
+    shadow = Image.new("RGBA", cap.size)
+    shadow.putalpha(ImageChops.offset(outline, 7, 9).filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * 0.55)))
+    return Image.alpha_composite(shadow, cap)
+
+
+def cap_with_glow(lit, dark):
+    """Adds the light that the window of a slider throws around it."""
+    window = ImageChops.subtract(lit.convert("RGB"), dark.convert("RGB")).convert("L").point(lambda v: min(255, v * 4))
+    halo = window.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.6))
+    color = Image.new("RGBA", lit.size, (60, 150, 255, 255)).split()[:3]
+    under, over = (Image.merge("RGBA", (*color, halo.point(lambda v: int(v * k)))) for k in (1.0, 0.35))
+    return Image.alpha_composite(Image.alpha_composite(with_cap_shadow(lit), under), over)
+
+
+def caps(folder):
+    """The cap of the sliders of a pedal, dark and lit."""
+    dark, lit = (Image.open(folder / name).convert("RGBA") for name in ("fader_dark.png", "fader_lit.png"))
+    return with_cap_shadow(dark), cap_with_glow(lit, dark)
+
+
 def knob_sheet(folder, size=geo.KNOB_PX):
     rows = -(-geo.KNOB_FRAMES // geo.KNOB_COLUMNS)
     sheet = Image.new("RGBA", (size * geo.KNOB_COLUMNS, size * rows))
@@ -66,6 +89,8 @@ def positions(spec):
         points[l["id"] + "Light"] = geo.to_canvas(spec["size"], l["x"], l["y"], geo.LED_MID)
     for t in spec.get("toggles", []):
         points[t["id"] + "Toggle"] = geo.to_canvas(spec["size"], t["x"], t["y"], geo.TOGGLE_MID)
+    for f in spec.get("faders", []):
+        points[f["id"]] = geo.to_canvas(spec["size"], f["x"], spec["fader_y"], geo.FADER_MID)
     return points
 
 
@@ -139,6 +164,11 @@ def mockup(spec, folder):
         place(Image.open(folder / "led_off.png"), s["id"] + "Led")
         if i == 0:
             place(led_with_glow(folder / "led_on.png"), s["id"] + "Led")
+    for i, f in enumerate(spec.get("faders", [])):
+        cap = caps(folder)[i % 4 > 0]
+        x, y = (v * geo.OVERSAMPLE for v in points[f["id"]])
+        y += (i * 5 % 7 / 6 - 0.5) * spec["fader_travel"] * math.cos(geo.TILT) * geo.PX_PER_CM * geo.OVERSAMPLE
+        canvas.alpha_composite(cap, (round(x - cap.width / 2), round(y - cap.height / 2)))
     for i, t in enumerate(spec.get("toggles", [])):
         place(Image.open(folder / ("toggle_down.png" if i else "toggle_up.png")), t["id"] + "Toggle")
     backdrop = Image.new("RGBA", canvas.size, (26, 27, 30, 255))
@@ -289,12 +319,16 @@ def main():
     shared, plugin = ROOT / "ui" / "assets", ROOT / "pedals" / args.pedal
     plugin.mkdir(exist_ok=True)
     if has_sprites:
-        neutral(knob_sheet(args.renders)).save(shared / "knob.png", optimize=True)
+        if spec["knobs"]:
+            neutral(knob_sheet(args.renders)).save(shared / "knob.png", optimize=True)
         for name in ("switch_up", "switch_down", "led_off"):
             neutral(Image.open(args.renders / f"{name}.png")).save(shared / f"{name}.png", optimize=True)
         neutral(led_with_glow(args.renders / "led_on.png")).save(shared / "led_on.png", optimize=True)
     for sprite in args.renders.glob("toggle_*.png"):
         neutral(Image.open(sprite)).save(shared / sprite.name, optimize=True)
+    if (args.renders / "fader_lit.png").exists():
+        for image, name in zip(caps(args.renders), ("fader_dark.png", "fader_lit.png")):
+            image.save(shared / name, optimize=True)
     with_shadow(args.renders / "enclosure.png").save(plugin / "enclosure.png", optimize=True)
     write_layout(spec, args.pedal, plugin / f"{spec['name']}Layout.h")
 

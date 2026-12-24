@@ -86,7 +86,7 @@ Presets::Presets (Plugin& p, juce::File f) : plugin (p), folder (std::move (f))
 
 juce::Array<juce::RangedAudioParameter*> Presets::storedParameters (const AmpRig::Choices& choices) const
 {
-    juce::StringArray left { "input", "bypass" };
+    juce::StringArray left { "input", "limiter", "bypass" };
     if (AmpRig::count (choices) < 2)
         left.add ("mono");
 

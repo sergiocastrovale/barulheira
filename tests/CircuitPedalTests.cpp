@@ -1,10 +1,11 @@
-// Measures the pedals that are nothing but their circuit: Abismo, Crista, Fado, Ferrugem and Bruto.
+// Measures the pedals that are nothing but their circuit: Abismo, Crista, Dezena, Fado, Ferrugem, Bruto and Quimera.
 
 #include "CircuitTesting.h"
 
 #include "AbismoCircuit.h"
 #include "BrutoCircuit.h"
 #include "CristaCircuit.h"
+#include "DezenaCircuit.h"
 #include "FadoCircuit.h"
 #include "FerrugemCircuit.h"
 #include "QuimeraCircuit.h"
@@ -14,6 +15,7 @@ namespace
 using barulheira::AbismoCircuit;
 using barulheira::BrutoCircuit;
 using barulheira::CristaCircuit;
+using barulheira::DezenaCircuit;
 using barulheira::FadoCircuit;
 using barulheira::FerrugemCircuit;
 using barulheira::QuimeraCircuit;
@@ -48,6 +50,15 @@ const Subject bruto { "bruto",
                       { { "volume", 50.0f }, { "bass", 50.0f }, { "treble", 50.0f }, { "presence", 50.0f }, { "tight", 40.0f }, { "gain", 60.0f }, { "trim", 50.0f } },
                       { { "volume", 100.0f }, { "bass", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "tight", 0.0f }, { "gain", 100.0f }, { "trim", 100.0f } },
                       { { 440.0, -64.0 }, { 1318.5, -46.0 }, { 2637.0, -50.0 } }, 16.0 };
+
+const std::array<std::pair<const char*, double>, 10> dezenaBands { { { "hz31", 31.25 }, { "hz62", 62.5 }, { "hz125", 125.0 }, { "hz250", 250.0 }, { "hz500", 500.0 },
+                                                                     { "hz1000", 1000.0 }, { "hz2000", 2000.0 }, { "hz4000", 4000.0 }, { "hz8000", 8000.0 }, { "hz16000", 16000.0 } } };
+
+const Subject dezena { "dezena",
+                       { { "hz62", 4.0f }, { "hz250", -5.0f }, { "hz500", -3.0f }, { "hz2000", 6.0f }, { "hz8000", 3.0f }, { "volume", -2.0f }, { "gain", 2.0f } },
+                       { { "hz31", 12.0f }, { "hz62", 12.0f }, { "hz125", 12.0f }, { "hz250", 12.0f }, { "hz500", 12.0f }, { "hz1000", 12.0f }, { "hz2000", 12.0f }, { "hz4000", 12.0f },
+                         { "hz8000", 12.0f }, { "hz16000", 12.0f }, { "volume", 12.0f }, { "gain", 12.0f } },
+                       { { 440.0, -70.0 }, { 1318.5, -55.0 }, { 2637.0, -45.0 } }, 8.0 };
 
 void aliasing (const Subject& s, double rate)
 {
@@ -188,7 +199,61 @@ void brutoChecks (double rate)
     ears.between (ears.range ("presence", 5000.0) - ears.range ("presence", 100.0), 2.0, 40.0, "Presence brightens by");
 }
 
+void dezenaChecks (double rate)
+{
+    checksFor (dezena, rate);
+    const Listener ears { dezena, rate };
+
+    // At exactly this frequency. spectrum() moves it to one that fits, which is too far away for a low band.
+    const auto level = [&] (const Settings& changes, double hz)
+    {
+        Rig rig ("dezena", rate, 1, 512, changes);
+        auto audio = sine (rate, 1, 1.5, hz, -50.0);
+        rig.run (audio);
+        return analyse (audio, rate, hz, 0.4).levelDb + 50.0;
+    };
+
+    // The maker says +-1 dB from 20 Hz to 20 kHz with all sliders in the middle. The resistors at the output take 0.4 dB.
+    for (const auto hz : { 30.0, 100.0, 440.0, 1000.0, 3000.0, 6000.0, 10000.0, 16000.0 })
+        ears.between (level ({}, hz), -1.0, 0.6, "with all sliders in the middle at " + juce::String (hz) + " Hz");
+
+    // Every slider does what its scale says at its own frequency. The coils are a few percent beside the printed numbers, as in the original.
+    for (size_t k = 0; k < dezenaBands.size(); ++k)
+    {
+        const auto [id, printed] = dezenaBands[k];
+        const auto hz = k + 1 < dezenaBands.size() ? DezenaCircuit::centreOf (k) : 15800.0;
+
+        checkNear (hz, printed, 0.09 * printed, "resonance of " + juce::String (id));
+
+        for (const auto db : { -12.0f, -6.0f, 3.0f, 12.0f })
+        {
+            const auto reached = level ({ { id, db } }, hz) - level ({}, hz);
+            // The highest band is a shelf, and at full travel not quite there at 16 kHz.
+            const auto tolerance = k + 1 == dezenaBands.size() && std::abs (db) > 10.0f ? 1.6 : 0.25;
+            checkNear (reached, db, tolerance, juce::String (id) + " at " + juce::String (db) + " dB, at " + juce::String (rate));
+        }
+    }
+
+    checkNear (level ({ { "gain", 9.0f } }, 440.0) - level ({}, 440.0), 9.0, 0.1, "Gain at " + juce::String (rate));
+    checkNear (level ({ { "volume", -9.0f } }, 440.0) - level ({}, 440.0), -9.0, 0.1, "Volume at " + juce::String (rate));
+
+    // The maker's largest level is 14 dBV, 7.09 V. The input can be 1 V here, so Gain takes it there.
+    const auto harmonics = [&] (double peakDb) { const auto h = spectrum ("dezena", rate, 1000.0, peakDb, { { "gain", 12.0f }, { "volume", -12.0f } }).harmonicDb; return h[2] - h[0]; };
+    ears.between (harmonics (4.8), -300.0, -90.0, "third harmonic just below the largest level");
+    ears.between (harmonics (7.0), -60.0, -15.0, "third harmonic above the largest level");
+}
+
 //==============================================================================
+void dezenaCircuit (double)
+{
+    circuitAgainstSpice<DezenaCircuit> ("dezena", { { "flat",  { 0.0, 0.0, {} }, -90.0 },
+                                                    { "scoop", { 0.0, 3.0, { 2.0, 6.0, 5.0, -3.0, -9.0, -10.0, -4.0, 5.0, 6.0, 3.0 } }, -85.0 },
+                                                    { "solo",  { 6.0, 4.0, { -12.0, -8.0, -3.0, 0.0, 3.0, 7.0, 6.0, 2.0, -4.0, -8.0 } }, -74.0 },
+                                                    { "wild",  { 0.0, 0.0, { 12.0, -12.0, 12.0, -12.0, 12.0, -12.0, 12.0, -12.0, 12.0, -12.0 } }, -78.0 },
+                                                    { "coils", { 12.0, -12.0, { 12.0 } }, -66.0 },
+                                                    { "full",  { 12.0, 12.0, { 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0 } }, -66.0 } }, 1);
+}
+
 void abismoCircuit (double)
 {
     circuitAgainstSpice<AbismoCircuit> ("abismo", { { "guitar", { 0.0, 0.5, 0.8 }, -65.0 }, { "octaves", { 1.0, 0.0, 0.5 }, -56.0 }, { "bass", { 0.5, 0.7, 1.0 }, -65.0 },
@@ -266,6 +331,7 @@ std::vector<TestGroup> circuitPedalTests()
 
     return { { "Abismo", rates, abismoChecks }, { "Abismo circuit", {}, abismoCircuit }, { "Abismo cost", {}, [] (double) { cost (abismo); } },
              { "Crista", rates, cristaChecks }, { "Crista circuit", {}, cristaCircuit }, { "Crista cost", {}, [] (double) { cost (crista); } },
+             { "Dezena", rates, dezenaChecks }, { "Dezena circuit", {}, dezenaCircuit }, { "Dezena cost", {}, [] (double) { cost (dezena); } },
              { "Fado", rates, fadoChecks },     { "Fado circuit", {}, fadoCircuit },     { "Fado cost", {}, [] (double) { cost (fado); } },
              { "Quimera", rates, quimeraChecks }, { "Quimera circuit", {}, quimeraCircuit }, { "Quimera cost", {}, [] (double) { cost (quimera); } },
              { "Ferrugem", rates, ferrugemChecks }, { "Ferrugem circuit", {}, ferrugemCircuit }, { "Ferrugem cost", {}, [] (double) { cost (ferrugem); } },

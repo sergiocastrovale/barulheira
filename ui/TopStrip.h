@@ -49,6 +49,23 @@ private:
     bool clipped = false;
 };
 
+/** Switches the limiter. The light is red while it turns something down. */
+class LimiterButton final : public juce::Button
+{
+public:
+    explicit LimiterButton (Plugin&);
+
+    /** The lowest gain since the last call. */
+    void update (float gain);
+    bool isWorking() const                      { return working; }
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+private:
+    ParameterState::ButtonAttachment attachment;
+    juce::uint32 workingUntil = 0;
+    bool working = false;
+};
+
 /** Shows A and B, and which of them is heard. */
 class CompareButton final : public juce::Button
 {
@@ -134,5 +151,6 @@ private:
     Plugin& plugin;
     MeterView inputMeter, outputMeter;
     Dial input, gate, doubler, output;
+    LimiterButton limiter;
 };
 }

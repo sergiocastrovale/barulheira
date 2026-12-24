@@ -72,6 +72,8 @@ struct Rig
             apply ({ { "on", 1.0f }, { "mono", 0.0f } });
         }
 
+        // Most tests want to see how loud something really is.
+        apply ({ { "limiter", 0.0f } });
         apply (settings);
         plugin.setRateAndBufferSizeDetails (rate, block);
         plugin.prepareToPlay (rate, block);

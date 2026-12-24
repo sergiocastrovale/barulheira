@@ -73,7 +73,7 @@ void layout()
         checkNear (plugin.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
 
         const auto pedals = pedalsOf (editor);
-        check (pedals.size() == 14, "every pedal is shown" + where);
+        check (pedals.size() == 15, "every pedal is shown" + where);
         std::map<juce::String, int> controls;
 
         for (auto* pedal : pedals)
@@ -90,7 +90,7 @@ void layout()
         }
 
         check (controls["aperto"] == 16 && controls["pelo"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
-                   && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["quimera"] == 5 && controls["abismo"] == 5 && controls["enxame"] == 12
+                   && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["quimera"] == 5 && controls["abismo"] == 5 && controls["enxame"] == 12 && controls["dezena"] == 14
                    && controls["saudade"] == 6 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
     }
 }
@@ -149,7 +149,7 @@ void controlsMoveParameters()
         }
     });
 
-    check (knobs == 10 + 7 + 4 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 8 + 3, "every knob is connected, found " + juce::String (knobs));
+    check (knobs == 10 + 7 + 4 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 8 + 12 + 3, "every knob is connected, found " + juce::String (knobs));
 }
 
 void changingTheBoard()
@@ -167,7 +167,7 @@ void changingTheBoard()
         return ids.joinIntoString (",");
     };
 
-    check (shown() == "aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,enxame,turbina,espiral,saudade,neblina,feitio", "pedals are shown in order");
+    check (shown() == "aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,dezena,enxame,turbina,espiral,saudade,neblina,feitio", "pedals are shown in order");
     plugin.setBoard ({ "aperto", "pelo" });
     check (shown() == "aperto,pelo", "taking pedals off leaves the others in order");
 
@@ -629,6 +629,172 @@ void ampPages()
     plugin.dispatchPendingMessages();
     editor.show (AmpRig::slotID (0));
     check (rig.isVisible() && rig.getShownSlot() == 0, "the eye opens the tab of its amp");
+}
+
+/** Going through cabinets and through the files of a folder. */
+void cabArrows()
+{
+    using barulheira::Section;
+    const auto root = juce::File::createTempFile ("barulheira-irs"), folder = root.getChildFile ("Cabs"), inside = folder.getChildFile ("More");
+    inside.createDirectory();
+    const auto sound = juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav");
+    for (const auto* name : { "Mix 10.wav", "Mix 2.wav", "Mix 1.WAV" })
+        sound.copyFileTo (folder.getChildFile (name));
+    sound.copyFileTo (inside.getChildFile ("Other.wav"));
+    folder.getChildFile ("Read me.txt").replaceWithText ("not a sound");
+    folder.getChildFile ("Mix 3.wav").replaceWithText ("not a sound either");
+
+    {
+        barulheira::Plugin plugin (root.getChildFile ("Presets"));
+        Editor editor (plugin);
+        auto& rig = editor.rig;
+        editor.setSection (Section::cabs);
+        const auto cabNow = [&plugin] { return plugin.getAmps().get()[0].cab; };
+        const auto press = [&] (int direction) { rig.getCabArrow (0, direction).onClick(); plugin.dispatchPendingMessages(); return rig.getList (0).getButtonText(); };
+
+        // Through the cabinets, round at both ends
+        const auto start = cabNow();
+        juce::StringArray visited;
+        for (size_t i = 0; i < barulheira::cabTypes().size(); ++i)
+            visited.addIfNotAlreadyThere (press (1));
+        check (visited.size() == (int) barulheira::cabTypes().size() && cabNow() == start, "the arrow goes through all cabinets and comes back");
+        press (-1);
+        press (1);
+        check (cabNow() == start, "and the other one goes the other way");
+        plugin.setCab (0, {});
+        press (1);
+        check (cabNow() == barulheira::cabTypes().front().id, "the first cabinet comes after none");
+
+        // Through files
+        check (plugin.getCabFolder() == juce::File() && ! rig.getFolder (0).isVisible(), "no folder at first");
+        check (plugin.loadCabFile (0, folder.getChildFile ("Mix 1.WAV")).wasOk(), "loads a file");
+        plugin.dispatchPendingMessages();
+        auto& files = rig.getFolder (0);
+        check (files.isVisible() && files.getNames() == juce::StringArray { "Up to " + root.getFileName(), "More", "Mix 1", "Mix 2", "Mix 3", "Mix 10" }, "shows the folder of the file, sorted like a person would: " + files.getNames().joinIntoString (", "));
+        check (files.getPlace() == "1 / 4" && plugin.getCabFolder() == folder, "tells which of them it is, and remembers the folder");
+        check (rig.getLocalBounds().contains (files.getBounds()) && files.getBottom() < rig.getList (0).getY(), "the files are above the list");
+        check (press (1) == "Mix 2" && files.getPlace() == "2 / 4", "the arrow loads the next file");
+        check (press (1) == "Mix 2" && press (1) == "Mix 10", "a file that cannot be read does not stand in the way");
+        check (press (1) == "Mix 1" && press (-1) == "Mix 10", "round at the ends");
+        check (files.keyPressed (juce::KeyPress (juce::KeyPress::downKey)) && ! files.keyPressed (juce::KeyPress (juce::KeyPress::spaceKey)), "the keyboard does the same, and leaves other keys to the host");
+        plugin.dispatchPendingMessages();
+        check (rig.getList (0).getButtonText() == "Mix 1", "the down key loads the next file");
+
+        // Another folder
+        plugin.history.update();
+        files.click (1);
+        check (files.getNames().contains ("Other") && files.getPlace() == "1 file" && rig.getList (0).getButtonText() == "Mix 1", "opening a folder loads nothing");
+        files.click (1);
+        plugin.dispatchPendingMessages();
+        check (rig.getList (0).getButtonText() == "Other" && files.getPlace() == "1 / 1", "a click on a file loads it");
+        plugin.history.update();
+        plugin.history.undo();
+        plugin.dispatchPendingMessages();
+        check (rig.getList (0).getButtonText() == "Mix 1" && files.getFolder() == folder && files.getPlace() == "1 / 4", "undo goes back to the folder before");
+
+        // Other cabinets, and a folder that is gone
+        plugin.setCab (0, start);
+        plugin.dispatchPendingMessages();
+        check (! files.isVisible(), "a cabinet hides the files");
+        plugin.loadCabFile (0, inside.getChildFile ("Other.wav"));
+        inside.deleteRecursively();
+        editor.setSection (Section::cabs);
+        editor.setSection (Section::amps);
+        editor.setSection (Section::cabs);
+        plugin.dispatchPendingMessages();
+        check (! files.isVisible() && press (1) == "Other", "without its folder the sound stays");
+    }
+
+    root.deleteRecursively();
+}
+
+/** The controls of both microphones. */
+void microphones()
+{
+    barulheira::Plugin plugin (noPresets());
+    Editor editor (plugin);
+    editor.setSection (barulheira::Section::cabs);
+    const auto titles = [&editor]
+    {
+        juce::StringArray found;
+        visitAll (editor.rig, [&found] (juce::Component& c) { if (dynamic_cast<juce::Slider*> (&c) != nullptr) found.add (c.getTitle()); });
+        return found;
+    };
+
+    auto now = titles();
+    check (now.contains ("Amp 1 Position") && now.contains ("Amp 1 Mic Blend") && ! now.contains ("Amp 1 Position 2"), "the first microphone is shown first: " + now.joinIntoString (", "));
+    editor.rig.showMic (0, 1);
+    now = titles();
+    check (now.contains ("Amp 1 Position 2") && now.contains ("Amp 1 Distance 2") && ! now.contains ("Amp 1 Position"), "then the second: " + now.joinIntoString (", "));
+}
+
+/** The light beside the output level. */
+void limiterLight()
+{
+    barulheira::Plugin plugin (noPresets());
+    plugin.setRateAndBufferSizeDetails (48000.0, 512);
+    plugin.prepareToPlay (48000.0, 512);
+    plugin.setBoard ({});
+    Editor editor (plugin);
+    barulheira::LimiterButton* button = nullptr;
+    visitAll (editor, [&button] (juce::Component& c) { if (auto* found = dynamic_cast<barulheira::LimiterButton*> (&c)) button = found; });
+    check (button != nullptr && button->getToggleState(), "the limiter is on and has a button");
+
+    if (button == nullptr)
+        return;
+
+    const auto play = [&] (float level) { Buffer audio = noise (2, 512, level); juce::MidiBuffer midi; plugin.processBlock (audio, midi); editor.refresh(); };
+    play (0.5f);
+    check (! button->isWorking(), "dark while nothing is too loud");
+    play (3.0f);
+    check (button->isWorking(), "lit while it works");
+    play (0.0f);
+    check (button->isWorking(), "for long enough to be seen");
+    button->triggerClick();
+    runTimers (300);
+    plugin.dispatchPendingMessages();
+    button->setToggleState (false, juce::sendNotificationSync);
+    check (*plugin.params.getRawParameterValue ("limiter") < 0.5f, "and can be switched off");
+}
+
+/** The sliders stand close together: each must react to the mouse along its whole way, and light up with the pedal. */
+void equalizerSliders()
+{
+    barulheira::Plugin plugin (noPresets());
+    plugin.setBoard (juce::StringArray { "dezena" });
+    Editor editor (plugin);
+    auto* pedal = pedalsOf (editor).front();
+    std::vector<barulheira::Fader*> faders;
+    for (auto* child : pedal->getChildren())
+        if (auto* fader = dynamic_cast<barulheira::Fader*> (child))
+            faders.push_back (fader);
+
+    check (faders.size() == 12, "twelve sliders");
+
+    for (auto* fader : faders)
+        for (const auto db : { -12.0, 0.0, 12.0 })
+        {
+            fader->setValue (db, juce::sendNotificationSync);
+            const auto cap = fader->getPosition() + fader->capBounds().getCentre();
+            for (const auto x : { -8, 0, 8 })
+                check (pedal->getComponentAt (cap.translated (x, 0)) == fader, fader->getTitle() + " can be taken at " + juce::String (db) + " dB");
+        }
+
+    const auto picture = [&] { return faders.front()->createComponentSnapshot (faders.front()->getLocalBounds()); };
+    const auto brightest = [&]
+    {
+        const auto image = picture();
+        auto most = 0;
+        for (int y = 0; y < image.getHeight(); ++y)
+            for (int x = 0; x < image.getWidth(); ++x)
+                most = juce::jmax (most, (int) image.getPixelAt (x, y).getBlue());
+        return most;
+    };
+    editor.refresh();
+    const auto dark = brightest();
+    plugin.params.getParameter ("dezena_on")->setValueNotifyingHost (1.0f);
+    editor.refresh();
+    check (brightest() > dark + 60, "their light goes on with the pedal: " + juce::String (dark) + ", " + juce::String (brightest()));
 }
 
 /** Every amp has a control for each of its parameters, on its front, and none covers another. */
@@ -1112,6 +1278,10 @@ void editorChecks (double)
     ampPages();
     ampFronts();
     ampArrows();
+    cabArrows();
+    microphones();
+    limiterLight();
+    equalizerSliders();
     scrolling();
     leverSwitch();
     tunerWindow();
@@ -1144,7 +1314,7 @@ int saveScreenshots (const juce::File& folder)
     auto ok = true;
 
     // Something to see on the meters.
-    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "output", -14.0f } });
+    Rig rig ({}, 48000.0, 2, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "output", -14.0f }, { "limiter", 1.0f } });
     auto& plugin = rig.plugin;
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
@@ -1242,6 +1412,26 @@ int saveScreenshots (const juce::File& folder)
         plugin.dispatchPendingMessages();
         runTimers (100);
         ok = ok && savePng (editor, folder.getChildFile (name ("amps_sliding")));
+        for (int slot = 0; slot < 2; ++slot)
+        {
+            plugin.setCab (slot, plugin.getAmps().get()[0].cab);
+            for (const auto& [id, v] : Settings { { "_blend", 40.0f }, { "_position", 25.0f }, { "_position2", 70.0f } })
+                plugin.params.getParameter (AmpRig::slotID (slot) + id)->setValueNotifyingHost (0.01f * v);
+        }
+        editor.setSection (barulheira::Section::cabs);
+        editor.rig.showMic (1, 1);
+        plugin.dispatchPendingMessages();
+        ok = ok && savePng (editor, folder.getChildFile (name ("cabs_mics")));
+        ok = ok && plugin.loadCabFile (0, juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav")).wasOk();
+        plugin.dispatchPendingMessages();
+        ok = ok && savePng (editor, folder.getChildFile (name ("cabs_files")));
+        editor.setSection (barulheira::Section::amps);
+        for (const auto* id : { "_blend", "_position", "_position2" })
+            for (int slot = 0; slot < 2; ++slot)
+            {
+                auto& p = *plugin.params.getParameter (AmpRig::slotID (slot) + id);
+                p.setValueNotifyingHost (p.getDefaultValue());
+            }
         plugin.setAmps (AmpRig::ofNewProject());
         plugin.dispatchPendingMessages();
         editor.rig.showSlot (1);

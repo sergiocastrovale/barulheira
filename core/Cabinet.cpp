@@ -38,7 +38,9 @@ std::shared_ptr<const CabFile> CabFile::read (const juce::File& source, juce::St
         if (! std::isfinite (x))
             x = 0.0f;
 
-    if (juce::exactlyEqual (dsp::loudnessCorrection (result->samples, result->sampleRate), 0.0))
+    result->gain = dsp::loudnessCorrection (result->samples, result->sampleRate);
+
+    if (juce::exactlyEqual (result->gain, 0.0))
     {
         why = "\"" + source.getFileName() + "\" is silent.";
         return nullptr;
@@ -74,13 +76,20 @@ std::shared_ptr<const CabFile> CabFile::fromText (const juce::String& text, cons
         if (x = in.readFloat(); ! std::isfinite (x))
             x = 0.0f;
 
+    result->gain = dsp::loudnessCorrection (result->samples, result->sampleRate);
     return result->samples.empty() ? nullptr : result;
 }
 
 //==============================================================================
+Cabinet::MicParameters::MicParameters (ParameterState& params, const juce::String& slot, const juce::String& number)
+    : type (*params.getRawParameterValue (slot + "_mic" + number)), position (*params.getRawParameterValue (slot + "_position" + number)),
+      distance (*params.getRawParameterValue (slot + "_distance" + number))
+{
+}
+
 Cabinet::Cabinet (ParameterState& params, const juce::String& slot)
-    : mic (*params.getRawParameterValue (slot + "_mic")), position (*params.getRawParameterValue (slot + "_position")),
-      distance (*params.getRawParameterValue (slot + "_distance")), lowCut (*params.getRawParameterValue (slot + "_lowcut")),
+    : mics { MicParameters { params, slot, {} }, MicParameters { params, slot, "2" } },
+      blend (*params.getRawParameterValue (slot + "_blend")), lowCut (*params.getRawParameterValue (slot + "_lowcut")),
       highCut (*params.getRawParameterValue (slot + "_highcut"))
 {
     low.setType (juce::dsp::StateVariableTPTFilterType::highpass);
@@ -100,12 +109,28 @@ Cabinet::Settings Cabinet::getSettings() const
 
     // Only a cabinet with a model has a microphone.
     if (type == nullptr || type->model == nullptr)
-        return { cab, file, 0.0f, 0.0f, 0.0f };
+        return { cab, file };
 
-    return { cab, nullptr, mic, position, distance };
+    Settings result { cab, nullptr, { mics[0], mics[1] }, blend };
+
+    // Turning the knobs of a microphone that is not heard changes nothing.
+    if (result.blend <= 0.0f)
+        result.mics[1] = {};
+    if (result.blend >= 100.0f)
+        result.mics[0] = {};
+
+    return result;
 }
 
-juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s, double& impulseRate) const
+const std::vector<float>& Cabinet::listen (const CabType& type, const Mic& mic, Take& take) const
+{
+    if (take.impulse.empty() || take.cab != type.id || ! juce::exactlyEqual (take.rate, sampleRate) || ! (take.mic == mic))
+        take = { type.id, sampleRate, mic, dsp::makeImpulse (*type.model, { (dsp::Microphone::Type) juce::roundToInt (mic.type), 0.01 * mic.position, 0.01 * mic.distance }, sampleRate) };
+
+    return take.impulse;
+}
+
+juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s, double& impulseRate)
 {
     std::vector<float> impulse { 1.0f };
     auto gain = 1.0;
@@ -115,11 +140,27 @@ juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s, double& impuls
     {
         impulse = s.file->samples;
         impulseRate = s.file->sampleRate;
-        gain = dsp::loudnessCorrection (impulse, impulseRate);
+        gain = s.file->gain;
     }
     else if (const auto* type = findCabType (s.cab); type != nullptr && type->model != nullptr)
     {
-        impulse = dsp::makeImpulse (*type->model, { (dsp::Microphone::Type) juce::roundToInt (s.mic), 0.01 * s.position, 0.01 * s.distance }, sampleRate);
+        const auto share = 0.01f * s.blend;
+
+        if (share <= 0.0f || share >= 1.0f)
+        {
+            const auto only = share > 0.0f ? 1u : 0u;
+            impulse = listen (*type, s.mics[only], takes[only]);
+        }
+        else
+        {
+            const auto &first = listen (*type, s.mics[0], takes[0]), &second = listen (*type, s.mics[1], takes[1]);
+            impulse.resize (juce::jmin (first.size(), second.size()));
+
+            for (size_t i = 0; i < impulse.size(); ++i)
+                impulse[i] = (1.0f - share) * first[i] + share * second[i];
+
+            gain = dsp::loudnessCorrection (impulse, sampleRate);
+        }
     }
 
     juce::AudioBuffer<float> result (1, (int) impulse.size());

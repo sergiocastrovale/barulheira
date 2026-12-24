@@ -135,6 +135,39 @@ void MeterView::mouseDown (const juce::MouseEvent&)
 }
 
 //==============================================================================
+LimiterButton::LimiterButton (Plugin& plugin) : juce::Button ("Limiter"), attachment (plugin.params, "limiter", *this)
+{
+    setClickingTogglesState (true);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    setTooltip ("Protects ears and speakers: nothing gets louder than " + juce::String (juce::roundToInt (dsp::Limiter::ceilingDb)) + " dB. Red: it is turning the sound down. Turn OUTPUT down if that happens often.");
+}
+
+void LimiterButton::update (float gain)
+{
+    const auto now = juce::Time::getMillisecondCounter();
+
+    if (gain < 0.99f)
+        workingUntil = now + 250;
+
+    if (const auto works = now < workingUntil; std::exchange (working, works) != works)
+        repaint();
+}
+
+void LimiterButton::paintButton (juce::Graphics& g, bool highlighted, bool)
+{
+    auto area = getLocalBounds().toFloat();
+    const auto light = area.removeFromTop (18.0f).withSizeKeepingCentre (10.0f, 10.0f);
+    g.setColour (working ? colour::bad : getToggleState() ? colour::accent : colour::line);
+    g.fillEllipse (light);
+    g.setColour (highlighted ? colour::text : colour::dim);
+    g.drawEllipse (light, 1.0f);
+
+    g.setColour (highlighted || getToggleState() ? colour::text : colour::dim);
+    g.setFont (Look::label (15.0f));
+    g.drawText ("LIMIT", area, juce::Justification::centredTop, false);
+}
+
+//==============================================================================
 void CompareButton::setSide (int wanted)
 {
     if (wanted == side)
@@ -484,9 +517,10 @@ TopStrip::TopStrip (Plugin& p)
       input   (p, "INPUT",   "input",   {}, "Level of your guitar before everything else. Also sets how hard the pedals are driven."),
       gate    (p, "GATE",    "gate",    "gate_on", "Silences hiss below this level, before the pedals."),
       doubler (p, "DOUBLER", "doubler", "doubler_on", "Delays the right side by this much, which sounds like two guitars."),
-      output  (p, "OUTPUT",  "output",  {}, "Level after everything else.")
+      output  (p, "OUTPUT",  "output",  {}, "Level after everything else."),
+      limiter (p)
 {
-    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &presetBar })
+    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &limiter, &presetBar })
         addAndMakeVisible (child);
 }
 
@@ -494,6 +528,7 @@ void TopStrip::refresh()
 {
     inputMeter.update (plugin.inputMeter.take());
     outputMeter.update (plugin.outputMeter.take());
+    limiter.update (plugin.limiterLight.take());
     presetBar.refresh();
 
     // Makes no sense on a mono track.
@@ -510,10 +545,11 @@ void TopStrip::resized()
     input.setBounds (area.removeFromLeft (92));
     gate.setBounds (area.removeFromLeft (92));
 
+    limiter.setBounds (area.removeFromRight (46).withSizeKeepingCentre (46, 38));
     output.setBounds (area.removeFromRight (92));
     doubler.setBounds (area.removeFromRight (92));
 
-    presetBar.setBounds (area.withSizeKeepingCentre (460, area.getHeight()));
+    presetBar.setBounds (getLocalBounds().withSizeKeepingCentre (460, area.getHeight()));
 }
 
 void TopStrip::paint (juce::Graphics& g)

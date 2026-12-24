@@ -236,6 +236,13 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     for (const auto& knob : icon.layout.knobs)
         dot (at (knob.centre), 7.5f * iconScale());
 
+    for (const auto& fader : icon.layout.faders)
+    {
+        const auto way = at (fader.centre.translated (0.0f, 0.5f * fader.travel)).y - at (fader.centre).y;
+        g.fillRect (juce::Rectangle<float> (1.4f, 2.0f * way).withCentre (at (fader.centre)));
+        g.fillRect (juce::Rectangle<float> (3.2f, 3.0f).withCentre (at (fader.centre)));
+    }
+
     g.setColour (juce::Colours::lightgrey.withAlpha (icon.on ? 0.95f : 0.5f));
     for (const auto& footswitch : icon.layout.footswitches)
         dot (at (footswitch.centre), 7.0f * iconScale());

@@ -26,8 +26,54 @@ double responseDb (const std::vector<float>& impulse, double rate, double hertz)
     return toDb (std::abs (sum));
 }
 
+/** Two microphones in front of one cabinet. */
+void twoMics (double rate)
+{
+    // A click through the cabinet alone
+    const auto listen = [rate] (const Settings& settings)
+    {
+        barulheira::Plugin plugin (noPresets());
+        auto& params = plugin.params;
+        for (const auto& [id, v] : settings)
+            params.getParameter ("amp1_" + id)->setValueNotifyingHost (params.getParameter ("amp1_" + id)->convertTo0to1 (v));
+
+        barulheira::Cabinet cabinet (params, "amp1");
+        cabinet.set (barulheira::cabTypes().front().id, nullptr);
+        cabinet.prepare (rate, 512, 1);
+        Buffer click (1, (int) (0.04 * rate));
+        click.clear();
+        click.setSample (0, 0, 1.0f);
+        cabinet.process (click);
+        return std::vector<float> (click.getReadPointer (0), click.getReadPointer (0) + click.getNumSamples());
+    };
+    const auto difference = [] (const std::vector<float>& a, const std::vector<float>& b) { auto worst = 0.0f; for (size_t i = 0; i < a.size(); ++i) worst = juce::jmax (worst, std::abs (a[i] - b[i])); return worst; };
+
+    const Settings first { { "mic", 0.0f }, { "position", 10.0f }, { "distance", 2.0f } }, second { { "mic2", 1.0f }, { "position2", 80.0f }, { "distance2", 12.0f } };
+    const Settings swapped { { "mic", 1.0f }, { "position", 80.0f }, { "distance", 12.0f } };
+    const auto one = listen (with (first, second)), two = listen (swapped);
+    check (difference (one, listen (first)) <= 0.0f, "with Blend at 0 only the first microphone is heard" + at (rate));
+    check (difference (two, listen (with (with (first, second), { { "blend", 100.0f } }))) <= 1.0e-7f, "with Blend at 100 only the second" + at (rate));
+    check (difference (one, two) > 0.01f, "and they differ" + at (rate));
+
+    // In between it is as loud as ever, lies between both, and has no holes.
+    for (const auto blend : { 20.0f, 50.0f, 80.0f })
+    {
+        const auto both = listen (with (with (first, second), { { "blend", blend } }));
+        const auto what = " with Blend at " + juce::String (blend) + at (rate);
+        checkNear (toDb (loudnessCorrection (both, rate)), 0.0, 0.1, "as loud as one microphone" + what);
+
+        for (auto hz = 100.0; hz < 8000.0; hz *= 1.3)
+        {
+            const auto a = responseDb (one, rate, hz), b = responseDb (two, rate, hz), now = responseDb (both, rate, hz);
+            check (now > juce::jmin (a, b) - 1.5 && now < juce::jmax (a, b) + 1.5, juce::String (hz, 0) + " Hz lies between both microphones: " + juce::String (a, 1) + ", " + juce::String (b, 1) + ", " + juce::String (now, 1) + what);
+        }
+    }
+}
+
 void cabinetChecks (double rate)
 {
+    twoMics (rate);
+
     for (const auto& cab : barulheira::cabTypes())
     {
         if (cab.model == nullptr)
@@ -236,7 +282,7 @@ void twins()
     barulheira::Plugin plugin (noPresets());
     const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
     const auto set = [&plugin] (const juce::String& id, float to) { auto& p = *plugin.params.getParameter (id); p.setValueNotifyingHost (p.convertTo0to1 (to)); };
-    const Settings changed { { "marechal_800_2203_gain", 33.0f }, { "marechal_800_2203_low", 1.0f }, { "level", -4.0f }, { "mic", 2.0f }, { "position", 71.0f }, { "distance", 12.0f }, { "lowcut", 90.0f }, { "highcut", 5000.0f } };
+    const Settings changed { { "marechal_800_2203_gain", 33.0f }, { "marechal_800_2203_low", 1.0f }, { "level", -4.0f }, { "mic", 2.0f }, { "position", 71.0f }, { "distance", 12.0f }, { "lowcut", 90.0f }, { "highcut", 5000.0f }, { "mic2", 0.0f }, { "position2", 12.0f }, { "distance2", 9.0f }, { "blend", 35.0f } };
 
     for (const auto& [id, v] : changed)
         set ("amp1_" + id, v);

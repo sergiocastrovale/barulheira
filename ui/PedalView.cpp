@@ -22,8 +22,9 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
 
     for (const auto& spec : layout.faders)
     {
-        auto fader = std::make_unique<Fader> (*art, spec.travel, scale);
+        auto fader = std::make_unique<Fader> (*art, layout.faderStyle, spec.travel, scale);
         const auto frame = fader->frameSize();
+        faders.push_back (fader.get());
         add (params, std::move (fader), frame, spec.control, spec.centre);
     }
 
@@ -198,6 +199,9 @@ void PedalView::refresh()
 {
     for (auto& item : leds)
         item.led->setBrightness (on > 0.5f ? item.brightness() : 0.0f);
+
+    for (auto* fader : faders)
+        fader->setLit (on > 0.5f);
 
     for (auto& item : choices)
         item.button->setToggleState (item.values.areSet(), juce::dontSendNotification);

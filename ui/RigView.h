@@ -1,5 +1,6 @@
 #pragma once
 
+#include "IrFolder.h"
 #include "PedalView.h"
 #include "SectionBar.h"
 #include "TopStrip.h"
@@ -39,6 +40,14 @@ public:
     juce::Button& getArrow (int direction)                      { return direction < 0 ? previous : next; }
     /** Opens the list of amps or cabinets for a slot. Its text is what is loaded. Hidden if the slot is not on the page. */
     juce::Button& getList (int slot);
+    /** Beside the list on the page of the cabinets. */
+    juce::Button& getCabArrow (int slot, int direction);
+    /** Loads the cabinet before (-1) or after (1). With an impulse response of the user: the file before or after it in its folder. */
+    void stepCab (int slot, int direction);
+    /** The files beside the impulse response that is loaded. Hidden if there is none. */
+    IrFolder& getFolder (int slot);
+    /** Shows the controls of the first (0) or the second (1) microphone. */
+    void showMic (int slot, int number);
     /** Null for an empty slot. */
     PedalView* getAmp (int slot) const;
     /** Where the picture of a slot is, without its shadow. Empty if it is not on the page. */
@@ -51,6 +60,8 @@ public:
 
 private:
     struct Slot;
+    struct Mic;
+    class MicBlend;
     class List;
     class Tab;
 
@@ -58,6 +69,8 @@ private:
     bool isLoaded (int slot) const                              { return choiceOf (slot).amp.isNotEmpty(); }
     juce::Rectangle<int> column (int slot) const;
     bool isOnPage (int slot) const                              { return section == Section::amps ? slot == shown : isLoaded (slot); }
+    /** An impulse response of the user instead of a cabinet. */
+    bool hasFile (int slot) const                               { return choiceOf (slot).file != nullptr && choiceOf (slot).cab == CabFile::cabID; }
     int emptySlotAt (juce::Point<float>) const;
     void timerCallback() override;
     void arrange();
@@ -65,6 +78,7 @@ private:
     void showAmps (int slot);
     void showCabs (int slot);
     void loadFile (int slot);
+    void load (int slot, const juce::File&);
     void showMessage (const juce::String&);
     void paintAmpPage (juce::Graphics&) const;
     void paintCabPage (juce::Graphics&) const;

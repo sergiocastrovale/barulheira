@@ -12,6 +12,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
+| [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
 | [enxame.md](enxame.md) | Enxame | EarthQuaker Devices Data Corrupter | Good for the circuit: public schematic of a clone that has every control of the original's manual. The oscillator chip runs far outside its data sheet, so its curve is ours |
 | [turbina.md](turbina.md) | Turbina | MXR M152 Micro Flanger, 1981-82 | Very good for the circuit: MXR's factory drawing. Medium for the sweep range, which depends on timing the drawing does not give |
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
@@ -29,7 +30,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Abismo, Crista, Quimera, Fado, Ferrugem, Bruto, Pelo, Enxame, Turbina and Saudade, and are not repeated in full in their files.
+These apply to Abismo, Crista, Quimera, Fado, Ferrugem, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
@@ -42,7 +43,7 @@ These apply to Abismo, Crista, Quimera, Fado, Ferrugem, Bruto, Pelo, Enxame, Tur
 | Germanium diode (1S-188FM) | IS 0.3 µA, N 1.5: 0.23 V at 0.1 mA, 0.31 V at 1 mA | ours, fitted to levels that Boss measured in an OC-2 | `core/dsp/Section.h` |
 | Germanium diode (Klon) | IS 0.425 µA, N 1.3, 7 Ω in series: 0.18 V at 0.1 mA, 0.27 V at 1 mA, 0.35 V at 5 mA | derived from one measured point, shape ours | `pedals/quimera/QuimeraCircuit.h` |
 | Temperature | 27 °C (thermal voltage 25.852 mV) | ours | `core/dsp/Junction.h` |
-| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
+| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena has ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
 
 The audio taper in numbers: 0 / 4.4 / 15 / 40 / 100 % of the resistance at 0 / 25 / 50 / 75 / 100 % of the turn.
 

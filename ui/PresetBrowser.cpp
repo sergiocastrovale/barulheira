@@ -13,25 +13,6 @@ juce::String plain (const juce::String& text)
 }
 }
 
-PresetBrowser::Rows::Rows (const juce::String& title)
-{
-    setTitle (title);
-    setModel (this);
-    setRowHeight (27);
-    setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
-    getVerticalScrollBar().setColour (juce::ScrollBar::thumbColourId, colour::dim.withAlpha (0.6f));
-
-    // The search field keeps the keyboard.
-    setWantsKeyboardFocus (false);
-    setMouseClickGrabsKeyboardFocus (false);
-}
-
-void PresetBrowser::Rows::paintListBoxItem (int row, juce::Graphics& g, int width, int height, bool)
-{
-    if (row < getNumRows())
-        draw (g, row, { width, height });
-}
-
 //==============================================================================
 PresetBrowser::PresetBrowser (Plugin& plugin) : presets (plugin.presets)
 {

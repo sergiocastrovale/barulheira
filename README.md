@@ -14,6 +14,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. A VST3 pl
 | **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
 | **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
+| **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ | Equalizer with ten bands, level before and after |
 | **[Enxame](docs/pedals/enxame.md)** | EarthQuaker Devices Data Corrupter | Fuzz, locked oscillator and subharmonics |
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger | Analog flanger with two knobs |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
@@ -55,7 +56,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. A VST3 pl
 | **[1x12 EVM12L](docs/cabs/evm12l_1x12.md)** | Electro-Voice EVM12L |
 | **[2x12 Open Classic Lead](docs/cabs/lead80_2x12.md)** | Celestion Classic Lead 80 |
 
-Every cabinet has a microphone that can be moved. Your own impulse responses can be loaded too.
+Every cabinet has [two microphones](docs/cabs/README.md#two-microphones) that can be moved and blended. Your own impulse responses can be loaded too, and arrows go through the files of a folder, all equally loud. The arrows also go through the cabinets.
 
 ![The page of the amps](docs/amps.png)
 
@@ -64,6 +65,8 @@ One or two amps play at once, each with its own tab and its own cabinet. The arr
 There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
+
+LIMIT, beside the output level, protects ears and speakers: nothing gets louder than -1 dB. It is on until you switch it off, adds no delay, and changes nothing below that level. Its light turns red while it works. Presets leave it alone. DAW projects saved with version 1.1 or older open with it switched off, so finished mixes sound as they did.
 
 Undo and redo are left of "Save" and take back what you did in the window: knobs, presets, amps and pedals. In the app, Ctrl+Z and Ctrl+Shift+Z do the same, or Cmd on a Mac. Knobs that the DAW automates are left alone. A and B hold two sounds to compare. B starts as a copy of A, and "Copy A to B" is in the menu "...". Undo steps and the sound you do not hear are not saved with the project.
 
@@ -203,8 +206,8 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 
 ### Add a pedal
 
-1. Describe the panel in `render/pedals/<name>.json`: size, finish, knobs, toggles, footswitches. There are four sizes, all equally high: `slim` for one column of knobs, `normal` for two columns or a triangle, `wide` for three or four, and `widest`, as wide as a wide and a slim one, for more. Keep switches out of the rows of knobs.
-2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches and lights already exist in `ui/assets`.
+1. Describe the panel in `render/pedals/<name>.json`: size, finish, knobs, toggles, sliders, footswitches. There are four sizes, all equally high: `slim` for one column of knobs, `normal` for two columns or a triangle, `wide` for three or four, and `widest`, as wide as a wide and a slim one, for more. Keep switches out of the rows of knobs.
+2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches, sliders and lights already exist in `ui/assets`.
 3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
 5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from.
@@ -225,7 +228,7 @@ A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`.
 
 Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals, amps and cabinets was measured against a real unit. Names of real products only say what something is based on.
 
-Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR and Micro Flanger are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman, BE-OD and BE-100, Dumble and Steel String Singer, Bogner and Shiva, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
+Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR, Micro Flanger and Ten Band EQ are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman, BE-OD and BE-100, Dumble and Steel String Singer, Bogner and Shiva, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
 
 ## Licence
 

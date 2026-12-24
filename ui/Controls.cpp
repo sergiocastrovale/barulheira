@@ -98,6 +98,8 @@ SharedArtwork::SharedArtwork()
       toggleMiddle (load (UiAssets::toggle_middle_png, UiAssets::toggle_middle_pngSize)),
       toggleDown (load (UiAssets::toggle_down_png, UiAssets::toggle_down_pngSize)),
       fader      (load (UiAssets::fader_png,       UiAssets::fader_pngSize)),
+      faderDark  (load (UiAssets::fader_dark_png,  UiAssets::fader_dark_pngSize)),
+      faderLit   (load (UiAssets::fader_lit_png,   UiAssets::fader_lit_pngSize)),
       ledOff     (load (UiAssets::led_off_png,     UiAssets::led_off_pngSize)),
       ledOn      (load (UiAssets::led_on_png,      UiAssets::led_on_pngSize))
 {
@@ -296,8 +298,9 @@ void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
 }
 
 //==============================================================================
-Fader::Fader (const SharedArtwork& artwork, float way, float scale)
-    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork), travel (way)
+Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way, float scale)
+    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
+      dark (style == PedalLayout::FaderStyle::lit ? art.faderDark : art.fader), light (style == PedalLayout::FaderStyle::lit ? art.faderLit : art.fader), travel (way)
 {
     setMouseDragSensitivity (juce::roundToInt (travel * scale));    // the cap stays under the mouse
     setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
@@ -305,7 +308,7 @@ Fader::Fader (const SharedArtwork& artwork, float way, float scale)
 
 juce::Point<int> Fader::frameSize() const
 {
-    const auto cap = halfSize (art.fader);
+    const auto cap = halfSize (dark);
     return { cap.x, cap.y + juce::roundToInt (travel) };
 }
 
@@ -315,9 +318,15 @@ juce::Rectangle<int> Fader::capBounds()
     return { 0, juce::roundToInt ((1.0 - valueToProportionOfLength (getValue())) * way), getWidth(), getWidth() };
 }
 
+void Fader::setLit (bool wanted)
+{
+    if (std::exchange (lit, wanted) != wanted)
+        repaint();
+}
+
 void Fader::paint (juce::Graphics& g)
 {
-    art.fader.draw (g, { art.fader.getWidth(), art.fader.getHeight() }, capBounds());
+    (lit ? light : dark).draw (g, { dark.getWidth(), dark.getHeight() }, capBounds());
 }
 
 bool Fader::hitTest (int x, int y)

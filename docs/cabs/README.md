@@ -31,11 +31,25 @@ One file per cabinet that is built:
 
 The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 6 use formulas and typical values, not measurements.
 
+## Two microphones
+
+Every cabinet has two microphones, each with its own type, position and distance. "Mic 1" and "Mic 2" choose whose controls are shown, and the slider between them sets how much of each is heard. All the way to the left there is only the first one, which is how it starts. In the picture the first stands to the right of the middle of the cone and the second to the left, only to tell them apart: the sound depends on the distance to the middle.
+
+The two responses are added and brought to the usual loudness. Real microphones at different distances hear the same note at different times, which makes a blend hollow until somebody lines up the recordings. Ours are always lined up, because both responses react as early as possible.
+
+A good start: Mic 1 dynamic at 30 % and 2.5 cm for bite, Mic 2 ribbon at 50 % and 8 cm for body, blend 35 to 50 %. The defaults of the second one are ours.
+
+## What the amp feels
+
 The amp also feels the cabinet: resistance, coil and resonance of the speaker are part of its circuit.
 
 ## Your own impulse response
 
-`Load IR` takes WAV, AIFF or FLAC files. They run through the same path and are brought to the same loudness, so the microphone controls disappear. Low Cut, High Cut and Level still work. A project contains the sound of the file. A preset only remembers where the file is, so nobody passes on a bought file by accident.
+`Load IR` takes WAV, AIFF or FLAC files. They run through the same path and are brought to the same loudness, so a louder file never seems better. The microphone controls disappear.
+
+The other files of the same folder are shown then. A click loads one, the arrows beside the name and the up and down keys load the one before or after, and folders can be opened. Plugin and app remember the last folder for all projects, in `IR folder.txt` beside your presets.
+
+Low Cut, High Cut and Level still work. A project contains the sound of the file. A preset only remembers where the file is, so nobody passes on a bought file by accident.
 
 "No cabinet" is for people who use another plugin for that. The amp then still feels its usual cabinet.
 

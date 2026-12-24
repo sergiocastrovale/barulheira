@@ -4,6 +4,7 @@
 #include "History.h"
 #include "Presets.h"
 #include "dsp/Doubler.h"
+#include "dsp/Limiter.h"
 #include "dsp/NoiseGate.h"
 
 namespace barulheira
@@ -24,6 +25,19 @@ private:
     std::atomic<float> peak { 0.0f };
 };
 
+/** Tells the user interface how far the limiter has turned down. */
+class LimiterLight
+{
+public:
+    void add (float gain)                       { lowest = juce::jmin (lowest.load(), gain); }
+
+    /** The lowest gain since the last call. 1: it did nothing. */
+    float take()                                { return lowest.exchange (1.0f); }
+
+private:
+    std::atomic<float> lowest { 1.0f };
+};
+
 /** Hands the input signal to the tuner display without blocking the audio thread. */
 class TunerFeed
 {
@@ -40,7 +54,7 @@ private:
 };
 
 //==============================================================================
-/** The plugin: input level, gate, pedalboard with amps, doubler, output level. */
+/** The plugin: input level, gate, pedalboard with amps, doubler, output level, limiter. */
 class Plugin final : public juce::AudioProcessor,
                      public juce::ChangeBroadcaster     // when the board or the preset changed
 {
@@ -50,6 +64,7 @@ public:
     ParameterState params;
     Presets presets;
     LevelMeter inputMeter, outputMeter;
+    LimiterLight limiterLight;
     TunerFeed tuner;
     History history { *this };
 
@@ -70,6 +85,8 @@ public:
     /** An empty ID stands for no cabinet. */
     void setCab (int slot, const juce::String& cabID);
     juce::Result loadCabFile (int slot, const juce::File&);
+    /** Where the last impulse response came from. All projects share it. */
+    juce::File getCabFolder() const;
 
     float getUiScale() const;
     void setUiScale (float);
@@ -105,10 +122,12 @@ public:
 private:
     void processChunk (juce::AudioBuffer<float>&, const Transport&);
     Transport readTransport() const;
+    void addMissingParameters (juce::XmlElement&) const;
     void readBoardFromState();
     void writeBoardToState();
     void boardChanged();
     void copySlot (int from, int to);
+    juce::File cabFolderNote() const                            { return presets.getFolder().getChildFile ("IR folder.txt"); }
 
     const std::atomic<float>& raw (const char* id) const        { return *params.getRawParameterValue (id); }
 
@@ -121,12 +140,14 @@ private:
     const std::atomic<float>& doublerOn = raw ("doubler_on");
     const std::atomic<float>& doublerMs = raw ("doubler");
     const std::atomic<float>& output    = raw ("output");
+    const std::atomic<float>& limiterOn = raw ("limiter");
     const std::atomic<float>& bypass    = raw ("bypass");
 
     juce::SmoothedValue<float> inputGain, outputGain;
     dsp::SmoothedSwitch monoSwitch, effectOn, audible;
     dsp::NoiseGate noiseGate { { 0.050, 0.060 } };
     dsp::Doubler doubler;
+    dsp::Limiter limiter;
 
     juce::AudioBuffer<float> dry;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };

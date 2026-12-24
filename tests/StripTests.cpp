@@ -137,12 +137,113 @@ void tunerFeed (double rate)
     check (audio.getRMSLevel (0, 6400, 6400) > 0.1f && rig.plugin.tuner.pull (heard.data(), 100) == 0, "sound is back after closing the tuner" + at (rate));
 }
 
+void limiter (double rate)
+{
+    const auto limit = juce::Decibels::decibelsToGain (barulheira::dsp::Limiter::ceilingDb);
+    const auto play = [rate] (const Buffer& input, const Settings& settings, float* lowest = nullptr)
+    {
+        StripRig rig (rate, 2, 128, with ({ { "limiter", 1.0f }, { "mono", 0.0f } }, settings));
+        auto audio = input;
+        rig.run (audio);
+        if (lowest != nullptr)
+            *lowest = rig.plugin.limiterLight.take();
+        return audio;
+    };
+
+    // What is not too loud passes as it is.
+    auto lowest = 0.0f;
+    const auto quiet = noise (2, (int) rate / 2, 0.85f);
+    check (maxDifference (play (quiet, {}, &lowest), play (quiet, { { "limiter", 0.0f } })) <= 0.0 && lowest >= 1.0f, "the limiter changes nothing below its level" + at (rate));
+
+    // A burst 20 dB too loud between two quiet parts
+    const auto length = (int) (1.8 * rate), from = (int) (0.4 * rate), to = (int) (0.8 * rate);
+    auto input = sine (rate, 2, 1.8, 220.0, -20.0);
+    for (int i = from; i < to; ++i)
+    {
+        input.setSample (0, i, 100.0f * input.getSample (0, i));
+        input.setSample (1, i, 0.5f * input.getSample (1, i));
+    }
+
+    const auto free = play (input, { { "limiter", 0.0f } }), held = play (input, {}, &lowest);
+    check (free.getMagnitude (0, length) > 9.0f, "without it nothing is held back" + at (rate));
+    check (held.getMagnitude (0, length) < 1.0001f * limit, "nothing gets louder than the limit" + at (rate));
+    checkNear (toDb (lowest), -21.0, 0.1, "and the light knows by how much" + at (rate));
+
+    const auto changed = [&] (double start, double end) { auto worst = 0.0f; for (auto i = (int) (start * rate); i < (int) (end * rate); ++i) worst = juce::jmax (worst, std::abs (held.getSample (1, i) - free.getSample (1, i))); return worst; };
+    check (changed (0.0, 0.4) <= 0.0f, "nothing changes before the loud part" + at (rate));
+
+    // Both sides are turned down together, so the picture stays in its place.
+    const auto ratio = [&] (const Buffer& b) { return b.getRMSLevel (1, from + (to - from) / 2, 4000) / b.getRMSLevel (0, from + (to - from) / 2, 4000); };
+    checkNear (toDb (ratio (held)), toDb (ratio (free)), 0.01, "both sides are turned down alike" + at (rate));
+
+    // Once at its place it does not follow the wave, or a low note would be distorted.
+    auto copy = held;
+    const auto loud = analyse (Buffer (copy.getArrayOfWritePointers(), 2, to - (int) (0.02 * rate)), rate, 220.0, 0.2);
+    check (loud.residualDb < loud.levelDb - 60.0, "a steady loud note stays clean: " + juce::String (loud.residualDb - loud.levelDb, 1) + " dB" + at (rate));
+
+    checkNear (rmsDb (held, 0.82, 0.84, rate, 1), rmsDb (free, 0.82, 0.84, rate, 1) - 21.0, 0.3, "it waits a moment" + at (rate));
+    check (rmsDb (held, 1.0, 1.02, rate, 1) > rmsDb (held, 0.82, 0.84, rate, 1) + 6.0, "then lets go" + at (rate));
+    checkNear (rmsDb (held, 1.75, 1.79, rate, 1), rmsDb (free, 1.75, 1.79, rate, 1), 0.2, "until all is as before" + at (rate));
+
+    // Off and on again while it works: no jump in the level upwards
+    StripRig rig (rate, 1, 64, { { "limiter", 1.0f } });
+    auto steady = sine (rate, 1, 0.5, 100.0, 12.0);
+    rig.run (steady, 0, (int) (0.25 * rate));
+    rig.apply ({ { "limiter", 0.0f } });
+    rig.run (steady, (int) (0.25 * rate), steady.getNumSamples());
+    auto step = 0.0f;
+    for (int i = (int) (0.2 * rate); i < (int) (0.3 * rate); ++i)
+        step = juce::jmax (step, std::abs (steady.getSample (0, i) - steady.getSample (0, i - 1)));
+    check (step < 1.2f * 4.0f * (float) (juce::MathConstants<double>::twoPi * 100.0 / rate), "switching it off does not click" + at (rate));
+}
+
+/** What a project of an older version does not know. */
+void oldProjects (double)
+{
+    const auto saved = []
+    {
+        barulheira::Plugin plugin (noPresets());
+        juce::MemoryBlock data;
+        plugin.getStateInformation (data);
+        const auto xml = juce::AudioProcessor::getXmlFromBinary (data.getData(), (int) data.getSize());
+
+        for (const auto* id : { "limiter", "amp1_blend", "dezena_gain" })
+        {
+            auto* child = xml->getChildByAttribute ("id", id);
+            check (child != nullptr, "a project keeps " + juce::String (id));
+            xml->removeChildElement (child, true);
+        }
+
+        juce::MemoryBlock old;
+        juce::AudioProcessor::copyXmlToBinary (*xml, old);
+        return old;
+    }();
+
+    for (const auto inApp : { false, true })
+    {
+        juce::AudioProcessor::setTypeOfNextNewPlugin (inApp ? juce::AudioProcessor::wrapperType_Standalone : juce::AudioProcessor::wrapperType_VST3);
+        barulheira::Plugin plugin (noPresets());
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
+        const auto value = [&plugin] (const char* id) { return plugin.params.getRawParameterValue (id)->load(); };
+        check (value ("limiter") > 0.5f, "the limiter is on in a new project");
+
+        for (const auto* id : { "amp1_blend", "dezena_gain", "output" })
+            plugin.params.getParameter (id)->setValueNotifyingHost (0.8f);
+
+        plugin.setStateInformation (saved.getData(), (int) saved.getSize());
+        check ((value ("limiter") > 0.5f) == inApp, juce::String ("a project from before the limiter opens ") + (inApp ? "with it in the app" : "without it in a host"));
+        check (value ("amp1_blend") <= 0.0f && std::abs (value ("dezena_gain")) < 1.0e-4f, "what an old project does not know gets its default, not what was there before");
+        check (std::abs (value ("output")) < 1.0e-4f, "and the rest is as it was saved");
+    }
+}
+
 void stripChecks (double rate)
 {
     levels (rate);
     monoAndStereo (rate);
     doubler (rate);
     gate (rate);
+    limiter (rate);
     tunerFeed (rate);
 }
 
@@ -551,11 +652,13 @@ void historyChecks (double)
     check (history.getSide() == 1 && everything() == single, "B is a copy at first");
     act ("pelo_sustain", 33.0f);
     turn ("input", 5.0f);
+    turn ("limiter", 0.0f);
     plugin.setAmp (0, "voz_30");
     history.update();
     const auto second = everything();
     history.switchSide();
     checkNear (value ("input"), 5.0, 0.01, "the input level stays");
+    check (value ("limiter") < 0.5f, "and so does the limiter");
     check (history.getSide() == 0 && plugin.getAmps().get()[0].amp == AmpRig::ofNewProject()[0].amp && std::abs (value ("pelo_sustain") - 33.0f) > 1.0f, "A is as it was");
     history.switchSide();
     check (everything() == second, "and so is B");
@@ -715,7 +818,7 @@ void presetLevels (const juce::String& folder)
 std::vector<TestGroup> stripTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "History", {}, historyChecks } };
+    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "Old projects", {}, oldProjects }, { "History", {}, historyChecks } };
 
     // One for each folder, so they can run at the same time.
     for (const auto* folder : { "", "Clean", "Dirty", "Rhythm", "Heavy", "Lead", "Ambient", "Weird", "Bass", "Pedals Only" })

@@ -177,7 +177,7 @@ void History::switchSide()
         const auto id = parameter (i).getParameterID();
         const auto value = goal.values[(size_t) i];
 
-        if (id != "input" && id != "bypass" && (id != "mono" || two) && ! juce::exactlyEqual (value, now.values[(size_t) i]))
+        if (id != "input" && id != "limiter" && id != "bypass" && (id != "mono" || two) && ! juce::exactlyEqual (value, now.values[(size_t) i]))
             turn (parameter (i), value);
     }
 

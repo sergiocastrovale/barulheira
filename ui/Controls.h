@@ -34,7 +34,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, ledOff, ledOn;
+    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, ledOff, ledOn;
 
     /** All positions of a knob. Loaded when the first pedal or amp needs it. */
     const MipImage& knob (PedalLayout::KnobStyle);
@@ -124,22 +124,25 @@ private:
     const bool sideways;
 };
 
-/** The cap of a slider in its slot. The slot itself belongs to the panel. */
+/** The cap of a slider in its slot. The slot itself belongs to the panel. The lit style has a second picture of the cap, for
+    while its light is on. */
 class Fader final : public juce::Slider
 {
 public:
     /** travel: way of the cap in unscaled UI pixels. scale: of the panel. */
-    Fader (const SharedArtwork&, float travel, float scale);
+    Fader (const SharedArtwork&, PedalLayout::FaderStyle, float travel, float scale);
 
     juce::Point<int> frameSize() const;
+    void setLit (bool);
+    /** Where the cap is now. */
+    juce::Rectangle<int> capBounds();
     void paint (juce::Graphics&) override;
     bool hitTest (int x, int y) override;
 
 private:
-    juce::Rectangle<int> capBounds();
-
-    const SharedArtwork& art;
+    const MipImage &dark, &light;
     const float travel;
+    bool lit = false;
 };
 
 class Led final : public juce::Component

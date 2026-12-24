@@ -1,7 +1,7 @@
 """Builds and renders a pedal in Blender.
 
     blender -b --factory-startup --python-exit-code 1 -P render/scene.py -- \
-        --pedal render/pedals/aperto.json --out DIR --quality draft|final [--parts enclosure knob switch toggle led]
+        --pedal render/pedals/aperto.json --out DIR --quality draft|final [--parts enclosure knob switch toggle fader led]
 
 Knobs, switches, toggles and LEDs are rendered as separate transparent sprites. In the enclosure
 render they stay in the scene but are hidden from the camera, so the paint still shows
@@ -170,7 +170,13 @@ def worn_powder_coat(finish):
     return mat
 
 
-FINISHES = {"metallic_paint": metallic_paint, "worn_powder_coat": worn_powder_coat}
+def brushed_metal(finish):
+    """Bare aluminium, brushed from left to right."""
+    import heads
+    return heads.brushed(finish["color"], 0.40, 0.10)
+
+
+FINISHES = {"metallic_paint": metallic_paint, "worn_powder_coat": worn_powder_coat, "brushed_metal": brushed_metal}
 
 
 def make_materials(finish, print_color=(0.93, 0.94, 0.95)):
@@ -198,6 +204,10 @@ def make_materials(finish, print_color=(0.93, 0.94, 0.95)):
     lens = dict(Base_Color=rgba((0.40, 0.09, 0.01)), Roughness=0.08, Coat_Weight=1.0, Coat_Roughness=0.02)
     m["led_off"] = material("LED off", **lens)[0]
     m["led_on"] = material("LED on", **lens, Emission_Color=rgba((1.0, 0.17, 0.008)), Emission_Strength=1.25)[0]
+
+    window = dict(Base_Color=rgba((0.02, 0.05, 0.09)), Roughness=0.18, Coat_Weight=0.6, Coat_Roughness=0.04)
+    m["window_off"] = material("Window off", **window)[0]
+    m["window_on"] = material("Window on", **window, Emission_Color=rgba((0.06, 0.36, 1.0)), Emission_Strength=2.6)[0]
     return m
 
 
@@ -396,6 +406,40 @@ def make_led(m, x, y, lit=False):
     return root
 
 
+def make_fader(m, x, y, lit=False):
+    """The cap of a slider with a light in it, like on the M108S."""
+    import heads
+    root = empty("Fader", (x, y, TOP))
+    heads.block("Cap", m["knob"], heads.around(0, 0, 0.78, 0.64), 0.05, 0.40, 0.07, 0.07, root)
+    for side in (-1, 1):
+        heads.block("Ridge", m["knob"], heads.around(0, 0.235 * side, 0.74, 0.12), 0.36, 0.50, 0.03, 0.04, root)
+    heads.block("Window", m["window_on" if lit else "window_off"], heads.around(0, 0, 0.58, 0.15), 0.36, 0.43, 0.04, 0.02, root)
+    return root
+
+
+def make_fader_panel(m, spec, font):
+    """The slots, their names, and lines from one to the next with decibels at the ends."""
+    import heads
+    y, travel, scale = spec["fader_y"], spec["fader_travel"], spec["fader_scale"]
+    hole = material("Slot", Base_Color=rgba((0.004, 0.004, 0.005)), Roughness=0.6)[0]
+    places = [f["x"] for f in spec["faders"]]
+
+    for f in spec["faders"]:
+        reach = travel / 2 + 0.26
+        heads.block("Slot", hole, (f["x"] - 0.13, y - reach, f["x"] + 0.13, y + reach), TOP - 0.02, TOP + 0.006, 0.12, 0.002)
+        make_text(f["label"], font, 0.52, f["x"], y + travel / 2 + 0.86, m["print"], 1.06)
+
+    lines = []
+    for i, mark in enumerate(scale["marks"]):
+        level = y + travel * (0.5 - i / (len(scale["marks"]) - 1))
+        for x in scale["between"]:
+            make_text(mark, font, 0.40, x, level, m["print"], 1.04)
+        for a, b in zip(places, places[1:]):
+            if not any(a < x < b for x in scale["between"]):
+                lines.append(heads.line(a + 0.42, level, b - 0.42, level, 0.036))
+    heads.flat("Lines", m["print"], lines, 0.004)
+
+
 def make_text(body, font, size, x, y, mat, spacing=1.0, align="CENTER"):
     curve = bpy.data.curves.new(body, "FONT")
     curve.body = body
@@ -580,7 +624,7 @@ def main():
     parser.add_argument("--pedal", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--quality", choices=("draft", "final"), default="draft")
-    parser.add_argument("--parts", nargs="+", default=["enclosure", "knob", "switch", "toggle", "led"])
+    parser.add_argument("--parts", nargs="+", default=["enclosure", "knob", "switch", "toggle", "fader", "led"])
     parser.add_argument("--knob-step", type=int, default=1, help="render every Nth knob frame")
     parser.add_argument("--knob-first", type=int, default=0, help="first knob frame, to split work between processes")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -606,13 +650,17 @@ def main():
     switches = [make_switch(m, s["x"], s["y"]) for s in spec["switches"]]
     leds = [make_led(m, s.get("led_x", s["x"]), s["led_y"]) for s in spec["switches"]]
     leds += [make_led(m, l["x"], l["y"]) for l in spec.get("lights", [])]
+    faders = [make_fader(m, f["x"], spec["fader_y"]) for f in spec.get("faders", [])]
+    if faders:
+        make_fader_panel(m, spec, label_font)
     toggles = [make_toggle(m, t["x"], t["y"]) for t in spec.get("toggles", [])]
 
     for k in spec["knobs"]:
         make_scale(m, k["x"], k["y"], k.get("positions"), label_font)
         make_text(k["label"], label_font, 0.52, k["x"], k["y"] + k.get("label_dy", -1.48), m["print"], 1.12)
     for s in spec["switches"]:
-        make_text(s["label"], label_font, 0.52, s.get("led_x", s["x"]) - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
+        if "label" in s:
+            make_text(s["label"], label_font, 0.52, s.get("led_x", s["x"]) - math.copysign(1.35, s["x"]), s["led_y"], m["print"], 1.12)
     for l in spec.get("lights", []):
         make_text(l["label"], label_font, 0.52, l["x"], l["y"] - 1.0, m["print"], 1.12)
     for t in spec.get("toggles", []):
@@ -627,14 +675,19 @@ def main():
 
     make_lights()
     everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT"} and ob.visible_camera]
-    controls = {ob for root in knobs + switches + leds + toggles for ob in tree_of(root)}
+    controls = {ob for root in knobs + switches + leds + toggles + faders for ob in tree_of(root)}
     scale = geo.OVERSAMPLE
 
     if "enclosure" in args.parts:
         for ob in everything:
             ob.visible_camera = ob not in controls
+        moving = [ob for root in faders for ob in tree_of(root)]
+        for ob in moving:
+            ob.hide_render = True           # their shadows would stay behind
         aim_camera(geo.CENTRE, tuple(v * scale for v in geo.canvas(spec["size"])))
         render(os.path.join(args.out, "enclosure.png"))
+        for ob in moving:
+            ob.hide_render = False
 
     def sprite(root, height, pixels, filename):
         show_only(root, everything)
@@ -642,7 +695,7 @@ def main():
         aim_camera((x, y, z + height), (pixels, pixels))
         render(os.path.join(args.out, filename))
 
-    if "knob" in args.parts:
+    if "knob" in args.parts and knobs:
         knob = knobs[1]
         for frame in range(args.knob_first, geo.KNOB_FRAMES, args.knob_step):
             knob.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - frame / (geo.KNOB_FRAMES - 1)))
@@ -667,6 +720,16 @@ def main():
             shown = make_toggle(m, t["x"], t["y"], position)
             everything += [ob for ob in tree_of(shown) if ob.type == "MESH"]
             sprite(shown, geo.TOGGLE_MID, geo.TOGGLE_PX, name)
+
+    if "fader" in args.parts and faders:
+        # They also move over the slot, so the picture has nothing of what is under it.
+        middle = len(faders) // 2
+        sprite(faders[middle], geo.FADER_MID, geo.FADER_PX, "fader_dark.png")
+        for ob in tree_of(faders[middle]):
+            ob.hide_render = True
+        lit = make_fader(m, spec["faders"][middle]["x"], spec["fader_y"], lit=True)
+        everything += [ob for ob in tree_of(lit) if ob.type in {"MESH", "CURVE"}]
+        sprite(lit, geo.FADER_MID, geo.FADER_PX, "fader_lit.png")
 
     if "led" in args.parts:
         sprite(leds[0], geo.LED_MID, geo.LED_PX, "led_off.png")

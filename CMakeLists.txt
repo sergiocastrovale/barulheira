@@ -36,6 +36,8 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/toggle_middle.png
     ui/assets/toggle_down.png
     ui/assets/fader.png
+    ui/assets/fader_dark.png
+    ui/assets/fader_lit.png
     ui/assets/led_off.png
     ui/assets/led_on.png
     ui/assets/cab_4x12.png
@@ -83,10 +85,12 @@ set(sources
     ui/Controls.cpp
     ui/Editor.cpp
     ui/Icons.cpp
+    ui/IrFolder.cpp
     ui/Look.cpp
     ui/PedalView.cpp
     ui/PresetBrowser.cpp
     ui/RigView.cpp
+    ui/Rows.cpp
     ui/SectionBar.cpp
     ui/TopStrip.cpp
     ui/TunerView.cpp)

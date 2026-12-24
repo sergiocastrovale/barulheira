@@ -39,6 +39,9 @@ Look::Look()
     setColour (juce::PopupMenu::highlightedTextColourId,        colour::floor);
     setColour (juce::TextButton::textColourOffId,               colour::text);
     setColour (juce::TextButton::textColourOnId,                colour::accent);
+    setColour (juce::Slider::thumbColourId,                     colour::accent);
+    setColour (juce::Slider::trackColourId,                     colour::line.brighter (0.2f));
+    setColour (juce::Slider::backgroundColourId,                colour::line.brighter (0.2f));
     setColour (juce::Slider::textBoxTextColourId,               colour::text);
     setColour (juce::Slider::textBoxOutlineColourId,            juce::Colours::transparentBlack);
     setColour (juce::Label::textWhenEditingColourId,            colour::text);

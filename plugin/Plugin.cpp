@@ -1,6 +1,8 @@
 #include "Plugin.h"
 #include "Editor.h"
 
+#include <set>
+
 namespace barulheira
 {
 namespace
@@ -22,6 +24,7 @@ ParameterState::ParameterLayout allParameters()
     main.onOff        ("doubler_on", "Doubler On",  false);
     main.milliseconds ("doubler",    "Doubler",     dsp::Doubler::shortestMs, dsp::Doubler::longestMs, 12.0f);
     main.decibels     ("output",     "Output",      -24.0f, 24.0f, 0.0f);
+    main.onOff        ("limiter",    "Limiter",     true);
     main.onOff        ("bypass",     "Bypass",      false);
     layout.add (main.take());
 
@@ -187,7 +190,17 @@ juce::Result Plugin::loadCabFile (int slot, const juce::File& file)
         return juce::Result::fail (why);
 
     setAmps (choices);
+
+    if (const auto folder = file.getParentDirectory(); folder != getCabFolder() && presets.getFolder().createDirectory())
+        cabFolderNote().replaceWithText (folder.getFullPathName());
+
     return juce::Result::ok();
+}
+
+juce::File Plugin::getCabFolder() const
+{
+    const auto path = cabFolderNote().loadFileAsString().trim();
+    return juce::File::isAbsolutePath (path) ? juce::File (path) : juce::File();
 }
 
 void Plugin::boardChanged()
@@ -265,6 +278,7 @@ void Plugin::prepareToPlay (double sampleRate, int maximumBlockSize)
     audible.prepare (sampleRate, ! tuner.open);
     noiseGate.prepare (sampleRate);
     doubler.prepare (sampleRate, doublerOn > 0.5f, doublerMs);
+    limiter.prepare (sampleRate);
 }
 
 void Plugin::reset()
@@ -273,6 +287,7 @@ void Plugin::reset()
     dryDelay.reset();
     noiseGate.reset();
     doubler.reset (doublerOn > 0.5f, doublerMs);
+    limiter.reset();
 }
 
 Transport Plugin::readTransport() const
@@ -369,6 +384,25 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (output.load()));
     outputGain.applyGain (chunk, length);
 
+    limiter.set (limiterOn > 0.5f);
+    auto lowest = 1.0f;
+
+    for (int i = 0; i < length; ++i)
+    {
+        auto peak = 0.0f;
+        for (int ch = 0; ch < channels; ++ch)
+            peak = juce::jmax (peak, std::abs (data[ch][i]));
+
+        if (const auto gain = limiter.next (peak); gain < 1.0f)
+        {
+            lowest = juce::jmin (lowest, gain);
+            for (int ch = 0; ch < channels; ++ch)
+                data[ch][i] *= gain;
+        }
+    }
+
+    limiterLight.add (lowest);
+
     // Host bypass: the untouched input, delayed like the board delays it.
     dryDelay.setDelay ((float) board.getSoundingLatency());
 
@@ -427,6 +461,28 @@ void Plugin::getStateInformation (juce::MemoryBlock& destination)
         copyXmlToBinary (*xml, destination);
 }
 
+/** A project from an older version does not know every parameter. Those get their default, instead of what the last project
+    left there. Only the limiter stays off in a host, so a finished mix sounds as it did. */
+void Plugin::addMissingParameters (juce::XmlElement& state) const
+{
+    std::set<juce::String> known;
+    for (const auto* child : state.getChildIterator())
+        known.insert (child->getStringAttribute ("id"));
+
+    for (auto* p : getParameters())
+    {
+        const auto& parameter = dynamic_cast<const juce::RangedAudioParameter&> (*p);
+
+        if (known.count (parameter.paramID) > 0)
+            continue;
+
+        const auto isOld = parameter.paramID == "limiter" && wrapperType != wrapperType_Standalone;
+        auto* child = state.createNewChildElement ("PARAM");
+        child->setAttribute ("id", parameter.paramID);
+        child->setAttribute ("value", isOld ? 0.0 : (double) parameter.convertFrom0to1 (parameter.getDefaultValue()));
+    }
+}
+
 void Plugin::setStateInformation (const void* data, int size)
 {
     const auto xml = getXmlFromBinary (data, size);
@@ -435,6 +491,7 @@ void Plugin::setStateInformation (const void* data, int size)
         return;
 
     Presets::updateNames (*xml);
+    addMissingParameters (*xml);
     params.replaceState (juce::ValueTree::fromXml (*xml));
     readBoardFromState();
     presets.setCurrentByPath (params.state.getProperty (property::preset, Presets::defaultName).toString());

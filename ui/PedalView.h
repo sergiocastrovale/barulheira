@@ -88,7 +88,8 @@ private:
     MipImage enclosure;
     std::optional<MipImage> pictures;           // of the switches of an amp
     juce::Rectangle<float> box;
-    std::vector<KnobItem> knobs;
+    std::vector<KnobItem> knobs;                // and faders
+    std::vector<Fader*> faders;
     std::vector<SwitchItem> switches;
     std::vector<ChoiceItem> choices;
     std::vector<LedItem> leds;

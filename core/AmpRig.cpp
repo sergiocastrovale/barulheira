@@ -51,6 +51,10 @@ void AmpRig::addParameters (std::vector<ParameterList>& lists)
         common.choice      ("mic",      "Mic",      { "Dynamic", "Ribbon", "Condenser" }, 0);
         common.percent     ("position", "Position", 40.0f);
         common.centimetres ("distance", "Distance", 1.0f, 30.0f, 2.5f);
+        common.choice      ("mic2",      "Mic 2",      { "Dynamic", "Ribbon", "Condenser" }, 1);
+        common.percent     ("position2", "Position 2", 40.0f);
+        common.centimetres ("distance2", "Distance 2", 1.0f, 30.0f, 5.0f);
+        common.percent     ("blend",     "Mic Blend",  0.0f);
         common.hertz       ("lowcut",   "Low Cut",  Cabinet::lowestCut, 500.0f, Cabinet::lowestCut);
         common.hertz       ("highcut",  "High Cut", 2000.0f, Cabinet::highestCut, Cabinet::highestCut);
         lists.push_back (std::move (common));

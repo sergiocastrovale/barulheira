@@ -91,11 +91,13 @@ struct PedalLayout
     /** Where the box is within the artwork. The rest is shadow. Empty for a pedal, which always has it in the same place. */
     juce::Rectangle<float> box {};
     std::vector<Fader> faders {};
-
     KnobStyle knobStyle = KnobStyle::pedal;
     juce::Image pictures {};                // of everything below, switched on, in a row
     std::vector<Painted> painted {};
     float knobSize = 1.0f;                  // of the knobs, compared to their pictures
+
+    /** Black, or with a light in the cap that is on while the pedal is. */
+    enum class FaderStyle { plain, lit } faderStyle = FaderStyle::plain;
 
     juce::Rectangle<float> body() const
     {
