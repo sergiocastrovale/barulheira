@@ -14,7 +14,7 @@ const juce::Colour floor  { 0xff1a1b1e }, strip { 0xff202125 }, raised { 0xff2b2
 juce::Image makeBackdrop (int width, int height);
 
 /** Fonts and flat controls. Everything photographic is in Controls.h. */
-class Look final : public juce::LookAndFeel_V4
+class Look : public juce::LookAndFeel_V4
 {
 public:
     Look();

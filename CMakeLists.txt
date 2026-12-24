@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
 
-project(Barulheira VERSION 1.0.0 LANGUAGES C CXX)
+project(Barulheira VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -162,13 +162,26 @@ juce_add_plugin(Barulheira
     BUNDLE_ID                "io.github.sergiocastrovale.barulheira"
     PLUGIN_MANUFACTURER_CODE Baru
     PLUGIN_CODE              Brlh
-    FORMATS                  VST3
+    FORMATS                  VST3 Standalone
     VST3_CATEGORIES          Fx Guitar
+    ICON_BIG                 "${CMAKE_CURRENT_SOURCE_DIR}/app/icon.png"
+    MICROPHONE_PERMISSION_ENABLED TRUE
+    MICROPHONE_PERMISSION_TEXT "Barulheira plays the guitar or bass that comes in here."
     COPY_PLUGIN_AFTER_BUILD  FALSE)
-target_link_libraries(Barulheira PRIVATE BarulheiraCode)
+target_link_libraries(Barulheira PRIVATE BarulheiraCode juce::juce_audio_devices juce::juce_audio_utils)
+
+# The app. ASIO on Windows and JACK on Linux have the shortest delay.
+target_sources(Barulheira_Standalone PRIVATE app/App.cpp)
+target_compile_definitions(Barulheira PUBLIC
+    JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1
+    $<$<PLATFORM_ID:Windows>:JUCE_ASIO=1>
+    $<$<PLATFORM_ID:Linux>:JUCE_JACK=1>)
 
 option(BARULHEIRA_TESTS "Build the test program" ON)
 if(BARULHEIRA_TESTS)
     enable_testing()
+    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/app-test")
+    add_test(NAME "App" COMMAND Barulheira_Standalone --self-test "${CMAKE_BINARY_DIR}/app-test")
+    set_tests_properties("App" PROPERTIES TIMEOUT 60)
     add_subdirectory(tests)
 endif()

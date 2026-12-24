@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.name }}
-    # Built on an older Ubuntu, so the plugin also loads on older distributions.
+    # Built on an older Ubuntu, so it also works on older distributions.
     runs-on: ${{ fromJSON('{ "Windows":"windows-2022", "macOS":"macos-15", "Linux":"ubuntu-22.04" }')[matrix.name] }}
     strategy:
       fail-fast: false
@@ -33,7 +33,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build xvfb libfreetype-dev libfontconfig1-dev \
+          sudo apt-get install -y ninja-build xvfb libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
             libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
 
       - uses: ilammy/msvc-dev-cmd@v1
@@ -64,18 +64,26 @@ jobs:
 
       - name: Collect
         run: |
-          mkdir out
-          cp -R build/Barulheira_artefacts/Release/VST3/Barulheira.vst3 out/
-          cp LICENSE out/
+          mkdir -p out/plugin out/app
+          cp -R build/Barulheira_artefacts/Release/VST3/Barulheira.vst3 out/plugin/
+          cp -R build/Barulheira_artefacts/Release/Standalone/Barulheira* out/app/
+          cp LICENSE out/plugin/
+          cp LICENSE out/app/
+          cp build/app-test/app.* out/
 
-      # An artifact forgets which files are programs, and then macOS refuses the plugin. A zip inside it does not.
+      # An artifact forgets which files are programs, and then macOS refuses them. A zip inside it does not.
       - name: Pack for macOS
         if: runner.os == 'macOS'
         run: |
-          lipo -archs out/Barulheira.vst3/Contents/MacOS/Barulheira
-          codesign --verify --deep --strict --verbose=2 out/Barulheira.vst3 || codesign --force --deep --sign - out/Barulheira.vst3
-          ditto -c -k --norsrc out Barulheira-macOS.zip
-          rm -r out && mkdir out && mv Barulheira-macOS.zip out/
+          for bundle in out/plugin/Barulheira.vst3 out/app/Barulheira.app; do
+            lipo -archs $bundle/Contents/MacOS/Barulheira
+            codesign --verify --deep --strict --verbose=2 $bundle || codesign --force --deep --sign - $bundle
+            codesign --verify --deep --strict $bundle
+          done
+          plutil -extract NSMicrophoneUsageDescription raw out/app/Barulheira.app/Contents/Info.plist
+          ditto -c -k --norsrc out/plugin Barulheira-macOS.zip
+          ditto -c -k --norsrc out/app Barulheira-macOS-app.zip
+          rm -r out/plugin out/app && mv Barulheira-macOS*.zip out/
 
       - uses: actions/upload-artifact@v4
         with:

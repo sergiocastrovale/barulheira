@@ -1,6 +1,6 @@
 # Barulheira
 
-An open source pedalboard with amps and cabinets, for guitar and bass. One VST3 plugin for Windows, macOS and Linux: pick pedals, put them in any order, add one or two amps, save the result.
+An open source pedalboard with amps and cabinets, for guitar and bass. A VST3 plugin and an app that needs no DAW, for Windows, macOS and Linux: pick pedals, put them in any order, add one or two amps, save the result.
 
 ![The pedalboard](docs/barulheira.png)
 
@@ -67,7 +67,11 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 
 ## Install
 
-Download the zip for your system from the [Releases page](../../releases), unpack it, copy `Barulheira.vst3` to the folder below, and rescan plugins in your DAW:
+The [Releases page](../../releases) has two zips for each system. Take the one with `app` in its name to play without a DAW, the other one for the plugin, or both. They share your presets.
+
+### Plugin
+
+Unpack the zip, copy `Barulheira.vst3` to the folder below, and rescan plugins in your DAW:
 
 | System | Folder |
 |---|---|
@@ -75,19 +79,37 @@ Download the zip for your system from the [Releases page](../../releases), unpac
 | macOS | `~/Library/Audio/Plug-Ins/VST3` |
 | Linux | `~/.vst3` |
 
-The Linux build needs glibc 2.38 or newer, such as Ubuntu 24.04. On older systems, [build it yourself](#build).
+In Ableton Live, turn on "Use VST3 Plug-in System Folders" in Settings, Plug-Ins, and rescan there. Logic Pro and GarageBand cannot load VST3 plugins.
 
-The macOS build runs on Apple Silicon and Intel, from macOS 11. It is not signed by a known developer, so macOS blocks it after a download. This command, once, allows it:
+### App
+
+1. Unpack the zip anywhere. On macOS, move `Barulheira.app` to `Applications`.
+2. Start it, and open "Audio settings" at the bottom right.
+3. Choose your sound card. On Windows, first choose "ASIO" as the type if your sound card has a driver for it: the delay is much shorter. On Linux, "JACK" does the same.
+4. Tick the input with your guitar, and only that one. It then plays on both sides.
+5. Set the buffer to 128 samples or less. If it crackles, take the next larger one.
+6. Click "Input is off" at the bottom left. It is off at first, because a microphone near speakers would howl.
+
+The row at the bottom shows the delay from string to speaker, as the sound card reports it. Below 10 ms is hard to notice. The app remembers its settings, and the sound you had when you closed it.
+
+### Which systems
+
+The Linux builds need glibc 2.38 or newer, such as Ubuntu 24.04. On older systems, [build it yourself](#build).
+
+The macOS builds run on Apple Silicon and Intel, from macOS 11. They are not signed by a known developer, so macOS blocks them after a download. These commands, once, allow the plugin and the app:
 
 ```
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Barulheira.vst3
+xattr -dr com.apple.quarantine /Applications/Barulheira.app
 ```
 
-In Ableton Live, turn on "Use VST3 Plug-in System Folders" in Settings, Plug-Ins, and rescan there. Logic Pro and GarageBand cannot load VST3 plugins.
+macOS asks once if the app may use the microphone. It means every input of a sound card, so without that you hear nothing.
+
+Windows may warn about an unknown publisher when the app starts for the first time. Choose "More info", then "Run anyway".
 
 ## Build
 
-Needs CMake 3.22 or newer and a C++20 compiler. JUCE is downloaded automatically. The plugin ends up in `build/Barulheira_artefacts/Release/VST3`.
+Needs CMake 3.22 or newer and a C++20 compiler. JUCE is downloaded automatically. The plugin ends up in `build/Barulheira_artefacts/Release/VST3`, the app in `Standalone` next to it.
 
 ### macOS
 
@@ -126,7 +148,7 @@ The result runs on Apple Silicon and Intel, from macOS 11. To build only for you
 On Debian or Ubuntu, install these first:
 
 ```
-sudo apt install libfreetype-dev libfontconfig1-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
+sudo apt install libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
 ```
 
 Then, in the folder of the repository:
@@ -160,6 +182,7 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 | `amps/<name>` | One amp, built like a pedal |
 | `core` | What every pedal and amp is built on, the board, cabinets, and shared signal processing |
 | `plugin` | The plugin itself: signal path, presets, saved state |
+| `app` | The window of the app around the same plugin, with the sound card |
 | `presets` | The factory presets, one file for each folder |
 | `ui` | The window |
 | `render` | Blender scene that produces the artwork |
@@ -202,4 +225,4 @@ Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. VST is a registered trademark of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License.
+[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. VST and ASIO are registered trademarks of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License.
