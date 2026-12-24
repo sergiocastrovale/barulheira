@@ -10,7 +10,8 @@ constexpr double gridToPlate = 2.3e-12;                 // 1.6 pF inside an ECC8
 constexpr double gridToCathode = 1.6e-12;
 constexpr double feedbackWinding = 4.0;                 // ohms
 
-constexpr NextGrid v2 { 0.3, 50.0 }, v3 { 0.25, 25.0 };
+constexpr NextGrid v2 { 0.3, 50.0 }, v3 { 0.5, 12.0 };
+constexpr Feedback fromSpeaker { -0.3 };
 
 /** No drawing gives data for the original transformer. These are measurements of a Hammond 1750U, sold as its replacement.
     The capacitance is an estimate. */
@@ -130,6 +131,8 @@ void Marechal2203Circuit::draw()
         n.resistor (lower, bias, 220.0e3);                          // R25
         n.resistor (upper, upperGrids, 5.6e3 / 2.0);                // R31, R33
         n.resistor (lower, lowerGrids, 5.6e3 / 2.0);                // R32, R34
+
+        fromSpeaker.draw (n, feedback, upperGrids, lowerGrids);
 
         n.port (grid, cathode);
         n.port (plate, cathode);
@@ -265,7 +268,7 @@ Pair Marechal2203Circuit::process (Pair in)
     now.v3Cathode = v3.cathode (grid3, afterV3[2]);
     now.v3Plate = v3.plate (grid3, afterV3[3]);
     now.v3Tail = afterV3[4];
-    now.feedback = Pair (0.0) - output.windingVolts (feedbackWinding);
+    now.feedback = fromSpeaker.late (Pair (0.0) - output.windingVolts (feedbackWinding), afterV3[0], afterV3[1]);
 
     supply.process (getDraws());
     return Pair (0.0) - output.speakerVolts();

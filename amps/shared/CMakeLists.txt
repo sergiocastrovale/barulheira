@@ -1,8 +1,6 @@
 # Circuits that several amps have in common.
-target_sources(BarulheiraCode INTERFACE
-    "${CMAKE_CURRENT_SOURCE_DIR}/BlackfaceCircuit.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Blackfaces.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/FenderPreamp.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/TopBoostPower.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Tremolo.cpp")
+set(sources BlackfaceCircuit.cpp Blackfaces.cpp FenderPreamp.cpp TopBoostPower.cpp Tremolo.cpp)
+list(TRANSFORM sources PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
+target_sources(BarulheiraCode INTERFACE ${sources})
+barulheira_add_fast(${sources})
 target_include_directories(BarulheiraCode INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")

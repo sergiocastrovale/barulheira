@@ -179,7 +179,7 @@ A note of 0.2 V at the default settings peaks at -20.5 dBFS.
 | Unwanted sound, Gain 80 %, Volume and Master 60 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -65 / -48 / -35 dB | -75 / -58 / -39 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 16 % on Linux, 15 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 10 % on Linux, 12 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
 
 ## 7. Caveats

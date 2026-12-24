@@ -32,6 +32,7 @@ public:
     };
 
     static constexpr double wantedRate = 192000.0;
+    static constexpr bool neverRests = true;            // for the tremolo
 
     explicit BlackfaceCircuit (const Parts&);
 

@@ -138,9 +138,9 @@ void marechal2203Circuit (double)
     checkNear (amp.getRest().anodes, 470.0, 5.0, "volts at the anodes at rest");
     checkNear (1000.0 * amp.getRest().amperesPerTube, 35.0, 3.0, "mA per power tube at rest");
     power<C> ("Marechal2203", [] (Load r) { return C::Controls { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
-    circuitAgainstSpice<C> ("marechal_800_2203", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -43.0 },
-                                          { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -42.0 },
-                                          { "quiet",  { 0.4,  0.3, 0.3, 0.0, 1.0, 0.0, false, nullptr }, -28.0 },
+    circuitAgainstSpice<C> ("marechal_800_2203", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -50.0 },
+                                          { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -43.0 },
+                                          { "quiet",  { 0.4,  0.3, 0.3, 0.0, 1.0, 0.0, false, nullptr }, -32.0 },
                                           { "lead",   { 0.9,  0.7, 0.7, 0.8, 0.7, 0.7, false, nullptr }, -23.0 },
                                           { "full",   { 1.0,  1.0, 1.0, 1.0, 1.0, 1.0, false, nullptr }, -26.0 } }, 1);
 }
@@ -607,7 +607,7 @@ const std::vector<AmpTest>& ampsToTest()
         { "Banco2C", banco2CCircuit,
           { "amp1_banco_2c", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "master", 100.0f }, { "lead_drive", 70.0f }, { "lead_master", 100.0f },
                              { "presence", 100.0f }, { "eq80", 100.0f }, { "eq240", 100.0f }, { "eq750", 100.0f }, { "eq2200", 100.0f }, { "eq6600", 100.0f } },
-            { { 440.0, -34.5 }, { 1318.5, -32.5 }, { 2637.0, -28.0 } }, 25.0, 1, -60.0, 5.0 },
+            { { 440.0, -34.5 }, { 1318.5, -32.0 }, { 2637.0, -28.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "lead_drive", 70.0f }, { "lead_master", 50.0f }, { "master", 50.0f } }, { { "lead", 0.0f, {}, -56.0 }, { "bright", 1.0f }, { "treble_shift", 1.0f }, { "bass_shift", 1.0f }, { "deep", 1.0f }, { "lead_bright", 1.0f }, { "equalizer", 0.0f } } },
         { "BancoEstrelado", bancoEstreladoCircuit,
           { "amp1_banco_estrelado", {}, { { "gain1", 100.0f }, { "treble1", 100.0f }, { "middle1", 100.0f }, { "bass1", 100.0f }, { "presence1", 100.0f }, { "master1", 100.0f }, { "reverb1", 100.0f },

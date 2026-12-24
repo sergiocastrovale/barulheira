@@ -176,7 +176,7 @@ Knobs that are not named are at 50 %. In a nearly square wave a shift of one mic
 | Unwanted sound, Lead: Gain 60 %, Post 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -34.5 / -31 / -28.5 dB | -40 / -36 / -31 dB |
 | Click of Channel | -49 dB | -52 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 18.7 % on Linux, 20.3 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 14 % on Linux, 17 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
 
 ## 7. Caveats

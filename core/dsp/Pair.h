@@ -8,7 +8,11 @@
 #include <cmath>
 
 #if defined (__SSE2__) || defined (_M_X64)
- #include <emmintrin.h>
+ #if BARULHEIRA_FAST
+  #include <immintrin.h>
+ #else
+  #include <emmintrin.h>
+ #endif
 #elif defined (__aarch64__) || defined (_M_ARM64)
  #include <arm_neon.h>
 #endif
@@ -34,12 +38,21 @@ struct Pair
     friend Pair operator- (Pair a, Pair b)              { return _mm_sub_pd (a.v, b.v); }
     friend Pair operator* (Pair a, Pair b)              { return _mm_mul_pd (a.v, b.v); }
     friend Pair operator/ (Pair a, Pair b)              { return _mm_div_pd (a.v, b.v); }
+   #if BARULHEIRA_FAST
+    /** a * b + c in one step. */
+    friend Pair mulAdd (Pair a, Pair b, Pair c)         { return _mm_fmadd_pd (a.v, b.v, c.v); }
+    /** c - a * b in one step. */
+    friend Pair mulSub (Pair a, Pair b, Pair c)         { return _mm_fnmadd_pd (a.v, b.v, c.v); }
+   #else
+    friend Pair mulAdd (Pair a, Pair b, Pair c)         { return a * b + c; }
+    friend Pair mulSub (Pair a, Pair b, Pair c)         { return c - a * b; }
+   #endif
     friend Pair max (Pair a, Pair b)                    { return _mm_max_pd (a.v, b.v); }
     friend Pair min (Pair a, Pair b)                    { return _mm_min_pd (a.v, b.v); }
     friend Pair abs (Pair a)                            { return _mm_andnot_pd (_mm_set1_pd (-0.0), a.v); }
     friend Pair sqrt (Pair a)                           { return _mm_sqrt_pd (a.v); }
-    /** size must not be negative. */
-    friend Pair withSign (Pair size, Pair sign)         { return _mm_or_pd (size.v, _mm_and_pd (_mm_set1_pd (-0.0), sign.v)); }
+    /** The value must not be negative. */
+    friend Pair withSign (Pair value, Pair sign)        { return _mm_or_pd (value.v, _mm_and_pd (_mm_set1_pd (-0.0), sign.v)); }
     double largest() const                              { return _mm_cvtsd_f64 (_mm_max_sd (v, _mm_unpackhi_pd (v, v))); }
 
     /** Cuts off the fractions, and gives the whole numbers as indices too. Not for negative values. */
@@ -75,11 +88,13 @@ struct Pair
     friend Pair operator- (Pair a, Pair b)              { return vsubq_f64 (a.v, b.v); }
     friend Pair operator* (Pair a, Pair b)              { return vmulq_f64 (a.v, b.v); }
     friend Pair operator/ (Pair a, Pair b)              { return vdivq_f64 (a.v, b.v); }
+    friend Pair mulAdd (Pair a, Pair b, Pair c)         { return vfmaq_f64 (c.v, a.v, b.v); }
+    friend Pair mulSub (Pair a, Pair b, Pair c)         { return vfmsq_f64 (c.v, a.v, b.v); }
     friend Pair max (Pair a, Pair b)                    { return vmaxq_f64 (a.v, b.v); }
     friend Pair min (Pair a, Pair b)                    { return vminq_f64 (a.v, b.v); }
     friend Pair abs (Pair a)                            { return vabsq_f64 (a.v); }
     friend Pair sqrt (Pair a)                           { return vsqrtq_f64 (a.v); }
-    friend Pair withSign (Pair size, Pair sign)         { return vbslq_f64 (vdupq_n_u64 (0x8000000000000000ull), sign.v, size.v); }
+    friend Pair withSign (Pair value, Pair sign)        { return vbslq_f64 (vdupq_n_u64 (0x8000000000000000ull), sign.v, value.v); }
     double largest() const                              { return vmaxvq_f64 (v); }
 
     Pair whole (size_t& first, size_t& second) const
@@ -112,11 +127,13 @@ struct Pair
     friend Pair operator- (Pair a, Pair b)              { return { a.v[0] - b.v[0], a.v[1] - b.v[1] }; }
     friend Pair operator* (Pair a, Pair b)              { return { a.v[0] * b.v[0], a.v[1] * b.v[1] }; }
     friend Pair operator/ (Pair a, Pair b)              { return { a.v[0] / b.v[0], a.v[1] / b.v[1] }; }
+    friend Pair mulAdd (Pair a, Pair b, Pair c)         { return a * b + c; }
+    friend Pair mulSub (Pair a, Pair b, Pair c)         { return c - a * b; }
     friend Pair max (Pair a, Pair b)                    { return { std::max (a.v[0], b.v[0]), std::max (a.v[1], b.v[1]) }; }
     friend Pair min (Pair a, Pair b)                    { return { std::min (a.v[0], b.v[0]), std::min (a.v[1], b.v[1]) }; }
     friend Pair abs (Pair a)                            { return { std::abs (a.v[0]), std::abs (a.v[1]) }; }
     friend Pair sqrt (Pair a)                           { return { std::sqrt (a.v[0]), std::sqrt (a.v[1]) }; }
-    friend Pair withSign (Pair size, Pair sign)         { return { std::copysign (size.v[0], sign.v[0]), std::copysign (size.v[1], sign.v[1]) }; }
+    friend Pair withSign (Pair value, Pair sign)        { return { std::copysign (value.v[0], sign.v[0]), std::copysign (value.v[1], sign.v[1]) }; }
     double largest() const                              { return std::max (v[0], v[1]); }
 
     Pair whole (size_t& first, size_t& second) const
@@ -147,10 +164,11 @@ inline Pair fastExp (Pair x)
     const auto c = [] (double value) { return Pair (value); };
 
     const auto shifted = x * log2e + shifter;
-    const auto r = x - (shifted - shifter) * ln2;
+    const auto r = mulSub (shifted - shifter, ln2, x);
     const auto r2 = r * r, r4 = r2 * r2;
-    const auto p = (c (1.0) + r) + r2 * (c (0.5) + r * c (1.0 / 6.0))
-                 + r4 * ((c (1.0 / 24.0) + r * c (1.0 / 120.0)) + r2 * (c (1.0 / 720.0) + r * c (1.0 / 5040.0)) + r4 * c (1.0 / 40320.0));
+    const auto low = mulAdd (r2, mulAdd (r, c (1.0 / 6.0), c (0.5)), c (1.0) + r);
+    const auto high = mulAdd (r4, c (1.0 / 40320.0), mulAdd (r2, mulAdd (r, c (1.0 / 5040.0), c (1.0 / 720.0)), mulAdd (r, c (1.0 / 120.0), c (1.0 / 24.0))));
+    const auto p = mulAdd (r4, high, low);
     return p * shifted.lowBitsAsPowerOfTwo();
 }
 

@@ -169,7 +169,7 @@ Left out: the input buffer switch, because an audio interface already buffers th
 | Mids level at the set frequency | ±0.3 dB | passes |
 | Gate silences hiss | below -120 dB | passes |
 | Switches | no click above -60 dB | passes |
-| Processing cost, stereo 48 kHz | 20 % of a core | 10.9 %, 11.1 % with Wicker open |
+| Processing cost, stereo 48 kHz | 20 % of a core | 9.2 %, 9.5 % with Wicker open, both with AVX2 |
 
 ## 7. Caveats and open questions
 

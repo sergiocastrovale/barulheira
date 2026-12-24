@@ -163,7 +163,7 @@ The SPICE op amp uses the same bandwidth, slew rates and limits as ours. The com
 | Aliasing at full gain, -12 dBFS tone at 440 / 1318.5 / 2637 Hz | -86 / -70 / -64 dB | -92 to -98 / -75 to -82 / -69 to -71 dB |
 | Distortion knob, gain added at 100 Hz / 400 Hz / 3 kHz | 46-50 / 58-62 / 41-45 dB | passes |
 | Filter darkens 5 kHz against 100 Hz | by 16 to 26 dB | passes |
-| Processing cost, stereo 48 kHz | 9 % of a core | about 4 % |
+| Processing cost, stereo 48 kHz | 9 % of a core | about 3 %, with AVX2 |
 
 ## 7. Caveats and open questions
 

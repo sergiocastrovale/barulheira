@@ -449,6 +449,109 @@ void changes (double)
     check (AllocationCounter::count == 0, "no memory allocation while amps change, found " + juce::String (AllocationCounter::count));
 }
 
+/** An amp that hears itself may start to whistle or crackle, at some positions of its knobs only. So it tries many of them,
+    and every cabinet. */
+void silenceChecks (const juce::String& amp)
+{
+    constexpr auto rate = 48000.0;
+    constexpr int second = 48000;
+    const auto prefix = AmpRig::slotID (0) + "_" + amp + "_";
+    juce::Random random (7);
+
+    for (int round = 0; round < 2; ++round)
+    {
+        for (const auto& cab : barulheira::cabTypes())
+        {
+            Rig rig ({}, rate, 2, 512, {});
+            juce::StringArray knobs;
+
+            for (auto* p : rig.plugin.getParameters())
+            {
+                const auto& ranged = dynamic_cast<juce::RangedAudioParameter&> (*p);
+                const auto id = ranged.paramID;
+                if (! id.startsWith (prefix) || id.endsWith ("_power"))
+                    continue;
+
+                constexpr std::array positions { 0.0f, 0.03f, 0.2f, 0.4f, 0.6f, 0.75f, 0.85f, 1.0f };
+                auto position = positions[(size_t) random.nextInt ((int) positions.size())];
+                if (ranged.getNormalisableRange().interval >= 1.0f && ranged.getNormalisableRange().end < 10.0f)
+                    position = ranged.convertTo0to1 ((float) random.nextInt ((int) ranged.getNormalisableRange().end + 1));
+                if (id.endsWith ("_intensity"))
+                    position = 0.0f;                                    // a tremolo may be heard a little
+                if (id == prefix + "volume" && amp == "banco_2c")
+                    position = juce::jmin (position, 0.6f);             // hums above that, as in SPICE. See its doc
+
+                p->setValueNotifyingHost (position);
+                knobs.add (id.fromFirstOccurrenceOf (prefix, false, false) + " " + p->getCurrentValueAsText());
+            }
+
+            rig.plugin.setBoard ({ AmpRig::id }, Rig::ampAt (AmpRig::slotID (0) + "_" + amp, cab.id));
+            rig.plugin.prepareToPlay (rate, 512);
+
+            Buffer audio (2, 6 * second);
+            audio.clear();
+            const auto kick = noise (2, second / 4, 0.2f);
+            for (int ch = 0; ch < 2; ++ch)
+                audio.copyFrom (ch, 0, kick, ch, 0, kick.getNumSamples());
+
+            rig.run (audio);
+            const auto left = juce::Decibels::gainToDecibels (audio.getMagnitude (5 * second, second), -200.0f);
+            check (left < -90.0f, amp + " gets silent, " + juce::String (left, 1) + " dB with " + cab.id + ", " + knobs.joinIntoString (", "));
+        }
+    }
+}
+
+/** A silent amp stops calculating. Nobody may hear that, nor when it goes on. */
+void restChecks (const juce::String& amp)
+{
+    constexpr auto rate = 48000.0;
+    constexpr int second = 48000, again = 46 * second, moment = again - second, block = 512;
+
+    Buffer silence (2, again + second);
+    silence.clear();
+    const auto music = chords();
+    for (int ch = 0; ch < 2; ++ch)
+        for (const auto start : { 0, again })
+            silence.copyFrom (ch, start, music, ch, 0, second);
+
+    // Far too quiet to be heard, but it keeps an amp awake.
+    auto whisper = silence;
+    const auto hiss = noise (2, again - second, 5.0e-8f);
+    for (int ch = 0; ch < 2; ++ch)
+        whisper.copyFrom (ch, second, hiss, ch, 0, hiss.getNumSamples());
+
+    const auto play = [&] (const Buffer& input, const Settings& changes)
+    {
+        Rig rig ("amp1_" + amp, rate, 2, block, {});
+        auto audio = input;
+        rig.run (audio, 0, moment);
+        rig.apply (changes);
+        rig.run (audio, moment, audio.getNumSamples());
+        return audio;
+    };
+
+    // These have a tremolo or a chorus, which goes on in silence.
+    const auto rests = ! amp.startsWith ("fenda_") && amp != "orlando_jc_120";
+    const auto rested = play (silence, {}), awake = play (whisper, {});
+    check (juce::exactlyEqual (rested.getMagnitude (moment, second - block), 0.0f) == rests, amp + (rests ? " rests in silence" : " never rests"));
+    check (awake.getMagnitude (moment, second) > 0.0f, amp + " does not rest while there is a signal");
+
+    const auto compare = [&] (const Buffer& one, const Buffer& other, const juce::String& what)
+    {
+        const auto difference = juce::Decibels::gainToDecibels (maxDifference (part (one, 0, again, second), part (other, 0, again, second)) / other.getMagnitude (again, second), -200.0);
+        std::cout << amp << what << " differs by " << juce::String (difference, 1) << " dB from one that never rests" << std::endl;
+        check (difference < -80.0, amp + what + " sounds as if it had never rested");
+    };
+
+    compare (rested, awake, "");
+
+    if (amp == "marechal_800_2203")
+    {
+        const Settings brighter { { "treble", 90.0f } };
+        compare (play (silence, brighter), play (whisper, brighter), " with a knob that moved meanwhile");
+    }
+}
+
 void ampsCost (double)
 {
     auto all = AmpRig::ofNewProject();
@@ -467,11 +570,27 @@ void ampsCost (double)
     all[1] = all[0];
     cost ("two amps side by side", 0.0f, 40.0);
     cost ("two amps in a row", 1.0f, 40.0);
+
+    Rig silent ({}, 48000.0, 2, 128, {});
+    Buffer audio (2, 32 * 48000);
+    audio.clear();
+    silent.run (audio);
+    const auto start = juce::Time::getMillisecondCounterHiRes();
+    silent.run (audio, 0, 10 * 48000);
+    reportCost (start, "one amp at rest with its cabinet", 3.0);
 }
 }
 
 std::vector<TestGroup> ampTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    return { { "Cabinet", rates, cabinetChecks }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
+    std::vector<TestGroup> groups { { "Cabinet", rates, cabinetChecks }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
+
+    for (const auto& type : barulheira::ampTypes())
+    {
+        groups.push_back ({ type.id + " at rest", {}, [id = type.id] (double) { restChecks (id); } });
+        groups.push_back ({ type.id + " silence", {}, [id = type.id] (double) { silenceChecks (id); } });
+    }
+
+    return groups;
 }

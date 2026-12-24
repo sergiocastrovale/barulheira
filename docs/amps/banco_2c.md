@@ -170,6 +170,7 @@ A note of 0.2 V at the default settings peaks at -16.7 dBFS.
 
 - The amp is cut in front of every grid, and behind V1b, V2b and the equalizer. Every part includes the grid of the next tube.
 - The lead tubes are always calculated, as they always play in the real amp too.
+- The feedback from the speaker comes one step late, so most of it is predicted: see `StrongFeedback` in `core/dsp/PowerAmp.h`. The prediction of version 1.0 did not fit. With Presence near 0, where the feedback is strongest, the amp whistled at 1.1 kHz and -56 dB. The price: tones that do not belong to the note are about 1 dB louder than in version 1.0 without a cabinet, and at most 0.4 dB behind one.
 - 192 kHz inside, at 48 kHz.
 
 | Constant | Value | Origin |
@@ -189,12 +190,12 @@ A note of 0.2 V at the default settings peaks at -16.7 dBFS.
 
 `tests/AmpCircuitTests.cpp`, groups "Banco2C", "Banco2C circuit" and "Banco2C cost". References from `tests/spice/banco_2c.py`, where ngspice solves the whole amp at once, with real windings, plucked notes.
 
-| Case | Note, peak voltage | Settings | Difference to SPICE | Below 6 kHz |
-|---|---|---|---|---|
-| clean | 196 Hz, 50 mV | Bright: Volume 50, Treble 60, Bass 40, Master 60 | -41.6 dB | -42 dB |
-| crunch | 110 Hz, 0.4 V | Treble Shift, Bass Shift, Deep: Volume 90, Treble 70, Bass 30, Master 80, Presence 70, EQ 80 60 25 60 75 | -32.3 dB | -36 dB |
-| lead | 196 Hz, 50 mV | Lead, Treble Shift, Lead Bright: Volume 70, Treble 70, Bass 20, Middle 40, Drive 70, EQ the same | -24.4 dB | -30 dB |
-| full | 110 Hz, 0.2 V | Lead and all switches: Volume 100, Treble 80, Bass 40, Middle 60, Master 100, Drive 100, Lead Master 100, Presence 90, EQ flat | -27.6 dB | -32 dB |
+| Case | Note, peak voltage | Settings | Difference to SPICE |
+|---|---|---|---|
+| clean | 196 Hz, 50 mV | Bright: Volume 50, Treble 60, Bass 40, Master 60 | -42.3 dB |
+| crunch | 110 Hz, 0.4 V | Treble Shift, Bass Shift, Deep: Volume 90, Treble 70, Bass 30, Master 80, Presence 70, EQ 80 60 25 60 75 | -32.6 dB |
+| lead | 196 Hz, 50 mV | Lead, Treble Shift, Lead Bright: Volume 70, Treble 70, Bass 20, Middle 40, Drive 70, EQ the same | -27.0 dB |
+| full | 110 Hz, 0.2 V | Lead and all switches: Volume 100, Treble 80, Bass 40, Middle 60, Master 100, Drive 100, Lead Master 100, Presence 90, EQ flat | -27.6 dB |
 
 Knobs that are not named are at 50 %. With finer steps all four come to about -40 dB.
 
@@ -202,17 +203,18 @@ Knobs that are not named are at 50 %. With finer steps all four come to about -4
 |---|---|---|
 | Power at 1 kHz, below 12 % distortion | 85 to 150 W | 130 W |
 | Power at most | below 230 W | 179 W |
-| Unwanted sound, Lead: Drive 70 %, Lead Master and Master 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -34.5 / -32.5 / -28 dB | -37 / -34 / -30 dB |
+| Unwanted sound, Lead: Drive 70 %, Lead Master and Master 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -34.5 / -32 / -28 dB | -36.5 / -33 / -29 dB |
 | Click of Lead | -56 dB | -58 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 18.1 % on Linux, 18.0 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 13 % on Linux, 14 % on Windows, both with AVX2 |
+| Silence after a loud note, 24 random settings with Volume up to 60 %, every cabinet | below -90 dB | passes |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
 
 ## 7. Caveats
 
 - Nobody has compared it with a real one, and nobody has judged it by ear yet.
-- Very high gain leaves tones that do not belong to the note, because the inside rate is limited. Behind the usual cabinet they are 46 dB below a loud 440 Hz tone and 36 dB below 1318.5 Hz.
-- With Lead on, and Volume and Lead Drive both above about 80 %, it can start to hum at 20 Hz by itself, loudly. ngspice does the same with the whole circuit: the tubes hear each other through the supply. We do not know if a real one does it, because old amps differ. Turn one of the two down.
+- Very high gain leaves tones that do not belong to the note, because the inside rate is limited. Behind the usual cabinet they are 45 dB below a loud 440 Hz tone and 36 dB below 1318.5 Hz.
+- With Lead on, and Volume and Lead Drive both above about 75 %, it can start to hum at 20 Hz by itself, loudly. ngspice does the same with the whole circuit: the tubes hear each other through the supply. We do not know if a real one does it, because old amps differ. Turn one of the two down.
 - No reverb. It was an option of the real amp.
 - The transformer is an estimate. The Simul-Class version is a different power amp.
 - A capacitor of 120 pF and a resistor of 470 kΩ at V3b are dashed on the drawing. We put them in.

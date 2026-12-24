@@ -11,7 +11,7 @@ constexpr double feedbackWinding = 8.0;                             // ohms
 constexpr double closed = 1.0, opened = 1.0e9;
 
 constexpr NextGrid v1b { 0.0, 50.0 }, v3b { 0.0, 45.0 }, v4a { 0.0, 45.0 }, v2a { 0.45, 25.0 }, v2b { 0.0, 50.0 }, v5 { 0.5, 25.0 };
-constexpr Feedback fromSpeaker { -0.5 };
+constexpr StrongFeedback fromSpeaker { { -0.2 }, 0.3 };
 
 /** Vactec VTL5C1 and VTL5C4: the light resistor of an optocoupler, lit and dark. */
 constexpr double lit = 250.0, dark = 50.0e6;
@@ -344,7 +344,7 @@ void Banco2CCircuit::prepare (double rate, const Controls& c)
     const auto zero = Pair (0.0);
     auto g1b = zero, g3b = zero, g4a = zero, g2a = zero, g2b = zero, g5 = Pair (75.0);
     const Tube usual { Pair (1.7), Pair (240.0) };
-    now = { usual, usual, usual, usual, usual, { Pair (78.0), Pair (286.0) }, g5, g2a, zero };
+    now = { usual, usual, usual, usual, usual, { Pair (78.0), Pair (286.0) }, g5, g2a, zero, {} };
     Supply<4>::Volts draws { Pair (0.12), Pair (0.01), Pair (9.0e-3), Pair (2.6e-3) };
     supply.settle (draws);
     setTolerance (1.0e-9, 1.0e-9);
@@ -369,7 +369,7 @@ void Banco2CCircuit::prepare (double rate, const Controls& c)
         output.prepare (rate, after5[inverter.upper], after5[inverter.lower], v[anodes], v[screens]);
 
         now = { { after1b[1], after1b[2] }, { after3b[1], after3b[2] }, { after4a[1], after4a[2] }, { after2a[1], after2a[2] }, { after2b[1], after2b[2] },
-                { after5[inverter.cathode], after5[inverter.plate] }, after5[inverter.tail], g2a, zero };
+                { after5[inverter.cathode], after5[inverter.plate] }, after5[inverter.tail], g2a, zero, {} };
 
         // Less voltage means less current, which means more voltage. Going two thirds of the way ends that at once.
         const auto found = getDraws();
@@ -381,7 +381,7 @@ void Banco2CCircuit::prepare (double rate, const Controls& c)
 
     setTolerance (2.0e-3, 5.0e-2);
     const auto seen = [] (const NextGrid& n, Pair grid, Tube t) { return Tube { n.cathode (grid, t.cathode), n.plate (grid, t.plate) }; };
-    resting = { seen (v1b, g1b, now.v1b), seen (v3b, g3b, now.v3b), seen (v4a, g4a, now.v4a), seen (v2a, g2a, now.v2a), seen (v2b, g2b, now.v2b), seen (v5, g5, now.v5), now.tail, now.joined, zero };
+    resting = { seen (v1b, g1b, now.v1b), seen (v3b, g3b, now.v3b), seen (v4a, g4a, now.v4a), seen (v2a, g2a, now.v2a), seen (v2b, g2b, now.v2b), seen (v5, g5, now.v5), now.tail, now.joined, zero, {} };
     reset (c);
 }
 
@@ -427,7 +427,7 @@ Pair Banco2CCircuit::process (Pair in)
     now.v5 = { v5.cathode (g5, after5[inverter.cathode]), v5.plate (g5, after5[inverter.plate]) };
     now.tail = after5[inverter.tail];
     now.joined = after4a[0];
-    now.feedback = fromSpeaker.late (Pair (0.0) - output.windingVolts (feedbackWinding), after5[inverter.upper], after5[inverter.lower]);
+    now.feedback = fromSpeaker.late (now.speaker, Pair (0.0) - output.windingVolts (feedbackWinding), after5[inverter.upper], after5[inverter.lower]);
 
     supply.process (getDraws());
     return Pair (0.0) - output.speakerVolts();

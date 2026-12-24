@@ -193,7 +193,7 @@ Knobs that are not named are at 50 %.
 | Click of Channel, from BE to HBE | -43 dB | -45.6 dB. A real relay makes a noise too |
 | Steady at every setting | 2025 combinations of knobs and switches, after a kick | none of them rings |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 18.3 % on Linux, 17.3 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 12 % on Linux, 13 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
 
 ## 7. Caveats

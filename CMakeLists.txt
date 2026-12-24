@@ -70,6 +70,7 @@ set(sources
     core/Cabinet.cpp
     core/Parameters.cpp
     core/PedalRegistry.cpp
+    core/Registry.cpp
     core/Stage.cpp
     core/dsp/CabinetModel.cpp
     core/dsp/Springs.cpp
@@ -103,6 +104,30 @@ target_link_libraries(BarulheiraCode INTERFACE
     juce::juce_recommended_config_flags
     juce::juce_recommended_warning_flags)
 
+# barulheira_add_fast(<files>)
+#
+# Compiles them a second time for newer processors. See core/Fast.h.
+function(barulheira_add_fast)
+    foreach(file ${ARGN})
+        get_filename_component(name "${file}" NAME)
+        set(wrapper "${CMAKE_BINARY_DIR}/fast/Fast${name}")
+        file(CONFIGURE OUTPUT "${wrapper}" CONTENT [[
+#include "core/Fast.h"
+
+#if BARULHEIRA_FAST
+ #include "@file@"
+#endif
+
+BARULHEIRA_FAST_END
+]] @ONLY)
+        target_sources(BarulheiraCode INTERFACE "${wrapper}")
+    endforeach()
+endfunction()
+
+set(circuits core/AmpRegistry.cpp core/PedalRegistry.cpp core/dsp/Springs.cpp)
+list(TRANSFORM circuits PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
+barulheira_add_fast(${circuits})
+
 # barulheira_add_pedal(<Name> SOURCES <files> ASSETS <images>), and the same for an amp
 #
 # Adds its code and artwork. A pedal also needs a line in core/PedalRegistry.cpp, an amp one in core/AmpRegistry.cpp.
@@ -114,6 +139,7 @@ function(barulheira_add_pedal name)
 
     list(TRANSFORM ARG_SOURCES PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
     target_sources(BarulheiraCode INTERFACE ${ARG_SOURCES})
+    barulheira_add_fast(${ARG_SOURCES})
     target_include_directories(BarulheiraCode INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(BarulheiraCode INTERFACE ${name}Assets)
 endfunction()

@@ -182,7 +182,7 @@ In section "third", 30 pF of LED capacitance is added to C14. Left out: R1, supp
 | Check | Limit | Measured |
 |---|---|---|
 | Aliasing at full gain, -12 dBFS tone at 440 / 1318.5 / 2637 Hz | -64 / -46 / -50 dB | about -66 to -70 / -51 to -56 / -53 to -57 dB |
-| Processing cost, stereo 48 kHz | 16 % of a core | 10.1 % typical and at its loudest |
+| Processing cost, stereo 48 kHz | 16 % of a core | 6.4 % typical, 6.8 % at its loudest, with AVX2 |
 
 ## 7. Caveats and open questions
 

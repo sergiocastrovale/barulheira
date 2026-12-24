@@ -165,7 +165,7 @@ The "opamp" case is the worst because the op amp hits the supply, and the edges 
 | Gain knob range at 700 Hz | 20 to 27.5 dB | passes |
 | No diodes louder than LEDs | by 3 to 20 dB | passes |
 | LEDs louder than silicon | by 1 to 12 dB | passes |
-| Processing cost, stereo 48 kHz | 8 % of a core | 4.0 % typical, 4.6 % at its loudest |
+| Processing cost, stereo 48 kHz | 8 % of a core | 2.3 % typical, 3.2 % at its loudest, with AVX2 |
 
 ## 7. Caveats and open questions
 

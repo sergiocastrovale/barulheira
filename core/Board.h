@@ -5,9 +5,6 @@
 
 namespace barulheira
 {
-/** Every kind of pedal there is, in the order of a new project. Defined in PedalRegistry.cpp. */
-const std::vector<PedalType>& pedalTypes();
-
 /** Owns one pedal of each kind and the amps, and runs the chosen ones in the chosen order.
 
     The amps with their cabinets are one place in that order, with the ID AmpRig::id. All pedals are prepared up front. Changing the board fades the sound out, swaps, and fades

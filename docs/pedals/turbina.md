@@ -222,7 +222,7 @@ SPICE's complete diode and op amp models change these cases by another -80 dB at
 
 While the clock moves, everything that is neither the note nor a harmonic stays below -100 dB (300 Hz and 1 kHz, up to 0.8 V).
 
-Also checked: silence, clicks, left and right apart, broken input, block sizes, four sample rates. Cost: 1.9 % of a core, stereo at 48 kHz.
+Also checked: silence, clicks, left and right apart, broken input, block sizes, four sample rates. Cost: 1.4 % of a core, stereo at 48 kHz.
 
 ## 7. Caveats and open questions
 

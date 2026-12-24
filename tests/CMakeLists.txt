@@ -1,13 +1,17 @@
 juce_add_console_app(BarulheiraTests PRODUCT_NAME BarulheiraTests)
-target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp EditorTests.cpp)
+target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp EditorTests.cpp PatternTests.cpp)
 target_link_libraries(BarulheiraTests PRIVATE BarulheiraCode juce::juce_audio_formats)
 target_compile_definitions(BarulheiraTests PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 
 # One run per group and sample rate, so they can work at the same time: ctest -j 8
+# Gear also runs with its circuits for older processors, where there are two versions (core/Fast.h).
 function(barulheira_add_test group)
     foreach(rate ${ARGN})
         add_test(NAME "${group} ${rate}" COMMAND BarulheiraTests "${group}" ${rate})
     endforeach()
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64" AND NOT group MATCHES "Cabinet|Board|Strip|Tuner")
+        add_test(NAME "${group} plain" COMMAND BarulheiraTests --plain "${group}" 48000)
+    endif()
 endfunction()
 
 barulheira_add_test("Aperto" 44100 48000 96000)
@@ -28,13 +32,17 @@ foreach(amp "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPri
     barulheira_add_test("${amp}" 44100 48000 96000 192000)
     add_test(NAME "${amp} circuit" COMMAND BarulheiraTests "${amp} circuit")
 endforeach()
+foreach(amp marechal_800_2203 marechal_800_2205 fenda_dupla fenda_vibrante fenda_principe voz_30 sem_igual_30 solnado_100 ervilha_5150 helena_5150_3 banco_2c banco_estrelado feiticeiro_002 frito_be_100 bom_silva orlando_jc_120)
+    add_test(NAME "${amp} at rest" COMMAND BarulheiraTests "${amp} at rest")
+    add_test(NAME "${amp} silence" COMMAND BarulheiraTests "${amp} silence")
+endforeach()
 barulheira_add_test("Cabinet" 44100 48000 96000 192000)
 barulheira_add_test("Amps"   44100 48000 96000 192000)
 barulheira_add_test("Board"  44100 48000 96000 192000)
 barulheira_add_test("Strip"  44100 48000 96000 192000)
 barulheira_add_test("Tuner"  44100 48000 96000 192000)
 
-foreach(group "Pelo circuit" "Abismo circuit" "Crista circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
+foreach(group "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
               "Plugin" "Presets" "Preset levels" "Preset levels Clean" "Preset levels Dirty" "Preset levels Rhythm" "Preset levels Heavy" "Preset levels Lead"
               "Preset levels Ambient" "Preset levels Weird" "Preset levels Bass" "Preset levels Pedals Only" "Editor")
     add_test(NAME "${group}" COMMAND BarulheiraTests "${group}")
@@ -45,3 +53,10 @@ foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Quimera" "Fado" "Ferrugem" "Bru
     add_test(NAME "${group} cost" COMMAND BarulheiraTests "${group} cost")
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()
+
+# No code outside the fast circuits may need a new processor.
+find_package(Python3 COMPONENTS Interpreter)
+find_program(OBJDUMP objdump)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64" AND Python3_FOUND AND OBJDUMP)
+    add_test(NAME "Old processors" COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/check_fast.py" $<TARGET_FILE:BarulheiraTests>)
+endif()

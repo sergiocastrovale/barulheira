@@ -1,7 +1,8 @@
 #pragma once
 
+#include "Speed.h"
 #include "Stage.h"
-#include "dsp/PowerAmp.h"
+#include "dsp/SpeakerLoad.h"
 
 namespace barulheira
 {
@@ -49,10 +50,10 @@ struct AmpType
     juce::String cab;                       // the cabinet that goes with it
     void (*addParameters) (ParameterList&);
     PedalLayout (*createLayout)();
-    std::unique_ptr<Amp> (*create) (ParameterState&, const juce::String& slotAndID);
+    Maker<std::unique_ptr<Amp> (*) (ParameterState&, const juce::String& slotAndID)> create;
 };
 
-/** Every kind of amp there is. Defined in AmpRegistry.cpp. */
+/** Every kind of amp there is. See AmpRegistry.cpp. */
 const std::vector<AmpType>& ampTypes();
 const AmpType* findAmpType (const juce::String& id);
 }

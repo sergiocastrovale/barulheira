@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Junction.h"
-#include "Netlist.h"
+#include "Pattern.h"
 
 #include <tuple>
 #include <utility>
@@ -32,6 +32,10 @@ forcedinline void unroll (Body&& body)
         (body (std::integral_constant<size_t, i>()), ...);
     } (std::make_index_sequence<count>());
 }
+
+/** The number that unroll() has passed on, for places where the compiler has to know it. */
+template <typename Index>
+constexpr size_t numberOf = std::remove_cvref_t<Index>::value;
 
 /** What a nonlinear part does at the present voltages: current, and how it changes with voltage. */
 template <size_t P>
@@ -393,7 +397,9 @@ public:
     using Inputs = std::array<Pair, I>;
     using Outputs = std::array<Pair, O>;
 
-    static constexpr size_t P = (Devices::ports + ... + 0);
+    using Used = PatternOf<S, I, O, Devices::ports...>;
+
+    static constexpr size_t P = Used::P;
     static constexpr size_t maxDevicePorts = 2;
     static constexpr int maxIterations = 40;
     double tolerance = 5.0e-4;                      // volts of movement in the last iteration; the error left after it is far smaller
@@ -497,24 +503,40 @@ public:
 
         if constexpr (P > 0)
         {
-            std::array<Pair, P> open;               // what the ports would see if no current flowed
+            std::array<Pair, P> unloaded;               // what the ports would see if no current flowed
 
-            for (size_t p = 0; p < P; ++p)
-                open[p] = sum (portStates[p], x) + sum (portInputs[p], in) + portConstant[p];
+            unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { unloaded[p] = known<S + numberOf<decltype (p)>> (portStates[p], in, portInputs[p], portConstant[p]); });
 
-            solve (open);
+            solve (unloaded);
 
-            forEachDevice ([&] (const auto&, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addCurrents<decltype (first)::value, decltype (ports)::value> (current); });
+            forEachDevice ([&] (const auto&, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addCurrents<numberOf<decltype (first)>, numberOf<decltype (ports)>> (current); });
         }
 
         Outputs out;
-        for (size_t o = 0; o < O; ++o)
-            out[o] = sum (outStates[o], x) + sum (outInputs[o], in) + outConstant[o] + sum (outPorts[o], current);
-
         std::array<Pair, S> after;
 
-        for (size_t s = 0; s < S; ++s)
-            after[s] = sum (stateStates[s], x) + sum (stateInputs[s], in) + stateConstant[s] + sum (statePorts[s], current);
+        if constexpr (Used::worthwhile())
+        {
+            unroll<O> ([&] (auto o) BARULHEIRA_INLINE_LAMBDA
+            {
+                constexpr auto row = S + P + numberOf<decltype (o)>;
+                out[o] = add<row, S> (known<row> (outStates[o], in, outInputs[o], outConstant[o]), outPorts[o], current);
+            });
+
+            unroll<S> ([&] (auto s) BARULHEIRA_INLINE_LAMBDA
+            {
+                constexpr auto row = numberOf<decltype (s)>;
+                after[s] = add<row, S> (known<row> (stateStates[s], in, stateInputs[s], stateConstant[s]), statePorts[s], current);
+            });
+        }
+        else
+        {
+            for (size_t o = 0; o < O; ++o)
+                out[o] = sum (outStates[o], x) + sum (outInputs[o], in) + outConstant[o] + sum (outPorts[o], current);
+
+            for (size_t s = 0; s < S; ++s)
+                after[s] = sum (stateStates[s], x) + sum (stateInputs[s], in) + stateConstant[s] + sum (statePorts[s], current);
+        }
 
         for (size_t s = 0; s < S; ++s)
             x[s] = after[s];
@@ -543,14 +565,23 @@ public:
 private:
     /** Adds in pairs, then pairs of pairs. The processor can overlap those, unlike a chain of additions,
         and Microsoft's compiler does not have to keep a loop. */
-    template <size_t first, size_t count>
+    template <typename Columns, size_t first, size_t count>
     static forcedinline Pair tree (const Pair* a, const Pair* b)
     {
+        constexpr auto c = Columns::at (first);
+
         if constexpr (count == 1)
-            return a[first] * b[first];
+            return a[c] * b[c];
+        else if constexpr (count == 2)
+            return mulAdd (a[c], b[c], tree<Columns, first + 1, 1> (a, b));
         else
-            return tree<first, (count + 1) / 2> (a, b) + tree<first + (count + 1) / 2, count / 2> (a, b);
+            return tree<Columns, first, (count + 1) / 2> (a, b) + tree<Columns, first + (count + 1) / 2, count / 2> (a, b);
     }
+
+    struct EveryColumn                      { static constexpr size_t at (size_t i) { return i; } };
+
+    template <size_t row, size_t firstColumn, size_t N>
+    struct UsedColumns                      { static constexpr size_t at (size_t i) { return Used::template list<row, firstColumn, N>[i]; } };
 
     template <size_t N>
     static forcedinline Pair sum (const std::array<Pair, N>& a, const std::array<Pair, N>& b)
@@ -558,13 +589,43 @@ private:
         if constexpr (N == 0)
             return Pair (0.0);
         else
-            return tree<0, N> (a.data(), b.data());
+            return tree<EveryColumn, 0, N> (a.data(), b.data());
+    }
+
+    /** Adds the products of a part of a row, which begins at that column. Leaves out what is always zero. */
+    template <size_t row, size_t firstColumn, bool anythingBefore = true, size_t N>
+    static forcedinline Pair add (Pair before, const std::array<Pair, N>& a, const std::array<Pair, N>& b)
+    {
+        constexpr auto count = Used::count (row, firstColumn, N);
+
+        if constexpr (count == 0)
+            return before;
+        else if constexpr (anythingBefore)
+            return before + tree<UsedColumns<row, firstColumn, N>, 0, count> (a.data(), b.data());
+        else
+            return tree<UsedColumns<row, firstColumn, N>, 0, count> (a.data(), b.data());
+    }
+
+    /** The part of a row that does not depend on the devices. */
+    template <size_t row>
+    forcedinline Pair known (const std::array<Pair, S>& states, const Inputs& in, const Inputs& inputs, Pair constant) const
+    {
+        const auto fromStates = add<row, 0, false> (Pair (0.0), states, x);
+        const auto total = add<row, S + P, Used::count (row, 0, S) != 0> (fromStates, inputs, in);
+
+        if constexpr (Used::used (row, S + P + I))
+            return total + constant;
+        else
+            return total;
     }
 
     void load (double stepsPerSecond, Netlist::Method method)
     {
         Netlist::Table t;
         net.calculate (stepsPerSecond, method, t);
+
+        if (watchNetlists != nullptr)
+            watchNetlists (Used::shape, net);
 
         const auto row = [&t] (size_t r, auto& states, auto& ports, Inputs& inputs, Pair& constant)
         {
@@ -613,6 +674,22 @@ private:
         std::array<Pair, P> base, shift;                                        // currents at zero volts, and their effect on the ports
         std::array<std::array<Pair, maxDevicePorts>, P> slope;                  // of each current, for the ports of its own device
         std::array<std::array<Pair, P>, P> lu;
+
+        /** For large structures compilers use a copying instruction that starts slowly, and the solver has to wait for it. */
+        forcedinline void copyTo (Lines& other) const
+        {
+            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA
+            {
+                other.base[r] = base[r];
+                other.shift[r] = shift[r];
+                unroll<Used::deviceAt (numberOf<decltype (r)>).ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA { other.slope[r][c] = slope[r][c]; });
+                unroll<P> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA
+                {
+                    if constexpr (Used::usedToSolve (numberOf<decltype (r)>, numberOf<decltype (c)>))
+                        other.lu[r][c] = lu[r][c];
+                });
+            });
+        }
     };
 
     /** One device as a straight line, and its columns of the equations. */
@@ -627,7 +704,7 @@ private:
             auto rest = s.current[r];
             unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA
             {
-                rest = rest - s.slope[r][c] * point[first + c];
+                rest = mulSub (s.slope[r][c], point[first + c], rest);
                 next.slope[first + r][c] = s.slope[r][c];
             });
             next.base[first + r] = rest;
@@ -639,7 +716,11 @@ private:
             unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA
             {
                 auto total = Pair (r == first + c ? 1.0 : 0.0);
-                unroll<ports> ([&] (auto k) BARULHEIRA_INLINE_LAMBDA { total = total - portPorts[r][first + k] * s.slope[k][c]; });
+                unroll<ports> ([&] (auto k) BARULHEIRA_INLINE_LAMBDA
+                {
+                    if constexpr (Used::used (S + numberOf<decltype (r)>, S + first + numberOf<decltype (k)>))
+                        total = mulSub (portPorts[r][first + k], s.slope[k][c], total);
+                });
                 next.lu[r][first + c] = total;
             });
         });
@@ -649,8 +730,16 @@ private:
     template <size_t k, size_t r>
     static forcedinline void eliminate (std::array<std::array<Pair, P>, P>& lu, Pair pivot)
     {
-        const auto factor = lu[r][k] = lu[r][k] * pivot;
-        unroll<P - 1 - k> ([&] (auto right) BARULHEIRA_INLINE_LAMBDA { lu[r][k + 1 + right] = lu[r][k + 1 + right] - factor * lu[k][k + 1 + right]; });
+        if constexpr (Used::usedToSolve (r, k))
+        {
+            const auto factor = lu[r][k] = lu[r][k] * pivot;
+            unroll<P - 1 - k> ([&] (auto right) BARULHEIRA_INLINE_LAMBDA
+            {
+                constexpr auto c = k + 1 + numberOf<decltype (right)>;
+                if constexpr (Used::usedToSolve (k, c))
+                    lu[r][c] = mulSub (factor, lu[k][c], lu[r][c]);
+            });
+        }
     }
 
     template <size_t first, size_t ports>
@@ -659,16 +748,20 @@ private:
         unroll<ports> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA
         {
             auto total = lines.base[first + p];
-            unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA { total = total + lines.slope[first + p][c] * voltages[first + c]; });
+            unroll<ports> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA { total = mulAdd (lines.slope[first + p][c], voltages[first + c], total); });
             current[first + p] = total;
         });
     }
 
     template <size_t r>
-    forcedinline void solveDown (const std::array<Pair, P>& open, std::array<Pair, P>& v) const
+    forcedinline void solveDown (const std::array<Pair, P>& unloaded, std::array<Pair, P>& v) const
     {
-        auto total = open[r] + lines.shift[r];
-        unroll<r> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA { total = total - lines.lu[r][c] * v[c]; });
+        auto total = unloaded[r] + lines.shift[r];
+        unroll<r> ([&] (auto c) BARULHEIRA_INLINE_LAMBDA
+        {
+            if constexpr (Used::usedToSolve (r, numberOf<decltype (c)>))
+                total = mulSub (lines.lu[r][c], v[c], total);
+        });
         v[r] = total;
     }
 
@@ -676,7 +769,12 @@ private:
     forcedinline void solveUp (std::array<Pair, P>& v) const
     {
         auto total = v[r];
-        unroll<P - 1 - r> ([&] (auto right) BARULHEIRA_INLINE_LAMBDA { total = total - lines.lu[r][r + 1 + right] * v[r + 1 + right]; });
+        unroll<P - 1 - r> ([&] (auto right) BARULHEIRA_INLINE_LAMBDA
+        {
+            constexpr auto c = r + 1 + numberOf<decltype (right)>;
+            if constexpr (Used::usedToSolve (r, c))
+                total = mulSub (lines.lu[r][c], v[c], total);
+        });
         v[r] = total * lines.lu[r][r];
     }
 
@@ -690,30 +788,30 @@ private:
         const auto point = at;
         Lines next;
 
-        forEachDevice ([&] (const auto& device, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addLines<decltype (first)::value, decltype (ports)::value> (device, point, next); });
-        unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { next.shift[r] = sum (portPorts[r], next.base); });
+        forEachDevice ([&] (const auto& device, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addLines<numberOf<decltype (first)>, numberOf<decltype (ports)>> (device, point, next); });
+        unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { next.shift[r] = add<S + numberOf<decltype (r)>, S, false> (Pair (0.0), portPorts[r], next.base); });
 
         unroll<P> ([&] (auto column) BARULHEIRA_INLINE_LAMBDA
         {
-            constexpr size_t k = decltype (column)::value, rest = P - 1 - k;
+            constexpr size_t k = numberOf<decltype (column)>, rest = P - 1 - k;
             const auto pivot = next.lu[k][k] = Pair (1.0) / next.lu[k][k];
 
-            unroll<rest> ([&] (auto below) BARULHEIRA_INLINE_LAMBDA { eliminate<k, k + 1 + decltype (below)::value> (next.lu, pivot); });
+            unroll<rest> ([&] (auto below) BARULHEIRA_INLINE_LAMBDA { eliminate<k, k + 1 + numberOf<decltype (below)>> (next.lu, pivot); });
         });
 
-        lines = next;
+        next.copyTo (lines);
         ++evaluations;
     }
 
     /** Newton's method. The straight lines of the previous sample are the first guess. */
-    forcedinline void solve (const std::array<Pair, P>& open)
+    forcedinline void solve (const std::array<Pair, P>& unloaded)
     {
         for (auto iteration = 1;; ++iteration)
         {
             std::array<Pair, P> v;
 
-            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { solveDown<decltype (r)::value> (open, v); });
-            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { solveUp<P - 1 - decltype (r)::value> (v); });
+            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { solveDown<numberOf<decltype (r)>> (unloaded, v); });
+            unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { solveUp<P - 1 - numberOf<decltype (r)>> (v); });
 
             auto moved = Pair (0.0);
             unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { moved = max (moved, abs (v[p] - at[p])); });

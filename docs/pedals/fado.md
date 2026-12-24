@@ -229,7 +229,7 @@ Left out: bypass switch FETs, footswitch memory, dry path, output buffer, supply
 | Gain knob range | 25 to 70 dB | passes |
 | Tone knob range | 8 to 40 dB | passes |
 | 110 Hz against 700 Hz | -6 to +14 dB | passes |
-| Processing cost, stereo 48 kHz | 25 % of a core | 20.2 % typical, 21.7 % at its loudest |
+| Processing cost, stereo 48 kHz | 25 % of a core | 7.8 % typical, 8.6 % at its loudest, with AVX2 |
 
 Fado is the most expensive of the first five pedals. Each of its amplifiers has four or five transistor and diode currents that must be solved together.
 

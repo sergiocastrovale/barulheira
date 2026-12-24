@@ -112,7 +112,7 @@ At rest the model has 460, 458, 445.7 and 407.4 V, against 460, 460, 450 and 410
 | Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -75 / -59 / -51 dB | -83 / -64 / -56 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 12 % on Linux, 12 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 9 % on Linux, 10 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
 
 ## 7. Caveats

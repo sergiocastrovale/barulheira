@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Speed.h"
 #include "Stage.h"
 
 namespace barulheira
@@ -25,6 +26,9 @@ struct PedalType
     juce::Colour colour;                    // of its icon
     bool on;                                // in a new project
     void (*addParameters) (ParameterList&);
-    std::unique_ptr<Pedal> (*create) (ParameterState&);
+    Maker<std::unique_ptr<Pedal> (*) (ParameterState&)> create;
 };
+
+/** Every kind of pedal there is, in the order of a new project. See PedalRegistry.cpp. */
+const std::vector<PedalType>& pedalTypes();
 }

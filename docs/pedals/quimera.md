@@ -153,7 +153,7 @@ So the one measured point decides nearly everything, and a voltage without its c
 | Treble at 5 kHz | -11 to -9 and 12 to 14 dB | -10.0 and +12.9 dB |
 | Third harmonic of a -10 dBFS tone at Gain 0 | below -100 dB | -175 dB |
 | Unwanted sound, all knobs up, -12 dBFS at 440 / 1318.5 / 2637 Hz | -110 / -78 / -65 dB | -120 / -84 / -72 dB or better |
-| CPU, stereo at 48 kHz | 13 % of one core | 5.7 to 6.9 % on Linux, 6.2 to 7.0 % on Windows |
+| CPU, stereo at 48 kHz | 13 % of one core | 4.5 to 5.1 % on Linux, 5.0 to 5.7 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input | passes |
 
 ## 7. Caveats

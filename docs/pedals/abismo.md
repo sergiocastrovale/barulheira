@@ -168,7 +168,7 @@ Behaviour:
 | Notes from 30.9 Hz to 1318.5 Hz come out one and two octaves lower, steadily | everything else below -40 dB | -48 to -105 dB |
 | Lowest input that works, 250 Hz | -60 dBm, as Boss says | still works at -65 dBm, not at -70 |
 | Aliasing with all knobs up, -12 dBFS tone at 110 / 440 / 880 Hz | -88 / -84 / -72 dB | passes |
-| CPU, stereo at 48 kHz | 9 % of one core | 3.0 % |
+| CPU, stereo at 48 kHz | 9 % of one core | 2.3 % with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input | passes |
 
 ## 7. Caveats

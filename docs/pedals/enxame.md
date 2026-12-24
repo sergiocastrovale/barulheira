@@ -151,7 +151,7 @@ Defaults are ours. They are about as loud as the clean signal.
 | Vibrato at Rate 50 % after an octave | swings by more than 100 cents, below 10 in Glide | 298 and 3 cents, about 10 swings a second |
 | Unwanted sound, mixer clipping, 110 / 440 / 1318.5 Hz | -58 / -50 / -45 dB | -62 / -54 / -49 dB |
 | The same without clipping | -80 / -74 / -57 dB | -87 / -80 / -61 dB or better |
-| CPU, stereo at 48 kHz | 9 % of one core | 3.0 % on Linux, 3.1 % on Windows |
+| CPU, stereo at 48 kHz | 9 % of one core | 2.7 % on Linux, 3.0 % on Windows, both with AVX2 |
 
 ## 7. Caveats
 

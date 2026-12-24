@@ -197,7 +197,7 @@ Against the voltages on Fender's drawing: the supplies are within 2 V, and the c
 | Unwanted sound, channel 3: Gain 60 %, Volume 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -39.5 / -32.5 / -30.5 dB | -44 / -35 / -39 dB |
 | Click of Channel | -55 dB | -58 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 16.8 % on Linux, 16.2 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 12 % on Linux, 13 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
 
 ## 7. Caveats

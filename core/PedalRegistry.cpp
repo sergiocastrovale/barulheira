@@ -1,4 +1,4 @@
-#include "Board.h"
+#include "Pedal.h"
 
 #include "Abismo.h"
 #include "Aperto.h"
@@ -17,23 +17,24 @@
 
 namespace barulheira
 {
+std::vector<PedalType> everyPedal();
+
 // To add a pedal: one folder in pedals/, and one line here. This is also their order on a new board.
-const std::vector<PedalType>& pedalTypes()
+std::vector<PedalType> everyPedal()
 {
-    static const std::vector<PedalType> types { Aperto::type(),
-                                                Abismo::type(),
-                                                Crista::type(),
-                                                Quimera::type(),
-                                                Fado::type(),
-                                                Ferrugem::type(),
-                                                Bruto::type(),
-                                                Pelo::type(),
-                                                Enxame::type(),
-                                                Turbina::type(),
-                                                Espiral::type(),
-                                                Saudade::type(),
-                                                Neblina::type(),
-                                                Feitio::type() };
-    return types;
+    return { Aperto::type(),
+             Abismo::type(),
+             Crista::type(),
+             Quimera::type(),
+             Fado::type(),
+             Ferrugem::type(),
+             Bruto::type(),
+             Pelo::type(),
+             Enxame::type(),
+             Turbina::type(),
+             Espiral::type(),
+             Saudade::type(),
+             Neblina::type(),
+             Feitio::type() };
 }
 }

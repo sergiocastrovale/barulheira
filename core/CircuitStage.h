@@ -33,6 +33,11 @@ inline int oversamplingLatency (double sampleRate, double wantedRate)
     Circuit needs a type Controls and prepare(), reset(), setControls() and process(). The stage
     names its knobs and turns their positions into Controls. The circuit runs at about 384 kHz, or
     at the rate it asks for with a constant named wantedRate.
+
+    An amp without a signal would cost as much as one that plays. So once it has been silent for a
+    while, it stops until something comes in or a knob moves. By then its voltages have settled, so
+    it goes on as if it had never stopped. Not so with a tremolo or a chorus, which would come back at
+    another point of its swing: a circuit with a constant named neverRests always goes on.
 */
 template <typename Circuit, typename Base>
 class CircuitStage : public Base
@@ -73,6 +78,12 @@ private:
             return 384000.0;
     }
 
+    static constexpr bool canRest = std::is_base_of_v<Amp, Base> && ! requires { Circuit::neverRests; };    // pedals cost little
+    static constexpr float silentInput = 1.0e-8f, silentOutput = 1.0e-7f;
+    static constexpr double secondsUntilRest = 30.0;                    // some amps need that long until nothing in them moves any more
+
+    static constexpr int longestCycle = 48;                             // springs are calculated every few samples, and have to stay in step
+
     static constexpr int controlInterval = 128;     // oversampled samples between knob updates
 
     struct KnobState
@@ -101,6 +112,7 @@ private:
         circuit.reset (getControls());
         oversampling->reset();
         untilControl = 0;
+        silentSamples = missed = 0;
     }
 
     void jumpToKnobs()
@@ -126,12 +138,45 @@ private:
             circuit.setControls (getControls());
     }
 
+    bool isMoving() const
+    {
+        return switches != getSwitches() || std::any_of (knobs.begin(), knobs.end(), [] (const KnobState& k) { return k.position.isSmoothing(); });
+    }
+
     void processEffect (juce::AudioBuffer<float>& buffer) override
     {
-        using dsp::circuit::Pair;
-
         for (auto& k : knobs)
             k.position.setTargetValue (*k.percent * 0.01f);
+
+        if constexpr (canRest)
+        {
+            const auto length = buffer.getNumSamples();
+
+            if (isMoving() || buffer.getMagnitude (0, length) > silentInput)
+            {
+                silentSamples = 0;
+            }
+            else if (silentSamples > secondsUntilRest * this->sampleRate)
+            {
+                missed = (missed + length * (int) oversampling->getOversamplingFactor()) % longestCycle;
+                return buffer.clear();
+            }
+
+            for (; missed > 0; --missed)
+                circuit.process (dsp::circuit::Pair (0.0));
+
+            processCircuit (buffer);
+            silentSamples = buffer.getMagnitude (0, length) > silentOutput ? 0 : silentSamples + length;
+        }
+        else
+        {
+            processCircuit (buffer);
+        }
+    }
+
+    void processCircuit (juce::AudioBuffer<float>& buffer)
+    {
+        using dsp::circuit::Pair;
 
         juce::dsp::AudioBlock<float> block (buffer);
         auto fast = oversampling->processSamplesUp (block);
@@ -158,7 +203,7 @@ private:
     Circuit circuit;
     std::vector<KnobState> knobs;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampling;
-    int untilControl = 0, switches = 0;
+    int untilControl = 0, switches = 0, silentSamples = 0, missed = 0;
 };
 
 template <typename Circuit>

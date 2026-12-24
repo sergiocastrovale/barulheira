@@ -2,7 +2,7 @@
 
 #include "Parameters.h"
 #include "dsp/CabinetModel.h"
-#include "dsp/PowerAmp.h"
+#include "dsp/SpeakerLoad.h"
 
 #include <juce_dsp/juce_dsp.h>
 

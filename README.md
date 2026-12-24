@@ -59,7 +59,7 @@ Every cabinet has a microphone that can be moved. Your own impulse responses can
 
 ![The page of the amps](docs/amps.png)
 
-One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 10 to 20 % of a processor core.
+One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 9 to 18 % of a processor core. Without a signal most of them stop after half a minute and take almost nothing. Those with a tremolo or a chorus go on.
 
 There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. Your own can be sorted into folders too: "New folder..." is at the end of the list of presets, and "Save as" asks for the folder.
 
@@ -150,6 +150,8 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 
 `ctest --test-dir build -j 8` measures the plugin: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and the circuits against SPICE.
 
+Speed is measured too, in the tests with "cost" in their name. They need a computer that is doing nothing else.
+
 ## Code
 
 | Folder | Content |
@@ -163,6 +165,14 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 | `render` | Blender scene that produces the artwork |
 | `tests` | One test program, see `tests/Main.cpp` |
 | `docs` | How to use every pedal, amp and cabinet and what it is based on: part values, sources, checks, open questions |
+
+### How circuits are calculated
+
+`Netlist` turns a schematic into equations, and `MultiSection` in `core/dsp/Section.h` solves them for every sample. Three things make that fast:
+
+- **Zeros are left out.** Most parts of a circuit do not touch each other, so many numbers in the equations are always zero. `core/dsp/Patterns.h` lists where, and the compiler leaves those out. The list is generated. Write it again after a change to a schematic: `BarulheiraTests --patterns > /tmp/Patterns.h && mv /tmp/Patterns.h core/dsp/Patterns.h`, then build again. The test "Patterns" fails if it is out of date. For a circuit that is not in the list, everything is calculated.
+- **Every circuit is compiled twice.** One version is for processors with AVX2 and FMA (Intel since 2013, AMD since 2015), the other for all older ones. The plugin chooses when it starts. They sound the same: the test "Fast circuits" allows a difference of -90 dB. `core/Fast.h` explains how it works. `BarulheiraTests --plain` runs any test with the version for older processors. ARM processors have only one version.
+- **Silent amps rest.** See `core/CircuitStage.h`. If a circuit does something on its own, such as a tremolo, give it a constant named `neverRests`. The tests "at rest" compare every amp with one that never rests.
 
 ### Add a pedal
 

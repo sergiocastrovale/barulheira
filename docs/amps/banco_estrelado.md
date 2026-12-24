@@ -170,7 +170,7 @@ Knobs that are not named are at 50 %. With finer steps they come to -44, -29, -3
 | Unwanted sound, channel 2: Gain 60 %, Drive 70 %, Master 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -70 / -48 / -35 dB | -74 / -54 / -41 dB |
 | Click of Drive | -54 dB | -56 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 13.9 % on Linux, 13.7 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 9 % on Linux, 11 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
 
 ## 7. Caveats

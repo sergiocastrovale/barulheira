@@ -93,6 +93,8 @@ public:
 
     size_t numStates() const                                    { return capacitors.size() + inductors.size() + amplifiers.size(); }
     size_t numCapacitors() const                                { return capacitors.size(); }
+    size_t numInductors() const                                 { return inductors.size(); }
+    size_t numResistors() const                                 { return resistors.size(); }
     size_t numPorts() const                                     { return ports.size(); }
     size_t numInputs() const                                    { return (size_t) inputs; }
     size_t numOutputs() const                                   { return outputs.size(); }

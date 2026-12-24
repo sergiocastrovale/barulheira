@@ -12,6 +12,8 @@
 //     --presets IN DIR [FOLDER]
 //                              what every factory preset, or those of one folder, make of IN
 //     --parameters             print the ID of every parameter
+//     --patterns               print core/dsp/Patterns.h, to be written again after a circuit has changed
+//     --plain ...              everything as above, with the circuits for older processors
 //     --ranges                 the same with its range, its default and its choices, for writing presets
 
 #include "Testing.h"
@@ -45,7 +47,9 @@ std::vector<TestGroup> stripTests();
 std::vector<TestGroup> ampTests();
 std::vector<TestGroup> ampCircuitTests();
 std::vector<TestGroup> editorTests();
+std::vector<TestGroup> patternTests();
 int saveScreenshots (const juce::File& folder);
+int printPatterns();
 
 namespace
 {
@@ -158,8 +162,17 @@ int compareRender (const juce::File& inputFile, const juce::File& renderedFile, 
 int main (int argc, char** argv)
 {
     const juce::ScopedJuceInitialiser_GUI juce;
-    const juce::StringArray args (argv + 1, argc - 1);
+    juce::StringArray args (argv + 1, argc - 1);
     const auto path = [] (const juce::String& p) { return juce::File::getCurrentWorkingDirectory().getChildFile (p); };
+
+    if (args[0] == "--plain")
+    {
+        barulheira::useFastCircuits() = false;
+        args.remove (0);
+    }
+
+    if (args[0] == "--patterns")
+        return printPatterns();
 
     if (args[0] == "--screenshot")
         return saveScreenshots (path (args[1]));
@@ -195,7 +208,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), editorTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), editorTests(), patternTests() })
     {
         for (const auto& group : groups)
         {

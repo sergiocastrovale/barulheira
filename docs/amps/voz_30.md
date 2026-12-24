@@ -150,7 +150,7 @@ At rest the model has 325 V at the anodes, 319.9 V at the screens, 294 V at the 
 | Unwanted sound, Volume 80 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -47 / -30 dB | -64 / -51 / -32.5 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 13 % on Linux, 13 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 9 % on Linux, 10 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
 
 ## 7. Caveats

@@ -122,7 +122,7 @@ Normal playing comes out with peaks near -16.5 dBFS at every setting that distor
 | `core/dsp/Section.h` | Solves the circuit |
 
 - One big matrix would be too slow, so the amp is cut in four: V1, V2 with the tone controls, V3, and the power tubes with transformer and speaker. Every part includes the grid of the next tube, because a grid that is driven above its cathode takes current and moves the bias.
-- What the next tube does to that grid is mostly predicted, and only the rest arrives one step late. The same goes for the feedback. One step is 5.2 µs.
+- What the next tube does to that grid is mostly predicted, and only the rest arrives one step late. The same goes for the feedback from the speaker: `v3` and `fromSpeaker` say how much is predicted. Version 1.0 predicted none of the feedback. With Master between about 70 and 90 %, where the grid of V3 is held most loosely, the amp then crackled in silence at -55 dB. One step is 5.2 µs.
 - The speaker is part of the last matrix. Its resonance and its coil push back into the power tubes.
 - 192 kHz inside, at 48 kHz. The output is scaled so that 904 V at the speaker are 0 dBFS. With a cabinet, a cranked amp is then about as loud as a pedal.
 
@@ -145,11 +145,11 @@ Normal playing comes out with peaks near -16.5 dBFS at every setting that distor
 
 | Case | Note, peak voltage | Pre-Amp / Master / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|
-| clean | 196 Hz, 30 mV | 25 / 50 / 50 / 50 / 50 / 50 | -44.8 dB | -43 |
-| crunch | 110 Hz, 0.2 V | 50 / 40 / 50 / 60 / 60 / 40 | -43.7 dB | -42 |
-| quiet | 440 Hz, 2 mV | 40 / 30 / 30 / 0 / 100 / 0 | -29.9 dB | -28 |
-| lead | 329.6 Hz, 0.2 V | 90 / 70 / 70 / 80 / 70 / 70 | -25.2 dB | -23 |
-| full | 82.4 Hz, 0.6 V | 100 / 100 / 100 / 100 / 100 / 100 | -28.0 dB | -26 |
+| clean | 196 Hz, 30 mV | 25 / 50 / 50 / 50 / 50 / 50 | -51.7 dB | -50 |
+| crunch | 110 Hz, 0.2 V | 50 / 40 / 50 / 60 / 60 / 40 | -45.1 dB | -43 |
+| quiet | 440 Hz, 2 mV | 40 / 30 / 30 / 0 / 100 / 0 | -33.8 dB | -32 |
+| lead | 329.6 Hz, 0.2 V | 90 / 70 / 70 / 80 / 70 / 70 | -24.7 dB | -23 |
+| full | 82.4 Hz, 0.6 V | 100 / 100 / 100 / 100 / 100 / 100 | -27.8 dB | -26 |
 
 The pedals come much closer to SPICE. The rest here is the price of cutting the amp in four.
 
@@ -159,10 +159,11 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 | Power at most | below 220 W | 191 W |
 | At rest | 465 to 475 V, 32 to 38 mA per tube | passes |
 | ECC83 and EL34 at the typical values of their data sheets | see the test | passes |
-| Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -36 / -32 dB | -65 / -40 / -35 dB |
+| Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -36 / -32 dB | -66 / -39 / -35 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, one amp with its cabinet | 25 % of one core | 15 % on Linux, 15 % on Windows |
+| CPU, stereo at 48 kHz, one amp with its cabinet | 25 % of one core | 10 % on Linux, 11 % on Windows, both with AVX2 |
+| Silence after a loud note, 24 random settings, every cabinet | below -90 dB | passes |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
 
 ## 7. Caveats

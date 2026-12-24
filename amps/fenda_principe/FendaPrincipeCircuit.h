@@ -21,6 +21,7 @@ public:
     };
 
     static constexpr double wantedRate = 192000.0;
+    static constexpr bool neverRests = true;            // for the tremolo
     static constexpr double fullScaleOutput = circuit::fullScaleFor (12.0);
 
     FendaPrincipeCircuit();

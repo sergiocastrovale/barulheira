@@ -200,7 +200,7 @@ Knobs that are not named are at 50 %.
 | Sides | left and right differ with Chorus on, and are the same with a second amp or in mono | passes |
 | Loud notes with Chorus on | both speakers within 4 dB of each other at -20, -6 and 0 dB, 110 Hz and 1 kHz | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 10.2 % on Linux, 11.8 % on Windows |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 8 % on Linux, 10 % on Windows, both with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
 
 ## 7. Caveats

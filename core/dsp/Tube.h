@@ -45,8 +45,8 @@ public:
         Pair::loadCrossed (piece[left].data(), piece[right].data(), a, b);
         Pair::loadCrossed (piece[left].data() + 2, piece[right].data() + 2, c, d);
 
-        const auto slope = b + Pair (2.0) * c * t + Pair (3.0) * d * t2;
-        return { a + b * t + (c + d * t) * t2 + slope * (x - inside), slope * Pair (perVolt) };
+        const auto slope = mulAdd (Pair (3.0) * d, t2, mulAdd (Pair (2.0) * c, t, b));
+        return { mulAdd (slope, x - inside, mulAdd (mulAdd (d, t, c), t2, mulAdd (b, t, a))), slope * Pair (perVolt) };
     }
 
 private:

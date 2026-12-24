@@ -90,6 +90,7 @@ private:
     {
         Tube v1b, v3b, v4a, v2a, v2b, v5;
         Pair tail, joined, feedback;                 // V5's tail, the grid of V2a, the speaker
+        circuit::StrongFeedback::State speaker;
     };
 
     Memory now {}, resting {};

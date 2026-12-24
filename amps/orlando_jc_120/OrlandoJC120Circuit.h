@@ -29,6 +29,7 @@ public:
     };
 
     static constexpr double wantedRate = 192000.0;
+    static constexpr bool neverRests = true;            // for the chorus and the vibrato
     static const double fullScaleOutput;
 
     OrlandoJC120Circuit();

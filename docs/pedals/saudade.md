@@ -249,7 +249,7 @@ Before the chips the sheet asks for a flat response to 900 Hz, about +2.5 dB at 
 | Feedback where it starts to oscillate | about 91 % (at 186 ms) |
 | Everything that is neither the note nor a harmonic, 300 Hz to 1 kHz at 0.8 V | -74 dB |
 | Modulation at the longest delay | between 20 and 60 cents each way |
-| Cost, stereo 48 kHz | 1.2 % of a core |
+| Cost, stereo 48 kHz | 1.0 % of a core |
 
 Also checked: silence, clicks, left and right apart, broken input, block sizes, four sample rates.
 
