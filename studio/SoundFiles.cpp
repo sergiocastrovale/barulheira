@@ -155,7 +155,24 @@ bool isComplete (juce::AudioFormatReader& source, const juce::File& file, bool e
 juce::AudioFormatManager& formats()
 {
     static juce::AudioFormatManager manager;
-    static const auto once = [] { manager.registerBasicFormats(); return true; }();
+    static const auto once = []
+    {
+        manager.registerFormat (new juce::WavAudioFormat(), true);
+        manager.registerFormat (new juce::AiffAudioFormat(), false);
+        manager.registerFormat (new juce::FlacAudioFormat(), false);
+        manager.registerFormat (new juce::OggVorbisAudioFormat(), false);
+        manager.registerFormat (new juce::OpusAudioFormat(), false);
+        manager.registerFormat (new juce::MP3AudioFormat(), false);
+
+        // Last, for what the others cannot read: the first that can read a file gets it, and Apple's loses the end of some MP3 files.
+       #if JUCE_MAC
+        manager.registerFormat (new juce::CoreAudioFormat(), false);
+       #elif JUCE_WINDOWS
+        manager.registerFormat (new juce::WindowsMediaAudioFormat(), false);
+       #endif
+
+        return true;
+    }();
     juce::ignoreUnused (once);
     return manager;
 }

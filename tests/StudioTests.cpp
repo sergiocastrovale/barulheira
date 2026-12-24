@@ -447,7 +447,7 @@ void soundFiles (double)
             juce::File flac, mp3;
             const auto first = files::convert (wav, files::Format::flac, flac, {});
             check (first.wasOk() && flac.getFileExtension() == ".flac" && ! wav.exists(), "FLAC replaces the WAV" + where + " " + first.getErrorMessage());
-            check (readWav (flac, copy, found) && juce::exactlyEqual (found, rate) && copy.getNumSamples() == original.getNumSamples() && copy.getNumChannels() == channels
+            check (readWav (flac, copy, found, &files::formats()) && juce::exactlyEqual (found, rate) && copy.getNumSamples() == original.getNumSamples() && copy.getNumChannels() == channels
                        && maxDifference (copy, original) <= 0.0, "FLAC loses nothing" + where);
 
             const auto next = files::convert (second, files::Format::mp3, mp3, {});
@@ -457,7 +457,7 @@ void soundFiles (double)
             const auto byte = [&bytes] (size_t i) { return (int) (juce::uint8) bytes[i]; };
             check (bytes.getSize() > 4 && byte (0) == 0xff && (byte (1) & 0xfe) == 0xfa && byte (2) >> 4 == 14, "MPEG 1 layer 3 with 320 kbit/s" + where);
             checkNear (8.0 * (double) bytes.getSize() / 3.3, 320000.0, 10000.0, "bits per second" + where);
-            check (readWav (mp3, copy, found) && juce::exactlyEqual (found, juce::roundToInt (rate) % 44100 == 0 ? 44100.0 : 48000.0) && copy.getNumChannels() == channels, "can be read" + where);
+            check (readWav (mp3, copy, found, &files::formats()) && juce::exactlyEqual (found, juce::roundToInt (rate) % 44100 == 0 ? 44100.0 : 48000.0) && copy.getNumChannels() == channels, "can be read" + where);
             checkNear (analyse (copy, found, 500.0, 2.0).levelDb, -9.0, 0.1, "level of the MP3" + where);
             flac.deleteFile();
             mp3.deleteFile();

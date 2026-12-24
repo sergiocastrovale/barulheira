@@ -347,10 +347,13 @@ inline void processingCost (const juce::String& pedal, const juce::String& what,
     reportCost (start, what, limitPercent);
 }
 
-inline bool readWav (const juce::File& file, Buffer& buffer, double& rate)
+/** Reads with JUCE's own choice of readers. The files of the Studio are read with those of the Studio instead. */
+inline bool readWav (const juce::File& file, Buffer& buffer, double& rate, juce::AudioFormatManager* readers = nullptr)
 {
-    juce::AudioFormatManager formats;
-    formats.registerBasicFormats();
+    juce::AudioFormatManager basic;
+    if (readers == nullptr)
+        basic.registerBasicFormats();
+    auto& formats = readers == nullptr ? basic : *readers;
     const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
 
     if (reader == nullptr)
