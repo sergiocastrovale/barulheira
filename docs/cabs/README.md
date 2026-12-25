@@ -16,7 +16,8 @@ One file per cabinet that is built:
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Medium for the box, corrected by other open cabinets. Low for the load |
 | [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | Medium for the tone: Celestion's curve, corrected by three recordings whose place is not known. Low for the box and the load |
 | [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | As the 4x12 Vintage 30, with an EVH 5150III 4x12 |
-| [v30_2x12.md](v30_2x12.md) | 2x12 Vintage 30, closed | Celestion Vintage 30 | The same, with a Mesa/Boogie 2x12 |
+| [f70_4x12.md](f70_4x12.md) | 4x12 F70, closed | Fane Ascension F70 | Good for the speaker and the load: Fane's curves and values. Medium for the box, calculated from the size of a Hiwatt |
+| [v30_2x12.md](v30_2x12.md) | 2x12 Vintage 30, closed | Celestion Vintage 30 | As the 4x12 Vintage 30, with a Mesa/Boogie 2x12 |
 | [creamback_1x12.md](creamback_1x12.md) | 1x12, open back | Celestion G12M-65 Creamback | The same, with a Mesa/Boogie Badlander 50 |
 | [evm12l_1x12.md](evm12l_1x12.md) | 1x12, closed | Electro-Voice EVM12L | Good for the speaker: Electro-Voice's curve and values. Medium for the box, whose port we leave out |
 | [lead80_2x12.md](lead80_2x12.md) | 2x12, open back | Celestion Classic Lead 80 | Good for the tone: Celestion's curve, corrected by recordings in an Eminence 2x12. Low for the box and the load |
