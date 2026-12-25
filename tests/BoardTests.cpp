@@ -299,7 +299,7 @@ void cost (double)
 {
     processingCost ({}, "whole board with one amp", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "quimera_on", 1.0f },
                                                      { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 100.0);
-    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f } }, 0.8);
+    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f } }, 0.4);
 }
 }
 

@@ -17,15 +17,13 @@ void Stage::prepare (double newSampleRate, int newMaximumBlock, int newChannels)
     latency = 0;
     prepareEffect();
 
-    dryDelay.setMaximumDelayInSamples (juce::jmax (1, latency));
-    dryDelay.prepare ({ sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels });
-    dryDelay.setDelay ((float) latency);
+    onTheWay.setSize (channels, latency);
     reset();
 }
 
 void Stage::reset()
 {
-    dryDelay.reset();
+    onTheWay.clear();
     resetEffect();
     wetness.prepare (sampleRate, power > 0.5f);
     asleep = ringing = false;
@@ -57,9 +55,10 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
         return;
     }
 
-    if (silent && latency == 0)
+    if (silent)
     {
         asleep = true;
+        delay (block, used, length);
         return;
     }
 
@@ -74,17 +73,7 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
     }
 
     if (whenOff == WhenOff::pass)
-        delayDry (used, length);
-
-    if (silent)
-    {
-        asleep = true;
-
-        for (int ch = 0; ch < used; ++ch)
-            block.copyFrom (ch, 0, dry, ch, 0, length);
-
-        return;
-    }
+        delay (dry, used, length);
 
     if (std::exchange (asleep, false))
         resetEffect();
@@ -114,14 +103,22 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
     }
 }
 
-void Stage::delayDry (int used, int length)
+void Stage::delay (juce::AudioBuffer<float>& audio, int used, int length)
 {
     for (int ch = 0; latency > 0 && ch < used; ++ch)
     {
-        for (int i = 0; i < length; ++i)
+        auto *samples = audio.getWritePointer (ch), *waiting = onTheWay.getWritePointer (ch);
+
+        // The end of the block changes places with what was waiting, or the whole block does if it is shorter.
+        if (length >= latency)
         {
-            dryDelay.pushSample (ch, dry.getSample (ch, i));
-            dry.setSample (ch, i, dryDelay.popSample (ch));
+            std::rotate (samples, samples + length - latency, samples + length);
+            std::swap_ranges (samples, samples + latency, waiting);
+        }
+        else
+        {
+            std::swap_ranges (samples, samples + length, waiting);
+            std::rotate (waiting, waiting + length, waiting + latency);
         }
     }
 }
@@ -166,7 +163,7 @@ void Stage::processRinging (juce::AudioBuffer<float>& block)
         }
     }
 
-    delayDry (used, length);
+    delay (dry, used, length);
     processEffect (block);
 
     if (! isFinite (block))

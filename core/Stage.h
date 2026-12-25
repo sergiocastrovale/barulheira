@@ -72,8 +72,8 @@ protected:
 
 private:
     void processRinging (juce::AudioBuffer<float>&);
-    /** Makes the clean signal as late as the effect is. */
-    void delayDry (int used, int length);
+    /** Makes a clean signal as late as the effect is. */
+    void delay (juce::AudioBuffer<float>&, int used, int length);
 
     ParameterState& params;
     const juce::String prefix;
@@ -82,7 +82,7 @@ private:
 
     dsp::SmoothedSwitch wetness;
     juce::AudioBuffer<float> dry;
-    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };
+    juce::AudioBuffer<float> onTheWay;          // what the delay has not given back yet
     int latency = 0;
     bool asleep = false;
 
