@@ -522,9 +522,11 @@ def make_toggle(m, x, y, position, size=1.0):
     return root
 
 
-def make_led(m, x, y, r, on, color):
+def make_led(m, x, y, r, on, color, bare=False):
+    """bare: without the metal ring around it."""
     root = scene.empty("Light", (x, y, TOP))
-    disc("Ring", scene.rounded([(1.5 * r, 0.0), (1.5 * r, 0.05), (1.05 * r, 0.09)], 0.02) + [(1.0 * r, 0.02)], m["nickel"], root)
+    if not bare:
+        disc("Ring", scene.rounded([(1.5 * r, 0.0), (1.5 * r, 0.05), (1.05 * r, 0.09)], 0.02) + [(1.0 * r, 0.02)], m["nickel"], root)
     dome = [(r, 0.02)] + [(r * math.cos(math.radians(a)), 0.05 + 0.7 * r * math.sin(math.radians(a))) for a in range(0, 91, 10)]
     disc("Lens", dome, glow(color) if on else paint([0.16 * c for c in color], 0.12, 0.0, 1.0), root)
     return root
@@ -570,14 +572,14 @@ def make_switch(m, s, on, fonts):
     if kind == "rotary":
         return [make_silver_knob(m, x, y, s["r"], (0.28, 0.5, 0.72)[int(on)])]
     if kind == "led":
-        return [make_led(m, x, y, s["r"], on, color)]
+        return [make_led(m, x, y, s["r"], on, color, s.get("bare", False))]
     if kind == "gem":
         return [make_gem(m, x, y, s["r"], on, color)]
     if kind == "key":
         roots = [make_key(m, x, y, on, s["cap"], *s["size"])]
         return roots + ([make_led(m, *s["led"], on, color)] if "led" in s else [])
     if kind == "pull":
-        return [make_led(m, x, y, s["r"], on, color)]
+        return [make_led(m, x, y, s["r"], on, color, s.get("bare", False))]
     if kind == "plug":
         return [make_hanging_plug(m, x, y, s)] if on else []
     if kind == "rocker":

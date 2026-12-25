@@ -253,6 +253,8 @@ For bass guitar.
 | Clank And Roll | metal bass | [Ervilha 5150](amps/ervilha_5150.md) and [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Bruto](pedals/bruto.md) |
 | Shrine Groove | afrobeat bass | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md) |
 | Guitar Plays Bass | bass on a guitar | [Fenda Dupla](amps/fenda_dupla.md) | Transpose -12, [Aperto](pedals/aperto.md) |
+| Straight To The Desk | modern rock bass |  | [Aperto](pedals/aperto.md), [Alicerce](pedals/alicerce.md) |
+| Grudge On Four Strings | 1990s alternative metal bass, picked |  | [Alicerce](pedals/alicerce.md) |
 
 ## Pedals Only
 

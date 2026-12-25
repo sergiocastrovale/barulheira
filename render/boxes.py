@@ -216,6 +216,17 @@ def side_jack(p, spec, m, fonts):
     root.rotation_euler = (0, math.radians(90 * p["side"]), 0)
 
 
+def side_plate(p, spec, m, fonts):
+    """A steel plate screwed to a side wall, of which one sees the edge. y: from, to. z: from, to, below TOP."""
+    x, thick, (y1, y2), (z1, z2) = p["side"] * spec["width"] / 2, p.get("thick", 0.18), p["y"], p["z"]
+    steel = cast_metal(p.get("color", (0.55, 0.53, 0.50)), 0.32)
+    block("Side plate", steel, (min(x, x + p["side"] * thick) - 0.05, y1, max(x, x + p["side"] * thick), y2), TOP + z1, TOP + z2, 0.03, 0.03)
+    for y in (y1 + 0.55, y2 - 0.55):
+        root = scene.empty("Side screw", (x + p["side"] * thick, y, TOP + p.get("screw", -1.2)))
+        disc("Head", scene.rounded([(0.24, -0.02), (0.22, 0.10), (0.0, 0.13)], 0.03), m["nickel"], root)
+        root.rotation_euler = (0, math.radians(90 * p["side"]), 0)
+
+
 def side_screw(p, spec, m, fonts):
     """The black screw that a lid turns on."""
     root = scene.empty("Hinge", (p["side"] * spec["width"] / 2, p["y"], TOP + p["z"]))
@@ -232,7 +243,7 @@ def thumb_screw(p, spec, m, fonts):
     root.rotation_euler = (math.radians(90), 0, 0)
 
 
-PARTS = {"side_jack": side_jack, "side_screw": side_screw, "thumb_screw": thumb_screw}
+PARTS = {"side_jack": side_jack, "side_plate": side_plate, "side_screw": side_screw, "thumb_screw": thumb_screw}
 
 
 # ---------------------------------------------------------------- knobs and switches
@@ -343,6 +354,25 @@ def make_peg_knob(m, x, y, r, turn=0.5):
     return root
 
 
+def make_fluted_knob(m, x, y, r, turn=0.5):
+    """Black plastic all over, slim and tall with fine flutes, a smooth foot that widens, and a yellow line over its top and down its side."""
+    root, still = mounted(m, x, y, 0.8)
+    satin = material("Satin plastic", Base_Color=rgba((0.011, 0.011, 0.012)), Roughness=0.30, Specular_IOR_Level=0.4)[0]
+    yellow = enamel({"color": (0.80, 0.62, 0.015), "roughness": 0.40, "coat": 0.1, "peel": 0.0})
+    neck, top = 0.735 * r, 1.78
+    foot = [(0.97 * r, 0.10), (r, 0.14), (r, 0.24), (0.985 * r, 0.30), (0.93 * r, 0.40), (0.86 * r, 0.50), (0.80 * r, 0.58), (0.765 * r, 0.64)]
+    walls = [(neck + 0.02 * r * (1 - i / 5), 0.66 + (top - 0.76) * i / 5) for i in range(6)]
+    end = scene.rounded([(neck, top - 0.09), (neck, top), (0.0, top)], 0.05)
+
+    def flutes(angle, i):
+        return 1.0 - 0.110 * (0.5 + 0.5 * math.cos(18 * (angle - math.pi / 2) + math.pi)) ** 0.7 if len(foot) <= i < len(foot) + len(walls) else 1.0
+
+    disc("Body", foot + walls + end, satin, root, shape=flutes, segments=576)
+    stripe(yellow, [(0.25 * neck, top + 0.008), (neck - 0.05, top + 0.008), (neck - 0.005, top - 0.03), (neck + 0.012, top - 0.09), (neck + 0.02 * r + 0.012, 0.66), (0.80 * r + 0.012, 0.59)], 0.17, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
 def make_hat_knob(m, x, y, r, turn=0.5):
     """Black, with a wide flat foot, fluted, and with a hollow in its top. It stands on a slope, so it leans away from the player.
     The foot has a white dot. The one on the rim of its top is not on the real knob: from here one could not see the other."""
@@ -394,7 +424,7 @@ def make_tyre_knob(m, x, y, r, turn=0.5):
     return root
 
 
-KNOBS = {"tyre": make_tyre_knob, "hat": make_hat_knob, "peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
+KNOBS = {"tyre": make_tyre_knob, "hat": make_hat_knob, "peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob, "fluted": make_fluted_knob}
 
 
 def make_plate_switch(m, s, down):
@@ -465,7 +495,20 @@ def fonts_of(m, kept={}):
     return kept.setdefault("fonts", Lettering())
 
 
-SWITCHES = {"plate": make_plate_switch, "bulb": make_bulb, "lid": make_lid}
+def make_slider(m, s, right):
+    """A small black slide switch without a frame, that goes from left to right. size: of its opening."""
+    root = scene.empty("Slider", (s["x"], s["y"], TOP))
+    w, h = s["size"]
+    block("Well", m["hole"], around(0, 0, w, h), 0.0, 0.006, 0.03, 0.002, root)
+    body, long = material("Slider", Base_Color=rgba((0.020, 0.020, 0.022)), Roughness=0.42, Specular_IOR_Level=0.5)[0], 0.60 * w
+    at = (0.5 * (w - long) - 0.03) * (1 if right else -1)
+    block("Button", body, around(at, 0, long, h - 0.05), 0.0, 0.16, 0.03, 0.03, root)
+    for i in range(6):
+        block("Rib", body, around(at + (i - 2.5) * long / 6.4, 0, 0.055, h - 0.09), 0.15, 0.27, 0.01, 0.02, root)
+    return root
+
+
+SWITCHES = {"plate": make_plate_switch, "slider": make_slider, "bulb": make_bulb, "lid": make_lid}
 
 
 # ---------------------------------------------------------------- everything together

@@ -20,6 +20,14 @@ aperto_boost
 aperto_bass
 aperto_mid
 aperto_treble
+alicerce_on
+alicerce_presence
+alicerce_drive
+alicerce_blend
+alicerce_bass
+alicerce_treble
+alicerce_level
+alicerce_phantom
 pelo_on
 pelo_volume
 pelo_blend

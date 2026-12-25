@@ -27,6 +27,10 @@
           "values": { "aperto_in": 50, "aperto_attrel1": 42, "aperto_dry": 20, "aperto_bass": 1, "aperto_mid": 2.5, "aperto_treble": -3, "amp1_fenda_principe_volume": 36, "amp1_fenda_principe_treble": 42, "amp1_fenda_principe_bass": 48, "amp1_fenda_principe_reverb": 0, "amp1_mic": 1, "amp1_position": 50, "amp1_lowcut": 45, "output": -0.5 } },
         { "name": "Guitar Plays Bass", "genre": "bass on a guitar", "board": "aperto,amps",
           "amps": [{ "amp": "fenda_dupla", "cab": "c15n_1x15" }],
-          "values": { "transpose": -12, "aperto_in": 46, "aperto_attrel1": 40, "aperto_dry": 20, "aperto_bass": 2, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 42, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 52, "amp1_fenda_dupla_reverb": 0, "amp1_mic": 1, "amp1_position": 60, "amp1_highcut": 6000, "output": 4 } }
+          "values": { "transpose": -12, "aperto_in": 46, "aperto_attrel1": 40, "aperto_dry": 20, "aperto_bass": 2, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 42, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 52, "amp1_fenda_dupla_reverb": 0, "amp1_mic": 1, "amp1_position": 60, "amp1_highcut": 6000, "output": 4 } },
+        { "name": "Straight To The Desk", "genre": "modern rock bass", "board": "aperto,alicerce",
+          "values": { "aperto_on": 1, "aperto_in": 46, "aperto_attrel1": 40, "aperto_dry": 25, "alicerce_on": 1, "alicerce_presence": 25, "alicerce_drive": 20, "alicerce_blend": 100, "alicerce_bass": 55, "alicerce_treble": 45, "alicerce_level": 55, "gate_on": 1, "gate": -65, "output": 0 } },
+        { "name": "Grudge On Four Strings", "genre": "1990s alternative metal bass, picked", "board": "alicerce",
+          "values": { "alicerce_on": 1, "alicerce_presence": 60, "alicerce_drive": 65, "alicerce_blend": 100, "alicerce_bass": 55, "alicerce_treble": 55, "alicerce_level": 45, "gate_on": 1, "gate": -60, "output": -2.5 } }
     ]
 }

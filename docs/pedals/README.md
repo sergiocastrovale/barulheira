@@ -17,6 +17,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
 | [serra.md](serra.md) | Serra | Boss HM-2 (made in Japan) | Very good: factory drawing, checked against two others, differences noted. The filters and their range match what others calculated and measured. The taper of the Distortion knob is ours |
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
+| [alicerce.md](alicerce.md) | Alicerce | Tech 21 SansAmp Bass Driver DI, the first version | Good: traced from two opened units, and two other copies agree on almost everything |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
 | [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
 | [enxame.md](enxame.md) | Enxame | EarthQuaker Devices Data Corrupter | Good for the circuit: public schematic of a clone that has every control of the original's manual. The oscillator chip runs far outside its data sheet, so its curve is ours |

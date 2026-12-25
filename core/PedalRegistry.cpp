@@ -1,6 +1,7 @@
 #include "Pedal.h"
 
 #include "Abismo.h"
+#include "Alicerce.h"
 #include "Aperto.h"
 #include "Birra.h"
 #include "Brasa.h"
@@ -45,6 +46,7 @@ std::vector<PedalType> everyPedal()
              Ferrugem::type(),
              Serra::type(),
              Bruto::type(),
+             Alicerce::type(),
              Pelo::type(),
              Dezena::type(),
              Enxame::type(),

@@ -208,9 +208,9 @@ def foot_rubber(p, spec, m, fonts):
 
 def make_stomp(m, s, down):
     """A metal button on a black shaft, in a threaded bushing. z: of the surface it is mounted in. ring: a milled nut around it,
-    which holds it from above. worn: what shows on the button where feet have rubbed it."""
+    which holds it from above. bushing: its color. worn: what shows on the button where feet have rubbed it."""
     root, r = scene.empty("Foot", (s["x"], s["y"], TOP + s.get("z", 0.0))), s["r"]
-    brass, steel = cast_metal((0.60, 0.50, 0.30), 0.34), cast_metal(s.get("color", (0.62, 0.62, 0.63)), 0.34, 14.0, 0.05)
+    brass, steel = cast_metal(s.get("bushing", (0.60, 0.50, 0.30)), 0.34), cast_metal(s.get("color", (0.62, 0.62, 0.63)), 0.34, 14.0, 0.05)
     rise = s.get("rise", 0.95) - (0.28 if down else 0.0)
     disc("Hole", [(1.42 * r, 0.02), (0.0, 0.02)], m["hole"], root)
     if "ring" in s:

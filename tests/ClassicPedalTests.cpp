@@ -2,6 +2,7 @@
 
 #include "CircuitTesting.h"
 
+#include "AlicerceCircuit.h"
 #include "BirraCircuit.h"
 #include "BrasaCircuit.h"
 #include "CaretaCircuit.h"
@@ -14,6 +15,7 @@
 
 namespace
 {
+using barulheira::AlicerceCircuit;
 using barulheira::BirraCircuit;
 using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
@@ -574,6 +576,48 @@ void coroCircuit (double)
     std::cout << "aliasing of coro: " << levels.back() - levels.front() << " dB" << std::endl;
     check (levels.back() - levels.front() < -80.0, "coro: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
 }
+
+//==============================================================================
+const Subject alicerce { "alicerce",
+                         { { "presence", 50.0f }, { "drive", 50.0f }, { "level", 50.0f } },
+                         { { "presence", 100.0f }, { "drive", 100.0f }, { "bass", 80.0f }, { "treble", 80.0f }, { "level", 100.0f } },
+                         { { 440.0, -95.0 }, { 1318.5, -90.0 }, { 2637.0, -80.0 } }, 16.0 };
+
+void alicerceChecks (double rate)
+{
+    checksFor (alicerce, rate);
+    const Listener ears { alicerce, rate };
+    const auto level = [&] (std::map<juce::String, float> knobs, double hz)
+    {
+        auto all = std::map<juce::String, float> { { "presence", 0.0f }, { "drive", 0.0f }, { "blend", 100.0f }, { "level", 100.0f } };
+        for (const auto& [id, value] : knobs)
+            all[id] = value;
+        return ears.level (all, hz);
+    };
+
+    // The curve that kanengomibako calculated for the same drawing: +1 dB at 100 Hz, +1.7 dB at 3 kHz, -35 dB in the notch at 790 Hz, each before 6.8 dB
+    // of gain less 2 dB in Level and Blend.
+    ears.between (level ({}, 3000.0) - level ({}, 100.0), -0.7, 1.7, "the highs stand as high as the lows");
+    ears.between (level ({}, 100.0) - level ({}, 790.0), 30.0, 45.0, "the notch in the mids");
+    ears.between (level ({}, 3000.0) - level ({}, 10000.0), 29.0, 35.0, "nothing above");
+    // 3.3k to 103.3k against 330k and 100 pF in the leg of an amplifier with 0.71 MHz: 36.9 less 11.1 dB at 3 kHz.
+    ears.between (level ({ { "drive", 100.0f } }, 3000.0) - level ({}, 3000.0), 25.3, 26.3, "Drive adds");
+    // The same tone controls in his drawing: +12 and -12 dB at 100 Hz, +8.6 and -18 dB at 10 kHz.
+    const auto tone = [&] (const juce::String& id, float turn, double hz) { return level ({ { "blend", 0.0f }, { id, turn } }, hz) - level ({ { "blend", 0.0f } }, hz); };
+    ears.between (tone ("bass", 100.0f, 100.0), 10.5, 13.0, "Bass lifts");
+    ears.between (tone ("bass", 0.0f, 100.0), -13.0, -10.5, "Bass cuts");
+    ears.between (tone ("treble", 100.0f, 10000.0), 7.6, 9.6, "Treble lifts");
+    ears.between (tone ("treble", 0.0f, 10000.0), -19.5, -16.5, "Treble cuts");
+    // Clean, both gain knobs do next to nothing. C1 keeps 72 ohms between the knob and the clean bass, so a little of the other side comes through.
+    ears.between (level ({ { "blend", 0.0f }, { "presence", 100.0f }, { "drive", 100.0f } }, 1000.0) - level ({ { "blend", 0.0f } }, 1000.0), -0.3, 0.3, "Presence and Drive do next to nothing to the clean bass");
+}
+
+void alicerceCircuit (double)
+{
+    circuitAgainstSpice<AlicerceCircuit> ("alicerce", { { "bass",  { 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, false }, -76.0 }, { "full",    { 1.0, 1.0, 0.8, 0.8, 1.0, 0.9, false }, -58.0 },
+                                                        { "clean", { 0.2, 0.1, 0.6, 0.4, 0.5, 0.7, false }, -70.0 }, { "quiet",   { 0.7, 0.8, 0.3, 0.7, 1.0, 0.6, false }, -73.0 },
+                                                        { "guitar", { 0.6, 0.7, 0.5, 0.3, 0.9, 0.6, false }, -68.0 }, { "phantom", { 0.4, 0.9, 0.7, 0.6, 1.0, 0.8, true }, -62.0 } });
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -588,5 +632,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } },
              { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } },
              { "Remoinho", rates, remoinhoChecks }, { "Remoinho circuit", {}, remoinhoCircuit }, { "Remoinho cost", {}, [] (double) { cost (remoinho); } },
-             { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } } };
+             { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } },
+             { "Alicerce", rates, alicerceChecks }, { "Alicerce circuit", {}, alicerceCircuit }, { "Alicerce cost", {}, [] (double) { cost (alicerce); } } };
 }
