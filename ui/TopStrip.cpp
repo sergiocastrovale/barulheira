@@ -437,10 +437,11 @@ TopStrip::TopStrip (Plugin& p)
     : presetBar (p), plugin (p), inputMeter ("Input level"), outputMeter ("Output level"),
       input   (p, "INPUT",   "input",   {}, "Level of your guitar before everything else. Also sets how hard the pedals are driven."),
       gate    (p, "GATE",    "gate",    "gate_on", "Silences hiss below this level, before the pedals."),
+      transpose (p, "TRANSPOSE", "transpose", {}, "Tunes the guitar up or down by semitones, before the pedals. The tuner still hears your strings as they are. Adds a delay of about 5 to 25 ms, and none at 0."),
       doubler (p, "DOUBLER", "doubler", "doubler_on", "Delays the right side by this much, which sounds like two guitars."),
       output  (p, "OUTPUT",  "output",  {}, "Level after everything else. Peaks above " + juce::String (juce::roundToInt (dsp::Limiter::ceilingDb)) + " dB are turned down, to protect ears and speakers.")
 {
-    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &presetBar })
+    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &transpose, &doubler, &output, &presetBar })
         addAndMakeVisible (child);
 }
 
@@ -456,16 +457,16 @@ void TopStrip::refresh()
 
 void TopStrip::resized()
 {
-    auto area = getLocalBounds().reduced (20, 6);
-    inputMeter.setBounds (area.removeFromLeft (10).withSizeKeepingCentre (10, meterHeight));
-    outputMeter.setBounds (area.removeFromRight (10).withSizeKeepingCentre (10, meterHeight));
-    area.reduce (10, 0);
+    auto area = getLocalBounds().reduced (margin, 6);
+    inputMeter.setBounds (area.removeFromLeft (meterWidth).withSizeKeepingCentre (meterWidth, meterHeight));
+    outputMeter.setBounds (area.removeFromRight (meterWidth).withSizeKeepingCentre (meterWidth, meterHeight));
+    area.reduce (meterWidth, 0);
 
-    input.setBounds (area.removeFromLeft (92));
-    gate.setBounds (area.removeFromLeft (92));
+    for (auto* dial : { &input, &gate, &transpose })
+        dial->setBounds (area.removeFromLeft (dialWidth));
 
-    output.setBounds (area.removeFromRight (92));
-    doubler.setBounds (area.removeFromRight (92));
+    for (auto* dial : { &output, &doubler })
+        dial->setBounds (area.removeFromRight (dialWidth));
 
     presetBar.setBounds (getLocalBounds().withSizeKeepingCentre (460, area.getHeight()));
 }

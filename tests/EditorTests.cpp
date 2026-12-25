@@ -151,7 +151,7 @@ void controlsMoveParameters()
         }
     });
 
-    check (knobs == 10 + 7 + 4 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 8 + 12 + 3, "every knob is connected, found " + juce::String (knobs));
+    check (knobs == 10 + 7 + 5 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 8 + 12 + 3, "every knob is connected, found " + juce::String (knobs));
 }
 
 void changingTheBoard()
@@ -1074,10 +1074,10 @@ void liveView()
         Editor editor (plugin);
         auto& live = editor.live;
         const auto place = editor.liveSwitch.getBounds();
-        juce::Component* gate = nullptr;
-        visitAll (editor.strip, [&gate] (juce::Component& c) { if (c.getTitle() == "Gate") gate = &c; });
-        check (gate != nullptr && editor.getLocalArea (gate, gate->getLocalBounds()).getRight() <= place.getX() && place.getX() - editor.getLocalArea (gate, gate->getLocalBounds()).getRight() < 20
-                   && place.getHeight() > place.getWidth(), "the switch is upright, right beside the gate" + where);
+        juce::Component* last = nullptr;
+        visitAll (editor.strip, [&last] (juce::Component& c) { if (c.getTitle() == "Transpose") last = &c; });
+        check (last != nullptr && editor.getLocalArea (last, last->getLocalBounds()).getRight() <= place.getX() && place.getX() - editor.getLocalArea (last, last->getLocalBounds()).getRight() < 20
+                   && place.getHeight() > place.getWidth(), "the switch is upright, right beside the dials" + where);
         visitAll (editor.strip, [&] (juce::Component& c) { if (c.getNumChildComponents() == 0 && &c != &editor.strip) check (! editor.getLocalArea (&c, c.getLocalBounds()).intersects (place), "and covers nothing" + where); });
 
         const auto flip = [&editor] { editor.liveSwitch.setToggleState (! editor.liveSwitch.getToggleState(), juce::dontSendNotification); editor.liveSwitch.onClick(); };
@@ -1497,7 +1497,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 201, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 208, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1577,7 +1577,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 201, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 208, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");

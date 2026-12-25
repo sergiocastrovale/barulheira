@@ -104,6 +104,15 @@ void ParameterList::milliseconds (const juce::String& id, const juce::String& la
     number (id, label, { low, high, 0.1f }, defaultMs, "ms", [] (float v) { return juce::String (v, 1); });
 }
 
+void ParameterList::semitones (const juce::String& id, const juce::String& label, int low, int high, int defaultValue)
+{
+    number (id, label, { (float) low, (float) high, 1.0f }, (float) defaultValue, "st", [] (float v)
+    {
+        const auto whole = juce::roundToInt (v);
+        return (whole > 0 ? "+" : "") + juce::String (whole);
+    });
+}
+
 void ParameterList::pan (const juce::String& id, const juce::String& label)
 {
     const auto toText = [] (float v, int)

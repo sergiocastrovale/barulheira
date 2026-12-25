@@ -45,6 +45,7 @@ ParameterState::ParameterLayout allParameters()
     // Last, because some hosts count parameters instead of asking for their names.
     ParameterList more ({}, {});
     more.choice (Scenes::parameterID, "Scene", { "1", "2", "3", "4" }, 0);
+    more.semitones ("transpose", "Transpose", -dsp::Transposer::furthest, dsp::Transposer::furthest, 0);
     layout.add (more.take());
 
     return layout;
@@ -87,6 +88,13 @@ Plugin::Plugin (juce::File presetFolder)
     setEchoesRingOn (true);
     setBoard (Board::withAmps (Board::everyPedal()), AmpRig::ofNewProject());
     presets.setCurrentByPath (Presets::defaultName);
+    params.addParameterListener ("transpose", this);
+}
+
+Plugin::~Plugin()
+{
+    params.removeParameterListener ("transpose", this);
+    cancelPendingUpdate();
 }
 
 juce::AudioProcessorParameter* Plugin::getBypassParameter() const
@@ -238,9 +246,23 @@ void Plugin::scenesChanged()
     sendChangeMessage();
 }
 
+void Plugin::updateLatency()
+{
+    setLatencySamples (board.getLatency() + (juce::roundToInt (transpose.load()) != 0 ? transposer.getAverageLatency() : 0));
+}
+
+void Plugin::parameterChanged (const juce::String&, float)
+{
+    // Automation arrives on the audio thread, which may not wait for the DAW.
+    if (juce::MessageManager::existsAndIsCurrentThread())
+        updateLatency();
+    else
+        triggerAsyncUpdate();
+}
+
 void Plugin::boardChanged()
 {
-    setLatencySamples (board.getLatency());
+    updateLatency();
     updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
     sendChangeMessage();
 }
@@ -297,10 +319,11 @@ void Plugin::prepareToPlay (double sampleRate, int maximumBlockSize)
     const auto channels = juce::jmax (1, getTotalNumOutputChannels()), block = juce::jmax (1, maximumBlockSize);
 
     board.prepare (sampleRate, block, channels);
-    setLatencySamples (board.getLatency());
+    transposer.prepare (sampleRate, channels, juce::roundToInt (transpose.load()));
+    updateLatency();
 
     dry.setSize (channels, block);
-    dryDelay.setMaximumDelayInSamples (juce::jmax (1, board.getMaximumLatency()));
+    dryDelay.setMaximumDelayInSamples (juce::jmax (1, board.getMaximumLatency() + transposer.getAverageLatency()));
     dryDelay.prepare ({ sampleRate, (juce::uint32) block, (juce::uint32) channels });
 
     for (auto* gain : { &inputGain, &outputGain })
@@ -326,6 +349,7 @@ void Plugin::reset()
     board.reset();
     dryDelay.reset();
     noiseGate.reset();
+    transposer.reset (juce::roundToInt (transpose.load()));
     doubler.reset (doublerOn > 0.5f, doublerMs);
     limiter.reset();
 }
@@ -439,6 +463,10 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
             data[ch][i] *= gain;
     }
 
+    const auto transposedBefore = transposer.getMix();
+    transposer.process (data, channels, length, juce::roundToInt (transpose.load()));
+    const auto transposedAfter = transposer.getMix();
+
     board.process (chunk, transport);
 
     if (channels > 1)
@@ -460,15 +488,17 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
                 data[ch][i] *= gain;
     }
 
-    // Host bypass: the untouched input, delayed like the board delays it.
-    dryDelay.setDelay ((float) board.getSoundingLatency());
+    // Host bypass: the untouched input, delayed like the board and the transposer delay it.
+    const auto early = (float) board.getSoundingLatency(), late = early + (float) transposer.getAverageLatency();
 
     for (int ch = 0; ch < channels; ++ch)
     {
         for (int i = 0; i < length; ++i)
         {
             dryDelay.pushSample (ch, dry.getSample (ch, i));
-            dry.setSample (ch, i, dryDelay.popSample (ch));
+            const auto transposed = transposedBefore + (transposedAfter - transposedBefore) * (float) (i + 1) / (float) length;
+            const auto first = dryDelay.popSample (ch, early, false), second = dryDelay.popSample (ch, late, true);
+            dry.setSample (ch, i, transposed <= 0.0f ? first : transposed >= 1.0f ? second : first + transposed * (second - first));
         }
     }
 

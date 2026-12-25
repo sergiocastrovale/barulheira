@@ -16,7 +16,7 @@ A preset can hold four sounds, such as clean, rhythm, lead and ambient. The butt
 | In every scene the same | In each scene its own |
 |---|---|
 | Which pedals, amps and cabinets there are, and their order | Every knob and switch of them, also on and off |
-| Input level, limiter, mono or stereo | Gate, doubler, output level, Level and Pan of the amps, microphones |
+| Input level, limiter, mono or stereo | Gate, transpose, doubler, output level, Level and Pan of the amps, microphones |
 
 - **A clean and a lead amp:** load two amps and switch a different one on in each scene. The sound dips for 20 ms then. Everything else changes without a gap.
 - **A right-click** on a scene gives it a name, copies it to another one, or goes back to how the preset was saved.
@@ -64,7 +64,7 @@ In a DAW, use its own MIDI mapping. It sees every control of the plugin, and sce
 
 ## Live view
 
-The switch LIVE beside GATE turns the whole window into a view for the stage: the name of the preset, a tuner that does not silence the guitar, the scenes, one tile for each pedal and amp, and the levels. A lit tile is on. Click it to switch it. The large arrows go to the previous and next preset. While the drummer plays a song, its part and bar are there too. The switch stays in the same place, so the way back is where you came from.
+The switch LIVE beside TRANSPOSE turns the whole window into a view for the stage: the name of the preset, a tuner that does not silence the guitar, the scenes, one tile for each pedal and amp, and the levels. A lit tile is on. Click it to switch it. The large arrows go to the previous and next preset. While the drummer plays a song, its part and bar are there too. The switch stays in the same place, so the way back is where you came from.
 
 ## How it works
 

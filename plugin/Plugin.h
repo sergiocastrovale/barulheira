@@ -9,6 +9,7 @@
 #include "dsp/Limiter.h"
 #include "dsp/Metronome.h"
 #include "dsp/NoiseGate.h"
+#include "dsp/Transposer.h"
 #include "studio/MidiControl.h"
 #include "studio/Studio.h"
 
@@ -47,13 +48,16 @@ private:
 };
 
 //==============================================================================
-/** The plugin: input level, gate, pedalboard with amps, doubler, output level, limiter. The app adds what a DAW has already:
+/** The plugin: input level, gate, transposer, pedalboard with amps, doubler, output level, limiter. The app adds what a DAW has already:
     a tempo with a metronome, and the Studio. */
 class Plugin final : public juce::AudioProcessor,
-                     public juce::ChangeBroadcaster     // when the board or the preset changed
+                     public juce::ChangeBroadcaster,    // when the board or the preset changed
+                     private ParameterState::Listener,
+                     private juce::AsyncUpdater
 {
 public:
     explicit Plugin (juce::File presetFolder = Presets::defaultFolder());
+    ~Plugin() override;
 
     ParameterState params;
     Presets presets;
@@ -146,6 +150,10 @@ private:
     void readBoardFromState();
     void writeBoardToState();
     void boardChanged();
+    /** Transposing takes time, but not transposing takes none. So the DAW hears about it when the knob leaves or reaches zero. */
+    void updateLatency();
+    void parameterChanged (const juce::String&, float) override;
+    void handleAsyncUpdate() override                           { updateLatency(); }
     void copySlot (int from, int to);
     juce::File cabFolderNote() const                            { return presets.getFolder().getChildFile ("IR folder.txt"); }
 
@@ -157,6 +165,7 @@ private:
     const std::atomic<float>& mono      = raw ("mono");
     const std::atomic<float>& gateOn    = raw ("gate_on");
     const std::atomic<float>& gate      = raw ("gate");
+    const std::atomic<float>& transpose = raw ("transpose");
     const std::atomic<float>& doublerOn = raw ("doubler_on");
     const std::atomic<float>& doublerMs = raw ("doubler");
     const std::atomic<float>& output    = raw ("output");
@@ -165,6 +174,7 @@ private:
     juce::SmoothedValue<float> inputGain, outputGain;
     dsp::SmoothedSwitch monoSwitch, effectOn, audible;
     dsp::NoiseGate noiseGate { { 0.050, 0.060 } };
+    dsp::Transposer transposer;
     dsp::Doubler doubler;
     dsp::Limiter limiter, sumLimiter;                           // the second one also holds the track and the metronome
     dsp::Metronome metronome;

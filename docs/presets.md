@@ -47,6 +47,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Island Skank | reggae | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
 | Ballad Room | ballad | [Bom Silva](amps/bom_silva.md) and [Feiticeiro 002](amps/feiticeiro_002.md) | [Neblina](pedals/neblina.md) |
 | Before The Storm | metal | [Helena 5150-3](amps/helena_5150_3.md) | [Aperto](pedals/aperto.md), [Turbina](pedals/turbina.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Capo On Five | indie, folk | [Voz 30](amps/voz_30.md) | Transpose +5, [Aperto](pedals/aperto.md) |
 
 ## Dirty
 
@@ -110,6 +111,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Odd Meter | progressive rock | [Banco 2C+](amps/banco_2c.md) | [Neblina](pedals/neblina.md) |
 | Reggae Rock | reggae rock | [Marechal 800-2205](amps/marechal_800_2205.md) | [Aperto](pedals/aperto.md) |
 | Low Rider Groove | stoner rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Ferrugem](pedals/ferrugem.md) |
+| Half Step Down | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | Transpose -1 |
 
 ## Heavy
 
@@ -144,6 +146,8 @@ Names must be there only once. A name cannot change after a release, because pro
 | Hard Rock Colossus | hard rock | [Bom Silva](amps/bom_silva.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Modern Rock Drop | modern rock | [Solnado 100](amps/solnado_100.md) and [Bom Silva](amps/bom_silva.md) | [Crista](pedals/crista.md) |
 | Orchestral Metal Bed | symphonic metal | [Solnado 100](amps/solnado_100.md) and [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md), [Neblina](pedals/neblina.md) |
+| Two Steps Lower | metalcore | [Helena 5150-3](amps/helena_5150_3.md) | Transpose -4, [Crista](pedals/crista.md) |
+| Six Strings Play Seven | djent | [Ervilha 5150](amps/ervilha_5150.md) | Transpose -5, [Crista](pedals/crista.md) |
 
 ## Lead
 
@@ -194,6 +198,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Film Score Pad | cinematic | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Feitio](pedals/feitio.md), [Neblina](pedals/neblina.md) |
 | Vapour Trail Chords | shoegaze | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md), [Turbina](pedals/turbina.md), [Neblina](pedals/neblina.md) |
 | Sunken Cathedral | ambient | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md), [Neblina](pedals/neblina.md) |
+| Baritone Dusk | cinematic, ambient | [Fenda Vibrante](amps/fenda_vibrante.md) | Transpose -5, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Weird
 
@@ -213,6 +218,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Falling Forever | psychedelic | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md), [Espiral](pedals/espiral.md), [Turbina](pedals/turbina.md), [Neblina](pedals/neblina.md) |
 | Toy Organ | lo-fi pop | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Abismo](pedals/abismo.md), [Neblina](pedals/neblina.md) |
 | Time Machine | experimental | [Sem Igual 30](amps/sem_igual_30.md) | [Crista](pedals/crista.md), [Feitio](pedals/feitio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Toy Mandolin | folk, experimental | [Fenda Dupla](amps/fenda_dupla.md) | Transpose +12, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
 
 ## Bass
 
@@ -228,6 +234,7 @@ For bass guitar.
 | Dub Foundation | reggae, dub bass | [Fenda Vibrante](amps/fenda_vibrante.md) | [Aperto](pedals/aperto.md) |
 | Clank And Roll | metal bass | [Ervilha 5150](amps/ervilha_5150.md) and [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Bruto](pedals/bruto.md) |
 | Shrine Groove | afrobeat bass | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md) |
+| Guitar Plays Bass | bass on a guitar | [Fenda Dupla](amps/fenda_dupla.md) | Transpose -12, [Aperto](pedals/aperto.md) |
 
 ## Pedals Only
 

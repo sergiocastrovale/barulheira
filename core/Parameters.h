@@ -32,6 +32,9 @@ public:
     void centimetres (const juce::String& id, const juce::String& label, float low, float high, float defaultCm);
     void milliseconds (const juce::String& id, const juce::String& label, float low, float high, float defaultMs);
 
+    /** Whole ones. */
+    void semitones (const juce::String& id, const juce::String& label, int low, int high, int defaultValue);
+
     /** From -100, left, to 100, right. Shown as "30 L", "C" and "30 R". */
     void pan (const juce::String& id, const juce::String& label);
 

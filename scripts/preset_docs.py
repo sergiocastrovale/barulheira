@@ -41,6 +41,8 @@ for folder in FOLDERS:
     for preset in presets:
         amps = " and ".join(title("amps", amp["amp"]) for amp in preset.get("amps", []))
         pedals = ", ".join(title("pedals", pedal) for pedal in preset["board"].split(",") if pedal != "amps")
+        if steps := preset["values"].get("transpose"):
+            pedals = f"Transpose {steps:+d}" + (f", {pedals}" if pedals else "")
         text += f"| {preset['name']} | {preset['genre']} | {amps} | {pedals} |\n"
 
 (ROOT / "docs" / "presets.md").write_text(text)

@@ -1,7 +1,9 @@
-// Everything in the top strip: levels, gate, doubler, meters, tuner and presets.
+// Everything in the top strip: levels, gate, transpose, doubler, meters, tuner and presets.
 
 #include "Testing.h"
 #include "dsp/PitchDetector.h"
+
+#include <complex>
 
 namespace
 {
@@ -113,6 +115,190 @@ void gate (double rate)
     check (rmsDb (on, 1.2, 1.5, rate) < -120.0, "gate silences hiss, " + juce::String (rmsDb (on, 1.2, 1.5, rate), 1) + " dB" + at (rate));
     checkNear (rmsDb (on, 0.1, 0.5, rate), rmsDb (off, 0.1, 0.5, rate), 0.01, "gate leaves the note alone" + at (rate));
     checkNear (rmsDb (low, 1.2, 1.5, rate), rmsDb (off, 1.2, 1.5, rate), 0.1, "a low threshold lets hiss through" + at (rate));
+}
+
+/** Notes with a few harmonics each, all sounding on. */
+Buffer notes (double rate, int channels, double seconds, const std::vector<double>& hertz)
+{
+    Buffer sum (channels, (int) (rate * seconds));
+    sum.clear();
+
+    for (const auto hz : hertz)
+        for (int harmonic = 1; harmonic <= 6; ++harmonic)
+        {
+            const auto partial = sine (rate, channels, seconds, hz * harmonic, -20.0 - 6.0 * harmonic);
+            for (int ch = 0; ch < channels; ++ch)
+                sum.addFrom (ch, 0, partial, ch, 0, sum.getNumSamples());
+        }
+
+    return sum;
+}
+
+/** What is left of the last second after taking out the notes, in dB below all of it. */
+double strangeSound (const Buffer& audio, double rate, const std::vector<double>& hertz)
+{
+    const auto length = (int) rate, start = audio.getNumSamples() - length;
+    auto wanted = 0.0, all = 0.0;
+
+    const auto window = [length] (int i) { return 1.0 - std::cos (juce::MathConstants<double>::twoPi * i / length); };
+
+    for (int i = 0; i < length; ++i)
+        all += juce::square (audio.getSample (0, start + i) * window (i));
+
+    // A window of a second is 4 Hz wide, and notes do not fall on whole Hz.
+    std::vector<int> bins;
+    for (const auto hz : hertz)
+        for (int harmonic = 1; harmonic <= 6; ++harmonic)
+            for (int offset = -3; offset <= 3; ++offset)
+                if (const auto bin = juce::roundToInt (hz * harmonic) + offset; std::find (bins.begin(), bins.end(), bin) == bins.end())
+                    bins.push_back (bin);
+
+    for (const auto bin : bins)
+    {
+        std::complex<double> sum, turn = std::polar (1.0, juce::MathConstants<double>::twoPi * bin / length), at = 1.0;
+
+        for (int i = 0; i < length; ++i, at *= turn)
+            sum += at * (double) audio.getSample (0, start + i) * window (i);
+
+        wanted += 2.0 * std::norm (sum) / length;
+    }
+
+    return 10.0 * std::log10 (juce::jmax (1.0e-9, 1.0 - wanted / all));
+}
+
+void transposer (double rate)
+{
+    // Every step hits the note, from a low B of a bass to high up the neck.
+    auto worst = 0.0;
+
+    for (int st = -12; st <= 12; ++st)
+    {
+        for (const auto hz : { 61.74, 82.41, 220.0, 659.26 })
+        {
+            StripRig rig (rate, 1, 256, { { "transpose", (float) st } });
+            auto audio = notes (rate, 1, 0.6, { hz });
+            rig.run (audio);
+            barulheira::dsp::PitchDetector detector;
+            detector.prepare (rate);
+            detector.push (audio.getReadPointer (0), audio.getNumSamples());
+            const auto pitch = detector.detect();
+            const auto cents = pitch ? 1200.0 * std::log2 (pitch->hz / (hz * std::exp2 (st / 12.0))) : 9999.0;
+            worst = juce::jmax (worst, std::abs (cents));
+            check (std::abs (cents) < 5.0, juce::String (hz) + " Hz moved by " + juce::String (st) + " semitones is off by " + juce::String (cents, 2) + " cents" + at (rate));
+            checkNear (rmsDb (audio, 0.2, 0.6, rate), rmsDb (notes (rate, 1, 0.6, { hz }), 0.2, 0.6, rate), 1.0, "and as loud as before" + at (rate));
+        }
+    }
+
+    std::cout << "transpose: largest error " << juce::String (worst, 2) << " cents" << at (rate) << std::endl;
+
+    // Chords stay chords.
+    for (const auto& [name, chord, limitDb] : { std::tuple { "low B of a bass", std::vector { 30.87 }, -30.0 }, { "power chord", std::vector { 82.41, 123.47, 164.81 }, -25.0 },
+                                                { "E major", std::vector { 82.41, 123.47, 164.81, 207.65, 246.94, 329.63 }, -20.0 } })
+    {
+        for (const auto st : { -12, -5, -2, -1, 1, 3, 7 })
+        {
+            auto moved = chord;
+            for (auto& hz : moved)
+                hz *= std::exp2 (st / 12.0);
+
+            StripRig rig (rate, 1, 256, { { "transpose", (float) st } });
+            auto audio = notes (rate, 1, 1.5, chord);
+            rig.run (audio);
+            const auto db = strangeSound (audio, rate, moved);
+            std::cout << "transpose: " << name << ", " << st << " semitones, strange sounds at " << juce::String (db, 1) << " dB" << at (rate) << std::endl;
+            check (db < limitDb, juce::String (name) + " moved by " + juce::String (st) + " stays clean: " + juce::String (db, 1) + " dB" + at (rate));
+        }
+    }
+
+    // How late a swell comes.
+    for (const auto st : { -12, -5, -2, 2, 5, 12 })
+    {
+        StripRig rig (rate, 1, 256, { { "transpose", (float) st } });
+        auto audio = sine (rate, 1, 0.6, 196.0, -12.0);
+        const auto centre = [rate] (const Buffer& b)
+        {
+            auto sum = 0.0, moment = 0.0;
+            for (int i = 0; i < b.getNumSamples(); ++i)
+            {
+                const auto power = juce::square ((double) b.getSample (0, i));
+                sum += power;
+                moment += power * i;
+            }
+            return 1000.0 * moment / sum / rate;
+        };
+
+        for (int i = 0; i < audio.getNumSamples(); ++i)
+            audio.setSample (0, i, audio.getSample (0, i) * (float) std::exp (-0.5 * juce::square ((i / rate - 0.3) / 0.04)));
+
+        const auto before = centre (audio);
+        rig.run (audio);
+        const auto delay = centre (audio) - before;
+        std::cout << "transpose: " << st << " semitones, delay " << juce::String (delay, 1) << " ms" << at (rate) << std::endl;
+        check (delay > 1.0 && delay < 22.0, "short delay at " + juce::String (st) + ": " + juce::String (delay, 1) + " ms" + at (rate));
+    }
+
+    // Zero is the plugin without it. The DAW hears of the delay, and gets it back.
+    StripRig rig (rate, 2, 100, { { "mono", 0.0f }, { "transpose", -3.0f } });
+    const auto input = noise (2, 40000 / 100 * 100, 0.3f);
+    auto audio = input;
+    const auto late = juce::roundToInt (barulheira::dsp::Transposer::averageDelay * rate);
+    check (rig.plugin.getLatencySamples() == late, "tells the DAW about its delay" + at (rate));
+    rig.run (audio, 0, 20000);
+    rig.apply ({ { "transpose", 0.0f } });
+    check (rig.plugin.getLatencySamples() == 0, "which is gone at zero" + at (rate));
+    rig.run (audio, 20000);
+    const auto same = 20000 + (int) (0.02 * rate), rest = audio.getNumSamples() - same;
+    check (maxDifference (Buffer (audio.getArrayOfWritePointers(), 2, same, rest), Buffer (const_cast<float**> (input.getArrayOfReadPointers()), 2, same, rest)) <= 1.0e-7, "zero changes nothing" + at (rate));
+
+    // The bypass of the DAW is as late as it was told.
+    StripRig bypassed (rate, 2, 100, { { "mono", 0.0f }, { "transpose", -3.0f }, { "bypass", 1.0f } });
+    audio = input;
+    bypassed.run (audio);
+    const auto length = audio.getNumSamples() - late;
+    check (maxDifference (Buffer (audio.getArrayOfWritePointers(), 2, late, length), Buffer (const_cast<float**> (input.getArrayOfReadPointers()), 2, 0, length)) <= 0.0, "bypass is on time" + at (rate));
+
+    // Both sides jump together.
+    StripRig mono (rate, 2, 128, { { "mono", 1.0f }, { "transpose", 5.0f } });
+    audio = notes (rate, 2, 0.5, { 110.0, 164.81 });
+    mono.run (audio);
+    check (maxDifference (Buffer (audio.getArrayOfWritePointers(), 1, audio.getNumSamples()), Buffer (audio.getArrayOfWritePointers() + 1, 1, audio.getNumSamples())) <= 0.0, "mono stays mono" + at (rate));
+
+    StripRig opposite (rate, 2, 128, { { "mono", 0.0f }, { "transpose", -5.0f } });
+    audio = notes (rate, 2, 1.5, { 110.0 });
+    audio.applyGain (1, 0, audio.getNumSamples(), -1.0f);
+    opposite.run (audio);
+    check (strangeSound (audio, rate, { 110.0 * std::exp2 (-5 / 12.0) }) < -25.0, "works for opposite sides too" + at (rate));
+
+    // Turning the knob while a note sounds
+    StripRig turned (rate, 1, 64, { { "transpose", 0.0f } });
+    audio = sine (rate, 1, 1.8, 110.0, -12.0);
+    const auto part = audio.getNumSamples() / 9 / 64 * 64;
+    auto from = 0;
+
+    for (const auto st : { 0, -2, -12, 0, 7, 12, -12, 1, 0 })
+    {
+        turned.apply ({ { "transpose", (float) st } });
+        turned.run (audio, from, from + part);
+        from += part;
+    }
+
+    const auto steepest = juce::MathConstants<double>::twoPi * 220.0 / rate * 0.251;
+    check (maxStep (audio, 1, from) < 1.3 * steepest + 0.3 / (0.006 * rate), "turning it does not click" + at (rate));
+
+    // Text, as a DAW shows it
+    auto& parameter = turned.parameter ("transpose");
+    check (parameter.getText (parameter.convertTo0to1 (3.0f), 32) == "+3" && parameter.getText (parameter.convertTo0to1 (-12.0f), 32) == "-12" && parameter.getText (parameter.convertTo0to1 (0.0f), 32) == "0", "shows whole semitones");
+    check (juce::approximatelyEqual (parameter.convertFrom0to1 (parameter.getValueForText ("-5")), -5.0f), "and understands them");
+
+    const Settings most { { "mono", 0.0f }, { "transpose", 12.0f } };
+    robustness ({}, rate, with (most, { { "input", 24.0f } }));
+    robustness ({}, rate, with (most, { { "transpose", -12.0f } }));
+    blockSizeIndependence ({}, rate, with (most, { { "transpose", -5.0f }, { "amp1_on", 0.0f }, { "aperto_on", 0.0f } }), 1.0e-6);
+}
+
+void transposerCost (double)
+{
+    processingCost ({}, "transposing, with pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f }, { "transpose", -5.0f } }, 2.5);
 }
 
 /** While the tuner is open the plugin is silent, and the tuner gets every sample of the input. */
@@ -373,7 +559,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 201 && factory.front().path() == "Default", "Default and 200 factory presets");
+        check (factory.size() == 208 && factory.front().path() == "Default", "Default and 207 factory presets");
         juce::StringArray names, folders;
 
         for (const auto& entry : factory)
@@ -823,7 +1009,7 @@ void presetLevels (const juce::String& folder)
 std::vector<TestGroup> stripTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "Old projects", {}, oldProjects }, { "History", {}, historyChecks } };
+    std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Transpose", rates, transposer }, { "Transpose cost", {}, transposerCost }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "Old projects", {}, oldProjects }, { "History", {}, historyChecks } };
 
     // One for each folder, so they can run at the same time.
     for (const auto* folder : { "", "Clean", "Dirty", "Rhythm", "Heavy", "Lead", "Ambient", "Weird", "Bass", "Pedals Only" })

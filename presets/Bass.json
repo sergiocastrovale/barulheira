@@ -24,6 +24,9 @@
           "values": { "aperto_in": 52, "aperto_dry": 15, "aperto_bass": 2, "bruto_on": 1, "bruto_gain": 36, "bruto_tight": 30, "bruto_bass": 58, "bruto_treble": 62, "bruto_presence": 58, "bruto_volume": 24, "amp1_ervilha_5150_lead_channel": 0, "amp1_ervilha_5150_crunch": 0, "amp1_ervilha_5150_rhythm": 45, "amp1_ervilha_5150_low": 60, "amp1_ervilha_5150_middle": 45, "amp1_ervilha_5150_high": 60, "amp1_ervilha_5150_rhythm_post": 62, "amp1_mic": 2, "amp2_feiticeiro_002_volume": 68, "amp2_feiticeiro_002_level": 92, "amp2_feiticeiro_002_bass": 75, "amp2_feiticeiro_002_deep": 1, "amp2_feiticeiro_002_reverb_return": 0, "amp2_mic": 1, "mono": 0, "amp1_pan": -100, "amp2_pan": 100, "gate_on": 1, "gate": -54, "amp1_level": 3, "amp2_level": -3, "output": 7.5 } },
         { "name": "Shrine Groove", "genre": "afrobeat bass", "board": "aperto,amps",
           "amps": [{ "amp": "fenda_principe", "cab": "c15n_1x15" }],
-          "values": { "aperto_in": 50, "aperto_attrel1": 42, "aperto_dry": 20, "aperto_bass": 1, "aperto_mid": 2.5, "aperto_treble": -3, "amp1_fenda_principe_volume": 36, "amp1_fenda_principe_treble": 42, "amp1_fenda_principe_bass": 48, "amp1_fenda_principe_reverb": 0, "amp1_mic": 1, "amp1_position": 50, "amp1_lowcut": 45, "output": -0.5 } }
+          "values": { "aperto_in": 50, "aperto_attrel1": 42, "aperto_dry": 20, "aperto_bass": 1, "aperto_mid": 2.5, "aperto_treble": -3, "amp1_fenda_principe_volume": 36, "amp1_fenda_principe_treble": 42, "amp1_fenda_principe_bass": 48, "amp1_fenda_principe_reverb": 0, "amp1_mic": 1, "amp1_position": 50, "amp1_lowcut": 45, "output": -0.5 } },
+        { "name": "Guitar Plays Bass", "genre": "bass on a guitar", "board": "aperto,amps",
+          "amps": [{ "amp": "fenda_dupla", "cab": "c15n_1x15" }],
+          "values": { "transpose": -12, "aperto_in": 46, "aperto_attrel1": 40, "aperto_dry": 20, "aperto_bass": 2, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 42, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 52, "amp1_fenda_dupla_reverb": 0, "amp1_mic": 1, "amp1_position": 60, "amp1_highcut": 6000, "output": 4 } }
     ]
 }

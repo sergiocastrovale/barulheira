@@ -83,6 +83,7 @@ void choosing()
     s.turn ("pelo_tone", 80.0f);
     s.turn ("pelo_on", 1.0f);
     s.turn ("gate", -40.0f);
+    s.turn ("transpose", -2.0f);
     s.turn ("output", 3.0f);
     check (scenes.isUsed (1) && scenes.areUsed(), "a change makes it a scene of its own");
     s.turn ("input", 6.0f);
@@ -90,6 +91,7 @@ void choosing()
     s.go (0);
     check (s.all ("pelo_tone") == "30 80 - -" && s.all ("pelo_on") == "0 1 - -", "each has its own knobs and switches: " + s.all ("pelo_tone"));
     checkNear (s.get ("gate"), -65.0, 0.01, "and gate");
+    checkNear (s.get ("transpose"), 0.0, 0.01, "and transpose");
     checkNear (s.get ("output"), 0.0, 0.01, "and output level");
     check (juce::exactlyEqual (s.get ("input"), 6.0f) && s.get ("mono") < 0.5f, "input level and mono are the same in all");
     s.go (1);

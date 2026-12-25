@@ -75,6 +75,9 @@
           "values": { "aperto_in": 38, "aperto_dry": 30, "amp1_marechal_800_2205_boost": 1, "amp1_marechal_800_2205_gain": 46, "amp1_marechal_800_2205_boost_volume": 70, "amp1_marechal_800_2205_boost_bass": 38, "amp1_marechal_800_2205_boost_middle": 72, "amp1_marechal_800_2205_boost_treble": 52, "amp1_marechal_800_2205_master": 78, "amp1_marechal_800_2205_reverb": 16, "amp1_lowcut": 120, "output": 2.5 } },
         { "name": "Low Rider Groove", "genre": "stoner rock", "board": "ferrugem,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "ferrugem_on": 1, "ferrugem_distortion": 44, "ferrugem_filter": 60, "ferrugem_volume": 46, "amp1_marechal_800_2203_gain": 26, "amp1_marechal_800_2203_master": 62, "amp1_marechal_800_2203_bass": 60, "amp1_marechal_800_2203_middle": 62, "amp1_marechal_800_2203_treble": 50, "gate_on": 1, "gate": -60, "output": 0.5 } }
+          "values": { "ferrugem_on": 1, "ferrugem_distortion": 44, "ferrugem_filter": 60, "ferrugem_volume": 46, "amp1_marechal_800_2203_gain": 26, "amp1_marechal_800_2203_master": 62, "amp1_marechal_800_2203_bass": 60, "amp1_marechal_800_2203_middle": 62, "amp1_marechal_800_2203_treble": 50, "gate_on": 1, "gate": -60, "output": 0.5 } },
+        { "name": "Half Step Down", "genre": "hard rock", "board": "amps",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
+          "values": { "transpose": -1, "amp1_marechal_800_2203_gain": 58, "amp1_marechal_800_2203_master": 60, "amp1_marechal_800_2203_bass": 52, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 58, "amp1_lowcut": 70, "gate_on": 1, "gate": -62 } }
     ]
 }

@@ -26,7 +26,7 @@ Editor::Editor (Plugin& p)
 
     auto area = content.getLocalBounds();
     live.setBounds (area);
-    liveSwitch.setBounds (232, 6, 46, stripHeight - 12);
+    liveSwitch.setBounds (TopStrip::leftPart + 3, 6, 46, stripHeight - 12);
     strip.setBounds (area.removeFromTop (stripHeight));
     browser.setBounds (area);
     midi.setBounds (area);

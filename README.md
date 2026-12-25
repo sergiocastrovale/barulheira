@@ -9,7 +9,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
 - **[15 pedals](#pedals), [16 amps](#amps) and [13 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[200 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[207 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -127,9 +127,13 @@ Every cabinet has [two microphones](docs/cabs/README.md#two-microphones) that ca
 
 One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 9 to 18 % of a processor core. Without a signal most of them stop after half a minute and take almost nothing. Those with a tremolo or a chorus go on.
 
+### Transpose
+
+TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, chords too: half a step down, a six-string as a seven-string, a capo, or a bass line on a guitar. It comes before the pedals, and the tuner still hears the strings as they are. It adds a delay of about 5 to 25 ms, longer for low notes and chords. At 0 it does nothing and adds none. Up to 5 semitones sound most natural. Turn up the monitoring or use headphones, or you hear the strings themselves next to it.
+
 ### Presets
 
-There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 207 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 
@@ -139,7 +143,7 @@ In the live view, the buttons 1 to 4 hold four sounds of one preset, such as cle
 
 ### Live view and foot switches
 
-The switch LIVE, beside the gate, turns the window into a view for the stage: a large name of the preset, the scenes, a tuner that does not silence the guitar, and a tile to switch each pedal and amp.
+The switch LIVE, beside TRANSPOSE, turns the window into a view for the stage: a large name of the preset, the scenes, a tuner that does not silence the guitar, and a tile to switch each pedal and amp.
 
 ![The live view](docs/live.png)
 

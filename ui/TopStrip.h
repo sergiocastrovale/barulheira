@@ -111,6 +111,10 @@ private:
 class TopStrip final : public juce::Component
 {
 public:
+    static constexpr int margin = 20, meterWidth = 10, dialWidth = 86;
+    /** Where the dials on the left end. */
+    static constexpr int leftPart = margin + 2 * meterWidth + 3 * dialWidth;
+
     explicit TopStrip (Plugin&);
 
     void refresh();
@@ -122,6 +126,6 @@ public:
 private:
     Plugin& plugin;
     MeterView inputMeter, outputMeter;
-    Dial input, gate, doubler, output;
+    Dial input, gate, transpose, doubler, output;
 };
 }
