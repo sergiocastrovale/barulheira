@@ -209,7 +209,7 @@ def with_glow(picture, dark, color):
     return Image.merge("RGBA", (*ImageChops.screen(picture.convert("RGB"), glow).split(), picture.getchannel("A")))
 
 
-LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb"}
+LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb", "window"}
 
 
 def switched(spec, folder):
@@ -221,7 +221,8 @@ def switched(spec, folder):
         for i, view in enumerate((1, 2) if s.get("positions") == 3 else (s.get("pass", 1),)):
             picture = views[view].crop(box)
             if s["kind"] in LAMPS or "led" in s:
-                picture = with_glow(picture, views[0].crop(box), tuple(s.get("glow", (255, 60, 40))))
+                glow = s.get("glow", (255, 60, 40))           # or one for each picture
+                picture = with_glow(picture, views[0].crop(box), tuple(glow[i] if isinstance(glow[0], list) else glow))
             # It fades into the panel around it.
             soft = Image.new("L", picture.size, 0)
             soft.paste(255, (5, 5, picture.width - 5, picture.height + (9 if s["kind"] == "plug" else -5)))

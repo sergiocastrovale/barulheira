@@ -58,6 +58,13 @@ private:
         void set() const;
     };
 
+    /** A knob that is only there while another control has a certain value. */
+    struct JobItem
+    {
+        juce::Slider* knob;
+        Values values;
+    };
+
     struct ChoiceItem
     {
         std::unique_ptr<juce::Button> button;
@@ -83,6 +90,7 @@ private:
     void add (ParameterState&, std::unique_ptr<juce::Button>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
     void add (ParameterState&, std::unique_ptr<juce::Button>, const juce::String& control);
     void addChoice (std::unique_ptr<juce::Button>, Values);
+    void addNext (ParameterState&, std::unique_ptr<juce::Button>, const juce::String& control);
     Values valuesOf (ParameterState&, const PedalLayout::Painted&) const;
     void addPainted (ParameterState&, const PedalLayout::Painted&);
     void addTreadle (ParameterState&, const PedalLayout::Treadle&);
@@ -96,6 +104,7 @@ private:
     std::optional<MipImage> pictures;           // of the switches of an amp
     juce::Rectangle<float> box;
     std::vector<KnobItem> knobs;                // and faders
+    std::vector<JobItem> jobs;
     std::vector<Fader*> faders;
     std::optional<TreadleArt> treadle;
     std::vector<SwitchItem> switches;

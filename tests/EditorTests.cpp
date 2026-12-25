@@ -1,6 +1,7 @@
 // The window: everything in its place at every size, and the mouse does what it should.
 
 #include "Look.h"
+#include "NuvensLayout.h"
 #include "AppTesting.h"
 
 using barulheira::AmpRig;
@@ -64,7 +65,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 
 /** How many controls a pedal has, lights included. */
 const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
-                                               { "dezena", 14 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "neblina", 10 }, { "feitio", 16 } };
+                                               { "dezena", 14 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 16 } };
 
 /** Choices that a pedal only has in its menu, because the real one has no control for them. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
@@ -168,6 +169,25 @@ void sizes()
                             check (std::abs (knob->getBounds().getCentreY() - other->getBounds().getCentreY()) > 35, knob->getTitle() + " is not in a row with a switch");
 }
 
+/** Like visitAll(), also with the other jobs of the knob that has four. */
+void forEveryJob (Editor& editor, const std::function<void (juce::Component&)>& visit)
+{
+    barulheira::PaintedSwitch* next = nullptr;
+    visitAll (editor, [&next] (juce::Component& c)
+    {
+        if (auto* button = dynamic_cast<barulheira::PaintedSwitch*> (&c); button != nullptr && button->getTitle() == "Nuvens Blend Knob")
+            next = button;
+    });
+
+    for (int job = 0; job < 4; ++job)
+    {
+        visitAll (editor, visit);
+        if (next == nullptr)
+            return;
+        next->onClick();
+    }
+}
+
 void controlsMoveParameters()
 {
     barulheira::Plugin plugin (noPresets());
@@ -175,8 +195,12 @@ void controlsMoveParameters()
     Editor editor (plugin);
     juce::StringArray titles;
 
-    visitAll (editor, [&] (juce::Component& c)
+    forEveryJob (editor, [&] (juce::Component& c)
     {
+        // It goes through its choices with every push.
+        if (auto* button = dynamic_cast<barulheira::PaintedSwitch*> (&c); button != nullptr && ! button->getClickingTogglesState())
+            titles.add (button->getTitle());
+
         if (auto* slider = dynamic_cast<juce::Slider*> (&c))
         {
             const auto title = slider->getTitle();
@@ -917,6 +941,69 @@ void equalizerSliders()
     const auto dark = brightest();
     editor.refresh();
     check (brightest() > dark + 60, "their light goes on with the pedal: " + juce::String (dark) + ", " + juce::String (brightest()));
+}
+
+/** The last knob of Nuvens has four jobs, and the button beside the lamps chooses one. */
+void knobWithJobs()
+{
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "nuvens" });
+    auto& power = *plugin.params.getParameter ("nuvens_on");
+    power.setValueNotifyingHost (1.0f);
+    Editor editor (plugin);
+    auto* pedal = pedalsOf (editor).front();
+    std::vector<barulheira::Knob*> knobs;
+    barulheira::PaintedSwitch* next = nullptr;
+    for (auto* child : pedal->getChildren())
+    {
+        if (auto* knob = dynamic_cast<barulheira::Knob*> (child); knob != nullptr && juce::StringArray { "Nuvens Dry/Wet", "Nuvens Stereo Spread", "Nuvens Feedback", "Nuvens Reverb" }.contains (knob->getTitle()))
+            knobs.push_back (knob);
+        if (child->getTitle() == "Nuvens Blend Knob")
+            next = dynamic_cast<barulheira::PaintedSwitch*> (child);
+    }
+
+    if (knobs.size() != 4 || next == nullptr)
+        return check (false, "the knob has four jobs and a button that chooses");
+
+    auto& function = *plugin.params.getParameter ("nuvens_function");
+    for (int job = 0; job < 5; ++job)
+    {
+        auto isAlone = true;
+        for (int i = 0; i < 4; ++i)
+            isAlone = isAlone && knobs[(size_t) i]->isVisible() == (i == job % 4) && knobs[(size_t) i]->getBounds() == knobs[0]->getBounds();
+        const auto name = function.getCurrentValueAsText();
+        check (isAlone && knobs[(size_t) (job % 4)]->getTitle() == "Nuvens " + name, "only the knob for " + name + " is there");
+        check (knobs[(size_t) (job % 4)]->getTextFromValue (30.0).startsWith (name + ": 30"), "and says so: " + knobs[(size_t) (job % 4)]->getTextFromValue (30.0));
+        next->onClick();
+    }
+
+    // Whatever else changes it.
+    function.setValueNotifyingHost (function.convertTo0to1 (3.0f));
+    pedal->refresh();
+    check (knobs[3]->isVisible() && ! knobs[1]->isVisible(), "the knob follows the DAW");
+
+    // One lamp of the four is on in silence: the one of the job.
+    const auto greenest = [&]
+    {
+        const auto picture = pedal->createComponentSnapshot (pedal->getLocalBounds());
+        namespace at = barulheira::nuvens_layout;
+        auto best = 0, most = -255;
+        for (const auto& [lamp, area] : { std::pair (0, at::lamp1Area), { 1, at::lamp2Area }, { 2, at::lamp3Area }, { 3, at::lamp4Area } })
+        {
+            const auto centre = (area.getCentre() * barulheira::PedalView::pedalScale).roundToInt();
+            const auto colour = picture.getPixelAt (centre.x, centre.y);
+            if (const auto green = colour.getGreen() - colour.getRed(); green > most)
+                std::tie (best, most) = std::pair (lamp, green);
+        }
+        return most > 60 ? best : -1;
+    };
+    check (greenest() == 3, "the lamp of the reverb is on: " + juce::String (greenest()));
+    function.setValueNotifyingHost (0.0f);
+    pedal->refresh();
+    check (greenest() == 0, "and now that of dry and wet: " + juce::String (greenest()));
+    power.setValueNotifyingHost (0.0f);
+    pedal->refresh();
+    check (greenest() == -1, "all are dark when it is off");
 }
 
 /** Every amp has a control for each of its parameters, on its front, and none covers another. */
@@ -1674,7 +1761,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 239, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 242, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1754,7 +1841,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 239, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 242, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");
@@ -1836,7 +1923,7 @@ void midiMenus()
     for (const auto section : { barulheira::Section::pedals, barulheira::Section::amps, barulheira::Section::cabs, barulheira::Section::studio })
     {
         editor.setSection (section);
-        visitAll (editor, [&targets] (juce::Component& c) { if (const auto target = barulheira::getTarget (c); target.isNotEmpty()) targets.addIfNotAlreadyThere (target); });
+        forEveryJob (editor, [&targets] (juce::Component& c) { if (const auto target = barulheira::getTarget (c); target.isNotEmpty()) targets.addIfNotAlreadyThere (target); });
     }
     for (const auto& target : targets)
         check (midi.nameOf (target) != target, target + " has a name");
@@ -2254,6 +2341,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     }
     {
     sidewaysSliders();
+    knobWithJobs();
         Editor editor (plugin);
         editor.setTunerOpen (true);
         play();

@@ -36,6 +36,12 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/knob_turned.png
     ui/assets/knob_selector.png
     ui/assets/knob_rimmed.png
+    ui/assets/knob_magenta.png
+    ui/assets/knob_teal.png
+    ui/assets/knob_pearl.png
+    ui/assets/knob_small_magenta.png
+    ui/assets/knob_small_teal.png
+    ui/assets/knob_small_pearl.png
     ui/assets/knob_ribbed.png
     ui/assets/knob_peg.png
     ui/assets/knob_hat.png

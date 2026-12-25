@@ -31,6 +31,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
+| [nuvens.md](nuvens.md) | Nuvens | Mutable Instruments Clouds | Excellent: it runs the program of the real module, which its author published, bit for bit. Around it the author's drawing and the data sheet of the converter |
 | [neblina.md](neblina.md) | Neblina | Strymon blueSky V2 | Low by nature. Digital and closed: the manual gives behaviour, not numbers. The algorithm is ours |
 | [feitio.md](feitio.md) | Feitio | Chase Bliss MOOD MKII | Medium. Digital and closed, but clock steps, loop lengths and speeds are published. The algorithm is ours |
 

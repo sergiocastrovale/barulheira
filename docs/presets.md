@@ -223,6 +223,8 @@ Names must be there only once. A name cannot change after a release, because pro
 | Homesick Astronaut | 1997 alternative rock | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Órbita](pedals/orbita.md) |
 | Fretless Violin | 1980 art rock | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Micróbio](pedals/microbio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Temple Bells | 1972 jazz fusion | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Campainha](pedals/campainha.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Fog Machine | 2015 modular ambient | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Nuvens](pedals/nuvens.md) |
+| Stained Glass Organ | 2016 soundtrack | [Voz 30](amps/voz_30.md) | [Nuvens](pedals/nuvens.md) |
 
 ## Weird
 
@@ -246,6 +248,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Kingston Basement | 1975 dub reggae | [Fenda Dupla](amps/fenda_dupla.md) | [Órbita](pedals/orbita.md) |
 | Rubber Robot | 1979 synth funk | [Fenda Dupla](amps/fenda_dupla.md) | [Micróbio](pedals/microbio.md) |
 | Pepper Pot Robot | 1963 space television | [Fenda Dupla](amps/fenda_dupla.md) | [Campainha](pedals/campainha.md) |
+| Broken Music Box | 2002 glitch electronica | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Nuvens](pedals/nuvens.md) |
 
 ## Bass
 

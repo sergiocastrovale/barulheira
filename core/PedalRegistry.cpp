@@ -21,6 +21,7 @@
 #include "Microbio.h"
 #include "Neblina.h"
 #include "Noventa.h"
+#include "Nuvens.h"
 #include "Orbita.h"
 #include "Pelo.h"
 #include "Quimera.h"
@@ -64,6 +65,7 @@ std::vector<PedalType> everyPedal()
              Espiral::type(),
              Saudade::type(),
              Orbita::type(),
+             Nuvens::type(),
              Neblina::type(),
              Feitio::type() };
 }

@@ -28,6 +28,7 @@ barulheira_add_test("Turbina" 44100 48000 96000 192000)
 barulheira_add_test("Espiral" 44100 48000 96000 192000)
 barulheira_add_test("Saudade" 44100 48000 96000 192000)
 barulheira_add_test("Orbita" 44100 48000 96000 192000)
+barulheira_add_test("Nuvens" 44100 48000 96000 192000)
 barulheira_add_test("Neblina" 44100 48000 96000 192000)
 barulheira_add_test("Feitio" 44100 48000 96000 192000)
 # Those of ClassicPedalTests.cpp.
@@ -56,14 +57,14 @@ barulheira_add_test("Practice" 44100 48000 96000 192000)
 barulheira_add_test("Echoes" 44100 48000 96000 192000)
 barulheira_add_test("Drums"  44100 48000 96000 192000)
 
-foreach(group "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Orbita circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
+foreach(group "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Orbita circuit" "Nuvens circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
               "Plugin" "Sound files" "Takes" "Drum grooves" "Presets" "Old projects" "History" "Scenes" "MIDI" "Preset levels" "Preset levels Clean" "Preset levels Dirty" "Preset levels Rhythm" "Preset levels Heavy" "Preset levels Lead"
               "Preset levels Ambient" "Preset levels Weird" "Preset levels Bass" "Preset levels Pedals Only" "Editor")
     add_test(NAME "${group}" COMMAND BarulheiraTests "${group}")
 endforeach()
 
 # Speed can only be measured while nothing else is running.
-foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Orbita" "Neblina" "Feitio" ${classic_pedals} "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Amps" "Board" "Transpose" "Studio" "Drums")
+foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Orbita" "Nuvens" "Neblina" "Feitio" ${classic_pedals} "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Amps" "Board" "Transpose" "Studio" "Drums")
     add_test(NAME "${group} cost" COMMAND BarulheiraTests "${group} cost")
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()

@@ -19,13 +19,18 @@ struct PedalLayout
     static constexpr auto powerControl = "power";
 
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
-    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed };
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
+                           magenta, teal, pearl, smallMagenta, smallTeal, smallPearl };
 
     struct Knob
     {
         juce::String control;
         juce::Point<float> centre;
         std::optional<KnobStyle> style {};  // where one looks different from the others
+
+        /** For a knob that has several jobs, one after the other at the same place: it has this one while that control has this value. */
+        juce::String selector {};
+        int job = 0;
     };
 
     struct Footswitch
@@ -58,8 +63,9 @@ struct PedalLayout
             Its other two pictures are beside each other. A rotary is the same, but it turns from left to right.
             jacks: two, one above the other. The cable is in the upper one when off, and in the lower one when on.
             A light shows whether its control is on, and is dark while the pedal or amp is off.
-            foot: comes back up by itself, so its picture only shows while it is held down. */
-        enum class Kind { button, rotary, jacks, light, foot };
+            foot: comes back up by itself, so its picture only shows while it is held down.
+            next: the same, and each push goes on to the next of several choices. */
+        enum class Kind { button, rotary, jacks, light, foot, next };
 
         struct Value
         {

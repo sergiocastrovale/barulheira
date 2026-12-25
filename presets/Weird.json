@@ -54,6 +54,9 @@
           "values": { "microbio_on": 1, "microbio_trigger": 85, "microbio_sub": 100, "microbio_guitar": 55, "microbio_octave": 60, "microbio_square": 100, "microbio_delay": 0, "microbio_resonance": 95, "microbio_start": 90, "microbio_stop": 15, "microbio_rate": 12, "amp1_fenda_dupla_volume": 46, "amp1_fenda_dupla_treble": 50, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 45, "gate_on": 0, "output": 7 } },
         { "name": "Pepper Pot Robot", "genre": "1963 space television", "board": "campainha,amps",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "campainha_on": 1, "campainha_volume": 58, "campainha_pitch": 0, "campainha_modulation": 100, "campainha_range": 0, "amp1_fenda_dupla_volume": 45, "gate_on": 0, "output": 6 } }
+          "values": { "campainha_on": 1, "campainha_volume": 58, "campainha_pitch": 0, "campainha_modulation": 100, "campainha_range": 0, "amp1_fenda_dupla_volume": 45, "gate_on": 0, "output": 6 } },
+        { "name": "Broken Music Box", "genre": "2002 glitch electronica", "board": "aperto,amps,nuvens",
+          "amps": [{ "amp": "fenda_principe", "cab": "oxford_2x12" }],
+          "values": { "aperto_on": 1, "nuvens_on": 1, "nuvens_position": 45, "nuvens_size": 32, "nuvens_pitch": 93.4, "nuvens_gain": 60, "nuvens_density": 50, "nuvens_texture": 38, "nuvens_blend": 55, "nuvens_spread": 100, "nuvens_feedback": 30, "nuvens_reverb": 25, "nuvens_trigger": 5, "nuvens_random": 2, "nuvens_quality": 1, "gate_on": 0, "output": 6 } }
     ]
 }

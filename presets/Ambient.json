@@ -57,6 +57,12 @@
           "values": { "aperto_on": 1, "microbio_on": 1, "microbio_trigger": 0, "microbio_sub": 0, "microbio_guitar": 100, "microbio_octave": 0, "microbio_square": 0, "microbio_delay": 25, "microbio_resonance": 0, "microbio_start": 0, "microbio_stop": 70, "microbio_rate": 0, "saudade_on": 1, "saudade_blend": 35, "saudade_delay": 62, "saudade_feedback": 35, "neblina_on": 1, "neblina_mix": 35, "neblina_decay": 50, "gate_on": 0, "output": 6 } },
         { "name": "Temple Bells", "genre": "1972 jazz fusion", "board": "aperto,campainha,amps,saudade,neblina",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "aperto_on": 1, "campainha_on": 1, "campainha_volume": 45, "campainha_pitch": 46, "campainha_modulation": 75, "campainha_range": 1, "campainha_squelch": 2, "campainha_source": 3, "saudade_on": 1, "saudade_blend": 30, "saudade_delay": 60, "saudade_feedback": 35, "neblina_on": 1, "neblina_mix": 35, "neblina_decay": 60, "gate_on": 0 } }
+          "values": { "aperto_on": 1, "campainha_on": 1, "campainha_volume": 45, "campainha_pitch": 46, "campainha_modulation": 75, "campainha_range": 1, "campainha_squelch": 2, "campainha_source": 3, "saudade_on": 1, "saudade_blend": 30, "saudade_delay": 60, "saudade_feedback": 35, "neblina_on": 1, "neblina_mix": 35, "neblina_decay": 60, "gate_on": 0 } },
+        { "name": "Fog Machine", "genre": "2015 modular ambient", "board": "aperto,amps,nuvens",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "aperto_on": 1, "nuvens_on": 1, "nuvens_position": 30, "nuvens_size": 72, "nuvens_pitch": 50, "nuvens_gain": 72, "nuvens_density": 84, "nuvens_texture": 88, "nuvens_blend": 65, "nuvens_spread": 80, "nuvens_feedback": 45, "nuvens_reverb": 55, "nuvens_quality": 2, "nuvens_random": 2, "amp1_fenda_dupla_volume": 36, "gate_on": 0, "output": 10 } },
+        { "name": "Stained Glass Organ", "genre": "2016 soundtrack", "board": "amps,nuvens",
+          "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
+          "values": { "nuvens_on": 1, "nuvens_mode": 3, "nuvens_position": 20, "nuvens_size": 50, "nuvens_pitch": 93.4, "nuvens_gain": 50, "nuvens_density": 82, "nuvens_texture": 42, "nuvens_blend": 45, "nuvens_feedback": 20, "nuvens_reverb": 70, "gate_on": 0, "output": 0 } }
     ]
 }

@@ -1,4 +1,4 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
@@ -6,6 +6,7 @@
 #include "Feitio.h"
 #include "EnxameCircuit.h"
 #include "NoteLength.h"
+#include "NuvensModule.h"
 #include "OrbitaCircuit.h"
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
@@ -900,6 +901,190 @@ void neblinaChecks (double rate)
 }
 
 //==============================================================================
+/** Clouds, but nothing random: a delay that gives back exactly what went in. */
+const Settings echoing { { "mode", 2.0f }, { "position", 0.0f }, { "size", 50.0f }, { "pitch", 50.0f }, { "gain", 69.4f }, { "density", 0.0f }, { "texture", 50.0f },
+                          { "blend", 100.0f }, { "spread", 0.0f }, { "feedback", 0.0f }, { "reverb", 0.0f }, { "quality", 0.0f }, { "trigger", 0.0f }, { "level", 0.0f } };
+
+void nuvensChecks (double rate)
+{
+    const auto cloud = with (echoing, { { "mode", 0.0f }, { "density", 85.0f }, { "size", 60.0f }, { "texture", 80.0f }, { "spread", 70.0f }, { "feedback", 40.0f }, { "reverb", 40.0f } });
+
+    for (const auto mode : { 0.0f, 1.0f, 2.0f, 3.0f })
+    {
+        const auto loudest = with (cloud, { { "mode", mode }, { "gain", 100.0f }, { "feedback", 100.0f }, { "reverb", 100.0f }, { "position", 30.0f } });
+        silence ("nuvens", rate, loudest);
+        robustness ("nuvens", rate, loudest);
+        blockSizeIndependence ("nuvens", rate, with (cloud, { { "mode", mode } }), 1.0e-6);
+    }
+
+    // The converters delay the clean sound too. The pedal says by how much, and is as loud as without it.
+    {
+        const auto dry = with (echoing, { { "blend", 0.0f } });
+        Rig rig ("nuvens", rate, 2, 512, dry);
+        const auto samples = rig.plugin.getLatencySamples();
+        checkNear (1000.0 * samples / rate, 67.0 / 32.0, 0.03, "delay of the converters in ms" + at (rate));
+        const auto input = sine (rate, 2, 1.5, 1000.0, -20.0);
+        auto audio = input;
+        rig.run (audio);
+        const auto from = (int) (0.5 * rate), count = (int) (0.5 * rate);
+        const auto loud = input.getRMSLevel (0, from, count);
+        audio.addFrom (0, from, input, 0, from - samples, count, -1.0f);
+        check (toDb (audio.getRMSLevel (0, from, count) / loud) < -38.0, "the clean sound comes back unchanged, difference " + juce::String (toDb (audio.getRMSLevel (0, from, count) / loud), 1) + " dB" + at (rate));
+
+        // Their filters, as the data sheet has them, and the coupling capacitors.
+        const auto level = [&] (double hz) { return spectrum ("nuvens", rate, hz, -20.0, dry).harmonicDb[0]; };
+        const auto middle = level (1000.0);
+        for (const auto& [hz, least, most] : { std::tuple (40.0, -0.1, 0.02), { 10000.0, -0.1, 0.1 }, { 14400.0, -0.2, 0.1 }, { 17600.0, -300.0, -90.0 }, { 19500.0, -300.0, -90.0 } })
+            within (level (hz) - middle, least, most, "level of the clean sound at " + juce::String (hz) + " Hz, dB" + at (rate));
+        // Nothing of what the converter takes 32000 times per second is heard as another tone.
+        check (spectrum ("nuvens", rate, 9000.0, -20.0, dry).restDb < -50.0, "no images above half the rate of the module" + at (rate));
+    }
+
+    // How far back it reaches, with each of its four memories. It takes its time to get there: a tape that is pulled.
+    for (const auto& [quality, seconds, start] : { std::tuple (0.0f, 1.020, 5.0), { 1.0f, 1.854, 5.0 }, { 2.0f, 4.084, 10.0 }, { 3.0f, 7.420, 10.0 } })
+    {
+        Rig rig ("nuvens", rate, 2, 512, with (echoing, { { "quality", quality }, { "position", 25.0f }, { "size", 0.0f } }));
+        const auto end = start + 0.5 * seconds + 0.1;
+        auto audio = quiet (rate, end);
+        addBurst (audio, rate, start, 700.0, 0.02, 0.3f);
+        rig.run (audio);
+        const auto back = centre (audio, rate, start + 0.03, end) - start - 0.01 - rig.plugin.getLatencySamples() / rate;
+        checkNear (back, 0.25 * seconds, 0.01, "a quarter of memory " + juce::String (quality) + " in seconds" + at (rate));
+    }
+
+    // A random voltage in the socket POS moves the head of the delay, and nothing else does.
+    for (const auto& [random, least, most] : { std::tuple (0.0f, -300.0, -45.0), { 1.0f, -30.0, 0.0 }, { 2.0f, -10.0, 0.0 } })
+    {
+        Rig rig ("nuvens", rate, 2, 512, with (echoing, { { "position", 50.0f }, { "random", random } }));
+        auto audio = sine (rate, 2, 7.0, 500.0, -20.0);
+        rig.run (audio);
+        within (analyse (audio, rate, 500.0, 1.0).residualDb, least, most, "how much of the sound is no longer the steady tone, in dB, with random position " + juce::String (random) + at (rate));
+    }
+
+    // Pitch rests at the useful intervals.
+    for (const auto& [knob, semitones] : { std::pair (0.0f, -24.0), { 50.0f, 0.0 }, { 100.0f, 24.0 } })
+    {
+        Rig rig ("nuvens", rate, 2, 512, with (echoing, { { "pitch", knob }, { "size", 100.0f } }));
+        auto audio = sine (rate, 2, 2.4, 500.0, -20.0);
+        rig.run (audio);
+        const auto wanted = 500.0 * std::pow (2.0, semitones / 12.0);
+        checkNear (pitch (audio, rate, 0.8, 2.3), wanted, 0.025 * wanted, "pitch in Hz with the knob at " + juce::String (knob) + "%" + at (rate));
+    }
+
+    // A clock in the socket TRIG: with Density in the middle there is no other grain.
+    {
+        Rig rig ("nuvens", rate, 2, 512, with (echoing, { { "mode", 0.0f }, { "density", 50.0f }, { "size", 0.0f }, { "texture", 60.0f }, { "trigger", 3.0f } }));
+        Song song;
+        song.tempo = 150.0;
+        auto audio = sine (rate, 2, 2.6, 500.0, -12.0);
+        runInSong (rig, song, audio);
+        const auto late = rig.plugin.getLatencySamples() / rate;
+        for (int note = 2; note < 6; ++note)
+        {
+            const auto start = 0.4 * note + late;
+            const auto before = energyDb (audio, rate, start - 0.1, start - 0.004), after = energyDb (audio, rate, start, start + 0.03);
+            check (after > -40.0 && before < after - 40.0, "a grain on beat " + juce::String (note) + ": " + juce::String (before, 1) + " dB before, " + juce::String (after, 1) + " dB after" + at (rate));
+        }
+    }
+
+    // Freeze holds what is there, for ever, and lets nothing new in.
+    for (const auto mode : { 0.0f, 1.0f, 3.0f })
+    {
+        Rig rig ("nuvens", rate, 2, 64, with (cloud, { { "mode", mode }, { "feedback", 0.0f }, { "reverb", 0.0f }, { "position", 30.0f } }));
+        auto audio = sine (rate, 2, 8.0, 500.0, -20.0);
+        const auto start = (int) (1.6 * rate) / 64 * 64;
+        audio.clear (start, audio.getNumSamples() - start);
+        rig.run (audio, 0, start);
+        rig.apply ({ { "freeze", 1.0f } });
+        rig.run (audio, start);
+        const auto early = energyDb (audio, rate, 2.0, 4.0), late = energyDb (audio, rate, 6.0, 8.0);
+        check (early > -45.0, "frozen sound is there, mode " + juce::String (mode) + ", " + juce::String (early, 1) + " dB" + at (rate));
+        // Grains start by chance, so not always equally many.
+        checkNear (late, early, mode < 0.5f ? 4.0 : 1.0, "frozen sound stays, mode " + juce::String (mode) + at (rate));
+        rig.apply ({ { "freeze", 0.0f } });
+        auto after = quiet (rate, 3.0);
+        rig.run (after);
+        check (energyDb (after, rate, 2.5, 3.0) < -90.0, "and goes when it is let go, mode " + juce::String (mode) + at (rate));
+    }
+
+    // Saved with Freeze on it has nothing to hold yet. It waits until its memory has been filled with something.
+    {
+        Rig rig ("nuvens", rate, 2, 64, with (cloud, { { "freeze", 1.0f }, { "feedback", 0.0f }, { "reverb", 0.0f } }));
+        auto audio = quiet (rate, 6.0);
+        for (int i = 0; i < 8; ++i)
+            addBurst (audio, rate, 1.0 + 0.15 * i, 500.0, 0.15, 0.2f);
+        rig.run (audio);
+        check (energyDb (audio, rate, 4.0, 6.0) > -45.0, "a preset that starts frozen holds the first sounds" + at (rate));
+    }
+
+    for (const auto& [id, to] : { std::pair ("blend", 0.0f), { "position", 80.0f }, { "size", 90.0f }, { "texture", 20.0f }, { "feedback", 90.0f }, { "reverb", 90.0f }, { "on", 0.0f } })
+        noClick ("nuvens", rate, with (echoing, { { "blend", 50.0f }, { "position", 10.0f } }), id, to);
+}
+
+/** Two plucked notes per second in whole numbers, as in tests/spice/nuvens.cpp. */
+short pluck (int n, int period)
+{
+    const int t = n % 16000, place = std::abs (4 * (t % period) - 2 * period) - period;
+    return (short) (12000 * place / period * (16000 - t) / 16000);
+}
+
+/** The program must do what that of the real module does, bit for bit. Another compiler may round a sine in another way. */
+void nuvensProgram (double)
+{
+    using Module = nuvens::Module;
+    struct Case { const char* name; Module::Controls controls; int triggers, freeze, thaw; };       // blocks of a millisecond
+
+    for (const auto& c : { Case { "grains",   { 0.20, 0.60, 0.70, 0.5, 0.80, 0.85, 0.80, 0.50, 0.40, 0.40, false, Module::granular, Module::stereo,       false, 0.0 }, 250, 1100, 1600 },
+                           Case { "clock",    { 0.35, 0.30, 0.25, 0.5, 0.20, 0.40, 1.00, 0.90, 0.00, 0.20, false, Module::granular, Module::mono,         false, 0.0 }, 0,   3000, 3000 },
+                           Case { "stretch",  { 0.50, 0.50, 0.30, 0.5, 0.30, 0.55, 1.00, 0.00, 0.30, 0.20, false, Module::stretch,  Module::cassette,     false, 0.0 }, 300, 1100, 1700 },
+                           Case { "loop",     { 0.10, 0.40, 0.75, 0.5, 0.20, 0.35, 0.70, 0.00, 0.60, 0.30, false, Module::looping,  Module::monoCassette, false, 0.0 }, 200, 1100, 1700 },
+                           Case { "spectral", { 0.30, 0.55, 0.60, 0.5, 0.70, 0.60, 1.00, 0.00, 0.40, 0.20, false, Module::spectral, Module::stereo,       false, 0.0 }, 400, 1300, 1700 } })
+    {
+        Buffer reference;
+        auto rate = 0.0;
+        const auto file = juce::File (TEST_FOLDER).getChildFile ("spice").getChildFile (juce::String ("nuvens_") + c.name + ".wav");
+        if (! readWav (file, reference, rate) || reference.getNumChannels() != 2)
+        {
+            check (false, "can read " + file.getFullPathName());
+            continue;
+        }
+
+        Module module;
+        auto controls = c.controls;
+        module.prepare (48000.0, controls);
+        auto error = 0.0, power = 0.0;
+        auto worst = 0;
+
+        for (int block = 0; block < reference.getNumSamples() / Module::blockSize; ++block)
+        {
+            std::array<short, 2 * Module::blockSize> in, out;
+            for (int i = 0; i < Module::blockSize; ++i)
+            {
+                in[(size_t) (2 * i)] = pluck (Module::blockSize * block + i, 291);
+                in[(size_t) (2 * i) + 1] = pluck (Module::blockSize * block + i + 5000, 194);
+            }
+
+            controls.freeze = block >= c.freeze && block < c.thaw;
+            module.setControls (controls);
+            module.run (in, out, c.triggers > 0 && block % c.triggers == c.triggers - 1);
+
+            for (int i = 0; i < Module::blockSize; ++i)
+                for (int ch = 0; ch < 2; ++ch)
+                {
+                    const auto wanted = juce::roundToInt (32768.0f * reference.getSample (ch, Module::blockSize * block + i)), difference = out[(size_t) (2 * i + ch)] - wanted;
+                    worst = juce::jmax (worst, std::abs (difference));
+                    error += juce::square ((double) difference);
+                    power += juce::square ((double) wanted);
+                }
+        }
+
+        const auto db = 10.0 * std::log10 (error / power + 1.0e-20);
+        std::cout << "Program " << juce::String (c.name).paddedRight (' ', 10) << juce::String (db, 1) << " dB difference, at most " << worst << " of 32768" << std::endl;
+        check (db < -60.0, juce::String ("the program does the same as in the module: ") + c.name + ", " + juce::String (db, 1) + " dB");
+    }
+}
+
+//==============================================================================
 /** Records a burst, loops it and returns what the looper makes of it. The loop starts to play at "seconds". */
 Buffer loopOf (double rate, const Settings& changes, double hz, double burstLength, double seconds, double after)
 {
@@ -1084,6 +1269,7 @@ std::vector<TestGroup> timePedalTests()
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
              { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
+             { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
@@ -1091,6 +1277,8 @@ std::vector<TestGroup> timePedalTests()
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
              { "Orbita cost", {}, [] (double) { cost (orbita); } },
+             { "Nuvens cost", {}, [] (double) { cost ("nuvens", { { " with many grains", with (echoing, { { "density", 100.0f }, { "texture", 100.0f }, { "pitch", 90.0f } }) },
+                                                                  { " stretching", with (echoing, { { "mode", 1.0f } }) }, { " spectral", with (echoing, { { "mode", 3.0f } }) } }, 4.0); } },
              { "Neblina cost", {}, [] (double) { cost ("neblina", { { " plate", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f } }) },
                                                                     { " room", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f }, { "verb", 1.0f } }) },
                                                                     { " spring", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f }, { "verb", 2.0f } }) } }, 3.0); } },

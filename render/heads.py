@@ -372,7 +372,8 @@ class Lettering:
              "round script": "Norican-Regular.ttf", "sharp script": "Yesteryear-Regular.ttf", "brush script": "KaushanScript-Regular.ttf",
              "plain": "Arimo-Bold.ttf", "sans": "Arimo-Medium.ttf", "heavy": "ArchivoBlack-Regular.ttf", "extended": "Michroma-Regular.ttf", "square": "Square-Black.ttf",
              "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf", "tall": "MedulaOne-Regular.ttf",
-             "rounded": "BrunoAce-Regular.ttf", "hand": "Mansalva-Regular.ttf", "light": "Jost-Regular.ttf", "copperplate": "PinyonScript-Regular.ttf"}
+             "rounded": "BrunoAce-Regular.ttf", "hand": "Mansalva-Regular.ttf", "light": "Jost-Regular.ttf", "copperplate": "PinyonScript-Regular.ttf",
+             "sign": "DDIN-Regular.ttf", "bold sign": "DDIN-Bold.ttf"}
 
     def __init__(self):
         self.loaded = {}

@@ -138,6 +138,12 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::turned:    return { UiAssets::knob_turned_png, UiAssets::knob_turned_pngSize };
             case PedalLayout::KnobStyle::selector:  return { UiAssets::knob_selector_png, UiAssets::knob_selector_pngSize };
             case PedalLayout::KnobStyle::rimmed:    return { UiAssets::knob_rimmed_png, UiAssets::knob_rimmed_pngSize };
+            case PedalLayout::KnobStyle::magenta:   return { UiAssets::knob_magenta_png, UiAssets::knob_magenta_pngSize };
+            case PedalLayout::KnobStyle::teal:      return { UiAssets::knob_teal_png, UiAssets::knob_teal_pngSize };
+            case PedalLayout::KnobStyle::pearl:     return { UiAssets::knob_pearl_png, UiAssets::knob_pearl_pngSize };
+            case PedalLayout::KnobStyle::smallMagenta: return { UiAssets::knob_small_magenta_png, UiAssets::knob_small_magenta_pngSize };
+            case PedalLayout::KnobStyle::smallTeal: return { UiAssets::knob_small_teal_png, UiAssets::knob_small_teal_pngSize };
+            case PedalLayout::KnobStyle::smallPearl: return { UiAssets::knob_small_pearl_png, UiAssets::knob_small_pearl_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
@@ -234,7 +240,7 @@ PaintedSwitch::PaintedSwitch (const MipImage& artwork, juce::Rectangle<int> from
 
 void PaintedSwitch::paintButton (juce::Graphics& g, bool, bool down)
 {
-    if (kind == PedalLayout::Painted::Kind::foot ? down : getToggleState())
+    if (kind == PedalLayout::Painted::Kind::foot || kind == PedalLayout::Painted::Kind::next ? down : getToggleState())
         pictures.draw (g, source, inside (*this, place));
 }
 

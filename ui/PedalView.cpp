@@ -18,6 +18,15 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
         auto knob = std::make_unique<Knob> (art->knob (spec.style.value_or (layout.knobStyle)));
         const auto frame = (knob->frameSize().toFloat() * layout.knobSize).roundToInt();
         add (params, std::move (knob), frame, spec.control, spec.centre);
+
+        if (spec.selector.isEmpty())
+            continue;
+
+        auto& slider = *knobs.back().knob;
+        auto& selector = parameterOf (params, spec.selector);
+        jobs.push_back ({ &slider, { { { &selector, params.getRawParameterValue (selector.getParameterID()), (float) spec.job } } } });
+        // The front does not tell what it does right now.
+        slider.textFromValueFunction = [text = slider.textFromValueFunction, name = selector.getText (selector.convertTo0to1 ((float) spec.job), 0) + ": "] (double value) { return name + text (value); };
     }
 
     for (const auto& spec : layout.faders)
@@ -123,6 +132,9 @@ void PedalView::addPainted (ParameterState& params, const PedalLayout::Painted& 
         return;
     }
 
+    if (spec.kind == PedalLayout::Painted::Kind::next)
+        return addNext (params, std::make_unique<PaintedSwitch> (*pictures, source, place, reach, spec.kind), spec.control);
+
     if (spec.values.empty() && dynamic_cast<juce::AudioParameterChoice*> (&parameterOf (params, spec.control)) != nullptr)
         return add (params, std::make_unique<Selector> (*pictures, source, place, spec.kind == PedalLayout::Painted::Kind::rotary), spec.control);
 
@@ -184,6 +196,24 @@ void PedalView::addChoice (std::unique_ptr<juce::Button> button, Values values)
     };
     addAndMakeVisible (*button);
     choices.push_back ({ std::move (button), std::move (values) });
+}
+
+/** A button that goes through all choices. */
+void PedalView::addNext (ParameterState& params, std::unique_ptr<juce::Button> button, const juce::String& control)
+{
+    auto& parameter = parameterOf (params, control);
+
+    button->setTitle (parameter.getName (64));
+    setTarget (*button, "parameter:" + parameter.getParameterID());
+    button->setClickingTogglesState (false);
+    button->onClick = [this, &parameter]
+    {
+        const auto at = juce::roundToInt (parameter.convertFrom0to1 (parameter.getValue()));
+        turn (parameter, parameter.convertTo0to1 ((float) ((at + 1) % parameter.getNumSteps())));
+        refresh();
+    };
+    addAndMakeVisible (*button);
+    switches.push_back ({ std::move (button), nullptr });
 }
 
 void PedalView::addLight (juce::Point<float> centre, std::function<float()> brightness)
@@ -252,6 +282,9 @@ void PedalView::refresh()
 
     for (auto* fader : faders)
         fader->setLit (on > 0.5f);
+
+    for (auto& item : jobs)
+        item.knob->setVisible (item.values.areSet());
 
     for (auto& item : choices)
         item.button->setToggleState (item.values.areSet(), juce::dontSendNotification);
