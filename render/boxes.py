@@ -536,12 +536,13 @@ def build(spec, m, fonts):
 import dome                                             # these need what is defined above
 import echo
 import envelope
+import ringmod
 import synth
 import treadle
 import vibe
 import wedge
 
 SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES | echo.SHAPES
-PARTS |= dome.PARTS | echo.PARTS | envelope.PARTS | synth.PARTS | wedge.PARTS | vibe.PARTS
-SWITCHES |= dome.SWITCHES | vibe.SWITCHES | echo.SWITCHES | envelope.SWITCHES
+PARTS |= dome.PARTS | echo.PARTS | envelope.PARTS | ringmod.PARTS | synth.PARTS | wedge.PARTS | vibe.PARTS
+SWITCHES |= dome.SWITCHES | vibe.SWITCHES | echo.SWITCHES | envelope.SWITCHES | ringmod.SWITCHES
 KNOBS |= wedge.KNOBS | echo.KNOBS | envelope.KNOBS

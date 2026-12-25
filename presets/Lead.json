@@ -99,6 +99,9 @@
           "values": { "careta_on": 1, "careta_volume": 60, "careta_fuzz": 75, "remoinho_on": 1, "remoinho_volume": 80, "remoinho_intensity": 85, "remoinho_speed": 62, "amp1_marechal_800_2203_gain": 22, "amp1_marechal_800_2203_master": 50, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 50, "amp1_marechal_800_2203_presence": 35, "gate_on": 1, "gate": -60, "output": 8 } },
         { "name": "Prophet In Seven", "genre": "1977 jam band", "board": "miau,amps,neblina",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "miau_on": 1, "miau_mode": 1, "miau_peak": 75, "miau_gain": 58, "miau_range": 0, "miau_drive": 1, "amp1_fenda_dupla_volume": 48, "amp1_fenda_dupla_treble": 55, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "neblina_mix": 15, "neblina_decay": 30, "gate_on": 0, "output": 4 } }
+          "values": { "miau_on": 1, "miau_mode": 1, "miau_peak": 75, "miau_gain": 58, "miau_range": 0, "miau_drive": 1, "amp1_fenda_dupla_volume": 48, "amp1_fenda_dupla_treble": 55, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "neblina_mix": 15, "neblina_decay": 30, "gate_on": 0, "output": 4 } },
+        { "name": "Doorbell Solo", "genre": "1970 heavy metal", "board": "careta,campainha,amps",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
+          "values": { "careta_on": 1, "careta_volume": 60, "careta_fuzz": 80, "campainha_on": 1, "campainha_volume": 48, "campainha_pitch": 8, "campainha_modulation": 50, "campainha_range": 1, "gate_on": 0, "amp1_marechal_800_2203_gain": 68, "output": 4 } }
     ]
 }

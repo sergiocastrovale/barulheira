@@ -623,3 +623,11 @@ miau_range
 miau_drive
 miau_reach
 miau_source
+campainha_on
+campainha_volume
+campainha_pitch
+campainha_modulation
+campainha_range
+campainha_squelch
+campainha_null
+campainha_source

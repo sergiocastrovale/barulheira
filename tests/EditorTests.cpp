@@ -63,7 +63,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
                                                { "dezena", 14 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "neblina", 10 }, { "feitio", 16 } };
 
 /** Choices that a pedal only has in its menu, because the real one has no control for them. */
@@ -1167,6 +1167,34 @@ void collect (const juce::PopupMenu& menu, const juce::String& path, std::map<ju
 
 const auto choicesOf = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
 
+/** The caps go from left to right, and can be taken wherever they are. */
+void sidewaysSliders()
+{
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "campainha" });
+    Editor editor (plugin);
+    auto* pedal = pedalsOf (editor).front();
+    auto count = 0;
+
+    for (auto* child : pedal->getChildren())
+        if (auto* fader = dynamic_cast<barulheira::Fader*> (child))
+        {
+            ++count;
+            std::vector<juce::Point<int>> caps;
+
+            for (const auto value : { 0.0, 50.0, 100.0 })
+            {
+                fader->setValue (value, juce::sendNotificationSync);
+                caps.push_back (fader->getPosition() + fader->capBounds().getCentre());
+                check (pedal->getComponentAt (caps.back()) == fader, fader->getTitle() + " can be taken at " + juce::String (value) + " %");
+            }
+
+            check (caps[1].x > caps[0].x + 40 && caps[2].x > caps[1].x + 40 && caps[0].y == caps[2].y, fader->getTitle() + " goes from left to right");
+        }
+
+    check (count == 3, "three sliders");
+}
+
 /** The tempo at the right end of the bottom row. */
 void tempoRow()
 {
@@ -1646,7 +1674,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 236, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 239, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1726,7 +1754,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 236, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 239, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");
@@ -2225,6 +2253,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         }
     }
     {
+    sidewaysSliders();
         Editor editor (plugin);
         editor.setTunerOpen (true);
         play();

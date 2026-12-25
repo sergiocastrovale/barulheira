@@ -404,9 +404,10 @@ void againstSpice (const juce::String& name, int steps, double limitDb, Process&
     std::vector<double> volts ((size_t) steps);
     auto error = 0.0, power = 0.0;
 
-    for (int i = 2; i < reference.getNumSamples() - 2; ++i)
+    // Both start at rest at sample 0. An oscillator in the circuit would be late if this left out a sample.
+    for (int i = 1; i < reference.getNumSamples() - 2; ++i)
     {
-        const auto in = [&] (int at) { return (double) reference.getSample (0, at); };
+        const auto in = [&] (int at) { return (double) reference.getSample (0, juce::jmax (0, at)); };
 
         for (int k = 0; k < steps; ++k)
         {

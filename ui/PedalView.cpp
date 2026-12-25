@@ -22,7 +22,7 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
 
     for (const auto& spec : layout.faders)
     {
-        auto fader = std::make_unique<Fader> (*art, layout.faderStyle, spec.travel, scale);
+        auto fader = std::make_unique<Fader> (*art, layout.faderStyle, spec.travel, spec.sideways, scale);
         const auto frame = fader->frameSize();
         faders.push_back (fader.get());
         add (params, std::move (fader), frame, spec.control, spec.centre);

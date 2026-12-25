@@ -41,12 +41,13 @@ struct PedalLayout
         juce::Point<float> centre;
     };
 
-    /** A slider that goes up and down, like in a graphic equalizer. */
+    /** A slider that goes up and down, like in a graphic equalizer, or from left to right. */
     struct Fader
     {
         juce::String control;
         juce::Point<float> centre;
-        float travel;                       // of the cap, from the bottom to the top
+        float travel;                       // of the cap, from the lowest value to the highest
+        bool sideways = false;
     };
 
     /** A switch or a light that looks like the one on a real pedal or amp. The enclosure shows it switched off, and a picture of the same
@@ -127,8 +128,8 @@ struct PedalLayout
     std::optional<Treadle> treadle {};
     std::vector<Needle> needles {};
 
-    /** Black, with a light in the cap that is on while the pedal is, or oval and ivory. */
-    enum class FaderStyle { plain, lit, ivory } faderStyle = FaderStyle::plain;
+    /** Black, with a light in the cap that is on while the pedal is, oval and ivory, or a black block. */
+    enum class FaderStyle { plain, lit, ivory, block } faderStyle = FaderStyle::plain;
 
     juce::Rectangle<float> body() const
     {

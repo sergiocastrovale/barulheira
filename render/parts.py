@@ -641,17 +641,19 @@ def furnish(spec, m, fonts):
         else:
             heads.make_nickel_jack(m, j["x"], j["y"], j.get("r", 0.36))
     for f in spec.get("faders", []):
-        slot, half = spec["fader_travel"] / 2 + 0.16, spec.get("slot_width", 0.17) / 2
-        block("Slot", m["hole"], (f["x"] - half, f["y"] - slot, f["x"] + half, f["y"] + slot), TOP - 0.02, TOP + 0.012, 0.35 * half, 0.004)
+        slot, half = spec["fader_travel"] / 2 + spec.get("slot_more", 0.16), spec.get("slot_width", 0.17) / 2
+        across, along = (slot, half) if spec.get("fader_sideways") else (half, slot)
+        block("Slot", m["hole"], (f["x"] - across, f["y"] - along, f["x"] + across, f["y"] + along), TOP - 0.02, TOP + 0.012, 0.35 * half, 0.004)
     return [make_knob(m, style, k["x"], k.get("y", spec.get("knob_y")), radius, fonts) for k in spec["knobs"] for style, radius in [geo.knob_of(spec, k)]]
 
 
 def make_fader(m, x, y, style=None):
     """The cap of a slider: a black block with a ridge, unless the front has a style of its own."""
     if style:
+        import ringmod
         import synth
 
-        return synth.FADERS[style](m, x, y)
+        return (synth.FADERS | ringmod.FADERS)[style](m, x, y)
     root = scene.empty("Fader", (x, y, TOP))
     block("Cap", m["fluted"], around(0, 0, 0.80, 0.46), 0.05, 0.34, 0.05, 0.05, root)
     block("Ridge", m["fluted"], around(0, 0, 0.76, 0.13), 0.30, 0.52, 0.03, 0.04, root)

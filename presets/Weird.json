@@ -51,6 +51,9 @@
           "values": { "amp1_fenda_dupla_volume": 30, "amp1_fenda_dupla_treble": 58, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 28, "orbita_on": 1, "orbita_instrument": 50, "orbita_mode": 6, "orbita_rate": 8, "orbita_intensity": 70, "orbita_echo": 78, "orbita_reverb": 45, "orbita_treble": 66, "orbita_bass": 24, "orbita_level": 1, "gate_on": 1, "gate": -62, "output": 10 } },
         { "name": "Rubber Robot", "genre": "1979 synth funk", "board": "microbio,amps",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "microbio_on": 1, "microbio_trigger": 85, "microbio_sub": 100, "microbio_guitar": 55, "microbio_octave": 60, "microbio_square": 100, "microbio_delay": 0, "microbio_resonance": 95, "microbio_start": 90, "microbio_stop": 15, "microbio_rate": 12, "amp1_fenda_dupla_volume": 46, "amp1_fenda_dupla_treble": 50, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 45, "gate_on": 0, "output": 7 } }
+          "values": { "microbio_on": 1, "microbio_trigger": 85, "microbio_sub": 100, "microbio_guitar": 55, "microbio_octave": 60, "microbio_square": 100, "microbio_delay": 0, "microbio_resonance": 95, "microbio_start": 90, "microbio_stop": 15, "microbio_rate": 12, "amp1_fenda_dupla_volume": 46, "amp1_fenda_dupla_treble": 50, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 45, "gate_on": 0, "output": 7 } },
+        { "name": "Pepper Pot Robot", "genre": "1963 space television", "board": "campainha,amps",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "campainha_on": 1, "campainha_volume": 58, "campainha_pitch": 0, "campainha_modulation": 100, "campainha_range": 0, "amp1_fenda_dupla_volume": 45, "gate_on": 0, "output": 6 } }
     ]
 }

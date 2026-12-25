@@ -101,6 +101,7 @@ SharedArtwork::SharedArtwork()
       faderDark  (load (UiAssets::fader_dark_png,  UiAssets::fader_dark_pngSize)),
       faderLit   (load (UiAssets::fader_lit_png,   UiAssets::fader_lit_pngSize)),
       faderIvory (load (UiAssets::fader_ivory_png, UiAssets::fader_ivory_pngSize)),
+      faderBlock (load (UiAssets::fader_block_png, UiAssets::fader_block_pngSize)),
       ledOff     (load (UiAssets::led_off_png,     UiAssets::led_off_pngSize)),
       ledOn      (load (UiAssets::led_on_png,      UiAssets::led_on_pngSize))
 {
@@ -320,29 +321,34 @@ const MipImage& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle st
     {
         case PedalLayout::FaderStyle::lit:      return lit ? art.faderLit : art.faderDark;
         case PedalLayout::FaderStyle::ivory:    return art.faderIvory;
+        case PedalLayout::FaderStyle::block:    return art.faderBlock;
         case PedalLayout::FaderStyle::plain:    break;
     }
 
     return art.fader;
 }
 
-Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way, float scale)
-    : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
-      dark (cap (art, style, false)), light (cap (art, style, true)), travel (way)
+Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way, bool sideways, float scale)
+    : WithMenu (sideways ? juce::Slider::RotaryHorizontalDrag : juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
+      dark (cap (art, style, false)), light (cap (art, style, true)), travel (way), level (sideways)
 {
     setMouseDragSensitivity (juce::roundToInt (travel * scale));    // the cap stays under the mouse
-    setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
+    setMouseCursor (level ? juce::MouseCursor::LeftRightResizeCursor : juce::MouseCursor::UpDownResizeCursor);
 }
 
 juce::Point<int> Fader::frameSize() const
 {
-    const auto size = halfSize (dark);
-    return { size.x, size.y + juce::roundToInt (travel) };
+    const auto size = halfSize (dark), way = juce::Point<int> (level, ! level) * juce::roundToInt (travel);
+    return size + way;
 }
 
 juce::Rectangle<int> Fader::capBounds()
 {
-    const auto way = (float) (getHeight() - getWidth());
+    const auto way = (float) std::abs (getHeight() - getWidth());
+
+    if (level)
+        return { juce::roundToInt (valueToProportionOfLength (getValue()) * way), 0, getHeight(), getHeight() };
+
     return { 0, juce::roundToInt ((1.0 - valueToProportionOfLength (getValue())) * way), getWidth(), getWidth() };
 }
 
@@ -359,7 +365,8 @@ void Fader::paint (juce::Graphics& g)
 
 bool Fader::hitTest (int x, int y)
 {
-    return std::abs (x - getWidth() / 2) < getWidth() / 4 && y > getWidth() / 6 && y < getHeight() - getWidth() / 6;
+    const auto size = juce::jmin (getWidth(), getHeight()), across = level ? y : x, along = level ? x : y;
+    return std::abs (across - size / 2) < size / 4 && along > size / 6 && along < juce::jmax (getWidth(), getHeight()) - size / 6;
 }
 
 //==============================================================================

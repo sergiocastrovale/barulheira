@@ -36,7 +36,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, faderIvory, ledOff, ledOn;
+    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, faderIvory, faderBlock, ledOff, ledOn;
 
     /** All positions of a knob. Loaded when the first pedal or amp needs it. */
     const MipImage& knob (PedalLayout::KnobStyle);
@@ -131,8 +131,8 @@ private:
 class Fader final : public WithMenu<juce::Slider>
 {
 public:
-    /** travel: way of the cap in unscaled UI pixels. scale: of the panel. */
-    Fader (const SharedArtwork&, PedalLayout::FaderStyle, float travel, float scale);
+    /** travel: way of the cap in unscaled UI pixels. sideways: from left to right instead of up. scale: of the panel. */
+    Fader (const SharedArtwork&, PedalLayout::FaderStyle, float travel, bool sideways, float scale);
 
     juce::Point<int> frameSize() const;
     void setLit (bool);
@@ -146,6 +146,7 @@ private:
 
     const MipImage &dark, &light;
     const float travel;
+    const bool level;
     bool lit = false;
 };
 

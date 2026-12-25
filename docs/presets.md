@@ -198,6 +198,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Comfortable Distance | 1980 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Pelo](pedals/pelo.md), [Coro](pedals/coro.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Automatic Rifle | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Remoinho](pedals/remoinho.md) |
 | Prophet In Seven | 1977 jam band | [Fenda Dupla](amps/fenda_dupla.md) | [Miau](pedals/miau.md), [Neblina](pedals/neblina.md) |
+| Doorbell Solo | 1970 heavy metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Campainha](pedals/campainha.md) |
 
 ## Ambient
 
@@ -221,6 +222,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Bow On Strings | 1969 psychedelic rock | [Voz 30](amps/voz_30.md) | [Torto](pedals/torto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Homesick Astronaut | 1997 alternative rock | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Órbita](pedals/orbita.md) |
 | Fretless Violin | 1980 art rock | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Micróbio](pedals/microbio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Temple Bells | 1972 jazz fusion | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Campainha](pedals/campainha.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Weird
 
@@ -243,6 +245,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Toy Mandolin | folk, experimental | [Fenda Dupla](amps/fenda_dupla.md) | Transpose +12, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
 | Kingston Basement | 1975 dub reggae | [Fenda Dupla](amps/fenda_dupla.md) | [Órbita](pedals/orbita.md) |
 | Rubber Robot | 1979 synth funk | [Fenda Dupla](amps/fenda_dupla.md) | [Micróbio](pedals/microbio.md) |
+| Pepper Pot Robot | 1963 space television | [Fenda Dupla](amps/fenda_dupla.md) | [Campainha](pedals/campainha.md) |
 
 ## Bass
 

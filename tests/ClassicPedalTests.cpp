@@ -5,6 +5,7 @@
 #include "AlicerceCircuit.h"
 #include "BirraCircuit.h"
 #include "BrasaCircuit.h"
+#include "CampainhaCircuit.h"
 #include "CaretaCircuit.h"
 #include "CoroCircuit.h"
 #include "GritoCircuit.h"
@@ -20,6 +21,7 @@ namespace
 using barulheira::AlicerceCircuit;
 using barulheira::BirraCircuit;
 using barulheira::BrasaCircuit;
+using barulheira::CampainhaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::CoroCircuit;
 using barulheira::GritoCircuit;
@@ -712,6 +714,122 @@ void microbioCircuit (double)
                                                         { "sweep",  set ({ 1.0, 0.8, 0.4, 0.0, 0.5, 0.0, 0.8, 0.9, 0.2, 0.3 }), -45.0 }, { "bowed",  set ({ 1.0, 0.0, 0.8, 0.6, 0.3, 0.5, 0.4, 0.1, 0.8, 0.5 }), -35.0 },
                                                         { "bass",   set ({ 1.0, 1.0, 0.0, 0.0, 0.6, 0.0, 0.3, 0.8, 0.1, 0.05 }, true), -49.0 }, { "loud",  set ({ 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.3, 0.2 }), -27.0 } }, 1);
 }
+
+//==============================================================================
+// Pitch stays the same, because two oscillators that were apart once never meet again.
+const Subject campainha { "campainha",
+                          { { "volume", 40.0f }, { "modulation", 100.0f } },
+                          { { "volume", 100.0f }, { "modulation", 60.0f } }, {}, 13.0 };
+/** The guitar alone. What is left between its harmonics are the bells that get past the end of the slider, 83 dB down. */
+const Subject campainhaDry { "campainha", {}, { { "volume", 100.0f }, { "modulation", 0.0f } }, { { 440.0, -80.0 }, { 1318.5, -80.0 }, { 2637.0, -78.0 } }, 13.0 };
+
+/** Levels in dB at these frequencies, of what the circuit makes of a tone. */
+std::vector<double> partialsOf (const CampainhaCircuit::Controls& controls, double hz, double volts, const std::vector<double>& wanted)
+{
+    constexpr auto rate = 384.0e3;
+    constexpr int n = 1 << 18;
+    CampainhaCircuit circuit;
+    circuit.prepare (rate, controls);
+    std::vector<std::complex<double>> sums (wanted.size());
+
+    for (int i = 0; i < 2 * n; ++i)
+    {
+        std::array<double, 4> out {};
+        circuit.process (barulheira::dsp::circuit::Pair (volts * std::sin (juce::MathConstants<double>::twoPi * hz * i / rate))).store (out.data());
+
+        if (i >= n)
+        {
+            // A window that hides what lies more than four steps of 1.5 Hz away.
+            const auto turn = juce::MathConstants<double>::twoPi * (i - n) / n;
+            const auto share = out[0] * (0.35875 - 0.48829 * std::cos (turn) + 0.14128 * std::cos (2.0 * turn) - 0.01168 * std::cos (3.0 * turn)) / 0.35875;
+            for (size_t k = 0; k < wanted.size(); ++k)
+                sums[k] += share * std::polar (2.0 / n, -juce::MathConstants<double>::twoPi * wanted[k] * i / rate);
+        }
+    }
+
+    std::vector<double> levels;
+    for (const auto& s : sums)
+        levels.push_back (toDb (std::abs (s)));
+    return levels;
+}
+
+/** Pitch of the oscillator in Hz, and its volts from top to bottom at test point A. */
+std::pair<double, double> carrierOf (double pitch, bool high)
+{
+    constexpr auto rate = 1536.0e3;
+    CampainhaCircuit circuit;
+    circuit.prepare (rate, { 0.0, pitch, 1.0, high, 0.3, 0.0, CampainhaCircuit::Source::pedal });
+    auto first = 0.0, last = 0.0, before = 0.0, top = 0.0, bottom = 0.0;
+    auto turns = -1;
+
+    for (int i = 0; i < (int) (0.4 * rate); ++i)
+    {
+        circuit.process (barulheira::dsp::circuit::Pair (0.0));
+        const auto now = circuit.getCarrier();
+
+        if (i > (int) (0.15 * rate))
+        {
+            top = juce::jmax (top, now);
+            bottom = juce::jmin (bottom, now);
+
+            if (before < 0.0 && now >= 0.0)
+                (++turns == 0 ? first : last) = i - now / (now - before);
+        }
+
+        before = now;
+    }
+
+    return { turns * rate / (last - first), top - bottom };
+}
+
+void campainhaChecks (double rate)
+{
+    checksFor (campainha, rate);
+    aliasing (campainhaDry, rate);
+    const Listener ears { campainha, rate };
+
+    // The slider divides both signals by 8. With the oscillator away, what is left are the preamp and half of the slider.
+    ears.between (ears.level ({ { "modulation", 0.0f }, { "volume", 100.0f }, { "source", 3.0f } }, 1000.0, -60.0) + 60.0, 14.5, 17.0, "the guitar alone, Volume at 10");
+    // The transistor between the chip and the last op amp closes when the guitar gets quiet.
+    const auto sung = [&] (float squelch, double db) { return ears.level ({ { "squelch", squelch }, { "source", 3.0f } }, 440.0, db); };
+    ears.between (sung (0.0f, -20.0) - sung (0.0f, -40.0), 38.0, 70.0, "tight: 20 dB softer is much softer");
+    ears.between (sung (2.0f, -40.0) - sung (0.0f, -40.0), 9.0, 40.0, "loose: soft notes stay longer");
+}
+
+void campainhaCircuit (double)
+{
+    using C = CampainhaCircuit;
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<C> ("campainha", { { "bell", { 0.50, 0.35, 1.0, true, 0.24, 0.0, G::guitar }, -36.0 }, { "half", { 0.45, 0.70, 0.5, false, 0.24, 0.0, G::guitar }, -46.0 },
+                                           { "shake", { 0.50, 0.00, 1.0, false, 0.24, 0.0, G::guitar }, -50.0 }, { "loud", { 1.00, 0.20, 0.8, true, 0.24, 0.0, G::guitar }, -38.0 },
+                                           { "short", { 0.45, 0.10, 1.0, true, 0.20, 0.0, G::guitar }, -44.0 }, { "leak", { 0.60, 0.60, 1.0, false, 0.30, -0.03, G::guitar }, -46.0 } }, 8);
+
+    // What the simulator finds with the same parts, and what the maker asks for at test point A: 5.5 V from top to bottom.
+    const auto [highest, volts] = carrierOf (1.0, true);
+    checkNear (highest, 3701.0, 2.0, "campainha: Hz at the top of the high range");
+    checkNear (volts, 5.5, 0.05, "campainha: volts at test point A with Pitch at 10");
+    checkNear (carrierOf (0.0, true).first, 339.2, 0.3, "campainha: Hz at the bottom of the high range");
+    checkNear (carrierOf (1.0, false).first, 341.0, 3.0, "campainha: Hz at the top of the low range");
+    checkNear (carrierOf (0.0, false).first, 30.9, 0.2, "campainha: Hz at the bottom of the low range");
+
+    // Only sums and differences come out of the chip: neither the tone that goes in nor the oscillator.
+    const auto carrier = carrierOf (0.35, true).first;
+    const auto ring = partialsOf ({ 0.5, 0.35, 1.0, true, 0.3, 0.0, G::pedal }, 300.0, 0.2, { carrier - 300.0, carrier + 300.0, 300.0, carrier });
+    std::cout << "campainha: difference " << ring[0] << ", sum " << ring[1] << ", tone " << ring[2] << ", oscillator " << ring[3] << " dB" << std::endl;
+    checkNear (ring[0], ring[1], 0.5, "campainha: sum and difference are equally loud");
+    check (ring[2] < ring[0] - 55.0 && ring[3] < ring[0] - 55.0, "campainha: neither the tone nor the oscillator gets through");
+    const auto off = partialsOf ({ 0.5, 0.35, 1.0, true, 0.3, 0.03, G::pedal }, 300.0, 0.2, { carrier - 300.0, carrier });
+    check (off[1] > off[0] - 45.0 && off[1] < off[0] - 20.0, "campainha: with the trimmer a little off the oscillator can be heard");
+
+    // The oscillator is no perfect sine, so there are more pairs of tones. Whatever lies between them would be folded back.
+    std::vector<double> between;
+    for (int k = 1; k <= 30; ++k)
+        between.push_back (k * 613.0 + 71.0);
+    const auto rest = partialsOf ({ 0.5, 0.35, 1.0, true, 0.3, 0.0, G::pedal }, 300.0, 0.2, between);
+    const auto folded = *std::max_element (rest.begin(), rest.end()) - ring[0];
+    std::cout << "aliasing of campainha: " << folded << " dB" << std::endl;
+    check (folded < -75.0, "campainha: aliasing " + juce::String (folded, 1) + " dB");
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -729,5 +847,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Remoinho", rates, remoinhoChecks }, { "Remoinho circuit", {}, remoinhoCircuit }, { "Remoinho cost", {}, [] (double) { cost (remoinho); } },
              { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } },
              { "Alicerce", rates, alicerceChecks }, { "Alicerce circuit", {}, alicerceCircuit }, { "Alicerce cost", {}, [] (double) { cost (alicerce); } },
-             { "Microbio", rates, microbioChecks }, { "Microbio circuit", {}, microbioCircuit }, { "Microbio cost", {}, [] (double) { cost (microbio); } } };
+             { "Microbio", rates, microbioChecks }, { "Microbio circuit", {}, microbioCircuit }, { "Microbio cost", {}, [] (double) { cost (microbio); } },
+             { "Campainha", rates, campainhaChecks }, { "Campainha circuit", {}, campainhaCircuit }, { "Campainha cost", {}, [] (double) { cost (campainha); } } };
 }

@@ -213,6 +213,10 @@ public:
         for (const auto& f : follows)
             m[(size_t) f.node][(size_t) f.source] -= f.factor;
 
+        // Nothing depends on the voltage of ground, which is zero. Left in, it would leave rounding errors where zeros belong.
+        for (auto& row : m)
+            row[(size_t) ground] = 0.0;
+
         replace (ground, ground, ground, 0.0);
         solve (m, n, n + columns);
 
