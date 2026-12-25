@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[27 pedals](#pedals), [16 amps](#amps) and [13 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[232 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[28 pedals](#pedals), [16 amps](#amps) and [13 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[235 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -66,6 +66,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 |---|---|---|
 | **[Aperto](docs/pedals/aperto.md)** | Origin Effects Cali76 Stacked Edition | Two FET-style compressors in a row and a clean boost on separate footswitches, with a three-band EQ |
 | **[Birra](docs/pedals/birra.md)** | Vox V846 wah, or a Cry Baby | The wah: a peak in the mids that a treadle moves, by mouse or with an expression pedal |
+| **[Miau](docs/pedals/miau.md)** | Musitronics Mu-Tron III | Envelope filter: a wah that follows how hard you pluck, up or down |
 | **[Careta](docs/pedals/careta.md)** | Dallas Arbiter Fuzz Face | The fuzz of the 1960s, with silicon or germanium, and with the guitar as a part of it |
 | **[Torto](docs/pedals/torto.md)** | Sola Sound Tone Bender Professional MkII | The fuzz of the first Led Zeppelin records: more gain than Careta, less bass |
 | **[Abismo](docs/pedals/abismo.md)** | Boss OC-2 | One and two octaves down |
@@ -149,7 +150,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 232 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 235 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

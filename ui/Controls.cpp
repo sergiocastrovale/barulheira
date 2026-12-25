@@ -136,6 +136,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::tyre:      return { UiAssets::knob_tyre_png, UiAssets::knob_tyre_pngSize };
             case PedalLayout::KnobStyle::turned:    return { UiAssets::knob_turned_png, UiAssets::knob_turned_pngSize };
             case PedalLayout::KnobStyle::selector:  return { UiAssets::knob_selector_png, UiAssets::knob_selector_pngSize };
+            case PedalLayout::KnobStyle::rimmed:    return { UiAssets::knob_rimmed_png, UiAssets::knob_rimmed_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 

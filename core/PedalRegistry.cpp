@@ -16,6 +16,7 @@
 #include "Feitio.h"
 #include "Ferrugem.h"
 #include "Grito.h"
+#include "Miau.h"
 #include "Microbio.h"
 #include "Neblina.h"
 #include "Noventa.h"
@@ -37,6 +38,7 @@ std::vector<PedalType> everyPedal()
 {
     return { Aperto::type(),
              Birra::type(),
+             Miau::type(),
              Careta::type(),
              Torto::type(),
              Abismo::type(),

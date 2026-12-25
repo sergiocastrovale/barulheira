@@ -8,6 +8,7 @@
 #include "CaretaCircuit.h"
 #include "CoroCircuit.h"
 #include "GritoCircuit.h"
+#include "MiauCircuit.h"
 #include "MicrobioCircuit.h"
 #include "NoventaCircuit.h"
 #include "RemoinhoCircuit.h"
@@ -22,6 +23,7 @@ using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::CoroCircuit;
 using barulheira::GritoCircuit;
+using barulheira::MiauCircuit;
 using barulheira::MicrobioCircuit;
 using barulheira::NoventaCircuit;
 using barulheira::RemoinhoCircuit;
@@ -221,6 +223,62 @@ void birraCircuit (double)
     using G = barulheira::dsp::circuit::GuitarSource;
     circuitAgainstSpice<C> ("birra", { { "heel", { 0.0, C::early, G::guitar }, -62.0 }, { "middle", { 0.5, C::early, G::guitar }, -53.0 }, { "toe", { 1.0, C::early, G::volume6 }, -70.0 }, { "quiet", { 0.3, C::early, G::guitar }, -62.0 },
                                        { "loud", { 0.35, C::early, G::pedal }, -61.0 }, { "buffered", { 0.4, C::buffered, G::guitar }, -52.0 }, { "buffered_loud", { 0.7, C::buffered, G::pedal }, -60.0 } });
+}
+
+//==============================================================================
+const Subject miau { "miau",
+                     { { "gain", 50.0f }, { "peak", 80.0f } },
+                     { { "gain", 100.0f }, { "peak", 100.0f }, { "mode", 2.0f }, { "range", 1.0f } },
+                     { { 440.0, -90.0 }, { 1318.5, -90.0 }, { 2637.0, -90.0 } }, 11.0, 1 };
+
+/** Hz of the filter for a steady tone of this many volts, played for so many seconds, and then silence. */
+double miauAt (const MiauCircuit::Controls& controls, double volts, double seconds, double silence = 0.0)
+{
+    constexpr auto rate = 384.0e3;
+    MiauCircuit circuit;
+    circuit.prepare (rate, controls);
+    for (int i = 0; i < (int) (rate * (seconds + silence)); ++i)
+        circuit.process (barulheira::dsp::circuit::Pair (i < (int) (rate * seconds) ? volts * std::sin (juce::MathConstants<double>::twoPi * 200.0 * i / rate) : 0.0));
+    // The cells and R10, with the capacitors of the range.
+    return (circuit.getLight() + 1.0 / 220.0e3) / (juce::MathConstants<double>::twoPi * (controls.high ? 1.8e-9 : 4.0e-9));
+}
+
+void miauChecks (double rate)
+{
+    checksFor (miau, rate);
+    const Listener ears { miau, rate };
+
+    // The maker's figures: a gain of 0.1 to 40, that is -20 to 32 dB.
+    const auto gain = [&] (float knob) { return ears.level ({ { "mode", 0.0f }, { "range", 1.0f }, { "peak", 0.0f }, { "source", 3.0f }, { "gain", knob } }, 60.0, -70.0) + 70.0; };
+    ears.between (gain (100.0f), 31.0, 33.0, "Gain at 10");
+    ears.between (gain (0.0f), -21.0, -14.0, "Gain at 0");
+
+    // At rest the filter stands at the frequency that the resistors beside the cells give it, 402 and 181 Hz.
+    const auto resting = [&] (float range, double hz) { return ears.level ({ { "range", range }, { "peak", 100.0f }, { "gain", 0.0f }, { "source", 3.0f } }, hz, -70.0) + 70.0; };
+    for (const auto& [range, hz] : { std::pair { 0.0f, 183.0 }, { 1.0f, 408.0 } })
+        check (resting (range, hz) > resting (range, hz * 0.9) + 2.0 && resting (range, hz) > resting (range, hz * 1.1) + 2.0, "at rest it peaks at " + juce::String (hz) + " Hz");
+}
+
+void miauCircuit (double)
+{
+    using C = MiauCircuit;
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<C> ("miau", { { "funk", { 0.40, 0.90, C::bandPass, false, true, 3.9e3, G::guitar }, -42.0 }, { "lead", { 0.50, 0.55, C::highPass, true, false, 3.9e3, G::guitar }, -37.0 },
+                                      { "bass", { 0.45, 0.80, C::lowPass, false, true, 3.9e3, G::guitar }, -53.0 }, { "dirt", { 1.00, 1.00, C::highPass, true, false, 3.9e3, G::guitar }, -44.0 },
+                                      { "soft", { 0.70, 1.00, C::bandPass, true, true, 3.9e3, G::guitar }, -35.0 }, { "short", { 0.45, 1.00, C::lowPass, true, true, 3.9e3, G::guitar }, -39.0 } });
+
+    const auto between = [] (double value, double low, double high, const juce::String& what) { check (value >= low && value <= high, what + ": " + juce::String (value) + " Hz"); };
+    const auto up = [] (double knob, bool high = true, double sense = 3.9e3) { return C::Controls { knob, 0.5, C::bandPass, high, true, sense, G::pedal }; };
+    auto down = up (0.5);
+    down.up = false;
+    // The maker's figure: 1.5 mV, or 2.1 mV of peak, are enough for the effect.
+    between (miauAt (up (1.0), 0.0021, 1.5), 2000.0, 7200.0, "Gain at 10 with the least signal");
+    between (miauAt (up (1.0), 0.1, 1.0), 7000.0, 7300.0, "the top of the high range");
+    between (miauAt (up (1.0, false), 0.1, 1.0), 3100.0, 3300.0, "the top of the low range");
+    between (miauAt (down, 0.001, 1.0), 7000.0, 7300.0, "Down starts at the top");
+    between (miauAt (down, 0.3, 1.5), 402.0, 620.0, "Down ends at the bottom");
+    between (miauAt (up (0.6), 0.2, 0.5, 0.1), 2500.0, 3700.0, "a tenth of a second after the note, about an octave lower");
+    between (miauAt (up (0.6), 0.2, 0.5, 0.45), 700.0, 1000.0, "half a second after the note");
 }
 
 //==============================================================================
@@ -666,6 +724,7 @@ std::vector<TestGroup> classicPedalTests()
              { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },
              { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } },
              { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } },
+             { "Miau", rates, miauChecks }, { "Miau circuit", {}, miauCircuit }, { "Miau cost", {}, [] (double) { cost (miau); } },
              { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } },
              { "Remoinho", rates, remoinhoChecks }, { "Remoinho circuit", {}, remoinhoCircuit }, { "Remoinho cost", {}, [] (double) { cost (remoinho); } },
              { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } },

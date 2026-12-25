@@ -615,3 +615,11 @@ microbio_rate
 microbio_trimmer
 microbio_version
 microbio_source
+miau_on
+miau_mode
+miau_peak
+miau_gain
+miau_range
+miau_drive
+miau_reach
+miau_source

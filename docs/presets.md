@@ -121,6 +121,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Reggae Rock | reggae rock | [Marechal 800-2205](amps/marechal_800_2205.md) | [Aperto](pedals/aperto.md) |
 | Low Rider Groove | stoner rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Ferrugem](pedals/ferrugem.md) |
 | Half Step Down | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | Transpose -1 |
+| Clavinet Hands | 1973 funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Miau](pedals/miau.md) |
 
 ## Heavy
 
@@ -196,6 +197,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Eruptive Youth | 1978 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Noventa](pedals/noventa.md), [Neblina](pedals/neblina.md) |
 | Comfortable Distance | 1980 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Pelo](pedals/pelo.md), [Coro](pedals/coro.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Automatic Rifle | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Remoinho](pedals/remoinho.md) |
+| Prophet In Seven | 1977 jam band | [Fenda Dupla](amps/fenda_dupla.md) | [Miau](pedals/miau.md), [Neblina](pedals/neblina.md) |
 
 ## Ambient
 
@@ -260,6 +262,7 @@ For bass guitar.
 | Straight To The Desk | modern rock bass |  | [Aperto](pedals/aperto.md), [Alicerce](pedals/alicerce.md) |
 | Grudge On Four Strings | 1990s alternative metal bass, picked |  | [Alicerce](pedals/alicerce.md) |
 | Twelve Foot Pedals | 1977 progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Micróbio](pedals/microbio.md) |
+| Star Shaped Bass | 1976 space funk | [Feiticeiro 002](amps/feiticeiro_002.md) | [Miau](pedals/miau.md) |
 
 ## Pedals Only
 

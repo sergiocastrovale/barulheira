@@ -96,6 +96,9 @@
           "values": { "pelo_on": 1, "pelo_sustain": 66, "pelo_tone": 44, "pelo_volume": 24, "pelo_mids_on": 1, "pelo_mids": 4, "pelo_freq": 800, "coro_on": 1, "coro_rate": 12, "coro_depth": 65, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_middle": 68, "amp1_fenda_dupla_treble": 48, "amp1_fenda_dupla_reverb": 14, "saudade_on": 1, "saudade_delay": 68, "saudade_blend": 28, "saudade_feedback": 38, "neblina_on": 1, "neblina_decay": 45, "neblina_mix": 20, "gate_on": 1, "gate": -60, "output": 0 } },
         { "name": "Automatic Rifle", "genre": "1970 psychedelic blues rock", "board": "careta,remoinho,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "careta_on": 1, "careta_volume": 60, "careta_fuzz": 75, "remoinho_on": 1, "remoinho_volume": 80, "remoinho_intensity": 85, "remoinho_speed": 62, "amp1_marechal_800_2203_gain": 22, "amp1_marechal_800_2203_master": 50, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 50, "amp1_marechal_800_2203_presence": 35, "gate_on": 1, "gate": -60, "output": 8 } }
+          "values": { "careta_on": 1, "careta_volume": 60, "careta_fuzz": 75, "remoinho_on": 1, "remoinho_volume": 80, "remoinho_intensity": 85, "remoinho_speed": 62, "amp1_marechal_800_2203_gain": 22, "amp1_marechal_800_2203_master": 50, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 50, "amp1_marechal_800_2203_presence": 35, "gate_on": 1, "gate": -60, "output": 8 } },
+        { "name": "Prophet In Seven", "genre": "1977 jam band", "board": "miau,amps,neblina",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "miau_on": 1, "miau_mode": 1, "miau_peak": 75, "miau_gain": 58, "miau_range": 0, "miau_drive": 1, "amp1_fenda_dupla_volume": 48, "amp1_fenda_dupla_treble": 55, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "neblina_mix": 15, "neblina_decay": 30, "gate_on": 0, "output": 4 } }
     ]
 }
