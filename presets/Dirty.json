@@ -90,6 +90,9 @@
           "values": { "brasa_on": 1, "brasa_tone": 38, "brasa_level": 70, "brasa_dist": 72, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_treble": 45, "amp1_fenda_dupla_middle": 65, "amp1_fenda_dupla_bass": 42, "amp1_lowcut": 80, "gate_on": 1, "gate": -58, "output": 5 } },
         { "name": "Band of Travellers", "genre": "1970 psychedelic blues rock", "board": "careta,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "careta_on": 1, "careta_volume": 88, "careta_fuzz": 100, "amp1_marechal_800_2203_gain": 18, "amp1_marechal_800_2203_master": 56, "amp1_marechal_800_2203_bass": 55, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 45, "amp1_marechal_800_2203_presence": 30, "gate_on": 1, "gate": -60, "output": 7 } }
+          "values": { "careta_on": 1, "careta_volume": 88, "careta_fuzz": 100, "amp1_marechal_800_2203_gain": 18, "amp1_marechal_800_2203_master": 56, "amp1_marechal_800_2203_bass": 55, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 45, "amp1_marechal_800_2203_presence": 30, "gate_on": 1, "gate": -60, "output": 7 } },
+        { "name": "First Airship", "genre": "1969 hard rock", "board": "torto,amps",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
+          "values": { "torto_on": 1, "torto_level": 80, "torto_attack": 75, "amp1_marechal_800_2203_gain": 20, "amp1_marechal_800_2203_master": 52, "amp1_marechal_800_2203_bass": 60, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 50, "gate_on": 1, "gate": -60, "output": 2 } }
     ]
 }

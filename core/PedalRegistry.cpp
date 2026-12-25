@@ -18,6 +18,7 @@
 #include "Quimera.h"
 #include "Saudade.h"
 #include "Serra.h"
+#include "Torto.h"
 #include "Turbina.h"
 
 namespace barulheira
@@ -29,6 +30,7 @@ std::vector<PedalType> everyPedal()
 {
     return { Aperto::type(),
              Careta::type(),
+             Torto::type(),
              Abismo::type(),
              Crista::type(),
              Grito::type(),

@@ -559,3 +559,7 @@ careta_volume
 careta_fuzz
 careta_version
 careta_source
+torto_on
+torto_level
+torto_attack
+torto_source

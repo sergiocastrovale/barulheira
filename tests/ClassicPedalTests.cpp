@@ -6,6 +6,7 @@
 #include "CaretaCircuit.h"
 #include "GritoCircuit.h"
 #include "SerraCircuit.h"
+#include "TortoCircuit.h"
 
 namespace
 {
@@ -13,6 +14,7 @@ using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::GritoCircuit;
 using barulheira::SerraCircuit;
+using barulheira::TortoCircuit;
 
 //==============================================================================
 const Subject grito { "grito",
@@ -133,6 +135,35 @@ void caretaCircuit (double)
     circuitAgainstSpice<C> ("careta", { { "silicon", { 1.0, 1.0, C::silicon, G::guitar }, -41.0 }, { "pedal", { 0.7, 0.3, C::silicon, G::pedal }, -58.0 }, { "germanium", { 1.0, 1.0, C::germanium, G::guitar }, -55.0 },
                                         { "half", { 0.6, 0.5, C::germanium, G::guitar }, -68.0 }, { "clean", { 1.0, 1.0, C::germanium, G::volume6 }, -53.0 }, { "quiet", { 0.8, 0.9, C::germanium, G::guitar }, -64.0 } });
 }
+
+//==============================================================================
+const Subject torto { "torto",
+                      { { "level", 80.0f }, { "attack", 80.0f } },
+                      { { "level", 100.0f }, { "attack", 100.0f } },
+                      { { 440.0, -80.0 }, { 1318.5, -75.0 }, { 2637.0, -70.0 } }, 18.0, 1, -40.0 };
+
+void tortoChecks (double rate)
+{
+    checksFor (torto, rate);
+    const Listener ears { torto, rate };
+
+    enum Source { guitar, volume8, volume6, pedal };
+    const auto level = [&] (int source, float attack, double hz)
+    {
+        return ears.level ({ { "source", (float) source }, { "attack", attack } }, hz, -110.0);
+    };
+    ears.between (level (guitar, 100.0f, 1000.0) - level (guitar, 0.0f, 1000.0), 18.0, 23.0, "Attack adds");
+    // Known, as with a Fuzz Face: it loads the guitar, and the capacitor behind the input takes highs from its pickup.
+    ears.between (level (pedal, 100.0f, 3000.0) - level (guitar, 100.0f, 3000.0), 18.0, 24.0, "a pedal in front brightens it by");
+    ears.between (level (guitar, 100.0f, 400.0) - level (volume6, 100.0f, 400.0), 21.0, 28.0, "the volume of the guitar cleans it up");
+}
+
+void tortoCircuit (double)
+{
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<TortoCircuit> ("torto", { { "full", { 1.0, 1.0, G::guitar }, -42.0 }, { "half", { 0.6, 0.5, G::guitar }, -47.0 }, { "clean", { 1.0, 0.0, G::volume6 }, -58.0 },
+                                                  { "quiet", { 0.8, 0.9, G::guitar }, -56.0 }, { "pedal", { 0.7, 0.8, G::pedal }, -45.0 } });
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -142,5 +173,6 @@ std::vector<TestGroup> classicPedalTests()
     return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } },
              { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } },
              { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } },
-             { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } } };
+             { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },
+             { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } } };
 }

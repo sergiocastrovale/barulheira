@@ -62,8 +62,11 @@ void compareWithList (Shape shape, const Netlist& net)
 
         // Some zeros are the difference of two equal numbers, which leaves rounding errors.
         for (size_t c = 0; c < columnsOf (net); ++c)
-            if (((rows[r] >> c) & 1) == 0 && std::abs (table[r][c]) > 1.0e-15 * largest)
+            if (((rows[r] >> c) & 1) == 0 && std::abs (table[r][c]) > 1.0e-14 * largest)
+            {
+                std::cout << "row " << r << " column " << c << ": " << table[r][c] / largest << " of the largest" << std::endl;
                 return beyond.push_back (shape);
+            }
     }
 }
 

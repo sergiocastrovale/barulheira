@@ -447,8 +447,10 @@ def build(spec, m, fonts):
     return kit.furnish(spec, m, fonts)
 
 
-import dome                                             # needs what is defined above
+import dome                                             # these need what is defined above
+import wedge
 
-SHAPES |= dome.SHAPES
-PARTS |= dome.PARTS
+SHAPES |= dome.SHAPES | wedge.SHAPES
+PARTS |= dome.PARTS | wedge.PARTS
 SWITCHES |= dome.SWITCHES
+KNOBS |= wedge.KNOBS

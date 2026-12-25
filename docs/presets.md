@@ -84,6 +84,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Desert Highway | desert rock | [Sem Igual 30](amps/sem_igual_30.md) | [Ferrugem](pedals/ferrugem.md) |
 | Smells Like Rain | grunge | [Fenda Dupla](amps/fenda_dupla.md) | [Brasa](pedals/brasa.md) |
 | Band of Travellers | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md) |
+| First Airship | 1969 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Torto](pedals/torto.md) |
 
 ## Rhythm
 
@@ -207,6 +208,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Vapour Trail Chords | shoegaze | [Fenda Vibrante](amps/fenda_vibrante.md) | [Fado](pedals/fado.md), [Turbina](pedals/turbina.md), [Neblina](pedals/neblina.md) |
 | Sunken Cathedral | ambient | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md), [Neblina](pedals/neblina.md) |
 | Baritone Dusk | cinematic, ambient | [Fenda Vibrante](amps/fenda_vibrante.md) | Transpose -5, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Bow On Strings | 1969 psychedelic rock | [Voz 30](amps/voz_30.md) | [Torto](pedals/torto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Weird
 

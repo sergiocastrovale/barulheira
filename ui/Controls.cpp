@@ -130,6 +130,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::ribbed:    return { UiAssets::knob_ribbed_png, UiAssets::knob_ribbed_pngSize };
             case PedalLayout::KnobStyle::peg:       return { UiAssets::knob_peg_png, UiAssets::knob_peg_pngSize };
             case PedalLayout::KnobStyle::hat:       return { UiAssets::knob_hat_png, UiAssets::knob_hat_pngSize };
+            case PedalLayout::KnobStyle::beak:      return { UiAssets::knob_beak_png, UiAssets::knob_beak_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
