@@ -1,0 +1,50 @@
+{
+  "class": "Serra",
+  "shape": "compact",
+  "width": 7.93,
+  "height": 14.83,
+  "body": {
+    "line": [[7.52, 0.0], [2.05, 0.0], [1.95, 0.55], [-6.86, -1.35]],
+    "width": 7.72, "base": 4.1, "corner": 0.26, "soft": 0.13, "crease": 0.10,
+    "color": [0.0055, 0.0055, 0.0065], "roughness": 0.30, "coat": 0.45, "wear": 0.12, "under": [0.35, 0.35, 0.34]
+  },
+  "planes": { "lid": { "y": -7.06, "z": -0.30, "angle": 9.3 } },
+  "print": [0.84, 0.245, 0.010],
+  "knob_style": "peg",
+  "knob_radius": 0.76,
+  "label_font": "sans",
+  "label_size": 0.66,
+  "label_dy": -1.34,
+  "scale": { "kind": "dots", "gap": 0.20, "size": 0.095, "at": [0, 5, 10], "gaps": { "5": 0.42 } },
+  "knobs": [
+    { "id": "level", "label": "LEVEL", "x": -2.80, "y": 5.09 },
+    { "id": "low", "label": "", "x": -0.935, "y": 5.09 },
+    { "id": "high", "label": "", "x": 0.935, "y": 5.09 },
+    { "id": "dist", "label": "DIST.", "x": 2.80, "y": 5.09 }
+  ],
+  "switches": [
+    { "id": "on", "kind": "lid", "x": 0.0, "y": -2.3, "plane": "lid", "area": [-4.3, -8.4, 4.3, 2.75], "mockup": false,
+      "box": [-3.965, -7.06, 3.965, 2.39], "hinge": 1.6,
+      "body": { "base": 1.0, "corner": 0.26, "soft": 0.14, "color": [0.0055, 0.0055, 0.0065], "roughness": 0.30, "coat": 0.45, "wear": 0.20, "seed": 3.0, "under": [0.42, 0.42, 0.42] },
+      "pad": [-3.56, -6.54, 3.66, -1.88],
+      "emblem": { "y": -3.05, "bold": 0.02, "spacing": 0.96, "frame": [-2.64, -3.57, -1.62, -2.54],
+                  "words": [["c", -2.13, 1.12, "square", 1.0], ["CHEFE", 0.72, 1.38, "square", 0.93]] },
+      "print": [
+        ["OUTPUT", -1.757, 1.64, 0.55, { "font": "plain", "spacing": 1.04 }],
+        ["INPUT", 2.07, 1.67, 0.55, { "font": "plain", "spacing": 1.04 }],
+        ["Heavy Metal", 0.0, -0.50, 0.965, { "font": "rounded", "bold": 0.013 }],
+        ["SERRA-2", 3.17, -1.27, 0.70, { "font": "rounded", "bold": 0.008, "align": "RIGHT" }]
+      ],
+      "arrows": [[-3.63, 1.62, 0.68], [2.95, 1.67, 0.68]] },
+    { "id": "light", "kind": "bulb", "x": 0.0, "y": 6.62, "r": 0.19, "color": [1.0, 0.018, 0.010], "area": [-0.75, 6.0, 0.75, 7.15] }
+  ],
+  "front": [
+    { "part": "side_screw", "side": -1, "y": 1.75, "z": 0.55 },
+    { "part": "side_screw", "side": 1, "y": 1.75, "z": 0.55 },
+    { "part": "side_jack", "side": -1, "y": 1.25, "z": -0.85, "r": 0.46 },
+    { "part": "side_jack", "side": 1, "y": 1.25, "z": -0.85, "r": 0.46 },
+    { "part": "thumb_screw", "x": 0.10, "y": -7.0, "z": -1.05, "r": 0.60 },
+    { "part": "prints", "words": [["CHECK", 0.0, 7.12, 0.42, { "font": "sans", "spacing": 1.04 }], ["L", -1.45, 3.79, 0.43, { "font": "sans" }], ["COLOR MIX", -0.04, 3.79, 0.43, { "font": "sans", "spacing": 1.04 }], ["H", 1.42, 3.79, 0.43, { "font": "sans" }]],
+      "lines": [[-1.50, 3.53, 1.46, 3.53, 0.075], [-1.4625, 3.53, -1.4625, 3.66, 0.075], [1.4225, 3.53, 1.4225, 3.66, 0.075]] }
+  ]
+}

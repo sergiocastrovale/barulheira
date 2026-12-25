@@ -150,6 +150,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Two Steps Lower | metalcore | [Helena 5150-3](amps/helena_5150_3.md) | Transpose -4, [Crista](pedals/crista.md) |
 | Six Strings Play Seven | djent | [Ervilha 5150](amps/ervilha_5150.md) | Transpose -5, [Crista](pedals/crista.md) |
 | Tightened Screws | metal | [Ervilha 5150](amps/ervilha_5150.md) | [Grito](pedals/grito.md) |
+| Left Hand Saw | Swedish death metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Serra](pedals/serra.md) |
 
 ## Lead
 
@@ -183,6 +184,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Prog Ballad Solo | progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Flood Warning | texas blues | [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
 | Orange Sunrise | instrumental rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Brasa](pedals/brasa.md), [Saudade](pedals/saudade.md) |
+| Turned Away | 1980s arena rock | [Fenda Dupla](amps/fenda_dupla.md) | [Serra](pedals/serra.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Ambient
 

@@ -549,3 +549,8 @@ brasa_on
 brasa_tone
 brasa_level
 brasa_dist
+serra_on
+serra_level
+serra_low
+serra_high
+serra_dist

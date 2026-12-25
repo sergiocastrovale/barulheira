@@ -96,6 +96,9 @@
           "values": { "transpose": -5, "crista_on": 1, "crista_gain": 5, "crista_level": 58, "crista_tone": 64, "amp1_ervilha_5150_lead": 44, "amp1_ervilha_5150_low": 46, "amp1_ervilha_5150_middle": 50, "amp1_ervilha_5150_high": 62, "amp1_ervilha_5150_lead_post": 58, "amp1_ervilha_5150_resonance": 52, "amp1_ervilha_5150_presence": 62, "amp1_lowcut": 85, "gate_on": 1, "gate": -50, "output": 3.5 } },
         { "name": "Tightened Screws", "genre": "metal", "board": "grito,amps",
           "amps": [{ "amp": "ervilha_5150", "cab": "v30_4x12" }],
-          "values": { "grito_on": 1, "grito_drive": 0, "grito_tone": 55, "grito_level": 85, "amp1_ervilha_5150_lead": 52, "amp1_ervilha_5150_low": 58, "amp1_ervilha_5150_middle": 48, "amp1_ervilha_5150_high": 58, "amp1_ervilha_5150_lead_post": 36, "amp1_ervilha_5150_resonance": 62, "amp1_ervilha_5150_presence": 55, "amp1_lowcut": 75, "gate_on": 1, "gate": -50, "doubler_on": 1, "doubler": 14, "output": 8.5 } }
+          "values": { "grito_on": 1, "grito_drive": 0, "grito_tone": 55, "grito_level": 85, "amp1_ervilha_5150_lead": 52, "amp1_ervilha_5150_low": 58, "amp1_ervilha_5150_middle": 48, "amp1_ervilha_5150_high": 58, "amp1_ervilha_5150_lead_post": 36, "amp1_ervilha_5150_resonance": 62, "amp1_ervilha_5150_presence": 55, "amp1_lowcut": 75, "gate_on": 1, "gate": -50, "doubler_on": 1, "doubler": 14, "output": 8.5 } },
+        { "name": "Left Hand Saw", "genre": "Swedish death metal", "board": "serra,amps",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "v30_4x12" }],
+          "values": { "serra_on": 1, "serra_level": 62, "serra_low": 100, "serra_high": 100, "serra_dist": 100, "amp1_marechal_800_2203_gain": 22, "amp1_marechal_800_2203_master": 40, "amp1_marechal_800_2203_bass": 42, "amp1_marechal_800_2203_middle": 55, "amp1_marechal_800_2203_treble": 52, "amp1_marechal_800_2203_presence": 40, "amp1_lowcut": 70, "gate_on": 1, "gate": -52, "output": 0 } }
     ]
 }

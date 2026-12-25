@@ -309,7 +309,28 @@ def make_ribbed_knob(m, x, y, r, turn=0.5):
     return root
 
 
-KNOBS = {"grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
+def make_peg_knob(m, x, y, r, turn=0.5):
+    """Slim and black, a little wider at its foot, with a finely milled ring and an orange cap. A slot in the cap points."""
+    root, still = mounted(m, x, y, 0.72)
+    orange = enamel({"color": (0.95, 0.255, 0.002), "roughness": 0.24, "coat": 0.5, "peel": 0.0})
+    neck, top, cap = 0.88 * r, 1.42, 0.83 * r
+    body = [(0.96 * r, 0.10), (r, 0.14), (0.995 * r, 0.30), (neck + 0.01, 1.14), (neck - 0.015, 1.155), (neck - 0.015, 1.17), (neck, 1.18), (neck, 1.36), (neck - 0.02, 1.38), (cap - 0.01, 1.385)]
+
+    def milled(angle, i):
+        return 1.0 - 0.022 * (0.5 + 0.5 * math.cos(84 * angle)) if i in (6, 7) else 1.0
+
+    disc("Body", body + [(0.0, 1.385)], m["black"], root, shape=milled, segments=1008)
+    dome = [(cap, 1.37), (cap, top)] + [(cap - 0.13 + 0.13 * math.cos(math.radians(a)), top + 0.11 * math.sin(math.radians(a))) for a in range(10, 91, 10)] + [(0.4 * cap, top + 0.125), (0.0, top + 0.13)]
+    disc("Cap", dome, orange, root, segments=192)
+    over = 0.006
+    slot = [(0.30 * cap, top + 0.128 + over), (0.55 * cap, top + 0.121 + over), (cap - 0.13, top + 0.112 + over)] + [(cap - 0.13 + (0.13 + over) * math.cos(math.radians(a)), top + (0.11 + over) * math.sin(math.radians(a))) for a in range(75, -1, -15)] + [(cap + over, 1.38)]
+    stripe(m["hole"], slot, 0.085, root)
+    stripe(orange, [(neck + 0.012 + over, 1.13), (0.995 * r + over, 0.32)], 0.06, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+KNOBS = {"peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
 
 
 def make_plate_switch(m, s, down):

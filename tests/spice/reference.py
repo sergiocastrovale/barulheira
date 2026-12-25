@@ -30,17 +30,17 @@ Rx x 0 {leak:.4e}
 Dh x h DCL
 Vh vp h {room}
 Dl l x DCL
-Vl l vn {room}
+Vl l vn {below}
 Eo y 0 x 0 1
 Ro y o 100
 .model DCL D(IS=8e-16)
 .ends"""
 
 
-def opamp(name, bandwidth, slew, room):
-    """bandwidth in Hz, slew in volts per second, room in volts between supply and the clamping diode."""
+def opamp(name, bandwidth, slew, room, below=None):
+    """bandwidth in Hz, slew in volts per second, room in volts between supply and the clamping diode, below: the same at the lower end."""
     gm = 2 * math.pi * bandwidth * 100e-12
-    return OPAMP.format(name=name, amps=slew * 100e-12, gm=gm, leak=2e5 / gm, room=room)
+    return OPAMP.format(name=name, amps=slew * 100e-12, gm=gm, leak=2e5 / gm, room=room, below=room if below is None else below)
 
 
 PLUCK = "{a}*(1-exp(-V(clk)*900))*exp(-V(clk)*{d})*(sin({w}*V(clk))+0.6*sin(2*{w}*V(clk))+0.35*sin(3*{w}*V(clk))+0.2*sin(5*{w}*V(clk)))"

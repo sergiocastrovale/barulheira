@@ -12,6 +12,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
 | [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
+| [serra.md](serra.md) | Serra | Boss HM-2 (made in Japan) | Very good: factory drawing, checked against two others, differences noted. The filters and their range match what others calculated and measured. The taper of the Distortion knob is ours |
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
 | [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
@@ -32,7 +33,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
+These apply to Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

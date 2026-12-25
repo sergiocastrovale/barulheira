@@ -16,6 +16,7 @@
 #include "Pelo.h"
 #include "Quimera.h"
 #include "Saudade.h"
+#include "Serra.h"
 #include "Turbina.h"
 
 namespace barulheira
@@ -33,6 +34,7 @@ std::vector<PedalType> everyPedal()
              Fado::type(),
              Brasa::type(),
              Ferrugem::type(),
+             Serra::type(),
              Bruto::type(),
              Pelo::type(),
              Dezena::type(),

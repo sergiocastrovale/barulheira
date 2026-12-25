@@ -4,11 +4,13 @@
 
 #include "BrasaCircuit.h"
 #include "GritoCircuit.h"
+#include "SerraCircuit.h"
 
 namespace
 {
 using barulheira::BrasaCircuit;
 using barulheira::GritoCircuit;
+using barulheira::SerraCircuit;
 
 //==============================================================================
 const Subject grito { "grito",
@@ -61,6 +63,36 @@ void brasaCircuit (double)
     circuitAgainstSpice<BrasaCircuit> ("brasa", { { "guitar", { 0.5, 0.5, 0.6 }, -50.0 }, { "full",  { 1.0, 1.0, 1.0 }, -43.0 }, { "low",  { 0.6, 0.7, 0.0 }, -54.0 },
                                                   { "quiet",  { 0.3, 0.5, 0.8 }, -62.0 }, { "bass",  { 0.0, 0.6, 0.4 }, -50.0 } });
 }
+
+//==============================================================================
+const Subject serra { "serra",
+                      { { "level", 75.0f }, { "low", 60.0f }, { "high", 60.0f }, { "dist", 60.0f } },
+                      { { "level", 100.0f }, { "low", 100.0f }, { "high", 100.0f }, { "dist", 100.0f } },
+                      { { 440.0, -84.0 }, { 1318.5, -82.0 }, { 2637.0, -72.0 } }, 18.0, 1, -49.0 };
+
+void serraChecks (double rate)
+{
+    checksFor (serra, rate);
+    const Listener ears { serra, rate };
+
+    // Known from others: +-20 dB at about 88 and 1000 Hz. All three gyrators have a Q of 3.7.
+    const Settings gentle { { "low", 50.0f }, { "high", 50.0f }, { "dist", 0.0f } };
+    const auto level = [&] (const Settings& changes, double hz) { return ears.level (with (gentle, changes), hz, -90.0); };
+    const auto change = [&] (const char* knob, float at, double hz) { return level ({ { knob, at } }, hz) - level ({}, hz); };
+    ears.between (change ("low", 100.0f, 87.0), 18.0, 21.5, "Low lifts 87 Hz by");
+    ears.between (change ("low", 0.0f, 87.0), -21.5, -18.0, "Low takes from 87 Hz");
+    ears.between (change ("low", 100.0f, 400.0), -1.5, 1.5, "Low leaves 400 Hz alone");
+    ears.between (change ("high", 100.0f, 958.0), 18.5, 23.0, "High lifts 958 Hz by");
+    ears.between (change ("high", 100.0f, 1278.0), 18.5, 23.0, "High lifts 1278 Hz by");
+    ears.between (change ("high", 100.0f, 87.0), -1.5, 1.5, "High leaves 87 Hz alone");
+    ears.between (level ({ { "dist", 100.0f } }, 1000.0) - level ({}, 1000.0), 30.0, 38.0, "Distortion adds");
+}
+
+void serraCircuit (double)
+{
+    circuitAgainstSpice<SerraCircuit> ("serra", { { "guitar", { 0.5, 0.5, 0.6, 0.5 }, -56.0 }, { "full",  { 1.0, 1.0, 1.0, 1.0 }, -44.0 }, { "low",  { 0.3, 0.7, 0.7, 0.0 }, -55.0 },
+                                                  { "quiet",  { 0.7, 0.2, 0.5, 0.8 }, -59.0 }, { "bass",  { 0.8, 0.0, 0.6, 0.3 }, -55.0 } });
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -68,5 +100,6 @@ std::vector<TestGroup> classicPedalTests()
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
     return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } },
-             { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } } };
+             { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } },
+             { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } } };
 }
