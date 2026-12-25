@@ -86,7 +86,7 @@ Plugin::Plugin (juce::File presetFolder)
 {
     params.state.setProperty (property::version, 1, nullptr);
     setEchoesRingOn (true);
-    setBoard (Board::withAmps (Board::everyPedal()), AmpRig::ofNewProject());
+    setBoard ({ AmpRig::id }, AmpRig::ofNewProject());
     presets.setCurrentByPath (Presets::defaultName);
     params.addParameterListener ("transpose", this);
 }
@@ -296,8 +296,7 @@ void Plugin::writeBoardToState()
 
 void Plugin::readBoardFromState()
 {
-    const auto saved = params.state.getPropertyPointer (property::board);
-    auto ids = saved != nullptr ? juce::StringArray::fromTokens (saved->toString(), ",", {}) : Board::everyPedal();
+    const auto ids = juce::StringArray::fromTokens (params.state[property::board].toString(), ",", {});
     AmpRig::Choices choices;        // a project from before there were amps has none
 
     for (int slot = 0; slot < AmpRig::slots; ++slot)

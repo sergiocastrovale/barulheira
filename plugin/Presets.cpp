@@ -26,7 +26,7 @@ const std::vector<FactoryPreset>& factoryPresets()
 {
     static const auto presets = []
     {
-        std::vector<FactoryPreset> found { { {}, Presets::defaultName, {}, Board::withAmps (Board::everyPedal()), {}, AmpRig::ofNewProject() } };
+        std::vector<FactoryPreset> found { { {}, Presets::defaultName, {}, { AmpRig::id }, {}, AmpRig::ofNewProject() } };
 
         for (int i = 0; i < PresetAssets::namedResourceListSize; ++i)
         {

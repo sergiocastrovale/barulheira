@@ -123,6 +123,10 @@ Every cabinet has [two microphones](docs/cabs/README.md#two-microphones) that ca
 
 ## How to use it
 
+### Pedals on the board
+
+A new project has an amp and no pedals. The + in the row at the bottom adds one, switched on, where it usually stands in the signal. The large view shows only the pedals that are on. One that you switch off stays in the row, dark, with its place and its knobs: a click there brings it back. Drag the icons to change the order.
+
 ### One or two amps
 
 One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 9 to 18 % of a processor core. Without a signal most of them stop after half a minute and take almost nothing. Those with a tremolo or a chorus go on.

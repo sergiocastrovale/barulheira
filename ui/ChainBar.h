@@ -11,7 +11,8 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
 /** The whole signal path as a row of icons, the same on every page, and the only place to change the order.
 
     A click on an icon switches it, dragging moves it, + adds something. The icon under the mouse also has
-    an eye, which goes to the real thing, and an x, which removes it. The amps stand together in a frame and
+    an x, which removes it, and an eye, which goes to the real thing. A pedal that is off has no eye, because it
+    is nowhere else. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
 */
 class ChainBar final : public juce::Component,
@@ -22,6 +23,9 @@ public:
 
     /** Told what the eye of an icon was clicked for. */
     std::function<void (const juce::String& id)> onShow;
+
+    /** Puts a pedal where it usually stands, switched on. */
+    void addPedal (const juce::String& id);
 
     void update();
     /** Repaints if something was switched. */
@@ -68,6 +72,7 @@ private:
     void paintIcon (juce::Graphics&, const Icon&, juce::Rectangle<float>, bool hovered) const;
     void paintAmp (juce::Graphics&, const Icon&, juce::Rectangle<float>, juce::Colour paint) const;
     void paintButtons (juce::Graphics&, int index) const;
+    bool hasEye (int index) const       { return icons[(size_t) index].on || icons[(size_t) index].isAmp(); }
     void showAddMenu();
     void moveTo (float centre);
     void setOrder();

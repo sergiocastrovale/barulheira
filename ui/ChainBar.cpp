@@ -186,7 +186,7 @@ ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
         if (removeBounds (hovered.index).contains (position))
             return { hovered.index, Spot::remove };
 
-        if (showBounds (hovered.index).contains (position))
+        if (hasEye (hovered.index) && showBounds (hovered.index).contains (position))
             return { hovered.index, Spot::show };
     }
 
@@ -354,6 +354,9 @@ void ChainBar::paintButtons (juce::Graphics& g, int index) const
     g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 1.6f);
     g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 1.6f);
 
+    if (! hasEye (index))
+        return;
+
     disc (eye, hovered.spot == Spot::show ? colour::accent.darker (0.3f) : colour::raised.brighter (0.2f));
     drawIcon (g, barulheira::Icon::eye, eye.reduced (3.0f));
 }
@@ -495,6 +498,12 @@ void ChainBar::mouseUp (const juce::MouseEvent& e)
     turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
 }
 
+void ChainBar::addPedal (const juce::String& id)
+{
+    turn (*plugin.params.getParameter (id + "_on"), 1.0f);
+    plugin.setBoard (Board::withPedal (plugin.getBoard().getOrder(), id));
+}
+
 void ChainBar::showAddMenu()
 {
     juce::PopupMenu menu;
@@ -506,12 +515,7 @@ void ChainBar::showAddMenu()
         if (order.contains (type.id))
             continue;
 
-        menu.addItem (type.name, [this, order, id = type.id]
-        {
-            auto changed = order;
-            changed.add (id);
-            plugin.setBoard (changed);
-        });
+        menu.addItem (type.name, [this, id = type.id] { addPedal (id); });
     }
 
     if (menu.getNumItems() > 0)

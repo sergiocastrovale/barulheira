@@ -21,6 +21,15 @@ void visitAll (juce::Component& c, const std::function<void (juce::Component&)>&
             visitAll (*child, visit);
 }
 
+/** Puts these pedals on the board and switches them on, and all others off. */
+void setPedals (barulheira::Plugin& plugin, const juce::StringArray& ids)
+{
+    for (const auto& id : barulheira::Board::everyPedal())
+        plugin.params.getParameter (id + "_on")->setValueNotifyingHost (ids.contains (id) ? 1.0f : 0.0f);
+
+    plugin.setBoard (ids);
+}
+
 std::vector<PedalView*> pedalsOf (juce::Component& c)
 {
     std::vector<PedalView*> found;
@@ -64,6 +73,7 @@ void runTimers (int milliseconds)
 void layout()
 {
     barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, barulheira::Board::everyPedal());
 
     for (const auto scale : { 0.5f, 0.75f, 1.0f, 1.5f })
     {
@@ -75,7 +85,7 @@ void layout()
         checkNear (plugin.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
 
         const auto pedals = pedalsOf (editor);
-        check (pedals.size() == 15, "every pedal is shown" + where);
+        check (pedals.size() == barulheira::pedalTypes().size(), "every pedal is shown" + where);
         std::map<juce::String, int> controls;
 
         for (auto* pedal : pedals)
@@ -101,6 +111,7 @@ void layout()
 void sizes()
 {
     barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, barulheira::Board::everyPedal());
     Editor editor (plugin);
     std::map<juce::String, juce::Rectangle<float>> boxes;
     for (auto* pedal : pedalsOf (editor))
@@ -129,6 +140,7 @@ void sizes()
 void controlsMoveParameters()
 {
     barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, barulheira::Board::everyPedal());
     Editor editor (plugin);
     auto knobs = 0;
 
@@ -169,11 +181,11 @@ void changingTheBoard()
         return ids.joinIntoString (",");
     };
 
-    check (shown() == "aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,dezena,enxame,turbina,espiral,saudade,neblina,feitio", "pedals are shown in order");
+    check (shown().isEmpty(), "a new project has no pedals");
+    setPedals (plugin, barulheira::Board::everyPedal());
+    check (shown() == barulheira::Board::everyPedal().joinIntoString (","), "pedals are shown in order");
     plugin.setBoard ({ "aperto", "pelo" });
     check (shown() == "aperto,pelo", "taking pedals off leaves the others in order");
-
-    plugin.setBoard ({ "aperto", "pelo" });
 
     // On the board nothing happens to the order, whatever is dragged where.
     auto* aperto = pedalsOf (editor)[0];
@@ -191,8 +203,25 @@ void changingTheBoard()
     const auto click = [&] (juce::Point<float> p) { drag (editor.chain, editor.chain, editor.chain, p, p); };
     click (icon (0));
     check (*plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "clicking an icon switches the pedal off");
+    editor.refresh();
+    check (order() == "aperto,pelo" && shown() == "pelo", "then only the row still has it: " + shown());
+    click (editor.chain.showBounds (0).getCentre());
+    check (editor.chain.getTooltip().startsWith ("Click to switch") || editor.chain.getTooltip().isEmpty(), "and its icon has no eye: " + editor.chain.getTooltip());
+    plugin.params.getParameter ("aperto_on")->setValueNotifyingHost (0.0f);
     click (icon (0));
     check (*plugin.params.getRawParameterValue ("aperto_on") > 0.5f, "and on again");
+    editor.refresh();
+    check (shown() == "aperto,pelo", "where it was");
+
+    // The same from anywhere: a footswitch, a scene, the DAW.
+    for (const auto* id : { "pelo_on", "aperto_on" })
+        plugin.params.getParameter (id)->setValueNotifyingHost (0.0f);
+    editor.refresh();
+    check (order() == "aperto,pelo" && shown().isEmpty(), "with all of them off the board is empty");
+    for (const auto* id : { "pelo_on", "aperto_on" })
+        plugin.params.getParameter (id)->setValueNotifyingHost (1.0f);
+    editor.refresh();
+    check (shown() == "aperto,pelo", "and they come back in their order");
 
     click (editor.chain.removeBounds (0).getCentre());
     check (order() == "pelo" && shown() == "pelo", "x removes a pedal");
@@ -200,6 +229,15 @@ void changingTheBoard()
     check (order().isEmpty() && shown().isEmpty(), "the last one can be removed too");
     plugin.setBoard ({ "pelo", "aperto" });
     check (shown() == "pelo,aperto", "pedals added by a preset or project appear");
+
+    plugin.setAmp (0, "marechal_800_2203");
+    setPedals (plugin, { "amps", "saudade" });
+    editor.refresh();
+    editor.chain.addPedal ("fado");
+    check (order() == "fado,amps,saudade" && shown() == "fado,saudade", "+ puts a pedal in its place, switched on: " + order());
+    editor.refresh();
+    plugin.history.undo();
+    check (order() == "amps,saudade" && *plugin.params.getRawParameterValue ("fado_on") < 0.5f, "one undo takes it away again");
 }
 
 /** The chain bar has room for every pedal and two amps, over the full width. */
@@ -208,6 +246,7 @@ void chainWithEverything()
     barulheira::Plugin plugin (noPresets());
     for (int slot = 0; slot < AmpRig::slots; ++slot)
         plugin.setAmp (slot, "marechal_800_2203");
+    plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
 
     Editor editor (plugin);
     const auto count = plugin.getBoard().getOrder().size() + 1;
@@ -241,7 +280,7 @@ void chainWithEverything()
 void scrolling()
 {
     barulheira::Plugin plugin (noPresets());
-    plugin.setBoard ({ "fado", "bruto", "neblina", "pelo", "feitio" });
+    setPedals (plugin, { "fado", "bruto", "neblina", "pelo", "feitio" });
     Editor editor (plugin);
     auto& board = editor.board;
     const auto leftEdge = [&] (int index) { board.finishMoving(); auto* pedal = pedalsOf (editor)[(size_t) index]; return board.getLocalArea (pedal, pedal->body()).getX(); };
@@ -295,11 +334,11 @@ void scrolling()
 
     // Pedals that appear come into view, and with four there is nothing to scroll.
     plugin.dispatchPendingMessages();
-    plugin.setBoard ({ "bruto", "crista", "fado", "quimera" });
+    setPedals (plugin, { "bruto", "crista", "fado", "quimera" });
     plugin.dispatchPendingMessages();
     checkNear (leftEdge (0), start, 1.0, "four pedals fill the board");
     check (arrows() == std::pair { false, false }, "four pedals need no arrows");
-    plugin.setBoard ({ "bruto", "crista", "fado", "quimera", "pelo" });
+    setPedals (plugin, { "bruto", "crista", "fado", "quimera", "pelo" });
     plugin.dispatchPendingMessages();
     checkNear (rightGap (4), start, 1.5, "a pedal that was added is in view");
 }
@@ -308,6 +347,7 @@ void scrolling()
 void leverSwitch()
 {
     barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "crista" });
     Editor editor (plugin);
     barulheira::Selector* lever = nullptr;
     visitAll (editor, [&lever] (juce::Component& c) { if (auto* found = dynamic_cast<barulheira::Selector*> (&c); found != nullptr && found->getTitle().startsWith ("Crista")) lever = found; });
@@ -344,7 +384,7 @@ void sections()
     using barulheira::Section;
     barulheira::Plugin plugin (noPresets());
     Editor editor (plugin);
-    plugin.setBoard (barulheira::Board::everyPedal());
+    setPedals (plugin, barulheira::Board::everyPedal());
     plugin.dispatchPendingMessages();
     const auto order = plugin.getBoard().getOrder();
     const auto count = pedalsOf (editor).size();
@@ -406,7 +446,7 @@ void sections()
             check (box.getX() >= 0.0f && box.getRight() <= (float) editor.board.getWidth(), "and brings " + order[i] + " into view");
         }
 
-        check ((*plugin.params.getRawParameterValue (order[i] + "_on") > 0.5f) == (order[i] == "aperto"), "without switching it");
+        check (*plugin.params.getRawParameterValue (order[i] + "_on") > 0.5f, "without switching it");
     }
 }
 
@@ -417,7 +457,7 @@ void rowButtons()
 
     for (const auto& board : { barulheira::Board::everyPedal(), juce::StringArray { "turbina" }, juce::StringArray { "pelo", "turbina" } })
     {
-        plugin.setBoard (board);
+        setPedals (plugin, board);
         Editor editor (plugin);
         auto& chain = editor.chain;
 
@@ -734,7 +774,7 @@ void microphones()
 void equalizerSliders()
 {
     barulheira::Plugin plugin (noPresets());
-    plugin.setBoard (juce::StringArray { "dezena" });
+    setPedals (plugin, { "dezena" });
     Editor editor (plugin);
     auto* pedal = pedalsOf (editor).front();
     std::vector<barulheira::Fader*> faders;
@@ -763,9 +803,8 @@ void equalizerSliders()
                 most = juce::jmax (most, (int) image.getPixelAt (x, y).getBlue());
         return most;
     };
-    editor.refresh();
+    faders.front()->setLit (false);
     const auto dark = brightest();
-    plugin.params.getParameter ("dezena_on")->setValueNotifyingHost (1.0f);
     editor.refresh();
     check (brightest() > dark + 60, "their light goes on with the pedal: " + juce::String (dark) + ", " + juce::String (brightest()));
 }
@@ -1591,6 +1630,7 @@ void presetBrowser()
 void undoAndCompare()
 {
     barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "aperto", "amps" });
     Editor editor (plugin);
     auto& bar = editor.strip.presetBar;
     std::vector<juce::Component*> parts;
@@ -1648,6 +1688,8 @@ void midiMenus()
     barulheira::Plugin plugin (place.folder);
     juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
     auto& midi = plugin.midi;
+    setPedals (plugin, barulheira::Board::everyPedal());
+    plugin.setAmp (0, "marechal_800_2203");
     Editor editor (plugin);
     const auto send = [&] (int number, int value) { midi.receive (juce::MidiMessage::controllerEvent (1, number, value)); midi.refresh(); editor.refresh(); };
 
@@ -1947,7 +1989,7 @@ static bool saveAppScreenshots (const juce::File& folder)
             }
             else
             {
-                plugin.setBoard (barulheira::Board::everyPedal());
+                plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
                 plugin.setAmp (1, "fenda_dupla");
                 for (const auto* id : { "aperto", "pelo", "saudade", "neblina", "dezena", "turbina" })
                     plugin.params.getParameter (juce::String (id) + "_on")->setValueNotifyingHost (1.0f);
@@ -2033,7 +2075,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     AppRig rig ({}, 48000.0, 512, { { "aperto_boost_on", 1.0f }, { "crista_on", 1.0f }, { "pelo_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "quimera_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "neblina_shimmer", 30.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f }, { "output", -14.0f }, { "limiter", 1.0f } });
     auto& plugin = rig.plugin;
     plugin.setAmps (AmpRig::ofNewProject());
-    plugin.setBoard (barulheira::Plugin (noPresets()).getBoard().getOrder());
+    plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
     plugin.prepareToPlay (48000.0, 512);
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
@@ -2048,7 +2090,9 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     plugin.setUiScale (1.0f);
     {
         // All pedals, a part at a time.
-        Editor editor (plugin);
+        barulheira::Plugin every (noPresets());
+        setPedals (every, barulheira::Board::everyPedal());
+        Editor editor (every);
         for (int page = 1; page <= 8; ++page)
         {
             ok = ok && savePng (editor, folder.getChildFile ("board_page_" + juce::String (page) + ".png"));
@@ -2160,11 +2204,14 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     }
     plugin.setUiScale (1.0f);
 
-    for (const auto& board : { juce::StringArray(), juce::StringArray { "pelo" } })
+    // No pedals, one, and one that is off.
+    for (const auto& [name, board, on] : { std::tuple ("board_with_0", juce::StringArray(), true), { "board_with_1", juce::StringArray { "pelo" }, true }, { "board_off", juce::StringArray { "pelo" }, false } })
     {
-        plugin.setBoard (board);
+        setPedals (plugin, board);
+        if (! on)
+            plugin.params.getParameter ("pelo_on")->setValueNotifyingHost (0.0f);
         Editor editor (plugin);
-        ok = ok && savePng (editor, folder.getChildFile ("board_with_" + juce::String (board.size()) + ".png"));
+        ok = ok && savePng (editor, folder.getChildFile (juce::String (name) + ".png"));
     }
 
     return ok ? 0 : 1;

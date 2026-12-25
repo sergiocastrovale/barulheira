@@ -4,8 +4,8 @@
 
 namespace
 {
-const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" }, everyPedal { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "dezena", "enxame", "turbina", "espiral", "saudade", "neblina", "feitio" },
-                        newBoard { "aperto", "abismo", "crista", "quimera", "fado", "ferrugem", "bruto", "pelo", "dezena", "enxame", "amps", "turbina", "espiral", "saudade", "neblina", "feitio" };
+using barulheira::Board;
+const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" };
 
 const Settings bothOn { { "mono", 0.0f }, { "aperto_on", 1.0f }, { "aperto_boost_on", 1.0f }, { "aperto_boost", 12.0f }, { "pelo_on", 1.0f } };
 
@@ -43,7 +43,7 @@ void latency (double rate)
     click.setSample (0, 1000, 1.0f);
     click.setSample (1, 1000, 1.0f);
 
-    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "pelo" }, both, reversed, everyPedal })
+    for (const auto& board : { juce::StringArray(), juce::StringArray { "aperto" }, juce::StringArray { "pelo" }, both, reversed, Board::everyPedal() })
     {
         for (const auto on : { 0.0f, 1.0f })
         {
@@ -176,7 +176,7 @@ void monoToStereo()
 void realtimeSafety()
 {
     Rig rig ({}, 48000.0, 2, 256, {});
-    const std::vector<juce::StringArray> boards { newBoard, { "pelo" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
+    const std::vector<juce::StringArray> boards { Board::withAmps (Board::everyPedal()), { "pelo" }, reversed, {}, { "aperto" }, { "bruto", "fado", "crista" }, { "feitio", "saudade" }, { "neblina", "turbina", "feitio" } };
     juce::MidiBuffer midi;
     AllocationCounter::count = 0;
 
@@ -254,23 +254,41 @@ void savedState()
     check (old->getBoard().getOrder() == reversed, "a project with Hairy gets Pelo");
     checkNear (*old->params.getRawParameterValue ("pelo_tone"), 12.0, 0.001, "and its knobs");
     check (load ("<Barulheira board=''/>")->getBoard().getOrder().isEmpty(), "an empty board stays empty");
-    check (load ("<Barulheira/>")->getBoard().getOrder() == everyPedal, "a project without a board gets the default");
+    check (load ("<Barulheira/>")->getBoard().getOrder().isEmpty(), "a project without a board gets an empty one");
 }
 
 void newInstance()
 {
-    Rig rig ({}, 48000.0, 2, 512, {});
-    check (rig.plugin.getBoard().getOrder() == newBoard, "a new instance has every pedal and an amp");
-    check (rig.plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && rig.plugin.getAmps().get()[0].amp == "marechal_800_2203", "one amp, in the first slot");
-    for (const auto& id : everyPedal)
-        check ((rig.parameter (id + "_on").getValue() > 0.5f) == (id == "aperto"), "only Aperto is on, not " + id);
-    check (rig.plugin.presets.getCurrentName() == "Default" && ! rig.plugin.presets.isModified(), "a new instance is the Default preset");
+    const barulheira::Plugin plugin (noPresets());
+    check (plugin.getBoard().getOrder() == juce::StringArray { "amps" }, "a new instance has an amp and no pedals");
+    check (plugin.getAmps().get() == barulheira::AmpRig::ofNewProject() && plugin.getAmps().get()[0].amp == "marechal_800_2203", "one amp, in the first slot");
+    check (plugin.presets.getCurrentName() == "Default" && ! plugin.presets.isModified(), "a new instance is the Default preset");
+}
+
+/** A pedal that is added stands where it usually does, whatever is there already. */
+void placeOfNewPedals()
+{
+    juce::StringArray board { "amps" };
+    for (const auto& id : { "saudade", "pelo", "aperto", "neblina", "fado" })
+        board = Board::withPedal (board, id);
+
+    check (board.joinIntoString (",") == "aperto,fado,pelo,amps,saudade,neblina", "in the order of the signal: " + board.joinIntoString (","));
+    check (Board::withPedal (board, "fado") == board, "a pedal that is there stays where it is");
+    check (Board::withPedal ({ "saudade", "amps" }, "crista") == juce::StringArray { "crista", "saudade", "amps" }, "before all that usually come later");
+    check (Board::withPedal ({ "neblina", "amps", "pelo" }, "saudade") == juce::StringArray { "neblina", "amps", "pelo", "saudade" }, "behind the last one that usually comes before it");
+    check (Board::withPedal ({}, "pelo") == juce::StringArray { "pelo" }, "on an empty board");
+
+    auto all = Board::withAmps ({});
+    for (const auto& id : Board::everyPedal())
+        all = Board::withPedal (all, id);
+    check (all == Board::withAmps (Board::everyPedal()), "one after the other gives the usual order");
 }
 
 void pluginChecks (double)
 {
     parameterIDs();
     newInstance();
+    placeOfNewPedals();
     typedValues();
     monoToStereo();
     realtimeSafety();

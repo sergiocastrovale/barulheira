@@ -20,7 +20,7 @@ namespace barulheira
 {
 std::vector<PedalType> everyPedal();
 
-// To add a pedal: one folder in pedals/, and one line here. This is also their order on a new board.
+// To add a pedal: one folder in pedals/, and one line here. Their order is that of the signal: a pedal that is added goes where it stands here.
 std::vector<PedalType> everyPedal()
 {
     return { Aperto::type(),

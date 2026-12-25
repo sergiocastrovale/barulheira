@@ -68,20 +68,35 @@ void BoardView::show (const juce::String& pedalID)
     arrange (false);
 }
 
-void BoardView::update()
+juce::StringArray BoardView::findShown() const
 {
-    const auto order = plugin.getBoard().getOrder();
-    std::vector<Item> next;
-    const auto hadItems = ! items.empty();
-    std::vector<int> added;
+    juce::StringArray shown;
 
-    for (const auto& id : order)
+    for (const auto& id : plugin.getBoard().getOrder())
     {
-        auto* pedal = plugin.getBoard().find (id);
+        const auto* pedal = plugin.getBoard().find (id);
 
         if (pedal == nullptr)       // the amps, which have their own page
             continue;
 
+        const auto isHeld = [&id] (const Item& item) { return item.view->getPedalID() == id && item.view->isMouseButtonDown (true); };
+
+        if (*plugin.params.getRawParameterValue (pedal->parameterID ("on")) > 0.5f || std::any_of (items.begin(), items.end(), isHeld))
+            shown.add (id);
+    }
+
+    return shown;
+}
+
+void BoardView::update()
+{
+    std::vector<Item> next;
+    const auto hadItems = ! items.empty();
+    std::vector<int> added;
+
+    for (const auto& id : findShown())
+    {
+        auto* pedal = plugin.getBoard().find (id);
         const auto existing = std::find_if (items.begin(), items.end(), [&] (const Item& item) { return item.view != nullptr && item.view->getPedalID() == id; });
 
         if (existing != items.end())
@@ -98,6 +113,11 @@ void BoardView::update()
         next.push_back (std::move (item));
     }
 
+    // What is left goes away, and the others close the gap.
+    for (auto& item : items)
+        if (item.view != nullptr && isShowing())
+            juce::Desktop::getInstance().getAnimator().fadeOut (item.view.get(), 140);
+
     items = std::move (next);
     for (const auto i : added)
         items[(size_t) i].x = slotX (i) - scroll;
@@ -113,6 +133,11 @@ void BoardView::update()
 
 void BoardView::refresh()
 {
+    const auto shown = findShown();
+
+    if (! std::equal (items.begin(), items.end(), shown.begin(), shown.end(), [] (const Item& item, const juce::String& id) { return item.view->getPedalID() == id; }))
+        update();
+
     for (auto& item : items)
         item.view->refresh();
 }
@@ -166,7 +191,10 @@ void BoardView::paint (juce::Graphics& g)
     {
         g.setColour (colour::dim);
         g.setFont (Look::label (22.0f));
-        g.drawText ("No pedals yet. Add one with + below.",
+        const auto& pedals = plugin.getBoard().getPedals();
+        const auto order = plugin.getBoard().getOrder();
+        const auto any = std::any_of (pedals.begin(), pedals.end(), [&order] (const auto& pedal) { return order.contains (pedal->getID()); });
+        g.drawText (any ? "All pedals are off. Click one below to switch it on." : "No pedals yet. Add one with + below.",
                     getLocalBounds(), juce::Justification::centred);
     }
 }

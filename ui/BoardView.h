@@ -5,7 +5,8 @@
 
 namespace barulheira
 {
-/** The pedals side by side. Dragging scrolls. Their order is changed in the chain bar only. */
+/** The pedals that are switched on, side by side. Dragging scrolls. Those that are off are only in the chain bar, where
+    a click brings them back, and where the order is changed. */
 class BoardView final : public juce::Component,
                         private juce::Timer
 {
@@ -14,7 +15,7 @@ public:
 
     /** Shows the pedals that are on the board now. */
     void update();
-    /** Updates the lights. */
+    /** Updates the lights, and which pedals are on. */
     void refresh();
 
     /** Ends any movement at once. */
@@ -47,6 +48,8 @@ private:
     };
 
     void timerCallback() override                               { arrange (false); }
+    /** IDs of the pedals to be seen. One that is held with the mouse stays until it is let go. */
+    juce::StringArray findShown() const;
     void arrange (bool atOnce);
     void reveal (int index);
     float rowWidth() const;

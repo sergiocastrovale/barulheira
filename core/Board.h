@@ -21,6 +21,9 @@ public:
     /** The same order with a place for the amps, behind everything that drives an amp. No change if there is one. */
     static juce::StringArray withAmps (juce::StringArray);
 
+    /** The same order with one more pedal, where it usually stands: behind the last one that comes before it when all are there. */
+    static juce::StringArray withPedal (juce::StringArray, const juce::String& id);
+
     /** IDs of the pedals on the board and AmpRig::id, first to last. Unknown and repeated IDs are ignored. */
     void setOrder (const juce::StringArray& ids);
     juce::StringArray getOrder() const;

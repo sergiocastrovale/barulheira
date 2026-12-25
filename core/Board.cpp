@@ -29,6 +29,21 @@ juce::StringArray Board::withAmps (juce::StringArray order)
     return order;
 }
 
+juce::StringArray Board::withPedal (juce::StringArray order, const juce::String& id)
+{
+    if (order.contains (id))
+        return order;
+
+    const auto usual = withAmps (everyPedal());
+    auto place = order.size();
+
+    while (place > 0 && usual.indexOf (order[place - 1]) > usual.indexOf (id))
+        --place;
+
+    order.insert (place, id);
+    return order;
+}
+
 Board::Board (ParameterState& params) : amps (params)
 {
     jassert (pedalTypes().size() < maximumPedals);
