@@ -55,15 +55,20 @@ def pictures_of(spec):
 
 # Radius of the knobs of heads, as they are rendered. An amp may show them larger or smaller.
 KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "round": 0.68, "metal": 0.74, "midget": 0.60,
-              "grip": 0.95}
+              "grip": 0.95, "flange": 1.08, "ribbed": 0.80}
 KNOB_LIFT = 0.5                  # what the middle of the picture of a knob is above the panel
-TALL_KNOBS = {"grip"}            # of pedals. Their pictures need more room
+TALL_KNOBS = {"grip", "flange", "ribbed"}            # of pedals. Their pictures need more room
 
 
-def knob_frame(spec):
-    """Size of the picture of the knob of a head, in rendered pixels. Can be halved twice."""
-    room = 3.0 if spec["knob_style"] in TALL_KNOBS else 2.3
-    return 8 * math.ceil(spec["knob_radius"] * room * PX_PER_CM * OVERSAMPLE / 8)
+def knob_of(spec, k):
+    """Style and radius of one knob. Most fronts have the same everywhere."""
+    style = k.get("style", spec["knob_style"])
+    return style, spec["knob_radius"] if style == spec["knob_style"] else KNOB_RADII[style]
+
+
+def knob_frame(style, radius):
+    """Size of the picture of a knob, in rendered pixels. Can be halved twice."""
+    return 8 * math.ceil(radius * (3.0 if style in TALL_KNOBS else 2.3) * PX_PER_CM * OVERSAMPLE / 8)
 
 
 def amp_canvas(spec):

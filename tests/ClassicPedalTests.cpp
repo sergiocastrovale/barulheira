@@ -2,10 +2,12 @@
 
 #include "CircuitTesting.h"
 
+#include "BrasaCircuit.h"
 #include "GritoCircuit.h"
 
 namespace
 {
+using barulheira::BrasaCircuit;
 using barulheira::GritoCircuit;
 
 //==============================================================================
@@ -33,11 +35,38 @@ void gritoCircuit (double)
     circuitAgainstSpice<GritoCircuit> ("grito", { { "guitar", { 0.5, 0.5, 0.5 }, -64.0 }, { "full",  { 1.0, 1.0, 0.8 }, -60.0 }, { "boost", { 0.0, 0.6, 1.0 }, -66.0 },
                                                   { "quiet",  { 0.8, 0.2, 0.5 }, -72.0 }, { "bass",  { 0.6, 0.0, 0.6 }, -66.0 } });
 }
+
+//==============================================================================
+const Subject brasa { "brasa",
+                      { { "tone", 50.0f }, { "level", 50.0f }, { "dist", 60.0f } },
+                      { { "tone", 100.0f }, { "level", 100.0f }, { "dist", 100.0f } },
+                      { { 440.0, -76.0 }, { 1318.5, -76.0 }, { 2637.0, -74.0 } }, 18.0, 1, -55.0 };
+
+void brasaChecks (double rate)
+{
+    checksFor (brasa, rate);
+    const Listener ears { brasa, rate };
+
+    // 4.7k to 104.7k over 4.7k is 27 dB, less what the chip takes from it.
+    ears.between (ears.level ({ { "dist", 100.0f } }, 1000.0, -90.0) - ears.level ({ { "dist", 0.0f } }, 1000.0, -90.0), 22.0, 27.5, "Distortion adds");
+    // The hole of the tone control in its middle, and what is left of it at the ends.
+    const auto tone = [&] (float at, double hz) { return ears.level ({ { "tone", at }, { "dist", 0.0f } }, hz, -80.0); };
+    ears.between (tone (50.0f, 2000.0) - tone (50.0f, 500.0), 3.0, 14.0, "highs over the hole");
+    ears.between (tone (0.0f, 100.0) - tone (0.0f, 5000.0), 8.0, 30.0, "dark at the left end");
+    ears.between (tone (100.0f, 5000.0) - tone (100.0f, 100.0), 15.0, 45.0, "thin at the right end");
+}
+
+void brasaCircuit (double)
+{
+    circuitAgainstSpice<BrasaCircuit> ("brasa", { { "guitar", { 0.5, 0.5, 0.6 }, -50.0 }, { "full",  { 1.0, 1.0, 1.0 }, -43.0 }, { "low",  { 0.6, 0.7, 0.0 }, -54.0 },
+                                                  { "quiet",  { 0.3, 0.5, 0.8 }, -62.0 }, { "bass",  { 0.0, 0.6, 0.4 }, -50.0 } });
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
-    return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } } };
+    return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } },
+             { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } } };
 }

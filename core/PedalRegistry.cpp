@@ -2,6 +2,7 @@
 
 #include "Abismo.h"
 #include "Aperto.h"
+#include "Brasa.h"
 #include "Bruto.h"
 #include "Crista.h"
 #include "Dezena.h"
@@ -30,6 +31,7 @@ std::vector<PedalType> everyPedal()
              Grito::type(),
              Quimera::type(),
              Fado::type(),
+             Brasa::type(),
              Ferrugem::type(),
              Bruto::type(),
              Pelo::type(),

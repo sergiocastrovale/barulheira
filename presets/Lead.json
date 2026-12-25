@@ -81,6 +81,9 @@
           "values": { "aperto_in": 40, "aperto_dry": 15, "pelo_on": 1, "pelo_sustain": 60, "pelo_tone": 46, "pelo_volume": 25, "pelo_mids_on": 1, "pelo_mids": 5, "pelo_freq": 700, "amp1_feiticeiro_002_volume": 70, "amp1_feiticeiro_002_level": 90, "amp1_feiticeiro_002_middle": 72, "amp1_feiticeiro_002_bass": 55, "amp1_feiticeiro_002_high": 4, "amp1_feiticeiro_002_low": 5, "amp1_feiticeiro_002_reverb_return": 22, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 34, "saudade_feedback": 46, "saudade_mod": 1, "neblina_on": 1, "neblina_decay": 62, "neblina_mix": 46, "gate_on": 1, "gate": -62, "output": 1.5 } },
         { "name": "Flood Warning", "genre": "texas blues", "board": "grito,amps",
           "amps": [{ "amp": "fenda_vibrante", "cab": "c15n_1x15" }],
-          "values": { "grito_on": 1, "grito_drive": 22, "grito_tone": 45, "grito_level": 78, "amp1_fenda_vibrante_volume": 62, "amp1_fenda_vibrante_treble": 56, "amp1_fenda_vibrante_bass": 40, "amp1_fenda_vibrante_reverb": 22, "amp1_mic": 1, "amp1_lowcut": 80, "output": 2.5 } }
+          "values": { "grito_on": 1, "grito_drive": 22, "grito_tone": 45, "grito_level": 78, "amp1_fenda_vibrante_volume": 62, "amp1_fenda_vibrante_treble": 56, "amp1_fenda_vibrante_bass": 40, "amp1_fenda_vibrante_reverb": 22, "amp1_mic": 1, "amp1_lowcut": 80, "output": 2.5 } },
+        { "name": "Orange Sunrise", "genre": "instrumental rock", "board": "brasa,amps,saudade",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
+          "values": { "brasa_on": 1, "brasa_tone": 42, "brasa_level": 85, "brasa_dist": 25, "amp1_marechal_800_2203_gain": 58, "amp1_marechal_800_2203_master": 44, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 68, "amp1_marechal_800_2203_treble": 50, "amp1_lowcut": 80, "saudade_on": 1, "saudade_delay": 60, "saudade_blend": 20, "saudade_feedback": 30, "gate_on": 1, "gate": -58, "output": 0 } }
     ]
 }

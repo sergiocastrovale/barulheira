@@ -31,7 +31,7 @@ inline double sTaper (double turn, double half = 0.15)
 class Netlist
 {
 public:
-    static constexpr size_t maxNodes = 28, maxStates = 14, maxPorts = 6, maxInputs = 6, maxOutputs = 5;
+    static constexpr size_t maxNodes = 28, maxStates = 14, maxPorts = 8, maxInputs = 6, maxOutputs = 5;
     static constexpr int ground = 0;
 
     enum Method
@@ -88,6 +88,16 @@ public:
     void port (int plus, int minus, int from, int to)           { ports.push_back ({ plus, minus, from, to }); }
     void port (int plus, int minus)                             { port (plus, minus, plus, minus); }
 
+    /** Lets a share of the current through a port flow a second time, between two other nodes. For the base currents of
+        transistors that are only drawn as a pair. port: 0 for the first one. */
+    void echo (int port, int from, int to, double share)        { echoes.push_back ({ port, from, to, share }); }
+
+    /** A current from one node to another that follows the voltage between two nodes. */
+    void steer (int plus, int minus, int from, int to, double siemens)      { steered.push_back ({ plus, minus, from, to, siemens }); }
+
+    /** A current that never changes. */
+    void current (int from, int to, double amperes)             { currents.push_back ({ from, to, amperes }); }
+
     /** What the section passes on: the voltage between two nodes. Call once for each signal that leaves it. */
     void output (int plus, int minus = ground)                  { outputs.push_back ({ plus, minus }); }
 
@@ -123,6 +133,14 @@ public:
         for (const auto& r : resistors)
             connect (r.a, r.b, r.siemens);
 
+        for (const auto& s : steered)
+        {
+            m[(size_t) s.from][(size_t) s.plus] += s.siemens;
+            m[(size_t) s.from][(size_t) s.minus] -= s.siemens;
+            m[(size_t) s.to][(size_t) s.plus] -= s.siemens;
+            m[(size_t) s.to][(size_t) s.minus] += s.siemens;
+        }
+
         for (size_t i = 0; i < capacitors.size(); ++i)
         {
             const auto& c = capacitors[i];
@@ -144,6 +162,18 @@ public:
         {
             rhs (ports[i].from, states + i) -= 1.0;
             rhs (ports[i].to, states + i) += 1.0;
+        }
+
+        for (const auto& e : echoes)
+        {
+            rhs (e.from, states + (size_t) e.port) -= e.share;
+            rhs (e.to, states + (size_t) e.port) += e.share;
+        }
+
+        for (const auto& c : currents)
+        {
+            rhs (c.from, constantColumn) -= c.amperes;
+            rhs (c.to, constantColumn) += c.amperes;
         }
 
         const auto firstAmplifier = capacitors.size() + inductors.size();
@@ -233,6 +263,9 @@ private:
     struct Copy         { int node, source; double factor; };
     struct Amplifier    { int plus, minus, out, port; double bandwidth; };
     struct Port         { int plus, minus, from, to; };
+    struct Echo         { int port, from, to; double share; };
+    struct Steered      { int plus, minus, from, to; double siemens; };
+    struct Current      { int from, to; double amperes; };
     struct IdealOpAmp   { int plus, minus, out; };
     struct Driven       { int node; double volts; int input; };     // -1: constant
     struct Output       { int plus, minus; };
@@ -270,6 +303,9 @@ private:
     std::vector<Amplifier> amplifiers;
     std::vector<IdealOpAmp> idealAmplifiers;
     std::vector<Port> ports;
+    std::vector<Echo> echoes;
+    std::vector<Steered> steered;
+    std::vector<Current> currents;
     std::vector<Driven> driven;
     std::vector<Output> outputs;
 };

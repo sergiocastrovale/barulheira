@@ -561,7 +561,8 @@ def make_switch(m, s, on, fonts):
     """on: whether it is on, or which of three positions it has."""
     kind, x, y = s["kind"], s["x"], s["y"]
     if kind in boxes.SWITCHES:
-        return [boxes.SWITCHES[kind](m, s, on)]
+        made = boxes.SWITCHES[kind](m, s, on)
+        return made if isinstance(made, list) else [made]
     color = s.get("color", (1.0, 0.018, 0.010))
     if kind == "toggle":
         up = -1 if s.get("flip") else 1
@@ -593,14 +594,14 @@ def make_switch(m, s, on, fonts):
 def make_dial(spec, k, m, fonts):
     """The scale around a knob: numbers, ticks or dots."""
     scale = {**spec.get("scale", {}), **k.get("scale", {})}
-    kind, r, x, y = scale.get("kind", "none"), spec["knob_radius"], k["x"], k.get("y", spec.get("knob_y"))
+    kind, r, x, y = scale.get("kind", "none"), scale.get("radius", geo.knob_of(spec, k)[1]), k["x"], k.get("y", spec.get("knob_y"))
     if kind == "none":
         return
     mat, shapes = m["print"], []
     low, high = scale.get("from", 0), scale.get("to", 10)
-    for n in range(low, high + 1):
+    for n in scale.get("at", range(low, high + 1)):
         a = math.radians(90 + geo.KNOB_SWEEP / 2 - geo.KNOB_SWEEP * (n - low) / (high - low))
-        c, s, reach = math.cos(a), math.sin(a), r + scale["gap"]
+        c, s, reach = math.cos(a), math.sin(a), r + scale.get("gaps", {}).get(str(n), scale["gap"])
         if kind == "dots":
             shapes.append([(x + reach * c + scale["size"] * math.cos(t), y + reach * s + scale["size"] * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]])
         elif kind == "ticks" or n % scale.get("every", 1):
@@ -627,7 +628,7 @@ def furnish(spec, m, fonts):
     """Everything that is on every front: knobs with their print, jacks and the slots of sliders."""
     for k in spec["knobs"]:
         if k.get("label"):
-            write(k["label"], fonts[spec.get("label_font", "narrow")], spec["label_size"], k["x"], k.get("y", spec.get("knob_y")) + k.get("label_dy", spec["label_dy"]), m["print"], 1.02, z=TOP + 0.013)
+            write(k["label"], fonts[spec.get("label_font", "narrow")], k.get("label_size", spec["label_size"]), k["x"], k.get("y", spec.get("knob_y")) + k.get("label_dy", spec["label_dy"]), m["print"], 1.02, z=TOP + 0.013)
         make_dial(spec, k, m, fonts)
     for j in spec.get("jacks", []):
         if j.get("black"):
@@ -637,7 +638,7 @@ def furnish(spec, m, fonts):
     for f in spec.get("faders", []):
         slot = spec["fader_travel"] / 2 + 0.16
         block("Slot", m["hole"], (f["x"] - 0.085, f["y"] - slot, f["x"] + 0.085, f["y"] + slot), TOP - 0.02, TOP + 0.012, 0.03, 0.004)
-    return [make_knob(m, spec["knob_style"], k["x"], k.get("y", spec.get("knob_y")), spec["knob_radius"], fonts) for k in spec["knobs"]]
+    return [make_knob(m, style, k["x"], k.get("y", spec.get("knob_y")), radius, fonts) for k in spec["knobs"] for style, radius in [geo.knob_of(spec, k)]]
 
 
 def make_fader(m, x, y):

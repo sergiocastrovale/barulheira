@@ -281,9 +281,9 @@ inline void robustness (const juce::String& pedal, double rate, const Settings& 
     broken.setSample (0, 100, std::numeric_limits<float>::quiet_NaN());
     broken.setSample (1, 101, std::numeric_limits<float>::infinity());
     rig.run (broken);
-    auto after = noise (2, 4096, 0.5f);
+    auto after = noise (2, (int) (0.1 * rate), 0.5f);      // the capacitors of a real circuit need a while after a hundred volts
     rig.run (after);
-    check (finite (broken) && finite (after) && after.getMagnitude (0, 4096) > 0.01f, "recovers after NaN and infinity input");
+    check (finite (broken) && finite (after) && after.getMagnitude (0, after.getNumSamples()) > 0.01f, "recovers after NaN and infinity input");
 }
 
 /** Silence must stay silent. settings: the most gain there is. */
@@ -380,10 +380,10 @@ constexpr double spiceRate = 192000.0;
 /** A circuit must follow the SPICE simulation of the same schematic, volt for volt.
 
     process gets the input for "steps" steps in volts and replaces it by the output. The simulation
-    in tests/spice has one input and one output for the last of these steps.
+    in tests/spice has one input and one output for the last of these steps. delay: of the circuit, in steps.
 */
 template <typename Process>
-void againstSpice (const juce::String& name, int steps, double limitDb, Process&& process)
+void againstSpice (const juce::String& name, int steps, double limitDb, Process&& process, double delay = 0.0)
 {
     Buffer reference;
     auto rate = 0.0;
@@ -395,15 +395,16 @@ void againstSpice (const juce::String& name, int steps, double limitDb, Process&
     std::vector<double> volts ((size_t) steps);
     auto error = 0.0, power = 0.0;
 
-    for (int i = 2; i < reference.getNumSamples() - 1; ++i)
+    for (int i = 2; i < reference.getNumSamples() - 2; ++i)
     {
-        // The plugin sees a smoothly oversampled input, so give the circuit the same here.
         const auto in = [&] (int at) { return (double) reference.getSample (0, at); };
-        const auto a = in (i - 2), b = in (i - 1), c = in (i), d = in (i + 1);
 
         for (int k = 0; k < steps; ++k)
         {
-            const auto u = (k + 1.0) / steps;
+            // The plugin sees a smoothly oversampled input, so give the circuit the same here.
+            const auto at = (k + 1.0 + delay) / steps;
+            const auto next = at > 1.0 ? 1 : 0;
+            const auto a = in (i - 2 + next), b = in (i - 1 + next), c = in (i + next), d = in (i + 1 + next), u = at - next;
             volts[(size_t) k] = b + 0.5 * u * (c - a + u * (2.0 * a - 5.0 * b + 4.0 * c - d + u * (3.0 * (b - c) + d - a)));
         }
 

@@ -81,6 +81,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Half Stack At Home | classic rock | [Bom Silva](amps/bom_silva.md) |  |
 | Split Personality | indie rock | [Voz 30](amps/voz_30.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Desert Highway | desert rock | [Sem Igual 30](amps/sem_igual_30.md) | [Ferrugem](pedals/ferrugem.md) |
+| Smells Like Rain | grunge | [Fenda Dupla](amps/fenda_dupla.md) | [Brasa](pedals/brasa.md) |
 
 ## Rhythm
 
@@ -181,6 +182,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Funk Lead | funk | [Bom Silva](amps/bom_silva.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md), [Espiral](pedals/espiral.md) |
 | Prog Ballad Solo | progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Flood Warning | texas blues | [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
+| Orange Sunrise | instrumental rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Brasa](pedals/brasa.md), [Saudade](pedals/saudade.md) |
 
 ## Ambient
 

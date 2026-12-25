@@ -308,10 +308,10 @@ def cloth(kind, color, box, roughness=0.85):
     return mat
 
 
-def spun(name, color, rays, still):
+def spun(name, color, rays, still, roughness=0.30):
     """Turned metal, which shines in rays from its middle. They stay in place while the knob turns.
     rays: how bright it is on the way round, counterclockwise from the right. still: does not turn."""
-    mat, tree, shader = material(name, Metallic=1.0, Roughness=0.30)
+    mat, tree, shader = material(name, Metallic=1.0, Roughness=roughness)
     coords = tree.nodes.new("ShaderNodeTexCoord")
     coords.object = still
     angle = tree.nodes.new("ShaderNodeTexGradient")
@@ -371,7 +371,8 @@ class Lettering:
     FILES = {"narrow": os.path.join(scene.HERE, "..", "ui", "fonts", "BarlowCondensed-SemiBold.ttf"), "wide": "Jost-Bold.ttf", "slanted": "Arimo-MediumItalic.ttf",
              "round script": "Norican-Regular.ttf", "sharp script": "Yesteryear-Regular.ttf", "brush script": "KaushanScript-Regular.ttf",
              "plain": "Arimo-Bold.ttf", "sans": "Arimo-Medium.ttf", "heavy": "ArchivoBlack-Regular.ttf", "extended": "Michroma-Regular.ttf", "square": "Square-Black.ttf",
-             "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf", "tall": "MedulaOne-Regular.ttf"}
+             "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf", "tall": "MedulaOne-Regular.ttf",
+             "rounded": "BrunoAce-Regular.ttf"}
 
     def __init__(self):
         self.loaded = {}
@@ -850,8 +851,9 @@ def make_lights(spec):
     background.inputs["Strength"].default_value = 0.20
 
 
-def build(spec, out, parts, step=1):
-    """parts: "front" renders the amp, "knob" its knob in all positions, "fader" the cap of its sliders."""
+def build(spec, out, parts, step=1, style=None):
+    """parts: "front" renders the amp, "knob" its knob in all positions, "fader" the cap of its sliders.
+    style: which knob, where a front has more than one kind."""
     import boxes
     import parts as kit
 
@@ -898,7 +900,9 @@ def build(spec, out, parts, step=1):
             scene.render(os.path.join(out, name))
 
     if "knob" in parts:
-        knob = knobs[len(knobs) // 2]
+        style = style or spec["knob_style"]
+        fitting = [(knob, geo.knob_of(spec, k)[1]) for knob, k in zip(knobs, spec["knobs"]) if geo.knob_of(spec, k)[0] == style]
+        knob, radius = fitting[len(fitting) // 2]
         everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT", "CURVE"} and not ob.name.startswith(("Front", "Top", "Left strip", "Right strip"))]
         for shown, objects in states.items():
             for ob in objects:
@@ -911,11 +915,12 @@ def build(spec, out, parts, step=1):
         for ob in chosen:
             ob.visible_camera, ob.hide_render = True, False
         x, y, _ = knob.location
-        pixels = geo.knob_frame(spec)
+        pixels = geo.knob_frame(style, radius)
         for frame in range(0, geo.KNOB_FRAMES, step):
             knob.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - frame / (geo.KNOB_FRAMES - 1)))
             scene.aim_camera((x, y, TOP + geo.KNOB_LIFT), (pixels, pixels), tilt)
-            scene.render(os.path.join(out, f"knob_{frame:03d}.png"))
+            os.makedirs(os.path.join(out, style), exist_ok=True)
+            scene.render(os.path.join(out, style, f"knob_{frame:03d}.png"))
 
     if "fader" in parts:
         cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"])

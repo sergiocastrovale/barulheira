@@ -3,6 +3,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include <functional>
+#include <optional>
 #include <vector>
 
 namespace barulheira
@@ -17,10 +18,14 @@ struct PedalLayout
     /** The power switch of an amp belongs to its slot, not to the amp. */
     static constexpr auto powerControl = "power";
 
+    /** The knobs of the pedals, or those of a certain make of amp or pedal. */
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed };
+
     struct Knob
     {
         juce::String control;
         juce::Point<float> centre;
+        std::optional<KnobStyle> style {};  // where one looks different from the others
     };
 
     struct Footswitch
@@ -72,9 +77,6 @@ struct PedalLayout
         /** The part of the area that can be clicked. Empty: all of it. */
         juce::Rectangle<float> reach {};
     };
-
-    /** The knobs of the pedals, or those of a certain make of amp. */
-    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip };
 
     /** A light that no switch belongs to, like a meter. */
     struct Light

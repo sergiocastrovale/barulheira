@@ -545,3 +545,7 @@ grito_on
 grito_drive
 grito_tone
 grito_level
+brasa_on
+brasa_tone
+brasa_level
+brasa_dist

@@ -402,6 +402,7 @@ public:
     static constexpr size_t P = Used::P;
     static constexpr size_t maxDevicePorts = 2;
     static constexpr int maxIterations = 40;
+    static constexpr double delay = 0.0;            // in steps
     double tolerance = 5.0e-4;                      // volts of movement in the last iteration; the error left after it is far smaller
 
     explicit MultiSection (Devices... d) : devices (d...) {}
@@ -429,7 +430,7 @@ public:
             for (size_t i = 0; i < net.numCapacitors(); ++i)
                 x[i] = x[i] * Pair (last / step);
 
-            load (1.0 / step, Netlist::backward);
+            load (equations, 1.0 / step, Netlist::backward);
             process (restingInputs);
             process (restingInputs);
 
@@ -437,7 +438,7 @@ public:
             if constexpr (P > 0)
             {
                 at = voltages;
-                linearise();
+                linearise (equations);
             }
         };
 
@@ -494,55 +495,10 @@ public:
     void refresh()
     {
         if (std::exchange (changed, false))
-            load (rate, Netlist::trapezoidal);
+            load (equations, rate, Netlist::trapezoidal);
     }
 
-    BARULHEIRA_OWN_FUNCTION Outputs process (const Inputs& in)
-    {
-        std::array<Pair, P> current;
-
-        if constexpr (P > 0)
-        {
-            std::array<Pair, P> unloaded;               // what the ports would see if no current flowed
-
-            unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { unloaded[p] = known<S + numberOf<decltype (p)>> (portStates[p], in, portInputs[p], portConstant[p]); });
-
-            solve (unloaded);
-
-            forEachDevice ([&] (const auto&, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addCurrents<numberOf<decltype (first)>, numberOf<decltype (ports)>> (current); });
-        }
-
-        Outputs out;
-        std::array<Pair, S> after;
-
-        if constexpr (Used::worthwhile())
-        {
-            unroll<O> ([&] (auto o) BARULHEIRA_INLINE_LAMBDA
-            {
-                constexpr auto row = S + P + numberOf<decltype (o)>;
-                out[o] = add<row, S> (known<row> (outStates[o], in, outInputs[o], outConstant[o]), outPorts[o], current);
-            });
-
-            unroll<S> ([&] (auto s) BARULHEIRA_INLINE_LAMBDA
-            {
-                constexpr auto row = numberOf<decltype (s)>;
-                after[s] = add<row, S> (known<row> (stateStates[s], in, stateInputs[s], stateConstant[s]), statePorts[s], current);
-            });
-        }
-        else
-        {
-            for (size_t o = 0; o < O; ++o)
-                out[o] = sum (outStates[o], x) + sum (outInputs[o], in) + outConstant[o] + sum (outPorts[o], current);
-
-            for (size_t s = 0; s < S; ++s)
-                after[s] = sum (stateStates[s], x) + sum (stateInputs[s], in) + stateConstant[s] + sum (statePorts[s], current);
-        }
-
-        for (size_t s = 0; s < S; ++s)
-            x[s] = after[s];
-
-        return out;
-    }
+    BARULHEIRA_OWN_FUNCTION Outputs process (const Inputs& in)      { return step (equations, in); }
 
     /** The current through a port at the end of the last step. */
     forcedinline Pair portCurrent (size_t port) const
@@ -560,9 +516,73 @@ public:
     }
 
     /** Looks at the devices again. Call when one has changed while the netlist has not. */
-    BARULHEIRA_OWN_FUNCTION void deviceChanged()    { linearise(); }
+    BARULHEIRA_OWN_FUNCTION void deviceChanged()    { linearise (equations); }
 
-private:
+protected:
+    /** What a step of a certain length makes of the memory, the ports and the inputs. */
+    struct Equations
+    {
+        std::array<std::array<Pair, S>, S> stateStates;
+        std::array<std::array<Pair, P>, S> statePorts;
+        std::array<Inputs, S> stateInputs;
+        std::array<Pair, S> stateConstant;
+        std::array<std::array<Pair, S>, P> portStates;
+        std::array<std::array<Pair, P>, P> portPorts;
+        std::array<Inputs, P> portInputs;
+        std::array<Pair, P> portConstant;
+        std::array<std::array<Pair, S>, O> outStates;
+        std::array<std::array<Pair, P>, O> outPorts;
+        std::array<Inputs, O> outInputs;
+        Outputs outConstant;
+    };
+
+    forcedinline Outputs step (const Equations& e, const Inputs& in)
+    {
+        std::array<Pair, P> current;
+
+        if constexpr (P > 0)
+        {
+            std::array<Pair, P> unloaded;               // what the ports would see if no current flowed
+
+            unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { unloaded[p] = known<S + numberOf<decltype (p)>> (e.portStates[p], in, e.portInputs[p], e.portConstant[p]); });
+
+            solve (e, unloaded);
+
+            forEachDevice ([&] (const auto&, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addCurrents<numberOf<decltype (first)>, numberOf<decltype (ports)>> (current); });
+        }
+
+        Outputs out;
+        std::array<Pair, S> after;
+
+        if constexpr (Used::worthwhile())
+        {
+            unroll<O> ([&] (auto o) BARULHEIRA_INLINE_LAMBDA
+            {
+                constexpr auto row = S + P + numberOf<decltype (o)>;
+                out[o] = add<row, S> (known<row> (e.outStates[o], in, e.outInputs[o], e.outConstant[o]), e.outPorts[o], current);
+            });
+
+            unroll<S> ([&] (auto s) BARULHEIRA_INLINE_LAMBDA
+            {
+                constexpr auto row = numberOf<decltype (s)>;
+                after[s] = add<row, S> (known<row> (e.stateStates[s], in, e.stateInputs[s], e.stateConstant[s]), e.statePorts[s], current);
+            });
+        }
+        else
+        {
+            for (size_t o = 0; o < O; ++o)
+                out[o] = sum (e.outStates[o], x) + sum (e.outInputs[o], in) + e.outConstant[o] + sum (e.outPorts[o], current);
+
+            for (size_t s = 0; s < S; ++s)
+                after[s] = sum (e.stateStates[s], x) + sum (e.stateInputs[s], in) + e.stateConstant[s] + sum (e.statePorts[s], current);
+        }
+
+        for (size_t s = 0; s < S; ++s)
+            x[s] = after[s];
+
+        return out;
+    }
+
     /** Adds in pairs, then pairs of pairs. The processor can overlap those, unlike a chain of additions,
         and Microsoft's compiler does not have to keep a loop. */
     template <typename Columns, size_t first, size_t count>
@@ -619,7 +639,15 @@ private:
             return total;
     }
 
-    void load (double stepsPerSecond, Netlist::Method method)
+    void load (Equations& e, double stepsPerSecond, Netlist::Method method)
+    {
+        fill (e, stepsPerSecond, method);
+
+        if constexpr (P > 0)
+            linearise (e);
+    }
+
+    void fill (Equations& e, double stepsPerSecond, Netlist::Method method)
     {
         Netlist::Table t;
         net.calculate (stepsPerSecond, method, t);
@@ -636,16 +664,13 @@ private:
         };
 
         for (size_t s = 0; s < S; ++s)
-            row (s, stateStates[s], statePorts[s], stateInputs[s], stateConstant[s]);
+            row (s, e.stateStates[s], e.statePorts[s], e.stateInputs[s], e.stateConstant[s]);
 
         for (size_t p = 0; p < P; ++p)
-            row (S + p, portStates[p], portPorts[p], portInputs[p], portConstant[p]);
+            row (S + p, e.portStates[p], e.portPorts[p], e.portInputs[p], e.portConstant[p]);
 
         for (size_t o = 0; o < O; ++o)
-            row (S + P + o, outStates[o], outPorts[o], outInputs[o], outConstant[o]);
-
-        if constexpr (P > 0)
-            linearise();
+            row (S + P + o, e.outStates[o], e.outPorts[o], e.outInputs[o], e.outConstant[o]);
     }
 
     /** Calls body (device, its first port, number of its ports). Both numbers are known when compiling. */
@@ -694,7 +719,7 @@ private:
 
     /** One device as a straight line, and its columns of the equations. */
     template <size_t first, size_t ports, typename Device>
-    forcedinline void addLines (const Device& device, const std::array<Pair, P>& point, Lines& next) const
+    forcedinline void addLines (const Equations& e, const Device& device, const std::array<Pair, P>& point, Lines& next) const
     {
         Slopes<ports> s;
         device.evaluate (point.data() + first, s);
@@ -719,7 +744,7 @@ private:
                 unroll<ports> ([&] (auto k) BARULHEIRA_INLINE_LAMBDA
                 {
                     if constexpr (Used::used (S + numberOf<decltype (r)>, S + first + numberOf<decltype (k)>))
-                        total = mulSub (portPorts[r][first + k], s.slope[k][c], total);
+                        total = mulSub (e.portPorts[r][first + k], s.slope[k][c], total);
                 });
                 next.lu[r][first + c] = total;
             });
@@ -783,13 +808,13 @@ private:
         Here and in solve() everything happens in local variables, with loops written out. Compilers can keep those
         in registers. Microsoft's needed nearly twice as long for the same with members.
     */
-    forcedinline void linearise()
+    forcedinline void linearise (const Equations& e)
     {
         const auto point = at;
         Lines next;
 
-        forEachDevice ([&] (const auto& device, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addLines<numberOf<decltype (first)>, numberOf<decltype (ports)>> (device, point, next); });
-        unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { next.shift[r] = add<S + numberOf<decltype (r)>, S, false> (Pair (0.0), portPorts[r], next.base); });
+        forEachDevice ([&] (const auto& device, auto first, auto ports) BARULHEIRA_INLINE_LAMBDA { addLines<numberOf<decltype (first)>, numberOf<decltype (ports)>> (e, device, point, next); });
+        unroll<P> ([&] (auto r) BARULHEIRA_INLINE_LAMBDA { next.shift[r] = add<S + numberOf<decltype (r)>, S, false> (Pair (0.0), e.portPorts[r], next.base); });
 
         unroll<P> ([&] (auto column) BARULHEIRA_INLINE_LAMBDA
         {
@@ -804,7 +829,7 @@ private:
     }
 
     /** Newton's method. The straight lines of the previous sample are the first guess. */
-    forcedinline void solve (const std::array<Pair, P>& unloaded)
+    forcedinline void solve (const Equations& e, const std::array<Pair, P>& unloaded)
     {
         for (auto iteration = 1;; ++iteration)
         {
@@ -819,6 +844,7 @@ private:
             if (moved.largest() < tolerance || iteration == maxIterations)
             {
                 voltages = v;
+                iterations = iteration;
                 worstIterations = juce::jmax (worstIterations, iteration);
                 return;
             }
@@ -831,26 +857,15 @@ private:
                 unroll<P> ([&] (auto p) BARULHEIRA_INLINE_LAMBDA { v[p] = (v[p] + at[p]) * Pair (0.5); });
 
             at = v;
-            linearise();
+            linearise (e);
         }
     }
 
     double rate = 192000.0;
     bool changed = true;
+    int iterations = 0;                                                          // of the last step
 
-    std::array<std::array<Pair, S>, S> stateStates;
-    std::array<std::array<Pair, P>, S> statePorts;
-    std::array<Inputs, S> stateInputs;
-    std::array<Pair, S> stateConstant;
-    std::array<std::array<Pair, S>, P> portStates;
-    std::array<std::array<Pair, P>, P> portPorts;
-    std::array<Inputs, P> portInputs;
-    std::array<Pair, P> portConstant;
-    std::array<std::array<Pair, S>, O> outStates;
-    std::array<std::array<Pair, P>, O> outPorts;
-    std::array<Inputs, O> outInputs;
-    Outputs outConstant;
-
+    Equations equations;
     std::array<Pair, S> x, restingStates;                                       // capacitor and amplifier memory
     std::array<Pair, P> voltages;                                               // across the devices, now
     std::array<Pair, P> at, restingPorts;                                       // where the devices were last looked at
@@ -867,5 +882,117 @@ public:
 
     double prepare (double sampleRate, double restingInput)     { return Base::prepare (sampleRate, { Pair (restingInput) })[0].largest(); }
     forcedinline Pair process (Pair in)                         { return Base::process ({ in })[0]; }
+};
+
+/** For devices that switch hard, like an output that hits its limit. The rule that Section integrates with takes an edge
+    for a straight line from one sample to the next, so the edge moves by up to an eighth of a sample. That is a dirty noise
+    between the harmonics. Where the solver has to work hard, this one takes smaller steps. It returns the mean of each step,
+    not its end, so that edges that are steeper than the samples can show do not come back as other tones. */
+template <size_t S, typename... Devices>
+class FineSection : public Section<S, Devices...>
+{
+public:
+    using Base = Section<S, Devices...>;
+    using Base::Base;
+
+    static constexpr double delay = 0.5;
+
+    double prepare (double sampleRate, double restingInput)
+    {
+        resting = Pair (restingInput);
+        restingOut = Pair (Base::prepare (sampleRate, restingInput));
+        reset();
+        return restingOut.largest();
+    }
+
+    void reset()
+    {
+        Base::reset();
+        before = this->x;
+        last = resting;
+        lastOut = restingOut;
+        dividing = false;
+        this->changed = true;
+        refresh();
+    }
+
+    void refresh()
+    {
+        if (std::exchange (this->changed, false))
+        {
+            this->fill (this->equations, this->rate, Netlist::trapezoidal);
+            this->fill (small, this->rate * parts, Netlist::trapezoidal);
+            this->linearise (dividing ? small : this->equations);
+        }
+    }
+
+    BARULHEIRA_OWN_FUNCTION Pair process (Pair in)
+    {
+        if (! dividing)
+        {
+            const auto memory = this->x;
+            const auto points = this->at;
+            const auto out = this->step (this->equations, { in })[0];
+
+            if (this->iterations <= hard)
+            {
+                before = memory;
+                last = in;
+                return (std::exchange (lastOut, out) + out) * Pair (0.5);
+            }
+
+            this->x = memory;
+            this->at = points;
+            resize (parts);
+            this->linearise (small);
+            dividing = true;
+        }
+
+        auto most = 0;
+        auto sum = lastOut * Pair (0.5), out = lastOut;
+
+        for (int k = 1; k <= parts; ++k)
+        {
+            before = this->x;
+            out = this->step (small, { last + (in - last) * Pair ((double) k / parts) })[0];
+            sum = sum + out;
+            most = juce::jmax (most, this->iterations);
+        }
+
+        last = in;
+        lastOut = out;
+
+        if (most <= easy)
+        {
+            resize (1.0 / parts);
+            this->linearise (this->equations);
+            dividing = false;
+        }
+
+        return (sum - out * Pair (0.5)) * Pair (1.0 / parts);
+    }
+
+private:
+    /** The memory of a capacitor is its voltage, times a number that grows with the rate, plus its current. The step before
+        tells the two apart. For an inductor it is the other way round. An amplifier only keeps its voltage. */
+    void resize (double times)
+    {
+        const auto capacitors = this->net.numCapacitors(), coils = capacitors + this->net.numInductors();
+
+        for (size_t i = 0; i < coils; ++i)
+        {
+            auto& now = this->x[i];
+            const auto kept = (now + before[i]) * Pair (0.5), rest = now - kept;
+            now = i < capacitors ? kept * Pair (times) + rest : kept + rest * Pair (1.0 / times);
+            before[i] = kept * Pair (i < capacitors ? 2.0 * times : 2.0) - now;
+        }
+    }
+
+    static constexpr int parts = 6, hard = 2, easy = 2;
+
+    typename Base::Equations small;
+    std::array<Pair, S> before;             // the memory one step ago
+    Pair last, lastOut, resting, restingOut;
+    bool dividing = false;
 };
 }

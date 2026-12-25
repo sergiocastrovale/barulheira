@@ -17,7 +17,7 @@ juce::StringArray Board::withAmps (juce::StringArray order)
     if (! order.contains (AmpRig::id))
     {
         // Modulation, echo and reverb sound better behind a distorted amp than in front of it.
-        const juce::StringArray behind { "turbina", "espiral", "saudade", "neblina", "feitio" };
+        const juce::StringArray behind { "coro", "turbina", "espiral", "saudade", "orbita", "neblina", "feitio" };
         auto place = 0;
 
         while (place < order.size() && ! behind.contains (order[place]))

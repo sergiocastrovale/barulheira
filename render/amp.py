@@ -169,6 +169,7 @@ def main():
     parser.add_argument("--quality", choices=("draft", "final"), default="draft")
     parser.add_argument("--parts", nargs="+", default=["front"], help="of an amp: front, knob, fader")
     parser.add_argument("--knob-step", type=int, default=1, help="render every Nth knob frame")
+    parser.add_argument("--knob-style", help="which knob, where a front has more than one kind")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     with open(args.pedal, encoding="utf-8") as f:
         spec = json.load(f)
@@ -179,7 +180,7 @@ def main():
 
     scene.setup_render(args.quality)
     if "knobs" in spec:
-        return heads.build(spec, args.out, args.parts, args.knob_step)
+        return heads.build(spec, args.out, args.parts, args.knob_step, args.knob_style)
     m = scene.make_materials({"type": "worn_powder_coat", "color": spec["covering"]})
     piping = material("Piping", Base_Color=rgba(spec["piping"]), Roughness=0.35, Coat_Weight=0.5)[0]
     cover = covering(spec["covering"])

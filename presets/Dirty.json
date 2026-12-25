@@ -84,6 +84,9 @@
           "values": { "amp1_voz_30_volume": 62, "amp1_voz_30_treble": 60, "amp1_voz_30_bass": 38, "amp1_voz_30_cut": 22, "amp1_lowcut": 80, "amp2_marechal_800_2203_gain": 48, "amp2_marechal_800_2203_master": 50, "amp2_marechal_800_2203_middle": 68, "amp2_lowcut": 80, "mono": 0, "amp1_pan": -100, "amp2_pan": 100, "amp1_level": 1, "amp2_level": -1, "output": -0.5 } },
         { "name": "Desert Highway", "genre": "desert rock", "board": "ferrugem,amps",
           "amps": [{ "amp": "sem_igual_30", "cab": "g12h_2x12" }],
-          "values": { "ferrugem_on": 1, "ferrugem_distortion": 48, "ferrugem_filter": 58, "ferrugem_volume": 46, "amp1_sem_igual_30_first": 0, "amp1_sem_igual_30_volume2": 58, "amp1_sem_igual_30_tone": 4, "amp1_sem_igual_30_cut": 28, "amp1_sem_igual_30_master": 78, "amp1_position": 45, "gate_on": 1, "gate": -62 } }
+          "values": { "ferrugem_on": 1, "ferrugem_distortion": 48, "ferrugem_filter": 58, "ferrugem_volume": 46, "amp1_sem_igual_30_first": 0, "amp1_sem_igual_30_volume2": 58, "amp1_sem_igual_30_tone": 4, "amp1_sem_igual_30_cut": 28, "amp1_sem_igual_30_master": 78, "amp1_position": 45, "gate_on": 1, "gate": -62 } },
+        { "name": "Smells Like Rain", "genre": "grunge", "board": "brasa,amps",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "brasa_on": 1, "brasa_tone": 38, "brasa_level": 70, "brasa_dist": 72, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_treble": 45, "amp1_fenda_dupla_middle": 65, "amp1_fenda_dupla_bass": 42, "amp1_lowcut": 80, "gate_on": 1, "gate": -58, "output": 5 } }
     ]
 }

@@ -13,7 +13,7 @@ from mathutils import Matrix
 
 import geometry as geo
 import scene
-from heads import around, block, disc, edge, hexagon, loft
+from heads import RAYS, around, block, disc, edge, flat, hexagon, loft, spun, write
 from scene import TOP, material, rgba
 
 
@@ -112,6 +112,15 @@ def enamel(finish):
     return mat
 
 
+def rubber(color, roughness=0.62, grain=30.0):
+    """Moulded, with a fine leather grain."""
+    mat, tree, shader = material("Rubber", Base_Color=rgba(color), Roughness=roughness, Specular_IOR_Level=0.35)
+    n = Nodes(tree)
+    n.links.new(n.bump(n.noise(grain, 4.0), 0.22, 0.008), shader.inputs["Normal"])
+    n.links.new(n.blend(n.noise(0.7, 5.0), [0.75 * c for c in color], [min(1.0, 1.35 * c) for c in color]), shader.inputs["Base Color"])
+    return mat
+
+
 def cast_metal(color, roughness=0.36, grain=26.0, depth=0.10):
     """Plated metal that has gone a little dull and spotty."""
     mat, tree, shader = material("Cast metal", Metallic=1.0)
@@ -172,7 +181,13 @@ def profile_box(spec, m):
     profiled("Box", enamel(b), spec["width"] / 2, b["line"], b["base"], b.get("corner", 0.5), b.get("soft", 0.25), b.get("crease", 0.12))
 
 
-SHAPES = {"profile": profile_box}
+def compact_box(spec, m):
+    """The lower half of a small pedal whose upper half is a hinged lid, see make_lid()."""
+    b = spec["body"]
+    profiled("Box", enamel(b), b["width"] / 2, b["line"], b["base"], b.get("corner", 0.3), b.get("soft", 0.16), b.get("crease", 0.12))
+
+
+SHAPES = {"profile": profile_box, "compact": compact_box}
 
 
 # ---------------------------------------------------------------- parts
@@ -188,7 +203,23 @@ def side_jack(p, spec, m, fonts):
     root.rotation_euler = (0, math.radians(90 * p["side"]), 0)
 
 
-PARTS = {"side_jack": side_jack}
+def side_screw(p, spec, m, fonts):
+    """The black screw that a lid turns on."""
+    root = scene.empty("Hinge", (p["side"] * spec["width"] / 2, p["y"], TOP + p["z"]))
+    r = p.get("r", 0.36)
+    disc("Head", scene.rounded([(r, -0.05), (r, 0.20), (0.8 * r, 0.30), (0.0, 0.30)], 0.05), m["black"], root)
+    root.rotation_euler = (0, math.radians(90 * p["side"]), 0)
+
+
+def thumb_screw(p, spec, m, fonts):
+    """A knurled plastic screw in the front edge, for the battery."""
+    root, r, long = scene.empty("Thumbscrew", (p["x"], p["y"], TOP + p["z"])), p.get("r", 0.60), p.get("long", 0.95)
+    profile = scene.rounded([(0.93 * r, 0.0), (r, 0.10), (r, long - 0.08), (0.90 * r, long), (0.0, long)], 0.04)
+    disc("Grip", profile, m["dull"], root, shape=lambda a, i: 1.0 - 0.045 * (0.5 + 0.5 * math.cos(44 * a)) * (2 < i < len(profile) - 8), segments=528)
+    root.rotation_euler = (math.radians(90), 0, 0)
+
+
+PARTS = {"side_jack": side_jack, "side_screw": side_screw, "thumb_screw": thumb_screw}
 
 
 # ---------------------------------------------------------------- knobs and switches
@@ -217,7 +248,68 @@ def make_grip_knob(m, x, y, r, tall=2.05, turn=0.5):
     return root
 
 
-KNOBS = {"grip": make_grip_knob}
+BRIGHT = [0.52 + 0.72 * ray for ray in RAYS]            # polished finer than the caps of amps
+
+
+def stripe(mat, line_, width, parent):
+    """The white line of a knob that points to twelve: over its top and down its side. line_: (radius, height)."""
+    bm = bmesh.new()
+    rows = [[bm.verts.new((x, radius, z)) for x in (-width / 2, width / 2)] for radius, z in line_]
+    for (a, b), (c, d) in zip(rows, rows[1:]):
+        bm.faces.new((a, b, d, c))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("Line")
+    bm.to_mesh(mesh)
+    bm.free()
+    return scene.add_object("Line", mesh, mat, parent)
+
+
+def mounted(m, x, y, r, still_name="Still"):
+    """Where a knob of a small pedal sits: above the nut of its pot, which one sees from the side."""
+    root = scene.empty("Knob", (x, y, TOP))
+    disc("Side nut", scene.rounded([(0.62 * r, 0.0), (0.62 * r, 0.24), (0.0, 0.24)], 0.02), m["nickel"], scene.empty("Side", (x, y, TOP)), shape=hexagon, segments=192)
+    return root, scene.empty(still_name, (x, y, TOP))
+
+
+def make_flange_knob(m, x, y, r, turn=0.5):
+    """Tall and black, with ten hollows around it, a wide foot, a turned metal disc on top and a white line."""
+    root, still = mounted(m, x, y, 1.0)
+    neck, foot, top, cap = 0.80 * r, 0.42, 1.62, 0.58 * r
+    walls = [(r, 0.22), (r, 0.32), (0.90 * r, 0.44), (neck, 0.56), (0.985 * neck, 0.95), (0.97 * neck, 1.30)]
+    body = [(0.96 * r, 0.20)] + walls + scene.rounded([(0.97 * neck, 1.31), (0.96 * neck, top), (0.5 * r, top)], 0.07)
+
+    def lobes(angle, i):
+        z = body[min(i, len(body) - 1)][1]
+        deep = 0.105 * min(1.0, max(0.0, (z - 0.32) / 0.24))
+        return 1.0 - deep * (0.5 - 0.5 * math.cos(10 * (angle - math.pi / 2))) ** 1.6
+
+    disc("Body", body + [(cap + 0.02, top), (cap + 0.02, top - 0.03), (0.0, top - 0.03)], m["black"], root, shape=lambda a, i: lobes(a, i) if i < len(body) else 1.0, segments=480)
+    disc("Cap", scene.rounded([(cap, top - 0.04), (cap, top + 0.012), (0.0, top + 0.012)], 0.012), spun("Cap", (0.95, 0.94, 0.92), BRIGHT, still, 0.44), root)
+    over = 0.008
+    stripe(m["white"], [(cap + 0.015, top + over), (0.93 * neck, top + over), (0.965 * neck + over, top - 0.05), (0.985 * neck + over, 0.95), (neck + over, 0.57), (0.90 * r + over, 0.45), (r + over, 0.33)], 0.075 * r, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_ribbed_knob(m, x, y, r, turn=0.5):
+    """Its small brother: a straight cylinder with ribs, the same disc and the same line."""
+    root, still = mounted(m, x, y, 0.8)
+    top, cap = 1.45, 0.74 * r
+    body = [(0.95 * r, 0.12), (r, 0.16), (r, 0.7), (0.985 * r, 1.12), (0.985 * r, 1.20)] + scene.rounded([(0.96 * r, 1.24), (0.95 * r, top), (0.5 * r, top)], 0.06)
+
+    def ribs(angle, i):
+        if body[min(i, len(body) - 1)][1] > 1.16:
+            return 1.0
+        return 1.0 - 0.055 * min(1.0, max(0.0, 2.5 * math.cos(24 * (angle - math.pi / 2 - math.pi / 24)) + 0.4))
+
+    disc("Body", body + [(cap + 0.02, top), (cap + 0.02, top - 0.03), (0.0, top - 0.03)], m["black"], root, shape=lambda a, i: ribs(a, i) if i < len(body) else 1.0, segments=576)
+    disc("Cap", scene.rounded([(cap, top - 0.04), (cap, top + 0.012), (0.0, top + 0.012)], 0.012), spun("Cap", (0.95, 0.94, 0.92), BRIGHT, still, 0.44), root)
+    stripe(m["white"], [(cap + 0.015, top + 0.008), (0.91 * r, top + 0.008), (0.96 * r, top - 0.05), (0.975 * r, 1.24), (r + 0.004, 1.10), (r + 0.008, 0.2)], 0.095 * r, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+KNOBS = {"grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
 
 
 def make_plate_switch(m, s, down):
@@ -234,7 +326,61 @@ def make_plate_switch(m, s, down):
     return root
 
 
-SWITCHES = {"plate": make_plate_switch}
+def make_bulb(m, s, on):
+    """A bare light emitting diode that sticks out of its hole."""
+    import parts as kit
+
+    root, r, color = scene.empty("Light", (s["x"], s["y"], TOP)), s["r"], s["color"]
+    disc("Hole", [(1.18 * r, 0.004), (0.0, 0.004)], m["hole"], root)
+    dome = [(r, 0.0), (r, 0.6 * r)] + [(r * math.cos(math.radians(a)), 0.6 * r + r * math.sin(math.radians(a))) for a in range(9, 91, 9)]
+    disc("Lens", dome, kit.glow(color) if on else kit.paint([0.26 * c for c in color], 0.12, 0.0, 1.0), root)
+    return root
+
+
+def arrow(x, y, long, width=0.145, head=0.36):
+    """The outline of an arrow whose tip is at x and points to the left."""
+    thick, w = 1.42 * width * 0.82, width / 2
+    half = [(x + long, w), (x + thick + w, w), (x + head + thick / 2, head - thick / 2 + w), (x + head - thick / 4, head - thick / 4 + w), (x, 0.0)]
+    return [(px, y + py) for px, py in half] + [(px, y - py) for px, py in reversed(half[:-1])]
+
+
+def make_lid(m, s, down):
+    """The upper half of a small pedal. It turns on two screws, and the whole of it is the switch. Built flat, and its
+    plane gives it the slope. "emblem": raised letters on the rubber. "print" and "arrows" [x of the tip, y, length]: its print."""
+    import parts as kit
+
+    before = set(bpy.data.objects)
+    b, (left, bottom, right, top) = s["body"], s["box"]
+    profiled("Lid", enamel(b), (right - left) / 2, [[top, 0.0], [bottom, 0.0]], b["base"], b.get("corner", 0.26), b.get("soft", 0.14), 0.0)
+    pad, black = s["pad"], rubber(s.get("rubber", (0.024, 0.024, 0.027)))
+    block("Seam", m["hole"], [pad[0] - 0.05, pad[1] - 0.05, pad[2] + 0.05, pad[3] + 0.05], TOP - 0.02, TOP + 0.006, 0.20, 0.002)
+    block("Pad", black, pad, TOP - 0.02, TOP + 0.13, 0.18, 0.10)
+    e = s["emblem"]
+    for text, x, size, font, stretch in e["words"]:
+        ob = write(text, fonts_of(m)[font], size, x, e["y"], black, e.get("spacing", 1.0), z=TOP + 0.13)
+        ob.data.extrude, ob.data.bevel_depth, ob.data.offset, ob.scale.x = 0.05, 0.02, e.get("bold", 0.0), stretch
+    x1, y1, x2, y2 = e["frame"]
+    for box in ((x1, y1, x2, y1 + 0.09), (x1, y2 - 0.09, x2, y2), (x1, y1, x1 + 0.09, y2), (x2 - 0.09, y1, x2, y2)):
+        block("Emblem", black, box, TOP + 0.10, TOP + 0.20, 0.02, 0.02)
+    kit.prints({"words": s["print"]}, None, m, fonts_of(m))
+    if s.get("arrows"):
+        flat("Arrows", m["print"], [arrow(*a) for a in s["arrows"]], 0.006)
+    made = [ob for ob in bpy.data.objects if ob not in before and ob.parent is None]
+    if down:
+        tip = Matrix.Translation((0, s["hinge"], TOP - 0.5)) @ Matrix.Rotation(math.radians(1.1), 4, "X") @ Matrix.Translation((0, -s["hinge"], 0.5 - TOP))
+        bpy.context.view_layer.update()
+        for ob in made:
+            ob.matrix_basis = tip @ ob.matrix_basis
+    return made
+
+
+def fonts_of(m, kept={}):
+    from heads import Lettering
+
+    return kept.setdefault("fonts", Lettering())
+
+
+SWITCHES = {"plate": make_plate_switch, "bulb": make_bulb, "lid": make_lid}
 
 
 # ---------------------------------------------------------------- everything together

@@ -10,6 +10,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [grito.md](grito.md) | Grito | Ibanez TS808 Tube Screamer | Very good for the parts: two independent drawings agree on every value. Medium for the op amp's limits, which are typical values of its data sheet |
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
+| [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
@@ -31,7 +32,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Abismo, Crista, Grito, Quimera, Fado, Ferrugem, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
+These apply to Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

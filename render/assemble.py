@@ -205,7 +205,7 @@ def with_glow(picture, dark, color):
     return Image.merge("RGBA", (*ImageChops.screen(picture.convert("RGB"), glow).split(), picture.getchannel("A")))
 
 
-LAMPS = {"jewel", "light", "led", "gem", "pull"}
+LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb"}
 
 
 def switched(spec, folder):
@@ -226,15 +226,15 @@ def switched(spec, folder):
     return row
 
 
-def knob_pictures(spec, folder):
-    """Some positions of its knob: fresh ones, or those of another amp from the assets."""
-    frames = [Image.open(path) for path in sorted(folder.glob("knob_*.png"))]
-    path = ROOT / "ui" / "assets" / f"knob_{spec['knob_style']}.png"
+def knob_pictures(spec, folder, style, radius):
+    """Some positions of a knob: fresh ones, or those of another amp from the assets."""
+    frames = [Image.open(path) for path in sorted((folder / style).glob("knob_*.png"))]
+    path = ROOT / "ui" / "assets" / f"knob_{style}.png"
     if not frames and path.exists():
         sheet = Image.open(path).convert("RGBA")
         size = sheet.width // geo.KNOB_COLUMNS
         frames = [sheet.crop((size * (i % 10), size * (i // 10), size * (i % 10 + 1), size * (i // 10 + 1))) for i in range(0, geo.KNOB_FRAMES, 10)]
-    zoom = spec["knob_radius"] / geo.KNOB_RADII[spec["knob_style"]]
+    zoom = radius / geo.KNOB_RADII[style]
     return [f.resize((round(f.width * zoom),) * 2, Image.LANCZOS) for f in frames] if zoom != 1 else frames
 
 
@@ -249,8 +249,9 @@ def head(spec, name, folder, only_mockup):
             for s, box, left in switch_pictures(spec):
                 if s.get("mockup", True):
                     canvas.alpha_composite(row.crop((left, 0, left + box[2] - box[0], box[3] - box[1])), box[:2])
-            frames, places = knob_pictures(spec, folder), positions(spec)
+            places = positions(spec)
             for i, k in enumerate(spec["knobs"]):
+                frames = knob_pictures(spec, folder, *geo.knob_of(spec, k))
                 x, y = (v * geo.OVERSAMPLE for v in places[k["id"]])
                 if frames:
                     knob = frames[(2 * i + 1) % len(frames)]
@@ -264,9 +265,10 @@ def head(spec, name, folder, only_mockup):
         front.save(plugin / "enclosure.png", optimize=True)
         row.save(plugin / "switches.png", optimize=True)
         write_layout(spec, name, plugin / f"{spec['class']}Layout.h")
-    if len(list(folder.glob("knob_*.png"))) == geo.KNOB_FRAMES:
-        assert spec["knob_radius"] == geo.KNOB_RADII[spec["knob_style"]], "render this knob from an amp that has it in its own size"
-        knob_sheet(folder, geo.knob_frame(spec)).save(ROOT / "ui" / "assets" / f"knob_{spec['knob_style']}.png", optimize=True)
+    for style, radius in {geo.knob_of(spec, k) for k in spec["knobs"]}:
+        if len(list((folder / style).glob("knob_*.png"))) == geo.KNOB_FRAMES:
+            assert radius == geo.KNOB_RADII[style], "render this knob from an amp that has it in its own size"
+            knob_sheet(folder / style, geo.knob_frame(style, radius)).save(ROOT / "ui" / "assets" / f"knob_{style}.png", optimize=True)
     if (folder / "fader.png").exists():
         Image.open(folder / "fader.png").save(ROOT / "ui" / "assets" / "fader.png", optimize=True)
 

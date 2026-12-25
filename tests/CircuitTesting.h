@@ -16,6 +16,9 @@ void circuitAgainstSpice (const juce::String& pedal, const std::vector<SpiceCase
 {
     using barulheira::dsp::circuit::Pair;
 
+    auto delay = 0.0;
+    Circuit().forAll ([&] (const auto& section) { if constexpr (requires { section.delay; }) delay += section.delay; });
+
     for (const auto& c : cases)
     {
         Circuit circuit;
@@ -33,7 +36,7 @@ void circuitAgainstSpice (const juce::String& pedal, const std::vector<SpiceCase
                 volts[k] = sides[0];
                 sidesAgree = sidesAgree && juce::exactlyEqual (sides[0], sides[1]);
             }
-        });
+        }, delay);
 
         check (sidesAgree, "left and right are the same circuit in " + pedal + " " + c.name);
         circuit.forAll ([&] (auto& section) { check (section.worstIterations < section.maxIterations, "equations solved for every sample of " + pedal + " " + c.name); });
@@ -49,7 +52,7 @@ struct Subject
     std::vector<std::pair<double, double>> aliasing;    // tone in Hz, limit in dB
     double costLimit;
     int parts = 1;          // see spectrum()
-    double sidesDb = -70.0; // how exactly stereo and mono agree. They are solved together, so not to the last bit
+    double sidesDb = -100.0; // how exactly stereo and mono agree. They are solved together, so not to the last bit
     double seconds = 1.5;   // until turned knobs have settled. The supply of an amp takes longer
 };
 
@@ -65,7 +68,11 @@ inline void separateSides (const Subject& s, double rate)
         Buffer mono (1, input.getNumSamples());
         mono.copyFrom (0, 0, input, ch, 0, input.getNumSamples());
         Rig (s.id, rate, 1, 256, s.typical).run (mono);
-        const auto db = toDb (maxDifference (Buffer (stereo.getArrayOfWritePointers() + ch, 1, input.getNumSamples()), mono) / mono.getMagnitude (0, input.getNumSamples()));
+        // Not the largest difference, for the reason given in turningKnobs().
+        const auto loud = mono.getRMSLevel (0, 0, input.getNumSamples());
+        mono.addFrom (0, 0, stereo, ch, 0, input.getNumSamples(), -1.0f);
+        const auto db = toDb (mono.getRMSLevel (0, 0, input.getNumSamples()) / loud);
+        std::cout << s.id << " stereo against mono: " << juce::String (db, 1) << " dB" << std::endl;
         check (db < s.sidesDb, s.id + " in stereo equals mono, channel " + juce::String (ch) + ": " + juce::String (db, 1) + " dB at " + juce::String (rate));
     }
 
