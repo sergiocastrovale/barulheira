@@ -33,6 +33,8 @@ PresetBrowser::PresetBrowser (Plugin& plugin) : presets (plugin.presets)
     list.nameOf = [this] (int row) { return juce::isPositiveAndBelow (row, shown.size()) ? shown[(size_t) row].path() + (shown[(size_t) row].isFavourite ? ", favourite" : "") : juce::String(); };
     list.onClick = [this] (int row, juce::Point<int> at) { click (row, at.x < starWidth); };
     list.onDoubleClick = [this] { setOpen (false); };
+    if (plugin.isApp())
+        list.onMenu = [this] (int row) { if (onMenu != nullptr && juce::isPositiveAndBelow (row, shown.size())) onMenu (shown[(size_t) row]); };
 
     newFolder.onClick = [this] { if (onNewFolder != nullptr) onNewFolder(); };
     close.onClick = [this] { setOpen (false); };

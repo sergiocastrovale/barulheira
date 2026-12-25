@@ -2,12 +2,12 @@
 
 namespace barulheira
 {
-SectionBar::SectionBar (bool withStudio)
+SectionBar::SectionBar (Plugin& plugin)
 {
     buttons.push_back (std::make_unique<IconButton> (Icon::pedals, "Pedals", "Pedals"));
     buttons.push_back (std::make_unique<IconButton> (Icon::amps, "Amps", "Amps"));
     buttons.push_back (std::make_unique<IconButton> (Icon::cabs, "Cabinets", "Cabinets"));
-    if (withStudio)
+    if (plugin.isApp())
         buttons.push_back (std::make_unique<IconButton> (Icon::studio, "Studio", "Studio: record, and play along to a track"));
 
     for (size_t i = 0; i < buttons.size(); ++i)
@@ -33,8 +33,8 @@ void SectionBar::setRecording (bool recording)
 
 void SectionBar::resized()
 {
-    const auto width = 56;
-    auto row = getLocalBounds().withSizeKeepingCentre (width * (int) buttons.size(), getHeight() - 6);
+    const auto width = 68;
+    auto row = getLocalBounds().withSizeKeepingCentre (width * (int) buttons.size(), 42);
     for (auto& button : buttons)
         button->setBounds (row.removeFromLeft (width));
 }

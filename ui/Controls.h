@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ControlMenu.h"
 #include "PedalLayout.h"
 
 #include <array>
@@ -43,7 +44,7 @@ private:
     std::map<PedalLayout::KnobStyle, MipImage> knobs;
 };
 
-class Knob final : public juce::Slider
+class Knob final : public WithMenu<juce::Slider>
 {
 public:
     explicit Knob (const MipImage& allPositions);
@@ -56,7 +57,7 @@ private:
     const MipImage& art;
 };
 
-class Footswitch final : public juce::Button
+class Footswitch final : public WithMenu<juce::Button>
 {
 public:
     explicit Footswitch (const SharedArtwork&);
@@ -70,7 +71,7 @@ private:
 };
 
 /** A small lever switch: up is on, down is off. */
-class Toggle final : public juce::Button
+class Toggle final : public WithMenu<juce::Button>
 {
 public:
     explicit Toggle (const SharedArtwork&);
@@ -84,7 +85,7 @@ private:
 };
 
 /** A switch of a real amp. The enclosure has it switched off, and this puts the picture of it switched on in its place. */
-class PaintedSwitch final : public juce::Button
+class PaintedSwitch final : public WithMenu<juce::Button>
 {
 public:
     /** source: in the pictures. place: in the amp. reach: the part of it that can be clicked. */
@@ -126,7 +127,7 @@ private:
 
 /** The cap of a slider in its slot. The slot itself belongs to the panel. The lit style has a second picture of the cap, for
     while its light is on. */
-class Fader final : public juce::Slider
+class Fader final : public WithMenu<juce::Slider>
 {
 public:
     /** travel: way of the cap in unscaled UI pixels. scale: of the panel. */

@@ -54,9 +54,7 @@ public:
     std::atomic<int> beatsPerBar { initialBeats };
     std::atomic<float> levelDb { initialDb };
 
-    // Written by the audio thread
-    std::atomic<double> played { initial };
-    std::atomic<int> beats { 0 };               // goes up by one with each
+    std::atomic<double> played { initial };     // written by the audio thread
 
 private:
     static constexpr double longestGapMs = 2000.0;

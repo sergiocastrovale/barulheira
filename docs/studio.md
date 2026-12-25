@@ -1,6 +1,6 @@
-# Studio, tempo and live view
+# Studio, drums and tempo
 
-Recording, playing along to a track, and the metronome are in the app only, because a DAW has them already. The live view is in the app and in the plugin.
+Recording, playing along to a song or to drums, and the metronome are in the app only, because a DAW has them already. For scenes, foot switches and the live view, see [live.md](live.md).
 
 ![The Studio](studio.png)
 
@@ -14,14 +14,18 @@ Recording, playing along to a track, and the metronome are in the app only, beca
 | File | What is in it |
 |---|---|
 | `(dry)` | The guitar as it comes in, before the INPUT knob and all pedals |
-| `(chain)` | What you hear: after amps, OUTPUT and LIMIT. Without track and metronome |
-| `(mix)` | Chain and track in one file, as you heard them. Only with a track, and with `Mix` switched on |
+| `(chain)` | What you hear: after amps, OUTPUT and the limiter. Without track, drums and metronome |
+| `(mix)` | Chain and track or drums in one file, as you heard them. Only if there are any, and with `Mix` switched on |
 
 All files of a recording start at the same sample, so they fit onto each other in any other program. In mono, the dry file has one channel.
 
 Recordings are WAV files with 24 bits at the rate of the sound card, in the folder `Barulheira` inside your music folder. The menu "..." at the top right shows that folder or chooses another one. `FLAC` or `MP3 320` converts each new recording right away. The new file is read back completely first, and only then replaces the WAV. If something goes wrong, the WAV stays. MP3 has no rates above 48 kHz, so a recording with 96 kHz becomes 48 kHz.
 
 Recording goes on while you open other pages or change the preset. The wave icon is red meanwhile. The metronome never gets into a recording.
+
+### Count-in
+
+COUNT-IN clicks one or two bars before recording or playing starts, also if the metronome is off, and shows large numbers meanwhile. The recording begins exactly with beat 1, so it has no clicks and no silence at its start. Pressing the button again during the count stops everything.
 
 ## Play along
 
@@ -33,9 +37,35 @@ Drop a song onto the page or press "Load". WAV, AIFF, FLAC, OGG, Opus and MP3 wo
 - **SPEED** plays it slower, down to half, at the same pitch. Below 75% you begin to hear it.
 - **Space** starts and stops.
 
-The red button starts track and recording together. If the metronome is on, both start with the first beat of a bar, but the metronome does not know the tempo of a song: type it or tap it.
+The red button starts track and recording together. If the metronome is on, both start with the first beat of a bar, but the metronome does not know the tempo of a song: type it or tap it. The count-in has the same tempo.
 
 A recording can be the track too: click its name in the list, then record a second guitar over it. There is one track at a time, so for a third guitar, use the mix of the first two.
+
+## Drums
+
+![The drummer with a song](drums.png)
+
+"Drums" in the place of "Song" plays a real drum kit, at the tempo in the bottom row. There are 12 styles with 3 grooves each: rock, hard rock, punk, metal, pop, indie, funk, blues, ballad, reggae, six eight and three four. The menu shows for which tempo each of them is good.
+
+- `A` and `B` are two ways to play a groove, such as verse and chorus.
+- `Fill` plays one in the next bar. By itself, the drummer plays one every 8 bars, or as often as you choose.
+- Everything you change comes with the next bar, so it stays in time.
+- LEVEL makes the drums louder or quieter.
+
+**Song parts** plays parts in a row, such as `Intro 4 · Verse 8 · Chorus 8`. `+` adds the next one. Click a part to go there, drag it to another place, or right-click it for the number of bars, the fill at its end, its name, and to repeat only that part. Choose groove and `A` or `B` for the part that is marked. The last part ends with a hit on the crash. "Songs" saves songs and opens them again.
+
+Drums get into `(mix)`, never into `(dry)` or `(chain)`. "Write as WAV into the recordings", in the menu "Songs", makes a file of the drums alone, for any other program.
+
+For a second guitar over the drums, click the `mix` of the first recording. Then the drums are in it.
+
+## Speed trainer
+
+It starts slowly and gets faster by itself while you practise. The button "Trainer" switches it on, and the text beside it changes how it works.
+
+- **With a song:** drag over the difficult part and press play. It starts at 70 % and gets 5 % faster every 2 rounds, up to 100 %, at the same pitch. Without a marked part, a round is the whole song.
+- **With drums or the metronome:** the tempo goes from 80 to 120 BPM, 5 BPM faster every 4 bars.
+
+The next speed is calculated while you play. If it is not ready at the end of a round, that round comes once more, so there is never a gap. While you record, the speed stays.
 
 ## Try other sounds on a recording
 
@@ -55,8 +85,6 @@ A click on a name plays the most complete file, a click on `dry`, `chain` or `mi
 
 ## Tempo
 
-![The live view](live.png)
-
 At the right end of the bottom row: the tempo, `TAP` and the metronome.
 
 - Click the number to type a tempo from 30 to 300, or drag it up and down. With Shift it moves in tenths.
@@ -65,25 +93,25 @@ At the right end of the bottom row: the tempo, `TAP` and the metronome.
 
 [Espiral](pedals/espiral.md) and [Saudade](pedals/saudade.md) follow the tempo when their SYNC is on. In a DAW, they follow the song, and the bottom row shows its tempo. Presets do not change the tempo.
 
-## Live view
-
-The switch beside GATE turns the whole window into a view for the stage: the name of the preset, a tuner that does not silence the guitar, one tile for each pedal and amp, and the levels. A lit tile is on. Click it to switch it. The large arrows go to the previous and next preset. The switch stays in the same place, so the way back is where you came from.
-
 ## How it works
 
 | Part | Code |
 |---|---|
 | Tempo and taps | `plugin/Tempo.h` |
 | Clicks | `core/dsp/Metronome.h` |
+| Speed trainer | `studio/Trainer.h` |
+| The drummer, its grooves and its sounds | `studio/Drums.h`, `studio/grooves.txt`, `studio/Kit.h` |
 | Recording and track | `studio/Studio.h` |
 | Names and folder of the recordings | `studio/Takes.h` |
 | Reading, converting, mixing, slowing down | `studio/SoundFiles.h` |
 
 - The audio thread copies samples into a buffer for 4 seconds, and another thread writes them to the disk. If the disk is too slow for that, the recording ends with a message, and what is there stays.
 - A track is read into memory completely, at the rate of the sound card: about 23 MB for each minute at 48 kHz. Slowed down, it takes that much again for its new length.
-- While track or metronome sound, a second limiter keeps the sum below -1 dB, if LIMIT is on.
+- The drums are the MuldjordKit, recorded by Lars Muldjord and the DrumGizmo team with 16 microphones. `scripts/make_kit.py` mixes them to stereo and keeps 2 to 7 strengths of each drum with 2 to 6 different hits. They are only in the app, and are unpacked when you first choose "Drums". How to write a groove is in [dev.md](dev.md#add-a-groove).
+- The same song of the drummer always sounds the same, to the last sample, so a file of the drums fits every recording.
+- While track, drums or metronome sound, a second limiter keeps the sum below -1 dB.
 
-Checked in `tests/StudioTests.cpp` at 44.1, 48, 96 and 192 kHz:
+Checked in `tests/StudioTests.cpp` and `tests/PracticeTests.cpp` at 44.1, 48, 96 and 192 kHz:
 
 | | Result |
 |---|---|
@@ -91,9 +119,12 @@ Checked in `tests/StudioTests.cpp` at 44.1, 48, 96 and 192 kHz:
 | Guitar against track, through a sound card with a known delay | on the same sample |
 | Clicks | on the exact sample, for any block size |
 | A loop | exactly as long as chosen, no click where it starts again |
+| Count-in | the first sample of the recording is beat 1, for any block size |
+| Trainer | the right speed after each number of rounds, without a gap or a click |
+| Drums | every hit on the exact sample, parts and fills end with the bar, and the file is the same as what you hear |
 | Pitch at half speed | stays. Everything else is at least 30 dB quieter |
 | Track with another sample rate | everything that does not belong to it is below -85 dB |
 | FLAC | the same as the WAV, bit for bit |
-| Cost with track and metronome | 0.1 % of a core |
+| Cost with track and metronome, and of the drums | 0.1 % and 0.5 % of a core |
 
-Not checked here: how exactly real sound cards report their delay.
+Not checked here: how exactly real sound cards report their delay, and whether the grooves feel good. That needs ears.

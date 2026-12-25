@@ -16,6 +16,7 @@ It has two footswitches. **Wet** is an effect on your playing. **Loop** plays ba
 - **Place:** last, or in front of Neblina to smooth it.
 - **Freeze:** holds the wet sound so you can play over it.
 - **Dub:** records new notes onto the loop.
+- **Switched off** as a whole, in the row of pedals or by a scene, the wet sound rings on for up to 15 seconds and then fades. A loop or a frozen sound fades within 2 seconds. [More](../live.md#echoes-ring-on)
 
 | To get | Settings | Factory preset |
 |---|---|---|

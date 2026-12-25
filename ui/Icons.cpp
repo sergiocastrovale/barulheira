@@ -116,6 +116,12 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
             dots.addTriangle (20.0f, 4.0f, 20.0f, 20.0f, 7.0f, 12.0f);
             line (4.5f, 4.5f, 4.5f, 19.5f);
             break;
+
+        case Icon::letterA:
+        case Icon::letterB:
+            g.setFont (Look::label (area.getHeight()));
+            g.drawText (icon == Icon::letterA ? "A" : "B", area, juce::Justification::centred, false);
+            return;
     }
 
     const auto place = juce::AffineTransform::scale (area.getWidth() / 24.0f, area.getHeight() / 24.0f).translated (area.getX(), area.getY());
@@ -123,7 +129,7 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
     g.fillPath (dots, place);
 }
 
-IconButton::IconButton (Icon i, const juce::String& name, const juce::String& tooltip) : juce::Button (name), icon (i)
+IconButton::IconButton (Icon i, const juce::String& name, const juce::String& tooltip) : WithMenu (name), icon (i)
 {
     setTooltip (tooltip);
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -146,7 +152,7 @@ void IconButton::mouseDown (const juce::MouseEvent& e)
     if (onMenu != nullptr && e.mods.isPopupMenu())
         onMenu();
     else
-        juce::Button::mouseDown (e);
+        WithMenu::mouseDown (e);
 }
 
 void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)

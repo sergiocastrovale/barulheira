@@ -9,13 +9,25 @@ BottomBar::BottomBar (Plugin& p)
           stereo.setToggleState (value <= 0.5f, juce::dontSendNotification);
       })
 {
-    for (auto* button : { &tuner, &mono, &stereo })
+    for (auto* button : { &tuner, &mono, &stereo, &sideA, &sideB, &undo, &redo })
         addAndMakeVisible (button);
     addAndMakeVisible (tempo);
 
+    setTarget (tuner, "tuner");
+    setTarget (mono, "parameter:mono");
+    setTarget (stereo, "parameter:mono");
     tuner.onClick  = [this] { if (onTuner) onTuner(); };
     mono.onClick   = [this] { attachment.setValueAsCompleteGesture (1.0f); };
     stereo.onClick = [this] { attachment.setValueAsCompleteGesture (0.0f); };
+    for (const auto side : { 0, 1 })
+        (side == 0 ? sideA : sideB).onClick = [this, side]
+        {
+            if (plugin.history.getSide() != side)
+                plugin.history.switchSide();
+            refreshHistory();
+        };
+    undo.onClick = [this] { plugin.history.undo(); refreshHistory(); };
+    redo.onClick = [this] { plugin.history.redo(); refreshHistory(); };
     attachment.sendInitialUpdate();
 }
 
@@ -23,6 +35,7 @@ void BottomBar::refresh (bool tunerIsOpen)
 {
     tuner.setToggleState (tunerIsOpen, juce::dontSendNotification);
     tempo.refresh();
+    refreshHistory();
 
     // The choice makes no sense on a mono track.
     const auto possible = plugin.getTotalNumOutputChannels() > 1;
@@ -33,6 +46,29 @@ void BottomBar::refresh (bool tunerIsOpen)
     }
 }
 
+void BottomBar::refreshHistory()
+{
+    auto& history = plugin.history;
+
+    // In a DAW these keys belong to the DAW.
+    const auto show = [] (juce::Button& button, bool possible, const juce::String& what, const juce::String& step, const juce::KeyPress& key)
+    {
+        button.setEnabled (possible);
+        button.setTooltip (! possible ? "Nothing to " + what.toLowerCase()
+                                      : what + ": " + step + (juce::JUCEApplicationBase::isStandaloneApp() ? " (" + key.getTextDescription() + ")" : juce::String()));
+    };
+    show (undo, history.canUndo(), "Undo", history.getUndoText(), { 'z', juce::ModifierKeys::commandModifier, 0 });
+    show (redo, history.canRedo(), "Redo", history.getRedoText(), { 'z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0 });
+
+    for (const auto side : { 0, 1 })
+    {
+        auto& button = side == 0 ? sideA : sideB;
+        const auto heard = history.getSide() == side;
+        button.setToggleState (heard, juce::dontSendNotification);
+        button.setTooltip ("Keeps two sounds to compare. " + (heard ? "You hear " + History::sideName (side) : "Click for " + History::sideName (side)) + ".");
+    }
+}
+
 void BottomBar::resized()
 {
     auto row = getLocalBounds().reduced (20, (getHeight() - 34) / 2);
@@ -40,7 +76,13 @@ void BottomBar::resized()
     row.removeFromLeft (12);
     mono.setBounds (row.removeFromLeft (44));
     stereo.setBounds (row.removeFromLeft (44));
+    row.removeFromLeft (12);
+    sideA.setBounds (row.removeFromLeft (44));
+    sideB.setBounds (row.removeFromLeft (44));
     tempo.setBounds (row.removeFromRight (TempoBar::widthFor (row.getHeight(), plugin.isApp())));
+    row.removeFromRight (18);
+    redo.setBounds (row.removeFromRight (44));
+    undo.setBounds (row.removeFromRight (44));
 }
 
 void BottomBar::paint (juce::Graphics& g)
@@ -50,10 +92,15 @@ void BottomBar::paint (juce::Graphics& g)
     g.fillRect (0, 0, getWidth(), 1);
 
     // One frame around both shows that they belong together.
-    g.setColour (colour::floor);
-    g.fillRoundedRectangle (group().toFloat(), 6.0f);
-    g.setColour (colour::line);
-    g.drawRoundedRectangle (group().toFloat().reduced (0.5f), 6.0f, 1.0f);
+    for (const auto& [left, right] : { std::pair (&mono, &stereo), { &sideA, &sideB }, { &undo, &redo } })
+    {
+        const auto group = left->getBounds().getUnion (right->getBounds()).toFloat();
+        g.setColour (colour::floor);
+        g.fillRoundedRectangle (group, 6.0f);
+        g.setColour (colour::line);
+        g.drawRoundedRectangle (group.reduced (0.5f), 6.0f, 1.0f);
+    }
+
     g.drawRoundedRectangle (tuner.getBounds().toFloat().reduced (0.5f), 6.0f, 1.0f);
 
     g.setColour (colour::dim.withAlpha (0.8f));

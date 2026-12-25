@@ -26,7 +26,7 @@ juce::RangedAudioParameter& History::parameter (int index) const
 
 History::Sound History::look() const
 {
-    Sound sound { {}, { plugin.getBoard().getOrder(), plugin.getAmps().get(), plugin.presets.getCurrentPath(), side } };
+    Sound sound { {}, { plugin.getBoard().getOrder(), plugin.getAmps().get(), plugin.presets.getCurrentPath(), plugin.scenes.getState(), side } };
     sound.values.reserve ((size_t) plugin.getParameters().size());
 
     for (const auto* p : plugin.getParameters())
@@ -56,20 +56,29 @@ void History::update()
     Step step { {}, known.setup, now.setup, {} };
 
     for (const auto index : touched)
-        if (const auto before = known.values[(size_t) index], after = now.values[(size_t) index]; ! juce::exactlyEqual (before, after))
+        if (parameter (index).getParameterID() == Scenes::parameterID)
+            continue;
+        else if (const auto before = known.values[(size_t) index], after = now.values[(size_t) index]; ! juce::exactlyEqual (before, after))
             step.moves.push_back ({ index, before, after });
 
-    if (! step.moves.empty() || ! step.before.soundsLike (step.after) || step.before.side != step.after.side)
+    if (! step.moves.empty() || ! step.before.isLike (step.after))
         add (std::move (step));
 
     touched.clear();
     known = std::move (now);
 }
 
+void History::follow()
+{
+    touched = held;
+    known = look();
+    lastTurn = 0;
+}
+
 void History::add (Step step)
 {
     const auto now = juce::jmax (1u, juce::Time::getMillisecondCounter());
-    const auto isTurn = step.moves.size() == 1 && step.before.soundsLike (step.after) && step.before.side == step.after.side && step.before.preset == step.after.preset;
+    const auto isTurn = step.moves.size() == 1 && step.before.isLike (step.after) && step.before.preset == step.after.preset;
     const auto goesOn = isTurn && lastTurn != 0 && now - lastTurn < sameTurnMs && canUndo() && ! canRedo() && steps.back().moves.front().parameter == step.moves.front().parameter;
 
     lastTurn = isTurn ? now : 0;
@@ -113,14 +122,21 @@ juce::String History::describe (const Step& step) const
     if (step.before.board != step.after.board)
         return "change of pedals";
 
-    return step.moves.size() == 1 ? parameter (step.moves.front().parameter).getName (64) : juce::String ("several controls");
+    if (! (step.before.scenes == step.after.scenes))
+        return "change of a scene";
+
+    const auto what = step.moves.size() == 1 ? parameter (step.moves.front().parameter).getName (64) : juce::String ("several controls");
+    return plugin.scenes.areUsed() ? what + " in scene " + juce::String (step.after.scenes.current + 1) : what;
 }
 
-/** Board, amps, name of the preset and side. The parameters come first, as when a preset is loaded. */
+/** Board, amps, name of the preset, scenes and side. The parameters come first, as when a preset is loaded. */
 void History::enter (const Setup& from, const Setup& to)
 {
-    if (! from.soundsLike (to))
+    if (! from.hasSameParts (to))
         plugin.setBoard (to.board, to.amps);
+
+    if (! (from.scenes == to.scenes))
+        plugin.scenes.change (from.scenes, to.scenes);
 
     if (from.preset != to.preset)
         plugin.presets.setCurrentByPath (to.preset);
@@ -131,6 +147,8 @@ void History::enter (const Setup& from, const Setup& to)
 void History::apply (const Step& step, bool forwards)
 {
     const auto &from = forwards ? step.before : step.after, &to = forwards ? step.after : step.before;
+
+    plugin.scenes.go (from.scenes.current);
 
     if (from.side != to.side)
         other = look();
@@ -169,7 +187,8 @@ void History::switchSide()
         return;
 
     auto now = look();
-    const auto goal = other.value_or (now);
+    auto goal = other.value_or (now);
+    plugin.scenes.go (goal.setup.scenes, goal.values, now.setup.scenes.current);
     const auto two = AmpRig::count (now.setup.amps) == AmpRig::slots || AmpRig::count (goal.setup.amps) == AmpRig::slots;
 
     for (int i = 0; i < (int) goal.values.size(); ++i)
@@ -177,7 +196,7 @@ void History::switchSide()
         const auto id = parameter (i).getParameterID();
         const auto value = goal.values[(size_t) i];
 
-        if (id != "input" && id != "limiter" && id != "bypass" && (id != "mono" || two) && ! juce::exactlyEqual (value, now.values[(size_t) i]))
+        if (id != Scenes::parameterID && id != "input" && id != "limiter" && id != "bypass" && (id != "mono" || two) && ! juce::exactlyEqual (value, now.values[(size_t) i]))
             turn (parameter (i), value);
     }
 

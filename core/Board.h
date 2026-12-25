@@ -36,6 +36,9 @@ public:
     void process (juce::AudioBuffer<float>&, const Transport& = {});
     void reset();
 
+    /** Whether the echoes of a pedal go on when it is switched off. */
+    void setEchoesRingOn (bool);
+
     /** Delay of the wanted board, and of the one that is sounding right now. They differ only during a swap. */
     int getLatency() const;
     int getSoundingLatency() const                                  { return latencyOf (sounding, amps.getSoundingLatency()); }

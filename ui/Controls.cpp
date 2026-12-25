@@ -136,7 +136,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
 
 //==============================================================================
 Knob::Knob (const MipImage& artwork)
-    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork)
+    : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork)
 {
     setMouseDragSensitivity (220);
     setVelocityModeParameters (0.4, 1, 0.09, false);
@@ -162,7 +162,7 @@ bool Knob::hitTest (int x, int y)
 }
 
 //==============================================================================
-Footswitch::Footswitch (const SharedArtwork& artwork) : juce::Button ({}), art (artwork)
+Footswitch::Footswitch (const SharedArtwork& artwork) : WithMenu (juce::String()), art (artwork)
 {
     setClickingTogglesState (true);
     setTriggeredOnMouseDown (true);
@@ -186,7 +186,7 @@ bool Footswitch::hitTest (int x, int y)
 }
 
 //==============================================================================
-Toggle::Toggle (const SharedArtwork& artwork) : juce::Button ({}), art (artwork)
+Toggle::Toggle (const SharedArtwork& artwork) : WithMenu (juce::String()), art (artwork)
 {
     setClickingTogglesState (true);
     setTriggeredOnMouseDown (true);
@@ -211,7 +211,7 @@ bool Toggle::hitTest (int x, int y)
 
 //==============================================================================
 PaintedSwitch::PaintedSwitch (const MipImage& artwork, juce::Rectangle<int> from, juce::Rectangle<float> to, juce::Rectangle<float> clickable, PedalLayout::Painted::Kind what)
-    : juce::Button ({}), pictures (artwork), source (from), place (to), reach (clickable), kind (what)
+    : WithMenu (juce::String()), pictures (artwork), source (from), place (to), reach (clickable), kind (what)
 {
     setBounds (place.getSmallestIntegerContainer());
     setClickingTogglesState (true);
@@ -272,6 +272,9 @@ bool Selector::hitTest (int x, int y)
 /** The lever goes where the mouse points: to the upper, middle or lower third of the switch, or a knob to the left, middle or right one. */
 void Selector::mouseDown (const juce::MouseEvent& e)
 {
+    if (showMenuOf (*this, e))
+        return;
+
     const auto at = sideways ? e.position.x / (float) getWidth() : e.position.y / (float) getHeight();
     // The lever of a pedal covers the middle half of its picture.
     const auto along = place.isEmpty() ? (at - 0.25f) / 0.5f : at;
@@ -286,7 +289,8 @@ void Selector::mouseDown (const juce::MouseEvent& e)
 
 void Selector::mouseDrag (const juce::MouseEvent& e)
 {
-    mouseDown (e);
+    if (! e.mods.isPopupMenu())
+        mouseDown (e);
 }
 
 void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
@@ -299,7 +303,7 @@ void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
 
 //==============================================================================
 Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way, float scale)
-    : juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
+    : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
       dark (style == PedalLayout::FaderStyle::lit ? art.faderDark : art.fader), light (style == PedalLayout::FaderStyle::lit ? art.faderLit : art.fader), travel (way)
 {
     setMouseDragSensitivity (juce::roundToInt (travel * scale));    // the cap stays under the mouse

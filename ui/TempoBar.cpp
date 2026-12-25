@@ -1,12 +1,12 @@
 #include "TempoBar.h"
+#include "MidiView.h"
 
 namespace barulheira
 {
 namespace
 {
 // Shares of the height
-constexpr float dotShare = 0.55f, numberShare = 2.9f, tapShare = 1.65f, metronomeShare = 1.3f, gapShare = 0.24f;
-constexpr juce::uint32 blinkMs = 110;
+constexpr float numberShare = 2.9f, tapShare = 1.65f, metronomeShare = 1.3f, gapShare = 0.24f;
 
 int part (float share, int height)      { return juce::roundToInt (share * (float) height); }
 }
@@ -78,7 +78,7 @@ void TempoBar::Number::mouseWheelMove (const juce::MouseEvent& e, const juce::Mo
 }
 
 //==============================================================================
-TempoBar::TempoBar (Plugin& p) : number (p.tempo), plugin (p), beats (p.tempo.beats)
+TempoBar::TempoBar (Plugin& p) : number (p.tempo), plugin (p)
 {
     const auto inApp = plugin.isApp();
     number.setEditable (inApp);
@@ -87,6 +87,7 @@ TempoBar::TempoBar (Plugin& p) : number (p.tempo), plugin (p), beats (p.tempo.be
     addAndMakeVisible (number);
 
     // A tap counts when the finger comes down.
+    setTarget (tap, "tap");
     tap.setTriggeredOnMouseDown (true);
     tap.setTooltip ("Click in time with the music. Four or five clicks are enough");
     tap.setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -98,7 +99,7 @@ TempoBar::TempoBar (Plugin& p) : number (p.tempo), plugin (p), beats (p.tempo.be
 
     metronome.onClick = [this]
     {
-        plugin.tempo.metronome = ! plugin.tempo.metronome;
+        plugin.setMetronome (! plugin.tempo.metronome);
         refresh();
     };
     metronome.onMenu = [this] { createMenu().showMenuAsync (juce::PopupMenu::Options().withTargetComponent (metronome).withDeletionCheck (*this)); };
@@ -114,7 +115,7 @@ TempoBar::TempoBar (Plugin& p) : number (p.tempo), plugin (p), beats (p.tempo.be
 
 int TempoBar::widthFor (int height, bool inApp)
 {
-    return part (dotShare, height) + part (numberShare, height) + (inApp ? part (tapShare, height) + part (gapShare, height) + part (metronomeShare, height) : 0);
+    return part (numberShare, height) + (inApp ? part (tapShare, height) + part (gapShare, height) + part (metronomeShare, height) : 0);
 }
 
 juce::PopupMenu TempoBar::createMenu()
@@ -132,6 +133,7 @@ juce::PopupMenu TempoBar::createMenu()
     menu.addSectionHeader ("Metronome");
     menu.addSubMenu ("Beats in a bar", bar);
     menu.addSubMenu ("Level", level);
+    addMidiItems (menu, plugin, "metronome");
     return menu;
 }
 
@@ -139,26 +141,12 @@ void TempoBar::refresh()
 {
     number.refresh();
     metronome.setToggleState (plugin.tempo.metronome, juce::dontSendNotification);
-
-    const auto now = juce::Time::getMillisecondCounter();
-    if (const auto count = plugin.tempo.beats.load(); std::exchange (beats, count) != count)
-        litUntil = now + blinkMs;
-
-    if (const auto on = now < litUntil; std::exchange (lit, on) != on)
-        repaint (dotBounds().expanded (2.0f).toNearestInt());
-}
-
-juce::Rectangle<float> TempoBar::dotBounds() const
-{
-    const auto height = (float) getHeight();
-    return juce::Rectangle<float> (0.28f * height, 0.28f * height).withCentre ({ 0.2f * height, 0.5f * height });
 }
 
 void TempoBar::resized()
 {
     const auto height = getHeight();
     auto row = getLocalBounds();
-    row.removeFromLeft (part (dotShare, height));
     number.setFont (Look::label (0.62f * (float) height));
     number.setBounds (row.removeFromLeft (part (numberShare, height)));
     tap.setBounds (row.removeFromLeft (part (tapShare, height)));
@@ -168,9 +156,6 @@ void TempoBar::resized()
 
 void TempoBar::paint (juce::Graphics& g)
 {
-    g.setColour (lit ? colour::accent : colour::line);
-    g.fillEllipse (dotBounds());
-
     if (metronome.isVisible())
     {
         g.setColour (colour::line);

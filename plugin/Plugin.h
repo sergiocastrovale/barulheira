@@ -3,11 +3,13 @@
 #include "Board.h"
 #include "History.h"
 #include "Presets.h"
+#include "Scenes.h"
 #include "Tempo.h"
 #include "dsp/Doubler.h"
 #include "dsp/Limiter.h"
 #include "dsp/Metronome.h"
 #include "dsp/NoiseGate.h"
+#include "studio/MidiControl.h"
 #include "studio/Studio.h"
 
 namespace barulheira
@@ -26,19 +28,6 @@ public:
 
 private:
     std::atomic<float> peak { 0.0f };
-};
-
-/** Tells the user interface how far the limiter has turned down. */
-class LimiterLight
-{
-public:
-    void add (float gain)                       { lowest = juce::jmin (lowest.load(), gain); }
-
-    /** The lowest gain since the last call. 1: it did nothing. */
-    float take()                                { return lowest.exchange (1.0f); }
-
-private:
-    std::atomic<float> lowest { 1.0f };
 };
 
 /** Hands the input signal to the tuner display without blocking the audio thread. */
@@ -69,23 +58,30 @@ public:
     ParameterState params;
     Presets presets;
     LevelMeter inputMeter, outputMeter;
-    LimiterLight limiterLight;
+    /** Always on. Only tests switch it off, to see how loud something really is. */
+    std::atomic<bool> limits { true };
     TunerFeed tuner;
     Tempo tempo;
     Studio studio { presets.getFolder().getChildFile ("Recordings folder.txt") };
+    Scenes scenes { *this };
     History history { *this };
+    MidiControl midi { *this, presets.getFolder().getChildFile ("MIDI.json") };
 
     /** The app, and not a plugin in a DAW. */
     bool isApp() const                                          { return wrapperType == wrapperType_Standalone; }
 
     const Board& getBoard() const                               { return board; }
-    /** Pedals and the place of the amps, first to last. Without that place, all amps go. */
+    /** Pedals and the place of the amps, first to last. Without that place, all amps go. In all scenes a new pedal is as it
+        is in this one. */
     void setBoard (const juce::StringArray& ids);
 
     const AmpRig& getAmps() const                               { return board.getAmps(); }
     /** The first amp gets a place on the board, and the last one gives it back. */
     void setAmps (const AmpRig::Choices&);
+    /** Both at once, without a look at the scenes. */
     void setBoard (juce::StringArray ids, const AmpRig::Choices&);
+    /** After something about the scenes changed that no parameter tells. */
+    void scenesChanged();
 
     /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. If the other slot
         has the same amp, this one becomes a copy of it, with its knobs, cabinet and microphone. A second amp turns on
@@ -104,7 +100,14 @@ public:
     void setLive (bool);
     double getTunerReference() const;                           // Hz of the A above middle C
     void setTunerReference (double);
+    /** Whether echoes and reverbs go on when their pedal is switched off. */
+    bool doEchoesRingOn() const;
+    void setEchoesRingOn (bool);
 
+    void setMetronome (bool);
+    /** The track or the drums of the Studio. */
+    void togglePlay();
+    void toggleRecord();
     /** Records with the name of the preset. */
     void record()                                               { studio.record (presets.getCurrentName(), getLatencySamples(), mono > 0.5f || getTotalNumOutputChannels() < 2); }
 
@@ -136,7 +139,7 @@ public:
 
 private:
     void processChunk (juce::AudioBuffer<float>&, const Transport&);
-    void addTrackAndClicks (juce::AudioBuffer<float>&, const juce::AudioBuffer<float>& dry);
+    void addTrackAndClicks (juce::AudioBuffer<float>&, const juce::AudioBuffer<float>& dry, double beatsPerMinute);
     /** Of the DAW, or our own in the app. */
     Transport readTransport() const;
     void addMissingParameters (juce::XmlElement&) const;
@@ -157,7 +160,6 @@ private:
     const std::atomic<float>& doublerOn = raw ("doubler_on");
     const std::atomic<float>& doublerMs = raw ("doubler");
     const std::atomic<float>& output    = raw ("output");
-    const std::atomic<float>& limiterOn = raw ("limiter");
     const std::atomic<float>& bypass    = raw ("bypass");
 
     juce::SmoothedValue<float> inputGain, outputGain;
@@ -166,8 +168,8 @@ private:
     dsp::Doubler doubler;
     dsp::Limiter limiter, sumLimiter;                           // the second one also holds the track and the metronome
     dsp::Metronome metronome;
-    double lastBeat = 0.0;                                      // of the DAW
     bool clicked = false;                                       // the metronome was on in the last block
+    int counted = 0;                                            // samples of this block that belong to a count-in
 
     juce::AudioBuffer<float> dry;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ControlMenu.h"
 #include "Icons.h"
 #include "Look.h"
 #include "Plugin.h"
@@ -18,9 +19,9 @@ public:
 
 private:
     /** The title. With a light in front if it can be switched. */
-    struct Title final : public juce::Button
+    struct Title final : public WithMenu<juce::Button>
     {
-        Title() : juce::Button (juce::String()) {}
+        Title() : WithMenu (juce::String()) {}
         void paintButton (juce::Graphics&, bool highlighted, bool down) override;
         bool isSwitch = false;
     };
@@ -28,7 +29,7 @@ private:
     void showState();
 
     Title title;
-    juce::Slider slider { juce::Slider::RotaryVerticalDrag, juce::Slider::TextBoxBelow };
+    WithMenu<juce::Slider> slider { juce::Slider::RotaryVerticalDrag, juce::Slider::TextBoxBelow };
     std::unique_ptr<ParameterState::SliderAttachment> sliderAttachment;
     std::unique_ptr<ParameterState::ButtonAttachment> switchAttachment;
 };
@@ -49,36 +50,7 @@ private:
     bool clipped = false;
 };
 
-/** Switches the limiter. The light is red while it turns something down. */
-class LimiterButton final : public juce::Button
-{
-public:
-    explicit LimiterButton (Plugin&);
-
-    /** The lowest gain since the last call. */
-    void update (float gain);
-    bool isWorking() const                      { return working; }
-    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
-
-private:
-    ParameterState::ButtonAttachment attachment;
-    juce::uint32 workingUntil = 0;
-    bool working = false;
-};
-
-/** Shows A and B, and which of them is heard. */
-class CompareButton final : public juce::Button
-{
-public:
-    CompareButton() : juce::Button ("Compare A and B") {}
-    void setSide (int);
-    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
-
-private:
-    int side = -1;
-};
-
-/** Browse, save and manage presets. Undo, redo and the comparison of two sounds are beside them. */
+/** Browse, save and manage presets. */
 class PresetBar final : public juce::Component,
                         private juce::TextEditor::Listener
 {
@@ -119,11 +91,11 @@ private:
     void textEditorEscapeKeyPressed (juce::TextEditor&) override     { finishNaming (false); }
     void textEditorTextChanged (juce::TextEditor&) override          { mayReplace = false; }
 
+    Plugin& plugin;
     History& history;
     Presets& presets;
-    juce::ArrowButton previous { "Previous preset", 0.5f, colour::dim }, next { "Next preset", 0.0f, colour::dim };
-    IconButton star { Icon::star, "Favourite", "Add this preset to the favourites" }, undo { Icon::undo, "Undo", {} }, redo { Icon::redo, "Redo", {} };
-    CompareButton compare;
+    WithMenu<juce::ArrowButton> previous { "Previous preset", 0.5f, colour::dim }, next { "Next preset", 0.0f, colour::dim };
+    IconButton star { Icon::star, "Favourite", "Add this preset to the favourites" };
     juce::TextButton name, saveButton { "Save" }, saveAsButton { "Save as" }, moreButton { "..." };
     juce::TextEditor nameEditor;
     std::function<bool (const juce::String&)> whenNamed;        // false: keep asking
@@ -151,6 +123,5 @@ private:
     Plugin& plugin;
     MeterView inputMeter, outputMeter;
     Dial input, gate, doubler, output;
-    LimiterButton limiter;
 };
 }

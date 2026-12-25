@@ -15,6 +15,8 @@ public:
     std::function<void (const Presets::Entry&)> onLoad;
     std::function<void (const Presets::Entry&, bool)> onFavourite;
     std::function<void()> onNewFolder;
+    /** A right-click on a preset, in the app. */
+    std::function<void (const Presets::Entry&)> onMenu;
 
     /** Opens at the folder of the current preset, or at the favourites if they were shown last. */
     void setOpen (bool);

@@ -7,9 +7,9 @@ namespace
 constexpr int margin = 20, listWidth = 272, rowHeight = 50, partWidth = 46, partHeight = 20, menuWidth = 28;
 constexpr auto trackFiles = "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.opus;*.mp3";
 
-const juce::Rectangle<int> liveArea { margin, 12, 848, 210 }, headerArea { margin, 232, 848, 30 }, trackArea { margin, 266, 848, 120 },
-                           controlsArea { margin, 400, 848, 44 }, statusArea { margin, 454, 848, 30 };
-const juce::Rectangle<int> timeArea { margin + 162, 400, 170, 44 };
+const juce::Rectangle<int> liveArea { margin, 12, 848, 172 }, headerArea { margin, 194, 848, 30 }, trackArea { margin, 230, 848, 120 },
+                           practiceArea { margin, 360, 848, 30 }, controlsArea { margin, 404, 848, 44 }, statusArea { margin, 458, 848, 30 };
+const juce::Rectangle<int> timeArea { margin + 162, 404, 170, 44 };
 
 const juce::String inputIsOffText = "The input is off. Switch it on in the bottom row to play and record.";
 
@@ -21,63 +21,57 @@ juce::String timeText (double seconds, bool withTenths = false)
 }
 
 //==============================================================================
-Choice::Choice (const juce::String& title, const juce::StringArray& texts, const juce::StringArray& tooltips)
+CountView::CountView()
 {
-    setTitle (title);
-
-    for (int i = 0; i < texts.size(); ++i)
-    {
-        auto button = std::make_unique<juce::TextButton> (texts[i]);
-        button->setTooltip (tooltips[i]);
-        button->setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        button->onClick = [this, i] { setChosen (i); if (onChange != nullptr) onChange (i); };
-        addAndMakeVisible (*button);
-        buttons.push_back (std::move (button));
-    }
+    setInterceptsMouseClicks (false, false);
 }
 
-void Choice::setChosen (int index)
+void CountView::show (int beats)
 {
-    for (size_t i = 0; i < buttons.size(); ++i)
-        buttons[i]->setToggleState ((int) i == index, juce::dontSendNotification);
+    setVisible (beats > 0);
+    if (std::exchange (count, beats) != beats)
+        repaint();
 }
 
-void Choice::resized()
+void CountView::paint (juce::Graphics& g)
 {
-    // As wide as their texts, with the rest shared.
-    auto sum = 0.0f;
-    const auto widthOf = [] (const juce::TextButton& b) { return 16.0f + juce::GlyphArrangement::getStringWidth (Look::label (15.0f), b.getButtonText()); };
-    for (const auto& button : buttons)
-        sum += widthOf (*button);
-
-    auto x = 0.0f;
-    for (const auto& button : buttons)
-    {
-        const auto width = widthOf (*button) * (float) getWidth() / sum;
-        button->setBounds (juce::Rectangle<float> (x, 0.0f, width, (float) getHeight()).toNearestInt().reduced (2, 0));
-        x += width;
-    }
+    g.setColour (colour::floor.withAlpha (0.82f));
+    g.fillRoundedRectangle (getLocalBounds().toFloat(), 8.0f);
+    g.setColour (colour::accent);
+    g.setFont (Look::label (0.95f * (float) getHeight()));
+    g.drawText (juce::String (count), getLocalBounds(), juce::Justification::centred, false);
 }
 
 //==============================================================================
 StudioView::StudioView (Plugin& p)
     : live (p.studio), trackWave (p.studio),
+      drumLane (p.studio, [this] (auto& text, auto& suggestion, auto done) { ask (text, suggestion, std::move (done)); }),
+      drumControls (p.studio, drumLane, [this] (auto& text, auto& suggestion, auto done) { ask (text, suggestion, std::move (done)); }),
       guitar ("What to record", { "Dry", "Chain", "Both" }, { "Records the guitar as it comes in, before all pedals", "Records what you hear, without the track", "Records both, each into its own file" }),
       format ("File type", { "WAV", "FLAC", "MP3 320" }, { "Keeps recordings as WAV with 24 bits", "Turns each recording into FLAC: smaller, nothing is lost. It replaces the WAV", "Turns each recording into MP3 with 320 kbit/s. It replaces the WAV" }),
+      backing ("Play along with", { "Song", "Drums" }, { "Plays a song or a recording", "Plays drums, at the tempo in the bottom row" }),
+      countIn ("Count-in", { "Off", "1", "2" }, { "Starts at once", "Counts one bar first, for playing and recording", "Counts two bars first, for playing and recording" }),
+      drumMode ("What the drummer plays", { "One groove", "Song parts" }, { "The same groove until you stop", "Parts one after the other: intro, verse, chorus..." }),
       plugin (p), studio (p.studio)
 {
     setTitle ("Studio");
 
-    for (auto* part : std::initializer_list<juce::Component*> { &live, &trackWave, &toStart, &playButton, &record, &guitar, &format, &mix, &loadButton, &unloadButton, &more, &level, &speed, &list })
+    for (auto* part : std::initializer_list<juce::Component*> { &live, &trackWave, &toStart, &playButton, &record, &guitar, &format, &mix, &loadButton, &unloadButton, &more, &level, &speed, &list, &backing, &countIn, &trainer, &trainerText })
         addAndMakeVisible (part);
-    addChildComponent (amps);
-    addChildComponent (field);
+    for (auto* part : std::initializer_list<juce::Component*> { &amps, &field, &drumLane, &drumControls, &drumMode, &fillEvery, &count })
+        addChildComponent (part);
 
-    for (auto* button : { &mix, &loadButton, &unloadButton, &amps, &more })
+    for (auto* button : { &mix, &loadButton, &unloadButton, &amps, &more, &trainer, &trainerText, &fillEvery })
         button->setMouseCursor (juce::MouseCursor::PointingHandCursor);
 
     record.setAlert (true);
-    toStart.onClick    = [this] { studio.seek (studio.getLoop().getStart()); };
+    toStart.onClick    = [this]
+    {
+        if (studio.usesDrums())
+            studio.getDrums().jumpTo (0);
+        else
+            studio.seek (studio.getLoop().getStart());
+    };
     playButton.onClick = [this] { togglePlay(); };
     record.onClick     = [this] { toggleRecord(); };
 
@@ -85,7 +79,35 @@ StudioView::StudioView (Plugin& p)
     format.onChange = [this] (int index) { change ([index] (auto& s) { s.format = (sound_files::Format) index; }); };
     mix.onClick     = [this] { change ([] (auto& s) { s.mix = ! s.mix; }); };
     amps.onClick    = [this] { change ([] (auto& s) { s.dryThroughAmps = ! s.dryThroughAmps; }); };
-    mix.setTooltip ("With a track: also writes one file with everything in it, as you heard it");
+    setTarget (record, "record");
+    setTarget (playButton, "play");
+    backing.onChange  = [this] (int index) { change ([index] (auto& s) { s.backing = (Studio::Backing) index; }); };
+    countIn.onChange  = [this] (int bars) { change ([bars] (auto& s) { s.countIn = bars; }); };
+    drumMode.onChange = [this] (int index)
+    {
+        if (index == 1 && studio.getSettings().drums.parts.empty())
+            drumLane.startSong();
+        else
+            change ([index] (auto& s) { s.drums.usesParts = index == 1; });
+    };
+    drumControls.onExport = [this] { studio.exportDrums (plugin.tempo.get()); };
+
+    trainer.setTooltip ("Starts slowly, and gets faster by itself while you practise");
+    trainer.onClick = [this] { change ([] (auto& s) { s.trainer.on = ! s.trainer.on; }); };
+    trainerText.setTooltip ("Changes how the trainer gets faster");
+    trainerText.setTitle ("Trainer settings");
+    trainerText.onClick = [this] { show (createTrainerMenu(), trainerText); };
+    fillEvery.setTooltip ("How often the drummer plays a fill by themselves");
+    fillEvery.onClick = [this]
+    {
+        juce::PopupMenu menu;
+        for (const auto bars : { 0, 2, 4, 8, 16 })
+            menu.addItem (bars == 0 ? juce::String ("Only when you ask for it") : "Every " + juce::String (bars) + " bars", true, studio.getSettings().drums.fillEvery == bars,
+                          [this, bars] { change ([bars] (auto& s) { s.drums.fillEvery = bars; }); });
+        show (std::move (menu), fillEvery);
+    };
+
+    mix.setTooltip ("With a track or drums: also writes one file with everything in it, as you heard it");
     amps.setTooltip ("Sends this dry recording through the pedals and amps, in the place of your guitar");
 
     loadButton.setTooltip ("Load a song or a recording to play along with");
@@ -98,11 +120,11 @@ StudioView::StudioView (Plugin& p)
     more.onClick = [this] { show (createMenu(), more); };
 
     level.setTitle ("Track level");
-    level.setTooltip ("Level of the track");
+    level.setTooltip ("Level of the track or the drums");
     level.setRange (Studio::Settings::quietestDb, Studio::Settings::loudestDb, 0.5);
     level.setTextValueSuffix (" dB");
     level.setDoubleClickReturnValue (true, 0.0);
-    level.onValueChange = [this] { change ([this] (auto& s) { s.trackDb = (float) level.getValue(); }); };
+    level.onValueChange = [this] { change ([this] (auto& s) { (studio.usesDrums() ? s.drumsDb : s.trackDb) = (float) level.getValue(); }); };
 
     speed.setTitle ("Track speed");
     speed.setTooltip ("Plays the track slower at the same pitch, to learn it");
@@ -137,21 +159,13 @@ void StudioView::change (const std::function<void (Studio::Settings&)>& what)
 
 void StudioView::togglePlay()
 {
-    if (studio.isRecording() || studio.isPlaying())
-        studio.stop();
-    else
-        studio.play();
-
+    plugin.togglePlay();
     refresh();
 }
 
 void StudioView::toggleRecord()
 {
-    if (studio.isRecording())
-        studio.stop();
-    else
-        plugin.record();
-
+    plugin.toggleRecord();
     refresh();
 }
 
@@ -165,22 +179,35 @@ void StudioView::showSettings()
     guitar.setChosen ((int) settings.guitar);
     format.setChosen ((int) settings.format);
     mix.setToggleState (settings.mix, juce::dontSendNotification);
-    mix.setEnabled (track != nullptr && ! studio.isThroughAmps());
+    mix.setEnabled (studio.hasBacking() && ! studio.isThroughAmps());
     mix.setAlpha (mix.isEnabled() ? 1.0f : 0.4f);
     amps.setToggleState (settings.dryThroughAmps, juce::dontSendNotification);
-    amps.setVisible (track != nullptr && track->isDry);
-    level.setValue (settings.trackDb, juce::dontSendNotification);
+    level.setValue (studio.usesDrums() ? settings.drumsDb : settings.trackDb, juce::dontSendNotification);
+
+    const auto usesDrums = studio.usesDrums();
+    for (auto* part : std::initializer_list<juce::Component*> { &trackWave, &loadButton, &unloadButton, &speed })
+        part->setVisible (! usesDrums);
+    for (auto* part : std::initializer_list<juce::Component*> { &drumLane, &drumControls, &drumMode })
+        part->setVisible (usesDrums);
+    amps.setVisible (! usesDrums && track != nullptr && track->isDry);
+    fillEvery.setVisible (usesDrums && ! settings.drums.usesParts);
+    fillEvery.setButtonText (settings.drums.fillEvery == 0 ? juce::String ("No fills") : "Fill every " + juce::String (settings.drums.fillEvery) + " bars");
+    backing.setChosen ((int) settings.backing);
+    countIn.setChosen (settings.countIn);
+    drumMode.setChosen (settings.drums.usesParts ? 1 : 0);
+    trainer.setToggleState (settings.trainer.on, juce::dontSendNotification);
+    drumControls.refresh();
     if (! speed.isMouseButtonDown())
         speed.setValue (100.0 * studio.getSpeed(), juce::dontSendNotification);
 
     for (auto* part : std::initializer_list<juce::Component*> { &unloadButton, &level, &speed, &toStart, &playButton })
     {
-        part->setEnabled (track != nullptr);
-        part->setAlpha (track != nullptr ? 1.0f : 0.4f);
+        part->setEnabled (studio.hasBacking());
+        part->setAlpha (studio.hasBacking() ? 1.0f : 0.4f);
     }
 
     // What is on the disk should be what comes out.
-    for (auto* part : std::initializer_list<juce::Component*> { &guitar, &format, &loadButton })
+    for (auto* part : std::initializer_list<juce::Component*> { &guitar, &format, &loadButton, &backing })
         part->setEnabled (! studio.isRecording());
     if (studio.isRecording())
         for (auto* part : std::initializer_list<juce::Component*> { &mix, &unloadButton })
@@ -211,18 +238,29 @@ void StudioView::refresh()
         list.updateContent();
         list.repaint();
         showSettings();
-        repaint (headerArea);
+        repaint (headerArea.getUnion (practiceArea));
     }
 
-    trackWave.refresh();
+    if (studio.usesDrums())
+    {
+        drumLane.refresh();
+        drumControls.refresh();
+    }
+    else
+    {
+        trackWave.refresh();
+    }
 
-    const auto isBusy = studio.isPlaying() || studio.isRecording();
+    count.show (studio.getCount());
+    trainerText.setButtonText (getTrainerText());
+
+    const auto isBusy = studio.isPlaying() || studio.isRecording() || studio.isCounting();
     playButton.setIcon (isBusy ? Icon::stop : Icon::play);
-    playButton.setTooltip (isBusy ? "Stop (space)" : "Play the track (space)");
-    playButton.setEnabled (isBusy || studio.getTrack() != nullptr);
+    playButton.setTooltip (isBusy ? "Stop (space)" : "Play the track or the drums (space)");
+    playButton.setEnabled (isBusy || studio.hasBacking());
     playButton.setAlpha (playButton.isEnabled() ? 1.0f : 0.4f);
     record.setToggleState (studio.isRecording(), juce::dontSendNotification);
-    record.setTooltip (studio.isRecording() ? "Stop recording" : "Record. A track starts at the same moment");
+    record.setTooltip (studio.isRecording() ? "Stop recording" : "Record. A track or the drums start at the same moment");
 
     if (auto now = getTime(); now != shownTime)
     {
@@ -242,8 +280,94 @@ juce::String StudioView::getTime() const
     if (studio.isRecording())
         return timeText (studio.getRecordedSeconds(), true);
 
+    if (studio.usesDrums())
+    {
+        const auto& song = studio.getSettings().drums;
+        const auto& drums = studio.getDrums();
+        const auto bar = juce::String (drums.getBar() + 1);
+
+        if (! studio.isPlaying())
+            return song.usesParts ? juce::String (song.getBars()) + " bars" : juce::String();
+        if (! song.usesParts || ! juce::isPositiveAndBelow (drums.getPart(), song.parts.size()))
+            return "Bar " + bar;
+
+        const auto& part = song.parts[(size_t) drums.getPart()];
+        return part.name + "  " + bar + "/" + juce::String (part.bars);
+    }
+
     const auto* track = studio.getTrack();
     return track == nullptr ? timeText (0.0) : timeText (studio.getPosition(), true) + " / " + timeText (track->seconds);
+}
+
+/** While it works, where it is. Else what it will do. */
+juce::String StudioView::getTrainerText() const
+{
+    const auto& t = studio.getSettings().trainer;
+    const auto percent = [] (double x) { return juce::String (juce::roundToInt (100.0 * x)); };
+    const auto number = [] (double x) { return juce::String (x, juce::approximatelyEqual (x, std::round (x)) ? 0 : 1); };
+    const auto usesSpeed = ! studio.usesDrums() && studio.getTrack() != nullptr;
+    const auto ofAll = usesSpeed ? t.rounds : t.bars;
+    const auto unit = juce::String (usesSpeed ? "round" : "bar");
+
+    if (t.on && studio.isRecording())
+        return "Waits while you record";
+
+    if (t.on && (studio.isPlaying() || (! usesSpeed && plugin.tempo.metronome)))
+    {
+        const auto isThere = usesSpeed ? studio.getSpeed() >= t.toSpeed : plugin.tempo.get() >= t.toTempo;
+        const auto now = usesSpeed ? percent (studio.getSpeed()) + " %" : number (plugin.tempo.get()) + " BPM";
+        return isThere ? now + ", goal reached" : now + ", " + unit + " " + juce::String (juce::jmin (ofAll, studio.getRound() + 1)) + " of " + juce::String (ofAll);
+    }
+
+    return (usesSpeed ? percent (t.fromSpeed) + " to " + percent (t.toSpeed) + " %, +" + percent (t.speedStep) + " %" : number (t.fromTempo) + " to " + number (t.toTempo) + " BPM, +" + number (t.tempoStep))
+         + " every " + (ofAll == 1 ? unit : juce::String (ofAll) + " " + unit + "s");
+}
+
+juce::PopupMenu StudioView::createTrainerMenu()
+{
+    const auto t = studio.getSettings().trainer;
+    const auto usesSpeed = ! studio.usesDrums() && studio.getTrack() != nullptr;
+    const auto edit = [this] (std::function<void (Trainer&)> what) { change ([&what] (auto& s) { what (s.trainer); }); };
+    juce::PopupMenu menu, from, to, step, every;
+
+    if (usesSpeed)
+    {
+        for (int p = 50; p <= 100; p += 5)
+        {
+            const auto share = 0.01 * p;
+            from.addItem (juce::String (p) + " %", p < 100, juce::roundToInt (100.0 * t.fromSpeed) == p, [edit, share] { edit ([share] (auto& x) { x.fromSpeed = share; x.toSpeed = juce::jmax (x.toSpeed, share); }); });
+            to.addItem (juce::String (p) + " %", p > 50, juce::roundToInt (100.0 * t.toSpeed) == p, [edit, share] { edit ([share] (auto& x) { x.toSpeed = share; x.fromSpeed = juce::jmin (x.fromSpeed, share); }); });
+        }
+        for (const auto p : { 1, 2, 3, 5, 10 })
+            step.addItem (juce::String (p) + " %", true, juce::roundToInt (100.0 * t.speedStep) == p, [edit, p] { edit ([p] (auto& x) { x.speedStep = 0.01 * p; }); });
+        for (const auto rounds : { 1, 2, 3, 4, 6, 8 })
+            every.addItem (rounds == 1 ? juce::String ("1 round") : juce::String (rounds) + " rounds", true, t.rounds == rounds, [edit, rounds] { edit ([rounds] (auto& x) { x.rounds = rounds; }); });
+
+        menu.addSubMenu ("From", from);
+        menu.addSubMenu ("To", to);
+    }
+    else
+    {
+        const auto askFor = [this, edit] (const juce::String& text, double now, std::function<void (Trainer&, double)> what)
+        {
+            ask (text, juce::String (now, 0), [edit, what] (const juce::String& typed)
+            {
+                if (const auto bpm = typed.replaceCharacter (',', '.').getDoubleValue(); bpm > 0.0)
+                    edit ([what, bpm] (auto& x) { what (x, juce::jlimit (Tempo::slowest, Tempo::fastest, bpm)); });
+            });
+        };
+
+        menu.addItem ("From " + juce::String (t.fromTempo, 0) + " BPM...", [askFor, t] { askFor ("Slowest tempo in BPM", t.fromTempo, [] (auto& x, double bpm) { x.fromTempo = bpm; x.toTempo = juce::jmax (x.toTempo, bpm); }); });
+        menu.addItem ("To " + juce::String (t.toTempo, 0) + " BPM...", [askFor, t] { askFor ("Fastest tempo in BPM", t.toTempo, [] (auto& x, double bpm) { x.toTempo = bpm; x.fromTempo = juce::jmin (x.fromTempo, bpm); }); });
+        for (const auto bpm : { 1, 2, 3, 5, 10, 20 })
+            step.addItem (juce::String (bpm) + " BPM", true, juce::roundToInt (t.tempoStep) == bpm, [edit, bpm] { edit ([bpm] (auto& x) { x.tempoStep = bpm; }); });
+        for (const auto bars : { 1, 2, 4, 8, 16 })
+            every.addItem (bars == 1 ? juce::String ("1 bar") : juce::String (bars) + " bars", true, t.bars == bars, [edit, bars] { edit ([bars] (auto& x) { x.bars = bars; }); });
+    }
+
+    menu.addSubMenu ("Faster by", step);
+    menu.addSubMenu ("Every", every);
+    return menu;
 }
 
 juce::String StudioView::getStatus() const
@@ -339,7 +463,7 @@ void StudioView::clickTake (int row, juce::Point<int> at)
         else
         {
             studio.seek (0.0);
-            studio.play();
+            studio.play (false);
         }
         return;
     }
@@ -496,17 +620,30 @@ void StudioView::filesDropped (const juce::StringArray& files, int, int)
 void StudioView::resized()
 {
     live.setBounds (liveArea);
-    trackWave.setBounds (trackArea);
+    for (auto* part : std::initializer_list<juce::Component*> { &trackWave, &drumLane, &count })
+        part->setBounds (trackArea);
 
     auto header = headerArea;
+    backing.setBounds (header.removeFromLeft (124));
+    header.removeFromLeft (10);
+    drumControls.setBounds (header.withTrimmedRight (222));
     loadButton.setBounds (header.removeFromLeft (64));
     header.removeFromLeft (6);
     unloadButton.setBounds (header.removeFromLeft (30));
-    speed.setBounds (header.removeFromRight (160));
-    header.removeFromRight (52);
     level.setBounds (header.removeFromRight (160));
     header.removeFromRight (52);
     amps.setBounds (header.removeFromRight (124));
+
+    auto practice = practiceArea;
+    practice.removeFromLeft (72);
+    countIn.setBounds (practice.removeFromLeft (118));
+    practice.removeFromLeft (24);
+    drumMode.setBounds (practice.withWidth (172));
+    fillEvery.setBounds (practice.withTrimmedLeft (180).withWidth (110));
+    speed.setBounds (practice.withTrimmedLeft (46).withWidth (180));
+    trainerText.setBounds (practice.removeFromRight (232));
+    practice.removeFromRight (4);
+    trainer.setBounds (practice.removeFromRight (70));
 
     auto controls = controlsArea;
     toStart.setBounds (controls.removeFromLeft (46));
@@ -535,13 +672,16 @@ void StudioView::paint (juce::Graphics& g)
     g.setFont (Look::label (18.0f));
     g.setColour (track != nullptr ? colour::text : colour::dim);
     const auto nameEnd = (amps.isVisible() ? amps.getX() : amps.getRight()) - 10;
-    g.drawText (track != nullptr ? track->name + (studio.isLoading() ? "  (calculating...)" : "") : juce::String ("No track"),
-                headerArea.withLeft (unloadButton.getRight() + 12).withRight (nameEnd), juce::Justification::centredLeft, true);
+    if (! studio.usesDrums())
+        g.drawText (track != nullptr ? track->name + (studio.isLoading() ? "  (calculating...)" : "") : juce::String ("No track"),
+                    headerArea.withLeft (unloadButton.getRight() + 12).withRight (nameEnd), juce::Justification::centredLeft, true);
 
     g.setColour (colour::dim);
     g.setFont (Look::label (15.0f));
+    g.drawText ("COUNT-IN", practiceArea.withWidth (66), juce::Justification::centredLeft, false);
     for (const auto& [slider, name] : { std::pair (&level, "LEVEL"), { &speed, "SPEED" } })
-        g.drawText (name, slider->getBounds().withX (slider->getX() - 50).withWidth (46), juce::Justification::centredRight, false);
+        if (slider->isVisible())
+            g.drawText (name, slider->getBounds().withX (slider->getX() - 50).withWidth (46), juce::Justification::centredRight, false);
 
     g.setColour (studio.isRecording() ? colour::bad : colour::text);
     g.setFont (Look::label (24.0f));

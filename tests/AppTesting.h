@@ -32,6 +32,7 @@ struct AppRig : private AsApp, TemporaryFolder, Rig
         }
 
         studio().getTakes().setFolder (folder, false);
+        studio().bufferSeconds = 20.0;      // sound comes here faster than any disk writes it
     }
 
     barulheira::Studio& studio()                { return plugin.studio; }

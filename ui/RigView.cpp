@@ -157,6 +157,7 @@ public:
             addAndMakeVisible (button);
         }
 
+        setTarget (slider, "parameter:" + parameterID);
         slider.setTitle (plugin.params.getParameter (parameterID)->getName (64));
         slider.setTooltip ("How much of each microphone is heard. All the way to the left there is only the first");
         slider.setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
@@ -195,7 +196,7 @@ public:
 
 private:
     std::array<juce::TextButton, 2> buttons;
-    juce::Slider slider { juce::Slider::LinearHorizontal, juce::Slider::NoTextBox };
+    WithMenu<juce::Slider> slider { juce::Slider::LinearHorizontal, juce::Slider::NoTextBox };
     ParameterState::SliderAttachment attachment;
     int chosen = 0;
 };

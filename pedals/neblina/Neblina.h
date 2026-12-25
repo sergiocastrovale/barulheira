@@ -18,6 +18,7 @@ private:
     void prepareEffect() override;
     void processEffect (juce::AudioBuffer<float>&) override;
     void resetEffect() override;
+    double secondsOfEchoes() const override                     { return 20.0; }
 
     Reverb::Settings settings() const;
     void setMix (bool atOnce);

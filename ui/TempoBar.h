@@ -5,7 +5,7 @@
 
 namespace barulheira
 {
-/** The tempo, with a dot that blinks on each beat. The app also has a button to tap it, and a metronome.
+/** The tempo. The app also has a button to tap it, and a metronome.
     In a DAW the tempo is that of the song and cannot be changed here. */
 class TempoBar final : public juce::Component
 {
@@ -39,15 +39,10 @@ public:
     };
 
     Number number;
-    juce::TextButton tap { "TAP" };
+    WithMenu<juce::TextButton> tap { "TAP" };
     IconButton metronome { Icon::metronome, "Metronome", "Switches the metronome. Right-click for beats and level" };
 
 private:
-    juce::Rectangle<float> dotBounds() const;
-
     Plugin& plugin;
-    int beats = 0;
-    juce::uint32 litUntil = 0;
-    bool lit = false;
 };
 }

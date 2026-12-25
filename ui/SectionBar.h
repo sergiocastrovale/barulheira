@@ -1,17 +1,18 @@
 #pragma once
 
 #include "Icons.h"
+#include "Plugin.h"
 
 namespace barulheira
 {
 /** The pages of the window. */
 enum class Section { pedals, amps, cabs, studio };
 
-/** Below the header: chooses between pedals, amps and cabinets. The app also has the Studio. */
+/** Below the header: the choice between pedals, amps and cabinets. The app also has the Studio. */
 class SectionBar final : public juce::Component
 {
 public:
-    explicit SectionBar (bool withStudio);
+    explicit SectionBar (Plugin&);
 
     std::function<void (Section)> onChange;
 

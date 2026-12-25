@@ -1,4 +1,5 @@
 #include "ChainBar.h"
+#include "MidiView.h"
 #include "Icons.h"
 #include "Look.h"
 
@@ -56,6 +57,7 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
     {
         turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
     });
+    addMidiItems (menu, plugin, MidiControl::parameterTarget (id + "_on"));
 
     if (inTheRow)
     {

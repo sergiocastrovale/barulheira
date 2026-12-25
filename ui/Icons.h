@@ -1,16 +1,17 @@
 #pragma once
 
+#include "ControlMenu.h"
 #include "Look.h"
 
 namespace barulheira
 {
-enum class Icon { pedals, amps, cabs, tuner, mono, stereo, eye, undo, redo, star, fullStar, studio, metronome, record, play, stop, toStart };
+enum class Icon { pedals, amps, cabs, tuner, mono, stereo, eye, undo, redo, star, fullStar, studio, metronome, record, play, stop, toStart, letterA, letterB };
 
-/** Draws an icon as lines in the current colour. */
+/** Draws an icon as lines, or a letter, in the current colour. */
 void drawIcon (juce::Graphics&, Icon, juce::Rectangle<float> area);
 
 /** An icon that lights up while it is on. A star is filled then. The name is shown as a tooltip and read by screen readers. */
-class IconButton final : public juce::Button
+class IconButton final : public WithMenu<juce::Button>
 {
 public:
     IconButton (Icon, const juce::String& name, const juce::String& tooltip);

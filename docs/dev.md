@@ -78,7 +78,7 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 | `core` | What every pedal and amp is built on, the board, cabinets, and shared signal processing |
 | `plugin` | The plugin itself: signal path, presets, saved state |
 | `app` | The window of the app around the same plugin, with the sound card |
-| `studio` | Recordings and the track to play along with |
+| `studio` | What only the app has: recordings, the track to play along with, drums, foot switches |
 | `presets` | The factory presets, one file for each folder |
 | `ui` | The window |
 | `render` | Blender scene that produces the artwork |
@@ -104,6 +104,31 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 ### Add a preset
 
 See [presets.md](presets.md#write-one).
+
+### Add a groove
+
+The drummer reads `studio/grooves.txt`. A groove looks like this:
+
+```
+== Rock | Straight | 4 | 4 | 90-140
+A
+hat    X.x. X.x. X.x. X.x.
+snare  .... X... .... X...
+kick   X... .... X.x. ....
+B
+ride   X.x. X.x. X.x. X.x.
+snare  .... X... .... X...
+kick   X... ..x. X.x. ....
+```
+
+1. The first line has the style, the name, the beats in a bar, the steps in a beat, and the tempo it is good for. Three steps in a beat make a shuffle.
+2. Below `A` and `B`, write one row for each drum: `kick`, `snare`, `hat`, `open`, `tom1` to `tom4`, `crash`, `crash2`, `ride`, `bell`, `china`. The steps are `X` hard, `x` normal, `o` soft, `-` very soft and `.` nothing. Spaces are only for the eye, and `|` starts the next bar.
+3. Fills belong to a style and are one bar each, under the name "Fills" with `1` and `2` in the place of `A` and `B`. A groove uses those with as many beats as it has.
+4. Run the test "Drum grooves". It finds rows with a wrong length, unknown drums, and styles without fills.
+
+A name cannot change after a release, because saved songs remember it.
+
+The sounds in `studio/kit` come from `scripts/make_kit.py`, which explains where to get the original and how to run it.
 
 ### Add an amp or a cabinet
 

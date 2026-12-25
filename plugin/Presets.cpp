@@ -6,7 +6,7 @@ namespace barulheira
 {
 namespace
 {
-constexpr auto rootTag = "BarulheiraPreset", valueTag = "Value", slotTag = "Slot";
+constexpr auto rootTag = "BarulheiraPreset", valueTag = "Value", slotTag = "Slot", sceneTag = "Scene";
 
 struct FactoryPreset
 {
@@ -86,7 +86,7 @@ Presets::Presets (Plugin& p, juce::File f) : plugin (p), folder (std::move (f))
 
 juce::Array<juce::RangedAudioParameter*> Presets::storedParameters (const AmpRig::Choices& choices) const
 {
-    juce::StringArray left { "input", "limiter", "bypass" };
+    juce::StringArray left { "input", "limiter", "bypass", Scenes::parameterID };
     if (AmpRig::count (choices) < 2)
         left.add ("mono");
 
@@ -305,9 +305,30 @@ juce::Result Presets::read (const juce::File& file, Preset& preset)
     updateNames (*xml);
     preset.board = splitBoard (xml->getStringAttribute ("board"));
 
-    for (const auto* child : xml->getChildWithTagNameIterator (valueTag))
-        if (const auto value = child->getDoubleAttribute ("value"); std::isfinite (value))
-            preset.values[child->getStringAttribute ("id")] = (float) value;
+    const auto readValues = [] (const juce::XmlElement& parent, Values& values)
+    {
+        for (const auto* child : parent.getChildWithTagNameIterator (valueTag))
+            if (const auto value = child->getDoubleAttribute ("value"); std::isfinite (value))
+                values[child->getStringAttribute ("id")] = (float) value;
+    };
+
+    readValues (*xml, preset.values);
+
+    for (const auto* child : xml->getChildWithTagNameIterator (sceneTag))
+    {
+        const auto scene = child->getIntAttribute ("number") - 1;
+
+        if (! juce::isPositiveAndBelow (scene, Scenes::count))
+            continue;
+
+        preset.sceneNames[(size_t) scene] = child->getStringAttribute ("name");
+
+        if (scene > 0)
+        {
+            preset.otherScenes[(size_t) scene] = preset.values;
+            readValues (*child, preset.otherScenes[(size_t) scene]);
+        }
+    }
 
     for (const auto* child : xml->getChildWithTagNameIterator (slotTag))
     {
@@ -356,12 +377,46 @@ juce::Result Presets::read (const Entry& entry, Preset& preset) const
     return juce::Result::fail ("There is no preset called \"" + entry.name + "\".");
 }
 
+Presets::Values Presets::valuesOf (const std::vector<float>& settings, const AmpRig::Choices& amps) const
+{
+    Values values;
+
+    for (const auto* p : storedParameters (amps))
+        values[p->getParameterID()] = p->convertFrom0to1 (plugin.scenes.belongs (p->getParameterIndex()) ? settings[(size_t) p->getParameterIndex()] : p->getValue());
+
+    return values;
+}
+
+std::vector<float> Presets::settingsOf (const Preset& preset, int scene) const
+{
+    const auto& other = preset.otherScenes[(size_t) scene];
+    const auto& values = other.empty() ? preset.values : other;
+    std::vector<float> settings;
+
+    for (const auto* p : plugin.getParameters())
+        settings.push_back (p->getValue());
+
+    for (const auto* p : storedParameters (preset.amps))
+    {
+        const auto stored = values.find (p->getParameterID());
+        settings[(size_t) p->getParameterIndex()] = stored != values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();
+    }
+
+    return settings;
+}
+
 Presets::Preset Presets::capture() const
 {
     Preset preset { plugin.getBoard().getOrder(), {}, plugin.getAmps().get() };
+    preset.values = valuesOf (*plugin.scenes.get (0), preset.amps);
 
-    for (const auto* p : storedParameters (preset.amps))
-        preset.values[p->getParameterID()] = p->convertFrom0to1 (p->getValue());
+    for (int scene = 0; scene < Scenes::count; ++scene)
+    {
+        preset.sceneNames[(size_t) scene] = plugin.scenes.getName (scene);
+
+        if (const auto settings = scene > 0 ? plugin.scenes.get (scene) : nullptr)
+            preset.otherScenes[(size_t) scene] = valuesOf (*settings, preset.amps);
+    }
 
     return preset;
 }
@@ -386,11 +441,32 @@ juce::Result Presets::write (const juce::File& file) const
         }
     }
 
-    for (const auto& [id, value] : preset.values)
+    const auto add = [] (juce::XmlElement& parent, const juce::String& id, float value)
     {
-        auto* child = xml.createNewChildElement (valueTag);
+        auto* child = parent.createNewChildElement (valueTag);
         child->setAttribute ("id", id);
         child->setAttribute ("value", value);
+    };
+
+    for (const auto& [id, value] : preset.values)
+        add (xml, id, value);
+
+    // Versions before 1.3 do not look at these, and play the first scene.
+    for (int scene = 0; scene < Scenes::count; ++scene)
+    {
+        const auto& name = preset.sceneNames[(size_t) scene];
+        const auto& values = preset.otherScenes[(size_t) scene];
+
+        if (name.isEmpty() && values.empty())
+            continue;
+
+        auto* child = xml.createNewChildElement (sceneTag);
+        child->setAttribute ("number", scene + 1);
+        child->setAttribute ("name", name);
+
+        for (const auto& [id, value] : values)
+            if (! juce::exactlyEqual (value, preset.values.at (id)))
+                add (*child, id, value);
     }
 
     if (const auto made = file.getParentDirectory().createDirectory(); made.failed())
@@ -407,14 +483,19 @@ juce::Result Presets::load (const Entry& entry)
     if (const auto result = read (entry, preset); result.failed())
         return result;
 
-    for (auto* p : storedParameters (preset.amps))
-    {
-        const auto stored = preset.values.find (p->getParameterID());
-        const auto value = stored != preset.values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();
+    const auto settings = settingsOf (preset, 0);
 
-        if (! juce::approximatelyEqual (value, p->getValue()))
+    for (auto* p : storedParameters (preset.amps))
+        if (const auto value = settings[(size_t) p->getParameterIndex()]; ! juce::approximatelyEqual (value, p->getValue()))
             turn (*p, value);
-    }
+
+    Scenes::State scenes;
+    scenes.names = preset.sceneNames;
+    for (int scene = 1; scene < Scenes::count; ++scene)
+        if (! preset.otherScenes[(size_t) scene].empty())
+            scenes.others[(size_t) scene] = std::make_shared<const std::vector<float>> (settingsOf (preset, scene));
+
+    plugin.scenes.setState (scenes);
 
     if (preset.board != plugin.getBoard().getOrder() || preset.amps != plugin.getAmps().get())
         plugin.setBoard (preset.board, preset.amps);
@@ -602,16 +683,44 @@ bool Presets::isModified() const
     if (current->board != plugin.getBoard().getOrder() || current->amps != plugin.getAmps().get())
         return true;
 
-    for (const auto* p : storedParameters (current->amps))
-    {
-        const auto stored = current->values.find (p->getParameterID());
-        const auto value = stored != current->values.end() ? p->convertTo0to1 (stored->second) : p->getDefaultValue();
+    const auto stored = storedParameters (current->amps);
 
-        if (std::abs (value - p->getValue()) > 0.0015f)
+    for (int scene = 0; scene < Scenes::count; ++scene)
+    {
+        if (current->sceneNames[(size_t) scene] != plugin.scenes.getName (scene) || (scene > 0 && current->otherScenes[(size_t) scene].empty() == plugin.scenes.isUsed (scene)))
             return true;
+
+        if (const auto now = plugin.scenes.get (scene))
+        {
+            const auto settings = settingsOf (*current, scene);
+
+            for (const auto* p : stored)
+            {
+                const auto index = (size_t) p->getParameterIndex();
+
+                if (std::abs (settings[index] - (plugin.scenes.belongs ((int) index) ? (*now)[index] : p->getValue())) > 0.0015f)
+                    return true;
+            }
+        }
     }
 
     return false;
+}
+
+void Presets::resetScene (int scene)
+{
+    if (! current)
+        return;
+
+    const auto isStored = scene == 0 || ! current->otherScenes[(size_t) scene].empty();
+    auto values = isStored ? std::make_shared<const std::vector<float>> (settingsOf (*current, scene)) : nullptr;
+
+    // One that is not in the preset, but plays, goes on as the first one.
+    if (! isStored && scene == plugin.scenes.getCurrent())
+        plugin.scenes.set (scene, plugin.scenes.get (0));
+
+    plugin.scenes.set (scene, values);
+    plugin.scenes.setName (scene, current->sceneNames[(size_t) scene]);
 }
 
 void Presets::setCurrentByPath (const juce::String& path)

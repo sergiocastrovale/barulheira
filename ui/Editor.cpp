@@ -3,8 +3,8 @@
 namespace barulheira
 {
 Editor::Editor (Plugin& p)
-    : AudioProcessorEditor (p), strip (p), sections (p.isApp()), board (p), rig (p), chain (p), bottom (p), tuner (p), browser (p),
-      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), plugin (p)
+    : AudioProcessorEditor (p), strip (p), sections (p), board (p), rig (p), chain (p), bottom (p), tuner (p), browser (p),
+      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), midi (p), prompt (p), plugin (p)
 {
     setOpaque (true);
 
@@ -21,12 +21,16 @@ Editor::Editor (Plugin& p)
         content.addChildComponent (*studio);
     content.addChildComponent (live);
     content.addAndMakeVisible (liveSwitch);     // above both views
+    content.addChildComponent (midi);
+    content.addChildComponent (prompt);
 
     auto area = content.getLocalBounds();
     live.setBounds (area);
     liveSwitch.setBounds (232, 6, 46, stripHeight - 12);
     strip.setBounds (area.removeFromTop (stripHeight));
     browser.setBounds (area);
+    midi.setBounds (area);
+    prompt.setBounds (content.getLocalBounds().withSizeKeepingCentre (660, 60).withY (stripHeight + 14));
     sections.setBounds (area.removeFromTop (sectionsHeight));
     bottom.setBounds (area.removeFromBottom (bottomHeight));
     chain.setBounds (area.removeFromBottom (chainHeight));
@@ -46,7 +50,16 @@ Editor::Editor (Plugin& p)
     strip.presetBar.onBrowse = [this] { setBrowserOpen (! browser.isVisible()); };
     browser.onLoad = [this] (const Presets::Entry& entry) { strip.presetBar.load (entry); };
     browser.onFavourite = [this] (const Presets::Entry& entry, bool wanted) { strip.presetBar.setFavourite (entry, wanted); };
+    browser.onMenu = [this] (const Presets::Entry& entry) { showTargetMenu (MidiControl::presetTarget (entry.path()), nullptr); };
     browser.onNewFolder = [this] { strip.presetBar.startFolder(); };
+
+    plugin.midi.onWindow = [this] (const juce::String& action)
+    {
+        if (action == "tuner")
+            setTunerOpen (! tuner.isVisible());
+        else if (action == "live")
+            setLive (! live.isVisible());
+    };
 
     plugin.history.letGo();
     setWantsKeyboardFocus (juce::JUCEApplicationBase::isStandaloneApp());
@@ -69,6 +82,7 @@ Editor::Editor (Plugin& p)
 
 Editor::~Editor()
 {
+    plugin.midi.onWindow = nullptr;
     plugin.removeChangeListener (this);
     setLookAndFeel (nullptr);
 }
@@ -99,16 +113,52 @@ void Editor::setBrowserOpen (bool open)
     browser.setOpen (open);
 }
 
+void Editor::setMidiOpen (bool open)
+{
+    if (open)
+        setBrowserOpen (false);
+
+    midi.setOpen (open);
+}
+
+bool Editor::showControlMenu (juce::Component& control, const juce::String& target)
+{
+    if (plugin.isApp())
+        showTargetMenu (target, &control);
+
+    return plugin.isApp();
+}
+
+void Editor::showTargetMenu (const juce::String& target, juce::Component* below)
+{
+    juce::PopupMenu menu;
+    menu.setLookAndFeel (&look);
+    menu.addSectionHeader (plugin.midi.nameOf (target));
+    addMidiItems (menu, plugin, target);
+    const auto options = juce::PopupMenu::Options().withDeletionCheck (*this);
+    menu.showMenuAsync (below != nullptr ? options.withTargetComponent (below).withMousePosition() : options.withMousePosition());
+}
+
 bool Editor::keyPressed (const juce::KeyPress& key)
 {
     const auto isUndo = key == juce::KeyPress ('z', juce::ModifierKeys::commandModifier, 0);
     const auto isPlay = key == juce::KeyPress (juce::KeyPress::spaceKey) && studio != nullptr && studio->isVisible();
+    const auto scene = key.getModifiers().isAnyModifierKeyDown() ? -1 : (int) key.getTextCharacter() - '1';
+    const auto isScene = live.isVisible() && juce::isPositiveAndBelow (scene, Scenes::count);
     const auto isRedo = key == juce::KeyPress ('z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0) || key == juce::KeyPress ('y', juce::ModifierKeys::commandModifier, 0);
 
-    if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo && ! isPlay))
+    if (key.isKeyCode (juce::KeyPress::escapeKey) && plugin.midi.getLearning().isNotEmpty())
+    {
+        prompt.cancel.onClick();
+        return true;
+    }
+
+    if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo && ! isPlay && ! isScene))
         return false;
 
-    if (isPlay)
+    if (isScene)
+        plugin.scenes.go (scene);
+    else if (isPlay)
         studio->togglePlay();
     else if (isUndo)
         plugin.history.undo();
@@ -189,6 +239,8 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
 void Editor::refresh()
 {
     plugin.history.update();
+    prompt.refresh();
+    midi.refresh();
 
     if (studio != nullptr)
         studio->refresh();

@@ -10,8 +10,9 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 
 - **[15 pedals](#pedals), [16 amps](#amps) and [12 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[200 presets](#presets)**, from clean to weird, for guitar and bass.
-- **[Studio](#studio-and-tempo)** in the app: record, play along to a song, and write both into one file.
-- **[Live view](#live-view)** that is easy to read on stage, and a tuner.
+- **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
+- **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
+- **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
 
 **[Download](../../releases)** · [Install](#install) · [How to use it](#how-to-use-it) · [Documentation](docs/README.md) · [Development](docs/dev.md)
 
@@ -131,23 +132,29 @@ There are 200 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy
 
 ![The preset browser](docs/presets.png)
 
-### Live view
+### Scenes
 
-The switch LIVE, beside the gate, turns the window into a view for the stage: a large name of the preset, a tuner that does not silence the guitar, and a tile to switch each pedal and amp.
+In the live view, the buttons 1 to 4 hold four sounds of one preset, such as clean, rhythm, lead and ambient. They share pedals and amps, but each has its own knobs and switches. A new one starts as a copy of the one you come from, and "Save" in the normal view keeps all four. Echoes ring on when a scene switches them off. In a DAW, scenes are one parameter for automation. [More about scenes](docs/live.md#scenes)
+
+### Live view and foot switches
+
+The switch LIVE, beside the gate, turns the window into a view for the stage: a large name of the preset, the scenes, a tuner that does not silence the guitar, and a tile to switch each pedal and amp.
 
 ![The live view](docs/live.png)
 
+In the app, a MIDI pedal can change scenes and presets, switch pedals, turn knobs, tap the tempo, and start recordings and drums. Right-click a control, choose "Assign MIDI", and press the foot switch. [How to use foot switches](docs/live.md#foot-switches-and-expression-pedals)
+
 ### Studio and tempo
 
-The app can also record, dry, with everything, or both, and you can play along to a song: repeat a part of it, slow it down without changing its pitch, and write guitar and song into one file. Recordings become FLAC or MP3 if you like. Tempo, TAP and a metronome are at the bottom right, and Espiral and Saudade can follow them. In a DAW they follow the song. [How to use the Studio](docs/studio.md)
+The app can also record, dry, with everything, or both, and you can play along to a song: repeat a part of it, slow it down without changing its pitch, and write guitar and song into one file. In the place of a song, a drummer plays 36 grooves, or a whole song from parts such as intro, verse and chorus. A count-in gives you time to get ready, and the trainer repeats a part and gets faster by itself. Recordings become FLAC or MP3 if you like. Tempo, TAP and a metronome are at the bottom right, and Espiral and Saudade can follow them. In a DAW they follow the song. [How to use the Studio](docs/studio.md)
 
 ### Undo and compare
 
-Undo and redo are left of "Save" and take back what you did in the window: knobs, presets, amps and pedals. In the app, Ctrl+Z and Ctrl+Shift+Z do the same, or Cmd on a Mac. Knobs that the DAW automates are left alone. A and B hold two sounds to compare. B starts as a copy of A, and "Copy A to B" is in the menu "...". Undo steps and the sound you do not hear are not saved with the project.
+Undo and redo are left of the tempo and take back what you did in the window: knobs, presets, amps and pedals. In the app, Ctrl+Z and Ctrl+Shift+Z do the same, or Cmd on a Mac. Knobs that the DAW automates are left alone. A and B, beside mono and stereo, hold two sounds to compare. B starts as a copy of A, and "Copy A to B" is in the menu "...". Undo steps and the sound you do not hear are not saved with the project.
 
 ### Limiter
 
-LIMIT, beside the output level, protects ears and speakers: nothing gets louder than -1 dB. It is on until you switch it off, adds no delay, and changes nothing below that level. Its light turns red while it works. Presets leave it alone. DAW projects saved with version 1.1 or older open with it switched off, so finished mixes sound as they did.
+A limiter protects ears and speakers: nothing gets louder than -1 dB. It is always on, adds no delay, and changes nothing below that level. If it has to work often, turn OUTPUT down. In a DAW project in which it was switched off, or that is from version 1.1 or older, parts above -1 dB sound different now.
 
 ## Development
 
@@ -161,4 +168,4 @@ Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. MP3 files are written by [LAME](https://lame.sourceforge.io) 3.100 (LGPL), tracks are slowed down by [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (MIT, © Geraint Luff / Signalsmith Audio Ltd.). VST and ASIO are registered trademarks of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License.
+[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. MP3 files are written by [LAME](https://lame.sourceforge.io) 3.100 (LGPL), tracks are slowed down by [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (MIT, © Geraint Luff / Signalsmith Audio Ltd.). The drums are the [MuldjordKit](https://drumgizmo.org/wiki/doku.php?id=kits:muldjordkit) by Lars Muldjord and the DrumGizmo team, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), mixed to stereo and shortened. VST and ASIO are registered trademarks of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License.

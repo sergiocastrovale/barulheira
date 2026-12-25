@@ -12,6 +12,7 @@ Use it as a room around your sound, as a surf-style spring, or as a cloud to pla
 - **Low and High:** more lets lows and highs ring longer. On bass, turn Low down to keep the bottom clear.
 - **Pre-Delay:** some of it keeps your attack in front of the reverb.
 - **Shimmer:** adds octaves to the tail. Best with long Decay and slow playing.
+- **Switched off**, the tail rings on for up to 20 seconds and then fades. [More](../live.md#echoes-ring-on)
 
 | To get | Verb | Decay | Mix | Others | Factory preset |
 |---|---|---|---|---|---|

@@ -101,6 +101,12 @@ struct Rig
     {
         for (const auto& [id, value] : settings)
         {
+            if (id == "limiter")        // its parameter does nothing
+            {
+                plugin.limits = value > 0.5f;
+                continue;
+            }
+
             auto& p = parameter (id);
             p.setValueNotifyingHost (p.convertTo0to1 (value));
         }

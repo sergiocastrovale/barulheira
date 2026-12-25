@@ -517,7 +517,7 @@ void remembered (double)
     rig.plugin.tempo.beatsPerBar = 7;
     rig.plugin.tempo.levelDb = -20.0f;
     rig.plugin.tempo.metronome = true;
-    rig.set ([] (auto& s) { s = { Studio::Guitar::dry, false, files::Format::mp3, -12.5, -9.0f, false }; });
+    rig.set ([] (auto& s) { s.guitar = Studio::Guitar::dry; s.mix = false; s.format = files::Format::mp3; s.timingMs = -12.5; s.trackDb = -9.0f; s.dryThroughAmps = false; });
     rig.plugin.setLive (true);
     juce::MemoryBlock state;
     rig.plugin.getStateInformation (state);

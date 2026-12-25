@@ -9,9 +9,9 @@ namespace
 constexpr double inTuneCents = 2.0;
 
 // The window from top to bottom
-const juce::Rectangle<int> folderArea { 300, 36, 580, 40 }, nameArea { 190, 92, 800, 140 }, tunerArea { 190, 246, 800, 132 },
-                           tileArea { 84, 398, 1012, 272 }, bottomArea { 84, 692, 1012, 68 };
-constexpr int meterWidth = 26, meterTop = 108, meterBottom = 670, sideMargin = 28;
+const juce::Rectangle<int> folderArea { 300, 36, 580, 40 }, nameArea { 190, 92, 800, 140 }, tunerArea { 190, 240, 800, 110 },
+                           sceneArea { 84, 366, 1012, 64 }, tileArea { 84, 446, 1012, 246 }, bottomArea { 84, 710, 1012, 68 };
+constexpr int meterWidth = 26, meterTop = 108, meterBottom = 688, sideMargin = 28;
 constexpr float gap = 12.0f;
 
 float widthOf (const juce::Font& font, const juce::String& text)    { return juce::GlyphArrangement::getStringWidth (font, text); }
@@ -25,8 +25,9 @@ juce::Font fitted (const juce::String& text, float width, float largest, float s
 }
 
 //==============================================================================
-LiveSwitch::LiveSwitch() : juce::Button ("Live view")
+LiveSwitch::LiveSwitch() : WithMenu (juce::String ("Live view"))
 {
+    setTarget (*this, "live");
     setClickingTogglesState (true);
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
     setTooltip ("Up: a view for playing, with everything large. Down: all controls");
@@ -54,8 +55,9 @@ void LiveSwitch::paintButton (juce::Graphics& g, bool highlighted, bool)
 
 //==============================================================================
 LiveView::Tile::Tile (Plugin& plugin, const juce::String& i, const juce::String& name, const juce::String& cabName, juce::Colour c)
-    : juce::Button (name), id (i), cab (cabName), colour (c), attachment (plugin.params, i + "_on", *this)
+    : WithMenu (name), id (i), cab (cabName), colour (c), attachment (plugin.params, i + "_on", *this)
 {
+    setTarget (*this, "parameter:" + id + "_on");
     setClickingTogglesState (true);
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
@@ -93,7 +95,7 @@ void LiveView::Tile::paintButton (juce::Graphics& g, bool highlighted, bool down
 
 //==============================================================================
 LiveView::LiveView (Plugin& p)
-    : tempo (p), plugin (p), pitch (p), inputMeter ("Input level"), outputMeter ("Output level"), limiter (p)
+    : tempo (p), scenes (p), plugin (p), pitch (p), inputMeter ("Input level"), outputMeter ("Output level")
 {
     setTitle ("Live view");
 
@@ -105,10 +107,12 @@ LiveView::LiveView (Plugin& p)
         addAndMakeVisible (button);
     }
 
+    setTarget (previous, "previous_preset");
+    setTarget (next, "next_preset");
     previous.onClick = [this] { plugin.presets.step (-1); };
     next.onClick = [this] { plugin.presets.step (1); };
 
-    for (auto* part : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &limiter, &tempo })
+    for (auto* part : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &tempo, &scenes })
         addAndMakeVisible (part);
 }
 
@@ -215,10 +219,10 @@ void LiveView::refresh()
 {
     inputMeter.update (plugin.inputMeter.take());
     outputMeter.update (plugin.outputMeter.take());
-    limiter.update (plugin.limiterLight.take());
     tempo.refresh();
+    scenes.refresh();
 
-    if (pitch.refresh())
+    if (pitch.refresh() || std::exchange (silent, plugin.tuner.open.load()) != plugin.tuner.open)
         repaint (tunerArea);
 
     if (auto now = nameNow(); ! (now == shown))
@@ -233,6 +237,20 @@ void LiveView::refresh()
         recorded = now;
         repaint (bottomArea);
     }
+
+    const auto& studio = plugin.studio;
+    const auto& song = studio.getSettings().drums;
+    auto now = juce::String();
+
+    if (studio.usesDrums() && studio.isPlaying() && song.usesParts)
+        if (const auto index = plugin.studio.getDrums().getPart(); juce::isPositiveAndBelow (index, song.parts.size()))
+            now = song.parts[(size_t) index].name + "  " + juce::String (plugin.studio.getDrums().getBar() + 1) + "/" + juce::String (song.parts[(size_t) index].bars);
+
+    if (std::exchange (drumPart, now) != now)
+        repaint (bottomArea);
+
+    if (std::exchange (beatsLeft, studio.getCount()) != studio.getCount())
+        repaint (nameArea);
 }
 
 void LiveView::resized()
@@ -241,10 +259,10 @@ void LiveView::resized()
     next.setBounds (previous.getBounds().withX (getWidth() - 84 - 90));
     inputMeter.setBounds (sideMargin, meterTop, meterWidth, meterBottom - meterTop);
     outputMeter.setBounds (getWidth() - sideMargin - meterWidth, meterTop, meterWidth, meterBottom - meterTop);
-    limiter.setBounds (outputMeter.getBounds().withSizeKeepingCentre (50, 0).withY (bottomArea.getY() + 14).withHeight (40));
 
     const auto height = 56, width = TempoBar::widthFor (height, plugin.isApp());
     tempo.setBounds (bottomArea.withSizeKeepingCentre (width, height));
+    scenes.setBounds (sceneArea);
     placeTiles();
 }
 
@@ -256,9 +274,11 @@ void LiveView::paint (juce::Graphics& g)
     g.setFont (Look::label (30.0f));
     g.drawText (shown.folder, folderArea, juce::Justification::centred, true);
 
-    g.setColour (colour::text);
-    g.setFont (fitted (shown.preset, (float) nameArea.getWidth(), 138.0f, 40.0f));
-    g.drawText (shown.preset, nameArea, juce::Justification::centred, true);
+    // While it counts, nothing is more important.
+    const auto large = beatsLeft > 0 ? juce::String (beatsLeft) : shown.preset;
+    g.setColour (beatsLeft > 0 ? colour::accent : colour::text);
+    g.setFont (fitted (large, (float) nameArea.getWidth(), 138.0f, 40.0f));
+    g.drawText (large, nameArea, juce::Justification::centred, true);
 
     paintTuner (g, tunerArea.toFloat());
 
@@ -276,12 +296,24 @@ void LiveView::paint (juce::Graphics& g)
     g.setColour (colour::bad);
     g.setFont (Look::label (38.0f));
     g.drawText (recorded, bottomArea, juce::Justification::centredLeft, false);
+
+    g.setColour (colour::text);
+    g.setFont (Look::label (30.0f));
+    g.drawText (drumPart, bottomArea.withLeft (bottomArea.getRight() - 260), juce::Justification::centredRight, true);
 }
 
 void LiveView::paintTuner (juce::Graphics& g, juce::Rectangle<float> area) const
 {
     g.setColour (colour::strip);
     g.fillRoundedRectangle (area, 12.0f);
+
+    if (plugin.tuner.open)
+    {
+        g.setColour (colour::accent);
+        g.drawRoundedRectangle (area.reduced (1.0f), 12.0f, 2.0f);
+        g.setFont (Look::label (18.0f));
+        g.drawText ("NO SOUND WHILE TUNING", area.reduced (14.0f, 5.0f), juce::Justification::topRight, false);
+    }
 
     const auto hz = pitch.getHz();
     const auto active = hz > 0.0;
@@ -291,7 +323,7 @@ void LiveView::paintTuner (juce::Graphics& g, juce::Rectangle<float> area) const
 
     auto left = area.removeFromLeft (190.0f);
     g.setColour (state);
-    g.setFont (Look::label (116.0f));
+    g.setFont (Look::label (98.0f));
     g.drawText (note.name, left, juce::Justification::centred, false);
 
     // From 50 cents flat to 50 cents sharp
@@ -302,13 +334,13 @@ void LiveView::paintTuner (juce::Graphics& g, juce::Rectangle<float> area) const
     for (int cents = -50; cents <= 50; cents += 10)
     {
         g.setColour (cents == 0 ? state : colour::dim.withAlpha (0.5f));
-        g.fillRoundedRectangle (juce::Rectangle<float> (cents == 0 ? 5.0f : 2.5f, cents == 0 ? 78.0f : 34.0f).withCentre ({ at (cents), middle }), 1.2f);
+        g.fillRoundedRectangle (juce::Rectangle<float> (cents == 0 ? 5.0f : 2.5f, cents == 0 ? 70.0f : 32.0f).withCentre ({ at (cents), middle }), 1.2f);
     }
 
     if (active)
     {
         g.setColour (inTune ? colour::good : colour::accent);
-        g.fillRoundedRectangle (juce::Rectangle<float> (13.0f, 100.0f).withCentre ({ at (note.cents), middle }), 6.0f);
+        g.fillRoundedRectangle (juce::Rectangle<float> (13.0f, 88.0f).withCentre ({ at (note.cents), middle }), 6.0f);
     }
 }
 }

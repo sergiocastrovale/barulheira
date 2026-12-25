@@ -64,6 +64,25 @@ set_target_properties(PresetAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 include(studio/Libraries.cmake)
 
+# The drummer: only in the app, so the plugin does not get bigger. See scripts/make_kit.py.
+juce_add_binary_data(DrumAssets NAMESPACE DrumAssets HEADER_NAME DrumAssets.h SOURCES
+    studio/grooves.txt
+    studio/kit/kit.txt
+    studio/kit/kick.flac
+    studio/kit/snare.flac
+    studio/kit/hat.flac
+    studio/kit/open.flac
+    studio/kit/tom1.flac
+    studio/kit/tom2.flac
+    studio/kit/tom3.flac
+    studio/kit/tom4.flac
+    studio/kit/crash1.flac
+    studio/kit/crash2.flac
+    studio/kit/ride.flac
+    studio/kit/bell.flac
+    studio/kit/china.flac)
+set_target_properties(DrumAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # All code of the plugin. INTERFACE: compiled into the plugin and into the tests, because
 # JUCE modules are configured per program.
 set(sources
@@ -81,23 +100,31 @@ set(sources
     plugin/History.cpp
     plugin/Plugin.cpp
     plugin/Presets.cpp
+    plugin/Scenes.cpp
+    studio/Drums.cpp
+    studio/Kit.cpp
+    studio/MidiControl.cpp
     studio/SoundFiles.cpp
     studio/Studio.cpp
     studio/Takes.cpp
     ui/BoardView.cpp
     ui/BottomBar.cpp
     ui/ChainBar.cpp
+    ui/Choice.cpp
     ui/Controls.cpp
+    ui/DrumView.cpp
     ui/Editor.cpp
     ui/Icons.cpp
     ui/IrFolder.cpp
     ui/LiveView.cpp
     ui/Look.cpp
+    ui/MidiView.cpp
     ui/PedalView.cpp
     ui/PitchReader.cpp
     ui/PresetBrowser.cpp
     ui/RigView.cpp
     ui/Rows.cpp
+    ui/SceneBar.cpp
     ui/SectionBar.cpp
     ui/StudioView.cpp
     ui/TempoBar.cpp
@@ -190,6 +217,7 @@ target_link_libraries(Barulheira PRIVATE BarulheiraCode juce::juce_audio_devices
 
 # The app. ASIO on Windows and JACK on Linux have the shortest delay.
 target_sources(Barulheira_Standalone PRIVATE app/App.cpp)
+target_link_libraries(Barulheira_Standalone PRIVATE DrumAssets)
 target_compile_definitions(Barulheira PUBLIC
     JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1
     $<$<PLATFORM_ID:Windows>:JUCE_ASIO=1>

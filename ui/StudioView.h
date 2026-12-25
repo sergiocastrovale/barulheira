@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Choice.h"
+#include "DrumView.h"
 #include "Icons.h"
 #include "Plugin.h"
 #include "Rows.h"
@@ -7,19 +9,16 @@
 
 namespace barulheira
 {
-/** One of a few texts, side by side. */
-class Choice final : public juce::Component
+/** The beats that are left before it starts, large. */
+class CountView final : public juce::Component
 {
 public:
-    Choice (const juce::String& title, const juce::StringArray& texts, const juce::StringArray& tooltips);
-
-    std::function<void (int)> onChange;
-    void setChosen (int);
-    juce::TextButton& getButton (int index)                     { return *buttons[(size_t) index]; }
-    void resized() override;
+    CountView();
+    void show (int beats);
+    void paint (juce::Graphics&) override;
 
 private:
-    std::vector<std::unique_ptr<juce::TextButton>> buttons;
+    int count = 0;
 };
 
 /** The page for recording and for playing along, only in the app. */
@@ -48,6 +47,7 @@ public:
     void clickTake (int row, juce::Point<int>);
     juce::PopupMenu createTakeMenu (int row);
     juce::PopupMenu createMenu();
+    juce::PopupMenu createTrainerMenu();
     static juce::Rectangle<int> partBounds (const Take&, Part, int width);
 
     /** Enter and Esc in the field. */
@@ -57,8 +57,12 @@ public:
 
     LiveWave live;
     TrackWave trackWave;
+    DrumLane drumLane;
+    DrumControls drumControls;
+    CountView count;
     IconButton toStart { Icon::toStart, "Back to start", "Back to the start" }, playButton { Icon::play, "Play", {} }, record { Icon::record, "Record", {} };
-    Choice guitar, format;
+    Choice guitar, format, backing, countIn, drumMode;
+    juce::TextButton trainer { "Trainer" }, trainerText, fillEvery;
     juce::TextButton mix { "Mix" }, loadButton { "Load" }, unloadButton { "x" }, amps { "Through the amps" }, more { "..." };
     juce::Slider level { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight }, speed { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
 
@@ -71,6 +75,7 @@ private:
     void chooseTrack();
     void chooseFolder();
     juce::String getTime() const;
+    juce::String getTrainerText() const;
 
     void textEditorReturnKeyPressed (juce::TextEditor&) override     { finishAsking (true); }
     void textEditorEscapeKeyPressed (juce::TextEditor&) override     { finishAsking (false); }

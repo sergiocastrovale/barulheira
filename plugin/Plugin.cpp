@@ -10,7 +10,7 @@ namespace
 namespace property
 {
 const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, tunerReference { "tunerReference" }, live { "live" },
-                       tempo { "tempo" }, beatsPerBar { "beatsPerBar" }, metronomeLevel { "metronomeLevel" }, studio { "studio" };
+                       tempo { "tempo" }, beatsPerBar { "beatsPerBar" }, metronomeLevel { "metronomeLevel" }, studio { "studio" }, scenes { "scenes" }, echoes { "echoesRingOn" };
 }
 
 ParameterState::ParameterLayout allParameters()
@@ -25,7 +25,7 @@ ParameterState::ParameterLayout allParameters()
     main.onOff        ("doubler_on", "Doubler On",  false);
     main.milliseconds ("doubler",    "Doubler",     dsp::Doubler::shortestMs, dsp::Doubler::longestMs, 12.0f);
     main.decibels     ("output",     "Output",      -24.0f, 24.0f, 0.0f);
-    main.onOff        ("limiter",    "Limiter",     true);
+    main.onOff        ("limiter",    "Limiter (always on)", true);        // does nothing since version 1.3, but projects know it
     main.onOff        ("bypass",     "Bypass",      false);
     layout.add (main.take());
 
@@ -41,6 +41,11 @@ ParameterState::ParameterLayout allParameters()
 
     for (auto& list : amps)
         layout.add (list.take());
+
+    // Last, because some hosts count parameters instead of asking for their names.
+    ParameterList more ({}, {});
+    more.choice (Scenes::parameterID, "Scene", { "1", "2", "3", "4" }, 0);
+    layout.add (more.take());
 
     return layout;
 }
@@ -79,6 +84,7 @@ Plugin::Plugin (juce::File presetFolder)
       board (params)
 {
     params.state.setProperty (property::version, 1, nullptr);
+    setEchoesRingOn (true);
     setBoard (Board::withAmps (Board::everyPedal()), AmpRig::ofNewProject());
     presets.setCurrentByPath (Presets::defaultName);
 }
@@ -113,7 +119,19 @@ void Plugin::setBoard (juce::StringArray ids, const AmpRig::Choices& choices)
     boardChanged();
 }
 
-void Plugin::setBoard (const juce::StringArray& ids)        { setBoard (ids, ids.contains (AmpRig::id) ? getAmps().get() : AmpRig::Choices()); }
+void Plugin::setBoard (const juce::StringArray& ids)
+{
+    const auto before = board.getOrder();
+
+    scenes.spread ([&before, &ids] (const juce::String& parameterID)
+    {
+        const auto pedal = parameterID.upToFirstOccurrenceOf ("_", false, false);
+        return ids.contains (pedal) && ! before.contains (pedal);
+    });
+
+    setBoard (ids, ids.contains (AmpRig::id) ? getAmps().get() : AmpRig::Choices());
+}
+
 void Plugin::setAmps (const AmpRig::Choices& choices)       { setBoard (board.getOrder(), choices); }
 
 void Plugin::setAmp (int slot, const juce::String& ampID)
@@ -141,7 +159,12 @@ void Plugin::setAmp (int slot, const juce::String& ampID)
         choice.amp = ampID;
     }
 
-    if (const auto amps = AmpRig::count (choices), before = AmpRig::count (getAmps().get()); amps != before)
+    // All scenes get the new amp as it is in this one. Whether it is on, they already know if it takes the place of another.
+    const auto prefix = AmpRig::slotID (slot) + "_";
+    const auto wasEmpty = getAmps().get()[(size_t) slot].amp.isEmpty();
+    const auto amps = AmpRig::count (choices), before = AmpRig::count (getAmps().get());
+
+    if (amps != before)
     {
         const auto two = amps == AmpRig::slots;
 
@@ -152,6 +175,11 @@ void Plugin::setAmp (int slot, const juce::String& ampID)
         for (int i = 0; i < AmpRig::slots; ++i)
             turn (*params.getParameter (AmpRig::slotID (i) + "_pan"), ! two ? 0.5f : i == 0 ? 0.0f : 1.0f);
     }
+
+    if (type != nullptr && getAmps().get()[(size_t) slot].amp != ampID)
+        scenes.spread ([&] (const juce::String& id) { return id.startsWith (wasEmpty ? prefix : prefix + ampID + "_"); });
+    if (amps != before)
+        scenes.spread ([] (const juce::String& id) { return id == "amp1_pan" || id == "amp2_pan"; });
 
     setAmps (choices);
 }
@@ -202,6 +230,12 @@ juce::File Plugin::getCabFolder() const
 {
     const auto path = cabFolderNote().loadFileAsString().trim();
     return juce::File::isAbsolutePath (path) ? juce::File (path) : juce::File();
+}
+
+void Plugin::scenesChanged()
+{
+    updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+    sendChangeMessage();
 }
 
 void Plugin::boardChanged()
@@ -301,7 +335,7 @@ Transport Plugin::readTransport() const
     Transport transport;
 
     if (isApp())
-        return { tempo.get(), metronome.getBeat(), tempo.metronome };
+        return { tempo.get(), metronome.getBeat(), tempo.metronome || (studio.usesDrums() && studio.isPlaying()) };
 
     if (auto* host = getPlayHead())
     {
@@ -327,16 +361,17 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
     auto transport = readTransport();
     tempo.played = transport.beatsPerMinute;
 
-    if (! isApp() && std::floor (std::exchange (lastBeat, transport.beat)) < std::floor (transport.beat) && transport.playing)
-        ++tempo.beats;
-
     // Hosts may send more samples than announced, so work in chunks that fit the prepared buffers.
     for (int start = 0; start < buffer.getNumSamples(); start += dry.getNumSamples())
     {
         juce::AudioBuffer<float> chunk (buffer.getArrayOfWritePointers(), channels, start,
                                         juce::jmin (dry.getNumSamples(), buffer.getNumSamples() - start));
         processChunk (chunk, transport);
-        transport.beat = isApp() ? metronome.getBeat() : transport.beat + chunk.getNumSamples() / getSampleRate() * transport.beatsPerMinute / 60.0;
+
+        if (isApp())
+            transport = readTransport();        // the trainer can have changed the tempo
+        else
+            transport.beat += chunk.getNumSamples() / getSampleRate() * transport.beatsPerMinute / 60.0;
     }
 }
 
@@ -353,10 +388,14 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     {
         const auto clicks = tempo.metronome.load();
 
-        // A recording starts with the first beat of a bar.
-        if (studio.begin (chunk, clicks) || (clicks && ! clicked))
+        // A recording starts with the first beat of a bar. Drums and a count-in have their own bars already.
+        const auto isFree = ! studio.isCounting() && ! (studio.usesDrums() && studio.isPlaying());
+        const auto orders = studio.begin (chunk, { transport.beat, transport.beatsPerMinute, tempo.beatsPerBar, clicks });
+
+        if (orders.restarts || (clicks && ! clicked && isFree))
             metronome.restart();
 
+        counted = orders.counted;
         clicked = clicks;
     }
 
@@ -408,8 +447,7 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (output.load()));
     outputGain.applyGain (chunk, length);
 
-    limiter.set (limiterOn > 0.5f);
-    auto lowest = 1.0f;
+    limiter.set (limits);
 
     for (int i = 0; i < length; ++i)
     {
@@ -418,14 +456,9 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
             peak = juce::jmax (peak, std::abs (data[ch][i]));
 
         if (const auto gain = limiter.next (peak); gain < 1.0f)
-        {
-            lowest = juce::jmin (lowest, gain);
             for (int ch = 0; ch < channels; ++ch)
                 data[ch][i] *= gain;
-        }
     }
-
-    limiterLight.add (lowest);
 
     // Host bypass: the untouched input, delayed like the board delays it.
     dryDelay.setDelay ((float) board.getSoundingLatency());
@@ -453,7 +486,7 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     }
 
     if (isApp())
-        addTrackAndClicks (chunk, dry);
+        addTrackAndClicks (chunk, dry, transport.beatsPerMinute);
 
     if (audible.isFading() || audible.current() < 1.0f)
     {
@@ -469,20 +502,28 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
 }
 
 /** Records what the player hears, and only then adds what is not part of it. */
-void Plugin::addTrackAndClicks (juce::AudioBuffer<float>& chunk, const juce::AudioBuffer<float>& delayedDry)
+void Plugin::addTrackAndClicks (juce::AudioBuffer<float>& chunk, const juce::AudioBuffer<float>& delayedDry, double beatsPerMinute)
 {
     const auto channels = chunk.getNumChannels(), length = chunk.getNumSamples();
     auto* const* data = chunk.getArrayOfWritePointers();
 
     const auto hasTrack = studio.end (chunk, delayedDry);
-    const auto level = clicked ? juce::Decibels::decibelsToGain (tempo.levelDb.load(), Tempo::quietestDb) : 0.0f;
+    const auto level = juce::Decibels::decibelsToGain (tempo.levelDb.load(), Tempo::quietestDb);
+    const auto beatsPerBar = studio.getBeatsPerBar (tempo.beatsPerBar);
 
-    if (metronome.process (data, channels, length, tempo.get(), tempo.beatsPerBar, level))
-        ++tempo.beats;
+    // A count-in clicks in any case.
+    for (const auto& [from, to, gain] : { std::tuple (0, counted, level), { counted, length, clicked ? level : 0.0f } })
+    {
+        juce::AudioBuffer<float> part (data, channels, from, to - from);
+        metronome.process (part.getArrayOfWritePointers(), channels, to - from, beatsPerMinute, beatsPerBar, gain);
+    }
+
+    if (clicked || (studio.usesDrums() && studio.isPlaying()))
+        if (const auto next = studio.train (metronome.getBeat(), beatsPerMinute, beatsPerBar); next > beatsPerMinute)
+            tempo.set (next);
 
     // Alone, the guitar has been through a limiter already.
-    sumLimiter.set (limiterOn > 0.5f && (hasTrack || clicked));
-    auto lowest = 1.0f;
+    sumLimiter.set (limits && (hasTrack || clicked || counted > 0));
 
     for (int i = 0; i < length; ++i)
     {
@@ -491,14 +532,37 @@ void Plugin::addTrackAndClicks (juce::AudioBuffer<float>& chunk, const juce::Aud
             peak = juce::jmax (peak, std::abs (data[ch][i]));
 
         if (const auto gain = sumLimiter.next (peak); gain < 1.0f)
-        {
-            lowest = juce::jmin (lowest, gain);
             for (int ch = 0; ch < channels; ++ch)
                 data[ch][i] *= gain;
-        }
     }
+}
 
-    limiterLight.add (lowest);
+//==============================================================================
+void Plugin::setMetronome (bool on)
+{
+    if (on && ! tempo.metronome && studio.trainsTempo() && ! studio.isPlaying())
+        tempo.set (studio.getSettings().trainer.fromTempo);
+
+    tempo.metronome = on;
+}
+
+void Plugin::togglePlay()
+{
+    if (studio.isRecording() || studio.isPlaying() || studio.isCounting())
+        return studio.stop();
+
+    if (studio.usesDrums() && studio.trainsTempo())
+        tempo.set (studio.getSettings().trainer.fromTempo);
+
+    studio.play();
+}
+
+void Plugin::toggleRecord()
+{
+    if (studio.isRecording())
+        studio.stop();
+    else
+        record();
 }
 
 //==============================================================================
@@ -514,10 +578,19 @@ void Plugin::setLive (bool live)                    { params.state.setProperty (
 double Plugin::getTunerReference() const            { return juce::jlimit (430.0, 450.0, (double) params.state.getProperty (property::tunerReference, 440.0)); }
 void Plugin::setTunerReference (double hz)          { params.state.setProperty (property::tunerReference, juce::jlimit (430.0, 450.0, hz), nullptr); }
 
+bool Plugin::doEchoesRingOn() const                 { return params.state.getProperty (property::echoes, false); }
+
+void Plugin::setEchoesRingOn (bool wanted)
+{
+    params.state.setProperty (property::echoes, wanted, nullptr);
+    board.setEchoesRingOn (wanted);
+}
+
 void Plugin::getStateInformation (juce::MemoryBlock& destination)
 {
     auto state = params.copyState();
     state.setProperty (property::preset, presets.getCurrentPath(), nullptr);
+    state.setProperty (property::scenes, juce::JSON::toString (scenes.toVar(), true), nullptr);
 
     if (isApp())
     {
@@ -532,7 +605,7 @@ void Plugin::getStateInformation (juce::MemoryBlock& destination)
 }
 
 /** A project from an older version does not know every parameter. Those get their default, instead of what the last project
-    left there. Only the limiter stays off in a host, so a finished mix sounds as it did. */
+    left there. */
 void Plugin::addMissingParameters (juce::XmlElement& state) const
 {
     std::set<juce::String> known;
@@ -546,10 +619,9 @@ void Plugin::addMissingParameters (juce::XmlElement& state) const
         if (known.count (parameter.paramID) > 0)
             continue;
 
-        const auto isOld = parameter.paramID == "limiter" && wrapperType != wrapperType_Standalone;
         auto* child = state.createNewChildElement ("PARAM");
         child->setAttribute ("id", parameter.paramID);
-        child->setAttribute ("value", isOld ? 0.0 : (double) parameter.convertFrom0to1 (parameter.getDefaultValue()));
+        child->setAttribute ("value", (double) parameter.convertFrom0to1 (parameter.getDefaultValue()));
     }
 }
 
@@ -562,7 +634,12 @@ void Plugin::setStateInformation (const void* data, int size)
 
     Presets::updateNames (*xml);
     addMissingParameters (*xml);
+    scenes.setLoading (true);
     params.replaceState (juce::ValueTree::fromXml (*xml));
+    scenes.fromVar (juce::JSON::parse (params.state.getProperty (property::scenes).toString()));
+    scenes.setLoading (false);
+    // Echoes always stopped before version 1.3, and a finished song shall stay as it is.
+    setEchoesRingOn (params.state.getProperty (property::echoes, isApp()));
     readBoardFromState();
     presets.setCurrentByPath (params.state.getProperty (property::preset, Presets::defaultName).toString());
     history.clear();

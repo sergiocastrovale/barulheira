@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AmpRig.h"
+#include "Scenes.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -14,7 +15,8 @@ class Plugin;
 /** Factory presets, and the user's own presets as files in a folder. Both are sorted into folders, one level deep.
     The factory presets are in presets/.
 
-    A preset holds the board, the amps with their cabinets, every knob, gate, doubler and output level. Of an impulse
+    A preset holds the board, the amps with their cabinets, every knob, gate, doubler and output level, and that for up to
+    four scenes. Loading one starts with the first scene. Of an impulse
     response it only keeps where the file is, so nobody passes on a bought one by accident. It leaves alone what
     belongs to the guitar and the audio interface: input level, limiter, mono/stereo and the tuner reference. Only with two amps
     does it hold mono/stereo, because that is how they are connected.
@@ -77,8 +79,11 @@ public:
     std::optional<Entry> getCurrent() const;
     /** By "folder/name", or else the first one with this name. */
     std::optional<Entry> find (const juce::String& pathOrName) const;
-    /** True if knobs or board differ from the preset as it was stored. */
+    /** True if knobs, scenes or board differ from the preset as it was stored. */
     bool isModified() const;
+    /** Makes a scene again what it is in the preset. One that is not there becomes a copy of the first one. */
+    void resetScene (int scene);
+    bool canResetScene() const                  { return current.has_value(); }
     /** For a loaded project: remembers which preset it started from, without loading it. */
     void setCurrentByPath (const juce::String& path);
 
@@ -94,13 +99,21 @@ private:
     static constexpr auto favouritesFile = "Favourites.txt";
     juce::Result setFavourites (const juce::StringArray&) const;
 
+    using Values = std::map<juce::String, float>;   // in the parameters' own units
+
     struct Preset
     {
         juce::StringArray board;
-        std::map<juce::String, float> values;   // in the parameters' own units; what is missing gets its default
+        Values values;                          // of the first scene. What is missing gets its default
         AmpRig::Choices amps {};
         juce::String missingFile {};
+        std::array<juce::String, Scenes::count> sceneNames {};
+        std::array<Values, Scenes::count> otherScenes {};       // only of those in use. What is missing is as in the first one
     };
+
+    Values valuesOf (const std::vector<float>&, const AmpRig::Choices&) const;
+    /** Of all parameters, 0 to 1. Those that a preset does not store are as they are now. */
+    std::vector<float> settingsOf (const Preset&, int scene) const;
 
     static juce::Result read (const juce::File&, Preset&);
     juce::Result read (const Entry&, Preset&) const;

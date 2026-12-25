@@ -19,6 +19,7 @@ Dial::Dial (Plugin& plugin, const juce::String& text, const juce::String& parame
     title.setTooltip (tooltip);
     addAndMakeVisible (title);
 
+    setTarget (slider, "parameter:" + parameterID);
     slider.setTitle (parameter->getName (64));
     slider.setTooltip (tooltip);
     slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 78, 18);
@@ -32,6 +33,7 @@ Dial::Dial (Plugin& plugin, const juce::String& text, const juce::String& parame
 
     if (title.isSwitch)
     {
+        setTarget (title, "parameter:" + switchID);
         title.setTitle (plugin.params.getParameter (switchID)->getName (64));
         title.setClickingTogglesState (true);
         title.setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -135,80 +137,16 @@ void MeterView::mouseDown (const juce::MouseEvent&)
 }
 
 //==============================================================================
-LimiterButton::LimiterButton (Plugin& plugin) : juce::Button ("Limiter"), attachment (plugin.params, "limiter", *this)
+PresetBar::PresetBar (Plugin& p) : plugin (p), history (plugin.history), presets (plugin.presets)
 {
-    setClickingTogglesState (true);
-    setMouseCursor (juce::MouseCursor::PointingHandCursor);
-    setTooltip ("Protects ears and speakers: nothing gets louder than " + juce::String (juce::roundToInt (dsp::Limiter::ceilingDb)) + " dB. Red: it is turning the sound down. Turn OUTPUT down if that happens often.");
-}
-
-void LimiterButton::update (float gain)
-{
-    const auto now = juce::Time::getMillisecondCounter();
-
-    if (gain < 0.99f)
-        workingUntil = now + 250;
-
-    if (const auto works = now < workingUntil; std::exchange (working, works) != works)
-        repaint();
-}
-
-void LimiterButton::paintButton (juce::Graphics& g, bool highlighted, bool)
-{
-    auto area = getLocalBounds().toFloat();
-    const auto light = area.removeFromTop (18.0f).withSizeKeepingCentre (10.0f, 10.0f);
-    g.setColour (working ? colour::bad : getToggleState() ? colour::accent : colour::line);
-    g.fillEllipse (light);
-    g.setColour (highlighted ? colour::text : colour::dim);
-    g.drawEllipse (light, 1.0f);
-
-    g.setColour (highlighted || getToggleState() ? colour::text : colour::dim);
-    g.setFont (Look::label (15.0f));
-    g.drawText ("LIMIT", area, juce::Justification::centredTop, false);
-}
-
-//==============================================================================
-void CompareButton::setSide (int wanted)
-{
-    if (wanted == side)
-        return;
-
-    side = wanted;
-    setTooltip ("Keeps two sounds to compare. You hear " + History::sideName (side) + ". Click for " + History::sideName (1 - side) + ".");
-    repaint();
-}
-
-void CompareButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
-{
-    const auto area = getLocalBounds().toFloat();
-    g.setColour (colour::raised.brighter (down ? 0.15f : highlighted ? 0.07f : 0.0f));
-    g.fillRoundedRectangle (area, 5.0f);
-    g.setFont (Look::label (16.0f));
-
-    for (int i = 0; i < 2; ++i)
-    {
-        const auto half = area.withWidth (0.5f * area.getWidth()).translated (0.5f * area.getWidth() * (float) i, 0.0f);
-
-        if (i == side)
-        {
-            g.setColour (colour::accent);
-            g.fillRoundedRectangle (half.reduced (3.0f), 3.5f);
-        }
-
-        g.setColour (i == side ? colour::floor : colour::dim);
-        g.drawText (History::sideName (i), half, juce::Justification::centred, false);
-    }
-}
-
-//==============================================================================
-PresetBar::PresetBar (Plugin& plugin) : history (plugin.history), presets (plugin.presets)
-{
-    for (auto* button : std::initializer_list<juce::Button*> { &previous, &next, &star, &name, &undo, &redo, &saveButton, &saveAsButton, &moreButton, &compare })
+    for (auto* button : std::initializer_list<juce::Button*> { &previous, &next, &star, &name, &saveButton, &saveAsButton, &moreButton })
     {
         button->setMouseCursor (juce::MouseCursor::PointingHandCursor);
         addAndMakeVisible (button);
     }
 
+    setTarget (previous, "previous_preset");
+    setTarget (next, "next_preset");
     previous.setTooltip ("Previous preset");
     next.setTooltip ("Next preset");
     name.setTooltip ("Choose a preset");
@@ -219,9 +157,6 @@ PresetBar::PresetBar (Plugin& plugin) : history (plugin.history), presets (plugi
     next.onClick         = [this] { report (presets.step (1)); };
     name.onClick         = [this] { if (onBrowse != nullptr) onBrowse(); };
     star.onClick         = [this] { if (const auto current = presets.getCurrent()) setFavourite (*current, ! current->isFavourite); };
-    undo.onClick         = [this] { history.undo(); refresh(); };
-    redo.onClick         = [this] { history.redo(); refresh(); };
-    compare.onClick      = [this] { history.switchSide(); refresh(); };
     saveButton.onClick   = [this] { save(); };
     saveAsButton.onClick = [this] { show (createFolderList ([this] (const juce::String& folder) { startNaming (folder); }, presets.getCurrent() && ! presets.getCurrent()->isFactory() ? presets.getCurrentFolder() : juce::String()), saveAsButton); };
     moreButton.onClick   = [this] { show (createMore(), moreButton); };
@@ -256,17 +191,6 @@ void PresetBar::setFavourite (const Presets::Entry& entry, bool wanted)
 
 void PresetBar::refresh()
 {
-    // In a DAW these keys belong to the DAW.
-    const auto show = [] (juce::Button& button, bool possible, const juce::String& what, const juce::String& step, const juce::KeyPress& key)
-    {
-        button.setEnabled (possible);
-        button.setTooltip (! possible ? "Nothing to " + what.toLowerCase()
-                                      : what + ": " + step + (juce::JUCEApplicationBase::isStandaloneApp() ? " (" + key.getTextDescription() + ")" : juce::String()));
-    };
-    show (undo, history.canUndo(), "Undo", history.getUndoText(), { 'z', juce::ModifierKeys::commandModifier, 0 });
-    show (redo, history.canRedo(), "Redo", history.getRedoText(), { 'z', juce::ModifierKeys::commandModifier | juce::ModifierKeys::shiftModifier, 0 });
-    compare.setSide (history.getSide());
-
     const auto folder = presets.getCurrentFolder();
     name.setButtonText ((folder.isEmpty() ? juce::String() : folder + " / ") + presets.getCurrentName() + (presets.isModified() ? " *" : ""));
 
@@ -404,6 +328,7 @@ juce::PopupMenu PresetBar::createMore()
         history.copyToOtherSide();
         showMessage ("Copied to " + History::sideName (1 - history.getSide()), false);
     });
+    menu.addItem ("Echoes ring on when switched off", true, plugin.doEchoesRingOn(), [this] { plugin.setEchoesRingOn (! plugin.doEchoesRingOn()); });
     menu.addSeparator();
     menu.addItem ("Import...", [this, pattern]
     {
@@ -476,10 +401,6 @@ void PresetBar::resized()
     nameEditor.setBounds (top.reduced (0, 2));
 
     const auto below = getLocalBounds().withTrimmedTop (nameHeight + 5).removeFromTop (buttonHeight);
-    undo.setBounds (below.withWidth (32).translated (28, 0));
-    redo.setBounds (below.withWidth (32).translated (62, 0));
-    compare.setBounds (below.withLeft (below.getRight() - 94).withWidth (64));
-
     auto row = below.withSizeKeepingCentre (76 + 88 + 48, buttonHeight);
     saveButton.setBounds (row.removeFromLeft (76).reduced (4, 0));
     saveAsButton.setBounds (row.removeFromLeft (88).reduced (4, 0));
@@ -517,10 +438,9 @@ TopStrip::TopStrip (Plugin& p)
       input   (p, "INPUT",   "input",   {}, "Level of your guitar before everything else. Also sets how hard the pedals are driven."),
       gate    (p, "GATE",    "gate",    "gate_on", "Silences hiss below this level, before the pedals."),
       doubler (p, "DOUBLER", "doubler", "doubler_on", "Delays the right side by this much, which sounds like two guitars."),
-      output  (p, "OUTPUT",  "output",  {}, "Level after everything else."),
-      limiter (p)
+      output  (p, "OUTPUT",  "output",  {}, "Level after everything else. Peaks above " + juce::String (juce::roundToInt (dsp::Limiter::ceilingDb)) + " dB are turned down, to protect ears and speakers.")
 {
-    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &limiter, &presetBar })
+    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &doubler, &output, &presetBar })
         addAndMakeVisible (child);
 }
 
@@ -528,7 +448,6 @@ void TopStrip::refresh()
 {
     inputMeter.update (plugin.inputMeter.take());
     outputMeter.update (plugin.outputMeter.take());
-    limiter.update (plugin.limiterLight.take());
     presetBar.refresh();
 
     // Makes no sense on a mono track.
@@ -545,7 +464,6 @@ void TopStrip::resized()
     input.setBounds (area.removeFromLeft (92));
     gate.setBounds (area.removeFromLeft (92));
 
-    limiter.setBounds (area.removeFromRight (46).withSizeKeepingCentre (46, 38));
     output.setBounds (area.removeFromRight (92));
     doubler.setBounds (area.removeFromRight (92));
 

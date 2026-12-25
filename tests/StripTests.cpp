@@ -140,20 +140,17 @@ void tunerFeed (double rate)
 void limiter (double rate)
 {
     const auto limit = juce::Decibels::decibelsToGain (barulheira::dsp::Limiter::ceilingDb);
-    const auto play = [rate] (const Buffer& input, const Settings& settings, float* lowest = nullptr)
+    const auto play = [rate] (const Buffer& input, const Settings& settings)
     {
         StripRig rig (rate, 2, 128, with ({ { "limiter", 1.0f }, { "mono", 0.0f } }, settings));
         auto audio = input;
         rig.run (audio);
-        if (lowest != nullptr)
-            *lowest = rig.plugin.limiterLight.take();
         return audio;
     };
 
     // What is not too loud passes as it is.
-    auto lowest = 0.0f;
     const auto quiet = noise (2, (int) rate / 2, 0.85f);
-    check (maxDifference (play (quiet, {}, &lowest), play (quiet, { { "limiter", 0.0f } })) <= 0.0 && lowest >= 1.0f, "the limiter changes nothing below its level" + at (rate));
+    check (maxDifference (play (quiet, {}), play (quiet, { { "limiter", 0.0f } })) <= 0.0, "the limiter changes nothing below its level" + at (rate));
 
     // A burst 20 dB too loud between two quiet parts
     const auto length = (int) (1.8 * rate), from = (int) (0.4 * rate), to = (int) (0.8 * rate);
@@ -164,10 +161,18 @@ void limiter (double rate)
         input.setSample (1, i, 0.5f * input.getSample (1, i));
     }
 
-    const auto free = play (input, { { "limiter", 0.0f } }), held = play (input, {}, &lowest);
+    const auto free = play (input, { { "limiter", 0.0f } }), held = play (input, {});
     check (free.getMagnitude (0, length) > 9.0f, "without it nothing is held back" + at (rate));
     check (held.getMagnitude (0, length) < 1.0001f * limit, "nothing gets louder than the limit" + at (rate));
-    checkNear (toDb (lowest), -21.0, 0.1, "and the light knows by how much" + at (rate));
+
+    {
+        // The switch that versions 1.1 and 1.2 had
+        StripRig old (rate, 2, 128, { { "limiter", 1.0f }, { "mono", 0.0f } });
+        old.plugin.params.getParameter ("limiter")->setValueNotifyingHost (0.0f);
+        auto audio = input;
+        old.run (audio);
+        check (maxDifference (audio, held) <= 0.0, "nothing switches it off" + at (rate));
+    }
 
     const auto changed = [&] (double start, double end) { auto worst = 0.0f; for (auto i = (int) (start * rate); i < (int) (end * rate); ++i) worst = juce::jmax (worst, std::abs (held.getSample (1, i) - free.getSample (1, i))); return worst; };
     check (changed (0.0, 0.4) <= 0.0f, "nothing changes before the loud part" + at (rate));
@@ -231,7 +236,7 @@ void oldProjects (double)
             plugin.params.getParameter (id)->setValueNotifyingHost (0.8f);
 
         plugin.setStateInformation (saved.getData(), (int) saved.getSize());
-        check ((value ("limiter") > 0.5f) == inApp, juce::String ("a project from before the limiter opens ") + (inApp ? "with it in the app" : "without it in a host"));
+        check (value ("limiter") > 0.5f, "and in one from before it");
         check (value ("amp1_blend") <= 0.0f && std::abs (value ("dezena_gain")) < 1.0e-4f, "what an old project does not know gets its default, not what was there before");
         check (std::abs (value ("output")) < 1.0e-4f, "and the rest is as it was saved");
     }

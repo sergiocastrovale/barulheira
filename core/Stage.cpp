@@ -28,7 +28,7 @@ void Stage::reset()
     dryDelay.reset();
     resetEffect();
     wetness.prepare (sampleRate, power > 0.5f);
-    asleep = false;
+    asleep = ringing = false;
 }
 
 void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
@@ -39,6 +39,16 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
 
     wetness.set (power > 0.5f);
     const auto silent = ! wetness.isFading() && wetness.current() <= 0.0f;
+
+    if (ringsOn && secondsOfEchoes() >= 0.0)
+    {
+        if (! silent || ringing)
+            return processRinging (block);
+    }
+    else
+    {
+        ringing = false;
+    }
 
     if (silent && whenOff == WhenOff::mute)
     {
@@ -63,17 +73,8 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
             dry.copyFrom (ch, 0, block, ch, 0, length);
     }
 
-    if (latency > 0 && whenOff == WhenOff::pass)
-    {
-        for (int ch = 0; ch < used; ++ch)
-        {
-            for (int i = 0; i < length; ++i)
-            {
-                dryDelay.pushSample (ch, dry.getSample (ch, i));
-                dry.setSample (ch, i, dryDelay.popSample (ch));
-            }
-        }
-    }
+    if (whenOff == WhenOff::pass)
+        delayDry (used, length);
 
     if (silent)
     {
@@ -109,6 +110,102 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
         {
             const auto d = dry.getSample (ch, i);
             block.setSample (ch, i, d + wet * (block.getSample (ch, i) - d));
+        }
+    }
+}
+
+void Stage::delayDry (int used, int length)
+{
+    for (int ch = 0; latency > 0 && ch < used; ++ch)
+    {
+        for (int i = 0; i < length; ++i)
+        {
+            dryDelay.pushSample (ch, dry.getSample (ch, i));
+            dry.setSample (ch, i, dryDelay.popSample (ch));
+        }
+    }
+}
+
+/** Switched off, the effect hears nothing more, but goes on until its echoes are gone. */
+void Stage::processRinging (juce::AudioBuffer<float>& block)
+{
+    static constexpr double fadeOutSeconds = 2.0, fadeInSeconds = 0.010, quietSeconds = 2.0;    // no echo takes longer than that to come
+    static constexpr float quietLevel = 2.0e-5f;
+
+    jassert (whenOff == WhenOff::pass);
+    const auto length = block.getNumSamples(), used = block.getNumChannels();
+
+    if (std::exchange (asleep, false))
+        resetEffect();
+
+    if (! std::exchange (ringing, true))
+        echoes = 1.0f;
+
+    const auto on = power > 0.5f, always = on && ! wetness.isFading() && echoes >= 1.0f;
+
+    if (on)
+        sinceOff = quiet = 0;
+
+    // The part of the signal that goes past the effect
+    if (always)
+    {
+        dry.clear();
+    }
+    else
+    {
+        for (int i = 0; i < length; ++i)
+        {
+            const auto in = wetness.next();
+
+            for (int ch = 0; ch < used; ++ch)
+            {
+                const auto x = block.getSample (ch, i);
+                block.setSample (ch, i, in * x);
+                dry.setSample (ch, i, x - in * x);
+            }
+        }
+    }
+
+    delayDry (used, length);
+    processEffect (block);
+
+    if (! isFinite (block))
+    {
+        resetEffect();
+        block.clear();
+        return;
+    }
+
+    if (always)
+    {
+        // Something may still be on its way.
+        for (int ch = 0; latency > 0 && ch < used; ++ch)
+            block.addFrom (ch, 0, dry, ch, 0, length);
+
+        return;
+    }
+
+    const auto loudest = block.getMagnitude (0, length);
+    const auto fades = ! on && sinceOff > secondsOfEchoes() * sampleRate;
+    const auto step = (float) (on ? 1.0 / (fadeInSeconds * sampleRate) : fades ? -1.0 / (fadeOutSeconds * sampleRate) : 0.0);
+
+    for (int i = 0; i < length; ++i)
+    {
+        echoes = juce::jlimit (0.0f, 1.0f, echoes + step);
+
+        for (int ch = 0; ch < used; ++ch)
+            block.setSample (ch, i, dry.getSample (ch, i) + echoes * block.getSample (ch, i));
+    }
+
+    if (! on)
+    {
+        sinceOff = juce::jmin (sinceOff + length, std::numeric_limits<int>::max() / 2);
+        quiet = loudest < quietLevel ? quiet + length : 0;
+
+        if (echoes <= 0.0f || quiet > quietSeconds * sampleRate)
+        {
+            ringing = false;
+            asleep = true;
         }
     }
 }

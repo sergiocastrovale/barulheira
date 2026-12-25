@@ -29,6 +29,8 @@ private:
     void prepareEffect() override;
     void processEffect (juce::AudioBuffer<float>&) override;
     void resetEffect() override;
+    /** What is frozen or in the loop would never end. */
+    double secondsOfEchoes() const override                     { return freeze > 0.5f || loopOn > 0.5f ? 0.0 : 15.0; }
 
     Ambience::Settings wetSettings() const;
     MicroLooper::Settings loopSettings() const;

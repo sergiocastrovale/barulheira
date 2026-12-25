@@ -1,5 +1,6 @@
 // The standalone app: a window with the same editor as the plugin, and a row for the sound card below it.
 
+#include "DrumAssets.h"
 #include "Editor.h"
 
 #include <juce_audio_plugin_client/juce_audio_plugin_client.h>
@@ -8,16 +9,98 @@
 
 namespace barulheira
 {
-/** Input switch, sound card and its settings. */
+/** Opens every MIDI device, also one that is plugged in later, and hands on what it sends. */
+class MidiDevices final : private juce::MidiInputCallback
+{
+public:
+    MidiDevices (juce::AudioDeviceManager& m, MidiControl& c) : manager (m), control (c)
+    {
+        manager.addMidiInputDeviceCallback ({}, this);
+        connection = juce::MidiDeviceListConnection::make ([this] { update(); });
+        control.onLookAgain = [this] { update(); };
+        update();
+    }
+
+    ~MidiDevices() override
+    {
+        control.onLookAgain = nullptr;
+        connection.reset();
+        manager.removeMidiInputDeviceCallback ({}, this);
+    }
+
+private:
+    void update()
+    {
+        const auto now = juce::MidiInput::getAvailableDevices();
+        juce::StringArray open, busy;
+
+        // One that comes back has to be opened again.
+        for (const auto& device : known)
+            if (! now.contains (device))
+                manager.setMidiInputDeviceEnabled (device.identifier, false);
+
+        for (const auto& device : now)
+        {
+            manager.setMidiInputDeviceEnabled (device.identifier, true);
+            (manager.isMidiInputDeviceEnabled (device.identifier) ? open : busy).add (device.name);
+        }
+
+        known = now;
+        control.setDevices (open, busy);
+    }
+
+    void handleIncomingMidiMessage (juce::MidiInput*, const juce::MidiMessage& message) override    { control.receive (message); }
+
+    juce::AudioDeviceManager& manager;
+    MidiControl& control;
+    juce::Array<juce::MidiDeviceInfo> known;
+    juce::MidiDeviceListConnection connection;
+};
+
+/** Opens the list of foot switches. The light tells that something arrives. */
+class MidiButton final : public juce::TextButton,
+                         private juce::Timer
+{
+public:
+    explicit MidiButton (const MidiControl& c) : juce::TextButton ("MIDI"), control (c)
+    {
+        setTooltip ("Foot switches and expression pedals. The light blinks when one sends something");
+        startTimerHz (30);
+    }
+
+    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
+    {
+        juce::TextButton::paintButton (g, highlighted, down);
+        g.setColour (lit > 0 ? colour::good : colour::line.brighter (0.2f));
+        g.fillEllipse (juce::Rectangle<float> (8.0f, 8.0f).withCentre ({ 14.0f, 0.5f * (float) getHeight() }));
+    }
+
+private:
+    void timerCallback() override
+    {
+        const auto was = lit;
+        lit = std::exchange (messages, control.getMessages()) != control.getMessages() ? 4 : juce::jmax (0, lit - 1);
+
+        if ((was > 0) != (lit > 0))
+            repaint();
+    }
+
+    const MidiControl& control;
+    int messages = 0, lit = 0;
+};
+
+/** Input switch, sound card and its settings, and MIDI. */
 class SoundCardBar final : public juce::Component,
                            private juce::ChangeListener
 {
 public:
     static constexpr int height = 40;
 
-    explicit SoundCardBar (juce::StandalonePluginHolder& h) : holder (h)
+    MidiButton midi;
+
+    explicit SoundCardBar (juce::StandalonePluginHolder& h) : midi (dynamic_cast<Plugin&> (*h.processor).midi), holder (h)
     {
-        for (auto* button : { &input, &settings })
+        for (auto* button : std::initializer_list<juce::Button*> { &input, &settings, &midi })
             addAndMakeVisible (button);
 
         input.setTooltip ("Switches the input on and off. Off at first, because a microphone near speakers would howl.");
@@ -69,7 +152,7 @@ public:
 
         g.setColour (colour::dim);
         g.setFont (Look::label (16.0f));
-        g.drawText (getStatus(), getLocalBounds().withLeft (input.getRight() + 16).withRight (settings.getX() - 16), juce::Justification::centredLeft);
+        g.drawText (getStatus(), getLocalBounds().withLeft (input.getRight() + 16).withRight (midi.getX() - 16), juce::Justification::centredLeft);
     }
 
     void resized() override
@@ -77,6 +160,8 @@ public:
         auto row = getLocalBounds().reduced (20, 7);
         input.setBounds (row.removeFromLeft (110));
         settings.setBounds (row.removeFromRight (120));
+        row.removeFromRight (8);
+        midi.setBounds (row.removeFromRight (80));
     }
 
 private:
@@ -126,6 +211,7 @@ public:
         addAndMakeVisible (*editor);
         addAndMakeVisible (bar);
         editor->addComponentListener (this);
+        bar.midi.onClick = [this] { getEditor().setMidiOpen (! getEditor().midi.isVisible()); };
         fitToEditor();
     }
 
@@ -175,7 +261,7 @@ class Window final : public juce::DocumentWindow
 {
 public:
     Window (const juce::String& name, juce::PropertySet& s, std::unique_ptr<juce::StandalonePluginHolder> h)
-        : DocumentWindow (name, colour::floor, allButtons), settings (s), holder (std::move (h)), content (*holder), limits (*this)
+        : DocumentWindow (name, colour::floor, allButtons), settings (s), holder (std::move (h)), content (*holder), midi (holder->deviceManager, dynamic_cast<Plugin&> (*holder->processor).midi), limits (*this)
     {
         setUsingNativeTitleBar (true);
         setContentNonOwned (&content, true);
@@ -233,6 +319,7 @@ private:
     juce::PropertySet& settings;
     std::unique_ptr<juce::StandalonePluginHolder> holder;
     Content content;
+    MidiDevices midi;
     Limits limits;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Window)
@@ -276,6 +363,7 @@ public:
 
     void initialise (const juce::String&) override
     {
+        Kit::setFiles (DrumAssets::getNamedResource);
         const auto test = getTestFolder();
 
         juce::PropertiesFile::Options options;
@@ -356,8 +444,12 @@ private:
         editor.setSection (Section::studio);
         editor.refresh();
         saved = takePicture ("studio.png") && saved;
+        editor.setMidiOpen (true);
+        editor.refresh();
+        saved = takePicture ("midi.png") && saved;
         saved = folder.getChildFile ("app.txt").replaceWithText (content.getStatus() + "\nrecorded " + juce::String (seconds, 2) + " s, " + juce::String (getStudio().getTakes().find().size())
-                                                                 + " recording, " + juce::String (getStudio().roundTrip.load()) + " samples round trip: " + getStudio().getMessage().text + "\n") && saved;
+                                                                 + " recording, " + juce::String (getStudio().roundTrip.load()) + " samples round trip: " + getStudio().getMessage().text
+                                                                 + "\n" + editor.midi.getStatus() + "\n") && saved;
         setApplicationReturnValue (saved ? 0 : 1);
         systemRequestedQuit();
     }

@@ -36,6 +36,9 @@ public:
     /** Forgets the past and jumps to the present knob positions. Safe while audio is running. */
     void reset();
 
+    /** Whether echoes go on when the stage is switched off. If not, they stop with it. */
+    void setRingsOn (bool wanted)                               { ringsOn = wanted; }
+
     int getLatency() const                                      { return latency; }
 
     /** Full parameter ID of one of the stage's own controls. */
@@ -57,6 +60,10 @@ protected:
     virtual void processEffect (juce::AudioBuffer<float>&) = 0;
     virtual void resetEffect() = 0;
 
+    /** For echoes: so many seconds may they go on by themselves after the stage was switched off, before they are faded
+        out. Negative: there are none. */
+    virtual double secondsOfEchoes() const                      { return -1.0; }
+
     /** Call from prepareEffect() if the effect delays the signal. The clean signal is delayed to match. */
     void setEffectLatency (int samples)                         { latency = samples; }
 
@@ -64,6 +71,10 @@ protected:
     const std::atomic<float>& raw (const char* control) const   { return *params.getRawParameterValue (parameterID (control)); }
 
 private:
+    void processRinging (juce::AudioBuffer<float>&);
+    /** Makes the clean signal as late as the effect is. */
+    void delayDry (int used, int length);
+
     ParameterState& params;
     const juce::String prefix;
     const std::atomic<float>& power;
@@ -74,6 +85,11 @@ private:
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None> dryDelay { 1 };
     int latency = 0;
     bool asleep = false;
+
+    std::atomic<bool> ringsOn { false };
+    bool ringing = false;                       // there may be echoes to hear
+    float echoes = 1.0f;                        // their level
+    int sinceOff = 0, quiet = 0;                // samples
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Stage)
 };

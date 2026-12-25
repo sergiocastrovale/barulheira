@@ -16,6 +16,7 @@
 //     --plain ...              everything as above, with the circuits for older processors
 //     --ranges                 the same with its range, its default and its choices, for writing presets
 
+#include "DrumAssets.h"
 #include "Testing.h"
 
 #include <cstdlib>
@@ -49,6 +50,9 @@ std::vector<TestGroup> ampCircuitTests();
 std::vector<TestGroup> editorTests();
 std::vector<TestGroup> patternTests();
 std::vector<TestGroup> studioTests();
+std::vector<TestGroup> practiceTests();
+std::vector<TestGroup> sceneTests();
+std::vector<TestGroup> midiTests();
 int saveScreenshots (const juce::File& folder, bool onlyApp);
 int printPatterns();
 
@@ -163,6 +167,7 @@ int compareRender (const juce::File& inputFile, const juce::File& renderedFile, 
 int main (int argc, char** argv)
 {
     const juce::ScopedJuceInitialiser_GUI juce;
+    barulheira::Kit::setFiles (DrumAssets::getNamedResource);
     juce::StringArray args (argv + 1, argc - 1);
     const auto path = [] (const juce::String& p) { return juce::File::getCurrentWorkingDirectory().getChildFile (p); };
 
@@ -209,7 +214,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), editorTests(), patternTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests() })
     {
         for (const auto& group : groups)
         {

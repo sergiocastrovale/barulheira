@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AmpRig.h"
+#include "Scenes.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -11,7 +12,7 @@ namespace barulheira
 {
 class Plugin;
 
-/** Undo, redo, and two sounds to compare, A and B.
+/** Undo, redo, and two sounds to compare, A and B. Each of them has all its scenes.
 
     Only what somebody does in the window counts, not what the DAW automates. A step remembers the controls that it
     moved and leaves all others alone, so undoing it does not touch the automated ones.
@@ -28,6 +29,8 @@ public:
 
     /** Turns what was done since the last call into a step. Call it regularly while the window is open. */
     void update();
+    /** After another scene was chosen, which is not a step. Undoing a step goes back to the scene in which it was done. */
+    void follow();
     /** Forgets everything, at the next update. For a project that was just loaded. */
     void clear()                                { forget = true; }
     /** Lets go of controls that were held when the window closed. */
@@ -56,9 +59,11 @@ private:
         juce::StringArray board;
         AmpRig::Choices amps;
         juce::String preset;
+        Scenes::State scenes;
         int side = 0;
 
-        bool soundsLike (const Setup& o) const  { return board == o.board && amps == o.amps; }
+        bool hasSameParts (const Setup& o) const    { return board == o.board && amps == o.amps; }
+        bool isLike (const Setup& o) const          { return hasSameParts (o) && scenes == o.scenes && side == o.side; }
     };
 
     struct Sound

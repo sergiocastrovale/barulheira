@@ -11,6 +11,7 @@ Use it for a warm echo that stays behind your playing, a short doubling, or repe
 - **Feedback:** near the end it feeds itself and grows louder. Turn it back down, or play the Delay knob: it bends the pitch.
 - **Mod:** adds a slow chorus to the repeats.
 - **Sync:** makes the delay the closest note length at the tempo of the song, so the repeats fall into the rhythm. In the app that is the tempo in the bottom row.
+- **Switched off**, the repeats ring on, except with Feedback above 85%, where they would not end: then they fade within 2 seconds. [More](../live.md#echoes-ring-on)
 
 | To get | Delay | Blend | Feedback | Mod | Factory preset |
 |---|---|---|---|---|---|

@@ -131,6 +131,8 @@ void PedalView::addChoice (std::unique_ptr<juce::Button> button, Values values)
         title.add (item.parameter->getName (64) + " " + item.parameter->getText (item.parameter->convertTo0to1 (item.value), 0));
 
     button->setTitle (title.joinIntoString (", "));
+    if (values.items.size() == 1)
+        setTarget (*button, "parameter:" + values.items.front().parameter->getParameterID());
     button->setClickingTogglesState (false);
     button->onClick = [this, values]
     {
@@ -159,6 +161,7 @@ void PedalView::add (ParameterState& params, std::unique_ptr<juce::Slider> slide
     auto* parameter = &parameterOf (params, control);
 
     slider->setTitle (parameter->getName (64));
+    setTarget (*slider, "parameter:" + parameter->getParameterID());
     slider->setPopupDisplayEnabled (true, true, this, 1200);
     addAndMakeVisible (*slider);
     auto attachment = std::make_unique<State::SliderAttachment> (params, parameter->getParameterID(), *slider);
@@ -183,6 +186,7 @@ void PedalView::add (ParameterState& params, std::unique_ptr<juce::Button> butto
     auto* parameter = &parameterOf (params, control);
 
     button->setTitle (parameter->getName (64));
+    setTarget (*button, "parameter:" + parameter->getParameterID());
     addAndMakeVisible (*button);
     auto attachment = std::make_unique<State::ButtonAttachment> (params, parameter->getParameterID(), *button);
     switches.push_back ({ std::move (button), std::move (attachment) });

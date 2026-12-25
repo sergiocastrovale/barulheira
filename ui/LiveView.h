@@ -1,20 +1,21 @@
 #pragma once
 
 #include "PitchReader.h"
+#include "SceneBar.h"
 #include "TempoBar.h"
 #include "TopStrip.h"
 
 namespace barulheira
 {
 /** The lever that goes from the normal view to the live view and back. It has the same place in both. */
-class LiveSwitch final : public juce::Button
+class LiveSwitch final : public WithMenu<juce::Button>
 {
 public:
     LiveSwitch();
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 };
 
-/** The whole window for the stage: which preset, what is on, whether the guitar is in tune, how loud it is. No knobs. */
+/** The whole window for the stage: which preset and scene, what is on, whether the guitar is in tune, how loud it is. No knobs. */
 class LiveView final : public juce::Component
 {
 public:
@@ -31,7 +32,7 @@ public:
     void resized() override;
 
     /** One pedal or amp. Lit in its own colour while it is on. A click switches it. */
-    class Tile final : public juce::Button
+    class Tile final : public WithMenu<juce::Button>
     {
     public:
         Tile (Plugin&, const juce::String& id, const juce::String& name, const juce::String& cab, juce::Colour);
@@ -46,8 +47,9 @@ public:
 
     const std::vector<std::unique_ptr<Tile>>& getTiles() const  { return tiles; }
 
-    juce::TextButton previous { "Previous preset" }, next { "Next preset" };
+    WithMenu<juce::TextButton> previous { "Previous preset" }, next { "Next preset" };
     TempoBar tempo;
+    SceneBar scenes;
 
 private:
     struct Name { juce::String folder, preset; bool operator== (const Name&) const = default; };
@@ -66,9 +68,10 @@ private:
     PitchReader pitch;
     Arrows arrows;
     MeterView inputMeter, outputMeter;
-    LimiterButton limiter;
     std::vector<std::unique_ptr<Tile>> tiles;
     Name shown;
-    juce::String recorded;                                      // time of the recording that is being made
+    juce::String recorded, drumPart;                            // time of the recording that is being made, what the drummer plays
+    bool silent = false;                                        // for tuning
+    int beatsLeft = 0;                                          // beats until it starts
 };
 }

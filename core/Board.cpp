@@ -124,6 +124,12 @@ void Board::reset()
     amps.reset();
 }
 
+void Board::setEchoesRingOn (bool ringOn)
+{
+    for (auto& pedal : pedals)
+        pedal->setRingsOn (ringOn);
+}
+
 void Board::process (juce::AudioBuffer<float>& block, const Transport& transport)
 {
     if (changed)
