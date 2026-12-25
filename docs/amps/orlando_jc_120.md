@@ -29,7 +29,7 @@ The clean amp with no tubes. It stays clean at every volume, and its chorus come
 | Maker and model | Roland, JC-120 Jazz Chorus |
 | Circuit we follow | Roland service notes, fifth edition, 1982 [1] |
 | Parts that make the sound | Field effect transistors 2SK117 and 2SK246, operational amplifiers 4558, a delay chip MN3007, transistor power amps |
-| Cabinet it is meant for | Its own, open at the back, with two 12-inch speakers. [2x12 Open C12N](../cabs/c12n_2x12.md) here. See Caveats |
+| Cabinet it is meant for | Its own, open at the back, with two 12-inch speakers. [2x12 Open JC-120](../cabs/jc120_2x12.md) here |
 
 ## 2. Published specs
 
@@ -206,7 +206,7 @@ Knobs that are not named are at 50 %.
 ## 7. Caveats
 
 - Nobody has compared it with a real one, and nobody has judged it by ear yet.
-- **Speakers:** Roland's own speaker has no published curve. We use the Jensen C12N, also 12 inches in an open combo. The real one sounds different.
+- **Speakers:** Roland's own speaker has no published curve. The tone of ours follows six recordings of a real JC-120. What the amp feels is a Jensen C12N, also 12 inches.
 - **Springs:** the service notes do not name them. We use the ones of the Fender amps, so tone and length of the reverb are an estimate. The original may be shorter and brighter.
 - **Speed of the chorus:** with all parts as printed, one round would take longer than the 1.2 s of the service notes. We made VR7 smaller to match the time.
 - **Noise:** the delay chip of a real one hisses. We leave that out.

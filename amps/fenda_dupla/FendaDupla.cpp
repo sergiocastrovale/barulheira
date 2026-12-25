@@ -11,7 +11,7 @@ FendaDupla::FendaDupla (ParameterState& state, const juce::String& slotAndID)
 
 AmpType FendaDupla::type()
 {
-    return { "fenda_dupla", "Fenda Dupla", juce::Colour (0xffa9b4c0), "c12n_2x12",
+    return { "fenda_dupla", "Fenda Dupla", juce::Colour (0xffa9b4c0), "oxford_2x12",
              [] (ParameterList& p)
              {
                  p.percent ("volume",    "Volume",    40.0f);

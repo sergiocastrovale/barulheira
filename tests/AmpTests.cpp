@@ -4,6 +4,8 @@
 
 #include "AmpRig.h"
 
+#include <numeric>
+
 namespace
 {
 using barulheira::AmpRig;
@@ -24,6 +26,16 @@ double responseDb (const std::vector<float>& impulse, double rate, double hertz)
     for (size_t i = 0; i < impulse.size(); ++i)
         sum += (double) impulse[i] * std::polar (1.0, -juce::MathConstants<double>::twoPi * hertz * (double) i / rate);
     return toDb (std::abs (sum));
+}
+
+/** Mean level of a range. A real speaker has narrow peaks and holes, so two single notes say little about its tone. */
+double rangeDb (const std::vector<float>& impulse, double rate, double from, double to)
+{
+    constexpr int steps = 60;
+    auto power = 0.0;
+    for (int i = 0; i < steps; ++i)
+        power += std::pow (10.0, 0.1 * responseDb (impulse, rate, from * std::pow (to / from, (i + 0.5) / steps))) / steps;
+    return 10.0 * std::log10 (power);
 }
 
 /** Two microphones in front of one cabinet. */
@@ -70,9 +82,50 @@ void twoMics (double rate)
     }
 }
 
+/** The corrected cabinets against the recordings they follow: the mean of all speakers, in thirds of an octave from 80 Hz on. */
+void recordedChecks (double rate)
+{
+    juce::StringArray lines, seen;
+    juce::File (TEST_FOLDER).getChildFile ("cab_targets.txt").readLines (lines);
+    lines.removeEmptyStrings();
+
+    for (const auto& line : lines)
+    {
+        const auto words = juce::StringArray::fromTokens (line, " ", {});
+        const auto* cab = barulheira::findCabType (words[0]);
+        check (cab != nullptr && words.size() == 26, "a recorded cabinet exists: " + words[0]);
+        if (cab == nullptr)
+            continue;
+
+        seen.addIfNotAlreadyThere (words[0]);
+        const auto impulse = makeImpulse (*cab->model, { (Microphone::Type) words[1].getIntValue(), words[2].getDoubleValue(), words[3].getDoubleValue() }, rate);
+        std::vector<double> errors;
+
+        for (int band = 0; band < words.size() - 4; ++band)
+        {
+            const auto middle = 80.0 * std::exp2 (band / 3.0);
+            errors.push_back (rangeDb (impulse, rate, middle * std::exp2 (-1.0 / 6.0), middle * std::exp2 (1.0 / 6.0)) - words[band + 4].getDoubleValue());
+        }
+
+        const auto mean = std::accumulate (errors.begin(), errors.end(), 0.0) / (double) errors.size();
+        auto square = 0.0;
+        for (const auto e : errors)
+            square += (e - mean) * (e - mean) / (double) errors.size();
+
+        const auto what = cab->name + ", microphone " + words[1] + " at " + words[2] + ": " + juce::String (std::sqrt (square), 2) + " dB from the recordings" + at (rate);
+        std::cout << what << std::endl;
+        check (std::sqrt (square) < 1.0, what);
+    }
+
+    for (const auto& cab : barulheira::cabTypes())
+        for (const auto& recordings : cab.model->recordings)
+            check (recordings.empty() || seen.contains (cab.id), cab.name + " is compared with its recordings");
+}
+
 void cabinetChecks (double rate)
 {
     twoMics (rate);
+    recordedChecks (rate);
 
     for (const auto& cab : barulheira::cabTypes())
     {
@@ -85,6 +138,7 @@ void cabinetChecks (double rate)
         alone.neighbours.clear();
         alone.openBack.reset();
         alone.inBox = alone.measured;
+        alone.recordings = {};
         const auto single = makeImpulse (alone, { Microphone::condenser, 0.0, 1.0 }, rate);
         auto sum = 0.0, worst = 0.0, count = 0.0;
         std::vector<double> errors;
@@ -106,7 +160,7 @@ void cabinetChecks (double rate)
         // Moving the microphone changes the tone and not the loudness.
         for (const auto type : { Microphone::dynamic, Microphone::ribbon, Microphone::condenser })
         {
-            auto before = 1000.0;
+            auto before = 1000.0, middle = 0.0;
 
             for (const auto position : { 0.0, 0.5, 1.0 })
             {
@@ -114,12 +168,16 @@ void cabinetChecks (double rate)
                 const auto impulse = makeImpulse (*cab.model, { type, position, 0.025 }, rate);
                 const auto took = juce::Time::getMillisecondCounterHiRes() - start;
                 checkNear (toDb (loudnessCorrection (impulse, rate)), 0.0, 0.5, cab.name + " is as loud as always, position " + juce::String (position) + at (rate));
-                const auto bright = responseDb (impulse, rate, 3000.0) - responseDb (impulse, rate, 400.0);
-                check (bright < before, cab.name + " gets darker towards the edge: " + juce::String (bright, 1) + " dB" + at (rate));
+                const auto bright = rangeDb (impulse, rate, 2000.0, 5000.0) - rangeDb (impulse, rate, 200.0, 1000.0);
+                check (bright < before + 0.3, cab.name + " gets darker towards the edge: " + juce::String (bright, 1) + " dB" + at (rate));
                 before = bright;
+                if (position <= 0.0)
+                    middle = bright;
                 if (type == Microphone::dynamic && position > 0.9)
                     std::cout << cab.name << ": calculated in " << juce::String (took, 1) << " ms" << at (rate) << std::endl;
             }
+
+            check (before < middle - 3.0, cab.name + " is clearly darker at the edge, by " + juce::String (middle - before, 1) + " dB" + at (rate));
 
             const auto bass = [&] (double distance) { const auto i = makeImpulse (*cab.model, { type, 0.4, distance }, rate); return responseDb (i, rate, 90.0) - responseDb (i, rate, 700.0); };
             check (bass (0.01) > bass (0.30) + 2.0, cab.name + " gets more bass close up" + at (rate));
@@ -338,7 +396,7 @@ void changes (double)
     constexpr auto rate = 48000.0;
     const auto cab = juce::String ("v30_4x12");
     const auto one = Rig::ampAt ("amp1_marechal_800_2203", cab), none = Rig::ampAt ("amp1_marechal_800_2203"), empty = AmpRig::Choices();
-    const AmpRig::Choices two { one[0], Rig::ampAt ("amp2_fenda_dupla", "c12n_2x12")[1] };
+    const AmpRig::Choices two { one[0], Rig::ampAt ("amp2_fenda_dupla", "oxford_2x12")[1] };
 
     // The timer of the rig does not run here, so the test does its work.
     Rig rig ({}, rate, 2, 64, { { "mono", 0.0f }, { "amp1_marechal_800_2203_gain", 20.0f }, { "amp1_marechal_800_2203_master", 20.0f }, { "amp2_fenda_dupla_volume", 20.0f } });
@@ -434,16 +492,16 @@ void changes (double)
 
         const auto value = [&] { return again.params.getRawParameterValue ("amp2_" + name + knob)->load(); };
         const auto values = "id='amp2_" + before + knob + "' value='23.0'/>";
-        const AmpRig::Choice expected { name, "c12n_2x12", nullptr };
+        const AmpRig::Choice expected { name, "oxford_2x12", nullptr };
 
         juce::MemoryBlock project;
-        juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps' amp2_amp='" + before + "' amp2_cab='c12n_2x12'><PARAM " + values + "</Barulheira>"), project);
+        juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps' amp2_amp='" + before + "' amp2_cab='oxford_2x12'><PARAM " + values + "</Barulheira>"), project);
         again.setStateInformation (project.getData(), (int) project.getSize());
         check (again.getAmps().get()[1] == expected && juce::approximatelyEqual (value(), 23.0f), "a project with " + before + " opens with " + name);
 
         again.setStateInformation (three.getData(), (int) three.getSize());
         const auto file = juce::File::createTempFile ("barulheira");
-        file.replaceWithText ("<BarulheiraPreset board='amps'><Slot name='amp2' amp='" + before + "' cab='c12n_2x12'/><Value " + values + "</BarulheiraPreset>");
+        file.replaceWithText ("<BarulheiraPreset board='amps'><Slot name='amp2' amp='" + before + "' cab='oxford_2x12'/><Value " + values + "</BarulheiraPreset>");
         check (again.presets.load ({ "old", file }).wasOk() && again.getAmps().get()[1] == expected && juce::approximatelyEqual (value(), 23.0f), "and so does a preset");
         file.deleteFile();
     }

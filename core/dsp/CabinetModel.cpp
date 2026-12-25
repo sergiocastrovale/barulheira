@@ -83,6 +83,28 @@ double closeUp (const CabinetModel& cab, const Microphone& mic, double hertz)
     return std::abs (sum);
 }
 
+/** Decibels that recordings add: straight lines between their positions, and level beyond the first and the last one. */
+double recorded (const CabinetModel& cab, const Microphone& mic, double hertz)
+{
+    const auto* all = &cab.recordings[(size_t) mic.type];
+
+    for (const auto& other : cab.recordings)
+        if (all->empty())
+            all = &other;
+
+    if (all->empty())
+        return 0.0;
+
+    const auto after = std::find_if (all->begin(), all->end(), [&] (const auto& r) { return r.position >= mic.position; });
+
+    if (after == all->begin() || after == all->end())
+        return (after == all->end() ? all->back() : all->front()).at (hertz);
+
+    const auto &a = *std::prev (after), &b = *after;
+    const auto share = (mic.position - a.position) / (b.position - a.position);
+    return (1.0 - share) * a.at (hertz) + share * b.at (hertz);
+}
+
 /** Mean power over the range of a guitar, every octave counting the same. */
 template <typename Magnitude>
 double loudness (Magnitude&& magnitudeAt)
@@ -117,6 +139,13 @@ double Curve::at (double hertz) const
     return points.back().decibels;
 }
 
+double CabinetModel::Recording::at (double hertz) const
+{
+    const auto x = juce::jlimit (0.0, (double) decibels.size() - 1.001, perOctave * std::log2 (hertz / lowest));
+    const auto i = (size_t) x;
+    return decibels[i] + (x - (double) i) * (decibels[i + 1] - decibels[i]);
+}
+
 std::vector<float> makeImpulse (const CabinetModel& cab, const Microphone& mic, double sampleRate)
 {
     // The curve above the last point is not known. It keeps falling, so higher sample rates get no hiss.
@@ -124,7 +153,7 @@ std::vector<float> makeImpulse (const CabinetModel& cab, const Microphone& mic, 
     const auto magnitude = [&] (double hertz)
     {
         const auto f = juce::jmax (hertz, 10.0), beyond = 24.0 * std::log2 (juce::jmax (1.0, f / top));
-        const auto db = cab.speaker.at (f) - 100.0 + responseOf (mic.type).at (f) - beyond;
+        const auto db = cab.speaker.at (f) - 100.0 + responseOf (mic.type).at (f) + recorded (cab, mic, f) - beyond;
         return juce::Decibels::decibelsToGain (db, -200.0) * highPass (cab.inBox, f) / highPass (cab.measured, f) * closeUp (cab, mic, juce::jmin (f, 24000.0));
     };
 

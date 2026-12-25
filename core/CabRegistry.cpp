@@ -1,4 +1,5 @@
 #include "Cabinet.h"
+#include "CabRecordings.h"
 
 namespace barulheira
 {
@@ -107,11 +108,14 @@ const std::vector<CabType>& cabTypes()
     // Resonances: as in the published curve, and in this box. Jensen's curves already have the bass of a speaker without a box.
     static const std::vector<CabType> types {
         { "v30_4x12", "4x12 Vintage 30", juce::Colour (0xff2b2b2e), Picture::fourByTwelve, { 16.0, 12.9, 0.4e-3, 0.9e-3, 25.0, 120.0, 85.0, 6.0 },
-          shared ({ vintage30, 0.130, 1800.0, { 120.0, 0.70 }, { 124.0, 0.85 }, inFour }) },
+          shared ({ vintage30, 0.130, 1800.0, { 120.0, 0.70 }, { 124.0, 0.85 }, inFour, {}, recordings::v30_4x12 }) },
         { "g12m_4x12", "4x12 Greenback", juce::Colour (0xff4a1518), Picture::fourByTwelve, { 16.0, 13.1, 0.4e-3, 0.9e-3, 20.0, 110.0, 85.0, 6.0 },
-          shared ({ greenback, 0.130, 1800.0, { 90.0, 0.70 }, { 110.0, 0.95 }, inFour }) },
-        { "c12n_2x12", "2x12 Open C12N", juce::Colour (0xff5d626a), Picture::twoByTwelve, { 8.0, 6.95, 0.465e-3, 1.080e-3, 8.2, 107.6, 36.2, 5.41 },
-          shared ({ jensenC12N, 0.125, 1800.0, { 112.0, 0.92 }, { 112.0, 0.92 }, inTwo, OpenBack { 0.28, 0.60 } }) },
+          shared ({ greenback, 0.130, 1800.0, { 90.0, 0.70 }, { 110.0, 0.95 }, inFour, {}, recordings::g12m_4x12 }) },
+        // Nobody published a curve of the next two. They start as a Jensen C12N, and the recordings make them what they are.
+        { "oxford_2x12", "2x12 Open Oxford", juce::Colour (0xff3f6f5c), Picture::twoByTwelve, { 8.0, 6.95, 0.465e-3, 1.080e-3, 8.2, 107.6, 36.2, 5.41 },
+          shared ({ jensenC12N, 0.125, 1800.0, { 112.0, 0.92 }, { 112.0, 0.92 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::oxford_2x12 }) },
+        { "jc120_2x12", "2x12 Open JC-120", juce::Colour (0xff4b5a8c), Picture::twoByTwelve, { 8.0, 6.95, 0.465e-3, 1.080e-3, 8.2, 107.6, 36.2, 5.41 },
+          shared ({ jensenC12N, 0.125, 1800.0, { 112.0, 0.92 }, { 112.0, 0.92 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::jc120_2x12 }) },
         { "c15n_1x15", "1x15 Open C15N", juce::Colour (0xff2c5660), Picture::oneByFifteen, { 8.0, 6.17, 0.406e-3, 0.943e-3, 6.9, 73.6, 32.6, 6.79 },
           shared ({ jensenC15N, 0.155, 1500.0, { 73.0, 1.06 }, { 73.0, 1.06 }, none, OpenBack { 0.28, 0.60 } }) },
         { "c10r_1x10", "1x10 Open C10R", juce::Colour (0xff8a6c3c), Picture::oneByTen, { 8.0, 7.19, 0.321e-3, 0.474e-3, 6.0, 94.6, 39.7, 9.32 },
@@ -119,17 +123,17 @@ const std::vector<CabType>& cabTypes()
         { "blue_2x12", "2x12 Open Blue", juce::Colour (0xff6b3a1c), Picture::twoByTwelve, { 16.0, 11.8, 0.4e-3, 0.9e-3, 20.0, 80.0, 90.0, 7.0 },
           shared ({ celestionBlue, 0.130, 1800.0, { 90.0, 0.58 }, { 75.0, 0.90 }, inTwo, OpenBack { 0.28, 0.62 } }) },
         { "g12h_2x12", "2x12 Open G12H", juce::Colour (0xff59616e), Picture::twoByTwelve, { 16.0, 13.1, 0.4e-3, 0.9e-3, 20.0, 85.0, 90.0, 7.0 },
-          shared ({ g12hAnniversary, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 } }) },
+          shared ({ g12hAnniversary, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::g12h_2x12 }) },
         { "evh_4x12", "4x12 EVH", juce::Colour (0xff7a2424), Picture::fourByTwelve, { 16.0, 12.13, 0.4e-3, 0.9e-3, 20.0, 110.0, 85.0, 6.0 },
-          shared ({ g12evh, 0.130, 1800.0, { 90.0, 0.70 }, { 110.0, 0.95 }, inFour }) },
+          shared ({ g12evh, 0.130, 1800.0, { 90.0, 0.70 }, { 110.0, 0.95 }, inFour, {}, recordings::evh_4x12 }) },
         { "v30_2x12", "2x12 Vintage 30", juce::Colour (0xff3a3d45), Picture::twoByTwelve, { 16.0, 12.9, 0.4e-3, 0.9e-3, 25.0, 115.0, 85.0, 6.0 },
-          shared ({ vintage30, 0.130, 1800.0, { 120.0, 0.70 }, { 115.0, 0.85 }, inTwo }) },
+          shared ({ vintage30, 0.130, 1800.0, { 120.0, 0.70 }, { 115.0, 0.85 }, inTwo, {}, recordings::v30_2x12 }) },
         { "creamback_1x12", "1x12 Open Creamback", juce::Colour (0xffa08a62), Picture::oneByTwelve, { 8.0, 6.7, 0.25e-3, 0.5e-3, 10.0, 75.0, 50.0, 7.0 },
-          shared ({ creamback65, 0.130, 1800.0, { 90.0, 0.60 }, { 75.0, 0.90 }, none, OpenBack { 0.26, 0.55 } }) },
+          shared ({ creamback65, 0.130, 1800.0, { 90.0, 0.60 }, { 75.0, 0.90 }, none, OpenBack { 0.26, 0.55 }, recordings::creamback_1x12 }) },
         { "evm12l_1x12", "1x12 EVM12L", juce::Colour (0xff6e4a2c), Picture::oneByTwelve, { 8.0, 5.4, 0.4e-3, 0.87e-3, 12.0, 100.0, 60.0, 4.4 },
           shared ({ evm12l, 0.126, 1800.0, { 70.0, 0.90 }, { 70.0, 0.90 }, none }) },
         { "lead80_2x12", "2x12 Open Classic Lead", juce::Colour (0xff3d5078), Picture::twoByTwelve, { 16.0, 11.8, 0.4e-3, 0.9e-3, 20.0, 85.0, 90.0, 7.0 },
-          shared ({ classicLead, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 } }) } };
+          shared ({ classicLead, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::lead80_2x12 }) } };
     return types;
 }
 }

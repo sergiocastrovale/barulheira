@@ -12,7 +12,7 @@ OrlandoJC120::OrlandoJC120 (ParameterState& state, const juce::String& slotAndID
 
 AmpType OrlandoJC120::type()
 {
-    return { "orlando_jc_120", "Orlando JC-120", juce::Colour (0xff6f7296), "c12n_2x12",
+    return { "orlando_jc_120", "Orlando JC-120", juce::Colour (0xff6f7296), "jc120_2x12",
              [] (ParameterList& p)
              {
                  p.percent ("normal_volume", "Normal Volume", 40.0f);

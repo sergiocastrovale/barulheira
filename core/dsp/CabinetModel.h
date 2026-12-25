@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <optional>
 #include <vector>
 
@@ -20,7 +21,7 @@ struct Curve
 
     The sound of the speaker is its published curve, taken far away on its axis. What changes close to the cone is
     calculated: the cone is cut into many small sources, and each one reaches the microphone from its own direction
-    and with its own delay. See docs/cabs/README.md.
+    and with its own delay. Some cabinets are then corrected by recordings of a real one. See docs/cabs/README.md.
 */
 struct CabinetModel
 {
@@ -28,12 +29,27 @@ struct CabinetModel
     struct Place { double across, up; };            // metres from the speaker with the microphone
     struct OpenBack { double edge, around; };       // metres: from the speaker to the edge of the box, and from the back of the cone to that edge
 
+    /** What recordings add to the calculated response, in decibels, with the microphone at one position. */
+    struct Recording
+    {
+        static constexpr double lowest = 60.0;      // Hz of the first value
+        static constexpr int perOctave = 12;
+
+        double position;                            // as in Microphone
+        std::vector<float> decibels;
+
+        double at (double hertz) const;
+    };
+
+    using Recordings = std::array<std::vector<Recording>, 3>;       // for each type of microphone, from the middle of the cone to the edge
+
     Curve speaker;
     double coneRadius;                              // metres
     double breakUp;                                 // Hz from where only the inner part of the cone still follows the coil
     Resonance measured, inBox;                      // the lower end of the curve as published, and what it should be
     std::vector<Place> neighbours;
     std::optional<OpenBack> openBack {};
+    Recordings recordings {};                       // a type of microphone without any uses those of another one
 };
 
 struct Microphone

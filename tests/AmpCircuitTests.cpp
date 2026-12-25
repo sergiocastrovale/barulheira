@@ -415,7 +415,7 @@ void twoSpeakers (double)
         return toDb (difference.getRMSLevel (0, length / 2, length / 2) / audio.getRMSLevel (0, length / 2, length / 2));
     };
 
-    const juce::String cab ("c12n_2x12");
+    const juce::String cab ("oxford_2x12");
     const auto one = Rig::ampAt ("amp1_orlando_jc_120", cab);
     const barulheira::AmpRig::Choices two { one[0], Rig::ampAt ("amp2_fenda_dupla", cab)[1] };
     const Settings chorus { { "amp1_orlando_jc_120_effect", 2.0f }, { "mono", 0.0f } }, none { { "amp1_orlando_jc_120_effect", 1.0f }, { "mono", 0.0f } };

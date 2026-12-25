@@ -136,4 +136,4 @@ An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a lin
 
 Its JSON lists everything on the front from back to front: cloth, grille, panel, piping, name plate, print. Each `part` is a function in `render/parts.py`. The styles `marshall` and `fender` in `render/heads.py` build whole fronts at once. Switches and lights belong to the picture: `enclosure.png` shows all of them switched off, and `switches.png` has each one switched on. If the knobs do not exist in `ui/assets` yet, render all of their positions with `--parts front knob`. Write names in your own lettering, never with a traced logo. Render one amp at a time: several at once can crash the graphics driver.
 
-A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`.
+A cabinet is one entry in `core/CabRegistry.cpp` and `docs/cabs/<name>.md`. If there are recordings of a real one and permission to use them, add them to `SETS` in `scripts/fit_cabs.py` and run it. It writes `core/CabRecordings.h` and `tests/cab_targets.txt`. Run it again after every change to `core/dsp/CabinetModel.cpp` or to the curve of a corrected cabinet, or the cabinet tests fail.

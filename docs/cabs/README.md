@@ -4,18 +4,19 @@ One file per cabinet that is built:
 
 | File | Cabinet | Speaker | Quality of the evidence |
 |---|---|---|---|
-| [v30_4x12.md](v30_4x12.md) | 4x12 Vintage 30, closed | Celestion Vintage 30 | Good for the tone of the speaker: Celestion's curve. Low for the box and the load, which are typical values |
-| [g12m_4x12.md](g12m_4x12.md) | 4x12 Greenback, closed | Celestion G12M | The same |
-| [c12n_2x12.md](c12n_2x12.md) | 2x12, open back | Jensen C12N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
-| [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | The same |
+| [v30_4x12.md](v30_4x12.md) | 4x12 Vintage 30, closed | Celestion Vintage 30 | Good for the tone: Celestion's curve, corrected by recordings of a Mesa/Boogie 4x12. Low for the load, which has typical values |
+| [g12m_4x12.md](g12m_4x12.md) | 4x12 Greenback, closed | Celestion G12M | The same, with a Marshall 1960TV |
+| [oxford_2x12.md](oxford_2x12.md) | 2x12, open back | Oxford 12T6-10 | Good for the tone: recordings of a Twin Reverb from 1971. Low for the load, which is that of a Jensen C12N |
+| [jc120_2x12.md](jc120_2x12.md) | 2x12, open back | Roland JC-120 | Medium for the tone: six recordings of one. Low for the load, which is that of a Jensen C12N |
+| [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
 | [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | The same |
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Low for the box and the load |
-| [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | The same |
-| [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | The same |
-| [v30_2x12.md](v30_2x12.md) | 2x12 Vintage 30, closed | Celestion Vintage 30 | The same |
-| [creamback_1x12.md](creamback_1x12.md) | 1x12, open back | Celestion G12M-65 Creamback | The same |
+| [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | Medium for the tone: Celestion's curve, corrected by three recordings whose place is not known. Low for the box and the load |
+| [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | As the 4x12 Vintage 30, with an EVH 5150III 4x12 |
+| [v30_2x12.md](v30_2x12.md) | 2x12 Vintage 30, closed | Celestion Vintage 30 | The same, with a Mesa/Boogie 2x12 |
+| [creamback_1x12.md](creamback_1x12.md) | 1x12, open back | Celestion G12M-65 Creamback | The same, with a Mesa/Boogie Badlander 50 |
 | [evm12l_1x12.md](evm12l_1x12.md) | 1x12, closed | Electro-Voice EVM12L | Good for the speaker: Electro-Voice's curve and values. Medium for the box, whose port we leave out |
-| [lead80_2x12.md](lead80_2x12.md) | 2x12, open back | Celestion Classic Lead 80 | Good for the tone of the speaker: Celestion's curve. Low for the box and the load |
+| [lead80_2x12.md](lead80_2x12.md) | 2x12, open back | Celestion Classic Lead 80 | Good for the tone: Celestion's curve, corrected by recordings in an Eminence 2x12. Low for the box and the load |
 
 ## How a cabinet is calculated
 
@@ -27,9 +28,48 @@ One file per cabinet that is built:
 4. **Neighbours:** the other speakers of the cabinet reach over with their low notes.
 5. **Open back:** the back of the cone pushes when the front pulls. That sound goes around the edge of the box to the microphone, so it arrives later, turned over, and weaker, and it takes away bass. We use one way around the box, and above about 500 Hz the box casts a shadow. A closed cabinet leaves this step out.
 6. **Microphone:** three general types, no certain models. Dynamic and Condenser hear mostly the front, Ribbon hears front and back, so both get more bass close up, Ribbon the most.
-7. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
+7. **Recordings:** nine cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet).
+8. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
 
 The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 6 use formulas and typical values, not measurements.
+
+## Recordings that correct a cabinet
+
+The formulas get the character right, but not the details. Next to recordings of the same cabinets, they are 3 to 5 dB off. All closed ones had too much between 2 and 4 kHz, and the open Creamback had too much bass. So `scripts/fit_cabs.py` compares recordings with the calculation for the same place of the microphone, and writes the difference to `core/CabRecordings.h`: 100 numbers per position, 12 per octave from 60 Hz up. Between two positions the model draws straight lines, and beyond the first and the last one it keeps the correction level. Distance stays calculated. The script takes the folders with the unpacked recordings, one or more.
+
+| Cabinet | Recordings | Off without the correction | Off with it | Two real speakers apart |
+|---|---|---|---|---|
+| 4x12 Vintage 30 | 108, SM57 | 3.0 dB | 1.4 dB | 1.5 dB |
+| 2x12 Vintage 30 | 20, SM57 | 4.2 dB | 1.7 dB | 1.5 dB |
+| 4x12 Greenback | 84, SM57 | 3.4 dB | 2.0 dB | 2.3 dB |
+| 4x12 EVH | 56, SM57 | 4.2 dB | 1.7 dB | 2.0 dB |
+| 1x12 Open Creamback | 6 SM57, 6 M160, 7 BU87 | 4.3 to 5.4 dB | 0.2 to 0.6 dB | only one recorded |
+| 2x12 Open Oxford | 8 each: SM57, R121, C414 | 6.0 to 7.9 dB | 2.1 to 2.6 dB | 2.0 to 2.5 dB |
+| 2x12 Open JC-120 | 3 C414, 3 C636 | 6.1 dB | 2.3 dB | not known. The two microphones: 2.2 dB |
+| 2x12 Open Classic Lead | 6 SM57 and 545SD, 11 of three ribbons, 6 of two condensers | 4.0 to 5.2 dB | 1.3 to 2.8 dB | only one recorded |
+| 2x12 Open G12H | 3 of three condensers | 3.6 dB | 1.6 dB. A Matchless of another maker: 3.5 instead of 4.2 dB | only one recorded |
+
+The numbers are the usual (RMS) difference between 80 Hz and 10 kHz, a twelfth of an octave at a time. "Off with it" is measured on a speaker that was left out of the correction, so it tells how close another speaker of the same cabinet would be. The Creamback had only one speaker, so there one position was left out, which is easier. For the JC-120, the Classic Lead and the G12H it was one of the microphones. The Oxford and the JC-120 start from the curve of another speaker, the Jensen C12N, which is why they were further off.
+
+A type of microphone without recordings uses the correction of another type. For the Creamback and the Oxford we could test that with the Dynamic correction: it leaves 3 to 5 dB, where no correction leaves 5 to 8 dB.
+
+A correction only stays if it comes closer to recordings that it does not use. Two did not pass, so these cabinets stay as calculated:
+
+| Cabinet | Recordings | What happened |
+|---|---|---|
+| 2x12 Open Blue | One each of two AC30 from 1964, by two makers | Each one, used as the correction, took us further from the other: from 4.1 to 4.4 dB, and from 3.7 to 4.7 dB |
+| 1x12 EVM12L | Two makers, four in all, one of them processed | Three came closer by 0.3 to 1.1 dB, the fourth went from 3.3 to 4.5 dB |
+
+What would help: the same speaker with one microphone at several known positions, as for the other cabinets.
+
+The recordings are not part of this project, only the numbers made from them. They belong to their makers and are used with permission:
+
+| Maker | Cabinets |
+|---|---|
+| OutmodedElectronics, on [TONE3000](https://www.tone3000.com) | Vintage 30, Greenback, EVH, Creamback and Classic Lead |
+| [Dahman Music](https://www.DahmanMusic.com) | Oxford |
+| timr, on [TONE3000](https://www.tone3000.com) | JC-120 |
+| akka5, on [TONE3000](https://www.tone3000.com) | G12H |
 
 ## Two microphones
 
@@ -96,7 +136,7 @@ A real cabinet is normally reproduced from an impulse response: a short recordin
 | Source | Usable here? |
 |---|---|
 | Recordings inside commercial plugins | No |
-| Free packs on the internet | Free to use, but mostly not free to pass on. None found so far whose licence clearly allows it and whose origin is known |
+| Free packs on the internet, also those on TONE3000 | Free to use, but mostly not free to pass on. Only with the permission of the maker |
 | [CabImpulse](https://github.com/DCisHurt/CabImpulse), 21 cabinets under the MIT licence | Unclear. It does not say who recorded them |
 | Speaker data sheets: response curve, resonance | Yes, as facts to build a model from |
-| Recordings made by us, or given to us with written permission | Yes |
+| Recordings made by us, or given to us with written permission | Yes. See [Recordings that correct a cabinet](#recordings-that-correct-a-cabinet) |

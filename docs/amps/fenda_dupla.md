@@ -28,7 +28,7 @@ The reference for loud and clean: bright, wide, with a dip in the middle. It sta
 | Circuit we follow | Factory drawing "Twin Reverb-Amp AB763" [1] |
 | Channel | Vibrato, the one with reverb and tremolo. The Normal channel is only there as a load |
 | Tubes | 7025 and 12AX7 (both ECC83), two 12AT7 (ECC81), four 6L6GC |
-| Cabinet it is meant for | Its own, open at the back: [2x12 Open C12N](../cabs/c12n_2x12.md) here |
+| Cabinet it is meant for | Its own, open at the back: [2x12 Open Oxford](../cabs/oxford_2x12.md) here |
 
 ## 2. Published specs
 

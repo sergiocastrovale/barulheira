@@ -22,7 +22,7 @@ Warm and round. A Greenback that stands more power, in a small open box.
 | | |
 |---|---|
 | Speaker | Celestion G12M-65 Creamback, 12 inches, 65 W [1] |
-| Cabinet | An open 1x12 in general. No certain one was copied |
+| Cabinet | Mesa/Boogie Badlander 50, an open 1x12 combo, by its recordings [2]. The sizes are those of such a combo in general |
 | Load for the amp | 8 Ω |
 
 ## 2. Published specs
@@ -46,6 +46,9 @@ Warm and round. A Greenback that stands more power, in a small open box.
 | Way of the sound from the back to that edge | 55 cm | ours, the same |
 | Coil | 6.7 Ω, 0.25 mH, and 0.5 mH with 10 Ω across | resistance: manual [1]. The rest: ours, typical |
 | Resonance that the amp feels | 75 Hz, 50 Ω, Q 7 | ours, typical |
+| Correction, Dynamic | `creamback_1x12` in `core/CabRecordings.h`, from 6 recordings, Shure SM57 at the grille, position 20 to 44 % | recording [2] |
+| Correction, Ribbon | the same, 6 recordings, Beyerdynamic M160, 3 inches from the grille, 10 to 34 % | recording [2] |
+| Correction, Condenser | the same, 7 recordings, "BU87", 1 inch from the grille, 0 to 29 % | recording [2] |
 
 ## 4. Checks
 
@@ -54,17 +57,20 @@ Warm and round. A Greenback that stands more power, in a small open box.
 | Check | Limit | Measured |
 |---|---|---|
 | One speaker without a box, 1 m away, against the published curve, 200 to 4000 Hz | 1 dB | 0.07 dB |
+| Against the recordings, thirds of an octave, 80 Hz to 10 kHz | 1 dB | 0.81 dB at most |
 | Delay | none | the first sample already sounds |
 | Loudness at every position and with every microphone | 0.5 dB | passes |
 | Darker towards the edge, more bass close up | | passes |
 
 ## 5. Caveats
 
-- It is close to the data sheet of the speaker. It is not a recording of a real cabinet, and nobody has judged it by ear yet.
-- How much sound comes around the open back is a formula with typical sizes, not a measurement.
-- The wood does not sing along. Real cabinets have small resonances of their own.
+- The correction makes the tone follow one speaker in one combo. It is 4 to 5 dB off without the correction, and 0.2 to 0.6 dB off at a position that the correction had not seen. Another combo of the same kind will differ more than that. Nobody has judged it by ear yet.
+- Outside the positions named above, the position changes the tone as calculated, not as recorded.
+- How the sound around the open back changes with distance is a formula with typical sizes, not a measurement.
+- Small resonances of the real box are in it as far as they change the tone. How long they ring is not.
 - No reflections from a room or the floor.
 
 ## 6. Sources
 
 1. Celestion, guitar speaker brochure 2024, pages 32 and 33: https://celestion.com/wp-content/uploads/2024/01/Guitar_Brochure_2024.pdf
+2. OutmodedElectronics, on tone3000.com, used with permission: "Celestion Creamback M65, Mesa Badlander 50 1x12"
