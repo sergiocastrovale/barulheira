@@ -15,6 +15,7 @@
 #include "Ferrugem.h"
 #include "Grito.h"
 #include "Neblina.h"
+#include "Noventa.h"
 #include "Pelo.h"
 #include "Quimera.h"
 #include "Saudade.h"
@@ -45,6 +46,7 @@ std::vector<PedalType> everyPedal()
              Pelo::type(),
              Dezena::type(),
              Enxame::type(),
+             Noventa::type(),
              Turbina::type(),
              Espiral::type(),
              Saudade::type(),

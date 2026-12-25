@@ -6,6 +6,7 @@
 #include "BrasaCircuit.h"
 #include "CaretaCircuit.h"
 #include "GritoCircuit.h"
+#include "NoventaCircuit.h"
 #include "SerraCircuit.h"
 #include "TortoCircuit.h"
 
@@ -15,6 +16,7 @@ using barulheira::BirraCircuit;
 using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::GritoCircuit;
+using barulheira::NoventaCircuit;
 using barulheira::SerraCircuit;
 using barulheira::TortoCircuit;
 
@@ -212,6 +214,123 @@ void birraCircuit (double)
     circuitAgainstSpice<C> ("birra", { { "heel", { 0.0, C::early, G::guitar }, -62.0 }, { "middle", { 0.5, C::early, G::guitar }, -53.0 }, { "toe", { 1.0, C::early, G::volume6 }, -70.0 }, { "quiet", { 0.3, C::early, G::guitar }, -62.0 },
                                        { "loud", { 0.35, C::early, G::pedal }, -61.0 }, { "buffered", { 0.4, C::buffered, G::guitar }, -52.0 }, { "buffered_loud", { 0.7, C::buffered, G::pedal }, -60.0 } });
 }
+
+//==============================================================================
+// The speed stays the same, because two sweeps that began at different times never meet again.
+const Subject noventa { "noventa", { { "speed", 40.0f } }, { { "speed", 40.0f }, { "version", 1.0f } }, {}, 9.0 };
+
+void noventaChecks (double rate)
+{
+    checksFor (noventa, rate);
+    const Listener ears { noventa, rate };
+
+    // Far above the notches the four stages turn the signal once around, so both halves add up. Known: the pedal is louder than its bypass.
+    ears.between (ears.level ({}, 12000.0) + 50.0, 4.5, 6.2, "the sum of clean and turned");
+}
+
+/** Level of the harmonics that a held Noventa makes of a tone, in dB, and at last of everything between them. */
+std::vector<double> harmonicsOf (NoventaCircuit::Version version, double gates, int bin, double volts, int count)
+{
+    using Pair = barulheira::dsp::circuit::Pair;
+    constexpr int order = 15, n = 1 << order;
+    NoventaCircuit circuit;
+    circuit.holdGates (gates);
+    circuit.prepare (192000.0, { 0.5, version });
+    std::vector<float> data (2 * n, 0.0f);
+
+    for (int i = 0; i < 3 * n; ++i)
+    {
+        std::array<double, Pair::size> out;
+        circuit.process (Pair (volts * std::sin (juce::MathConstants<double>::twoPi * bin * i / n))).store (out.data());
+        data[(size_t) (i % n)] = (float) out[0];
+    }
+
+    juce::dsp::FFT (order).performFrequencyOnlyForwardTransform (data.data(), true);
+    std::vector<double> levels;
+    auto rest = 0.0;
+
+    for (int k = 1; k <= count; ++k)
+        levels.push_back (toDb (data[(size_t) (k * bin)] * 2.0f / n));
+
+    for (int k = 1; k < (int) (20000.0 / 192000.0 * n); ++k)
+        if (k % bin != 0)
+            rest += juce::square ((double) data[(size_t) k] * 2.0 / n);
+
+    levels.push_back (10.0 * std::log10 (rest + 1.0e-30));
+    return levels;
+}
+
+/** Hz of its deepest notch above that, with feedback. */
+double notchAbove (double hz, double gates)
+{
+    auto quietest = 0.0, found = 0.0;
+
+    for (int bin = (int) (hz / 192000.0 * 32768.0); bin < 800; bin = juce::jmax (bin + 1, (int) (1.02 * bin)))
+        if (const auto level = harmonicsOf (NoventaCircuit::block, gates, bin, 0.001, 1)[0]; level < quietest)
+        {
+            quietest = level;
+            found = bin * 192000.0 / 32768.0;
+        }
+
+    return found;
+}
+
+void noventaCircuit (double)
+{
+    using C = NoventaCircuit;
+    circuitAgainstSpice<C> ("noventa", { { "slow", { 0.2, C::script }, -57.0 }, { "middle", { 0.6, C::script }, -56.0 }, { "fast", { 1.0, C::script }, -48.0 }, { "quiet", { 0.8, C::script }, -48.0 },
+                                         { "loud", { 0.8, C::script }, -49.0 }, { "block", { 0.7, C::block }, -46.0 }, { "block_loud", { 0.9, C::block }, -50.0 } }, 1);
+
+    // How far and how fast the oscillator moves the gates.
+    const auto sweep = [] (double knob, double seconds)
+    {
+        C circuit;
+        circuit.prepare (192000.0, { knob, C::script });
+        auto low = 0.0, high = -10.0, before = 0.0, first = 0.0, last = 0.0;
+        auto turns = 0;
+        const auto middle = circuit.getGates();
+
+        for (int i = 0; i < (int) (seconds * 192000.0); ++i)
+        {
+            circuit.process (barulheira::dsp::circuit::Pair (0.0));
+            const auto now = circuit.getGates();
+            low = juce::jmin (low, now);
+            high = juce::jmax (high, now);
+
+            if (before < middle && now >= middle && i > 9600)
+            {
+                (turns++ == 0 ? first : last) = i / 192000.0;
+            }
+            before = now;
+        }
+
+        return std::tuple { low, high, turns > 1 ? (last - first) / (turns - 1) : 0.0 };
+    };
+
+    // Eichas, Fink, Holters and Zoelzer measured one with feedback at its slowest speed: its upper notch goes up to 3.4 kHz, and is down at 650 Hz three seconds later.
+    const auto [low, high, slowest] = sweep (0.0, 17.0);
+    std::cout << "noventa: upper notch " << notchAbove (250.0, low) << " to " << notchAbove (1000.0, high) << " Hz, " << slowest << " s" << std::endl;
+    checkNear (notchAbove (1000.0, high), 3400.0, 350.0, "noventa: highest place of its upper notch in Hz");
+    check (notchAbove (250.0, low) < 650.0, "noventa: its upper notch comes down below 650 Hz");
+    checkNear (slowest, 7.8, 0.6, "noventa: seconds of its slowest sweep");
+    checkNear (1.0 / std::get<2> (sweep (1.0, 1.5)), 9.9, 0.6, "noventa: sweeps per second at its fastest");
+
+    // They also measured what it makes of 1 V at 1 kHz with the gates held, here compared to the mean of all.
+    const std::vector<double> measured { -18.0, -18.0, -21.0, -30.5, -41.0, -48.0, -54.0 };
+    const auto ours = harmonicsOf (C::block, -2.58, 171, 1.0, (int) measured.size());
+    auto offset = 0.0;
+    for (size_t k = 0; k < measured.size(); ++k)
+        offset += (ours[k] - measured[k]) / (double) measured.size();
+    for (size_t k = 0; k < measured.size(); ++k)
+        std::cout << "noventa: harmonic " << k + 1 << ": " << ours[k] - offset - measured[k] << " dB from the real one" << std::endl;
+    for (size_t k = 0; k < measured.size(); ++k)
+        checkNear (ours[k] - offset, measured[k], 4.0, "noventa: harmonic " + juce::String (k + 1) + " in dB, against a real one");
+
+    // The gates stand still, so everything between the harmonics is folded back.
+    const auto folded = harmonicsOf (C::block, -2.5, 451, 0.25, 1).back() - harmonicsOf (C::block, -2.5, 451, 0.25, 1).front();
+    std::cout << "aliasing of noventa: " << folded << " dB" << std::endl;
+    check (folded < -90.0, "noventa: aliasing " + juce::String (folded, 1) + " dB");
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -223,5 +342,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } },
              { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },
              { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } },
-             { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } } };
+             { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } },
+             { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } } };
 }

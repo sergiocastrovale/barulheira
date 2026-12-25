@@ -87,6 +87,9 @@
           "values": { "brasa_on": 1, "brasa_tone": 42, "brasa_level": 85, "brasa_dist": 25, "amp1_marechal_800_2203_gain": 58, "amp1_marechal_800_2203_master": 44, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 68, "amp1_marechal_800_2203_treble": 50, "amp1_lowcut": 80, "saudade_on": 1, "saudade_delay": 60, "saudade_blend": 20, "saudade_feedback": 30, "gate_on": 1, "gate": -58, "output": 0 } },
         { "name": "Turned Away", "genre": "1980s arena rock", "board": "serra,amps,saudade,neblina",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "serra_on": 1, "serra_level": 72, "serra_low": 58, "serra_high": 60, "serra_dist": 62, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 40, "amp1_fenda_dupla_middle": 65, "amp1_fenda_dupla_bass": 40, "amp1_lowcut": 80, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 26, "saudade_feedback": 34, "neblina_on": 1, "gate_on": 1, "gate": -58, "output": 0 } }
+          "values": { "serra_on": 1, "serra_level": 72, "serra_low": 58, "serra_high": 60, "serra_dist": 62, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 40, "amp1_fenda_dupla_middle": 65, "amp1_fenda_dupla_bass": 40, "amp1_lowcut": 80, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 26, "saudade_feedback": 34, "neblina_on": 1, "gate_on": 1, "gate": -58, "output": 0 } },
+        { "name": "Eruptive Youth", "genre": "1978 hard rock", "board": "noventa,amps,neblina",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
+          "values": { "noventa_on": 1, "noventa_speed": 25, "amp1_marechal_800_2203_gain": 78, "amp1_marechal_800_2203_master": 55, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 65, "amp1_marechal_800_2203_treble": 65, "amp1_marechal_800_2203_presence": 55, "neblina_on": 1, "neblina_decay": 40, "neblina_mix": 18, "gate_on": 1, "gate": -58, "output": 0 } }
     ]
 }

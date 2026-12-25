@@ -50,6 +50,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Capo On Five | indie, folk | [Voz 30](amps/voz_30.md) | Transpose +5, [Aperto](pedals/aperto.md) |
 | Tiny Wing | 1967 rhythm and lead | [Fenda Dupla](amps/fenda_dupla.md) | [Careta](pedals/careta.md), [Neblina](pedals/neblina.md) |
 | Private Detective | 1971 funk, move the wah | [Fenda Príncipe](amps/fenda_principe.md) | [Birra](pedals/birra.md) |
+| Slow Diamonds | 1975 progressive rock | [Voz 30](amps/voz_30.md) | [Noventa](pedals/noventa.md), [Saudade](pedals/saudade.md) |
 
 ## Dirty
 
@@ -190,6 +191,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Flood Warning | texas blues | [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
 | Orange Sunrise | instrumental rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Brasa](pedals/brasa.md), [Saudade](pedals/saudade.md) |
 | Turned Away | 1980s arena rock | [Fenda Dupla](amps/fenda_dupla.md) | [Serra](pedals/serra.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Eruptive Youth | 1978 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Noventa](pedals/noventa.md), [Neblina](pedals/neblina.md) |
 
 ## Ambient
 

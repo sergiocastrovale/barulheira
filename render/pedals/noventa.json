@@ -1,0 +1,35 @@
+{
+  "class": "Noventa",
+  "shape": "profile",
+  "width": 7.66,
+  "height": 14.83,
+  "body": {
+    "line": [[7.56, 0.0], [-6.72, 0.0]],
+    "base": 4.0, "corner": 0.40, "soft": 0.24,
+    "color": [0.68, 0.113, 0.005], "roughness": 0.40, "coat": 0.15, "wear": 1.45, "edges": 0.27, "chips": 3.4, "seed": 3.0, "under": [0.075, 0.082, 0.078],
+    "patches": [[3.8, 7.5, 0.9, 0.35], [-3.8, 7.5, 0.7, 0.30], [3.8, -6.7, 0.9, 0.40], [-3.8, -6.7, 1.0, 0.40], [3.8, 4.6, 1.6, 0.22], [3.8, -1.8, 1.8, 0.20], [-3.8, 0.0, 1.4, 0.16]]
+  },
+  "print": [0.020, 0.012, 0.022],
+  "knob_style": "tyre",
+  "knob_radius": 1.75,
+  "label_font": "plain",
+  "label_size": 0.56,
+  "label_dy": -2.34,
+  "knobs": [
+    { "id": "speed", "label": "SPEED", "x": 0.0, "y": 5.15 }
+  ],
+  "switches": [
+    { "id": "on", "kind": "stomp", "x": 0.0, "y": -2.54, "r": 0.66, "rise": 0.80, "ring": 1.46, "color": [0.42, 0.41, 0.40], "worn": [0.60, 0.58, 0.57], "round": 0.12, "area": [-1.2, -3.8, 1.2, -1.0] }
+  ],
+  "front": [
+    { "part": "side_jack", "side": -1, "y": 0.91, "z": -1.3, "r": 0.86 },
+    { "part": "side_jack", "side": 1, "y": 0.91, "z": -1.3, "r": 0.86 },
+    { "part": "prints", "words": [
+      ["Mexer", 0.12, 0.66, 2.75, { "font": "copperplate", "bold": 0.012 }],
+      ["Fase", -0.78, -5.30, 2.65, { "font": "copperplate", "bold": 0.014 }],
+      ["90", 1.72, -5.47, 1.75, { "font": "copperplate", "bold": 0.018 }],
+      ["OUTPUT", -2.97, 0.93, 0.58, { "font": "plain", "turn": 90 }],
+      ["INPUT", 3.14, 0.78, 0.58, { "font": "plain", "turn": -90 }]
+    ] }
+  ]
+}

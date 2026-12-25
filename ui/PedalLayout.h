@@ -19,7 +19,7 @@ struct PedalLayout
     static constexpr auto powerControl = "power";
 
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
-    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat, beak };
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat, beak, tyre };
 
     struct Knob
     {

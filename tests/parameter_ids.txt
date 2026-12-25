@@ -567,3 +567,6 @@ birra_on
 birra_pedal
 birra_version
 birra_source
+noventa_on
+noventa_speed
+noventa_version

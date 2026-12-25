@@ -93,8 +93,20 @@ class Nodes:
         return self.math("MULTIPLY", round_, self.math("SUBTRACT", 1.0, split.outputs[1], True))
 
 
+def patches(n, spots, places, height=lambda x, y: 0.0):
+    """Adds places where a lot of the paint has gone: [x, y, how far around it, how much more]. height: from TOP."""
+    coords = n.nodes.new("ShaderNodeTexCoord")
+    for x, y, reach, more in places:
+        near = n.nodes.new("ShaderNodeVectorMath")
+        near.operation = "DISTANCE"
+        near.inputs[1].default_value = (x, y, TOP + height(x, y))
+        n.links.new(coords.outputs["Object"], near.inputs[0])
+        spots = n.math("ADD", spots, n.math("MULTIPLY", n.math("SUBTRACT", 1.0, n.math("DIVIDE", near.outputs["Value"], reach), True), more))
+    return spots
+
+
 def enamel(finish):
-    """Stove enamel. wear: how much of it has chipped off, mostly at the edges, down to what is "under" it."""
+    """Stove enamel. wear: how much of it has chipped off, mostly at the edges, down to what is "under" it. chips: size of the chips."""
     mat, tree, shader = material("Enamel", Roughness=finish.get("roughness", 0.30), Coat_Weight=finish.get("coat", 0.35), Coat_Roughness=0.10,
                                  Specular_IOR_Level=finish.get("specular", 0.4), Metallic=finish.get("metallic", 0.0))
     n, color = Nodes(tree), finish["color"]
@@ -102,7 +114,8 @@ def enamel(finish):
     peel = n.bump(n.noise(finish.get("grain", 9.0), 2.0), finish.get("peel", 0.10), 0.01)
     wear = finish.get("wear", 0.0)
     if wear:
-        spots = n.math("ADD", n.math("MULTIPLY", n.rim(), 0.24), n.noise(2.2, 4.0, shift=finish.get("seed", 0.0)))
+        spots = n.math("ADD", n.math("MULTIPLY", n.rim(), finish.get("edges", 0.24)), n.noise(finish.get("chips", 2.2), 4.0, shift=finish.get("seed", 0.0)))
+        spots = patches(n, spots, finish.get("patches", []))
         worn = n.math("MULTIPLY", n.math("SUBTRACT", spots, 0.86 - 0.12 * wear), 60.0, True)
         paint = n.blend(worn, paint, finish.get("under", (0.30, 0.29, 0.28)))
         peel = n.bump(worn, 0.5, 0.015, peel, True)
@@ -358,7 +371,30 @@ def make_hat_knob(m, x, y, r, turn=0.5):
     return root
 
 
-KNOBS = {"hat": make_hat_knob, "peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
+def make_tyre_knob(m, x, y, r, turn=0.5):
+    """Wide and black, like a thick ring of rubber with spokes on its top. The line that points is at the bottom of its hollow."""
+    root = scene.empty("Knob", (x, y, TOP))
+    black = material("Tyre", Base_Color=rgba((0.034, 0.036, 0.040)), Roughness=0.50, Specular_IOR_Level=0.35)[0]      # no grain: that would triple the size of its pictures
+    tall, hole, floor = 1.48 * r, 0.49 * r, 1.12 * r
+    outside = [(0.955 * r, 0.03), (0.975 * r, 0.08), (0.985 * r, 0.30), (0.965 * r, 0.33), (0.985 * r, 0.36)]
+    top = [(r, tall - 0.10), (0.992 * r, tall - 0.03), (0.965 * r, tall), (hole + 0.06, tall + 0.015), (hole + 0.01, tall - 0.02), (hole - 0.02, tall - 0.10)]
+    disc("Body", outside + top + [(hole - 0.03, floor), (0.0, floor)], black, root, segments=240)
+    # 24 places, but the maker's sign takes three of them.
+    for k in range(24):
+        angle = 15.0 * k
+        if 180.0 < angle < 240.0:
+            continue
+        spoke = block("Spoke", black, around(0.0, (0.90 * r + hole + 0.04) / 2, 0.050 * r, 0.90 * r - hole - 0.04), tall - 0.03, tall + 0.055, 0.02, 0.022, root)
+        spoke.rotation_euler.z = math.radians(angle)
+    for k, (long, middle) in enumerate(((0.17, 0.70), (0.22, 0.72), (0.27, 0.74))):
+        sign = block("Sign", black, around(0.0, middle * r, 0.115 * r, long * r), tall - 0.03, tall + 0.040, 0.04, 0.02, root)
+        sign.rotation_euler.z = math.radians(199.0 + 11.0 * k)
+    block("Line", m["white"], around(0.0, 0.25 * r, 0.062 * r, 0.44 * r), floor - 0.02, floor + 0.02, 0.01, 0.004, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+KNOBS = {"tyre": make_tyre_knob, "hat": make_hat_knob, "peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
 
 
 def make_plate_switch(m, s, down):

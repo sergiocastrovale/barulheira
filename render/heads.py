@@ -372,7 +372,7 @@ class Lettering:
              "round script": "Norican-Regular.ttf", "sharp script": "Yesteryear-Regular.ttf", "brush script": "KaushanScript-Regular.ttf",
              "plain": "Arimo-Bold.ttf", "sans": "Arimo-Medium.ttf", "heavy": "ArchivoBlack-Regular.ttf", "extended": "Michroma-Regular.ttf", "square": "Square-Black.ttf",
              "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf", "tall": "MedulaOne-Regular.ttf",
-             "rounded": "BrunoAce-Regular.ttf", "hand": "Mansalva-Regular.ttf", "light": "Jost-Regular.ttf"}
+             "rounded": "BrunoAce-Regular.ttf", "hand": "Mansalva-Regular.ttf", "light": "Jost-Regular.ttf", "copperplate": "PinyonScript-Regular.ttf"}
 
     def __init__(self):
         self.loaded = {}
@@ -932,11 +932,13 @@ def build(spec, out, parts, step=1, style=None):
             ob.visible_camera, ob.hide_render = True, False
         x, y, _ = knob.location
         pixels = geo.knob_frame(style, radius)
+        bpy.context.scene.render.dither_intensity = 0.0         # its noise would double the size of the files
         for frame in range(0, geo.KNOB_FRAMES, step):
             knob.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - frame / (geo.KNOB_FRAMES - 1)))
             scene.aim_camera((x, y, TOP + geo.KNOB_LIFT), (pixels, pixels), tilt)
             os.makedirs(os.path.join(out, style), exist_ok=True)
             scene.render(os.path.join(out, style, f"knob_{frame:03d}.png"))
+        bpy.context.scene.render.dither_intensity = 1.0
 
     if "fader" in parts:
         cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"])

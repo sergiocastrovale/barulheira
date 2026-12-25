@@ -8,7 +8,7 @@ import bmesh
 import bpy
 
 import scene
-from boxes import Nodes, cast_metal, rubber
+from boxes import Nodes, cast_metal, patches, rubber
 from heads import disc, write
 from parts import paint
 from scene import TOP, material, rgba
@@ -47,12 +47,7 @@ def hammered(b, surface=height):
     relief = n.bump(hill, b.get("relief", 0.60), 0.035)
     wear = b.get("wear", 0.3)
     spots = n.math("ADD", n.math("MULTIPLY", n.rim(), 0.30), n.math("ADD", n.math("MULTIPLY", n.noise(1.1, 2.0, shift=b.get("seed", 0.0)), 0.55), n.math("MULTIPLY", n.noise(5.0, 5.0), 0.45)))
-    for x, y, reach, more in b.get("patches", []):                  # places where a lot of it has gone
-        near = tree.nodes.new("ShaderNodeVectorMath")
-        near.operation = "DISTANCE"
-        near.inputs[1].default_value = (x, y, TOP + surface(b, x, y))
-        tree.links.new(coords.outputs["Object"], near.inputs[0])
-        spots = n.math("ADD", spots, n.math("MULTIPLY", n.math("SUBTRACT", 1.0, n.math("DIVIDE", near.outputs["Value"], reach), True), more))
+    spots = patches(n, spots, b.get("patches", []), lambda x, y: surface(b, x, y))
     worn = n.math("MULTIPLY", n.math("SUBTRACT", spots, 0.84 - 0.12 * wear), 70.0, True)
     n.links.new(n.blend(worn, paint, b.get("under", (0.40, 0.385, 0.37))), shader.inputs["Base Color"])
     n.links.new(n.bump(worn, 0.5, 0.02, relief, True), shader.inputs["Normal"])
@@ -212,14 +207,19 @@ def foot_rubber(p, spec, m, fonts):
 
 
 def make_stomp(m, s, down):
-    """A metal button on a black shaft, in a threaded bushing. z: of the surface it is mounted in."""
+    """A metal button on a black shaft, in a threaded bushing. z: of the surface it is mounted in. ring: a milled nut around it,
+    which holds it from above. worn: what shows on the button where feet have rubbed it."""
     root, r = scene.empty("Foot", (s["x"], s["y"], TOP + s.get("z", 0.0))), s["r"]
     brass, steel = cast_metal((0.60, 0.50, 0.30), 0.34), cast_metal(s.get("color", (0.62, 0.62, 0.63)), 0.34, 14.0, 0.05)
     rise = s.get("rise", 0.95) - (0.28 if down else 0.0)
     disc("Hole", [(1.42 * r, 0.02), (0.0, 0.02)], m["hole"], root)
+    if "ring" in s:
+        disc("Ring", scene.rounded([(s["ring"] * r, 0.0), (s["ring"] * r, 0.13), (0.98 * r, 0.13)], 0.03), steel, root, shape=lambda a, i: 1.0 - 0.018 * (0.5 + 0.5 * math.cos(72 * a)) * (i < 6), segments=864)
     disc("Bushing", scene.rounded([(1.22 * r, 0.0), (1.22 * r, 0.34), (0.98 * r, 0.34), (0.98 * r, 0.0)], 0.03), brass, root)
     disc("Shaft", [(0.80 * r, 0.05), (0.80 * r, rise), (0.0, rise)], m["black"], root)
-    disc("Button", scene.rounded([(0.95 * r, rise - 0.02), (r, rise + 0.03), (r, rise + 0.36), (0.0, rise + 0.36)], 0.045), steel, root)
+    disc("Button", scene.rounded([(0.95 * r, rise - 0.02), (r, rise + 0.03), (r, rise + 0.36), (0.0, rise + 0.36)], s.get("round", 0.045)), brass if "worn" in s else steel, root)
+    if "worn" in s:
+        disc("Worn", [(0.70 * r, rise + 0.361), (0.66 * r, rise + 0.366), (0.0, rise + 0.366)], cast_metal(s["worn"], 0.42, 14.0, 0.05), root)
     return root
 
 
