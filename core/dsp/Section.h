@@ -845,7 +845,7 @@ protected:
         Here and in solve() everything happens in local variables, with loops written out. Compilers can keep those
         in registers. Microsoft's needed nearly twice as long for the same with members.
     */
-    forcedinline void linearise (const Equations& e)
+    forcedinline void lineariseHere (const Equations& e)
     {
         const auto point = at;
         Lines next;
@@ -863,6 +863,18 @@ protected:
 
         next.copyTo (lines);
         ++evaluations;
+    }
+
+    /** Microsoft's compiler gives up on functions that get too long. A circuit with three transistors and their capacitances
+        then took ten times as long, and minutes to compile. */
+    BARULHEIRA_OWN_FUNCTION void lineariseThere (const Equations& e)    { lineariseHere (e); }
+
+    forcedinline void linearise (const Equations& e)
+    {
+        if constexpr (P > 4)
+            lineariseThere (e);
+        else
+            lineariseHere (e);
     }
 
     /** Newton's method. The straight lines of the previous sample are the first guess. */
