@@ -11,7 +11,7 @@ namespace barulheira
 /** A kind of cabinet. Without a model it is a wire: for people with their own cabinet plugin, or their own file. */
 struct CabType
 {
-    enum class Picture { fourByTwelve, twoByTwelve, oneByTwelve, oneByFifteen, oneByTen };
+    enum class Picture { fourByTwelve, fourByTen, twoByTwelve, oneByTwelve, oneByFifteen, oneByTen };
 
     juce::String id, name;                  // the id is part of every saved project
     juce::Colour colour;

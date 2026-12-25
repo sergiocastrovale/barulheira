@@ -10,6 +10,7 @@ One file per cabinet that is built:
 | [jc120_2x12.md](jc120_2x12.md) | 2x12, open back | Roland JC-120 | Medium for the tone: six recordings of one. Low for the load, which is that of a Jensen C12N |
 | [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
 | [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | The same |
+| [p10r_4x10.md](p10r_4x10.md) | 4x10, open back | Jensen P10R | Good for the tone and the load: Jensen's curves, corrected by 68 recordings of a '65 Super Reverb with ten microphones |
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Low for the box and the load |
 | [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | Medium for the tone: Celestion's curve, corrected by three recordings whose place is not known. Low for the box and the load |
 | [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | As the 4x12 Vintage 30, with an EVH 5150III 4x12 |
@@ -28,7 +29,7 @@ One file per cabinet that is built:
 4. **Neighbours:** the other speakers of the cabinet reach over with their low notes.
 5. **Open back:** the back of the cone pushes when the front pulls. That sound goes around the edge of the box to the microphone, so it arrives later, turned over, and weaker, and it takes away bass. We use one way around the box, and above about 500 Hz the box casts a shadow. A closed cabinet leaves this step out.
 6. **Microphone:** three general types, no certain models. Dynamic and Condenser hear mostly the front, Ribbon hears front and back, so both get more bass close up, Ribbon the most.
-7. **Recordings:** nine cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet).
+7. **Recordings:** ten cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet).
 8. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
 
 The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 6 use formulas and typical values, not measurements.
@@ -44,12 +45,13 @@ The formulas get the character right, but not the details. Next to recordings of
 | 4x12 Greenback | 84, SM57 | 3.4 dB | 2.0 dB | 2.3 dB |
 | 4x12 EVH | 56, SM57 | 4.2 dB | 1.7 dB | 2.0 dB |
 | 1x12 Open Creamback | 6 SM57, 6 M160, 7 BU87 | 4.3 to 5.4 dB | 0.2 to 0.6 dB | only one recorded |
+| 4x10 Open P10R | 22 of four dynamic ones, 33 of four ribbons, 13 of two condensers | 4.6 to 5.4 dB | 1.8 to 2.8 dB | only one recorded. Two microphones: 1.6 to 2.2 dB |
 | 2x12 Open Oxford | 8 each: SM57, R121, C414 | 6.0 to 7.9 dB | 2.1 to 2.6 dB | 2.0 to 2.5 dB |
 | 2x12 Open JC-120 | 3 C414, 3 C636 | 6.1 dB | 2.3 dB | not known. The two microphones: 2.2 dB |
 | 2x12 Open Classic Lead | 6 SM57 and 545SD, 11 of three ribbons, 6 of two condensers | 4.0 to 5.2 dB | 1.3 to 2.8 dB | only one recorded |
 | 2x12 Open G12H | 3 of three condensers | 3.6 dB | 1.6 dB. A Matchless of another maker: 3.5 instead of 4.2 dB | only one recorded |
 
-The numbers are the usual (RMS) difference between 80 Hz and 10 kHz, a twelfth of an octave at a time. "Off with it" is measured on a speaker that was left out of the correction, so it tells how close another speaker of the same cabinet would be. The Creamback had only one speaker, so there one position was left out, which is easier. For the JC-120, the Classic Lead and the G12H it was one of the microphones. The Oxford and the JC-120 start from the curve of another speaker, the Jensen C12N, which is why they were further off.
+The numbers are the usual (RMS) difference between 80 Hz and 10 kHz, a twelfth of an octave at a time. "Off with it" is measured on a speaker that was left out of the correction, so it tells how close another speaker of the same cabinet would be. The Creamback had only one speaker, so there one position was left out, which is easier. For the P10R, the JC-120, the Classic Lead and the G12H it was one of the microphones. The Oxford and the JC-120 start from the curve of another speaker, the Jensen C12N, which is why they were further off.
 
 A type of microphone without recordings uses the correction of another type. For the Creamback and the Oxford we could test that with the Dynamic correction: it leaves 3 to 5 dB, where no correction leaves 5 to 8 dB.
 
@@ -66,7 +68,7 @@ The recordings are not part of this project, only the numbers made from them. Th
 
 | Maker | Cabinets |
 |---|---|
-| OutmodedElectronics, on [TONE3000](https://www.tone3000.com) | Vintage 30, Greenback, EVH, Creamback and Classic Lead |
+| OutmodedElectronics, on [TONE3000](https://www.tone3000.com) | Vintage 30, Greenback, EVH, Creamback, P10R and Classic Lead |
 | [Dahman Music](https://www.DahmanMusic.com) | Oxford |
 | timr, on [TONE3000](https://www.tone3000.com) | JC-120 |
 | akka5, on [TONE3000](https://www.tone3000.com) | G12H |

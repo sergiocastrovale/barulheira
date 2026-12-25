@@ -19,6 +19,7 @@ const CabPicture& pictureOf (CabType::Picture p)
 {
     switch (p)
     {
+        case CabType::Picture::fourByTen:       return cab4x10;
         case CabType::Picture::twoByTwelve:     return cab2x12;
         case CabType::Picture::oneByTwelve:     return cab1x12;
         case CabType::Picture::oneByFifteen:    return cab1x15;
@@ -230,6 +231,7 @@ RigView::RigView (Plugin& p) : plugin (p)
 {
     const auto load = [this] (const char* data, int size) { cabs.emplace_back (juce::ImageFileFormat::loadFrom (data, (size_t) size)); };
     load (UiAssets::cab_4x12_png, UiAssets::cab_4x12_pngSize);
+    load (UiAssets::cab_4x10_png, UiAssets::cab_4x10_pngSize);
     load (UiAssets::cab_2x12_png, UiAssets::cab_2x12_pngSize);
     load (UiAssets::cab_1x12_png, UiAssets::cab_1x12_pngSize);
     load (UiAssets::cab_1x15_png, UiAssets::cab_1x15_pngSize);

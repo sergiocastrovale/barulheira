@@ -17,5 +17,6 @@ inline const CabPicture cab1x10 { { 64.0f, 64.0f, 353.0f, 338.0f }, { 240.5f, 23
 inline const CabPicture cab1x12 { { 64.0f, 64.0f, 396.0f, 374.0f }, { 262.0f, 253.4f }, 126.0f };
 inline const CabPicture cab1x15 { { 64.0f, 64.0f, 432.0f, 439.0f }, { 280.0f, 285.9f }, 158.4f };
 inline const CabPicture cab2x12 { { 64.0f, 64.0f, 554.0f, 346.0f }, { 213.2f, 239.4f }, 120.6f };
+inline const CabPicture cab4x10 { { 64.0f, 64.0f, 446.0f, 436.0f }, { 189.1f, 191.4f }, 87.1f };
 inline const CabPicture cab4x12 { { 64.0f, 64.0f, 490.0f, 475.0f }, { 200.3f, 201.1f }, 97.9f };
 }

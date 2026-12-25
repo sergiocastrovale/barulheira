@@ -22,7 +22,7 @@ HERTZ = LOWEST * 2.0 ** (np.arange(POINTS) / PER_OCTAVE)
 HEARD = (HERTZ >= 80) & (HERTZ <= 10000)
 TARGET_HERTZ = 80.0 * 2.0 ** (np.arange(22) / 3)
 MICS = ["dynamic", "ribbon", "condenser"]
-CONE = 0.13                                                     # metres, of a 12-inch speaker
+CONE, SMALL_CONE = 0.13, 0.1025                                 # metres, of a speaker with 12 and with 10 inches
 # Dahman Music: the cone is halfway between the edge of the cap and the edge of the cone. We read timr's names the same way.
 NAMED = {"Cap": 0.0, "Cap Edge": 0.28, "Cone": 0.64, "Mid": 0.64, "Mid Cone": 0.64, "Cone Edge": 1.0, "Edge": 1.0, "Edge Cone": 1.0}
 
@@ -42,6 +42,12 @@ def classic_lead(name):
     """CL80 2x12 M160 1.5in 2.0in, the same with the microphone in front. OR57 is an SM57 with another handle."""
     m = re.match(r"CL80 2x12 (545SD|OR57|M160|LR100|ST170|BU87IC|013) (\d\.\d)in (\d\.\d)in\.wav", name)
     return (m[1], float(m[2]) * 0.0254 / CONE, INCHES[int(float(m[3]))]) if m else None
+
+
+def super_reverb(name):
+    """P10R UR 4x10 SM57 2.00in 0.0in: the upper right speaker, of 10 inches."""
+    m = re.match(r"P10R UR 4x10 (\w+) (\d\.\d+)in (\d\.\d)in\.wav", name)
+    return (m[1], float(m[2]) * 0.0254 / SMALL_CONE, INCHES[int(float(m[3]))]) if m else None
 
 
 def akka5(name):
@@ -69,6 +75,9 @@ SETS = [
     ("creamback_1x12", "dynamic",   "Celestion Creamback M65 - Mesa Badlander 50 1x12 IR/*SM57*.wav",  outmoded, 2),
     ("creamback_1x12", "ribbon",    "Celestion Creamback M65 - Mesa Badlander 50 1x12 IR/*M160*.wav",  outmoded, 2),
     ("creamback_1x12", "condenser", "Celestion Creamback M65 - Mesa Badlander 50 1x12 IR/*BU87*.wav",  outmoded, 2),
+    ("p10r_4x10",      "dynamic",   "Fender '65 Super Reverb 4x10 Jensen P10R/*.wav",                  super_reverb, 3),
+    ("p10r_4x10",      "ribbon",    "Fender '65 Super Reverb 4x10 Jensen P10R/*.wav",                  super_reverb, 3),
+    ("p10r_4x10",      "condenser", "Fender '65 Super Reverb 4x10 Jensen P10R/*.wav",                  super_reverb, 3),
     ("oxford_2x12",    "dynamic",   "1971 Fender Twin Reverb Oxford 12T6-10/*SM57*.wav",               dahman,   4),
     ("oxford_2x12",    "ribbon",    "1971 Fender Twin Reverb Oxford 12T6-10/*R121*.wav",               dahman,   4),
     ("oxford_2x12",    "condenser", "1971 Fender Twin Reverb Oxford 12T6-10/*C414*.wav",               dahman,   4),
@@ -78,9 +87,10 @@ SETS = [
     ("lead80_2x12",    "ribbon",    "Celestion Classic Lead 80 - Eminence 2x12 IR/*.wav",             classic_lead, 2),
     ("lead80_2x12",    "condenser", "Celestion Classic Lead 80 - Eminence 2x12 IR/*.wav",             classic_lead, 2),
 ]
-TYPES = {"545SD": "dynamic", "OR57": "dynamic", "M160": "ribbon", "LR100": "ribbon", "ST170": "ribbon", "BU87IC": "condenser", "013": "condenser",
+TYPES = {"SM57": "dynamic", "M201": "dynamic", "D1000E": "dynamic", "R2MII": "ribbon", "BU87IC": "condenser", "MK012": "condenser",
+         "545SD": "dynamic", "OR57": "dynamic", "M160": "ribbon", "LR100": "ribbon", "ST170": "ribbon", "013": "condenser",
          "oc818": "condenser", "mc834": "condenser", "cc8": "condenser", "md421": "dynamic", "m160": "ribbon"}
-MAKERS = {outmoded: "OutmodedElectronics", classic_lead: "OutmodedElectronics", dahman: "Dahman Music", timr: "timr", akka5: "akka5"}
+MAKERS = {outmoded: "OutmodedElectronics", classic_lead: "OutmodedElectronics", super_reverb: "OutmodedElectronics", dahman: "Dahman Music", timr: "timr", akka5: "akka5"}
 
 # Recordings that correct nothing. They only show whether a correction also helps where it does not come from.
 JUDGES = [
@@ -102,7 +112,7 @@ def read_model():
     code, registry = ((ROOT / "core" / f).read_text() for f in ("dsp/CabinetModel.cpp", "CabRegistry.cpp"))
     mics = {m: curve(re.search(r"const Curve %s \{(.*?)\};" % m, code, re.S)[1]) for m in MICS}
     curves = {n: curve(t, 24.0) for n, t in re.findall(r"const dsp::Curve (\w+) \{ \{(.*?)\} \};", registry, re.S)}
-    places = {"inFour": [(0.33, 0.0), (0.0, 0.33), (0.33, 0.33)], "inTwo": [(0.33, 0.0)], "none": []}
+    places = {"inFour": [(0.33, 0.0), (0.0, 0.33), (0.33, 0.33)], "inFourSmall": [(0.28, 0.0), (0.0, 0.28), (0.28, 0.28)], "inTwo": [(0.33, 0.0)], "none": []}
     number, cabs = r"([\d.]+)", {}
 
     for name, text in re.findall(r'\{ "(\w+)", "[^"]*".*?shared \(\{ (.*?) \}\) \}', registry, re.S):
@@ -270,7 +280,7 @@ def main():
 
         # Honest numbers: correct without one speaker or microphone, or without one position, and compare with what was left out.
         by = "speaker" if len({r["speaker"] for r in recordings}) > 1 else "position"
-        what = "microphone" if by == "speaker" and read_name in (timr, akka5, classic_lead) else by
+        what = "microphone" if by == "speaker" and read_name in (timr, akka5, classic_lead, super_reverb) else by
         errors = []
         for left_out in {r[by] for r in recordings}:
             fitted = corrected([r for r in recordings if r[by] != left_out], kept)

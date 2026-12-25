@@ -62,6 +62,7 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/cab_4x12.png
     ui/assets/cab_2x12.png
     ui/assets/cab_1x10.png
+    ui/assets/cab_4x10.png
     ui/assets/cab_1x12.png
     ui/assets/cab_1x15.png
     ui/fonts/BarlowCondensed-SemiBold.ttf

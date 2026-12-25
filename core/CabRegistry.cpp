@@ -38,6 +38,14 @@ const dsp::Curve jensenC10R { {
     { 6090, 92.9 }, { 6450, 90.4 }, { 6830, 85.3 }, { 7240, 83.9 }, { 7670, 84.7 }, { 8610, 81.1 }, { 9670, 80.7 }, { 10200, 78.5 }, { 10800, 72.8 }, { 11500, 69.1 },
     { 12200, 75.1 }, { 12900, 76.6 }, { 13700, 75.7 }, { 14500, 77.0 }, { 15300, 75.4 }, { 16300, 69.7 }, { 18200, 69.8 }, { 19300, 63.1 } } };
 
+/** Jensen P10R, 8 ohms. */
+const dsp::Curve jensenP10R { {
+    { 20.2, 60 }, { 41.6, 74.4 }, { 54.9, 81.4 }, { 82.5, 95.4 }, { 100, 98.7 }, { 151, 99.1 }, { 203, 95.8 }, { 225, 96.2 }, { 324, 93.7 }, { 401, 89.7 },
+    { 479, 92.7 }, { 627, 94.2 }, { 703, 95.9 }, { 845, 95 }, { 1130, 100.2 }, { 1200, 98.4 }, { 1260, 99 }, { 1340, 97.3 }, { 1510, 98.9 }, { 1770, 96.2 },
+    { 1970, 102.9 }, { 2110, 105.7 }, { 2480, 103.5 }, { 2680, 106.5 }, { 3130, 104.5 }, { 3510, 107.6 }, { 3830, 106.1 }, { 4180, 107.2 }, { 4790, 102 }, { 5290, 99.7 },
+    { 5600, 99.7 }, { 6070, 96.4 }, { 6240, 96.8 }, { 6850, 90.8 }, { 7460, 88.7 }, { 7860, 90 }, { 8520, 85.5 }, { 9500, 84.1 }, { 10100, 86 }, { 10200, 85.7 },
+    { 11000, 82.8 }, { 13600, 69.3 }, { 14000, 68.7 }, { 15100, 71.5 }, { 17300, 71.1 }, { 17600, 70.6 }, { 19300, 60.7 }, { 19800, 60.3 } } };
+
 /** Celestion Blue, on its axis. Read off the curve in Celestion's brochure of 2024, as the next five. */
 const dsp::Curve celestionBlue { {
     { 20, 76.8 }, { 25.2, 77.9 }, { 31.7, 80.5 }, { 44.9, 85.1 }, { 59.9, 90.9 }, { 80, 92.9 }, { 101, 96.0 }, { 134, 97.4 }, { 226, 98.9 }, { 403, 97.8 },
@@ -103,7 +111,7 @@ const std::vector<CabType>& cabTypes()
     using Places = std::vector<dsp::CabinetModel::Place>;
     using OpenBack = dsp::CabinetModel::OpenBack;
 
-    static const Places inFour { { 0.33, 0.0 }, { 0.0, 0.33 }, { 0.33, 0.33 } }, inTwo { { 0.33, 0.0 } }, none;
+    static const Places inFour { { 0.33, 0.0 }, { 0.0, 0.33 }, { 0.33, 0.33 } }, inFourSmall { { 0.28, 0.0 }, { 0.0, 0.28 }, { 0.28, 0.28 } }, inTwo { { 0.33, 0.0 } }, none;
 
     // Resonances: as in the published curve, and in this box. Jensen's curves already have the bass of a speaker without a box.
     static const std::vector<CabType> types {
@@ -120,6 +128,8 @@ const std::vector<CabType>& cabTypes()
           shared ({ jensenC15N, 0.155, 1500.0, { 73.0, 1.06 }, { 73.0, 1.06 }, none, OpenBack { 0.28, 0.60 } }) },
         { "c10r_1x10", "1x10 Open C10R", juce::Colour (0xff8a6c3c), Picture::oneByTen, { 8.0, 7.19, 0.321e-3, 0.474e-3, 6.0, 94.6, 39.7, 9.32 },
           shared ({ jensenC10R, 0.1025, 2200.0, { 96.0, 1.44 }, { 96.0, 1.44 }, none, OpenBack { 0.22, 0.50 } }) },
+        { "p10r_4x10", "4x10 Open P10R", juce::Colour (0xffb39a62), Picture::fourByTen, { 2.0, 1.84, 0.0775e-3, 0.124e-3, 1.35, 97.1, 17.1, 14.6 },
+          shared ({ jensenP10R, 0.1025, 2200.0, { 97.0, 1.50 }, { 97.0, 1.50 }, inFourSmall, OpenBack { 0.18, 0.45 }, recordings::p10r_4x10 }) },
         { "blue_2x12", "2x12 Open Blue", juce::Colour (0xff6b3a1c), Picture::twoByTwelve, { 16.0, 11.8, 0.4e-3, 0.9e-3, 20.0, 80.0, 90.0, 7.0 },
           shared ({ celestionBlue, 0.130, 1800.0, { 90.0, 0.58 }, { 75.0, 0.90 }, inTwo, OpenBack { 0.28, 0.62 } }) },
         { "g12h_2x12", "2x12 Open G12H", juce::Colour (0xff59616e), Picture::twoByTwelve, { 16.0, 13.1, 0.4e-3, 0.9e-3, 20.0, 85.0, 90.0, 7.0 },
