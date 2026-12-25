@@ -327,8 +327,8 @@ void chainWithEverything()
     Editor editor (plugin);
     const auto count = plugin.getBoard().getOrder().size() + 1;
     const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (count).getRight();
-    check (left > 66.0f && right > 66.0f, "IN and OUT have room");
-    check (left < 100.0f && right < 100.0f, "the row spans the window");
+    check (left > 66.0f && left < 100.0f, "the row starts beside IN");
+    check (editor.chain.overflow() > 0.0f || (right > 66.0f && right < 100.0f), "and ends beside OUT, if everything fits");
 
     for (int i = 0; i < count; ++i)
         check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 9.0f, "icons have room");
@@ -350,6 +350,34 @@ void chainWithEverything()
         check (nameWidth (name) < editor.chain.pitch() - 3.0f, "the name " + name + " fits under its icon");
 
     check (editor.bottom.getY() == editor.chain.getBottom() && editor.bottom.getBottom() == Editor::baseHeight, "the bottom bar is below the row");
+
+    // More than fits: the row scrolls, and what is out of sight cannot be hit.
+    const auto width = (float) editor.chain.getWidth(), before = editor.chain.iconBounds (0).getX();
+    check (editor.chain.overflow() > 0.0f && editor.chain.iconBounds (count).getX() > width - 66.0f, "the end of a long row is out of sight");
+    juce::MouseWheelDetails wheel {};
+    wheel.deltaY = -10.0f;
+    editor.chain.mouseWheelMove (mouse (editor.chain, {}, {}), wheel);
+    check (juce::approximatelyEqual (editor.chain.iconBounds (0).getX(), before - editor.chain.overflow()), "the wheel goes to the end of the row");
+    check (editor.chain.iconBounds (count).getRight() < width - 62.0f, "where the + is");
+    const juce::Point<float> arrow { 35.0f, editor.chain.iconBounds (0).getCentreY() };
+    drag (editor.chain, editor.chain, editor.chain, arrow, arrow);
+    const auto stepped = editor.chain.iconBounds (0).getX();
+    check (stepped > before - editor.chain.overflow() && plugin.getBoard().getOrder().size() + 1 == count, "the arrow goes back a little and switches nothing");
+    editor.chain.reveal (0);
+    check (juce::approximatelyEqual (editor.chain.iconBounds (0).getX(), before), "and back at the start");
+}
+
+/** With fewer icons nothing scrolls. */
+void chainThatFits()
+{
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "fado", "bruto", "amps", "neblina" });
+    Editor editor (plugin);
+    const auto before = editor.chain.iconBounds (0);
+    juce::MouseWheelDetails wheel {};
+    wheel.deltaY = -10.0f;
+    editor.chain.mouseWheelMove (mouse (editor.chain, {}, {}), wheel);
+    check (editor.chain.overflow() <= 0.0f && editor.chain.iconBounds (0) == before, "a row that fits stays where it is");
 }
 
 /** With more pedals than fit, the row moves one pedal at a time. */
@@ -510,6 +538,7 @@ void sections()
     for (int i = 0; i < order.size(); ++i)
     {
         editor.setSection (i % 2 == 0 ? Section::amps : Section::pedals);
+        editor.chain.reveal (i);
         const auto eye = editor.chain.showBounds (i).getCentre();
         drag (editor.chain, editor.chain, editor.chain, eye, eye);
         editor.board.finishMoving();
@@ -1930,6 +1959,7 @@ void editorChecks (double)
     treadles();
     changingTheBoard();
     chainWithEverything();
+    chainThatFits();
     ampsInTheRow();
     ampPages();
     ampFronts();

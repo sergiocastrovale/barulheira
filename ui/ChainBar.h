@@ -14,6 +14,7 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
     an x, which removes it, and an eye, which goes to the real thing. A pedal that is off has no eye, because it
     is nowhere else. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
+    With more icons than fit, the row scrolls: with the mouse wheel, the arrows at its ends, or an icon held at the edge.
 */
 class ChainBar final : public juce::Component,
                        public juce::SettableTooltipClient
@@ -37,9 +38,14 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
     /** From the middle of one icon to the next. */
     float pitch() const;
+    /** How much of the row is out of sight. */
+    float overflow() const;
+    /** Scrolls until this icon can be seen. index == number of icons: the + button. */
+    void reveal (int index);
     /** Of full size. Smaller when many icons leave too little room. */
     float iconScale() const                                     { return juce::jmin (1.0f, pitch() / 84.0f); }
     juce::Rectangle<float> iconBounds (int index) const;        // index == number of icons: the + button
@@ -75,6 +81,8 @@ private:
     bool hasEye (int index) const       { return icons[(size_t) index].on || icons[(size_t) index].isAmp(); }
     void showAddMenu();
     void moveTo (float centre);
+    void scrollTo (float);
+    juce::Rectangle<float> arrowBounds (int direction) const;   // empty if nothing is hidden there
     void setOrder();
     float centreOf (float index) const;
     Hit hitAt (juce::Point<float>) const;
@@ -84,6 +92,8 @@ private:
     std::array<int, AmpRig::slots + 1> shownSides {};       // where the amps play, and how they are connected
     Hit hovered, pressed;
     juce::String moving;                    // the place that is being dragged
+    juce::String added;                     // a new pedal, which update() scrolls to
     float grip = 0.0f, shift = 0.0f;        // from the mouse to the middle of what is dragged, and from there to its place
+    float scroll = 0.0f;                    // how much is hidden at the left
 };
 }

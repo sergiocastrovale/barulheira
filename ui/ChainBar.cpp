@@ -12,6 +12,7 @@ constexpr float ampIconWidth = 50.0f, ampIconHeight = 42.0f;    // lower than a 
 constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
 constexpr float buttonSize = 18.0f;                     // the eye and the x
+constexpr float smallestPitch = 46.0f;                  // still wide enough for the names
 
 /** Which slot an ID stands for, or -1. */
 int slotOf (const juce::String& id)
@@ -118,6 +119,13 @@ void ChainBar::update()
         }
     }
 
+    scrollTo (scroll);
+
+    for (size_t i = 0; i < icons.size(); ++i)
+        if (icons[i].id == added)
+            reveal ((int) i);
+
+    added.clear();
     repaint();
 }
 
@@ -140,13 +148,40 @@ void ChainBar::refresh()
 float ChainBar::pitch() const
 {
     // The icons and the + share the cable evenly.
-    return juce::jmin (110.0f, ((float) getWidth() - 2.0f * firstCable) / (float) (icons.size() + 1));
+    return juce::jlimit (smallestPitch, 110.0f, ((float) getWidth() - 2.0f * firstCable) / (float) (icons.size() + 1));
+}
+
+float ChainBar::overflow() const
+{
+    return juce::jmax (0.0f, pitch() * (float) (icons.size() + 1) - ((float) getWidth() - 2.0f * firstCable));
+}
+
+void ChainBar::scrollTo (float wanted)
+{
+    if (const auto now = juce::jlimit (0.0f, overflow(), wanted); ! juce::exactlyEqual (std::exchange (scroll, now), now))
+        repaint();
+}
+
+void ChainBar::reveal (int index)
+{
+    const auto centre = centreOf ((float) index), nearest = firstCable + 0.5f * pitch();
+    scrollTo (scroll + centre - juce::jlimit (nearest, (float) getWidth() - nearest, centre));
+}
+
+/** Over IN or OUT, which nobody needs while the row goes on there. */
+juce::Rectangle<float> ChainBar::arrowBounds (int direction) const
+{
+    if (direction < 0 ? scroll < 1.0f : scroll > overflow() - 1.0f)
+        return {};
+
+    const auto x = 0.5f * firstCable + 4.0f;
+    return juce::Rectangle<float> (28.0f, 40.0f).withCentre ({ direction < 0 ? x : (float) getWidth() - x, 0.5f * (float) getHeight() - 8.0f });
 }
 
 /** Middle of an icon. Between two whole numbers: of a group. */
 float ChainBar::centreOf (float index) const
 {
-    return 0.5f * (float) getWidth() + pitch() * (index - 0.5f * (float) icons.size());
+    return 0.5f * (float) getWidth() + pitch() * (index - 0.5f * (float) icons.size()) + 0.5f * overflow() - scroll;
 }
 
 juce::Rectangle<float> ChainBar::iconBounds (int index) const
@@ -194,6 +229,9 @@ juce::Rectangle<float> ChainBar::frameBounds() const
 
 ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
 {
+    if (overflow() > 0.0f && (position.x < firstCable || position.x > (float) getWidth() - firstCable))
+        return {};
+
     // The buttons of the icon under the mouse come first. They reach into the space of its neighbours.
     if (const auto count = (int) icons.size(); hovered.index >= 0 && hovered.index < count)
     {
@@ -313,8 +351,27 @@ void ChainBar::paint (juce::Graphics& g)
     g.fillRect (start, middle - 1.0f, end - start, 2.0f);
     g.setColour (colour::dim);
     g.setFont (Look::label (15.0f));
-    g.drawText ("IN",  juce::Rectangle<float> (start - 38.0f, middle - 10.0f, 30.0f, 20.0f), juce::Justification::centredRight);
-    g.drawText ("OUT", juce::Rectangle<float> (end + 8.0f, middle - 10.0f, 40.0f, 20.0f), juce::Justification::centredLeft);
+
+    for (const auto direction : { -1, 1 })
+    {
+        const auto arrow = arrowBounds (direction).withSizeKeepingCentre (9.0f, 16.0f);
+
+        if (arrowBounds (direction).isEmpty())
+        {
+            const auto label = juce::Rectangle<float> (40.0f, 20.0f).withCentre ({ direction < 0 ? start - 28.0f : end + 28.0f, middle });
+            g.drawText (direction < 0 ? "IN" : "OUT", label, direction < 0 ? juce::Justification::centredRight : juce::Justification::centredLeft);
+            continue;
+        }
+
+        juce::Path tip;
+        tip.startNewSubPath (direction < 0 ? arrow.getTopRight() : arrow.getTopLeft());
+        tip.lineTo (direction < 0 ? arrow.getX() : arrow.getRight(), arrow.getCentreY());
+        tip.lineTo (direction < 0 ? arrow.getBottomRight() : arrow.getBottomLeft());
+        g.strokePath (tip, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    }
+
+    if (overflow() > 0.0f)
+        g.reduceClipRegion (juce::Rectangle<float> (start, 0.0f, end - start, (float) getHeight()).toNearestInt());
 
     const auto plus = iconBounds (count);
     g.setColour (colour::strip);
@@ -406,8 +463,21 @@ void ChainBar::mouseExit (const juce::MouseEvent&)
         repaint();
 }
 
+void ChainBar::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
+{
+    if (overflow() <= 0.0f)
+        return juce::Component::mouseWheelMove (e, wheel);
+
+    scrollTo (scroll - 400.0f * (std::abs (wheel.deltaX) > std::abs (wheel.deltaY) ? wheel.deltaX : wheel.deltaY));
+    mouseMove (e);
+}
+
 void ChainBar::mouseDown (const juce::MouseEvent& e)
 {
+    for (const auto direction : { -1, 1 })
+        if (arrowBounds (direction).contains (e.position))
+            scrollTo (scroll + (float) direction * 5.0f * pitch());
+
     mouseMove (e);
     pressed = hitAt (e.position);
     moving.clear();
@@ -433,6 +503,14 @@ void ChainBar::mouseDrag (const juce::MouseEvent& e)
         const auto first = (float) (std::find_if (icons.begin(), icons.end(), isHeld) - icons.begin());
         const auto count = (float) std::count_if (icons.begin(), icons.end(), isHeld);
         grip = centreOf (first + 0.5f * (count - 1.0f)) - (float) e.getMouseDownX();
+    }
+
+    // At an edge the row moves on, for as long as the mouse stays there.
+    if (overflow() > 0.0f)
+    {
+        const auto beyond = e.position.x - juce::jlimit (firstCable + 20.0f, (float) getWidth() - firstCable - 20.0f, e.position.x);
+        scrollTo (scroll + juce::jlimit (-10.0f, 10.0f, 0.3f * beyond));
+        beginDragAutoRepeat (20);
     }
 
     moveTo (e.position.x + grip);
@@ -514,6 +592,7 @@ void ChainBar::mouseUp (const juce::MouseEvent& e)
 
 void ChainBar::addPedal (const juce::String& id)
 {
+    added = id;
     turn (*plugin.params.getParameter (id + "_on"), 1.0f);
     plugin.setBoard (Board::withPedal (plugin.getBoard().getOrder(), id));
 }
