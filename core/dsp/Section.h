@@ -502,6 +502,13 @@ public:
         refresh();
     }
 
+    /** Takes this moment for the resting point, for circuits that never come to rest. */
+    void settle()
+    {
+        restingStates = x;
+        restingPorts = at;
+    }
+
     /** Changes to the parts. They count from the next refresh(). */
     void setOhms (int resistor, double ohms)        { changed |= net.setOhms (resistor, ohms); }
 

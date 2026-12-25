@@ -63,7 +63,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "noventa", 2 }, { "coro", 4 }, { "bruto", 9 }, { "pelo", 13 },
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "bruto", 9 }, { "pelo", 13 },
                                                { "dezena", 14 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "neblina", 10 }, { "feitio", 16 } };
 
 /** Choices that a pedal only has in its menu, because the real one has no control for them. */
@@ -516,11 +516,13 @@ void sections()
         check (same (before, row()), "the row below is the same on every page");
 
         // It works there too.
-        const auto last = editor.chain.iconBounds (order.size() - 1).getCentre();
-        drag (editor.chain, editor.chain, editor.chain, last, editor.chain.iconBounds (0).getCentre());
-        check (plugin.getBoard().getOrder()[0] == order[order.size() - 1], "pedals can be moved from every page");
+        const auto last = order.size() - 1, goal = last - 5;
+        editor.chain.reveal (last);
+        drag (editor.chain, editor.chain, editor.chain, editor.chain.iconBounds (last).getCentre(), editor.chain.iconBounds (goal).getCentre());
+        check (plugin.getBoard().getOrder()[goal] == order[last], "pedals can be moved from every page");
         plugin.setBoard (order);
         plugin.dispatchPendingMessages();
+        editor.chain.reveal (0);
         check (pedalsOf (editor).empty(), "a preset does not bring the pedals into view");
     }
 
@@ -568,6 +570,7 @@ void rowButtons()
 
         for (int i = 0; i < board.size(); ++i)
         {
+            chain.reveal (i);
             const auto cross = chain.removeBounds (i), eye = chain.showBounds (i), icon = chain.iconBounds (i);
             check (eye.getRight() < cross.getX(), "the eye and the x of " + board[i] + " do not touch");
             check (cross.getY() >= 0.0f && icon.getX() - eye.getX() < 20.0f && cross.getRight() - icon.getRight() < 20.0f, "both sit at the corners of " + board[i]);
@@ -1641,7 +1644,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 224, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 226, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1721,7 +1724,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 224, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 226, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");

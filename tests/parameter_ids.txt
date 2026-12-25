@@ -570,6 +570,12 @@ birra_source
 noventa_on
 noventa_speed
 noventa_version
+remoinho_on
+remoinho_volume
+remoinho_mode
+remoinho_intensity
+remoinho_speed
+remoinho_source
 coro_on
 coro_rate
 coro_depth

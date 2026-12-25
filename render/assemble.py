@@ -113,7 +113,8 @@ def write_layout(spec, name, path):
                 lines.append(rectangle(s["id"] + "Reach", geo.pixels_of(spec, s["reach"], round, round, s.get("plane"))))
         if "treadle" in spec:
             lines.append(rectangle("treadleArea", geo.treadle_area(spec)))
-            lines.append(rectangle("toe", geo.pixels_of(spec, spec["treadle"]["toe"], round, round)))
+            if "toe" in spec["treadle"]:
+                lines.append(rectangle("toe", geo.pixels_of(spec, spec["treadle"]["toe"], round, round)))
         if spec["knobs"] and spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
             lines.append(f"inline constexpr float knobSize = {spec['knob_radius'] / geo.KNOB_RADII[spec['knob_style']]:.4f}f;")
     if "faders" in spec:

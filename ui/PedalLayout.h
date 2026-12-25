@@ -87,7 +87,7 @@ struct PedalLayout
     /** What a foot rocks, like on a wah. Its control is 0 with the heel down and 100 % with the toe down. */
     struct Treadle
     {
-        juce::String control, button;           // the switch under the toe
+        juce::String control, button;           // the switch under the toe, if there is one
         juce::Rectangle<float> area, toe;       // what changes in the picture when it moves, and where to click for the switch
         juce::Image colours, opacity;           // every position of the area beside each other, on black, from heel to toe
     };

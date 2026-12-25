@@ -52,6 +52,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Private Detective | 1971 funk, move the wah | [Fenda Príncipe](amps/fenda_principe.md) | [Birra](pedals/birra.md) |
 | Slow Diamonds | 1975 progressive rock | [Voz 30](amps/voz_30.md) | [Noventa](pedals/noventa.md), [Saudade](pedals/saudade.md) |
 | Rainy Manchester | 1984 indie | [Fenda Dupla](amps/fenda_dupla.md) | [Crista](pedals/crista.md), [Coro](pedals/coro.md) |
+| Breathe Out | 1973 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Remoinho](pedals/remoinho.md), [Neblina](pedals/neblina.md) |
 
 ## Dirty
 
@@ -194,6 +195,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Turned Away | 1980s arena rock | [Fenda Dupla](amps/fenda_dupla.md) | [Serra](pedals/serra.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Eruptive Youth | 1978 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Noventa](pedals/noventa.md), [Neblina](pedals/neblina.md) |
 | Comfortable Distance | 1980 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Pelo](pedals/pelo.md), [Coro](pedals/coro.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Automatic Rifle | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Remoinho](pedals/remoinho.md) |
 
 ## Ambient
 

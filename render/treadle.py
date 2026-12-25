@@ -181,8 +181,9 @@ def turn(spec, root, at):
     angle = math.radians(t["angles"][0] + (t["angles"][1] - t["angles"][0]) * at)
     y, z = t["pivot"]
     root.rotation_euler.x = angle
-    # Its own point (0, 0, TOP) goes to the pivot.
-    root.location = (0, y + TOP * math.sin(angle), z - TOP * math.cos(angle))
+    # Its own point (0, axis, TOP) goes to the pivot.
+    axis = t.get("axis", 0.0)
+    root.location = (0, y - axis * math.cos(angle) + TOP * math.sin(angle), z - axis * math.sin(angle) - TOP * math.cos(angle))
 
 
 SHAPES = {"treadle": wedge_base}

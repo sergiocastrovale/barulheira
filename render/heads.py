@@ -857,13 +857,14 @@ def build(spec, out, parts, step=1, style=None):
     import boxes
     import parts as kit
     import treadle
+    import vibe
 
     m, fonts = make_materials(spec), Lettering()
     m["rocker lit"], m["jewel lit"] = lit_rocker(), lit_jewel(0.4)
     if "shape" in spec:
         knobs = boxes.build(spec, m, fonts)
         if "treadle" in spec:
-            pedal = treadle.treadle(spec, m, fonts)
+            pedal = (vibe.foot_plate if spec["treadle"].get("kind") == "plate" else treadle.treadle)(spec, m, fonts)
             treadle.turn(spec, pedal, 0.5)
     elif spec["style"] == "parts":
         knobs = kit.build(spec, m, fonts)

@@ -19,6 +19,7 @@
 #include "Noventa.h"
 #include "Pelo.h"
 #include "Quimera.h"
+#include "Remoinho.h"
 #include "Saudade.h"
 #include "Serra.h"
 #include "Torto.h"
@@ -48,6 +49,7 @@ std::vector<PedalType> everyPedal()
              Dezena::type(),
              Enxame::type(),
              Noventa::type(),
+             Remoinho::type(),
              Coro::type(),
              Turbina::type(),
              Espiral::type(),

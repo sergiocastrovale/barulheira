@@ -8,6 +8,7 @@
 #include "CoroCircuit.h"
 #include "GritoCircuit.h"
 #include "NoventaCircuit.h"
+#include "RemoinhoCircuit.h"
 #include "SerraCircuit.h"
 #include "TortoCircuit.h"
 
@@ -19,6 +20,7 @@ using barulheira::CaretaCircuit;
 using barulheira::CoroCircuit;
 using barulheira::GritoCircuit;
 using barulheira::NoventaCircuit;
+using barulheira::RemoinhoCircuit;
 using barulheira::SerraCircuit;
 using barulheira::TortoCircuit;
 
@@ -342,6 +344,143 @@ void noventaCircuit (double)
 }
 
 //==============================================================================
+// Speed and Intensity stay the same: both shift the oscillator for good, as in the real one. Turning Intensity is checked on the cells.
+const Subject remoinho { "remoinho", { { "speed", 50.0f }, { "intensity", 85.0f }, { "volume", 70.0f } }, { { "speed", 50.0f }, { "intensity", 85.0f }, { "volume", 100.0f } }, {}, 9.0 };
+
+void remoinhoChecks (double rate)
+{
+    checksFor (remoinho, rate);
+    const Listener ears { remoinho, rate };
+
+    // Known: the pot is linear, so half a turn is half the voltage. What comes next hardly loads it.
+    ears.between (ears.level ({ { "volume", 100.0f } }, 12000.0) - ears.level ({ { "volume", 50.0f } }, 12000.0), 5.8, 6.3, "Volume in the middle");
+    // With the heel down the lamp is dark and nothing moves.
+    ears.between (ears.level ({ { "speed", 0.0f } }, 1000.0) - ears.level ({ { "speed", 0.0f }, { "intensity", 0.0f } }, 1000.0), -0.05, 0.05, "Intensity does nothing with the heel down");
+}
+
+/** What the four photocells do in that time: lowest and highest ohms, and how often per second the first one gets dark. */
+struct Sweep
+{
+    std::array<double, 4> low, high;
+    double speed;
+};
+
+Sweep sweepOf (double speed, double intensity, double seconds, double intensityBefore = -1.0)
+{
+    RemoinhoCircuit circuit;
+    const auto at = [speed] (double turn) { return RemoinhoCircuit::Controls { speed, turn, 1.0, RemoinhoCircuit::chorus, RemoinhoCircuit::Source::pedal }; };
+    circuit.prepare (192000.0, at (intensityBefore < 0.0 ? intensity : intensityBefore));
+
+    if (intensityBefore >= 0.0)
+    {
+        for (int i = 0; i < 96000; ++i)
+            circuit.process (barulheira::dsp::circuit::Pair (0.0));
+        circuit.setControls (at (intensity));
+        for (int i = 0; i < 2 * 192000; ++i)
+            circuit.process (barulheira::dsp::circuit::Pair (0.0));
+    }
+
+    Sweep s { { 1.0e12, 1.0e12, 1.0e12, 1.0e12 }, {}, 0.0 };
+    std::vector<double> first;
+
+    for (int i = 0; i < (int) (seconds * 3000.0); ++i)
+    {
+        for (int k = 0; k < 64; ++k)
+            circuit.process (barulheira::dsp::circuit::Pair (0.0));
+        for (int c = 0; c < 4; ++c)
+        {
+            s.low[(size_t) c]  = juce::jmin (s.low[(size_t) c],  circuit.getCell (c));
+            s.high[(size_t) c] = juce::jmax (s.high[(size_t) c], circuit.getCell (c));
+        }
+        first.push_back (circuit.getCell (0));
+    }
+
+    const auto middle = std::sqrt (s.low[0] * s.high[0]);
+    auto begin = 0, end = 0, turns = 0;
+    for (int i = 1; i < (int) first.size(); ++i)
+        if (first[(size_t) i - 1] < middle && first[(size_t) i] >= middle)
+            (turns++ == 0 ? begin : end) = i;
+
+    s.speed = turns > 1 ? 3000.0 * (turns - 1) / (end - begin) : 0.0;
+    return s;
+}
+
+void remoinhoCircuit (double)
+{
+    using C = RemoinhoCircuit;
+    using G = C::Source;
+    using Pair = barulheira::dsp::circuit::Pair;
+
+    // The cells stand still.
+    const std::map<juce::String, std::array<double, 4>> cells { { "bright", { 15.0e3, 8.0e3, 9.0e3, 7.0e3 } }, { "middle", { 200.0e3, 90.0e3, 110.0e3, 80.0e3 } }, { "dark", { 2.0e6, 1.5e6, 2.0e6, 2.5e6 } },
+                                                                { "vibrato", { 60.0e3, 25.0e3, 30.0e3, 20.0e3 } }, { "quiet", { 60.0e3, 25.0e3, 30.0e3, 20.0e3 } },
+                                                                { "loud", { 40.0e3, 20.0e3, 20.0e3, 15.0e3 } }, { "guitar", { 40.0e3, 20.0e3, 20.0e3, 15.0e3 } } };
+    circuitAgainstSpice<C> ("remoinho", { { "bright", { 0.7, 0.8, 1.0, C::chorus, G::pedal }, -69.0 }, { "middle", { 0.7, 0.8, 1.0, C::chorus, G::pedal }, -73.0 }, { "dark", { 0.7, 0.8, 1.0, C::chorus, G::pedal }, -56.0 },
+                                          { "vibrato", { 0.7, 0.8, 0.6, C::vibrato, G::pedal }, -63.0 }, { "quiet", { 0.7, 0.8, 1.0, C::chorus, G::pedal }, -66.0 }, { "loud", { 0.7, 0.8, 1.0, C::chorus, G::pedal }, -69.0 },
+                                          { "guitar", { 0.7, 0.8, 1.0, C::chorus, G::guitar }, -59.0 } }, 1,
+                                        [&] (C& c, const juce::String& name) { c.holdCells (cells.at (name)); });
+
+    // Oscillator, lamp and first cell, from the moment when it rises through 100 kilohms.
+    {
+        C moving;
+        moving.prepare (192000.0, { 0.7, 0.8, 1.0, C::chorus, G::pedal });
+        const auto next = [&] { for (int k = 0; k < 64; ++k) moving.process (Pair (0.0)); return std::log10 (moving.getCell (0)) - 5.0; };
+        auto last = next(), now = next();
+        while (! (last < 0.0 && now >= 0.0))
+            last = std::exchange (now, next());
+
+        auto at = last / (last - now);
+        againstSpice ("remoinho_cell", 1, -30.0, [&] (double* volts)
+        {
+            *volts = last + at * (now - last);
+            if ((at += 1.0 / 64.0) >= 1.0)
+            {
+                at -= 1.0;
+                last = std::exchange (now, next());
+            }
+        });
+    }
+
+    // What Darabundit, Wedelich and Bischoff measured on a real one, in kilohms: the first cell at 4 Hz with the least Intensity but one, in the
+    // middle and at the most, and the range of all four over all settings.
+    const auto least = sweepOf (1.0, 0.028, 1.0), middle = sweepOf (1.0, 0.537, 1.0), most = sweepOf (1.0, 1.0, 1.0), slow = sweepOf (0.0067, 1.0, 5.0), widest = sweepOf (0.55, 1.0, 2.5);
+    const auto near = [] (double ohms, double kilohms, double share, const juce::String& what)
+    {
+        std::cout << "remoinho: " << what << " " << ohms * 1.0e-3 << " kilohms, the real one " << kilohms << std::endl;
+        check (std::abs (std::log (ohms * 1.0e-3 / kilohms)) < std::log (1.0 + share), "remoinho: " + what + " " + juce::String (ohms * 1.0e-3, 1) + " kilohms, the real one " + juce::String (kilohms));
+    };
+    near (least.low[0], 204.0, 0.25, "brightest with hardly any Intensity");
+    near (least.high[0], 340.0, 0.25, "darkest with hardly any Intensity");
+    near (middle.low[0], 24.0, 0.35, "brightest with Intensity in the middle");      // their figure can be read to 4 kilohms
+    near (middle.high[0], 904.0, 0.25, "darkest with Intensity in the middle");
+    near (most.high[0], 1193.0, 0.25, "darkest with all of it");
+    const std::array<double, 4> lowest { 12.7, 6.86, 7.69, 6.22 }, highest { 2790.0, 2590.0, 3320.0, 4160.0 };
+    for (size_t c = 0; c < 4; ++c)
+    {
+        near (most.low[c], lowest[c], 0.40, "brightest cell " + juce::String (c + 1));
+        near (widest.high[c], highest[c], 0.25, "darkest cell " + juce::String (c + 1));
+    }
+
+    std::cout << "remoinho: " << slow.speed << " to " << most.speed << " sweeps per second" << std::endl;
+    checkNear (slow.speed, 0.86, 0.03, "remoinho: sweeps per second at its slowest");
+    checkNear (most.speed, 4.25, 0.08, "remoinho: sweeps per second at its fastest");
+
+    const auto turned = sweepOf (0.5, 1.0, 2.0, 0.3), fixed = sweepOf (0.5, 1.0, 2.0);
+    checkNear (turned.low[0] / fixed.low[0], 1.0, 0.01, "remoinho: Intensity arrives when it is turned, brightest");
+    checkNear (turned.high[0] / fixed.high[0], 1.0, 0.01, "remoinho: Intensity arrives when it is turned, darkest");
+
+    // The cells stand still, so everything between the harmonics is folded back, as soon as the bias has settled.
+    C still;
+    still.holdCells ({ 40.0e3, 20.0e3, 20.0e3, 15.0e3 });
+    still.prepare (192000.0, { 0.7, 0.8, 1.0, C::chorus, G::pedal });
+    for (int i = 0; i < 4; ++i)
+        harmonicsOf (still, 451, 0.5, 1);
+    const auto levels = harmonicsOf (still, 451, 0.5, 1);
+    std::cout << "aliasing of remoinho: " << levels.back() - levels.front() << " dB" << std::endl;
+    check (levels.back() - levels.front() < -90.0, "remoinho: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+}
+
+//==============================================================================
 // The rate stays the same, because two sweeps that began at different times never meet again.
 const Subject coro { "coro", { { "rate", 30.0f }, { "depth", 50.0f } }, { { "rate", 30.0f }, { "depth", 100.0f } }, {}, 6.0 };
 
@@ -448,5 +587,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } },
              { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } },
              { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } },
+             { "Remoinho", rates, remoinhoChecks }, { "Remoinho circuit", {}, remoinhoCircuit }, { "Remoinho cost", {}, [] (double) { cost (remoinho); } },
              { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } } };
 }

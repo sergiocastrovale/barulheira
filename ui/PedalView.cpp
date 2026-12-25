@@ -82,6 +82,9 @@ void PedalView::addTreadle (ParameterState& params, const PedalLayout::Treadle& 
     add (params, std::move (slider), spec.control);
     s.onValueChange();
 
+    if (spec.button.isEmpty())
+        return;
+
     auto toe = std::make_unique<ToeSwitch>();
     toe->setBounds ((spec.toe * scale).toNearestInt());
     add (params, std::move (toe), spec.button);

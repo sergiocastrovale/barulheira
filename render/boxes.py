@@ -485,9 +485,10 @@ def build(spec, m, fonts):
 
 import dome                                             # these need what is defined above
 import treadle
+import vibe
 import wedge
 
-SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES
-PARTS |= dome.PARTS | wedge.PARTS
-SWITCHES |= dome.SWITCHES
+SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES
+PARTS |= dome.PARTS | wedge.PARTS | vibe.PARTS
+SWITCHES |= dome.SWITCHES | vibe.SWITCHES
 KNOBS |= wedge.KNOBS
