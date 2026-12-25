@@ -36,7 +36,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, ledOff, ledOn;
+    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, faderIvory, ledOff, ledOn;
 
     /** All positions of a knob. Loaded when the first pedal or amp needs it. */
     const MipImage& knob (PedalLayout::KnobStyle);
@@ -142,6 +142,8 @@ public:
     bool hitTest (int x, int y) override;
 
 private:
+    static const MipImage& cap (const SharedArtwork&, PedalLayout::FaderStyle, bool lit);
+
     const MipImage &dark, &light;
     const float travel;
     bool lit = false;

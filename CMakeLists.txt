@@ -47,6 +47,7 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/toggle_down.png
     ui/assets/fader.png
     ui/assets/fader_dark.png
+    ui/assets/fader_ivory.png
     ui/assets/fader_lit.png
     ui/assets/led_off.png
     ui/assets/led_on.png

@@ -601,3 +601,17 @@ orbita_echo
 orbita_normal
 orbita_level
 orbita_sync
+microbio_on
+microbio_trigger
+microbio_sub
+microbio_guitar
+microbio_octave
+microbio_square
+microbio_delay
+microbio_resonance
+microbio_start
+microbio_stop
+microbio_rate
+microbio_trimmer
+microbio_version
+microbio_source

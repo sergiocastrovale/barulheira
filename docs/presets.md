@@ -218,6 +218,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Baritone Dusk | cinematic, ambient | [Fenda Vibrante](amps/fenda_vibrante.md) | Transpose -5, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Bow On Strings | 1969 psychedelic rock | [Voz 30](amps/voz_30.md) | [Torto](pedals/torto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Homesick Astronaut | 1997 alternative rock | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Órbita](pedals/orbita.md) |
+| Fretless Violin | 1980 art rock | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Micróbio](pedals/microbio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Weird
 
@@ -239,6 +240,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Time Machine | experimental | [Sem Igual 30](amps/sem_igual_30.md) | [Crista](pedals/crista.md), [Feitio](pedals/feitio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Toy Mandolin | folk, experimental | [Fenda Dupla](amps/fenda_dupla.md) | Transpose +12, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
 | Kingston Basement | 1975 dub reggae | [Fenda Dupla](amps/fenda_dupla.md) | [Órbita](pedals/orbita.md) |
+| Rubber Robot | 1979 synth funk | [Fenda Dupla](amps/fenda_dupla.md) | [Micróbio](pedals/microbio.md) |
 
 ## Bass
 
@@ -257,6 +259,7 @@ For bass guitar.
 | Guitar Plays Bass | bass on a guitar | [Fenda Dupla](amps/fenda_dupla.md) | Transpose -12, [Aperto](pedals/aperto.md) |
 | Straight To The Desk | modern rock bass |  | [Aperto](pedals/aperto.md), [Alicerce](pedals/alicerce.md) |
 | Grudge On Four Strings | 1990s alternative metal bass, picked |  | [Alicerce](pedals/alicerce.md) |
+| Twelve Foot Pedals | 1977 progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Micróbio](pedals/microbio.md) |
 
 ## Pedals Only
 

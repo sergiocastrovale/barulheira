@@ -74,7 +74,7 @@ def knob_sheet(folder, size=geo.KNOB_PX):
 
 def amp_positions(spec):
     points = {k["id"]: geo.amp_to_canvas(spec, k["x"], k.get("y", spec.get("knob_y")), geo.KNOB_LIFT) for k in spec["knobs"]}
-    points.update({f["id"]: geo.amp_to_canvas(spec, f["x"], f["y"], 0) for f in spec.get("faders", [])})
+    points.update({f["id"]: geo.amp_to_canvas(spec, f["x"], f["y"], geo.FADER_MID if "shape" in spec else 0) for f in spec.get("faders", [])})
     return points
 
 
@@ -260,6 +260,12 @@ def knob_pictures(spec, folder, style, radius):
     return [f.resize((round(f.width * zoom),) * 2, Image.LANCZOS) for f in frames] if zoom != 1 else frames
 
 
+def slider_cap(spec, folder):
+    """Those of pedals are high enough to throw a shadow."""
+    cap = Image.open(folder / "fader.png").convert("RGBA")
+    return with_cap_shadow(cap) if "fader_style" in spec else cap
+
+
 def head(spec, name, folder, only_mockup):
     """An amp, or a pedal that is built after a photo."""
     if (folder / "enclosure.png").exists():
@@ -280,9 +286,10 @@ def head(spec, name, folder, only_mockup):
                     knob = frames[(2 * i + 1) % len(frames)]
                     canvas.alpha_composite(knob, (round(x - knob.width / 2), round(y - knob.height / 2)))
             if (folder / "fader.png").exists():
-                cap = Image.open(folder / "fader.png")
+                cap = slider_cap(spec, folder)
                 for f in spec["faders"]:
                     x, y = (v * geo.OVERSAMPLE for v in places[f["id"]])
+                    y += (0.5 - f.get("mockup", 0.5)) * spec["fader_travel"] * math.cos(geo.tilt_of(spec)) * geo.PX_PER_CM * geo.OVERSAMPLE
                     canvas.alpha_composite(cap, (round(x - cap.width / 2), round(y - cap.height / 2)))
             return canvas.convert("RGB").save(folder / "mockup.png")
         front.save(plugin / "enclosure.png", optimize=True)
@@ -296,7 +303,8 @@ def head(spec, name, folder, only_mockup):
             assert radius == geo.KNOB_RADII[style], "render this knob from an amp that has it in its own size"
             knob_sheet(folder / style, geo.knob_frame(style, radius)).save(ROOT / "ui" / "assets" / f"knob_{style}.png", optimize=True)
     if (folder / "fader.png").exists():
-        Image.open(folder / "fader.png").save(ROOT / "ui" / "assets" / "fader.png", optimize=True)
+        style = spec.get("fader_style")
+        slider_cap(spec, folder).save(ROOT / "ui" / "assets" / (f"fader_{style}.png" if style else "fader.png"), optimize=True)
 
 
 def write_cab_pictures():

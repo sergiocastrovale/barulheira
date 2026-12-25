@@ -16,6 +16,7 @@
 #include "Feitio.h"
 #include "Ferrugem.h"
 #include "Grito.h"
+#include "Microbio.h"
 #include "Neblina.h"
 #include "Noventa.h"
 #include "Orbita.h"
@@ -50,6 +51,7 @@ std::vector<PedalType> everyPedal()
              Alicerce::type(),
              Pelo::type(),
              Dezena::type(),
+             Microbio::type(),
              Enxame::type(),
              Noventa::type(),
              Remoinho::type(),

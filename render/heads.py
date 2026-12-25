@@ -943,7 +943,7 @@ def build(spec, out, parts, step=1, style=None):
         bpy.context.scene.render.dither_intensity = 1.0
 
     if "fader" in parts:
-        cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"])
+        cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"], spec.get("fader_style"))
         chosen = set(scene.tree_of(cap))
         for ob in bpy.data.objects:
             if ob.type in {"MESH", "FONT", "CURVE"}:

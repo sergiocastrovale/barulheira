@@ -8,6 +8,7 @@
 #include "CaretaCircuit.h"
 #include "CoroCircuit.h"
 #include "GritoCircuit.h"
+#include "MicrobioCircuit.h"
 #include "NoventaCircuit.h"
 #include "RemoinhoCircuit.h"
 #include "SerraCircuit.h"
@@ -21,6 +22,7 @@ using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::CoroCircuit;
 using barulheira::GritoCircuit;
+using barulheira::MicrobioCircuit;
 using barulheira::NoventaCircuit;
 using barulheira::RemoinhoCircuit;
 using barulheira::SerraCircuit;
@@ -590,6 +592,68 @@ void alicerceCircuit (double)
                                                         { "clean", { 0.2, 0.1, 0.6, 0.4, 0.5, 0.7, false }, -70.0 }, { "quiet",   { 0.7, 0.8, 0.3, 0.7, 1.0, 0.6, false }, -73.0 },
                                                         { "guitar", { 0.6, 0.7, 0.5, 0.3, 0.9, 0.6, false }, -68.0 }, { "phantom", { 0.4, 0.9, 0.7, 0.6, 1.0, 0.8, true }, -62.0 } });
 }
+
+//==============================================================================
+const Settings oneVoice { { "trigger", 100.0f }, { "sub", 0.0f }, { "guitar", 0.0f }, { "octave", 0.0f }, { "square", 0.0f }, { "delay", 0.0f }, { "resonance", 0.0f }, { "start", 100.0f }, { "stop", 100.0f }, { "rate", 0.0f } };
+const Subject microbio { "microbio",
+                         { { "sub", 70.0f }, { "guitar", 50.0f }, { "octave", 40.0f }, { "square", 50.0f }, { "resonance", 60.0f }, { "stop", 60.0f } },
+                         { { "sub", 100.0f }, { "guitar", 100.0f }, { "octave", 100.0f }, { "square", 100.0f }, { "resonance", 100.0f }, { "start", 100.0f }, { "stop", 100.0f }, { "trimmer", 2.0f } },
+                         { { 440.0, -50.0 }, { 1318.5, -75.0 } }, 13.0, 2, -100.0 };
+
+/** Seconds until a note is half as loud as it gets. */
+double secondsToSwell (const Settings& settings)
+{
+    constexpr auto rate = 48000.0;
+    Rig rig ("microbio", rate, 1, 64, settings);
+    auto audio = sine (rate, 1, 3.0, 220.0, -14.0);
+    audio.clear (0, 0, 4800);
+    rig.run (audio);
+    const auto end = audio.getNumSamples(), window = 480;
+    const auto loud = audio.getRMSLevel (0, end - 4800, 4800);
+    for (int at = 0; at < end - window; at += window)
+        if (audio.getRMSLevel (0, at, window) > 0.5f * loud)
+            return at / rate - 0.1;
+    return 0.0;
+}
+
+void microbioChecks (double rate)
+{
+    checksFor (microbio, rate);
+
+    // Harmonics of half the note: the octave below, the note, one and a half times the note, the octave above.
+    const auto voice = [&] (const Settings& more, double hz = 220.0, double db = -20.0) { return spectrum ("microbio", rate, hz, db, with (oneVoice, more), 2).harmonicDb; };
+    const auto below = voice ({ { "sub", 100.0f } }), note = voice ({ { "guitar", 100.0f } }), above = voice ({ { "octave", 100.0f } }), square = voice ({ { "square", 100.0f } });
+    const Listener ears { microbio, rate };
+    ears.between (note[1], -21.0, -18.5, "the guitar comes out as loud as it goes in");
+    ears.between (above[3] - above[1], 60.0, 120.0, "the octave above without the note");
+    ears.between (square[1] - square[3], 60.0, 120.0, "the square wave has no even harmonics");
+    ears.between (square[1] - square[5], 8.0, 14.0, "and its third is a third as loud, or less behind the filter");
+    ears.between (below[0] - below[1], 2.0, 7.0, "the octave below over the note, of which every second cycle is left");
+
+    // 150 Hz at one end of the sliders, with 18 dB per octave, and far above at the other.
+    const auto open = voice ({ { "guitar", 100.0f } }, 1000.0), closed = voice ({ { "guitar", 100.0f }, { "start", 0.0f }, { "stop", 0.0f } }, 1000.0);
+    ears.between (open[1] - closed[1], 45.0, 55.0, "the filter closes");
+
+    // Below 2 mV the pedal takes the end of a note for noise, and shuts.
+    ears.between (voice ({ { "guitar", 100.0f } }, 220.0, -45.0)[1], -46.0, -43.0, "a soft note");
+    ears.between (voice ({ { "guitar", 100.0f } }, 220.0, -60.0)[1], -400.0, -110.0, "hum");
+
+    if (juce::exactlyEqual (rate, 48000.0))
+        for (const auto& [knob, least, most] : std::vector<std::tuple<float, double, double>> { { 0.0f, 0.0, 0.02 }, { 50.0f, 0.3, 0.45 }, { 100.0f, 0.6, 0.85 } })
+        {
+            const auto seconds = secondsToSwell (with (oneVoice, { { "guitar", 100.0f }, { "delay", knob } }));
+            check (seconds >= least && seconds <= most, "Attack Delay at " + juce::String (knob) + " takes " + juce::String (seconds) + " s");
+        }
+}
+
+void microbioCircuit (double)
+{
+    const auto set = [] (std::array<double, 10> s, bool bass = false) { return MicrobioCircuit::Controls { s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], 5.0, bass, MicrobioCircuit::Source::guitar }; };
+    circuitAgainstSpice<MicrobioCircuit> ("microbio", { { "guitar", set ({ 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.6, 0.6, 0.3 }), -56.0 }, { "octave", set ({ 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.7, 0.7, 0.3 }), -47.0 },
+                                                        { "square", set ({ 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.8, 0.8, 0.3 }), -52.0 }, { "sub",    set ({ 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.8, 0.3 }), -60.0 },
+                                                        { "sweep",  set ({ 1.0, 0.8, 0.4, 0.0, 0.5, 0.0, 0.8, 0.9, 0.2, 0.3 }), -45.0 }, { "bowed",  set ({ 1.0, 0.0, 0.8, 0.6, 0.3, 0.5, 0.4, 0.1, 0.8, 0.5 }), -35.0 },
+                                                        { "bass",   set ({ 1.0, 1.0, 0.0, 0.0, 0.6, 0.0, 0.3, 0.8, 0.1, 0.05 }, true), -49.0 }, { "loud",  set ({ 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.3, 0.2 }), -27.0 } }, 1);
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -605,5 +669,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } },
              { "Remoinho", rates, remoinhoChecks }, { "Remoinho circuit", {}, remoinhoCircuit }, { "Remoinho cost", {}, [] (double) { cost (remoinho); } },
              { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } },
-             { "Alicerce", rates, alicerceChecks }, { "Alicerce circuit", {}, alicerceCircuit }, { "Alicerce cost", {}, [] (double) { cost (alicerce); } } };
+             { "Alicerce", rates, alicerceChecks }, { "Alicerce circuit", {}, alicerceCircuit }, { "Alicerce cost", {}, [] (double) { cost (alicerce); } },
+             { "Microbio", rates, microbioChecks }, { "Microbio circuit", {}, microbioCircuit }, { "Microbio cost", {}, [] (double) { cost (microbio); } } };
 }

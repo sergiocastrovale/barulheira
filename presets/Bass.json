@@ -31,6 +31,9 @@
         { "name": "Straight To The Desk", "genre": "modern rock bass", "board": "aperto,alicerce",
           "values": { "aperto_on": 1, "aperto_in": 46, "aperto_attrel1": 40, "aperto_dry": 25, "alicerce_on": 1, "alicerce_presence": 25, "alicerce_drive": 20, "alicerce_blend": 100, "alicerce_bass": 55, "alicerce_treble": 45, "alicerce_level": 55, "gate_on": 1, "gate": -65, "output": 0 } },
         { "name": "Grudge On Four Strings", "genre": "1990s alternative metal bass, picked", "board": "alicerce",
-          "values": { "alicerce_on": 1, "alicerce_presence": 60, "alicerce_drive": 65, "alicerce_blend": 100, "alicerce_bass": 55, "alicerce_treble": 55, "alicerce_level": 45, "gate_on": 1, "gate": -60, "output": -2.5 } }
+          "values": { "alicerce_on": 1, "alicerce_presence": 60, "alicerce_drive": 65, "alicerce_blend": 100, "alicerce_bass": 55, "alicerce_treble": 55, "alicerce_level": 45, "gate_on": 1, "gate": -60, "output": -2.5 } },
+        { "name": "Twelve Foot Pedals", "genre": "1977 progressive rock", "board": "microbio,amps",
+          "amps": [{ "amp": "feiticeiro_002", "cab": "evm12l_1x12" }],
+          "values": { "microbio_on": 1, "microbio_version": 1, "microbio_trigger": 70, "microbio_sub": 100, "microbio_guitar": 0, "microbio_octave": 0, "microbio_square": 70, "microbio_delay": 0, "microbio_resonance": 100, "microbio_start": 100, "microbio_stop": 0, "microbio_rate": 70, "gate_on": 0, "output": 8 } }
     ]
 }

@@ -127,8 +127,8 @@ struct PedalLayout
     std::optional<Treadle> treadle {};
     std::vector<Needle> needles {};
 
-    /** Black, or with a light in the cap that is on while the pedal is. */
-    enum class FaderStyle { plain, lit } faderStyle = FaderStyle::plain;
+    /** Black, with a light in the cap that is on while the pedal is, or oval and ivory. */
+    enum class FaderStyle { plain, lit, ivory } faderStyle = FaderStyle::plain;
 
     juce::Rectangle<float> body() const
     {

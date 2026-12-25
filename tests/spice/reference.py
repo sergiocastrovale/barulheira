@@ -65,8 +65,9 @@ def ohms(value):
     return f"{max(value, 1.0):.4f}"
 
 
-def simulate(ngspice, netlist, seconds, method, oversample=8, tolerances="abstol=1e-13 vntol=1e-8"):
-    """netlist needs the nodes "in" and "out". With capacitors of 100 uF and more, rounding alone exceeds the usual tolerances."""
+def simulate(ngspice, netlist, seconds, method, oversample=8, tolerances="abstol=1e-13 vntol=1e-8", settle=""):
+    """netlist needs the nodes "in" and "out". With capacitors of 100 uF and more, rounding alone exceeds the usual tolerances.
+    settle: a command that finds the resting point in another way, for circuits with comparators and memory."""
     step = 1 / (RATE * oversample)
     with tempfile.TemporaryDirectory() as folder:
         table = Path(folder) / "out.txt"
@@ -75,6 +76,7 @@ def simulate(ngspice, netlist, seconds, method, oversample=8, tolerances="abstol
 .options reltol=1e-5 {tolerances} method={method}
 .tran {step!r} {seconds!r} 0 {step!r}
 .control
+{settle}
 run
 linearize v(in) v(out)
 wrdata {table} v(in) v(out)

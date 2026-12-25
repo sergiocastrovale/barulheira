@@ -51,6 +51,9 @@
           "values": { "torto_on": 1, "torto_level": 75, "torto_attack": 100, "amp1_voz_30_volume": 38, "amp1_voz_30_treble": 45, "amp1_voz_30_bass": 50, "amp1_voz_30_cut": 40, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 40, "saudade_feedback": 48, "neblina_on": 1, "neblina_decay": 60, "neblina_mix": 50, "gate_on": 1, "gate": -60, "output": 0 } },
         { "name": "Homesick Astronaut", "genre": "1997 alternative rock", "board": "aperto,amps,orbita",
           "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
-          "values": { "aperto_on": 1, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 8, "orbita_rate": 22, "orbita_intensity": 38, "orbita_echo": 72, "orbita_reverb": 55, "orbita_treble": 60, "orbita_bass": 42, "orbita_level": 1, "gate_on": 1, "gate": -65, "output": 0 } }
+          "values": { "aperto_on": 1, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 8, "orbita_rate": 22, "orbita_intensity": 38, "orbita_echo": 72, "orbita_reverb": 55, "orbita_treble": 60, "orbita_bass": 42, "orbita_level": 1, "gate_on": 1, "gate": -65, "output": 0 } },
+        { "name": "Fretless Violin", "genre": "1980 art rock", "board": "aperto,microbio,amps,saudade,neblina",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "aperto_on": 1, "microbio_on": 1, "microbio_trigger": 0, "microbio_sub": 0, "microbio_guitar": 100, "microbio_octave": 0, "microbio_square": 0, "microbio_delay": 25, "microbio_resonance": 0, "microbio_start": 0, "microbio_stop": 70, "microbio_rate": 0, "saudade_on": 1, "saudade_blend": 35, "saudade_delay": 62, "saudade_feedback": 35, "neblina_on": 1, "neblina_mix": 35, "neblina_decay": 50, "gate_on": 0, "output": 6 } }
     ]
 }

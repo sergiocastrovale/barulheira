@@ -100,6 +100,7 @@ SharedArtwork::SharedArtwork()
       fader      (load (UiAssets::fader_png,       UiAssets::fader_pngSize)),
       faderDark  (load (UiAssets::fader_dark_png,  UiAssets::fader_dark_pngSize)),
       faderLit   (load (UiAssets::fader_lit_png,   UiAssets::fader_lit_pngSize)),
+      faderIvory (load (UiAssets::fader_ivory_png, UiAssets::fader_ivory_pngSize)),
       ledOff     (load (UiAssets::led_off_png,     UiAssets::led_off_pngSize)),
       ledOn      (load (UiAssets::led_on_png,      UiAssets::led_on_pngSize))
 {
@@ -312,9 +313,21 @@ void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
 }
 
 //==============================================================================
+const MipImage& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle style, bool lit)
+{
+    switch (style)
+    {
+        case PedalLayout::FaderStyle::lit:      return lit ? art.faderLit : art.faderDark;
+        case PedalLayout::FaderStyle::ivory:    return art.faderIvory;
+        case PedalLayout::FaderStyle::plain:    break;
+    }
+
+    return art.fader;
+}
+
 Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way, float scale)
     : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
-      dark (style == PedalLayout::FaderStyle::lit ? art.faderDark : art.fader), light (style == PedalLayout::FaderStyle::lit ? art.faderLit : art.fader), travel (way)
+      dark (cap (art, style, false)), light (cap (art, style, true)), travel (way)
 {
     setMouseDragSensitivity (juce::roundToInt (travel * scale));    // the cap stays under the mouse
     setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
@@ -322,8 +335,8 @@ Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way
 
 juce::Point<int> Fader::frameSize() const
 {
-    const auto cap = halfSize (dark);
-    return { cap.x, cap.y + juce::roundToInt (travel) };
+    const auto size = halfSize (dark);
+    return { size.x, size.y + juce::roundToInt (travel) };
 }
 
 juce::Rectangle<int> Fader::capBounds()

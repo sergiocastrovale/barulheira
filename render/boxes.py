@@ -189,9 +189,16 @@ def profiled(name, mat, half, line, base, corner, soft, crease=0.12):
     return ob
 
 
+def kit_finish(b, m):
+    import parts as kit
+
+    return kit.finish(b, m)
+
+
 def profile_box(spec, m):
     b = spec["body"]
-    profiled("Box", enamel(b), spec["width"] / 2, b["line"], b["base"], b.get("corner", 0.5), b.get("soft", 0.25), b.get("crease", 0.12))
+    surface = kit_finish(b, m) if "finish" in b else enamel(b)
+    profiled("Box", surface, spec["width"] / 2, b["line"], b["base"], b.get("corner", 0.5), b.get("soft", 0.25), b.get("crease", 0.12))
 
 
 def compact_box(spec, m):
@@ -528,11 +535,12 @@ def build(spec, m, fonts):
 
 import dome                                             # these need what is defined above
 import echo
+import synth
 import treadle
 import vibe
 import wedge
 
 SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES | echo.SHAPES
-PARTS |= dome.PARTS | echo.PARTS | wedge.PARTS | vibe.PARTS
+PARTS |= dome.PARTS | echo.PARTS | synth.PARTS | wedge.PARTS | vibe.PARTS
 SWITCHES |= dome.SWITCHES | vibe.SWITCHES | echo.SWITCHES
 KNOBS |= wedge.KNOBS | echo.KNOBS
