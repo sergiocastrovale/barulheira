@@ -62,6 +62,10 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
     target.mouseUp (event (to));
 }
 
+/** How many controls a pedal has, lights included. */
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "ferrugem", 5 }, { "bruto", 9 }, { "pelo", 13 },
+                                               { "dezena", 14 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "neblina", 10 }, { "feitio", 16 } };
+
 /** Lets time pass for everything that moves. */
 void runTimers (int milliseconds)
 {
@@ -101,21 +105,26 @@ void layout()
             check (onScreen == (std::find (pedals.begin(), pedals.begin() + 3, pedal) != pedals.begin() + 3), "the first three pedals fit the board, " + pedal->getPedalID() + where);
         }
 
-        check (controls["aperto"] == 16 && controls["pelo"] == 13 && controls["crista"] == 6 && controls["fado"] == 5 && controls["bruto"] == 9
-                   && controls["turbina"] == 4 && controls["espiral"] == 7 && controls["ferrugem"] == 5 && controls["quimera"] == 5 && controls["abismo"] == 5 && controls["enxame"] == 12 && controls["dezena"] == 14
-                   && controls["saudade"] == 7 && controls["neblina"] == 10 && controls["feitio"] == 16, "every control is there" + where);
+        for (const auto& [id, count] : controlsOf)
+            check (controls[id] == count, "every control of " + id + " is there" + where + ", found " + juce::String (controls[id]));
     }
 }
 
-/** Four widths, one height. The widest takes the place of a wide and a slim pedal. */
+/** Four widths, one height. The widest takes the place of a wide and a slim pedal. Those that look like a certain real pedal are as wide as that one. */
 void sizes()
 {
     barulheira::Plugin plugin (noPresets());
     setPedals (plugin, barulheira::Board::everyPedal());
     Editor editor (plugin);
     std::map<juce::String, juce::Rectangle<float>> boxes;
+    std::set<juce::String> afterPhoto;
     for (auto* pedal : pedalsOf (editor))
+    {
         boxes[pedal->getPedalID()] = pedal->body();
+        for (auto* child : pedal->getChildren())
+            if (dynamic_cast<barulheira::PaintedSwitch*> (child) != nullptr)
+                afterPhoto.insert (pedal->getPedalID());
+    }
 
     const auto slim = boxes["turbina"].getWidth(), normal = boxes["quimera"].getWidth(), wide = boxes["bruto"].getWidth(), widest = boxes["pelo"].getWidth();
     check (slim < 0.75f * normal && normal < 0.75f * wide && wide < 0.75f * widest, "four sizes");
@@ -125,16 +134,17 @@ void sizes()
     {
         checkNear (box.getHeight(), boxes["aperto"].getHeight(), 0.01, id + " is as high as the others");
         const auto isOneOf = [w = box.getWidth()] (std::initializer_list<float> all) { return std::any_of (all.begin(), all.end(), [w] (float x) { return std::abs (w - x) < 0.01f; }); };
-        check (isOneOf ({ slim, normal, wide, widest }), id + " has one of the four sizes");
+        check (afterPhoto.contains (id) || isOneOf ({ slim, normal, wide, widest }), id + " has one of the four sizes");
     }
 
-    // Knobs share their rows with knobs, switches with switches.
+    // Knobs share their rows with knobs, switches with switches. A real pedal does as it likes.
     for (auto* pedal : pedalsOf (editor))
-        for (auto* knob : pedal->getChildren())
-            if (dynamic_cast<barulheira::Knob*> (knob) != nullptr)
-                for (auto* other : pedal->getChildren())
-                    if (dynamic_cast<barulheira::Knob*> (other) == nullptr)
-                        check (std::abs (knob->getBounds().getCentreY() - other->getBounds().getCentreY()) > 35, knob->getTitle() + " is not in a row with a switch");
+        if (! afterPhoto.contains (pedal->getPedalID()))
+            for (auto* knob : pedal->getChildren())
+                if (dynamic_cast<barulheira::Knob*> (knob) != nullptr)
+                    for (auto* other : pedal->getChildren())
+                        if (dynamic_cast<barulheira::Knob*> (other) == nullptr)
+                            check (std::abs (knob->getBounds().getCentreY() - other->getBounds().getCentreY()) > 35, knob->getTitle() + " is not in a row with a switch");
 }
 
 void controlsMoveParameters()
@@ -142,7 +152,7 @@ void controlsMoveParameters()
     barulheira::Plugin plugin (noPresets());
     setPedals (plugin, barulheira::Board::everyPedal());
     Editor editor (plugin);
-    auto knobs = 0;
+    juce::StringArray titles;
 
     visitAll (editor, [&] (juce::Component& c)
     {
@@ -159,11 +169,15 @@ void controlsMoveParameters()
             slider->setValue (slider->getMinimum() + 0.7 * (slider->getMaximum() - slider->getMinimum()), juce::sendNotificationSync);
             const auto expected = (float) slider->valueToProportionOfLength (slider->getValue());
             check (parameter != nullptr && std::abs (parameter->getValue() - expected) < 0.01f, "knob \"" + title + "\" moves its parameter");
-            ++knobs;
+            titles.add (title);
         }
     });
 
-    check (knobs == 10 + 7 + 5 + 3 + 7 + 4 + 2 + 4 + 3 + 8 + 9 + 3 + 3 + 8 + 12 + 3, "every knob is connected, found " + juce::String (knobs));
+    // What is not a switch has a knob, a slider or a lever.
+    for (const auto& type : barulheira::pedalTypes())
+        for (auto* p : plugin.getParameters())
+            if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p); parameter != nullptr && parameter->getParameterID().startsWith (type.id + "_") && dynamic_cast<juce::AudioParameterBool*> (p) == nullptr)
+                check (titles.contains (parameter->getName (64)), parameter->getName (64) + " has a control");
 }
 
 void changingTheBoard()
@@ -1536,7 +1550,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 208, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 210, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1616,7 +1630,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 208, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 210, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");
@@ -2061,6 +2075,16 @@ static bool saveAppScreenshots (const juce::File& folder)
     }
 
     return ok;
+}
+
+int saveBoard (const juce::File& file, const juce::StringArray& pedals)
+{
+    barulheira::Plugin plugin (noPresets());
+    plugin.setUiScale (1.0f);
+    setPedals (plugin, pedals);
+    Editor editor (plugin);
+    editor.refresh();
+    return savePng (editor, file) ? 0 : 1;
 }
 
 int saveScreenshots (const juce::File& folder, bool onlyApp)

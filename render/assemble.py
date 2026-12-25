@@ -73,7 +73,7 @@ def knob_sheet(folder, size=geo.KNOB_PX):
 
 
 def amp_positions(spec):
-    points = {k["id"]: geo.amp_to_canvas(spec, k["x"], k.get("y", spec["knob_y"]), 0) for k in spec["knobs"]}
+    points = {k["id"]: geo.amp_to_canvas(spec, k["x"], k.get("y", spec.get("knob_y")), geo.KNOB_LIFT) for k in spec["knobs"]}
     points.update({f["id"]: geo.amp_to_canvas(spec, f["x"], f["y"], 0) for f in spec.get("faders", [])})
     return points
 
@@ -104,12 +104,13 @@ def write_layout(spec, name, path):
     lines = []
     if "width" in spec:
         width, height = geo.amp_canvas(spec)
-        lines.append(f"inline const juce::Rectangle<float> body {{ {geo.AMP_MARGIN}.0f, {geo.AMP_MARGIN}.0f, {width - 2 * geo.AMP_MARGIN}.0f, {height - 2 * geo.AMP_MARGIN}.0f }};")
+        if "shape" not in spec:         # pedals have it where PedalLayout expects it
+            lines.append(f"inline const juce::Rectangle<float> body {{ {geo.AMP_MARGIN}.0f, {geo.AMP_MARGIN}.0f, {width - 2 * geo.AMP_MARGIN}.0f, {height - 2 * geo.AMP_MARGIN}.0f }};")
         for s, box, left in switch_pictures(spec):
             lines.append(rectangle(s["id"] + "Area", box))
             lines.append(f"inline constexpr int {s['id']}Picture = {left};")
             if "reach" in s:
-                lines.append(rectangle(s["id"] + "Reach", pixels_of(spec, s["reach"], round, round)))
+                lines.append(rectangle(s["id"] + "Reach", pixels_of(spec, s["reach"], round, round, s.get("plane"))))
         if spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
             lines.append(f"inline constexpr float knobSize = {spec['knob_radius'] / geo.KNOB_RADII[spec['knob_style']]:.4f}f;")
     if "faders" in spec:
@@ -177,9 +178,10 @@ def mockup(spec, folder):
 
 # ---------------------------------------------------------------- amp heads of a certain make, see heads.py
 
-def pixels_of(spec, area, low, high):
+def pixels_of(spec, area, low, high, plane=None):
     """A box in centimetres in rendered pixels, rounded with these functions. The result can be halved twice."""
-    (x, top), (right, bottom) = (geo.amp_to_canvas(spec, *corner, geo.RECESS) for corner in ((area[0], area[3]), (area[2], area[1])))
+    height = 0 if "shape" in spec else geo.RECESS
+    (x, top), (right, bottom) = (geo.plane_to_canvas(spec, plane, *corner, height) for corner in ((area[0], area[3]), (area[2], area[1])))
     return tuple(4 * f(v * geo.OVERSAMPLE / 4) for f, v in ((low, x), (low, top), (high, right), (high, bottom)))
 
 
@@ -188,7 +190,7 @@ def switch_pictures(spec):
     A switch with three positions has two pictures side by side."""
     found, left = [], 0
     for s in spec["switches"]:
-        box = pixels_of(spec, s["area"], math.floor, math.ceil)
+        box = pixels_of(spec, s["area"], math.floor, math.ceil, s.get("plane"))
         found.append((s, box, left))
         left += (box[2] - box[0] + 8) * (2 if s.get("positions") == 3 else 1)
     return found
@@ -237,9 +239,11 @@ def knob_pictures(spec, folder):
 
 
 def head(spec, name, folder, only_mockup):
+    """An amp, or a pedal that is built after a photo."""
     if (folder / "enclosure.png").exists():
-        front, row = with_shadow(folder / "enclosure.png", 0.35), switched(spec, folder)
-        plugin = ROOT / "amps" / name
+        front, row = with_shadow(folder / "enclosure.png", 1.0 if "shape" in spec else 0.35), switched(spec, folder)
+        plugin = ROOT / ("pedals" if "shape" in spec else "amps") / name
+        plugin.mkdir(exist_ok=True)
         if only_mockup:
             canvas = Image.alpha_composite(Image.new("RGBA", front.size, (26, 27, 30, 255)), front)
             for s, box, left in switch_pictures(spec):
@@ -309,6 +313,8 @@ def main():
     if (ROOT / "render" / "cabs" / f"{args.pedal}.json").exists():
         return cab(args.pedal, args.renders)
     spec = json.loads((ROOT / "render" / "pedals" / f"{args.pedal}.json").read_text())
+    if "shape" in spec:
+        return head(spec, args.pedal, args.renders, args.mockup)
 
     has_sprites = (args.renders / "led_on.png").exists()
     if has_sprites:

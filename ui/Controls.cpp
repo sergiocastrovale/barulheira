@@ -125,6 +125,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::round:     return { UiAssets::knob_round_png, UiAssets::knob_round_pngSize };
             case PedalLayout::KnobStyle::metal:     return { UiAssets::knob_metal_png, UiAssets::knob_metal_pngSize };
             case PedalLayout::KnobStyle::midget:    return { UiAssets::knob_midget_png, UiAssets::knob_midget_pngSize };
+            case PedalLayout::KnobStyle::grip:      return { UiAssets::knob_grip_png, UiAssets::knob_grip_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
@@ -219,9 +220,9 @@ PaintedSwitch::PaintedSwitch (const MipImage& artwork, juce::Rectangle<int> from
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
-void PaintedSwitch::paintButton (juce::Graphics& g, bool, bool)
+void PaintedSwitch::paintButton (juce::Graphics& g, bool, bool down)
 {
-    if (getToggleState())
+    if (kind == PedalLayout::Painted::Kind::foot ? down : getToggleState())
         pictures.draw (g, source, inside (*this, place));
 }
 

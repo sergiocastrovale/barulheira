@@ -370,8 +370,8 @@ class Lettering:
 
     FILES = {"narrow": os.path.join(scene.HERE, "..", "ui", "fonts", "BarlowCondensed-SemiBold.ttf"), "wide": "Jost-Bold.ttf", "slanted": "Arimo-MediumItalic.ttf",
              "round script": "Norican-Regular.ttf", "sharp script": "Yesteryear-Regular.ttf", "brush script": "KaushanScript-Regular.ttf",
-             "plain": "Arimo-Bold.ttf", "heavy": "ArchivoBlack-Regular.ttf", "extended": "Michroma-Regular.ttf", "square": "Square-Black.ttf",
-             "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf"}
+             "plain": "Arimo-Bold.ttf", "sans": "Arimo-Medium.ttf", "heavy": "ArchivoBlack-Regular.ttf", "extended": "Michroma-Regular.ttf", "square": "Square-Black.ttf",
+             "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf", "tall": "MedulaOne-Regular.ttf"}
 
     def __init__(self):
         self.loaded = {}
@@ -852,11 +852,14 @@ def make_lights(spec):
 
 def build(spec, out, parts, step=1):
     """parts: "front" renders the amp, "knob" its knob in all positions, "fader" the cap of its sliders."""
+    import boxes
     import parts as kit
 
     m, fonts = make_materials(spec), Lettering()
     m["rocker lit"], m["jewel lit"] = lit_rocker(), lit_jewel(0.4)
-    if spec["style"] == "parts":
+    if "shape" in spec:
+        knobs = boxes.build(spec, m, fonts)
+    elif spec["style"] == "parts":
         knobs = kit.build(spec, m, fonts)
     else:
         knobs = STYLES[spec["style"]](spec, m, fonts)
@@ -864,12 +867,15 @@ def build(spec, out, parts, step=1):
             (make_black_jack if spec["style"] == "marshall" else make_nickel_jack)(m, j["x"], j["y"])
 
     def put(s, state):
-        made = kit.make_switch(m, s, state, fonts)
-        return make_switch(m, s, bool(state)) if made is None else made
+        def make():
+            made = kit.make_switch(m, s, state, fonts)
+            return make_switch(m, s, bool(state)) if made is None else made
+
+        return boxes.on_plane(spec, s.get("plane"), make)
 
     for s in spec.get("dead", []):
         put(s, s.get("on", False))
-    make_lights(spec)
+    (scene.make_lights if "shape" in spec else lambda: make_lights(spec))()
 
     # Every picture shows one state of all switches. In the first they are off, in the second on. In the third are the last
     # position of those with three, and those that would cover others in the second.
@@ -908,7 +914,7 @@ def build(spec, out, parts, step=1):
         pixels = geo.knob_frame(spec)
         for frame in range(0, geo.KNOB_FRAMES, step):
             knob.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - frame / (geo.KNOB_FRAMES - 1)))
-            scene.aim_camera((x, y, TOP + 0.5), (pixels, pixels), tilt)
+            scene.aim_camera((x, y, TOP + geo.KNOB_LIFT), (pixels, pixels), tilt)
             scene.render(os.path.join(out, f"knob_{frame:03d}.png"))
 
     if "fader" in parts:

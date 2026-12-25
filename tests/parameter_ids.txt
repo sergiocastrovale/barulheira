@@ -541,3 +541,7 @@ amp2_orlando_jc_120_low
 amp2_orlando_jc_120_effect
 scene
 transpose
+grito_on
+grito_drive
+grito_tone
+grito_level

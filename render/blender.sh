@@ -10,6 +10,8 @@ mkdir -p "$out"
 for kind in pedals amps cabs; do
     if [ -f "$here/$kind/$name.json" ]; then spec="$here/$kind/$name.json"; break; fi
 done
-script=amp.py; [ "$kind" != pedals ] || script=scene.py
+script=amp.py
+# The pedals of our own look come from scene.py, those that look like a real one from amp.py.
+[ "$kind" != pedals ] || grep -q '"shape"' "$spec" || script=scene.py
 "$BLENDER" -b --factory-startup --python-exit-code 1 -P "$(native "$here/$script")" -- \
     --pedal "$(native "$spec")" --out "$(native "$(realpath "$out")")" "$@"

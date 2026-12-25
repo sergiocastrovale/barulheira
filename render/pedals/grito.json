@@ -1,0 +1,42 @@
+{
+  "class": "Grito",
+  "shape": "profile",
+  "width": 8.15,
+  "height": 14.83,
+  "body": {
+    "line": [[7.58, 0.0], [2.95, 0.0], [2.18, 1.30], [-6.72, 0.0]],
+    "base": 4.0, "corner": 0.42, "soft": 0.24, "crease": 0.14,
+    "color": [0.004, 0.27, 0.115], "roughness": 0.30, "wear": 0.6, "under": [0.16, 0.14, 0.13]
+  },
+  "planes": { "plate": { "y": -6.72, "z": 0.0, "angle": 8.31 } },
+  "print": [0.86, 0.90, 0.84],
+  "knob_style": "grip",
+  "knob_radius": 0.95,
+  "label_font": "sans",
+  "label_size": 0.48,
+  "label_dy": -1.27,
+  "scale": { "kind": "dots", "gap": 0.17, "size": 0.045 },
+  "knobs": [
+    { "id": "drive", "label": "OVERDRIVE", "x": -2.24, "y": 5.76 },
+    { "id": "tone", "label": "TONE", "x": 0.0, "y": 4.03, "label_dy": 1.52 },
+    { "id": "level", "label": "LEVEL", "x": 2.24, "y": 5.76 }
+  ],
+  "switches": [
+    { "id": "on", "kind": "plate", "x": 0.0, "y": -3.70, "plane": "plate", "size": [3.40, 2.68], "color": [0.66, 0.59, 0.53], "area": [-2.0, -5.3, 2.0, -2.0] },
+    { "id": "light", "kind": "led", "x": 0.0, "y": 6.99, "r": 0.20, "color": [1.0, 0.018, 0.010], "area": [-0.75, 6.35, 0.75, 7.50] }
+  ],
+  "front": [
+    { "part": "side_jack", "side": -1, "y": 1.05, "z": -1.0 },
+    { "part": "side_jack", "side": 1, "y": 1.05, "z": -1.0 },
+    { "part": "prints", "plane": "plate",
+      "frames": [{ "box": [-3.55, -6.42, 3.55, 1.57], "radius": 0.20, "width": 0.15,
+                   "gaps": { "left": [[-0.55, 1.28]], "right": [[-0.22, 1.28]], "bottom": [[-1.72, 1.75]] } }],
+      "words": [
+        ["GRITO TUBULAR", 0.0, 0.30, 1.66, { "font": "tall", "stretch": 0.87, "spacing": 1.05, "bold": 0.012 }],
+        ["Overdrive Pro   GT808", 0.0, -0.65, 0.42, { "font": "plain", "stretch": 1.16, "spacing": 1.08 }],
+        ["OUTPUT", -3.55, 0.37, 0.56, { "font": "sans", "turn": -90 }],
+        ["INPUT", 3.55, 0.53, 0.56, { "font": "sans", "turn": 90 }],
+        ["Iberica", 0.0, -6.20, 1.02, { "font": "soft", "slant": 0.28 }]
+      ] }
+  ]
+}

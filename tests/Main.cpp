@@ -3,6 +3,7 @@
 //     (nothing)                every check
 //     GROUP [RATE]             one group, or one group at one sample rate
 //     --screenshot DIR         save the window at several sizes, with different boards
+//     --board PNG PEDAL...     save the window with these pedals on the board, to look at a new one
 //     --compare IN OUT [BOARD ID=VALUE...]
 //                              check a DAW render of IN, made with a new instance, or with this board and
 //                              these parameters (see scripts/win_check.sh)
@@ -42,6 +43,7 @@ void operator delete (void* p, std::size_t) noexcept    { std::free (p); }
 std::vector<TestGroup> apertoTests();
 std::vector<TestGroup> peloTests();
 std::vector<TestGroup> circuitPedalTests();
+std::vector<TestGroup> classicPedalTests();
 std::vector<TestGroup> timePedalTests();
 std::vector<TestGroup> boardTests();
 std::vector<TestGroup> stripTests();
@@ -54,6 +56,7 @@ std::vector<TestGroup> practiceTests();
 std::vector<TestGroup> sceneTests();
 std::vector<TestGroup> midiTests();
 int saveScreenshots (const juce::File& folder, bool onlyApp);
+int saveBoard (const juce::File&, const juce::StringArray& pedals);
 int printPatterns();
 
 namespace
@@ -183,6 +186,9 @@ int main (int argc, char** argv)
     if (args[0] == "--screenshot")
         return saveScreenshots (path (args[1]), args[2] == "app");
 
+    if (args[0] == "--board")
+        return saveBoard (path (args[1]), { args.begin() + 2, args.size() - 2 });
+
     if (args[0] == "--compare")
         return compareRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });
 
@@ -214,7 +220,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), classicPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests() })
     {
         for (const auto& group : groups)
         {

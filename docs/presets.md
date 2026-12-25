@@ -148,6 +148,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Orchestral Metal Bed | symphonic metal | [Solnado 100](amps/solnado_100.md) and [Helena 5150-3](amps/helena_5150_3.md) | [Crista](pedals/crista.md), [Neblina](pedals/neblina.md) |
 | Two Steps Lower | metalcore | [Helena 5150-3](amps/helena_5150_3.md) | Transpose -4, [Crista](pedals/crista.md) |
 | Six Strings Play Seven | djent | [Ervilha 5150](amps/ervilha_5150.md) | Transpose -5, [Crista](pedals/crista.md) |
+| Tightened Screws | metal | [Ervilha 5150](amps/ervilha_5150.md) | [Grito](pedals/grito.md) |
 
 ## Lead
 
@@ -179,6 +180,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Horn Section Solo | afrobeat | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md), [Espiral](pedals/espiral.md) |
 | Funk Lead | funk | [Bom Silva](amps/bom_silva.md) | [Aperto](pedals/aperto.md), [Quimera](pedals/quimera.md), [Espiral](pedals/espiral.md) |
 | Prog Ballad Solo | progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Flood Warning | texas blues | [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
 
 ## Ambient
 

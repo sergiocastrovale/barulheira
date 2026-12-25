@@ -96,6 +96,7 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 ### Add a pedal
 
 1. Describe the panel in `render/pedals/<name>.json`: size, finish, knobs, toggles, sliders, footswitches. There are four sizes, all equally high: `slim` for one column of knobs, `normal` for two columns or a triangle, `wide` for three or four, and `widest`, as wide as a wide and a slim one, for more. Keep switches out of the rows of knobs.
+   A pedal that looks like a certain real one has a `"shape"` instead of a size, and everything on it is measured on photos: `render/pedals/grito.json` is an example, and `render/boxes.py` has the shapes, materials and knobs. It also has its own pictures of foot switch and light. Put a `--mockup` of it beside the photo before you call it done. The photos stay out of the repo, and the pages they are from go into the sources.
 2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches, sliders and lights already exist in `ui/assets`.
 3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.

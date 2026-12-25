@@ -54,16 +54,22 @@ def pictures_of(spec):
 
 
 # Radius of the knobs of heads, as they are rendered. An amp may show them larger or smaller.
-KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "round": 0.68, "metal": 0.74, "midget": 0.60}
+KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "round": 0.68, "metal": 0.74, "midget": 0.60,
+              "grip": 0.95}
+KNOB_LIFT = 0.5                  # what the middle of the picture of a knob is above the panel
+TALL_KNOBS = {"grip"}            # of pedals. Their pictures need more room
 
 
 def knob_frame(spec):
     """Size of the picture of the knob of a head, in rendered pixels. Can be halved twice."""
-    return 8 * math.ceil(spec["knob_radius"] * 2.3 * PX_PER_CM * OVERSAMPLE / 8)
+    room = 3.0 if spec["knob_style"] in TALL_KNOBS else 2.3
+    return 8 * math.ceil(spec["knob_radius"] * room * PX_PER_CM * OVERSAMPLE / 8)
 
 
 def amp_canvas(spec):
-    """Artwork of an amp or a cabinet, in UI pixels."""
+    """Artwork of an amp or a cabinet, in UI pixels. Or of a pedal that is built after a photo: those are all equally high."""
+    if "shape" in spec:
+        return (round(spec["width"] * PX_PER_CM) + 2 * MARGIN, CANVAS_HEIGHT)
     return (round(spec["width"] * PX_PER_CM) + 2 * AMP_MARGIN, round(spec["height"] * PX_PER_CM) + 2 * AMP_MARGIN)
 
 
@@ -71,4 +77,15 @@ def amp_to_canvas(spec, x, y, height):
     """Where a point above the panel appears, in UI pixels from the top left."""
     width, tall = amp_canvas(spec)
     tilt = tilt_of(spec)
+    if "shape" in spec:
+        height += RECESS            # the camera looks at the surface under the knobs
     return (width / 2 + x * PX_PER_CM, tall / 2 - (y * math.cos(tilt) + (height - RECESS) * math.sin(tilt)) * PX_PER_CM)
+
+
+def plane_to_canvas(spec, plane, x, y, height):
+    """The same for a point on one of the sloped planes of a pedal."""
+    if plane:
+        p = spec["planes"][plane]
+        a, along = math.radians(p["angle"]), y - p["y"]
+        y, height = p["y"] + along * math.cos(a) - height * math.sin(a), p["z"] + along * math.sin(a) + height * math.cos(a)
+    return amp_to_canvas(spec, x, y, height)

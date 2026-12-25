@@ -9,6 +9,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+import boxes
 import geometry as geo
 import heads
 import scene
@@ -271,16 +272,21 @@ def piping(p, spec, m, fonts):
 
 
 def frame_line(box, radius, width, gaps=()):
-    """The outline of a box as print. gaps: [from, to] on its upper edge, for a word."""
+    """The outline of a box as print. gaps: [from, to] on its upper edge, for a word. Or the same by the name of the edge."""
     outer, inner = (ring(box, [radius] * 4, grow, steps=8) for grow in (-width / 2, width / 2))
-    found = []
+    found, middle = [], ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
+    gaps = gaps if isinstance(gaps, dict) else {"top": gaps}
     for i in range(len(outer)):
         j = (i + 1) % len(outer)
         if math.dist(outer[i], outer[j]) < 1e-6:
             continue
-        if gaps and abs(outer[i][1] - outer[j][1]) < 1e-6 and outer[i][1] > box[3]:
-            edges = [outer[j][0]] + [x for gap in sorted(gaps) for x in gap] + [outer[i][0]]
-            found += [line(a, box[3], b, box[3], width) for a, b in zip(edges[::2], edges[1::2])]
+        level, sheer = (abs(outer[i][k] - outer[j][k]) < 1e-6 for k in (1, 0))
+        side = ("top" if outer[i][1] > middle[1] else "bottom") if level else ("right" if outer[i][0] > middle[0] else "left") if sheer else None
+        if gaps.get(side):
+            along, at = (0, {"top": box[3], "bottom": box[1]}[side]) if level else (1, {"right": box[2], "left": box[0]}[side])
+            ends = sorted((outer[i][along], outer[j][along]))
+            edges = [ends[0]] + [v for gap in sorted(gaps[side]) for v in gap] + [ends[1]]
+            found += [line(a, at, b, at, width) if level else line(at, a, at, b, width) for a, b in zip(edges[::2], edges[1::2])]
         else:
             found.append([outer[i], outer[j], inner[j], inner[i]])
     return found
@@ -299,7 +305,7 @@ def prints(p, spec, m, fonts):
         color = paint(more["color"], 0.45) if "color" in more else mat
         ob = write(text, fonts[more.get("font", p.get("font", "narrow"))], size, x, y, color, more.get("spacing", 1.02), more.get("align", "CENTER"), TOP + z + 0.001)
         ob.scale.x = more.get("stretch", 1.0)
-        ob.data.shear = more.get("slant", 0.0)
+        ob.data.shear, ob.data.offset = more.get("slant", 0.0), more.get("bold", 0.0)
         ob.rotation_euler.z = math.radians(more.get("turn", 0.0))
 
 
@@ -496,6 +502,8 @@ def make_knob(m, style, x, y, r, fonts, turn=0.5):
         return make_pointer_knob(m, x, y, r, m["fluted"], m["white"], turn)
     if style == "cream":
         return make_pointer_knob(m, x, y, r, paint((0.78, 0.70, 0.52), 0.34, 0.0, 0.3), m["hole"], turn)
+    if style in boxes.KNOBS:
+        return boxes.KNOBS[style](m, x, y, r, turn=turn)
     return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob}[style](m, x, y, r, turn)
 
 
@@ -552,6 +560,8 @@ def make_hanging_plug(m, x, y, s):
 def make_switch(m, s, on, fonts):
     """on: whether it is on, or which of three positions it has."""
     kind, x, y = s["kind"], s["x"], s["y"]
+    if kind in boxes.SWITCHES:
+        return [boxes.SWITCHES[kind](m, s, on)]
     color = s.get("color", (1.0, 0.018, 0.010))
     if kind == "toggle":
         up = -1 if s.get("flip") else 1
@@ -583,7 +593,7 @@ def make_switch(m, s, on, fonts):
 def make_dial(spec, k, m, fonts):
     """The scale around a knob: numbers, ticks or dots."""
     scale = {**spec.get("scale", {}), **k.get("scale", {})}
-    kind, r, x, y = scale.get("kind", "none"), spec["knob_radius"], k["x"], k.get("y", spec["knob_y"])
+    kind, r, x, y = scale.get("kind", "none"), spec["knob_radius"], k["x"], k.get("y", spec.get("knob_y"))
     if kind == "none":
         return
     mat, shapes = m["print"], []
@@ -610,9 +620,14 @@ def build(spec, m, fonts):
         make_corners(spec, m)
     for p in spec["front"]:
         PARTS[p["part"]](p, spec, m, fonts)
+    return furnish(spec, m, fonts)
+
+
+def furnish(spec, m, fonts):
+    """Everything that is on every front: knobs with their print, jacks and the slots of sliders."""
     for k in spec["knobs"]:
         if k.get("label"):
-            write(k["label"], fonts[spec.get("label_font", "narrow")], spec["label_size"], k["x"], k.get("y", spec["knob_y"]) + k.get("label_dy", spec["label_dy"]), m["print"], 1.02, z=TOP + 0.013)
+            write(k["label"], fonts[spec.get("label_font", "narrow")], spec["label_size"], k["x"], k.get("y", spec.get("knob_y")) + k.get("label_dy", spec["label_dy"]), m["print"], 1.02, z=TOP + 0.013)
         make_dial(spec, k, m, fonts)
     for j in spec.get("jacks", []):
         if j.get("black"):
@@ -622,7 +637,7 @@ def build(spec, m, fonts):
     for f in spec.get("faders", []):
         slot = spec["fader_travel"] / 2 + 0.16
         block("Slot", m["hole"], (f["x"] - 0.085, f["y"] - slot, f["x"] + 0.085, f["y"] + slot), TOP - 0.02, TOP + 0.012, 0.03, 0.004)
-    return [make_knob(m, spec["knob_style"], k["x"], k.get("y", spec["knob_y"]), spec["knob_radius"], fonts) for k in spec["knobs"]]
+    return [make_knob(m, spec["knob_style"], k["x"], k.get("y", spec.get("knob_y")), spec["knob_radius"], fonts) for k in spec["knobs"]]
 
 
 def make_fader(m, x, y):

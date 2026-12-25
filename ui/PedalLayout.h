@@ -44,15 +44,16 @@ struct PedalLayout
         float travel;                       // of the cap, from the bottom to the top
     };
 
-    /** A switch or a light that looks like the one on a real amp. The enclosure shows it switched off, and a picture of the same
+    /** A switch or a light that looks like the one on a real pedal or amp. The enclosure shows it switched off, and a picture of the same
         place shows it switched on. */
     struct Painted
     {
         /** A button whose parameter has three choices is a lever with three positions, and the enclosure shows it at the first.
             Its other two pictures are beside each other. A rotary is the same, but it turns from left to right.
             jacks: two, one above the other. The cable is in the upper one when off, and in the lower one when on.
-            A light shows whether its control is on, and is dark while the amp is off. */
-        enum class Kind { button, rotary, jacks, light };
+            A light shows whether its control is on, and is dark while the pedal or amp is off.
+            foot: comes back up by itself, so its picture only shows while it is held down. */
+        enum class Kind { button, rotary, jacks, light, foot };
 
         struct Value
         {
@@ -73,7 +74,7 @@ struct PedalLayout
     };
 
     /** The knobs of the pedals, or those of a certain make of amp. */
-    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget };
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip };
 
     /** A light that no switch belongs to, like a meter. */
     struct Light
@@ -84,7 +85,7 @@ struct PedalLayout
 
     juce::Image enclosure;                  // rendered at twice this size. Its width depends on the size of the pedal
     std::vector<Knob> knobs;
-    std::vector<Footswitch> footswitches;
+    std::vector<Footswitch> footswitches {};
     std::vector<Toggle> toggles {};
     std::vector<Light> lights {};
 

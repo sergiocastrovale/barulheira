@@ -60,53 +60,6 @@ const Subject dezena { "dezena",
                          { "hz8000", 12.0f }, { "hz16000", 12.0f }, { "volume", 12.0f }, { "gain", 12.0f } },
                        { { 440.0, -70.0 }, { 1318.5, -55.0 }, { 2637.0, -45.0 } }, 8.0 };
 
-void aliasing (const Subject& s, double rate)
-{
-    for (const auto& [hz, limit] : s.aliasing)
-    {
-        const auto measured = spectrum (s.id, rate, hz, -12.0, s.loudest, s.parts).restDb;
-        const auto where = "aliasing of " + s.id + " at " + juce::String (rate) + ", " + juce::String (hz) + " Hz: " + juce::String (measured, 1) + " dB";
-        std::cout << where << std::endl;
-        check (measured < limit, where);
-    }
-}
-
-void checksFor (const Subject& s, double rate)
-{
-    aliasing (s, rate);
-    separateSides (s, rate);
-    delay (s, rate);
-    quietSwitches (s, rate);
-    turningKnobs (s, rate);
-    silence (s.id, rate, s.loudest);
-    robustness (s.id, rate, s.loudest);
-    blockSizeIndependence (s.id, rate, s.typical, 1.0e-6);
-}
-
-//==============================================================================
-/** Level of the fundamental, or of a harmonic, of a quiet tone. */
-struct Listener
-{
-    const Subject& subject;
-    double rate;
-
-    double level (const Settings& changes, double hz, double peakDb = -50.0, size_t harmonic = 0) const
-    {
-        return spectrum (subject.id, rate, hz, peakDb, with (subject.typical, changes)).harmonicDb[harmonic];
-    }
-
-    /** How much more of a tone is left when a control goes from fully left to fully right. */
-    double range (const juce::String& control, double hz, const Settings& others = {}) const
-    {
-        return level (with (others, { { control, 100.0f } }), hz) - level (with (others, { { control, 0.0f } }), hz);
-    }
-
-    void between (double value, double low, double high, const juce::String& what) const
-    {
-        check (value >= low && value <= high, subject.id + ": " + what + " " + juce::String (value, 1) + " dB, expected " + juce::String (low) + " to " + juce::String (high) + ", at " + juce::String (rate));
-    }
-};
-
 void cristaChecks (double rate)
 {
     checksFor (crista, rate);
@@ -318,11 +271,6 @@ void brutoCircuit (double)
                                                   { "bass",   { 0.3, 0.0, 0.7, 0.3, 0.3, 0.6, 0.5 }, -48.0 } });
 }
 
-void cost (const Subject& s)
-{
-    processingCost (s.id, s.id, s.typical, s.costLimit);
-    processingCost (s.id, s.id + " at its loudest", s.loudest, s.costLimit);
-}
 }
 
 std::vector<TestGroup> circuitPedalTests()
