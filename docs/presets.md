@@ -48,6 +48,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Ballad Room | ballad | [Bom Silva](amps/bom_silva.md) and [Feiticeiro 002](amps/feiticeiro_002.md) | [Neblina](pedals/neblina.md) |
 | Before The Storm | metal | [Helena 5150-3](amps/helena_5150_3.md) | [Aperto](pedals/aperto.md), [Turbina](pedals/turbina.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Capo On Five | indie, folk | [Voz 30](amps/voz_30.md) | Transpose +5, [Aperto](pedals/aperto.md) |
+| Tiny Wing | 1967 rhythm and lead | [Fenda Dupla](amps/fenda_dupla.md) | [Careta](pedals/careta.md), [Neblina](pedals/neblina.md) |
 
 ## Dirty
 
@@ -82,6 +83,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Split Personality | indie rock | [Voz 30](amps/voz_30.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Desert Highway | desert rock | [Sem Igual 30](amps/sem_igual_30.md) | [Ferrugem](pedals/ferrugem.md) |
 | Smells Like Rain | grunge | [Fenda Dupla](amps/fenda_dupla.md) | [Brasa](pedals/brasa.md) |
+| Band of Travellers | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md) |
 
 ## Rhythm
 

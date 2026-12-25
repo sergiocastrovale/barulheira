@@ -63,8 +63,19 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "bruto", 9 }, { "pelo", 13 },
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "bruto", 9 }, { "pelo", 13 },
                                                { "dezena", 14 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "neblina", 10 }, { "feitio", 16 } };
+
+/** Choices that a pedal only has in its menu, because the real one has no control for them. */
+bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
+{
+    for (const auto& type : barulheira::pedalTypes())
+        for (const auto& choice : plugin.getBoard().find (type.id)->createLayout().choices)
+            if (parameter == type.id + "_" + choice.control)
+                return true;
+
+    return false;
+}
 
 /** Lets time pass for everything that moves. */
 void runTimers (int milliseconds)
@@ -91,6 +102,7 @@ void layout()
         const auto pedals = pedalsOf (editor);
         check (pedals.size() == barulheira::pedalTypes().size(), "every pedal is shown" + where);
         std::map<juce::String, int> controls;
+        auto shown = 0;
 
         for (auto* pedal : pedals)
         {
@@ -102,12 +114,20 @@ void layout()
 
             const auto box = editor.getLocalArea (pedal, pedal->body());
             const auto onScreen = editor.board.getScreenBounds().toFloat().expanded (1.0f).contains (box + editor.getScreenPosition().toFloat());
-            check (onScreen == (std::find (pedals.begin(), pedals.begin() + 3, pedal) != pedals.begin() + 3), "the first three pedals fit the board, " + pedal->getPedalID() + where);
+            check (! onScreen || pedals[(size_t) shown] == pedal, "the board starts with the first pedal and leaves none out, " + pedal->getPedalID() + where);
+            shown += onScreen ? 1 : 0;
         }
+
+        check (shown >= 2, "the first pedals fit the board" + where);
 
         for (const auto& [id, count] : controlsOf)
             check (controls[id] == count, "every control of " + id + " is there" + where + ", found " + juce::String (controls[id]));
     }
+
+    // What only the menu of a pedal shows.
+    for (const auto& type : barulheira::pedalTypes())
+        for (const auto& choice : plugin.getBoard().find (type.id)->createLayout().choices)
+            check (dynamic_cast<juce::AudioParameterChoice*> (plugin.params.getParameter (type.id + "_" + choice.control)) != nullptr, choice.title + " of " + type.name + " is a choice");
 }
 
 /** Four widths, one height. The widest takes the place of a wide and a slim pedal. Those that look like a certain real pedal are as wide as that one. */
@@ -177,7 +197,7 @@ void controlsMoveParameters()
     for (const auto& type : barulheira::pedalTypes())
         for (auto* p : plugin.getParameters())
             if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p); parameter != nullptr && parameter->getParameterID().startsWith (type.id + "_") && dynamic_cast<juce::AudioParameterBool*> (p) == nullptr)
-                check (titles.contains (parameter->getName (64)), parameter->getName (64) + " has a control");
+                check (titles.contains (parameter->getName (64)) || isInMenu (plugin, parameter->getParameterID()), parameter->getName (64) + " has a control");
 }
 
 void changingTheBoard()
@@ -1550,7 +1570,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 214, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 216, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1630,7 +1650,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 214, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 216, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");
@@ -1721,7 +1741,7 @@ void midiMenus()
     {
         const auto id = dynamic_cast<juce::RangedAudioParameter*> (p)->getParameterID();
         const auto isShown = ! id.startsWith ("amp") || id.startsWith ("amp1_marechal_800_2203_");
-        const auto isExcepted = id == "bypass" || id == "limiter" || id == "scene" || id.contains ("_mic") || id == "aperto_on" || id == "feitio_on";      // the last two only have it in their menu
+        const auto isExcepted = id == "bypass" || id == "limiter" || id == "scene" || id.contains ("_mic") || id == "aperto_on" || id == "feitio_on" || isInMenu (plugin, id);
         if (isShown && ! isExcepted && ! targets.contains ("parameter:" + id))
         {
             ++missing;

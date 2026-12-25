@@ -19,7 +19,7 @@ struct PedalLayout
     static constexpr auto powerControl = "power";
 
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
-    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg };
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat };
 
     struct Knob
     {
@@ -78,6 +78,12 @@ struct PedalLayout
         juce::Rectangle<float> reach {};
     };
 
+    /** A choice that the real unit does not have on its front, like between two versions of it. It is in the menu of the pedal. */
+    struct Choice
+    {
+        juce::String control, title;
+    };
+
     /** A light that no switch belongs to, like a meter. */
     struct Light
     {
@@ -98,6 +104,7 @@ struct PedalLayout
     juce::Image pictures {};                // of everything below, switched on, in a row
     std::vector<Painted> painted {};
     float knobSize = 1.0f;                  // of the knobs, compared to their pictures
+    std::vector<Choice> choices {};
 
     /** Black, or with a light in the cap that is on while the pedal is. */
     enum class FaderStyle { plain, lit } faderStyle = FaderStyle::plain;

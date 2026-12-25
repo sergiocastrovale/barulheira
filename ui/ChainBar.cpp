@@ -59,6 +59,20 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
     });
     addMidiItems (menu, plugin, MidiControl::parameterTarget (id + "_on"));
 
+    if (auto* pedal = plugin.getBoard().find (id))
+    {
+        for (const auto& choice : pedal->createLayout().choices)
+        {
+            auto& parameter = *dynamic_cast<juce::AudioParameterChoice*> (plugin.params.getParameter (id + "_" + choice.control));
+            juce::PopupMenu names;
+
+            for (int i = 0; i < parameter.choices.size(); ++i)
+                names.addItem (parameter.choices[i], true, i == parameter.getIndex(), [&parameter, i] { turn (parameter, parameter.convertTo0to1 ((float) i)); });
+
+            menu.addSubMenu (choice.title, names);
+        }
+    }
+
     if (inTheRow)
     {
         menu.addItem ("Move left",  at > 0,                false, [move] { move (-1); });

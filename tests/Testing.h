@@ -281,9 +281,18 @@ inline void robustness (const juce::String& pedal, double rate, const Settings& 
     broken.setSample (0, 100, std::numeric_limits<float>::quiet_NaN());
     broken.setSample (1, 101, std::numeric_limits<float>::infinity());
     rig.run (broken);
-    auto after = noise (2, (int) (0.1 * rate), 0.5f);      // the capacitors of a real circuit need a while after a hundred volts
-    rig.run (after);
-    check (finite (broken) && finite (after) && after.getMagnitude (0, after.getNumSamples()) > 0.01f, "recovers after NaN and infinity input");
+    check (finite (broken), "finite output from NaN and infinity input");
+
+    // The capacitors of a real circuit need a while after a hundred volts. Those of a Fuzz Face, 0.8 seconds.
+    auto isBack = false;
+    for (int tenths = 0; tenths < 15 && ! isBack; ++tenths)
+    {
+        auto after = noise (2, (int) (0.1 * rate), 0.5f);
+        rig.run (after);
+        check (finite (after), "finite output after NaN and infinity input");
+        isBack = after.getMagnitude (0, after.getNumSamples()) > 0.01f;
+    }
+    check (isBack, "recovers after NaN and infinity input");
 }
 
 /** Silence must stay silent. settings: the most gain there is. */

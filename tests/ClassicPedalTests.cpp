@@ -3,12 +3,14 @@
 #include "CircuitTesting.h"
 
 #include "BrasaCircuit.h"
+#include "CaretaCircuit.h"
 #include "GritoCircuit.h"
 #include "SerraCircuit.h"
 
 namespace
 {
 using barulheira::BrasaCircuit;
+using barulheira::CaretaCircuit;
 using barulheira::GritoCircuit;
 using barulheira::SerraCircuit;
 
@@ -93,6 +95,44 @@ void serraCircuit (double)
     circuitAgainstSpice<SerraCircuit> ("serra", { { "guitar", { 0.5, 0.5, 0.6, 0.5 }, -56.0 }, { "full",  { 1.0, 1.0, 1.0, 1.0 }, -44.0 }, { "low",  { 0.3, 0.7, 0.7, 0.0 }, -55.0 },
                                                   { "quiet",  { 0.7, 0.2, 0.5, 0.8 }, -59.0 }, { "bass",  { 0.8, 0.0, 0.6, 0.3 }, -55.0 } });
 }
+
+//==============================================================================
+const Subject careta { "careta",
+                       { { "volume", 90.0f }, { "fuzz", 80.0f } },
+                       { { "volume", 100.0f }, { "fuzz", 100.0f } },
+                       { { 440.0, -78.0 }, { 1318.5, -70.0 }, { 2637.0, -62.0 } }, 9.0, 1, -40.0 };
+const Subject caretaGermanium { "careta",
+                       { { "volume", 90.0f }, { "fuzz", 80.0f }, { "version", 1.0f } },
+                       { { "volume", 100.0f }, { "fuzz", 100.0f }, { "version", 1.0f } },
+                       { { 440.0, -90.0 }, { 1318.5, -95.0 }, { 2637.0, -90.0 } }, 11.0, 1, -60.0 };
+
+void caretaChecks (double rate)
+{
+    checksFor (careta, rate);
+    checksFor (caretaGermanium, rate);
+    const Listener ears { careta, rate };
+
+    enum Source { guitar, volume8, volume6, pedal };
+    const auto level = [&] (int version, int source, float fuzz, double hz)
+    {
+        return ears.level ({ { "version", (float) version }, { "source", (float) source }, { "fuzz", fuzz } }, hz, -110.0);
+    };
+    // Known: the pedal loads the guitar so much that something else in front of it makes it bright and loud.
+    ears.between (level (1, pedal, 100.0f, 3000.0) - level (1, guitar, 100.0f, 3000.0), 18.0, 27.0, "a pedal in front brightens it by");
+    ears.between (level (1, pedal, 100.0f, 200.0) - level (1, guitar, 100.0f, 200.0), 6.0, 11.0, "and lifts the lows by");
+    // Germanium is dark, silicon is not.
+    ears.between (level (0, guitar, 100.0f, 3000.0) - level (1, guitar, 100.0f, 3000.0), 18.0, 27.0, "silicon has more highs");
+    ears.between (level (1, guitar, 100.0f, 400.0) - level (1, volume6, 100.0f, 400.0), 20.0, 30.0, "the volume of the guitar cleans it up");
+    ears.between (level (0, guitar, 100.0f, 1000.0) - level (0, guitar, 0.0f, 1000.0), 35.0, 43.0, "Fuzz adds");
+}
+
+void caretaCircuit (double)
+{
+    using C = CaretaCircuit;
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<C> ("careta", { { "silicon", { 1.0, 1.0, C::silicon, G::guitar }, -41.0 }, { "pedal", { 0.7, 0.3, C::silicon, G::pedal }, -58.0 }, { "germanium", { 1.0, 1.0, C::germanium, G::guitar }, -55.0 },
+                                        { "half", { 0.6, 0.5, C::germanium, G::guitar }, -68.0 }, { "clean", { 1.0, 1.0, C::germanium, G::volume6 }, -53.0 }, { "quiet", { 0.8, 0.9, C::germanium, G::guitar }, -64.0 } });
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -101,5 +141,6 @@ std::vector<TestGroup> classicPedalTests()
 
     return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } },
              { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } },
-             { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } } };
+             { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } },
+             { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } } };
 }

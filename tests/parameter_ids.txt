@@ -554,3 +554,8 @@ serra_level
 serra_low
 serra_high
 serra_dist
+careta_on
+careta_volume
+careta_fuzz
+careta_version
+careta_source

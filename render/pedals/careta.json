@@ -1,0 +1,36 @@
+{
+  "class": "Careta",
+  "shape": "round",
+  "width": 14.83,
+  "height": 14.83,
+  "body": {
+    "radius": 7.415, "bulge": 15.4, "deck": 5.55, "step": [31.0, 5.25], "base": 2.75, "soft": 0.26,
+    "color": [0.075, 0.205, 0.255], "dimples": 8.0, "wear": 0.36, "under": [0.46, 0.44, 0.42],
+    "patches": [[4.75, -0.6, 1.5, 0.30], [4.6, -2.0, 0.9, 0.22], [2.05, 0.50, 0.5, 0.35], [-2.2, -0.2, 0.45, 0.3], [0.0, 5.35, 0.9, 0.12]]
+  },
+  "print": [0.92, 0.94, 0.62],
+  "knob_style": "hat",
+  "knob_radius": 1.16,
+  "label_font": "plain",
+  "label_size": 0.5,
+  "label_dy": -1.9,
+  "knobs": [
+    { "id": "volume", "label": "", "x": -4.13, "y": 3.74 },
+    { "id": "fuzz", "label": "", "x": 4.00, "y": 3.84 }
+  ],
+  "switches": [
+    { "id": "on", "kind": "stomp", "x": 0.10, "y": -3.40, "z": 0.86, "r": 0.52, "area": [-1.0, -4.5, 1.2, -2.0] }
+  ],
+  "front": [
+    { "part": "arcs", "words": [
+      ["FUZZ CARETA", 0.10, -2.17, 5.02, 0.6, 1.38, { "font": "hand", "bold": 0.016, "spacing": 0.96, "stretch": 0.96 }],
+      ["VOLUME", -4.13, 3.74, -1.72, -17.0, 0.60, { "font": "plain" }],
+      ["FUZZ", 4.00, 3.84, -1.72, 22.0, 0.60, { "font": "plain" }],
+      ["IN", 0.0, 0.0, 6.90, -23.9, 0.66, { "font": "plain" }],
+      ["OUT", 0.0, 0.0, 6.90, 17.8, 0.66, { "font": "plain" }]
+    ] },
+    { "part": "foot_rubber", "pitch": 0.25, "thick": 0.20, "tip": [0.30, 1.02], "corner": [4.10, -5.62], "bottom": [-7.34, 5.2],
+      "slot": { "middle": [0.10, 0.40], "radius": 6.03, "wide": 0.60, "half": 29.0, "color": [0.80, 0.84, 0.72],
+                "text": "LISBOA–ÁRBITRO·PORTUGAL", "size": 0.405, "dy": 0.0, "more": { "font": "plain", "spacing": 1.03 } } }
+  ]
+}

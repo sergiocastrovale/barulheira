@@ -330,7 +330,35 @@ def make_peg_knob(m, x, y, r, turn=0.5):
     return root
 
 
-KNOBS = {"peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
+def make_hat_knob(m, x, y, r, turn=0.5):
+    """Black, with a wide flat foot, fluted, and with a hollow in its top. It stands on a slope, so it leans away from the player.
+    The foot has a white dot. The one on the rim of its top is not on the real knob: from here one could not see the other."""
+    root = scene.empty("Knob", (x, y, TOP))
+    root.rotation_mode, root.rotation_euler.x = "ZYX", math.radians(-12)
+    gloss = material("Bakelite", Base_Color=rgba((0.010, 0.010, 0.011)), Roughness=0.30, Specular_IOR_Level=0.4, Coat_Weight=0.2, Coat_Roughness=0.08)[0]
+    neck, top = 0.735 * r, 1.42
+    body = [(0.93 * r, 0.16), (r, 0.22), (r, 0.30), (0.97 * r, 0.34), (0.75 * r, 0.40), (neck, 0.44), (neck, 0.50)]
+    walls = [(neck - 0.045 * r * i / 4, 0.50 + (top - 0.62) * i / 4) for i in range(1, 5)]
+    rim = 0.69 * r
+    rest = [(rim, top - 0.05), (rim - 0.02, top - 0.01), (rim - 0.05, top), (rim - 0.10, top), (rim - 0.13, top - 0.02), (rim - 0.14, top - 0.07), (rim - 0.17, top - 0.09), (0.0, top - 0.07)]
+
+    def flutes(angle, i):
+        if len(body) - 1 < i <= len(body) + 3 or i == len(body) + 4:
+            return 1.0 - 0.06 * max(0.0, math.cos(26 * angle)) ** 0.7
+        return 1.0
+
+    disc("Body", body + walls + rest, gloss, root, shape=flutes, segments=624)
+    dot = scene.empty("Mark", (0, 0, 0))
+    dot.parent = root
+    disc("Mark", [(0.062, 0.0), (0.0, 0.004)], m["white"], root, 0.0, 0.90 * r)
+    disc("Mark", [(0.050, 0.0), (0.0, 0.004)], m["white"], root, 0.0, rim - 0.075)
+    for ob, z in zip([o for o in root.children if o.name.startswith("Mark") and o.type == "MESH"], (0.36, top + 0.003)):
+        ob.location.z = z
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+KNOBS = {"hat": make_hat_knob, "peg": make_peg_knob, "grip": make_grip_knob, "flange": make_flange_knob, "ribbed": make_ribbed_knob}
 
 
 def make_plate_switch(m, s, down):
@@ -417,3 +445,10 @@ def build(spec, m, fonts):
         make = PARTS.get(p["part"]) or kit.PARTS[p["part"]]
         on_plane(spec, p.get("plane"), lambda: make(p, spec, m, fonts))
     return kit.furnish(spec, m, fonts)
+
+
+import dome                                             # needs what is defined above
+
+SHAPES |= dome.SHAPES
+PARTS |= dome.PARTS
+SWITCHES |= dome.SWITCHES

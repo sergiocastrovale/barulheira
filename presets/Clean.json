@@ -99,6 +99,9 @@
           "values": { "aperto_in": 46, "aperto_dry": 15, "aperto_bass": -1.5, "aperto_treble": 2, "amp1_helena_5150_3_channel": 0, "amp1_helena_5150_3_gain1": 36, "amp1_helena_5150_3_low1": 48, "amp1_helena_5150_3_middle1": 48, "amp1_helena_5150_3_high1": 60, "amp1_helena_5150_3_volume1": 52, "amp1_mic": 2, "amp1_lowcut": 80, "turbina_on": 1, "turbina_rate": 18, "turbina_regen": 22, "saudade_on": 1, "saudade_delay": 66, "saudade_blend": 24, "saudade_feedback": 38, "neblina_on": 1, "neblina_decay": 60, "neblina_mix": 46, "gate_on": 1, "gate": -66, "doubler_on": 1, "doubler": 16, "output": -3 } },
         { "name": "Capo On Five", "genre": "indie, folk", "board": "aperto,amps",
           "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
-          "values": { "transpose": 5, "aperto_in": 34, "aperto_dry": 35, "amp1_voz_30_volume": 34, "amp1_voz_30_treble": 56, "amp1_voz_30_cut": 35, "amp1_lowcut": 90, "output": 4 } }
+          "values": { "transpose": 5, "aperto_in": 34, "aperto_dry": 35, "amp1_voz_30_volume": 34, "amp1_voz_30_treble": 56, "amp1_voz_30_cut": 35, "amp1_lowcut": 90, "output": 4 } },
+        { "name": "Tiny Wing", "genre": "1967 rhythm and lead", "board": "careta,amps,neblina",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "careta_on": 1, "careta_volume": 100, "careta_fuzz": 100, "careta_version": 1, "careta_source": 2, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_treble": 62, "amp1_fenda_dupla_middle": 45, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "gate_on": 1, "gate": -62, "output": 3.5 } }
     ]
 }

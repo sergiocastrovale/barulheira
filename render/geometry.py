@@ -55,9 +55,9 @@ def pictures_of(spec):
 
 # Radius of the knobs of heads, as they are rendered. An amp may show them larger or smaller.
 KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "round": 0.68, "metal": 0.74, "midget": 0.60,
-              "grip": 0.95, "flange": 1.08, "ribbed": 0.80, "peg": 0.76}
+              "grip": 0.95, "flange": 1.08, "ribbed": 0.80, "peg": 0.76, "hat": 1.16}
 KNOB_LIFT = 0.5                  # what the middle of the picture of a knob is above the panel
-TALL_KNOBS = {"grip", "flange", "ribbed", "peg"}            # of pedals. Their pictures need more room
+TALL_KNOBS = {"grip", "flange", "ribbed", "peg", "hat"}            # of pedals. Their pictures need more room
 
 
 def knob_of(spec, k):

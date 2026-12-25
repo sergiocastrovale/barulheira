@@ -4,6 +4,7 @@
 #include "Aperto.h"
 #include "Brasa.h"
 #include "Bruto.h"
+#include "Careta.h"
 #include "Crista.h"
 #include "Dezena.h"
 #include "Enxame.h"
@@ -27,6 +28,7 @@ std::vector<PedalType> everyPedal();
 std::vector<PedalType> everyPedal()
 {
     return { Aperto::type(),
+             Careta::type(),
              Abismo::type(),
              Crista::type(),
              Grito::type(),

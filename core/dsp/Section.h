@@ -384,6 +384,35 @@ struct Bjt
     JunctionLimit junction;
 };
 
+/** The charge that a junction holds, for transistors so slow that it can be heard. Port: the voltage across the junction,
+    from p to n, and as current the charge, a million times. A coil turns that into the current that brings the charge. */
+struct JunctionCharge
+{
+    static constexpr size_t ports = 1;
+    static constexpr double perCoulomb = 1.0e6;
+
+    /** farads at zero volts, and the voltage that is built into the junction. transit: seconds that the current of the
+        open junction stays inside. saturation: of that current. */
+    JunctionCharge (double farads, double builtIn, double transit, double saturation)
+        : c0 (farads * perCoulomb), volts (builtIn), stored (transit * saturation * perCoulomb), junction (1.0, saturation) {}
+
+    void evaluate (const Pair* v, Slopes<1>& s) const
+    {
+        // An abrupt junction. Its formula ends at the built-in voltage, so from half of that on it goes straight, as in SPICE.
+        const auto knee = 0.5 * volts, atKnee = std::sqrt (2.0) * c0;
+        const auto below = min (v[0], Pair (knee)), above = max (v[0] - Pair (knee), Pair (0.0));
+        const auto root = sqrt (Pair (1.0) - below * Pair (1.0 / volts));
+        const auto open = junctionExp (v[0] * Pair (1.0 / thermalVoltage)) * Pair (stored);
+        s.current[0] = (Pair (1.0) - root) * Pair (2.0 * volts * c0) + above * (Pair (atKnee) + above * Pair (0.5 * atKnee / volts)) + open - Pair (stored);
+        s.slope[0][0] = Pair (c0) / root + above * Pair (atKnee / volts) + open * Pair (1.0 / thermalVoltage);
+    }
+
+    void limit (Pair* next, const Pair* last) const     { next[0] = limitJunction (junction, next[0], last[0]); }
+
+    double c0, volts, stored;
+    JunctionLimit junction;
+};
+
 //==============================================================================
 /** A part of a pedal that is solved in one go, between points where nothing flows back.
 

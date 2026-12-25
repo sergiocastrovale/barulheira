@@ -5,6 +5,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | File | Pedal | Real pedal it follows | Quality of the evidence |
 |---|---|---|---|
 | [aperto.md](aperto.md) | Aperto | Origin Effects Cali76 Stacked Edition, plus our own boost and EQ | Medium. No schematic is public. Controls and behaviour from the manual, times from the 1176 it is based on, distortion fitted to measured 1176 units; ratio, threshold and gain ranges are ours |
+| [careta.md](careta.md) | Careta | Dallas Arbiter Fuzz Face | Very good for the circuit: three sources agree. Good for the germanium transistors: from the data sheet, gain and leakage are ours. No two real ones sound alike |
 | [abismo.md](abismo.md) | Abismo | Boss OC-2 Octaver, 1982 | Very good. Boss's own service notes with the schematic and a table of measured levels, which our model meets within 1 dB in five of six cases |
 | [crista.md](crista.md) | Crista | EarthQuaker Devices Plumes | Good. Hobbyist trace, published by two board makers whose drawings probably share one origin. One resistor and one pot taper corrected by people who own the original |
 | [grito.md](grito.md) | Grito | Ibanez TS808 Tube Screamer | Very good for the parts: two independent drawings agree on every value. Medium for the op amp's limits, which are typical values of its data sheet |
@@ -33,7 +34,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
+These apply to Careta, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
