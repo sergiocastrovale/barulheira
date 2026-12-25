@@ -63,7 +63,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "bruto", 9 }, { "pelo", 13 },
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "bruto", 9 }, { "pelo", 13 },
                                                { "dezena", 14 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "neblina", 10 }, { "feitio", 16 } };
 
 /** Choices that a pedal only has in its menu, because the real one has no control for them. */
@@ -142,7 +142,7 @@ void sizes()
     {
         boxes[pedal->getPedalID()] = pedal->body();
         for (auto* child : pedal->getChildren())
-            if (dynamic_cast<barulheira::PaintedSwitch*> (child) != nullptr)
+            if (dynamic_cast<barulheira::PaintedSwitch*> (child) != nullptr || dynamic_cast<barulheira::Treadle*> (child) != nullptr)
                 afterPhoto.insert (pedal->getPedalID());
     }
 
@@ -198,6 +198,48 @@ void controlsMoveParameters()
         for (auto* p : plugin.getParameters())
             if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p); parameter != nullptr && parameter->getParameterID().startsWith (type.id + "_") && dynamic_cast<juce::AudioParameterBool*> (p) == nullptr)
                 check (titles.contains (parameter->getName (64)) || isInMenu (plugin, parameter->getParameterID()), parameter->getName (64) + " has a control");
+}
+
+/** The treadle of a wah, and the switch under its toe. */
+void treadles()
+{
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "birra" });
+    Editor editor (plugin);
+    auto* pedal = pedalsOf (editor).front();
+    auto* position = plugin.params.getParameter ("birra_pedal");
+    const auto picture = [&] (float at)
+    {
+        position->setValueNotifyingHost (at);
+        plugin.dispatchPendingMessages();
+        return pedal->createComponentSnapshot (pedal->getLocalBounds(), true, 1.0f, juce::SoftwareImageType());
+    };
+    const auto change = [] (const juce::Image& a, const juce::Image& b)
+    {
+        int pixels = 0;
+        for (int y = 0; y < a.getHeight(); ++y)
+            for (int x = 0; x < a.getWidth(); ++x)
+                pixels += std::abs (a.getPixelAt (x, y).getBrightness() - b.getPixelAt (x, y).getBrightness()) > 0.05f ? 1 : 0;
+        return pixels;
+    };
+    const auto heel = picture (0.0f), toe = picture (1.0f);
+    check (change (heel, toe) > 2000, "the treadle moves");
+    check (change (heel, picture (0.0f)) == 0, "and comes back");
+
+    for (auto* child : pedal->getChildren())
+    {
+        if (dynamic_cast<barulheira::Treadle*> (child) != nullptr)
+            check (pedal->body().expanded (1.0f).contains (child->getBounds().toFloat()) && child->getHeight() > 300, "one can take it anywhere");
+        else if (auto* button = dynamic_cast<barulheira::ToeSwitch*> (child))
+        {
+            check (pedal->getComponentAt (button->getBounds().getCentre()) == button, "the switch lies in front of it");
+            button->setToggleState (false, juce::sendNotificationSync);
+            break;
+        }
+    }
+
+    plugin.dispatchPendingMessages();
+    check (plugin.params.getRawParameterValue ("birra_on")->load() < 0.5f, "the toe switches it off");
 }
 
 void changingTheBoard()
@@ -1570,7 +1612,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 218, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 220, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1650,7 +1692,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 218, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 220, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");
@@ -1885,6 +1927,7 @@ void editorChecks (double)
     layout();
     sizes();
     controlsMoveParameters();
+    treadles();
     changingTheBoard();
     chainWithEverything();
     ampsInTheRow();

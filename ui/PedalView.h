@@ -79,6 +79,7 @@ private:
     void addChoice (std::unique_ptr<juce::Button>, Values);
     Values valuesOf (ParameterState&, const PedalLayout::Painted&) const;
     void addPainted (ParameterState&, const PedalLayout::Painted&);
+    void addTreadle (ParameterState&, const PedalLayout::Treadle&);
     void place (juce::Component&, juce::Point<int> frameSize, juce::Point<float> centre);
 
     const juce::String id, powerID;
@@ -90,6 +91,7 @@ private:
     juce::Rectangle<float> box;
     std::vector<KnobItem> knobs;                // and faders
     std::vector<Fader*> faders;
+    std::optional<TreadleArt> treadle;
     std::vector<SwitchItem> switches;
     std::vector<ChoiceItem> choices;
     std::vector<LedItem> leds;

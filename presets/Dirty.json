@@ -93,6 +93,9 @@
           "values": { "careta_on": 1, "careta_volume": 88, "careta_fuzz": 100, "amp1_marechal_800_2203_gain": 18, "amp1_marechal_800_2203_master": 56, "amp1_marechal_800_2203_bass": 55, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 45, "amp1_marechal_800_2203_presence": 30, "gate_on": 1, "gate": -60, "output": 7 } },
         { "name": "First Airship", "genre": "1969 hard rock", "board": "torto,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "torto_on": 1, "torto_level": 80, "torto_attack": 75, "amp1_marechal_800_2203_gain": 20, "amp1_marechal_800_2203_master": 52, "amp1_marechal_800_2203_bass": 60, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 50, "gate_on": 1, "gate": -60, "output": 2 } }
+          "values": { "torto_on": 1, "torto_level": 80, "torto_attack": 75, "amp1_marechal_800_2203_gain": 20, "amp1_marechal_800_2203_master": 52, "amp1_marechal_800_2203_bass": 60, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 50, "gate_on": 1, "gate": -60, "output": 2 } },
+        { "name": "Music Television", "genre": "1985 rock, wah left half open", "board": "birra,amps",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "v30_4x12" }],
+          "values": { "birra_on": 1, "birra_pedal": 40, "amp1_marechal_800_2203_gain": 62, "amp1_marechal_800_2203_master": 45, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 55, "gate_on": 1, "gate": -60, "output": 0 } }
     ]
 }

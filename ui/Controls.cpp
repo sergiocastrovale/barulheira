@@ -345,6 +345,57 @@ bool Fader::hitTest (int x, int y)
 }
 
 //==============================================================================
+Treadle::Treadle (int height) : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox)
+{
+    setMouseDragSensitivity (height / 2);
+    setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
+}
+
+ToeSwitch::ToeSwitch() : WithMenu (juce::String())
+{
+    setClickingTogglesState (true);
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+TreadleArt::TreadleArt (const juce::Image& enclosure, const PedalLayout::Treadle& t)
+    : pedal (juce::SoftwareImageType().convert (enclosure.convertedToFormat (juce::Image::ARGB)).createCopy()),
+      positions (juce::Image::ARGB, t.colours.getWidth(), t.colours.getHeight(), false, juce::SoftwareImageType()),
+      area ((t.area * 2.0f).toNearestInt()), count (t.colours.getWidth() / area.getWidth())
+{
+    jassert (count * area.getWidth() == t.colours.getWidth() && area.getHeight() == t.colours.getHeight() && t.opacity.getBounds() == t.colours.getBounds());
+
+    // JUCE keeps colours multiplied by their opacity, which is what a picture on black is.
+    const juce::Image::BitmapData colours (t.colours, juce::Image::BitmapData::readOnly), opacity (t.opacity, juce::Image::BitmapData::readOnly);
+    juce::Image::BitmapData to (positions, juce::Image::BitmapData::writeOnly);
+
+    for (int y = 0; y < to.height; ++y)
+        for (int x = 0; x < to.width; ++x)
+        {
+            const auto colour = colours.getPixelColour (x, y);
+            const auto a = opacity.getPixelColour (x, y).getRed();
+            reinterpret_cast<juce::PixelARGB*> (to.getPixelPointer (x, y))->setARGB (a, juce::jmin (a, colour.getRed()), juce::jmin (a, colour.getGreen()), juce::jmin (a, colour.getBlue()));
+        }
+}
+
+std::optional<MipImage> TreadleArt::at (double position)
+{
+    const auto wanted = juce::roundToInt (juce::jlimit (0.0, 1.0, position) * (count - 1));
+
+    if (std::exchange (shown, wanted) == wanted)
+        return {};
+
+    {
+        const juce::Image::BitmapData from (positions, wanted * area.getWidth(), 0, area.getWidth(), area.getHeight());
+        juce::Image::BitmapData to (pedal, area.getX(), area.getY(), area.getWidth(), area.getHeight(), juce::Image::BitmapData::writeOnly);
+
+        for (int y = 0; y < area.getHeight(); ++y)
+            std::copy_n (from.getLinePointer (y), (size_t) (area.getWidth() * from.pixelStride), to.getLinePointer (y));
+    }
+
+    return MipImage (pedal);
+}
+
+//==============================================================================
 Led::Led (const SharedArtwork& artwork) : off (&artwork.ledOff), on (artwork.ledOn), source (artwork.ledOff.getWidth(), artwork.ledOff.getHeight())
 {
     setInterceptsMouseClicks (false, false);

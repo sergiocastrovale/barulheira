@@ -84,6 +84,14 @@ struct PedalLayout
         juce::String control, title;
     };
 
+    /** What a foot rocks, like on a wah. Its control is 0 with the heel down and 100 % with the toe down. */
+    struct Treadle
+    {
+        juce::String control, button;           // the switch under the toe
+        juce::Rectangle<float> area, toe;       // what changes in the picture when it moves, and where to click for the switch
+        juce::Image colours, opacity;           // every position of the area beside each other, on black, from heel to toe
+    };
+
     /** A light that no switch belongs to, like a meter. */
     struct Light
     {
@@ -92,7 +100,7 @@ struct PedalLayout
     };
 
     juce::Image enclosure;                  // rendered at twice this size. Its width depends on the size of the pedal
-    std::vector<Knob> knobs;
+    std::vector<Knob> knobs {};
     std::vector<Footswitch> footswitches {};
     std::vector<Toggle> toggles {};
     std::vector<Light> lights {};
@@ -105,6 +113,7 @@ struct PedalLayout
     std::vector<Painted> painted {};
     float knobSize = 1.0f;                  // of the knobs, compared to their pictures
     std::vector<Choice> choices {};
+    std::optional<Treadle> treadle {};
 
     /** Black, or with a light in the cap that is on while the pedal is. */
     enum class FaderStyle { plain, lit } faderStyle = FaderStyle::plain;

@@ -2,6 +2,7 @@
 
 #include "CircuitTesting.h"
 
+#include "BirraCircuit.h"
 #include "BrasaCircuit.h"
 #include "CaretaCircuit.h"
 #include "GritoCircuit.h"
@@ -10,6 +11,7 @@
 
 namespace
 {
+using barulheira::BirraCircuit;
 using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::GritoCircuit;
@@ -164,6 +166,52 @@ void tortoCircuit (double)
     circuitAgainstSpice<TortoCircuit> ("torto", { { "full", { 1.0, 1.0, G::guitar }, -42.0 }, { "half", { 0.6, 0.5, G::guitar }, -47.0 }, { "clean", { 1.0, 0.0, G::volume6 }, -58.0 },
                                                   { "quiet", { 0.8, 0.9, G::guitar }, -56.0 }, { "pedal", { 0.7, 0.8, G::pedal }, -45.0 } });
 }
+
+//==============================================================================
+const Subject birra { "birra",
+                      { { "pedal", 60.0f } },
+                      { { "pedal", 100.0f } },
+                      { { 440.0, -90.0 }, { 1318.5, -90.0 }, { 2637.0, -90.0 } }, 6.0, 1 };
+const Subject birraBuffered { "birra",
+                      { { "pedal", 60.0f }, { "version", 1.0f } },
+                      { { "pedal", 100.0f }, { "version", 1.0f } },
+                      { { 440.0, -90.0 }, { 1318.5, -90.0 }, { 2637.0, -90.0 } }, 9.0, 1 };
+
+void birraChecks (double rate)
+{
+    checksFor (birra, rate);
+    checksFor (birraBuffered, rate);
+    const Listener ears { birra, rate };
+
+    enum Source { guitar, volume8, volume6, pedal };
+    const auto level = [&] (int version, float at, double hz, int source = pedal)
+    {
+        return ears.level ({ { "version", (float) version }, { "source", (float) source }, { "pedal", at } }, hz, -70.0) + 70.0;
+    };
+    const auto peaksAt = [&] (int version, float at, double hz, double low, double high, const juce::String& what)
+    {
+        const auto peak = level (version, at, hz);
+        check (peak > level (version, at, hz / 1.06) + 0.3 && peak > level (version, at, hz * 1.06) + 0.3, what + " peaks at " + juce::String (hz) + " Hz");
+        ears.between (peak, low, high, what + ", peak");
+    };
+    // Measured on a V846 of 1968: 433 Hz and 2.22 kHz, see the doc.
+    peaksAt (0, 0.0f, 433.0, 16.5, 19.5, "heel down");
+    peaksAt (0, 100.0f, 2220.0, 16.0, 19.0, "toe down");
+    // From ElectroSmash's analysis of the Cry Baby.
+    peaksAt (1, 0.0f, 408.0, 19.0, 23.5, "heel down, with buffer");
+    peaksAt (1, 50.0f, 670.0, 18.5, 21.5, "in the middle, with buffer");
+    // Without a buffer it takes highs from the guitar.
+    ears.between (level (0, 100.0f, 3000.0) - level (0, 100.0f, 3000.0, guitar), 3.0, 12.0, "the guitar loses highs");
+    ears.between (level (1, 100.0f, 3000.0) - level (1, 100.0f, 3000.0, guitar), -6.0, 1.0, "less so with a buffer");
+}
+
+void birraCircuit (double)
+{
+    using C = BirraCircuit;
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<C> ("birra", { { "heel", { 0.0, C::early, G::guitar }, -62.0 }, { "middle", { 0.5, C::early, G::guitar }, -53.0 }, { "toe", { 1.0, C::early, G::volume6 }, -70.0 }, { "quiet", { 0.3, C::early, G::guitar }, -62.0 },
+                                       { "loud", { 0.35, C::early, G::pedal }, -61.0 }, { "buffered", { 0.4, C::buffered, G::guitar }, -52.0 }, { "buffered_loud", { 0.7, C::buffered, G::pedal }, -60.0 } });
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -174,5 +222,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } },
              { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } },
              { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },
-             { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } } };
+             { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } },
+             { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } } };
 }

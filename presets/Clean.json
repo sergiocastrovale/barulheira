@@ -102,6 +102,9 @@
           "values": { "transpose": 5, "aperto_in": 34, "aperto_dry": 35, "amp1_voz_30_volume": 34, "amp1_voz_30_treble": 56, "amp1_voz_30_cut": 35, "amp1_lowcut": 90, "output": 4 } },
         { "name": "Tiny Wing", "genre": "1967 rhythm and lead", "board": "careta,amps,neblina",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "careta_on": 1, "careta_volume": 100, "careta_fuzz": 100, "careta_version": 1, "careta_source": 2, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_treble": 62, "amp1_fenda_dupla_middle": 45, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "gate_on": 1, "gate": -62, "output": 3.5 } }
+          "values": { "careta_on": 1, "careta_volume": 100, "careta_fuzz": 100, "careta_version": 1, "careta_source": 2, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_treble": 62, "amp1_fenda_dupla_middle": 45, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "gate_on": 1, "gate": -62, "output": 3.5 } },
+        { "name": "Private Detective", "genre": "1971 funk, move the wah", "board": "birra,amps",
+          "amps": [{ "amp": "fenda_principe", "cab": "c10r_1x10" }],
+          "values": { "birra_on": 1, "birra_pedal": 55, "amp1_fenda_principe_volume": 38, "amp1_fenda_principe_treble": 60, "amp1_fenda_principe_bass": 45, "amp1_fenda_principe_reverb": 15, "gate_on": 1, "gate": -65, "output": 7 } }
     ]
 }

@@ -94,3 +94,15 @@ def plane_to_canvas(spec, plane, x, y, height):
         a, along = math.radians(p["angle"]), y - p["y"]
         y, height = p["y"] + along * math.cos(a) - height * math.sin(a), p["z"] + along * math.sin(a) + height * math.cos(a)
     return amp_to_canvas(spec, x, y, height)
+
+
+def pixels_of(spec, area, low, high, plane=None):
+    """A box in centimetres in rendered pixels, rounded with these functions. The result can be halved twice."""
+    height = 0 if "shape" in spec else RECESS
+    (x, top), (right, bottom) = (plane_to_canvas(spec, plane, *corner, height) for corner in ((area[0], area[3]), (area[2], area[1])))
+    return tuple(4 * f(v * OVERSAMPLE / 4) for f, v in ((low, x), (low, top), (high, right), (high, bottom)))
+
+
+def treadle_area(spec):
+    """The part of the picture of a pedal that its treadle moves in, in rendered pixels."""
+    return pixels_of(spec, spec["treadle"]["area"], math.floor, math.ceil)

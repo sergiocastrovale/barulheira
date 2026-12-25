@@ -110,8 +110,11 @@ def write_layout(spec, name, path):
             lines.append(rectangle(s["id"] + "Area", box))
             lines.append(f"inline constexpr int {s['id']}Picture = {left};")
             if "reach" in s:
-                lines.append(rectangle(s["id"] + "Reach", pixels_of(spec, s["reach"], round, round, s.get("plane"))))
-        if spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
+                lines.append(rectangle(s["id"] + "Reach", geo.pixels_of(spec, s["reach"], round, round, s.get("plane"))))
+        if "treadle" in spec:
+            lines.append(rectangle("treadleArea", geo.treadle_area(spec)))
+            lines.append(rectangle("toe", geo.pixels_of(spec, spec["treadle"]["toe"], round, round)))
+        if spec["knobs"] and spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
             lines.append(f"inline constexpr float knobSize = {spec['knob_radius'] / geo.KNOB_RADII[spec['knob_style']]:.4f}f;")
     if "faders" in spec:
         lines.append(f"inline constexpr float faderTravel = {spec['fader_travel'] * math.cos(geo.tilt_of(spec)) * geo.PX_PER_CM:.2f}f;")
@@ -120,7 +123,7 @@ def write_layout(spec, name, path):
                     f"namespace barulheira::{name}_layout\n{{\n" + "\n".join(lines) + "\n}\n")
 
 
-def with_shadow(path, height=1.0):
+def with_shadow(path, height=1.0, only_shadow=False):
     """Puts the shadow of the key light under the enclosure. The light stands at the top left.
     height: of the box, compared to a pedal."""
     box = Image.open(path).convert("RGBA")
@@ -136,7 +139,7 @@ def with_shadow(path, height=1.0):
     contact = outline.filter(ImageFilter.GaussianBlur(9))
     shadow = Image.new("RGBA", box.size, (0, 0, 0, 0))
     shadow.putalpha(ImageChops.lighter(soft.point(lambda v: int(v * 0.72)), contact.point(lambda v: int(v * 0.85))))
-    return Image.alpha_composite(shadow, box)
+    return shadow if only_shadow else Image.alpha_composite(shadow, box)
 
 
 def neutral(image):
@@ -178,19 +181,12 @@ def mockup(spec, folder):
 
 # ---------------------------------------------------------------- amp heads of a certain make, see heads.py
 
-def pixels_of(spec, area, low, high, plane=None):
-    """A box in centimetres in rendered pixels, rounded with these functions. The result can be halved twice."""
-    height = 0 if "shape" in spec else geo.RECESS
-    (x, top), (right, bottom) = (geo.plane_to_canvas(spec, plane, *corner, height) for corner in ((area[0], area[3]), (area[2], area[1])))
-    return tuple(4 * f(v * geo.OVERSAMPLE / 4) for f, v in ((low, x), (low, top), (high, right), (high, bottom)))
-
-
 def switch_pictures(spec):
     """Every switch with its area in rendered pixels, and where its picture starts in the row of all pictures.
     A switch with three positions has two pictures side by side."""
     found, left = [], 0
     for s in spec["switches"]:
-        box = pixels_of(spec, s["area"], math.floor, math.ceil, s.get("plane"))
+        box = geo.pixels_of(spec, s["area"], math.floor, math.ceil, s.get("plane"))
         found.append((s, box, left))
         left += (box[2] - box[0] + 8) * (2 if s.get("positions") == 3 else 1)
     return found
@@ -226,6 +222,25 @@ def switched(spec, folder):
     return row
 
 
+def treadle_pictures(spec, folder, shadowed):
+    """All positions of a treadle beside each other, on the shadow of the whole pedal."""
+    x, y, right, bottom = geo.treadle_area(spec)
+    frames = [Image.open(path).convert("RGBA") for path in sorted(folder.glob("treadle_*.png"))]
+    row = Image.new("RGBA", ((right - x) * len(frames), bottom - y))
+    for i, frame in enumerate(frames):
+        under = shadowed.crop((x, y, right, bottom))
+        under.alpha_composite(frame)
+        row.paste(under, (i * (right - x), 0))
+    return row
+
+
+def save_treadle(row, plugin):
+    """As a photo is much smaller as JPEG, but that has no transparency: the colours on black, and how opaque each pixel is."""
+    alpha = row.getchannel("A")
+    Image.composite(row.convert("RGB"), Image.new("RGB", row.size), alpha).save(plugin / "treadle.jpg", quality=90, subsampling=0, optimize=True)
+    alpha.save(plugin / "treadle_alpha.png", optimize=True)
+
+
 def knob_pictures(spec, folder, style, radius):
     """Some positions of a knob: fresh ones, or those of another amp from the assets."""
     frames = [Image.open(path) for path in sorted((folder / style).glob("knob_*.png"))]
@@ -241,7 +256,8 @@ def knob_pictures(spec, folder, style, radius):
 def head(spec, name, folder, only_mockup):
     """An amp, or a pedal that is built after a photo."""
     if (folder / "enclosure.png").exists():
-        front, row = with_shadow(folder / "enclosure.png", 1.0 if "shape" in spec else 0.35), switched(spec, folder)
+        front, row = with_shadow(folder / "enclosure.png", 1.0 if "shape" in spec else 0.35), switched(spec, folder) if spec["switches"] else None
+        treadle = treadle_pictures(spec, folder, with_shadow(folder / "enclosure.png", only_shadow=True)) if "treadle" in spec else None
         plugin = ROOT / ("pedals" if "shape" in spec else "amps") / name
         plugin.mkdir(exist_ok=True)
         if only_mockup:
@@ -263,7 +279,10 @@ def head(spec, name, folder, only_mockup):
                     canvas.alpha_composite(cap, (round(x - cap.width / 2), round(y - cap.height / 2)))
             return canvas.convert("RGB").save(folder / "mockup.png")
         front.save(plugin / "enclosure.png", optimize=True)
-        row.save(plugin / "switches.png", optimize=True)
+        if row:
+            row.save(plugin / "switches.png", optimize=True)
+        if treadle:
+            save_treadle(treadle, plugin)
         write_layout(spec, name, plugin / f"{spec['class']}Layout.h")
     for style, radius in {geo.knob_of(spec, k) for k in spec["knobs"]}:
         if len(list((folder / style).glob("knob_*.png"))) == geo.KNOB_FRAMES:

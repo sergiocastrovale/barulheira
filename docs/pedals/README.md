@@ -5,6 +5,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | File | Pedal | Real pedal it follows | Quality of the evidence |
 |---|---|---|---|
 | [aperto.md](aperto.md) | Aperto | Origin Effects Cali76 Stacked Edition, plus our own boost and EQ | Medium. No schematic is public. Controls and behaviour from the manual, times from the 1176 it is based on, distortion fitted to measured 1176 units; ratio, threshold and gain ranges are ours |
+| [birra.md](birra.md) | Birra | Vox V846 wah, or a Cry Baby | Very good: factory drawing of 1967, and the peaks that others measured on an old one, which ours meets within 1 % |
 | [careta.md](careta.md) | Careta | Dallas Arbiter Fuzz Face | Very good for the circuit: three sources agree. Good for the germanium transistors: from the data sheet, gain and leakage are ours. No two real ones sound alike |
 | [torto.md](torto.md) | Torto | Sola Sound Tone Bender Professional MkII | Very good for the circuit: values of old units, two drawings, and voltages measured on a real one that ours meets within 0.2 V. Medium for the highs: how slow its transistors are is partly ours |
 | [abismo.md](abismo.md) | Abismo | Boss OC-2 Octaver, 1982 | Very good. Boss's own service notes with the schematic and a table of measured levels, which our model meets within 1 dB in five of six cases |
@@ -35,7 +36,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
+These apply to Birra, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Turbina and Saudade, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

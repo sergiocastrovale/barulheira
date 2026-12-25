@@ -563,3 +563,7 @@ torto_on
 torto_level
 torto_attack
 torto_source
+birra_on
+birra_pedal
+birra_version
+birra_source

@@ -5,6 +5,7 @@
 
 #include <array>
 #include <map>
+#include <optional>
 
 namespace barulheira
 {
@@ -144,6 +145,38 @@ private:
     const MipImage &dark, &light;
     const float travel;
     bool lit = false;
+};
+
+/** The place where a treadle is dragged up, which brings the toe down, or down. The picture of it belongs to the enclosure, see TreadleArt. */
+class Treadle final : public WithMenu<juce::Slider>
+{
+public:
+    explicit Treadle (int height);
+    void paint (juce::Graphics&) override                       {}
+};
+
+/** The switch under the toe. One does not see it. */
+class ToeSwitch final : public WithMenu<juce::Button>
+{
+public:
+    ToeSwitch();
+    void paintButton (juce::Graphics&, bool, bool) override     {}
+};
+
+/** Puts the treadle into the picture of its pedal. */
+class TreadleArt
+{
+public:
+    TreadleArt (const juce::Image& enclosure, const PedalLayout::Treadle&);
+
+    /** position: 0 = heel down, 1 = toe down. Returns nothing if the picture already shows that. */
+    std::optional<MipImage> at (double position);
+
+private:
+    juce::Image pedal, positions;
+    const juce::Rectangle<int> area;        // in rendered pixels
+    const int count;
+    int shown = -1;
 };
 
 class Led final : public juce::Component

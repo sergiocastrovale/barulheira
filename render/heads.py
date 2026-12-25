@@ -856,11 +856,15 @@ def build(spec, out, parts, step=1, style=None):
     style: which knob, where a front has more than one kind."""
     import boxes
     import parts as kit
+    import treadle
 
     m, fonts = make_materials(spec), Lettering()
     m["rocker lit"], m["jewel lit"] = lit_rocker(), lit_jewel(0.4)
     if "shape" in spec:
         knobs = boxes.build(spec, m, fonts)
+        if "treadle" in spec:
+            pedal = treadle.treadle(spec, m, fonts)
+            treadle.turn(spec, pedal, 0.5)
     elif spec["style"] == "parts":
         knobs = kit.build(spec, m, fonts)
     else:
@@ -898,6 +902,18 @@ def build(spec, out, parts, step=1, style=None):
                     ob.hide_render = shown != k
             scene.aim_camera((0, 0, TOP), size, tilt)
             scene.render(os.path.join(out, name))
+
+    if "treadle" in parts:
+        settings = bpy.context.scene.render
+        x, y, right, bottom = geo.treadle_area(spec)
+        scene.aim_camera((0, 0, TOP), size, tilt)
+        settings.use_border = settings.use_crop_to_border = True
+        settings.border_min_x, settings.border_max_x = x / size[0], right / size[0]
+        settings.border_min_y, settings.border_max_y = 1 - bottom / size[1], 1 - y / size[1]
+        for frame in range(0, spec["treadle"]["frames"], step):
+            treadle.turn(spec, pedal, frame / (spec["treadle"]["frames"] - 1))
+            scene.render(os.path.join(out, f"treadle_{frame:02d}.png"))
+        settings.use_border = False
 
     if "knob" in parts:
         style = style or spec["knob_style"]

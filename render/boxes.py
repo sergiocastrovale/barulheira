@@ -193,8 +193,8 @@ SHAPES = {"profile": profile_box, "compact": compact_box}
 # ---------------------------------------------------------------- parts
 
 def side_jack(p, spec, m, fonts):
-    """A socket in a side wall, of which one sees the nut and the thread. side: -1 left, 1 right. z: from TOP."""
-    root = scene.empty("Jack", (p["side"] * spec["width"] / 2, p["y"], TOP + p["z"]))
+    """A socket in a side wall, of which one sees the nut and the thread. side: -1 left, 1 right. z: from TOP. sunk: how much of it."""
+    root = scene.empty("Jack", (p["side"] * (spec["width"] / 2 - p.get("sunk", 0.0)), p["y"], TOP + p["z"]))
     r, metal = p.get("r", 0.72), cast_metal(p.get("color", (0.62, 0.60, 0.56)), 0.30)
     disc("Washer", scene.rounded([(1.02 * r, -0.1), (1.02 * r, 0.06), (0.0, 0.06)], 0.02), metal, root)
     disc("Nut", scene.rounded([(r, 0.05), (r, 0.24), (0.0, 0.24)], 0.03), metal, root, shape=hexagon, segments=192)
@@ -448,9 +448,10 @@ def build(spec, m, fonts):
 
 
 import dome                                             # these need what is defined above
+import treadle
 import wedge
 
-SHAPES |= dome.SHAPES | wedge.SHAPES
+SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES
 PARTS |= dome.PARTS | wedge.PARTS
 SWITCHES |= dome.SWITCHES
 KNOBS |= wedge.KNOBS

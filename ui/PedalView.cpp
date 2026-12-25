@@ -55,7 +55,36 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
         add (params, std::move (button), frame, spec.control, spec.centre);
     }
 
+    if (layout.treadle)
+    {
+        treadle.emplace (layout.enclosure, *layout.treadle);
+        addTreadle (params, *layout.treadle);
+    }
+
     refresh();
+}
+
+/** Where to drag, and in front of it where to click. */
+void PedalView::addTreadle (ParameterState& params, const PedalLayout::Treadle& spec)
+{
+    const auto bounds = (spec.area * scale).getIntersection (box).getSmallestIntegerContainer();
+    auto slider = std::make_unique<Treadle> (bounds.getHeight());
+    auto& s = *slider;
+    s.setBounds (bounds);
+    s.onValueChange = [this, &s]
+    {
+        if (auto picture = treadle->at (s.valueToProportionOfLength (s.getValue())))
+        {
+            enclosure = std::move (*picture);
+            repaint();
+        }
+    };
+    add (params, std::move (slider), spec.control);
+    s.onValueChange();
+
+    auto toe = std::make_unique<ToeSwitch>();
+    toe->setBounds ((spec.toe * scale).toNearestInt());
+    add (params, std::move (toe), spec.button);
 }
 
 juce::RangedAudioParameter& PedalView::parameterOf (ParameterState& params, const juce::String& control) const
