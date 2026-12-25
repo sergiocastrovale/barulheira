@@ -8,9 +8,10 @@ One file per cabinet that is built:
 | [g12m_4x12.md](g12m_4x12.md) | 4x12 Greenback, closed | Celestion G12M | The same, with a Marshall 1960TV |
 | [oxford_2x12.md](oxford_2x12.md) | 2x12, open back | Oxford 12T6-10 | Good for the tone: recordings of a Twin Reverb from 1971. Low for the load, which is that of a Jensen C12N |
 | [jc120_2x12.md](jc120_2x12.md) | 2x12, open back | Roland JC-120 | Medium for the tone: six recordings of one. Low for the load, which is that of a Jensen C12N |
+| [p10r_4x10.md](p10r_4x10.md) | 4x10, open back | Jensen P10R | Good for the tone and the load: Jensen's curves, corrected by 68 recordings of a '65 Super Reverb with ten microphones |
 | [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
 | [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | The same for the speaker and the load. Medium for the box, corrected by other open cabinets |
-| [p10r_4x10.md](p10r_4x10.md) | 4x10, open back | Jensen P10R | Good for the tone and the load: Jensen's curves, corrected by 68 recordings of a '65 Super Reverb with ten microphones |
+| [p12r_1x12.md](p12r_1x12.md) | 1x12, open back | Jensen P12R | The same |
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Medium for the box, corrected by other open cabinets. Low for the load |
 | [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | Medium for the tone: Celestion's curve, corrected by three recordings whose place is not known. Low for the box and the load |
 | [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | As the 4x12 Vintage 30, with an EVH 5150III 4x12 |
@@ -29,7 +30,7 @@ One file per cabinet that is built:
 4. **Neighbours:** the other speakers of the cabinet reach over with their low notes.
 5. **Open back:** the back of the cone pushes when the front pulls. That sound goes around the edge of the box to the microphone, so it arrives later, turned over, and weaker, and it takes away bass. We use one way around the box, and above about 500 Hz the box casts a shadow. A closed cabinet leaves this step out.
 6. **Microphone:** three general types, no certain models. Dynamic and Condenser hear mostly the front, Ribbon hears front and back, so both get more bass close up, Ribbon the most.
-7. **Recordings:** ten cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet), and two by [what the open ones among them have in common](#what-open-cabinets-have-in-common).
+7. **Recordings:** ten cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet), and three by [what the open ones among them have in common](#what-open-cabinets-have-in-common).
 8. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
 
 The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 6 use formulas and typical values, not measurements.
@@ -66,7 +67,7 @@ All recorded cabinets with an open back were off in much the same way: up to 9 d
 | 2x12 Open Classic Lead, three types | 5.2, 4.1 and 4.0 dB | 5.4, 3.7 and 3.7 dB |
 | 2x12 Open G12H, Condenser | 3.6 dB | 2.9 dB |
 
-The Blue and the C10R use it. For the C15N we have one recording, a Fender Tweed Pro from 1956 with an SM57, which its maker calls "Enhanced". There the correction made it worse, 4.8 instead of 4.4 dB, so the C15N stays as calculated. Closed cabinets have less in common: the same idea made some of them better and others worse, so we do not use it there.
+The Blue, the C10R and the P12R use it. For the C15N we have one recording, a Fender Tweed Pro from 1956 with an SM57, which its maker calls "Enhanced". There the correction made it worse, 4.8 instead of 4.4 dB, so the C15N stays as calculated. Closed cabinets have less in common: the same idea made some of them better and others worse, so we do not use it there.
 
 ### What did not pass
 
