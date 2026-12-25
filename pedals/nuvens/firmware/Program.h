@@ -8,6 +8,7 @@
  #pragma GCC system_header              // no warnings about code that is not ours
 #elif defined (_MSC_VER)
  #pragma warning (push, 0)
+ #define __attribute__(x)
 #endif
 
 #include <algorithm>
@@ -27,7 +28,9 @@
 #include "clouds/dsp/granular_processor.cc"
 
 #if defined (_MSC_VER) && ! defined (__GNUC__)
+ #undef __attribute__
  #pragma warning (pop)
+ #pragma warning (disable: 4244 4324)   // its templates are made after this line, and its memory is aligned
 #endif
 
 #undef TEST
