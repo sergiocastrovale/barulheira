@@ -10,7 +10,8 @@ One file per cabinet that is built:
 | [jc120_2x12.md](jc120_2x12.md) | 2x12, open back | Roland JC-120 | Medium for the tone: six recordings of one. Low for the load, which is that of a Jensen C12N |
 | [p10r_4x10.md](p10r_4x10.md) | 4x10, open back | Jensen P10R | Good for the tone and the load: Jensen's curves, corrected by 68 recordings of a '65 Super Reverb with ten microphones |
 | [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
-| [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | The same for the speaker and the load. Medium for the box, corrected by other open cabinets |
+| [b15_1x15.md](b15_1x15.md) | 1x15, closed | Jensen C15N | Good for the speaker. Medium for the box and the load, calculated from the size of an Ampeg B-15N. Its vent is left out |
+| [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | Good for the speaker and the load: Jensen's curves and values. Medium for the box, corrected by other open cabinets |
 | [p12r_1x12.md](p12r_1x12.md) | 1x12, open back | Jensen P12R | The same |
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Medium for the box, corrected by other open cabinets. Low for the load |
 | [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | Medium for the tone: Celestion's curve, corrected by three recordings whose place is not known. Low for the box and the load |

@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[30 pedals](#pedals), [16 amps](#amps) and [15 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[30 pedals](#pedals), [16 amps](#amps) and [16 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[241 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -125,6 +125,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[2x12 Open Oxford](docs/cabs/oxford_2x12.md)** | Oxford 12T6-10 |
 | **[2x12 Open JC-120](docs/cabs/jc120_2x12.md)** | The speaker of the Roland JC-120 |
 | **[1x15 Open C15N](docs/cabs/c15n_1x15.md)** | Jensen C15N |
+| **[1x15 C15N](docs/cabs/b15_1x15.md)** | Jensen C15N, in the size of an Ampeg B-15N |
 | **[1x10 Open C10R](docs/cabs/c10r_1x10.md)** | Jensen C10R |
 | **[4x10 Open P10R](docs/cabs/p10r_4x10.md)** | Jensen P10R |
 | **[1x12 Open P12R](docs/cabs/p12r_1x12.md)** | Jensen P12R |

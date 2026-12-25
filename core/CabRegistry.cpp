@@ -134,6 +134,8 @@ const std::vector<CabType>& cabTypes()
           shared ({ jensenC12N, 0.125, 1800.0, { 112.0, 0.92 }, { 112.0, 0.92 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::jc120_2x12 }) },
         { "c15n_1x15", "1x15 Open C15N", juce::Colour (0xff2c5660), Picture::oneByFifteen, { 8.0, 6.17, 0.406e-3, 0.943e-3, 6.9, 73.6, 32.6, 6.79 },
           shared ({ jensenC15N, 0.155, 1500.0, { 73.0, 1.06 }, { 73.0, 1.06 }, none, OpenBack { 0.28, 0.60 } }) },
+        { "b15_1x15", "1x15 C15N", juce::Colour (0xff3f5f8f), Picture::oneByFifteen, { 8.0, 6.17, 0.406e-3, 0.943e-3, 6.9, 110.0, 16.2, 5.04 },
+          shared ({ jensenC15N, 0.155, 1500.0, { 73.0, 1.06 }, { 109.0, 1.37 }, none }) },
         { "c10r_1x10", "1x10 Open C10R", juce::Colour (0xff8a6c3c), Picture::oneByTen, { 8.0, 7.19, 0.321e-3, 0.474e-3, 6.0, 94.6, 39.7, 9.32 },
           shared ({ jensenC10R, 0.1025, 2200.0, { 96.0, 1.44 }, { 96.0, 1.44 }, none, OpenBack { 0.22, 0.50 }, recordings::open_back }) },
         { "p10r_4x10", "4x10 Open P10R", juce::Colour (0xffb39a62), Picture::fourByTen, { 2.0, 1.84, 0.0775e-3, 0.124e-3, 1.35, 97.1, 17.1, 14.6 },
