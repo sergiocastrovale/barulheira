@@ -60,6 +60,7 @@ inline Pair limitJunction (const JunctionLimit& limit, Pair next, Pair last)
 
 /** exp() that cannot overflow. */
 inline Pair junctionExp (Pair x)                    { return fastExp (min (max (x, Pair (-60.0)), Pair (80.0))); }
+inline Pair tanh (Pair x)                           { return Pair (1.0) - Pair (2.0) / (junctionExp (x * Pair (2.0)) + Pair (1.0)); }
 
 //==============================================================================
 /** Diodes that conduct in both directions, each side with any number of equal ones in series. */

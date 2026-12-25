@@ -48,6 +48,9 @@
           "values": { "transpose": -5, "aperto_in": 38, "aperto_dry": 25, "amp1_fenda_vibrante_volume": 36, "amp1_fenda_vibrante_treble": 58, "amp1_fenda_vibrante_bass": 38, "amp1_fenda_vibrante_reverb": 25, "amp1_fenda_vibrante_speed": 40, "amp1_fenda_vibrante_intensity": 45, "amp1_lowcut": 70, "saudade_on": 1, "saudade_delay": 72, "saudade_blend": 30, "saudade_feedback": 40, "saudade_mod": 1, "neblina_on": 1, "neblina_decay": 68, "neblina_mix": 48, "output": 5 } },
         { "name": "Bow On Strings", "genre": "1969 psychedelic rock", "board": "torto,amps,saudade,neblina",
           "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
-          "values": { "torto_on": 1, "torto_level": 75, "torto_attack": 100, "amp1_voz_30_volume": 38, "amp1_voz_30_treble": 45, "amp1_voz_30_bass": 50, "amp1_voz_30_cut": 40, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 40, "saudade_feedback": 48, "neblina_on": 1, "neblina_decay": 60, "neblina_mix": 50, "gate_on": 1, "gate": -60, "output": 0 } }
+          "values": { "torto_on": 1, "torto_level": 75, "torto_attack": 100, "amp1_voz_30_volume": 38, "amp1_voz_30_treble": 45, "amp1_voz_30_bass": 50, "amp1_voz_30_cut": 40, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 40, "saudade_feedback": 48, "neblina_on": 1, "neblina_decay": 60, "neblina_mix": 50, "gate_on": 1, "gate": -60, "output": 0 } },
+        { "name": "Homesick Astronaut", "genre": "1997 alternative rock", "board": "aperto,amps,orbita",
+          "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
+          "values": { "aperto_on": 1, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 8, "orbita_rate": 22, "orbita_intensity": 38, "orbita_echo": 72, "orbita_reverb": 55, "orbita_treble": 60, "orbita_bass": 42, "orbita_level": 1, "gate_on": 1, "gate": -65, "output": 0 } }
     ]
 }

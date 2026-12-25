@@ -64,7 +64,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 
 /** How many controls a pedal has, lights included. */
 const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
-                                               { "dezena", 14 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "neblina", 10 }, { "feitio", 16 } };
+                                               { "dezena", 14 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "neblina", 10 }, { "feitio", 16 } };
 
 /** Choices that a pedal only has in its menu, because the real one has no control for them. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
@@ -152,7 +152,8 @@ void sizes()
 
     for (const auto& [id, box] : boxes)
     {
-        checkNear (box.getHeight(), boxes["aperto"].getHeight(), 0.01, id + " is as high as the others");
+        const auto lower = boxes["aperto"].getHeight() - box.getHeight();
+        check (std::abs (lower) < 0.01f || (afterPhoto.contains (id) && lower > 0.0f), id + " is as high as the others, or a real one that is lower");
         const auto isOneOf = [w = box.getWidth()] (std::initializer_list<float> all) { return std::any_of (all.begin(), all.end(), [w] (float x) { return std::abs (w - x) < 0.01f; }); };
         check (afterPhoto.contains (id) || isOneOf ({ slim, normal, wide, widest }), id + " has one of the four sizes");
     }
@@ -1645,7 +1646,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 228, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 230, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1725,7 +1726,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 228, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 230, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");

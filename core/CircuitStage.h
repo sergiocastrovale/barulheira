@@ -66,6 +66,9 @@ protected:
     /** Changes whenever a switch does. */
     virtual int getSwitches() const                             { return 0; }
 
+    /** Called after each block, on the audio thread. For what the front shows of the circuit, like a meter. */
+    virtual void observe (Circuit&)                             {}
+
     /** Position of a knob from 0 to 1, in the order given to the constructor. */
     double knob (size_t index) const                            { return knobs[index].position.getCurrentValue(); }
 
@@ -198,6 +201,7 @@ private:
         }
 
         oversampling->processSamplesDown (block);
+        observe (circuit);
     }
 
     Circuit circuit;

@@ -587,3 +587,17 @@ remoinho_source
 coro_on
 coro_rate
 coro_depth
+orbita_on
+orbita_mic1
+orbita_mic2
+orbita_instrument
+orbita_mode
+orbita_bass
+orbita_treble
+orbita_reverb
+orbita_rate
+orbita_intensity
+orbita_echo
+orbita_normal
+orbita_level
+orbita_sync

@@ -341,6 +341,7 @@ void echoes (double rate)
 {
     const std::vector<std::tuple<juce::String, Settings, double>> pedals {       // and when they have to be gone
         { "saudade", { { "blend", 60.0f }, { "delay", 50.0f }, { "feedback", 45.0f } }, 12.0 },
+        { "orbita",  { { "instrument", 30.0f }, { "level", 1.0f }, { "mode", 7.0f }, { "echo", 80.0f }, { "intensity", 35.0f }, { "reverb", 60.0f } }, 18.0 },
         { "neblina", { { "mix", 70.0f }, { "decay", 45.0f } }, 12.0 },
         { "feitio",  { { "mix", 60.0f }, { "wet_mode", 1.0f }, { "time", 40.0f } }, 18.0 } };
 
@@ -354,7 +355,8 @@ void echoes (double rate)
 
     // Echoes that would never end are faded out in two seconds.
     for (const auto& [pedal, settings, before] : std::vector<std::tuple<juce::String, Settings, Settings>> {
-             { "saudade", { { "blend", 60.0f }, { "delay", 40.0f }, { "feedback", 100.0f } }, {} }, { "feitio", { { "mix", 60.0f }, { "wet_mode", 1.0f }, { "time", 20.0f } }, { { "freeze", 1.0f } } },
+             { "saudade", { { "blend", 60.0f }, { "delay", 40.0f }, { "feedback", 100.0f } }, {} }, { "orbita", { { "echo", 80.0f }, { "intensity", 100.0f } }, {} },
+             { "feitio", { { "mix", 60.0f }, { "wet_mode", 1.0f }, { "time", 20.0f } }, { { "freeze", 1.0f } } },
              { "feitio", { { "mix", 60.0f }, { "wet_on", 0.0f } }, { { "loop_on", 1.0f } } } })
     {
         const auto audio = ring (pedal, rate, settings, true, 5.0, before);

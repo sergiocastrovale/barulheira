@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[25 pedals](#pedals), [16 amps](#amps) and [13 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[227 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[26 pedals](#pedals), [16 amps](#amps) and [13 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[229 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -87,6 +87,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger | Analog flanger with two knobs |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
+| **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |
 | **[Neblina](docs/pedals/neblina.md)** | Strymon blueSky V2 | Plate, room and spring reverb with shimmer |
 | **[Feitio](docs/pedals/feitio.md)** | Chase Bliss MOOD MKII | Ambience and micro-looper on one shared clock |
 
@@ -147,7 +148,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 227 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 229 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

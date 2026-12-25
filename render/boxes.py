@@ -527,11 +527,12 @@ def build(spec, m, fonts):
 
 
 import dome                                             # these need what is defined above
+import echo
 import treadle
 import vibe
 import wedge
 
-SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES
-PARTS |= dome.PARTS | wedge.PARTS | vibe.PARTS
-SWITCHES |= dome.SWITCHES | vibe.SWITCHES
-KNOBS |= wedge.KNOBS
+SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES | echo.SHAPES
+PARTS |= dome.PARTS | echo.PARTS | wedge.PARTS | vibe.PARTS
+SWITCHES |= dome.SWITCHES | vibe.SWITCHES | echo.SWITCHES
+KNOBS |= wedge.KNOBS | echo.KNOBS

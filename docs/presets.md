@@ -217,6 +217,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Sunken Cathedral | ambient | [Orlando JC-120](amps/orlando_jc_120.md) | [Aperto](pedals/aperto.md), [Espiral](pedals/espiral.md), [Neblina](pedals/neblina.md) |
 | Baritone Dusk | cinematic, ambient | [Fenda Vibrante](amps/fenda_vibrante.md) | Transpose -5, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Bow On Strings | 1969 psychedelic rock | [Voz 30](amps/voz_30.md) | [Torto](pedals/torto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Homesick Astronaut | 1997 alternative rock | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Órbita](pedals/orbita.md) |
 
 ## Weird
 
@@ -237,6 +238,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Toy Organ | lo-fi pop | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Abismo](pedals/abismo.md), [Neblina](pedals/neblina.md) |
 | Time Machine | experimental | [Sem Igual 30](amps/sem_igual_30.md) | [Crista](pedals/crista.md), [Feitio](pedals/feitio.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Toy Mandolin | folk, experimental | [Fenda Dupla](amps/fenda_dupla.md) | Transpose +12, [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md) |
+| Kingston Basement | 1975 dub reggae | [Fenda Dupla](amps/fenda_dupla.md) | [Órbita](pedals/orbita.md) |
 
 ## Bass
 

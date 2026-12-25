@@ -115,6 +115,12 @@ def write_layout(spec, name, path):
             lines.append(rectangle("treadleArea", geo.treadle_area(spec)))
             if "toe" in spec["treadle"]:
                 lines.append(rectangle("toe", geo.pixels_of(spec, spec["treadle"]["toe"], round, round)))
+        for p in (p for p in spec.get("front", []) if p["part"] == "meter"):
+            left, low, right, high = p["box"]
+            axis, tip = (geo.amp_to_canvas(spec, (left + right) / 2, low + p["pivot"] + r, 0.15) for r in (0.0, p["reach"]))
+            lines.append(f"inline constexpr juce::Point<float> meterAxis {{ {axis[0]:.2f}f, {axis[1]:.2f}f }};")
+            lines.append(f"inline constexpr float meterLength = {axis[1] - tip[1]:.2f}f, meterSwing = {math.radians(p['swing']):.4f}f;")
+            lines.append(rectangle("meterWindow", geo.pixels_of(spec, (left + 0.16, low + 0.13, right - 0.16, high - 0.13), round, round)))
         if spec["knobs"] and spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
             lines.append(f"inline constexpr float knobSize = {spec['knob_radius'] / geo.KNOB_RADII[spec['knob_style']]:.4f}f;")
     if "faders" in spec:

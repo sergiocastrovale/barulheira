@@ -197,4 +197,21 @@ private:
     const juce::Rectangle<float> place;         // empty: wherever this is
     float brightness = 0.0f;
 };
+
+/** The needle of a meter. */
+class Needle final : public juce::Component
+{
+public:
+    Needle (const PedalLayout::Needle&, float scale);
+
+    /** From 0 at the left to 1 at the right. */
+    void setPosition (float);
+    void paint (juce::Graphics&) override;
+
+private:
+    const juce::Point<float> axis;              // in the pedal
+    const juce::Rectangle<float> window;
+    const float length, swing, thickness;
+    float position = 0.0f;
+};
 }

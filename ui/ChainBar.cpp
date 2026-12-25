@@ -196,6 +196,7 @@ juce::Rectangle<float> ChainBar::iconBounds (int index) const
         const auto box = icon.layout.body();
         const auto height = icon.isAmp() ? ampIconHeight : iconHeight;
         size = juce::Rectangle<float> (height * box.getWidth() / box.getHeight(), height) * iconScale();
+        size = size * juce::jmin (1.0f, (pitch() - 10.0f) / size.getWidth());       // a wide one is lower instead
         middle -= 0.5f * (iconHeight - height);
     }
 
@@ -261,7 +262,9 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     {
         g.setColour (icon.on ? colour::text : colour::dim);
         g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
-        const auto below = juce::Rectangle<float> (pitch() - 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (area.getBottom() + 2.0f).withBottom (0.5f * (float) getHeight() + 39.0f);
+        // On one line, below the lowest of them.
+        const auto foot = icon.isAmp() ? area.getBottom() : 0.5f * (float) getHeight() - 8.0f + 0.5f * iconHeight * iconScale();
+        const auto below = juce::Rectangle<float> (pitch() - 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (foot + 2.0f).withBottom (0.5f * (float) getHeight() + 39.0f);
         g.drawFittedText (icon.name, below.toNearestInt(), juce::Justification::centred, icon.isAmp() ? 2 : 1, 1.0f);
     };
 

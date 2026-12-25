@@ -1,4 +1,4 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
@@ -6,6 +6,7 @@
 #include "Feitio.h"
 #include "EnxameCircuit.h"
 #include "NoteLength.h"
+#include "OrbitaCircuit.h"
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
 #include "TurbinaCircuit.h"
@@ -17,6 +18,7 @@ using barulheira::EnxameCircuit;
 using barulheira::Espiral;
 using barulheira::Feitio;
 using barulheira::MicroLooper;
+using barulheira::OrbitaCircuit;
 using barulheira::Phaser;
 using barulheira::Reverb;
 using barulheira::SaudadeCircuit;
@@ -627,6 +629,161 @@ void saudadeCircuit (double)
 }
 
 //==============================================================================
+// Both at the same speed of the tape: its motor takes seconds to change it.
+const Subject orbita { "orbita",
+                       { { "instrument", 50.0f }, { "mode", 3.0f }, { "intensity", 30.0f }, { "echo", 60.0f } },
+                       { { "instrument", 100.0f }, { "mode", 10.0f }, { "bass", 80.0f }, { "treble", 80.0f }, { "reverb", 100.0f }, { "echo", 100.0f }, { "intensity", 20.0f } },
+                       {}, 20.0, 1, -100.0, 6.0 };
+
+/** The drawing with the knobs as Roland sets them to measure: everything in the middle, and no echo or reverb. */
+OrbitaCircuit::Controls measuring (std::function<void (OrbitaCircuit::Controls&)> change = {})
+{
+    OrbitaCircuit::Controls c { 1.0, 0.0, 0.0, 0.5, 0.5, 0.0, 0.5, 0.0, 0.0, 0, false, 0 };
+    if (change)
+        change (c);
+    return c;
+}
+
+double leftOf (Pair pair)
+{
+    std::array<double, Pair::size> sides;
+    pair.store (sides.data());
+    return sides[0];
+}
+
+/** dBm at the output between two times, for a tone of so many dBm at the instrument jack that ends at stop. */
+double orbitaLevel (const OrbitaCircuit::Controls& c, double hz, double dbm, double from, double to, double stop = 100.0)
+{
+    constexpr auto rate = 192000.0, milliwatt = 0.7746;
+    OrbitaCircuit circuit;
+    circuit.holdSpeed (0.221);
+    circuit.prepare (rate, c);
+    std::complex<double> sum;
+    auto count = 0;
+
+    for (int i = 0; i < (int) (to * rate); ++i)
+    {
+        const auto phase = juce::MathConstants<double>::twoPi * hz * i / rate;
+        const auto out = leftOf (circuit.process (Pair (i < stop * rate ? milliwatt * std::pow (10.0, dbm / 20.0) * std::sqrt (2.0) * std::sin (phase) : 0.0)));
+
+        if (i >= from * rate)
+        {
+            sum += out * std::polar (1.0, -phase);
+            ++count;
+        }
+    }
+
+    return toDb (std::abs (sum) / count * std::sqrt (2.0) / milliwatt);
+}
+
+void orbitaChecks (double rate)
+{
+    checksFor (orbita, rate);
+
+    const auto echoAt = [rate] (const Settings& settings, double tempo)
+    {
+        Rig rig ("orbita", rate, 2, 512, with ({ { "instrument", 60.0f }, { "intensity", 0.0f }, { "echo", 100.0f }, { "mode", 0.0f } }, settings));
+        Song song;
+        song.tempo = tempo;
+        const auto start = tempo > 0.0 ? 8.5 : 0.5;         // it is the song that turns the motor, which takes its time
+        auto audio = quiet (rate, start + 0.9);
+        addBurst (audio, rate, start, 700.0, 0.02, 0.05f);
+        runInSong (rig, song, audio);
+        return 1000.0 * (centre (audio, rate, start + 0.045, start + 0.9) - start - 0.01) - 1000.0 * rig.plugin.getLatencySamples() / rate;
+    };
+
+    // One head at a time. The speed is never quite steady, so not to the millisecond.
+    for (const auto& [mode, knob, milliseconds] : { std::tuple (0.0f, 0.0f, 177.0), { 0.0f, 100.0f, 69.0 }, { 1.0f, 0.0f, 337.0 }, { 1.0f, 100.0f, 131.0 }, { 2.0f, 0.0f, 489.0 }, { 2.0f, 100.0f, 189.0 } })
+        checkNear (echoAt ({ { "mode", mode }, { "rate", knob } }, 0.0), milliseconds, 0.02 * milliseconds + 1.0, "echo of orbita in ms, mode " + juce::String (mode + 1.0f) + ", rate " + juce::String (knob) + at (rate));
+
+    // In time with the song: the first head plays the closest note that it can reach.
+    for (const auto& [knob, tempo, milliseconds] : { std::tuple (50.0f, 120.0, 93.75), { 0.0f, 90.0, 166.7 }, { 100.0f, 100.0, 75.0 }, { 50.0f, 0.0, 99.1 } })
+        checkNear (echoAt ({ { "rate", knob }, { "sync", 1.0f } }, tempo), milliseconds, 0.02 * milliseconds + 1.0, "echo of orbita in time, in ms at rate " + juce::String (knob) + " and " + juce::String (tempo) + " BPM" + at (rate));
+
+    // Intensity: they die away, or grow until the tape is full.
+    const auto tail = [rate] (float intensity)
+    {
+        Rig rig ("orbita", rate, 1, 512, { { "instrument", 60.0f }, { "mode", 0.0f }, { "echo", 100.0f }, { "intensity", intensity } });
+        auto audio = quiet (rate, 8.0, 1);
+        addBurst (audio, rate, 0.1, 440.0, 0.05, 0.1f);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 2.0f, "orbita stays inside its supply at intensity " + juce::String (intensity) + at (rate));
+        return energyDb (audio, rate, 7.0, 8.0);
+    };
+    check (tail (50.0f) < -90.0, "echoes of orbita die away at half intensity" + at (rate));
+    within (tail (100.0f), -35.0, 0.0, "orbita oscillates at full intensity, level in dB" + at (rate));
+}
+
+void orbitaCircuit (double)
+{
+    constexpr auto rate = 192000.0;
+
+    // The tape at its fastest and without drift, and a resistor in place of the springs.
+    circuitAgainstSpice<OrbitaCircuit> ("orbita", { { "one",     { 0.5, 0.0, 0.0, 0.5, 0.5, 0.0, 1.0, 0.0, 1.0, 0, false, 0 }, -52.0 },  { "repeats", { 0.6, 0.0, 0.0, 0.5, 0.7, 0.0, 1.0, 0.65, 0.6, 0, false, 0 }, -50.0 },
+                                                    { "heads",   { 0.5, 0.0, 0.0, 0.8, 0.5, 0.0, 1.0, 0.3, 0.8, 3, false, 1 }, -51.0 },  { "loud",    { 1.0, 0.0, 0.0, 0.3, 0.8, 0.0, 1.0, 0.2, 1.0, 0, false, 0 }, -53.0 },
+                                                    { "mic",     { 0.2, 0.35, 0.1, 0.5, 0.5, 0.0, 1.0, 0.0, 0.5, 0, false, 1 }, -54.0 }, { "quiet",   { 1.0, 0.0, 0.0, 0.5, 0.5, 0.0, 1.0, 0.0, 0.9, 0, false, 0 }, -47.0 },
+                                                    { "normal",  { 0.8, 0.0, 0.0, 0.5, 0.5, 0.0, 1.0, 0.0, 0.0, 11, true, 0 }, -54.0 },  { "reverb",  { 0.4, 0.0, 0.0, 0.5, 0.5, 0.6, 1.0, 0.0, 0.0, 11, false, 0 }, -52.0 } }, 1,
+                                        [] (OrbitaCircuit& c, const juce::String&) { c.holdSpeed (0.318); c.replaceSprings (20.0); });
+
+    // What Roland expects of a machine that is well, for -24 dBm at 1 kHz: -15 dBm, and -12.5 past the echo. Our transistors are typical ones and give 1 dB less.
+    const auto direct = orbitaLevel (measuring(), 1000.0, -24.0, 0.3, 0.4);
+    const auto normal = orbitaLevel (measuring ([] (auto& c) { c.normal = true; }), 1000.0, -24.0, 0.3, 0.4);
+    std::cout << "orbita: direct " << direct << " dBm, normal " << normal << " dBm" << std::endl;
+    checkNear (direct, -15.0, 1.5, "orbita: dBm of the direct sound");
+    checkNear (normal, -12.5, 1.5, "orbita: dBm past the echo");
+
+    // 10 dB of each tone control, up and down. They work on the echoes alone, so the tone has to end before one listens.
+    const auto echo = [] (double bass, double treble, double hz)
+    {
+        return orbitaLevel (measuring ([=] (auto& c) { c.echo = 1.0; c.bass = bass; c.treble = treble; }), hz, -44.0, 0.42, 0.47, 0.40);
+    };
+    for (const auto turn : { 0.0, 1.0 })
+    {
+        const auto bass = echo (turn, 0.5, 100.0) - echo (0.5, 0.5, 100.0), treble = echo (0.5, turn, 5000.0) - echo (0.5, 0.5, 5000.0);
+        std::cout << "orbita: bass " << bass << " dB, treble " << treble << " dB" << std::endl;
+        checkNear (bass, turn > 0.5 ? 10.0 : -10.0, 2.8, "orbita: dB of Bass at 100 Hz");
+        checkNear (treble, turn > 0.5 ? 10.0 : -10.0, 1.8, "orbita: dB of Treble at 5 kHz");
+    }
+
+    // The needle stands at 0 for the -24 dBm at the input that Roland adjusts it with.
+    OrbitaCircuit machine;
+    machine.prepare (rate, measuring());
+    const auto run = [&] (double seconds, double volts) { for (int i = 0; i < (int) (seconds * rate); ++i) machine.process (Pair (volts * std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / rate))); };
+    run (0.5, 0.0691);
+    machine.takeLevel();
+    run (0.1, 0.0691);
+    const auto peak = machine.takeLevel(), average = machine.getAverage();
+    std::cout << "orbita: meter " << peak << " peak, " << average << " average" << std::endl;
+    checkNear (peak, 1.0, 0.03, "orbita: 0 VU");
+    checkNear (average, 1.0, 0.05, "orbita: the needle at 0 VU");
+
+    // The motor never runs quite steadily, and takes its time when Repeat Rate is turned.
+    auto low = 1.0, high = 0.0;
+    for (int i = 0; i < (int) (10.0 * rate); ++i)
+    {
+        machine.process (Pair (0.0));
+        low = juce::jmin (low, machine.getSpeed());
+        high = juce::jmax (high, machine.getSpeed());
+    }
+    const auto drift = 100.0 * (high - low) / (high + low);
+    std::cout << "orbita: speed off by " << drift << " %" << std::endl;
+    check (drift > 0.2 && drift < 0.9, "orbita: speed of the tape off by " + juce::String (drift, 2) + " %");
+    machine.setControls (measuring ([] (auto& c) { c.rate = 0.0; }));
+    run (1.0, 0.0);
+    checkNear (machine.getSpeed(), 0.170, 0.008, "orbita: metres per second one second after Repeat Rate was turned down");
+
+    // Everything between the harmonics of the echo is folded back.
+    OrbitaCircuit held;
+    held.holdSpeed (0.221);
+    held.prepare (rate, measuring ([] (auto& c) { c.echo = 1.0; }));
+    const auto settling = harmonicsOf (held, 451, 0.25, 1), levels = harmonicsOf (held, 451, 0.25, 1);
+    std::cout << "orbita: between the harmonics while it settles " << settling.back() - settling.front() << " dB" << std::endl;
+    std::cout << "aliasing of orbita: " << levels.back() - levels.front() << " dB" << std::endl;
+    // Mostly one tone around 70 Hz, from the cells of the tape. Its pitch and level change with the speed.
+    check (levels.back() - levels.front() < -75.0, "orbita: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+}
+
+//==============================================================================
 /** Reverb time in one octave: seconds for 60 dB, from the first 25 dB after the sound stops. */
 double decayTime (double rate, const Settings& changes, double hz, double expected)
 {
@@ -926,12 +1083,14 @@ std::vector<TestGroup> timePedalTests()
              { "Espiral", rates, espiralChecks }, { "Espiral numbers", {}, espiralNumbers },
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
+             { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
                                                                     { " rise", with (espiral.loudest, { { "stage", 5.0f } }) } }, 3.0); } },
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
+             { "Orbita cost", {}, [] (double) { cost (orbita); } },
              { "Neblina cost", {}, [] (double) { cost ("neblina", { { " plate", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f } }) },
                                                                     { " room", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f }, { "verb", 1.0f } }) },
                                                                     { " spring", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f }, { "verb", 2.0f } }) } }, 3.0); } },

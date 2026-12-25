@@ -133,6 +133,8 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::hat:       return { UiAssets::knob_hat_png, UiAssets::knob_hat_pngSize };
             case PedalLayout::KnobStyle::beak:      return { UiAssets::knob_beak_png, UiAssets::knob_beak_pngSize };
             case PedalLayout::KnobStyle::tyre:      return { UiAssets::knob_tyre_png, UiAssets::knob_tyre_pngSize };
+            case PedalLayout::KnobStyle::turned:    return { UiAssets::knob_turned_png, UiAssets::knob_turned_pngSize };
+            case PedalLayout::KnobStyle::selector:  return { UiAssets::knob_selector_png, UiAssets::knob_selector_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
@@ -439,5 +441,35 @@ void Led::paint (juce::Graphics& g)
         g.setOpacity (brightness);
         on.draw (g, source, area);
     }
+}
+
+//==============================================================================
+Needle::Needle (const PedalLayout::Needle& needle, float scale)
+    : axis (needle.axis * scale), window (needle.window * scale), length (needle.length * scale), swing (needle.swing), thickness (1.5f * scale)
+{
+    setBounds (window.getSmallestIntegerContainer());
+    setInterceptsMouseClicks (false, false);
+}
+
+void Needle::setPosition (float newPosition)
+{
+    if (std::abs (newPosition - position) > 0.001f)
+    {
+        position = newPosition;
+        repaint();
+    }
+}
+
+void Needle::paint (juce::Graphics& g)
+{
+    g.reduceClipRegion (inside (*this, window).toNearestInt());
+    const auto from = axis - getPosition().toFloat();
+    const auto draw = [&] (juce::Colour colour, float shift)
+    {
+        g.setColour (colour);
+        g.drawLine ({ from + juce::Point<float> (shift, shift), from.getPointOnCircumference (length, swing * (2.0f * juce::jlimit (0.0f, 1.05f, position) - 1.0f)) + juce::Point<float> (shift, shift) }, thickness);
+    };
+    draw (juce::Colours::black.withAlpha (0.5f), 1.6f * thickness);
+    draw (juce::Colour (0xfff2efe6), 0.0f);
 }
 }

@@ -65,14 +65,14 @@ def ohms(value):
     return f"{max(value, 1.0):.4f}"
 
 
-def simulate(ngspice, netlist, seconds, method, oversample=8):
-    """netlist needs the nodes "in" and "out"."""
+def simulate(ngspice, netlist, seconds, method, oversample=8, tolerances="abstol=1e-13 vntol=1e-8"):
+    """netlist needs the nodes "in" and "out". With capacitors of 100 uF and more, rounding alone exceeds the usual tolerances."""
     step = 1 / (RATE * oversample)
     with tempfile.TemporaryDirectory() as folder:
         table = Path(folder) / "out.txt"
         deck = Path(folder) / "deck.cir"
         deck.write_text(f"""{netlist}
-.options reltol=1e-5 abstol=1e-13 vntol=1e-8 method={method}
+.options reltol=1e-5 {tolerances} method={method}
 .tran {step!r} {seconds!r} 0 {step!r}
 .control
 run
@@ -100,7 +100,7 @@ def error_db(a, b):
     return 10 * math.log10(sum((p[1] - q[1]) ** 2 for p, q in zip(a, b)) / signal + 1e-30)
 
 
-def create(pedal, cases, build, simple, full, method="trap"):
+def create(pedal, cases, build, simple, full, method="trap", **options):
     """cases: name -> (seconds, settings). build (models, **settings) returns the netlist."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--ngspice", default="ngspice")
@@ -108,7 +108,7 @@ def create(pedal, cases, build, simple, full, method="trap"):
     args = parser.parse_args()
 
     with ThreadPoolExecutor(2 * len(cases)) as pool:
-        start = lambda models: {n: pool.submit(simulate, args.ngspice, build(models, **s), t, method) for n, (t, s) in cases.items()}
+        start = lambda models: {n: pool.submit(simulate, args.ngspice, build(models, **s), t, method, **options) for n, (t, s) in cases.items()}
         jobs, complete = start(simple), start(full) if args.models == "full" else {}
 
     for name, job in jobs.items():

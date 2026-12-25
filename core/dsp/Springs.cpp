@@ -9,10 +9,7 @@ using namespace circuit;
 namespace
 {
 constexpr float slope = 0.62f;                                  // of the allpass filters: how far apart lows and highs arrive
-constexpr std::array<double, 2> springSeconds { 0.0333, 0.0411 };   // one way through each spring
-constexpr double decaySeconds = 4.4;                            // with the losses below about 3 seconds in the middle: "long" is 2.75 to 4
-constexpr double voltsPerAmpere = 0.155;                        // of a steady tone between 150 Hz and 4.5 kHz, on average
-constexpr double loudness = 0.70;                               // of the springs before that, measured
+constexpr double loudness = 0.70;                               // of the springs before their type scales them, measured
 
 /** Hammond 1750A, sold as the replacement for Fender's 125A20B, with a coil of 8 ohms at 1 kHz as the load. */
 constexpr double coilRatio2 = 25000.0 / 8.0, mainHenries = 31.0, leakHenries = 39.09e-3, primaryOhms = 157.0;
@@ -62,9 +59,9 @@ void SpringTank::prepare (double rate)
 
     for (size_t i = 0; i < 2; ++i)
     {
-        firstLength[i] = (float) (springSeconds[i] * slowRate) - 50.0f * perFilter;
-        tripLength[i] = (float) (2.0 * springSeconds[i] * slowRate) - 100.0f * perFilter;
-        tripGain[i] = (float) std::pow (0.001, 2.0 * springSeconds[i] / decaySeconds);
+        firstLength[i] = (float) (type.seconds[i] * slowRate) - 50.0f * perFilter;
+        tripLength[i] = (float) (2.0 * type.seconds[i] * slowRate) - 100.0f * perFilter;
+        tripGain[i] = (float) std::pow (0.001, 2.0 * type.seconds[i] / type.decay);
     }
 
     for (auto* rings : { &firstTrip, &trip })
@@ -136,7 +133,7 @@ Pair SpringTank::process (Pair amperes)
         in.store (x.data());
         const auto y = springs ((float) x[0], (float) x[1]);
         x = { y[0], y[1] };
-        out = Pair::load (x.data()) * Pair ((double) ratio * voltsPerAmpere * loudness);
+        out = Pair::load (x.data()) * Pair ((double) ratio * type.voltsPerAmpere * loudness);
     }
 
     phase = phase + 1 == ratio ? 0 : phase + 1;

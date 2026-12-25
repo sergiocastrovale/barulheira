@@ -19,7 +19,7 @@ struct PedalLayout
     static constexpr auto powerControl = "power";
 
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
-    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat, beak, tyre, fluted };
+    enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, cream, round, metal, midget, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector };
 
     struct Knob
     {
@@ -76,6 +76,17 @@ struct PedalLayout
         std::vector<Value> values {};
         /** The part of the area that can be clicked. Empty: all of it. */
         juce::Rectangle<float> reach {};
+        /** 0...1, polled by the editor. For a light that shows something else than its control. */
+        std::function<float()> brightness {};
+    };
+
+    /** The needle of a meter. The enclosure shows the meter without it, and as if it lay flat. */
+    struct Needle
+    {
+        juce::Point<float> axis;            // may lie below the window
+        float length, swing;                // swing: radians to either side of the top
+        juce::Rectangle<float> window;      // through which one sees it
+        std::function<float()> position;    // 0 at the left, 1 at the right, polled by the editor
     };
 
     /** A choice that the real unit does not have on its front, like between two versions of it. It is in the menu of the pedal. */
@@ -114,6 +125,7 @@ struct PedalLayout
     float knobSize = 1.0f;                  // of the knobs, compared to their pictures
     std::vector<Choice> choices {};
     std::optional<Treadle> treadle {};
+    std::vector<Needle> needles {};
 
     /** Black, or with a light in the cap that is on while the pedal is. */
     enum class FaderStyle { plain, lit } faderStyle = FaderStyle::plain;

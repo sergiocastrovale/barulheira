@@ -465,7 +465,8 @@ def make_cabinet(spec, mat):
     w, h, frame = spec["width"] / 2, spec["height"] / 2, spec["frame"]
     rim, corner, soft = TOP + spec["recess"], spec["corner"], spec["soft"]
     outer, inner = (-w, -h, w, h), opening(spec)
-    rings = [(ring(outer, [corner] * 4, 0.04), rim - 1.6)] + edge(outer, [corner] * 4, rim - 1.5, rim, soft)
+    deep = spec.get("deep", 1.6)
+    rings = [(ring(outer, [corner] * 4, 0.04), rim - deep)] + edge(outer, [corner] * 4, rim - deep + 0.1, rim, soft)
     turn, lip = [math.radians(a) for a in range(0, 91, 10)], spec.get("lip", 0.10)
     hole = spec.get("hole_corner", 0.10)
     rings += [(ring(inner, [hole] * 4, -lip * (1 - math.sin(a))), rim - lip + lip * math.cos(a)) for a in turn]
@@ -935,7 +936,7 @@ def build(spec, out, parts, step=1, style=None):
         pixels = geo.knob_frame(style, radius)
         bpy.context.scene.render.dither_intensity = 0.0         # its noise would double the size of the files
         for frame in range(0, geo.KNOB_FRAMES, step):
-            knob.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - frame / (geo.KNOB_FRAMES - 1)))
+            knob.rotation_euler.z = math.radians(geo.knob_angle(style, frame / (geo.KNOB_FRAMES - 1)))
             scene.aim_camera((x, y, TOP + geo.KNOB_LIFT), (pixels, pixels), tilt)
             os.makedirs(os.path.join(out, style), exist_ok=True)
             scene.render(os.path.join(out, style, f"knob_{frame:03d}.png"))

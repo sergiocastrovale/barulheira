@@ -40,6 +40,12 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
     for (const auto& spec : layout.lights)
         addLight (spec.centre, spec.brightness);
 
+    for (const auto& spec : layout.needles)
+    {
+        needles.push_back ({ std::make_unique<Needle> (spec, scale), spec.position });
+        addAndMakeVisible (*needles.back().needle);
+    }
+
     for (const auto& spec : layout.toggles)
     {
         if (dynamic_cast<juce::AudioParameterChoice*> (&parameterOf (params, spec.control)) != nullptr)
@@ -107,7 +113,12 @@ void PedalView::addPainted (ParameterState& params, const PedalLayout::Painted& 
 
     if (spec.kind == PedalLayout::Painted::Kind::light)
     {
-        leds.push_back ({ std::make_unique<Led> (*pictures, source, place), [values = valuesOf (params, spec)] { return values.areSet() ? 1.0f : 0.0f; } });
+        leds.push_back ({ std::make_unique<Led> (*pictures, source, place), {} });
+        if (spec.brightness)
+            leds.back().brightness = spec.brightness;
+        else
+            leds.back().brightness = [values = valuesOf (params, spec)] { return values.areSet() ? 1.0f : 0.0f; };
+
         addAndMakeVisible (*leds.back().led);
         return;
     }
@@ -235,6 +246,9 @@ void PedalView::refresh()
 {
     for (auto& item : leds)
         item.led->setBrightness (on > 0.5f ? item.brightness() : 0.0f);
+
+    for (auto& item : needles)
+        item.needle->setPosition (on > 0.5f ? item.position() : 0.0f);
 
     for (auto* fader : faders)
         fader->setLit (on > 0.5f);

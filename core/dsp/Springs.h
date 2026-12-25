@@ -34,13 +34,25 @@ struct Dispersion
 
 /** The spring reverb tank of an amp: two springs between two coils, for two independent signals.
 
-    A model of what is known about an Accutronics 4AB3C1B, docs/amps/README.md. Runs at a fraction of the sample rate,
-    because these springs carry nothing above 4 kHz.
+    A model of what is known about an Accutronics 4AB3C1B, docs/amps/README.md, and about shorter ones. Runs at a fraction of the
+    sample rate, because these springs carry nothing above 4 kHz.
 */
 class SpringTank
 {
 public:
     using Pair = circuit::Pair;
+
+    struct Type
+    {
+        std::array<double, 2> seconds;              // one way through each spring
+        double decay;                               // seconds until 60 dB less, without the losses of the lowest and highest notes
+        double voltsPerAmpere;                      // of a steady tone between 150 Hz and 4.5 kHz, on average
+    };
+
+    /** Accutronics 4AB3C1B: 17 inches, "long". With the losses its decay is about 3 seconds in the middle, and "long" is 2.75 to 4. */
+    static constexpr Type large { { 0.0333, 0.0411 }, 4.4, 0.155 };
+
+    explicit SpringTank (const Type& t = large) : type (t) {}
 
     void prepare (double sampleRate);
     void reset();
@@ -64,6 +76,7 @@ private:
 
     std::array<float, 2> springs (float first, float second);
 
+    Type type;
     Smoother down, up;
     int ratio = 5, phase = 0;
     Dispersion<50> wayIn;

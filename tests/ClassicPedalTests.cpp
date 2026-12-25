@@ -234,35 +234,7 @@ void noventaChecks (double rate)
     ears.between (ears.level ({}, 12000.0) + 50.0, 4.5, 6.2, "the sum of clean and turned");
 }
 
-/** Level of the harmonics that a circuit makes of a tone, in dB, and at last of everything between them. */
-template <typename Circuit>
-std::vector<double> harmonicsOf (Circuit& circuit, int bin, double volts, int count)
-{
-    using Pair = barulheira::dsp::circuit::Pair;
-    constexpr int order = 15, n = 1 << order;
-    std::vector<float> data (2 * n, 0.0f);
-
-    for (int i = 0; i < 3 * n; ++i)
-    {
-        std::array<double, Pair::size> out;
-        circuit.process (Pair (volts * std::sin (juce::MathConstants<double>::twoPi * bin * i / n))).store (out.data());
-        data[(size_t) (i % n)] = (float) out[0];
-    }
-
-    juce::dsp::FFT (order).performFrequencyOnlyForwardTransform (data.data(), true);
-    std::vector<double> levels;
-    auto rest = 0.0;
-
-    for (int k = 1; k <= count; ++k)
-        levels.push_back (toDb (data[(size_t) (k * bin)] * 2.0f / n));
-
-    for (int k = 1; k < (int) (20000.0 / 192000.0 * n); ++k)
-        if (k % bin != 0)
-            rest += juce::square ((double) data[(size_t) k] * 2.0 / n);
-
-    levels.push_back (10.0 * std::log10 (rest + 1.0e-30));
-    return levels;
-}
+using ::harmonicsOf;
 
 /** The same for a Noventa whose gates stand still. */
 std::vector<double> harmonicsOf (NoventaCircuit::Version version, double gates, int bin, double volts, int count)

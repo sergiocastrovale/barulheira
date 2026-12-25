@@ -45,6 +45,9 @@
           "values": { "crista_on": 1, "crista_gain": 30, "crista_level": 12, "amp1_sem_igual_30_volume": 44, "amp1_sem_igual_30_cut": 35, "amp1_sem_igual_30_master": 80, "feitio_on": 1, "feitio_wet_mode": 1, "feitio_time": 70, "feitio_wet_modify": 60, "feitio_clock": 30, "feitio_mix": 45, "feitio_loop_on": 1, "feitio_loop_mode": 2, "feitio_loop_modify": 35, "feitio_routing": 1, "saudade_on": 1, "saudade_delay": 78, "saudade_blend": 35, "saudade_feedback": 60, "saudade_mod": 1, "neblina_on": 1, "neblina_decay": 64, "neblina_mix": 46, "gate_on": 1, "gate": -66, "output": -1 } },
         { "name": "Toy Mandolin", "genre": "folk, experimental", "board": "aperto,amps,saudade",
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
-          "values": { "transpose": 12, "aperto_in": 40, "aperto_dry": 30, "amp1_fenda_dupla_volume": 36, "amp1_fenda_dupla_treble": 46, "amp1_fenda_dupla_middle": 50, "amp1_fenda_dupla_bass": 30, "amp1_fenda_dupla_reverb": 35, "amp1_mic": 2, "amp1_lowcut": 150, "amp1_highcut": 8000, "saudade_on": 1, "saudade_delay": 32, "saudade_blend": 22, "saudade_feedback": 18, "output": 6 } }
+          "values": { "transpose": 12, "aperto_in": 40, "aperto_dry": 30, "amp1_fenda_dupla_volume": 36, "amp1_fenda_dupla_treble": 46, "amp1_fenda_dupla_middle": 50, "amp1_fenda_dupla_bass": 30, "amp1_fenda_dupla_reverb": 35, "amp1_mic": 2, "amp1_lowcut": 150, "amp1_highcut": 8000, "saudade_on": 1, "saudade_delay": 32, "saudade_blend": 22, "saudade_feedback": 18, "output": 6 } },
+        { "name": "Kingston Basement", "genre": "1975 dub reggae", "board": "amps,orbita",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "amp1_fenda_dupla_volume": 30, "amp1_fenda_dupla_treble": 58, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 28, "orbita_on": 1, "orbita_instrument": 50, "orbita_mode": 6, "orbita_rate": 8, "orbita_intensity": 70, "orbita_echo": 78, "orbita_reverb": 45, "orbita_treble": 66, "orbita_bass": 24, "orbita_level": 1, "gate_on": 1, "gate": -62, "output": 10 } }
     ]
 }

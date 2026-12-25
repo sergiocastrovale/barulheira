@@ -28,7 +28,7 @@ Presets and projects with scenes open in version 1.2 too, which only knows the f
 
 ### Echoes ring on
 
-When Saudade, Neblina or Feitio are switched off, by a scene or by foot, nothing new goes in, and what is in there fades out by itself. After 15 to 20 seconds the rest fades within 2 seconds, and so does a loop or a frozen sound of Feitio right away. Then the pedal costs nothing.
+When Saudade, Órbita, Neblina or Feitio are switched off, by a scene or by foot, nothing new goes in, and what is in there fades out by itself. After 15 to 20 seconds the rest fades within 2 seconds, and so does a loop or a frozen sound of Feitio right away. Then the pedal costs nothing.
 
 "Echoes ring on when switched off", in the menu "..." beside "Save as", turns that off. DAW projects from version 1.2 or older open with it turned off, so that they sound as they did. Echoes also ring on into another preset, if the pedal is on its board, even switched off. If it is not, they end there.
 

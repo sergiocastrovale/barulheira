@@ -18,6 +18,7 @@
 #include "Grito.h"
 #include "Neblina.h"
 #include "Noventa.h"
+#include "Orbita.h"
 #include "Pelo.h"
 #include "Quimera.h"
 #include "Remoinho.h"
@@ -56,6 +57,7 @@ std::vector<PedalType> everyPedal()
              Turbina::type(),
              Espiral::type(),
              Saudade::type(),
+             Orbita::type(),
              Neblina::type(),
              Feitio::type() };
 }
