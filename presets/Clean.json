@@ -108,6 +108,9 @@
           "values": { "birra_on": 1, "birra_pedal": 55, "amp1_fenda_principe_volume": 38, "amp1_fenda_principe_treble": 60, "amp1_fenda_principe_bass": 45, "amp1_fenda_principe_reverb": 15, "gate_on": 1, "gate": -65, "output": 7 } },
         { "name": "Slow Diamonds", "genre": "1975 progressive rock", "board": "noventa,amps,saudade",
           "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
-          "values": { "noventa_on": 1, "noventa_speed": 35, "amp1_voz_30_volume": 28, "amp1_voz_30_treble": 50, "amp1_voz_30_bass": 50, "amp1_voz_30_cut": 35, "saudade_on": 1, "saudade_delay": 62, "saudade_blend": 28, "saudade_feedback": 35, "gate_on": 1, "gate": -65, "output": 3 } }
+          "values": { "noventa_on": 1, "noventa_speed": 35, "amp1_voz_30_volume": 28, "amp1_voz_30_treble": 50, "amp1_voz_30_bass": 50, "amp1_voz_30_cut": 35, "saudade_on": 1, "saudade_delay": 62, "saudade_blend": 28, "saudade_feedback": 35, "gate_on": 1, "gate": -65, "output": 3 } },
+        { "name": "Rainy Manchester", "genre": "1984 indie", "board": "crista,coro,amps",
+          "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
+          "values": { "crista_on": 1, "coro_on": 1, "coro_rate": 35, "coro_depth": 60, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 62, "amp1_fenda_dupla_middle": 50, "amp1_fenda_dupla_bass": 40, "amp1_fenda_dupla_reverb": 22, "gate_on": 1, "gate": -65, "output": 6 } }
     ]
 }

@@ -51,6 +51,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Tiny Wing | 1967 rhythm and lead | [Fenda Dupla](amps/fenda_dupla.md) | [Careta](pedals/careta.md), [Neblina](pedals/neblina.md) |
 | Private Detective | 1971 funk, move the wah | [Fenda Príncipe](amps/fenda_principe.md) | [Birra](pedals/birra.md) |
 | Slow Diamonds | 1975 progressive rock | [Voz 30](amps/voz_30.md) | [Noventa](pedals/noventa.md), [Saudade](pedals/saudade.md) |
+| Rainy Manchester | 1984 indie | [Fenda Dupla](amps/fenda_dupla.md) | [Crista](pedals/crista.md), [Coro](pedals/coro.md) |
 
 ## Dirty
 
@@ -192,6 +193,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Orange Sunrise | instrumental rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Brasa](pedals/brasa.md), [Saudade](pedals/saudade.md) |
 | Turned Away | 1980s arena rock | [Fenda Dupla](amps/fenda_dupla.md) | [Serra](pedals/serra.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Eruptive Youth | 1978 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Noventa](pedals/noventa.md), [Neblina](pedals/neblina.md) |
+| Comfortable Distance | 1980 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Pelo](pedals/pelo.md), [Coro](pedals/coro.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Ambient
 

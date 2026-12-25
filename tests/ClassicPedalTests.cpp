@@ -5,6 +5,7 @@
 #include "BirraCircuit.h"
 #include "BrasaCircuit.h"
 #include "CaretaCircuit.h"
+#include "CoroCircuit.h"
 #include "GritoCircuit.h"
 #include "NoventaCircuit.h"
 #include "SerraCircuit.h"
@@ -15,6 +16,7 @@ namespace
 using barulheira::BirraCircuit;
 using barulheira::BrasaCircuit;
 using barulheira::CaretaCircuit;
+using barulheira::CoroCircuit;
 using barulheira::GritoCircuit;
 using barulheira::NoventaCircuit;
 using barulheira::SerraCircuit;
@@ -228,14 +230,12 @@ void noventaChecks (double rate)
     ears.between (ears.level ({}, 12000.0) + 50.0, 4.5, 6.2, "the sum of clean and turned");
 }
 
-/** Level of the harmonics that a held Noventa makes of a tone, in dB, and at last of everything between them. */
-std::vector<double> harmonicsOf (NoventaCircuit::Version version, double gates, int bin, double volts, int count)
+/** Level of the harmonics that a circuit makes of a tone, in dB, and at last of everything between them. */
+template <typename Circuit>
+std::vector<double> harmonicsOf (Circuit& circuit, int bin, double volts, int count)
 {
     using Pair = barulheira::dsp::circuit::Pair;
     constexpr int order = 15, n = 1 << order;
-    NoventaCircuit circuit;
-    circuit.holdGates (gates);
-    circuit.prepare (192000.0, { 0.5, version });
     std::vector<float> data (2 * n, 0.0f);
 
     for (int i = 0; i < 3 * n; ++i)
@@ -258,6 +258,15 @@ std::vector<double> harmonicsOf (NoventaCircuit::Version version, double gates, 
 
     levels.push_back (10.0 * std::log10 (rest + 1.0e-30));
     return levels;
+}
+
+/** The same for a Noventa whose gates stand still. */
+std::vector<double> harmonicsOf (NoventaCircuit::Version version, double gates, int bin, double volts, int count)
+{
+    NoventaCircuit circuit;
+    circuit.holdGates (gates);
+    circuit.prepare (192000.0, { 0.5, version });
+    return harmonicsOf (circuit, bin, volts, count);
 }
 
 /** Hz of its deepest notch above that, with feedback. */
@@ -331,6 +340,101 @@ void noventaCircuit (double)
     std::cout << "aliasing of noventa: " << folded << " dB" << std::endl;
     check (folded < -90.0, "noventa: aliasing " + juce::String (folded, 1) + " dB");
 }
+
+//==============================================================================
+// The rate stays the same, because two sweeps that began at different times never meet again.
+const Subject coro { "coro", { { "rate", 30.0f }, { "depth", 50.0f } }, { { "rate", 30.0f }, { "depth", 100.0f } }, {}, 6.0 };
+
+void coroChecks (double rate)
+{
+    checksFor (coro, rate);
+    const Listener ears { coro, rate };
+
+    // Far above the filters around the chip only the clean half is left, and it comes out as it went in.
+    ears.between (ears.level ({}, 16000.0) + 50.0, -1.5, 1.5, "highs pass unchanged");
+}
+
+/** Per cent of distortion that the delay chip makes of a sine with this level at its input. dbm: effective volts compared to 0.775 V. */
+double chipDistortion (double dbm)
+{
+    struct Chip
+    {
+        barulheira::dsp::circuit::Pair process (barulheira::dsp::circuit::Pair volts) { return CoroCircuit::bend (volts); }
+    } chip;
+
+    const auto levels = harmonicsOf (chip, 100, 0.775 * std::sqrt (2.0) * std::pow (10.0, dbm / 20.0), 20);
+    auto sum = 0.0;
+    for (size_t k = 1; k < 20; ++k)
+        sum += std::pow (10.0, (levels[k] - levels[0]) / 10.0);
+    return 100.0 * std::sqrt (sum);
+}
+
+void coroCircuit (double)
+{
+    using Pair = barulheira::dsp::circuit::Pair;
+
+    // The clock stands still, which ngspice can follow.
+    const std::map<juce::String, double> delays { { "middle", 0.00465 }, { "short", 0.0035 }, { "long", 0.0057 }, { "quiet", 0.0040 }, { "loud", 0.0050 } };
+    circuitAgainstSpice<CoroCircuit> ("coro", { { "middle", {}, -58.0 }, { "short", {}, -65.0 }, { "long", {}, -45.0 }, { "quiet", {}, -53.0 }, { "loud", {}, -55.0 } }, 1,
+                                      [&] (CoroCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+
+    // The voltage that moves the clock.
+    CoroCircuit moving;
+    moving.prepare (192000.0, { 0.9, 1.0 });
+    againstSpice ("coro_sweep", 1, -40.0, [&] (double* volts)
+    {
+        moving.process (Pair (0.0));
+        *volts = moving.getControl();
+    });
+
+    // Somebody measured the clock of a real one: 110 kHz with Depth at zero, 100 to 128 kHz in the middle. And its oscillator: 0.3 to 3.5 Hz.
+    const auto sweep = [] (double rateKnob, double depth, double seconds)
+    {
+        CoroCircuit circuit;
+        circuit.prepare (192000.0, { rateKnob, depth });
+        auto low = 1.0, high = 0.0, first = 0.0, last = 0.0, before = 1.0;
+        auto turns = 0;
+
+        for (int i = 0; i < (int) (seconds * 192000.0); ++i)
+        {
+            circuit.process (Pair (0.0));
+            const auto now = circuit.getDelay();
+            low = juce::jmin (low, now);
+            high = juce::jmax (high, now);
+            if (before < 0.0046 && now >= 0.0046)
+                (turns++ == 0 ? first : last) = i / 192000.0;
+            before = now;
+        }
+
+        return std::array { 0.512 / high, 0.512 / low, turns > 1 ? (turns - 1) / (last - first) : 0.0 };
+    };
+
+    checkNear (sweep (0.0, 0.0, 1.0)[0], 110.0, 1.0, "coro: kHz of its clock without Depth");
+    const auto slow = sweep (0.0, 0.5, 11.0), fast = sweep (1.0, 0.5, 3.0);
+    std::cout << "coro: clock " << slow[0] << " to " << slow[1] << " kHz, " << slow[2] << " to " << fast[2] << " Hz" << std::endl;
+    checkNear (slow[0], 100.0, 4.0, "coro: slowest clock in kHz with Depth in the middle");
+    checkNear (slow[1], 128.0, 6.0, "coro: fastest clock in kHz with Depth in the middle");
+    checkNear (slow[2], 0.31, 0.03, "coro: sweeps per second at its slowest");
+    checkNear (fast[2], 3.5, 0.15, "coro: sweeps per second at its fastest");
+
+    // The data sheet of the chip, for a supply of 9 V: 2.5 % at 1.4 dBm, and 1 % at 6 dB less.
+    checkNear (chipDistortion (1.4), 2.5, 0.2, "coro: per cent of distortion of the chip at its limit");
+    checkNear (chipDistortion (-4.6), 0.97, 0.1, "coro: per cent of distortion of the chip 6 dB below");
+    // Boss allows 0 dBm at 100 Hz and -10 dBm at 1 kHz at the input of the pedal, and makes the chip clip with +3 dBm at 200 Hz to adjust it.
+    // The treble boost in front of the chip adds 0.2, 7.7 and 0.9 dB.
+    const auto lows = chipDistortion (0.2), mids = chipDistortion (-2.3), clipped = chipDistortion (3.9);
+    std::cout << "coro: distortion of the chip " << lows << " %, " << mids << " %, clipped " << clipped << " %" << std::endl;
+    check (lows < 2.5 && mids < 2.5, "coro: the chip is clean enough at the highest input that Boss allows");
+    check (clipped > 5.0, "coro: the chip clips where Boss makes it clip to adjust it");
+
+    // Everything between the harmonics is folded back, by the chip itself or by us.
+    CoroCircuit held;
+    held.holdDelay (0.00465);
+    held.prepare (192000.0, { 0.5, 0.5 });
+    const auto levels = harmonicsOf (held, 451, 0.25, 1);
+    std::cout << "aliasing of coro: " << levels.back() - levels.front() << " dB" << std::endl;
+    check (levels.back() - levels.front() < -80.0, "coro: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+}
 }
 
 std::vector<TestGroup> classicPedalTests()
@@ -343,5 +447,6 @@ std::vector<TestGroup> classicPedalTests()
              { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },
              { "Torto", rates, tortoChecks }, { "Torto circuit", {}, tortoCircuit }, { "Torto cost", {}, [] (double) { cost (torto); } },
              { "Birra", rates, birraChecks }, { "Birra circuit", {}, birraCircuit }, { "Birra cost", {}, [] (double) { cost (birra); cost (birraBuffered); } },
-             { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } } };
+             { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } },
+             { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } } };
 }

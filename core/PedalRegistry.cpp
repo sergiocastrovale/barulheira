@@ -6,6 +6,7 @@
 #include "Brasa.h"
 #include "Bruto.h"
 #include "Careta.h"
+#include "Coro.h"
 #include "Crista.h"
 #include "Dezena.h"
 #include "Enxame.h"
@@ -47,6 +48,7 @@ std::vector<PedalType> everyPedal()
              Dezena::type(),
              Enxame::type(),
              Noventa::type(),
+             Coro::type(),
              Turbina::type(),
              Espiral::type(),
              Saudade::type(),

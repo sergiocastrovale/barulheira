@@ -570,3 +570,6 @@ birra_source
 noventa_on
 noventa_speed
 noventa_version
+coro_on
+coro_rate
+coro_depth

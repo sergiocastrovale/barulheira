@@ -90,6 +90,9 @@
           "values": { "serra_on": 1, "serra_level": 72, "serra_low": 58, "serra_high": 60, "serra_dist": 62, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 40, "amp1_fenda_dupla_middle": 65, "amp1_fenda_dupla_bass": 40, "amp1_lowcut": 80, "saudade_on": 1, "saudade_delay": 70, "saudade_blend": 26, "saudade_feedback": 34, "neblina_on": 1, "gate_on": 1, "gate": -58, "output": 0 } },
         { "name": "Eruptive Youth", "genre": "1978 hard rock", "board": "noventa,amps,neblina",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "noventa_on": 1, "noventa_speed": 25, "amp1_marechal_800_2203_gain": 78, "amp1_marechal_800_2203_master": 55, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 65, "amp1_marechal_800_2203_treble": 65, "amp1_marechal_800_2203_presence": 55, "neblina_on": 1, "neblina_decay": 40, "neblina_mix": 18, "gate_on": 1, "gate": -58, "output": 0 } }
+          "values": { "noventa_on": 1, "noventa_speed": 25, "amp1_marechal_800_2203_gain": 78, "amp1_marechal_800_2203_master": 55, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 65, "amp1_marechal_800_2203_treble": 65, "amp1_marechal_800_2203_presence": 55, "neblina_on": 1, "neblina_decay": 40, "neblina_mix": 18, "gate_on": 1, "gate": -58, "output": 0 } },
+        { "name": "Comfortable Distance", "genre": "1980 progressive rock", "board": "pelo,coro,amps,saudade,neblina",
+          "amps": [{ "amp": "fenda_dupla", "cab": "g12m_4x12" }],
+          "values": { "pelo_on": 1, "pelo_sustain": 66, "pelo_tone": 44, "pelo_volume": 24, "pelo_mids_on": 1, "pelo_mids": 4, "pelo_freq": 800, "coro_on": 1, "coro_rate": 12, "coro_depth": 65, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_middle": 68, "amp1_fenda_dupla_treble": 48, "amp1_fenda_dupla_reverb": 14, "saudade_on": 1, "saudade_delay": 68, "saudade_blend": 28, "saudade_feedback": 38, "neblina_on": 1, "neblina_decay": 45, "neblina_mix": 20, "gate_on": 1, "gate": -60, "output": 0 } }
     ]
 }
