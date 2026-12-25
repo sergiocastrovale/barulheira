@@ -47,6 +47,7 @@ The chime of the British combo: a peak near 2.4 kHz, a dip near 1.5 kHz, and ope
 | Way of the sound from the back to that edge | 62 cm | ours, the same |
 | Coil | 11.8 Ω, 0.4 mH, and 0.9 mH with 20 Ω across | ours, typical |
 | Resonance that the amp feels | 80 Hz, 90 Ω, Q 7 | ours, typical |
+| Correction | `open_back` in `core/CabRecordings.h`, what four recorded open cabinets have in common | [index](README.md#what-open-cabinets-have-in-common) |
 
 ## 4. Checks
 
@@ -56,12 +57,14 @@ The chime of the British combo: a peak near 2.4 kHz, a dip near 1.5 kHz, and ope
 |---|---|---|
 | One speaker without a box, 1 m away, against the published curve, 200 to 4000 Hz | 1 dB | 0.07 dB |
 | Delay | none | the first sample already sounds |
+| Against a recording of an AC30 from 1964 with an M160, which corrects nothing | none | 2.6 dB, 4.1 dB without the correction |
+| Against one of another with SM57 and R121 | none | 3.7 dB, the same without it |
 | Loudness at every position and with every microphone | 0.5 dB | passes |
 | Darker towards the edge, more bass close up | | passes |
 
 ## 5. Caveats
 
-- It is close to the data sheet of the speaker. It is not a recording of a real cabinet, and nobody has judged it by ear yet.
+- The tone comes from the data sheet of the speaker and from other open cabinets. It follows no certain AC30, and nobody has judged it by ear yet.
 - How much sound comes around the open back is a formula with typical sizes, not a measurement.
 - The wood does not sing along. Real cabinets have small resonances of their own.
 - No reflections from a room or the floor.

@@ -63,6 +63,6 @@
           "values": { "aperto_on": 1, "nuvens_on": 1, "nuvens_position": 30, "nuvens_size": 72, "nuvens_pitch": 50, "nuvens_gain": 72, "nuvens_density": 84, "nuvens_texture": 88, "nuvens_blend": 65, "nuvens_spread": 80, "nuvens_feedback": 45, "nuvens_reverb": 55, "nuvens_quality": 2, "nuvens_random": 2, "amp1_fenda_dupla_volume": 36, "gate_on": 0, "output": 10 } },
         { "name": "Stained Glass Organ", "genre": "2016 soundtrack", "board": "amps,nuvens",
           "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
-          "values": { "nuvens_on": 1, "nuvens_mode": 3, "nuvens_position": 20, "nuvens_size": 50, "nuvens_pitch": 93.4, "nuvens_gain": 50, "nuvens_density": 82, "nuvens_texture": 42, "nuvens_blend": 45, "nuvens_feedback": 20, "nuvens_reverb": 70, "gate_on": 0, "output": 0 } }
+          "values": { "nuvens_on": 1, "nuvens_mode": 3, "nuvens_position": 20, "nuvens_size": 50, "nuvens_pitch": 93.4, "nuvens_gain": 50, "nuvens_density": 82, "nuvens_texture": 42, "nuvens_blend": 45, "nuvens_feedback": 20, "nuvens_reverb": 70, "gate_on": 0, "output": 2.5 } }
     ]
 }
