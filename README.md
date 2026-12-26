@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[34 pedals](#pedals), [25 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[34 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[283 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -110,6 +110,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Marechal 800-2203](docs/amps/marechal_800_2203.md)** | Marshall JCM800 2203 (1988) | 100 watt head, from crunch to hard rock |
 | **[Marechal 800-2205](docs/amps/marechal_800_2205.md)** | Marshall JCM800 2205 (1988) | 50 watt head with two channels, tight and compressed, with spring reverb |
 | **[Marechal 1959](docs/amps/marechal_1959.md)** | Marshall 1959 Super Lead "Plexi" (reissue) | Loud rock from 1967 on: two channels to join, no master volume |
+| **[Marechal Três-em-Um](docs/amps/marechal_tres.md)** | Marshall Super Lead with the "3-in-1" modification of Jose Arredondo | Hard rock of the 1980s and 1990s: one more tube, a master volume, both channels to join |
 | **[Fenda Baixista](docs/amps/fenda_baixista.md)** | Fender Bassman 5F6-A | Tweed amp of 1958 for bass, loved for guitar: clean and full, then a fat growl |
 | **[Fenda Tweed](docs/amps/fenda_tweed.md)** | Fender Deluxe 5E3 | Small tweed combo of 1955 with three knobs that change each other: warm, then ragged and loud |
 | **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb (AB763) | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |

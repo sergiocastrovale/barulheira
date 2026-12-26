@@ -18,6 +18,7 @@
 #include "amps/helena_5150_3/Helena5150Circuit.h"
 #include "amps/laranja_120/Laranja120Circuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
+#include "amps/marechal_tres/MarechalTresCircuit.h"
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "amps/marechal_800_2205/Marechal2205Circuit.h"
 #include "amps/orlando_jc_120/OrlandoJC120Circuit.h"
@@ -466,6 +467,25 @@ void marechal1959Circuit (double)
                                                { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
 }
 
+void marechalTresCircuit (double)
+{
+    using C = MarechalTresCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, true, false, nullptr });
+    restsAt ("MarechalTres", amp.getRest(), { 480.0, 475.0, 337.0, 285.0, 262.0 }, 41.4);
+    power<C> ("MarechalTres", [] (Load r) { return C::Controls { 0.0, 0.4, 0.0, 0.5, 0.5, 0.5, 0.5, 1.0, false, false, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("marechal_tres", { { "clean",  { 0.0, 0.4, 0.0, 0.5, 0.5, 0.5, 0.5, 0.6, false, false, nullptr }, -43.0 },
+                                               { "plain",  { 0.0, 0.7, 0.4, 0.4, 0.6, 0.6, 0.3, 1.0, false, true, nullptr }, -41.0 },
+                                               { "crunch", { 0.3, 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, 0.5, true, false, nullptr }, -46.0 },
+                                               { "lead",   { 0.7, 0.7, 0.3, 0.4, 0.8, 0.6, 0.5, 0.3, true, true, nullptr }, -29.0 },
+                                               { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, true, true, nullptr }, -23.0 },
+                                               { "quiet",  { 0.5, 0.4, 0.0, 0.2, 0.0, 1.0, 0.0, 0.4, true, false, nullptr }, -33.0 } }, 1);
+    calmWithEveryCabinet<C> ("MarechalTres", { { 0.6, 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, true, false, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, true, true, nullptr },
+                                               { 1.0, 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, 1.0, true, false, nullptr }, { 0.0, 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, 1.0, false, true, nullptr },
+                                               { 0.5, 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, 0.3, true, false, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, false, false, nullptr },
+                                               { 1.0, 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, 1.0, true, true, nullptr }, { 0.8, 0.8, 0.0, 0.5, 1.0, 1.0, 0.3, 1.0, true, false, nullptr } });
+}
+
 void fendaBaixistaCircuit (double)
 {
     using C = FendaBaixistaCircuit;
@@ -856,6 +876,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_marechal_1959", {}, { { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -51.0 }, { 1318.5, -37.0 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 4.0 },
           { { "loudness1", 70.0f }, { "loudness2", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },   // with the cable the first grid sees another resistance, so a real amp thumps too
+        { "MarechalTres", marechalTresCircuit,
+          { "amp1_marechal_tres", {}, { { "gain", 100.0f }, { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "master", 100.0f }, { "boost", 1.0f }, { "jump", 1.0f } },
+            { { 440.0, -45.0 }, { 1318.5, -35.0 }, { 2637.0, -25.0 } }, 25.0, 1, -60.0, 9.0 },
+          { { "gain", 60.0f }, { "loudness1", 60.0f }, { "loudness2", 40.0f }, { "master", 40.0f } }, { { "boost", 0.0f }, { "jump", 1.0f, {}, -27.0 } } },
         { "FendaBaixista", fendaBaixistaCircuit,
           { "amp1_fenda_baixista", {}, { { "bright", 100.0f }, { "normal", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -72.0 }, { 1318.5, -56.0 }, { 2637.0, -39.0 } }, 15.0, 1, -60.0, 4.0 },
@@ -901,6 +925,8 @@ void directions (const AmpTest& t)
         { "Marechal2203", { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
         { "Marechal1959", { { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
+        { "MarechalTres", { { "more", "gain", 300, 0 }, { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "jump", 1.0f }, { "loudness1", 0.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 },
+                        { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
         { "FendaBaixista", { { "more", "bright", 300, 0 }, { "more", "normal", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
         { "FendaTweed",    { { "more", "instrument", 300, 0 }, { "more", "microphone", 300, 0, { { "input", 2.0f } } }, { "more treble", "tone", 3000, 300 } } },
