@@ -283,6 +283,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Homemade Towns | Plinius, Homemade Towns, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1959](amps/marechal_1959.md) | [Órbita](pedals/orbita.md) |
 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Neblina](pedals/neblina.md) |
+| Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Grito](pedals/grito.md) |
 
 ## Bass
 

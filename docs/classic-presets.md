@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**6 of 52 are built.**
+**7 of 52 are built.**
 
 ## How to read it
 
@@ -46,7 +46,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Can be built with substitutes |
 | 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer | Can be built with substitutes |
 | 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Can be built with substitutes |
-| 31 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | None for the amps | Can be built now |
+| 31 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | None for the amps | Built |
 | 32 | Strut | Dollarbag Daryl, Crude Show of Force, 1992 | Press | Waits for gear |
 | 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Waits for gear |
 | 34 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | Artist | Can be built now |
@@ -125,6 +125,15 @@ Jon McLoughlan, The Inner Rising Blaze, 1971. Proof: Community.
 - **Settings:** Ours.
 - **What differs:** The amp is what players report. Nobody who was there names it.
 
+### 31. Fallen Utopia
+
+Nico Loureto, Fallen Utopia, 2016. Proof: None for the amps.
+
+- **On the record:** Ibanez RG752 and RG652 for about 90 % of the rhythm guitars. Amps not named in any source.
+- **In the preset:** [Grito](pedals/grito.md) as a boost, [Helena 5150-3](amps/helena_5150_3.md) on channel 3, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars.
+- **Settings:** From the list: Grito with Drive 8:30, Tone 1:00, Level 3:30, and the amp with Gain 12:30, Low 1:00, Mid 12:30, High 1:30, Presence 1:00. Volume and microphone are ours.
+- **What differs:** Which amps were on the record is not known. The list names this one and a Laney Ironheart.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -155,7 +164,6 @@ What was on the record. Microphones only where somebody names them.
 | 28 | Not My Mutt | Guitar → Marshall modified by Jose Arredondo. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi). Perhaps: Wizard Modern Classic; Talk box |
 | 29 | Lord of Marionettes Solo | Guitar → wah → Tube Screamer → Mark IIC+ as preamp → 100 W Marshall power amp → two 4x12. | SM57 right in the cone | Parametric EQ (Aphex EQF-2, Furman PQ). Perhaps: 4x12 Celestion G12T-75 (Marshall 1960) |
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
-| 31 | Fallen Utopia | Ibanez RG752 and RG652 for about 90 % of the rhythm guitars. Amps not named in any source. |  | Nothing for sure. Perhaps: Laney Ironheart IRT120H |
 | 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); Parametric EQ (Aphex EQF-2, Furman PQ); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
 | 34 | Cyclone of Ghosts | Jackson Kelly → various Marshalls → Crate 4x12. No effects. |  | Nothing for sure |

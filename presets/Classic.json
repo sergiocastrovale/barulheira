@@ -18,6 +18,9 @@
           "values": { "amp1_marechal_1959_input": 0, "amp1_marechal_1959_loudness1": 68, "amp1_marechal_1959_loudness2": 0, "amp1_marechal_1959_bass": 100, "amp1_marechal_1959_middle": 100, "amp1_marechal_1959_treble": 10, "amp1_marechal_1959_presence": 0, "amp1_position": 30, "orbita_instrument": 40, "orbita_mode": 1, "orbita_rate": 20, "orbita_intensity": 20, "orbita_echo": 40, "orbita_reverb": 0, "gate_on": 1, "gate": -60 } },
         { "name": "The Midday Run", "genre": "Jon McLoughlan, The Inner Rising Blaze, 1971", "board": "birra,amps,neblina",
           "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
-          "values": { "birra_pedal": 60, "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 90, "amp1_marechal_1959_loudness2": 60, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 75, "amp1_marechal_1959_treble": 70, "amp1_marechal_1959_presence": 45, "amp1_position": 35, "amp1_mic": 2, "amp1_distance": 6, "neblina_on": 1, "neblina_verb": 1, "neblina_decay": 38, "neblina_mix": 30, "gate_on": 1, "gate": -58, "output": -1 } }
+          "values": { "birra_pedal": 60, "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 90, "amp1_marechal_1959_loudness2": 60, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 75, "amp1_marechal_1959_treble": 70, "amp1_marechal_1959_presence": 45, "amp1_position": 35, "amp1_mic": 2, "amp1_distance": 6, "neblina_on": 1, "neblina_verb": 1, "neblina_decay": 38, "neblina_mix": 30, "gate_on": 1, "gate": -58, "output": -1 } },
+        { "name": "Fallen Utopia", "genre": "Nico Loureto, Fallen Utopia, 2016", "board": "grito,amps",
+          "amps": [{ "amp": "helena_5150_3", "cab": "v30_4x12" }],
+          "values": { "grito_on": 1, "grito_drive": 15, "grito_tone": 60, "grito_level": 85, "amp1_helena_5150_3_channel": 2, "amp1_helena_5150_3_gain3": 55, "amp1_helena_5150_3_low3": 60, "amp1_helena_5150_3_middle3": 55, "amp1_helena_5150_3_high3": 65, "amp1_helena_5150_3_presence3": 60, "amp1_helena_5150_3_volume3": 30, "amp1_position": 32, "amp1_lowcut": 75, "gate_on": 1, "gate": -50, "doubler_on": 1, "doubler": 14, "output": 2.5 } }
     ]
 }
