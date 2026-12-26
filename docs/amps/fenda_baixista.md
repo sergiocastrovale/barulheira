@@ -29,6 +29,7 @@ Built for bass, and made famous by guitarists. Clean and full up to about a thir
 | Maker and model | Fender, Bassman, model 5F6-A, built from 1958 to 1960 [10] |
 | Circuit we follow | Fender's schematic and Fender's layout drawing, both "Model 5F6-A" [1]. We compared every value we can read on both: they agree |
 | Tubes | One 12AY7 and two 12AX7 in the preamp and phase inverter, two 5881, one GZ34 as rectifier |
+| Looks | Drawn after photos of an amp of 1959 [2] and of a second one [3] |
 | Speakers it was built with | Four Jensen P10R of 8 ohms side by side, 2 ohms: [4x10 Open P10R](../cabs/p10r_4x10.md) here |
 
 ## 2. Published specs

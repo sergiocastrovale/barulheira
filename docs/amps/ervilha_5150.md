@@ -26,9 +26,10 @@ Dense, dark and percussive. Palm mutes hit like a block of concrete, hence the n
 
 | | |
 |---|---|
-| Maker and model | Peavey, EVH 5150, 1992, later sold as the 6505 |
+| Maker and model | Peavey, 5150, the first one, built from 1992 on. In 2004 it was renamed 6505 [6]. The 5150 II, later 6505 Plus, is another amp |
 | Circuit we follow | A redrawn schematic in five pages [1], compared with Peavey's service pack of the 5150 II [2] |
 | Tubes | Five ECC83, one of them for the effects loop; four 6L6GC |
+| Looks | Drawn after a photo of a first 5150 with Eddie Van Halen's signature on the panel. We left the signature out |
 | Cabinet it is meant for | 16 ohms, [4x12 Vintage 30](../cabs/v30_4x12.md) here |
 
 ## 2. Published specs
@@ -105,7 +106,7 @@ All values: schematic [1], unless noted.
 
 Defaults are ours.
 
-The front follows a photo of a 5150 head: grey vinyl and corners, a honeycomb grille with the number behind it, a silver panel with the same groups, black pointer knobs from 1 to 10. Its name is our own, in a free font, and there is no signature. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The input jacks are only painted, and the Standby switch is left out.
+The front follows a photo of a first 5150 head: grey vinyl and corners, a honeycomb grille with the number behind it, a silver panel with the same groups, black pointer knobs from 1 to 10. Its name is our own, in a free font, and there is no signature. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The input jacks are only painted, and the Standby switch is left out.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Resonance and Presence at 0 %, Bright off.
 
@@ -194,3 +195,4 @@ Knobs that are not named are at 50 %. In a nearly square wave a shift of one mic
 3. Tube Amp Doctor, output transformer for the 5150: https://www.tubeampdoctor.com/en/output-transformer-for-peavey-5150-5150-ii-6505-6505-6534
 4. The Judybox amp blog, biasing a Peavey 5150: https://judyboxamp.blogspot.com/2013/10/biasing-peavey-5150.html
 5. Tubes: see [Marechal 800-2203](marechal_800_2203.md) and [Fenda Dupla](fenda_dupla.md)
+6. Wikipedia, versions of the Peavey 5150: https://en.wikipedia.org/wiki/Peavey_5150

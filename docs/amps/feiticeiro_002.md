@@ -29,9 +29,10 @@ A very clean amp with a fast, firm attack and two filters of its own. It only ge
 | Maker and model | Dumble, Steel String Singer, number 002 |
 | Circuit we follow | A simulation drawing by a builder [1], together with the wiring layout of the same project [2] |
 | Tubes | 5751 for the first two stages and the reverb driver, 7025 (an ECC83) elsewhere; four 6L6GC |
+| Looks | Drawn after a photo of a Steel String Singer in light suede. We got it as number 002, but found no proof of that |
 | Cabinet it is meant for | [1x12 EVM12L](../cabs/evm12l_1x12.md) here |
 
-These amps were built by hand, one at a time. This is number 002 as those builders understand it.
+These amps were built by hand, one at a time. Fewer than twelve are known, and they differ. Number 002 is one of the early ones: from number 4 on, Dumble made the phase inverter simpler [7]. This is number 002 as those builders understand it.
 
 ## 2. Published specs
 
@@ -230,3 +231,4 @@ Knobs that are not named are at 50 %.
 4. RCA, 5751: https://frank.pocnet.net/sheets/049/5/5751.pdf
 5. The Amp Garage, threads on number 002: https://ampgarage.com/forum/viewtopic.php?p=397996
 6. Tubes and transformer: see [Marechal 800-2203](marechal_800_2203.md) and [Fenda Dupla](fenda_dupla.md)
+7. Wikipedia, Howard Dumble and the few Steel String Singers: https://en.wikipedia.org/wiki/Howard_Dumble

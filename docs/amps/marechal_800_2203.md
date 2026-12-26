@@ -24,19 +24,34 @@ One channel, from clean with the volume of the guitar turned down to the hard ro
 
 | | |
 |---|---|
-| Maker and model | Marshall, JCM800 "Master Model 100 W Mk 2 Lead", type 2203 |
+| Maker and model | Marshall, JCM800 "Master Model 100 W Mk 2 Lead", type 2203, as built in 1988 |
 | Circuit we follow | Factory drawings "2203 STD Preamp", issue 4, 19 May 1988, and "2203 STD Output Stage & PSU", issue 6, 7 December 1988 [1] |
 | Tubes | Three ECC83 in the preamp and phase inverter, four EL34 |
+| Looks | Drawn after a photo of the JCM800 2203 that Marshall sells today, the "Vintage Reissue" [11] [12]. The signature on its panel is left out |
 | Cabinet it is meant for | 16 ohms, [4x12 Vintage 30](../cabs/v30_4x12.md) here |
+
+Marshall built this amp from 1981 to 1990 and sells it again since 2002 [10]. **Ours is one of 1988.** We compared its drawings with those of April 1981:
+
+| Part | Here, 1988 [1] | 1981 [13] |
+|---|---|---|
+| Supply of the phase inverter and the preamp | 10 kΩ, then 10 kΩ. In our model that gives 388 V for V3 and V2, 376 V for V1 | 20 kΩ, 10 kΩ, 10 kΩ: 330 V for V3, 290 V for V2, 280 V for V1 |
+| Filter capacitors, anodes to V1 | 100, 100, 50 and 50 µF | 50, 50, 100, 50 and 50 µF |
+| V1a, from anode to cathode | 100 pF | none |
+| Power tubes | EL34 | EL34 or KT77. 6550 in amps for the United States |
+
+Everything else that we can read has the same value on both. Of the pots for Treble and Middle we cannot read all digits in 1981. V1 and V2 get about 85 V more here than in an early one, so they clip a little later.
 
 ## 2. Published specs
 
 | Item | Value | Source |
 |---|---|---|
 | Power | 100 W | name of the drawing [1] |
+| Power, measured by Marshall | 115 W at clipping with 4 % distortion, 170 W with 10 % | specifications of 1981 [14] |
+| Range of the knobs | Treble 35 dB at 10 kHz, Middle 9.5 dB at 600 Hz, Bass 15 dB at 50 Hz, Presence 6 dB at 3 kHz | specifications of 1981 [14] |
 | Feedback | From the 4 ohm winding, through R22, 100 kΩ | [1] |
 | Low input | Bypasses V1a | [1] |
-| Voltage at the anodes of the power tubes | Not on the drawing. Owners measured 454 to 485 V | others [5] to [8] |
+| Voltage at the anodes of the power tubes | 468 V, and 470 V at the first capacitor. Owners measured 454 to 485 V | drawing of 1981 [13], others [5] to [8] |
+| Bias | -42 V for EL34 | drawing of 1981 [13] |
 | Idle current | Not on the drawing. 35 to 40 mA per tube is usual | others [5] to [8] |
 
 ## 3. Circuit
@@ -94,7 +109,7 @@ All values: schematic [1], unless noted.
 
 Defaults are ours.
 
-The front follows a photo of a JCM800 head: order of the knobs from Presence to Pre-Amp, knobs with gold caps, white piping, scales from 0 to 10. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The Standby switch is only painted.
+The front follows a photo of today's reissue [11] [12]: order of the knobs from Presence to Pre-Amp, knobs with gold caps, white piping, scales from 0 to 10. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The Standby switch is only painted.
 
 Level in dB for very quiet notes, through the 4x12 with its microphone as preset. Every other knob at 50 %, Presence at 0 %:
 
@@ -133,8 +148,8 @@ Normal playing comes out with peaks near -16.5 dBFS at every setting that distor
 | Grid current of the EL34 | 0.6 mA/V^1.5 | ours. The data sheet does not have it |
 | Output transformer | 1700 Ω, 8.85 H, leakage 7.97 mH, wire 31.9 Ω and 0.320 Ω | manual: Hammond 1750U, sold as a replacement [9]. The original may differ |
 | Its capacitance | 2 nF | ours, an estimate |
-| Idle voltage at the anodes | 470 V | ours, inside of what owners measured |
-| Bias | -40.4 V, which gives 35.3 mA per tube | derived |
+| Idle voltage at the anodes | 470 V | drawing of 1981 [13] |
+| Bias | -40.4 V, which gives 35.3 mA per tube | ours, for a usual current. Every amp has a trimmer for it |
 | Mains transformer and diodes | 110 Ω | ours, an estimate |
 | Choke | 5 H, 115 Ω | manual: Hammond 194F, a usual replacement |
 | Capacitance from grid to plate | 2.3 pF: 1.6 pF in the tube, the rest wiring | manual; the wiring is ours |
@@ -158,6 +173,7 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 | Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 135 W |
 | Power at most | below 220 W | 188 W |
 | At rest | 465 to 475 V, 32 to 38 mA per tube | passes |
+| Voltages that Marshall printed in 1981 [13], against our SPICE model with the supply of that year | | all 15 that a meter can read right are within 7 % |
 | ECC83 and EL34 at the typical values of their data sheets | see the test | passes |
 | Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -36 / -32 dB | -66 / -39 / -35 dB |
 | Every knob does what its name says | 2 dB | passes |
@@ -170,9 +186,9 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 
 - Nobody has compared it with a real 2203, and nobody has judged it by ear yet.
 - High notes at full gain contain sound that is not harmonic, a side effect of calculating in steps: around -20 dB with every knob at 100 %. Twice the internal rate would lower it by 10 to 14 dB and cost nearly twice the time.
-- 135 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
+- 135 W before 12 % distortion is more than the name says. Marshall itself measured 115 W with 4 % and 170 W with 10 % [14], so ours is a little weaker than that when it is pushed.
 - Switching the Input thumps a little, at -45 dB. The grid of the next tube rests at another voltage then, so a real amp does the same.
-- Tubes, transformers and pots differ from amp to amp. Older 2203 amps also have other filter capacitors and other values around V1.
+- Tubes, transformers and pots differ from amp to amp. This is a late 2203. The table in section 1 tells what was different in 1981.
 - The amp does not know the volume in a room. A real one sounds different at stage level, because ears and guitar strings react to it.
 
 ## 8. Sources
@@ -186,3 +202,8 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 7. The Amp Garage, measured voltages: https://ampgarage.com
 8. Tone Lizard, biasing Marshall amps: https://tone-lizard.com/marshall-bias
 9. Hammond 1750U, data sheet: https://www.farnell.com/datasheets/4011642.pdf
+10. Guitar World, history of the JCM800 2203: https://www.guitarworld.com/features/marshall-jcm800-2203
+11. Marshall, the reissue: https://www.marshall.com/th/en/product/jcm800-2203-vintage-reissue-head
+12. Photos of the reissue: https://www.thomannmusic.com/marshall_2203.htm
+13. Marshall, drawings of the JCM800 of 24 April 1981 with voltages. Preamps: https://drtube.com/schematics/marshall/jcm800pr.gif, output stages: https://drtube.com/schematics/marshall/jcm800pw.gif
+14. Marshall, specifications of the 2203, November 1981: https://drtube.com/schematics/marshall/2203specs.gif

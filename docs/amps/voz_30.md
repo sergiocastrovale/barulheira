@@ -23,13 +23,14 @@ The British combo: it chimes when clean, and gets a bright, grainy crunch as soo
 
 | | |
 |---|---|
-| Maker and model | Vox (Jennings Musical Industries), AC30/6 with Top Boost |
-| Circuit we follow | Factory drawings OS/065, the amp [1], and OS/010 of 1961 to 1965, "Optional brilliance unit" [2] |
+| Maker and model | Vox (Jennings Musical Industries), AC30/6 Normal of 1964, with the add-on unit "Top Boost" |
+| Circuit we follow | Factory drawings OS/065, the AC30/6 Normal with its changes until 11 September 1964 [1], and OS/010, "Optional brilliance unit" [2]. There are at least four versions of OS/010, the first of December 1961. Ours is the fourth, with 320 V |
 | Channels | Normal and Brilliant. The Vibrato/Tremolo channel is left out |
 | Tubes | ECC83 in the preamp and phase inverter, four EL84, GZ34 |
+| Looks | Drawn after a photo of a modern AC30 of the Custom series, sold since 2010 [5], with a magenta panel. It is not the amp of the circuit |
 | Cabinet it is meant for | Its own, open at the back: [2x12 Open Blue](../cabs/blue_2x12.md) here |
 
-We chose OS/065 because it is a factory drawing of the six-input amp that fits the drawing of the Top Boost unit.
+We chose OS/065 because it is a factory drawing of the six-input amp that fits the drawing of the Top Boost unit. The unit began in 1961 as an addition in the back of the amp. From 1963 on Vox built it in, with its knobs on the panel [5]. No factory drawing of an AC30/6 with Top Boost built in is known [1], so we joined the two.
 
 ## 2. Published specs
 
@@ -92,7 +93,7 @@ All values: schematics [1] and [2], with their part numbers where we could read 
 
 Defaults are ours. On the original, the tone controls of the add-on unit sit on the back.
 
-The front follows a photo of the top of an AC30, where its panel is: vents, handle, straps, and a magenta panel with the controls in white frames. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. Reverb, tremolo and master volume of that later AC30 are left out, because our circuit does not have them, and Channel takes their place. The input jacks, the Standby switch and its light are only painted.
+The front follows a photo of the top of an AC30 Custom of today, where its panel is: vents, handle, straps, and a magenta panel with the controls in white frames. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. Reverb, tremolo and master volume of that later AC30 are left out, because our circuit does not have them, and Channel takes their place. The input jacks, the Standby switch and its light are only painted.
 
 Level in dB for very quiet notes, through the 2x12 with its microphone as preset. Channel Top Boost, every other knob at 50 %, Cut at 0 %:
 
@@ -156,7 +157,7 @@ At rest the model has 325 V at the anodes, 319.9 V at the screens, 294 V at the 
 ## 7. Caveats
 
 - Nobody has compared it with a real AC30, and nobody has judged it by ear yet.
-- There are many AC30 circuits. This is the one of the early 1960s with the Top Boost unit, not a later or reissued one.
+- There are many AC30 circuits. This is the one of 1964 with the Top Boost unit, not a later or reissued one. The front shows a later one.
 - The Vibrato/Tremolo channel is missing.
 - High notes at high Volume contain sound that is not harmonic, a side effect of calculating in steps.
 - Tubes, transformers and pots differ from amp to amp.
@@ -167,3 +168,4 @@ At rest the model has 325 V at the anodes, 319.9 V at the screens, 294 V at the 
 2. Vox, factory drawing OS/010, shown at: https://www.voxac30.org.uk/vox_ac30_top_boost_circuit.html
 3. Philips, EL84 data sheet: https://frank.pocnet.net/sheets/010/e/EL84.pdf
 4. Hammond 1750V, data sheet: https://www.hammfg.com/files/parts/pdf/1750V.pdf
+5. Wikipedia, versions of the AC30: https://en.wikipedia.org/wiki/Vox_AC30

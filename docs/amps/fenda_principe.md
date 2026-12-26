@@ -22,9 +22,11 @@ The amp for a small room, and for recording: a Fender that distorts early, with 
 
 | | |
 |---|---|
-| Maker and model | Fender, Princeton Reverb |
+| Maker and model | Fender, Princeton Reverb with the black panel |
+| Years | 1964 to 1967. AA1164 is the first circuit, from before CBS bought Fender. AB1270 and AA764 followed. AA764 has a GZ34 instead of the 5U4, which sags less [6] |
 | Circuit we follow | Factory drawing "Princeton Reverb-Amp AA1164", number 045427, revision A [1] |
 | Tubes | 7025 and 12AX7 (both ECC83), 12AT7 (ECC81), two 6V6GT, 5U4GB |
+| Looks | Drawn after photos of the '65 Princeton Reverb, Fender's reissue [7] |
 | Cabinet it is meant for | Its own, open at the back: [1x10 Open C10R](../cabs/c10r_1x10.md) here |
 
 ## 2. Published specs
@@ -69,7 +71,7 @@ All values: schematic [1]. The drawing has no part numbers.
 
 Defaults are ours.
 
-The front follows a photo of a Princeton Reverb with a black panel and silver cloth, but shows it as a head without its speakers. The numbers from 1 to 10 are on the knobs and turn with them: the one at the white mark counts. The names are our own, in free fonts. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The two jacks are only painted.
+The front follows photos of the '65 Princeton Reverb reissue [7], with its black panel and silver cloth, but shows it as a head without its speakers. The numbers from 1 to 10 are on the knobs and turn with them: the one at the white mark counts. The names are our own, in free fonts. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The two jacks are only painted.
 
 Level in dB for very quiet notes, through the 1x10 with its microphone as preset. Every other knob at 50 %, Reverb and Intensity at 0 %:
 
@@ -139,3 +141,5 @@ At rest the model has 420, 406.9, 330.5 and 254.1 V, against 420, 400, 320 and 2
 3. Hammond 1750E, data sheet: https://www.hammfg.com/files/parts/pdf/1750E.pdf
 4. Hammond 1750H, data sheet: https://www.hammfg.com/files/parts/pdf/1750H.pdf
 5. Other tubes: see [Fenda Dupla](fenda_dupla.md)
+6. Fenderguru, circuits of the Princeton Reverb by year: https://fenderguru.com/amps/princeton-reverb/
+7. Photos of the reissue: https://www.thomannmusic.com/fender_65_princeton_reverb.htm

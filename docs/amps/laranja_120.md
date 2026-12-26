@@ -28,6 +28,7 @@ Thick, woolly and loud, with one gain knob and no master. Peter Green, Paul Koss
 | Maker and model | Orange, 120 Watt Graphic Mk II (OR120), January 1974 |
 | Circuit we follow | The maker's drawing of 10 January 1974, with its voltages [1] |
 | Tubes | Two ECC83, four EL34 |
+| Looks | Drawn after photos of a head of 1974 with the number 12557 [8] |
 | Cabinet it is meant for | 15 ohms, a 4x12 with Celestions, [4x12 Greenback](../cabs/g12m_4x12.md) here |
 
 We compared three drawings of the maker:

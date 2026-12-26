@@ -25,9 +25,10 @@ The amp behind a famous metal rhythm sound and many fluid leads. The tone knobs 
 
 | | |
 |---|---|
-| Maker and model | Mesa/Boogie, Mark IIC+, 100 W, with graphic equalizer, without reverb |
+| Maker and model | Mesa/Boogie, Mark IIC+, 100 W, with graphic equalizer, without reverb. An original, built for little more than a year from February 1984 on [8]. The reissue is a Simul-Class amp with 75 or 25 W [9] |
 | Circuit we follow | Mesa drawing of the Mark IIC+ [1]. Its small print is hard to read, so the same sheet of the Mark III [2] and the Mark IIB [3] helped, and a set of build documents [4] |
 | Tubes | Five ECC83, one of them only for the reverb; four 6L6GC |
+| Looks | Drawn after a photo of the reissue of 2024 [9] |
 | Cabinet it is meant for | 8 ohms, [1x12 EVM12L](../cabs/evm12l_1x12.md) here |
 
 ## 2. Published specs
@@ -109,7 +110,7 @@ All values: schematic [1], unless noted.
 
 Defaults are ours.
 
-The front follows a photo of a Mark IIC+: a black panel with a silver edge, black knobs with the numbers 0 to 10 on them, a grey field for the equalizer, woven cloth held by four screws, a blue light. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. Presence is on the back of the original, and here beside the others. The two jacks and the Standby switch are only painted.
+The front follows a photo of the reissue of the Mark IIC+ [9]: a black panel with a silver edge, black knobs with the numbers 0 to 10 on them, a grey field for the equalizer, woven cloth held by four screws, a blue light. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. Presence is on the back of the original, and here beside the others. The two jacks and the Standby switch are only painted.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, sliders in the middle, Presence at 0 %, all switches but EQ off.
 
@@ -229,3 +230,5 @@ Knobs that are not named are at 50 %. With finer steps all four come to about -4
 5. Tube Amp Doctor, slide pot S50K for the equalizer of the Mark series: https://www.tubeampdoctor.com/en/mesa-boogie-slidepot.-for-equalizer-in-mk-i-mk
 6. EEVblog forum, a slide pot for equalizers measured, 10 to 90 % between a quarter and three quarters: https://www.eevblog.com/forum/projects/ebay-75mm-slide-pots-interesting-taper
 7. Tubes: see [Marechal 800-2203](marechal_800_2203.md) and [Fenda Dupla](fenda_dupla.md)
+8. Wikipedia, the Mark IIC+: https://en.wikipedia.org/wiki/Mesa/Boogie_Mark_IIC%2B
+9. Photos of the reissue: https://www.thomannmusic.com/mesa_boogie_mark_iic_head.htm

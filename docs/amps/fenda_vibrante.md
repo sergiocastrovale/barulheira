@@ -23,10 +23,11 @@ The blues amp: the same preamp as [Fenda Dupla](fenda_dupla.md), but half the po
 
 | | |
 |---|---|
-| Maker and model | Fender, Vibroverb |
+| Maker and model | Fender, Vibroverb with the black panel and one 15-inch speaker, 1964 [4]. The first Vibroverb of February 1963 is another amp, with two 10-inch speakers |
 | Circuit we follow | Factory drawing "Vibroverb Amp AA763" [1] |
 | Channel | Vibrato, the one with reverb and tremolo. The tubes of the Normal channel work, but have no jacks and knobs here |
 | Tubes | 7025 and 12AX7 (both ECC83), two 12AT7 (ECC81), two 6L6GC, GZ34 |
+| Looks | Drawn after a photo of a worn original with "Fender Elect. Inst. Co." on its panel |
 | Cabinet it is meant for | Its own, open at the back: [1x15 Open C15N](../cabs/c15n_1x15.md) here |
 
 ## 2. Published specs
@@ -68,7 +69,7 @@ All values: schematic [1]. The drawing has no part numbers. Only what differs fr
 
 Defaults are ours.
 
-The front follows a photo of a Vibroverb with a black panel, but shows it as a head without its speakers. The numbers from 1 to 10 are on the knobs and turn with them: the one at the white mark counts. The names are our own, in free fonts. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The knobs of the Normal channel are left out, and the two jacks are only painted.
+The front follows a photo of an original Vibroverb with a black panel, but shows it as a head without its speakers. The numbers from 1 to 10 are on the knobs and turn with them: the one at the white mark counts. The names are our own, in free fonts. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The knobs of the Normal channel are left out, and the two jacks are only painted.
 
 Level in dB for very quiet notes, through the 1x15 with its microphone as preset. Every other knob at 50 %, Reverb and Intensity at 0 %, Bright off:
 
@@ -127,3 +128,4 @@ At rest the model has 460, 458, 445.7 and 407.4 V, against 460, 460, 450 and 410
 1. Fender, factory drawing of the Vibroverb AA763: https://schematicheaven.net/fenderamps/vibroverb_aa763_schem.pdf
 2. Hammond 1760J, data sheet: https://www.hammfg.com/files/parts/pdf/1760J.pdf
 3. Tubes: see [Fenda Dupla](fenda_dupla.md)
+4. Premier Guitar, a Vibroverb of 1964: https://www.premierguitar.com/gear-of-the-month-1964-fender-vibroverb

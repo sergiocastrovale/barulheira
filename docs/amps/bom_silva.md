@@ -25,9 +25,10 @@ A warm, open clean channel and a full, creamy lead channel, both through one Mas
 
 | | |
 |---|---|
-| Maker and model | Bogner, Shiva, the older version without Boost |
+| Maker and model | Bogner, Shiva with EL34, the older version without Boost. Later ones have Boost [9]. The 20th Anniversary one has KT88 tubes and another preamp |
 | Circuit we follow | A drawing by hand [1], read together with a redrawn one [2] |
 | Tubes | Six ECC83, two EL34 |
+| Looks | Drawn after a photo of a later Shiva, which has a Boost with its own volume. We left that out |
 | Cabinet it is meant for | 16 ohms, [2x12 Vintage 30](../cabs/v30_2x12.md) here. The combos have a Celestion Classic 80 or, as an option, a Vintage 30 [3] |
 
 ## 2. Published specs
@@ -101,7 +102,7 @@ All values: the drawings [1] [2], unless noted.
 
 Defaults are ours.
 
-The front follows a photo of a Shiva: a gold panel set into black vinyl, gold piping, black knobs with a white line in the same order, small switches between them, red lights for the channels, salmon cloth with a white script. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The input jack is only painted.
+The front follows a photo of a later Shiva: a gold panel set into black vinyl, gold piping, black knobs with a white line in the same order, small switches between them, red lights for the channels, salmon cloth with a white script. Its name is our own, in a free font. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The input jack is only painted.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Presence at 0 %, switches off.
 
@@ -184,7 +185,7 @@ Knobs that are not named are at 50 %.
 - Neither drawing is from Bogner. The redrawn one leaves out the clean tube, but the drawing by hand and the number of tubes in the manual say that it exists. Its plate resistor is our guess.
 - The whole supply and the bias are ours, because no drawing shows them.
 - The part behind **Shift** is our reading: 100 kΩ from the wiper of Gain to ground. It fits the manual's softer feel, but it lowers all pitches alike and does not take away mids in particular.
-- Reverb and the send levels of the effects loop are left out. Boost, Mode and Excursion belong to the 20th Anniversary version.
+- Reverb and the send levels of the effects loop are left out. Boost belongs to later Shivas [9], Mode and Excursion to the 20th Anniversary version.
 - At a sample rate of 44.1 kHz, high notes above 2 kHz with much gain leave more tones that do not belong to them than in our other amps.
 
 ## 8. Sources
@@ -197,5 +198,6 @@ Knobs that are not named are at 50 %.
 6. Seymour Duncan forum, tubes in a Shiva: https://forum.seymourduncan.com/threads/bogner-shiva-tube-questions.91336
 7. Hammond 1750N, data sheet: https://www.hammfg.com/files/parts/pdf/1750N.pdf
 8. Tubes: see [Marechal 800-2203](marechal_800_2203.md)
+9. Eddie's Guitars, the Shivas and their Boost: https://eddiesguitars.com/product/amplifiers/types-of-guitar-amps/guitar-amplifier-heads/bogner-20th-anniversary-shiva-head-reverb-metal-grill/
 
 We know 4 to 6 only from excerpts that a search engine shows.

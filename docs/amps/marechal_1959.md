@@ -29,16 +29,17 @@ The sound of loud rock from 1967 on. It has no master volume: Loudness drives th
 | Maker and model | Marshall, 1959SLP Super Lead Plexi, the reissue |
 | Circuit we follow | Factory drawing 1959-01-60-02, issue 2, 2002 [1], without its effects loop. That leaves the circuit of the late 1960s |
 | Tubes | Three ECC83 in the preamp and phase inverter, four EL34 |
+| Looks | Drawn after photos of two reissues, one of 1998 [5] and one of 2000 [6] |
 | Cabinet it is meant for | 16 ohms, [4x12 Greenback](../cabs/g12m_4x12.md) here |
 
 There is no single Super Lead. The drawings we compared differ in these parts:
 
-| Part | Here [1] | Reissue of 1992 [1] | United States, July 1970 [2] | 1988 [3] |
-|---|---|---|---|---|
-| Cathode of the bright tube | 820 Ω, 0.68 µF | 820 Ω, 0.68 µF | 2.7 kΩ, 0.68 µF | |
-| Around Loudness 1 | 4.7 nF | 470 pF and 120 pF | 5 nF | |
-| Feedback | 47 kΩ | | 47 kΩ, 100 kΩ on some | 100 kΩ from 4 Ω |
-| Presence | 5 kΩ | | 5 kΩ | 22 kΩ |
+| Part | Here [1] | Reissue of 1992 [1] | United States, July 1970 [2] | 1981 [8] | 1988 [3] |
+|---|---|---|---|---|---|
+| Cathode of the bright tube | 820 Ω, 0.68 µF | 820 Ω, 0.68 µF | 2.7 kΩ, 0.68 µF | 2.7 kΩ, 0.68 µF | |
+| Around Loudness 1 | 4.7 nF | 470 pF and 120 pF | 5 nF | 5 nF | |
+| Feedback | 47 kΩ | | 47 kΩ, 100 kΩ on some | 100 kΩ from 4 Ω | 100 kΩ from 4 Ω |
+| Presence | 5 kΩ | | 5 kΩ | 22 kΩ | 22 kΩ |
 
 ## 2. Published specs
 
@@ -47,6 +48,7 @@ There is no single Super Lead. The drawings we compared differ in these parts:
 | Power | 100 W | name of the drawing [1] |
 | Feedback | From the 8 ohm winding, through R21, 47 kΩ | [1] |
 | Voltages | Not on the drawing. An owner measured 276 V at the supply of V2, 156 V at its anode, 139 and 145 V at the anodes of V1 | others [4] |
+| The same on Marshall's drawing of 1981 | 468 V at the power tubes, 320 V for the phase inverter, 275 V at the supply of V2, 160 V at its anode | [8] |
 
 ## 3. Circuit
 
@@ -140,7 +142,7 @@ Level in dB for very quiet notes, through the 4x12 Greenback with its microphone
 | ECC83, EL34 | As in [Marechal 800-2203](marechal_800_2203.md) | others, and derived from the data sheet |
 | Output transformer | 1700 Ω, 8.85 H, leakage 7.97 mH, wire 31.9 Ω and 0.320 Ω | manual: Hammond 1750U, sold as a replacement [7]. The original may differ |
 | Its capacitance | 2 nF | ours, an estimate |
-| Idle voltage at the anodes | 480 V | derived: it gives the 276 V that an owner measured at V2 [4] |
+| Idle voltage at the anodes | 480 V | derived: it gives the 276 V that an owner measured at V2 [4]. Marshall printed 275 V there in 1981 [8] |
 | Bias | -41 V, which gives 41 mA per tube with its screen | ours. The same owner had -39 V |
 | Mains transformer and diodes | 110 Ω | ours, an estimate |
 | Choke | 5 H, 115 Ω | manual: Hammond 194F, a usual replacement |
@@ -190,3 +192,4 @@ At rest the model has 480 V at the anodes of the power tubes, 475 V at their scr
 5. Photos of a reissue of 1998: https://www.chicagomusicexchange.com/products/marshall-1959-super-lead-plexi-reissue-1998-1258003
 6. Photos of a reissue of 2000: https://www.chicagomusicexchange.com/products/marshall-1959slp-mk-ii-reissue-2-channel-100-watt-guitar-2750882
 7. Hammond 1750U, data sheet: https://www.farnell.com/datasheets/4011642.pdf
+8. Marshall, drawings of 24 April 1981 with voltages, here the "Standard Lead" with 100 W. Preamps: https://drtube.com/schematics/marshall/jcm800pr.gif, output stages: https://drtube.com/schematics/marshall/jcm800pw.gif

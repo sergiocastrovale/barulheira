@@ -26,9 +26,10 @@ A big American clean, and a second channel that goes from warm drive to smooth l
 
 | | |
 |---|---|
-| Maker and model | Mesa/Boogie, Lone Star, board LS1A1 |
+| Maker and model | Mesa/Boogie, Lone Star, the first version, with 100 or 50 W for each channel. Board LS1A1. It came out in 2004, the Special in 2005 [4]. Later ones can also run at 10 W |
 | Circuit we follow | Mesa drawing of 1 December 2003, six pages [1] |
 | Tubes | Five ECC83, one of them for the effects loop; four 6L6GC, or two at 50 W |
+| Looks | Drawn after a photo of the Lone Star Special, its sister with EL84 tubes. Knobs and switches are those of our circuit |
 | Cabinet it is meant for | [2x12 Open Classic Lead](../cabs/lead80_2x12.md) here |
 
 ## 2. Published specs
@@ -186,3 +187,4 @@ Knobs that are not named are at 50 %. With finer steps they come to -44, -29, -3
 1. Mesa/Boogie, drawing of the Lone Star, 2003: https://schematicheaven.net/boogieamps/boogie_lonestar.pdf
 2. Tube Amp Doctor, output transformer for four 6L6GC by Mesa: https://www.tubeampdoctor.com/en/output-transf.-for-mesa-boogie-dual-rectifier-heartbreaker-dc-10-2-ninety-2-100?c=232
 3. Tubes: see [Marechal 800-2203](marechal_800_2203.md) and [Fenda Dupla](fenda_dupla.md)
+4. Premier Guitar, history of Mesa/Boogie: https://www.premierguitar.com/gear/a-mesa-boogie-history?page=2

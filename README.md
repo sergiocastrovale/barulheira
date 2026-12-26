@@ -99,31 +99,31 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 
 | Amp | Emulates | What it does |
 |---|---|---|
-| **[Marechal 800-2203](docs/amps/marechal_800_2203.md)** | Marshall JCM800 2203 | 100 watt head, from crunch to hard rock |
-| **[Marechal 800-2205](docs/amps/marechal_800_2205.md)** | Marshall JCM800 2205 | 50 watt head with two channels, tight and compressed, with spring reverb |
-| **[Marechal 1959](docs/amps/marechal_1959.md)** | Marshall 1959 Super Lead "Plexi" | Loud rock from 1967 on: two channels to join, no master volume |
+| **[Marechal 800-2203](docs/amps/marechal_800_2203.md)** | Marshall JCM800 2203 (1988) | 100 watt head, from crunch to hard rock |
+| **[Marechal 800-2205](docs/amps/marechal_800_2205.md)** | Marshall JCM800 2205 (1988) | 50 watt head with two channels, tight and compressed, with spring reverb |
+| **[Marechal 1959](docs/amps/marechal_1959.md)** | Marshall 1959 Super Lead "Plexi" (reissue) | Loud rock from 1967 on: two channels to join, no master volume |
 | **[Fenda Baixista](docs/amps/fenda_baixista.md)** | Fender Bassman 5F6-A | Tweed amp of 1958 for bass, loved for guitar: clean and full, then a fat growl |
 | **[Fenda Tweed](docs/amps/fenda_tweed.md)** | Fender Deluxe 5E3 | Small tweed combo of 1955 with three knobs that change each other: warm, then ragged and loud |
-| **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |
+| **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb (AB763) | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |
 | **[Fenda Dupla](docs/amps/fenda_dupla.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
 | **[Fenda Vibrante](docs/amps/fenda_vibrante.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
 | **[Fenda Príncipe](docs/amps/fenda_principe.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
-| **[Voz 30](docs/amps/voz_30.md)** | Vox AC30 with Top Boost | Chime and bright crunch, two channels |
+| **[Voz 30](docs/amps/voz_30.md)** | Vox AC30/6 with Top Boost (1964) | Chime and bright crunch, two channels |
 | **[Sem Igual 30](docs/amps/sem_igual_30.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
 | **[Altivo 103](docs/amps/altivo_103.md)** | Hiwatt Custom 100 DR103 | Loud, firm and clean: British rock with punch, and the base for fuzz, phaser and echo |
 | **[Laranja 120](docs/amps/laranja_120.md)** | Orange OR120 Graphic Mk II | Thick, woolly crunch with a sharp edge: 1970s rock, and stoner or doom with a fuzz in front |
 | **[Amparo B-15](docs/amps/amparo_b15.md)** | Ampeg B-15NC Portaflex | Round, warm bass that growls when pushed: Motown, Stax and most soul records with a miked bass amp |
 | **[Amparo SVT](docs/amps/amparo_svt.md)** | Ampeg SVT | Huge, clean bass that stays firm at any level, and bites when pushed: rock on big stages since 1969 |
-| **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 | Thick, singing high gain, and a channel for crunch and clean |
-| **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150 | Dense, percussive metal rhythm |
-| **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
-| **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ | Fluid leads and tight metal, with a five-band equalizer |
-| **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
-| **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star | Big American clean, a warm drive channel, spring reverb |
+| **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 (1996) | Thick, singing high gain, and a channel for crunch and clean |
+| **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150, the first one (1992) | Dense, percussive metal rhythm |
+| **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III, 100 watts (2007) | Three complete channels, from clean to very high gain |
+| **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ (1984) | Fluid leads and tight metal, with a five-band equalizer |
+| **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier, two channels (1993) | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
+| **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star, 100 watts (2004) | Big American clean, a warm drive channel, spring reverb |
 | **[Feiticeiro 002](docs/amps/feiticeiro_002.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
-| **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 | Tight hot-rodded high gain and a clean channel |
-| **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva | Warm clean and full lead, each with its own tone controls |
-| **[Orlando JC-120](docs/amps/orlando_jc_120.md)** | Roland JC-120 | Clean without tubes, with stereo chorus, vibrato and spring reverb |
+| **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
+| **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
+| **[Orlando JC-120](docs/amps/orlando_jc_120.md)** | Roland JC-120 (1982) | Clean without tubes, with stereo chorus, vibrato and spring reverb |
 
 ## Cabinets
 

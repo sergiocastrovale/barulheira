@@ -29,6 +29,7 @@ The heavy sound of the nineties: a lot of gain, big loose lows, scooped middle, 
 | Circuit we follow | The maker's drawing of May 1993, preamp RF-1F [1] |
 | Compared with | The maker's papers of the Trem-O-Verb [2] and of the later head with three channels [3], which share the power amp |
 | Tubes | Five 12AX7, one of them for the effects loop; four 6L6; two 5U4 |
+| Looks | Drawn after photos of a head of April 1993 [8] |
 | Cabinet it is meant for | [4x12 Vintage 30](../cabs/v30_4x12.md), recorded from one of the same maker |
 
 ## 2. Published specs

@@ -27,12 +27,13 @@ A hot-rodded British amp: tight, thick high gain that keeps its attack, and a se
 
 | | |
 |---|---|
-| Maker and model | Friedman, BE-100 |
+| Maker and model | Friedman, BE-100, the first model, in which BE and HBE share one Gain and one Master |
 | Circuit we follow | "BE-100 v2", REV 1.5, 3 May 2011 [1] |
 | Tubes | Four ECC83, four EL34 |
+| Looks | Drawn after a photo of the BE-100 Deluxe of 2019 [6] [7]. Its extra knobs are left out |
 | Cabinet it is meant for | 16 ohms, [4x12 Vintage 30](../cabs/v30_4x12.md) here |
 
-Later versions of the amp have more switches and may differ.
+The BE-100 Deluxe of 2019 is another amp: HBE has its own Gain and Master there, and the clean channel its own tone controls [6].
 
 ## 2. Published specs
 
@@ -109,7 +110,7 @@ All values: schematic [1], unless noted.
 
 Defaults are ours.
 
-The front follows a photo of a BE-100: black vinyl all over, gold piping and a gold line, a name plate with a gold edge, knobs with gold caps on a black panel at the lower right, a row of small switches below them. Its name is our own, in a free font. The panel is much higher than on the real amp, so that the knobs are large enough for a mouse. Knobs of the newer Deluxe version, which our circuit does not have, are left out. Channel, C45 and Saturation are switches on the front here. The input jack is only painted.
+The front follows a photo of the BE-100 Deluxe [7]: black vinyl all over, gold piping and a gold line, a name plate with a gold edge, knobs with gold caps on a black panel at the lower right, a row of small switches below them. Its name is our own, in a free font. The panel is much higher than on the real amp, so that the knobs are large enough for a mouse. Knobs of the newer Deluxe version, which our circuit does not have, are left out. Channel, C45 and Saturation are switches on the front here. The input jack is only painted.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Presence at 0 %, Voice at Normal, switches off.
 
@@ -213,5 +214,7 @@ Knobs that are not named are at 50 %.
 3. Bias in Friedman BE-100, a thread at Rig-Talk: https://www.rig-talk.com/forum/threads/bias-rating-of-the-el34-tubes-in-your-friedman-be-100.146903
 4. Diodes Incorporated, MPSA06: https://diodes.com/datasheet/download/MPSA06%28Z%29+%28Discontinued%29.pdf
 5. Tubes: see [Marechal 800-2203](marechal_800_2203.md)
+6. Premier Guitar, the BE-100 Deluxe, July 2019: https://www.premierguitar.com/articles/29226-friedman-unveils-the-be100-deluxe
+7. Photos of the BE-100 Deluxe: https://www.thomannmusic.com/friedman_be_100_deluxe_head.htm
 
 We know 2 and 3 only from excerpts that a search engine shows.

@@ -28,6 +28,7 @@ Round, warm and close, with a soft growl when pushed. James Jamerson played one 
 | Maker and model | Ampeg, Portaflex B-15NC, January 1965 |
 | Circuit we follow | The maker's drawing "Model B-12NC - B-15NC" of "1 65", which is glued into the amp of our photos [1] |
 | Tubes | Three 6SL7GT, two 6L6GC, a rectifier 5AR4 |
+| Looks | Drawn after photos of the amp whose drawing we follow, number 004052 [1], and of a second one [10] |
 | Cabinet it is meant for | The closed one below it with one 15-inch Jensen, [1x15 C15N](../cabs/b15_1x15.md) |
 
 The B-15 changed nearly every year. We compared the drawing with two others of the maker, and with three that Joe Piazza drew from other amps:

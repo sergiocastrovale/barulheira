@@ -24,10 +24,12 @@ The reference for loud and clean: bright, wide, with a dip in the middle. It sta
 
 | | |
 |---|---|
-| Maker and model | Fender, Twin Reverb |
+| Maker and model | Fender, Twin Reverb with the black panel |
+| Years | 1964 to 1967. The first ones had the circuit AA763, then came AB763, which is ours. The ones with a silver panel, from 1968 on, are AC568, AA769 and AA270 [5] |
 | Circuit we follow | Factory drawing "Twin Reverb-Amp AB763" [1] |
 | Channel | Vibrato, the one with reverb and tremolo. The tubes of the Normal channel work, but have no jacks and knobs here |
 | Tubes | 7025 and 12AX7 (both ECC83), two 12AT7 (ECC81), four 6L6GC |
+| Looks | Drawn after a photo of the '65 Twin Reverb, Fender's reissue. We know it by its look, the photo says no year |
 | Cabinet it is meant for | Its own, open at the back: [2x12 Open Oxford](../cabs/oxford_2x12.md) here |
 
 ## 2. Published specs
@@ -97,7 +99,7 @@ The second tubes of both channels stand on one resistor of 820 Ω with 25 µF, a
 
 Defaults are ours.
 
-The front follows a photo of a Twin Reverb with a black panel and silver cloth, but shows it as a head without its speakers. The numbers from 1 to 10 are on the knobs and turn with them: the one at the white mark counts. The names are our own, in free fonts. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The knobs of the Normal channel are left out, and the two jacks are only painted.
+The front follows a photo of the '65 Twin Reverb reissue, with its black panel and silver cloth, but shows it as a head without its speakers. The numbers from 1 to 10 are on the knobs and turn with them: the one at the white mark counts. The names are our own, in free fonts. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The knobs of the Normal channel are left out, and the two jacks are only painted.
 
 Level in dB for very quiet notes, through the 2x12 with its microphone as preset. Every other knob at 50 %, Reverb and Intensity at 0 %, Bright off:
 
@@ -172,3 +174,4 @@ At rest the model has 460, 457.6, 444.9 and 406.6 V, against 460, 458, 450 and 4
 2. General Electric, 6L6GC data sheet: https://frank.pocnet.net/sheets/093/6/6L6GC.pdf
 3. Philips, ECC81 data sheet: https://frank.pocnet.net/sheets/010/e/ECC81.pdf
 4. Hammond 1750W, data sheet: https://www.hammfg.com/files/parts/pdf/1750W.pdf
+5. Fenderguru, circuits of the Twin Reverb by year: https://fenderguru.com/amps/twin-reverb/

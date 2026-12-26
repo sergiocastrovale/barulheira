@@ -27,6 +27,7 @@ A small amp that is hardly ever clean, and very loud for its size. Warm and roun
 | Maker and model | Fender, Deluxe, model 5E3, built from 1955 [2] to 1960 |
 | Circuit we follow | Fender's schematic and Fender's layout drawing, both "Model 5E3" with the mark "F-EE" [1]. We compared every value on both: they agree. The schematic leaves out the capacitor between the halves of V2, the layout has it: 20 nF |
 | Tubes | One 12AY7 and one 12AX7 in the preamp and phase inverter, two 6V6GT, one 5Y3GT as rectifier. The label inside both amps in the photos says the same |
+| Looks | Drawn after photos of amps of 1956 [4] and 1957 [3] |
 | Speaker it was built with | One Jensen P12R, 8 ohms: [1x12 Open P12R](../cabs/p12r_1x12.md) here |
 
 ## 2. Published specs

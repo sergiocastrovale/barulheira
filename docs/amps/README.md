@@ -4,33 +4,35 @@ One file per amp that is built:
 
 | File | Amp | Real amp it follows | Quality of the evidence |
 |---|---|---|---|
-| [marechal_800_2203.md](marechal_800_2203.md) | Marechal 800-2203 | Marshall JCM800 2203, 100 W | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages, which the drawings do not give |
-| [marechal_800_2205.md](marechal_800_2205.md) | Marechal 800-2205 | Marshall JCM800 2205, 50 W, two channels | Very good for the circuit: Marshall's own drawings. Medium for transformers and voltages. Low for the springs, which the drawings do not name |
-| [marechal_1959.md](marechal_1959.md) | Marechal 1959 | Marshall 1959SLP Super Lead "Plexi", 100 W | Very good for the circuit: Marshall's own drawing, compared with three others. Good for the voltages: measured in a real one. Medium for the transformer |
+| [marechal_800_2203.md](marechal_800_2203.md) | Marechal 800-2203 | Marshall JCM800 2203 of 1988, 100 W | Very good for the circuit: Marshall's own drawings. Good for the voltages: printed on Marshall's drawing of 1981. Medium for the transformer |
+| [marechal_800_2205.md](marechal_800_2205.md) | Marechal 800-2205 | Marshall JCM800 2205 of 1988, the later of its two circuits, 50 W, two channels | Very good for the circuit: Marshall's own drawings. Good for the voltages: Marshall printed them in 1981 for amps with the same mains transformer. Medium for the output transformer and the springs |
+| [marechal_1959.md](marechal_1959.md) | Marechal 1959 | Marshall 1959SLP Super Lead "Plexi", 100 W, the reissue without its loop | Very good for the circuit: Marshall's own drawing, compared with three others. Good for the voltages: measured in a real one, and nearly the same on a drawing of 1981. Medium for the transformer |
 | [fenda_baixista.md](fenda_baixista.md) | Fenda Baixista | Fender Bassman 5F6-A, 1958 | Very good for the circuit: Fender's own schematic and layout, which agree. Good for the voltages: they are printed on both. Medium for the transformers |
 | [fenda_tweed.md](fenda_tweed.md) | Fenda Tweed | Fender Deluxe 5E3, 1955 | Very good for the circuit: Fender's own schematic and layout, which agree. Medium for the voltages: the drawings have none, so they follow from the data sheets of tubes and transformers |
 | [fenda_luxo.md](fenda_luxo.md) | Fenda Luxo | Fender Deluxe Reverb AB763, 1964 | Very good for the circuit: Fender's own schematic with its voltages. Fender's layout drawing differs from it in five values, and we follow the schematic. Transformers from the data sheets of replacements |
-| [fenda_dupla.md](fenda_dupla.md) | Fenda Dupla | Fender Twin Reverb AB763, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
-| [fenda_vibrante.md](fenda_vibrante.md) | Fenda Vibrante | Fender Vibroverb AA763, 40 W | The same |
-| [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
-| [voz_30.md](voz_30.md) | Voz 30 | Vox AC30/6 with Top Boost, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
-| [sem_igual_30.md](sem_igual_30.md) | Sem Igual 30 | Matchless DC-30, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
+| [fenda_dupla.md](fenda_dupla.md) | Fenda Dupla | Fender Twin Reverb AB763, black panel, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
+| [fenda_vibrante.md](fenda_vibrante.md) | Fenda Vibrante | Fender Vibroverb AA763 of 1964, 40 W | The same |
+| [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, the first circuit, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
+| [voz_30.md](voz_30.md) | Voz 30 | Vox AC30/6 Normal of 1964 with the Top Boost unit, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
+| [sem_igual_30.md](sem_igual_30.md) | Sem Igual 30 | Matchless DC-30 with EF86, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
 | [altivo_103.md](altivo_103.md) | Altivo 103 | Hiwatt DR103 Custom 100, four inputs, mid-1970s | Very good for the circuit: drawings of the amps themselves, compared with those of the maker. Good for the voltages: on the drawing, and measured by an owner. Good for the transformer: ohms and range are published |
 | [laranja_120.md](laranja_120.md) | Laranja 120 | Orange OR120 Graphic Mk II, 1974 | Very good for the circuit: the maker's own drawing of that January with voltages on it, compared with two others. Fair for the output transformer: ohms are published, coils partly estimated |
 | [amparo_b15.md](amparo_b15.md) | Amparo B-15 | Ampeg B-15NC Portaflex, early 1965 | Very good for the circuit: the maker's own drawing from inside the photographed amp, with voltages on it, compared with two others of the maker. Fair for the output transformer: its ohms come from a table, its coils are partly estimated |
 | [amparo_svt.md](amparo_svt.md) | Amparo SVT | Ampeg SVT with 6550, 1970s | Very good for the circuit: the maker's own service manual of 1977, with voltages, levels and specs, compared with two other drawings of the maker. Fair for the output transformer: only its ratio is published. It plays through a 1x15, because we have no recordings of the real 8x10 |
-| [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Low for the voltages, which neither gives |
-| [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
-| [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
-| [banco_2c.md](banco_2c.md) | Banco 2C+ | Mesa/Boogie Mark IIC+, 100 W, with equalizer | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
+| [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100 as of 1996, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Good for the voltages: on the annotated drawing, and owners measured the same. Medium for the transformer |
+| [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, the first version from 1992 on, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
+| [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, the first version of 2007, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
+| [banco_2c.md](banco_2c.md) | Banco 2C+ | Mesa/Boogie Mark IIC+ of 1984, 100 W, with equalizer, without reverb | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
 | [banco_duplo.md](banco_duplo.md) | Banco Duplo | Mesa/Boogie Dual Rectifier Solo Head, two channels, 1993 | Very good for the circuit: the maker's drawing of May 1993 with its voltages, checked against the maker's papers of two later amps. The value of the Gain pots is disputed. The Spongy switch is left out, because nobody published its voltage |
-| [banco_estrelado.md](banco_estrelado.md) | Banco Estrelado | Mesa/Boogie Lone Star, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
+| [banco_estrelado.md](banco_estrelado.md) | Banco Estrelado | Mesa/Boogie Lone Star, the first version of 2004, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
 | [feiticeiro_002.md](feiticeiro_002.md) | Feiticeiro 002 | Dumble Steel String Singer #002, 100 W | Good for the circuit and the voltages: a builder's drawing and his measured layout. They disagree about one capacitor. Medium for the transformer |
-| [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
-| [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
-| [orlando_jc_120.md](orlando_jc_120.md) | Orlando JC-120 | Roland JC-120, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
+| [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100 "v2" of 2011, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
+| [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, without Boost, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
+| [orlando_jc_120.md](orlando_jc_120.md) | Orlando JC-120 | Roland JC-120 of 1982, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
 
 None of them has been compared with a real unit.
+
+**Circuit and looks can come from different years.** The sound follows the circuit that this table names. The front follows photos, and good ones were often of a newer version or a reissue. Every file says in section 1, under "Looks", which one that is. Knobs that our circuit does not have are never shown.
 
 ## Two amps
 
@@ -60,7 +62,7 @@ None of them has been compared with a real unit.
 | Constant | Value | Origin |
 |---|---|---|
 | Coils | 8 Ω in, 2250 Ω out | manual, as quoted by dealers [1] [2] |
-| Decay | 2.7 s. The type is "long", 2.75 to 4 s | the same |
+| Decay | 2.7 s. The type is "long", 2.75 to 4 s. In Marechal 800-2205 1.9 s, because Marshall names a tank of the type "medium", 1.75 to 3 s | the same |
 | Output | 16.6 mV from 90 mA | others: 12 to 16 mV in one test between 150 and 4500 Hz [3] |
 | Highest note | about 4.5 kHz | derived from the same test |
 | Springs | two, 33.3 and 41.1 ms one way | ours, as in [Neblina](../pedals/neblina.md) |

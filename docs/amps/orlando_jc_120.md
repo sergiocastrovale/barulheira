@@ -26,9 +26,10 @@ The clean amp with no tubes. It stays clean at every volume, and its chorus come
 
 | | |
 |---|---|
-| Maker and model | Roland, JC-120 Jazz Chorus |
+| Maker and model | Roland, JC-120 Jazz Chorus, as built in 1982. Roland makes it since 1975 [4]. The effects loop came later |
 | Circuit we follow | Roland service notes, fifth edition, 1982 [1] |
 | Parts that make the sound | Field effect transistors 2SK117 and 2SK246, operational amplifiers 4558, a delay chip MN3007, transistor power amps |
+| Looks | Drawn after photos of the JC-120 of today [5] |
 | Cabinet it is meant for | Its own, open at the back, with two 12-inch speakers. [2x12 Open JC-120](../cabs/jc120_2x12.md) here |
 
 ## 2. Published specs
@@ -111,7 +112,7 @@ All values: schematic [1]. Both channels use the same part names in the drawing.
 
 Defaults are ours.
 
-The front follows a photo of a JC-120: a slate panel with a frame for each channel, a brown field for the chorus, black knobs with a silver middle, silver trims, black cloth with fine white lines, rivets. Its name is our own, in a free font. We only show the upper part, as a head. The panel is higher than on the real amp, but it has twelve knobs and four jacks in one row, so the knobs are a little smaller than on our other amps.
+The front follows photos of the JC-120 of today [5]: a slate panel with a frame for each channel, a brown field for the chorus, black knobs with a silver middle, silver trims, black cloth with fine white lines, rivets. Its name is our own, in a free font. We only show the upper part, as a head. The panel is higher than on the real amp, but it has twelve knobs and four jacks in one row, so the knobs are a little smaller than on our other amps.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Distortion and Reverb at 0 %, Effect off.
 
@@ -218,3 +219,5 @@ Knobs that are not named are at 50 %.
 1. Roland, Service Notes JC-120 and JC-160, fifth edition, 1982: https://music-electronics-forum.com/filedata/fetch?id=834969, the page with the circuit: https://music-electronics-forum.com/filedata/fetch?id=819115
 2. SPICE model of the 2SK117 in a thread at diyAudio: https://www.diyaudio.com/community/goto/post?id=3089980
 3. Springs: see the [index](README.md)
+4. Wikipedia, Roland Jazz Chorus: https://en.wikipedia.org/wiki/Roland_Jazz_Chorus
+5. Roland, the JC-120 of today, with photos: https://www.roland.com/global/products/jc-120/

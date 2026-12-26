@@ -24,10 +24,11 @@ A modern relative of [Voz 30](voz_30.md), with two channels that have little in 
 
 | | |
 |---|---|
-| Maker and model | Matchless, DC-30 |
+| Maker and model | Matchless, DC-30, without reverb. Matchless still sells it with the same tubes: three 12AX7, one EF86, four EL84 [5]. We do not know the year of the amp that was drawn |
 | Circuit we follow | A drawing by hand, "Matchless DC30", with measured voltages [1] |
 | Channels | Both |
 | Tubes | 12AX7 (ECC83), EF86 in the second channel, four EL84 |
+| Looks | Drawn after a photo of a "C-30 Reverb" with two speakers. That is the DC-30 with the reverb that Matchless offers as an option [5] |
 | Cabinet it is meant for | Its own, open at the back: [2x12 Open G12H](../cabs/g12h_2x12.md) here |
 
 ## 2. Published specs
@@ -95,7 +96,7 @@ All values: schematic [1], unless noted. The drawing has no part numbers.
 
 Defaults are ours.
 
-The front follows a photo of a C-30: a black panel in wrinkled vinyl, cream pointer knobs in the same order, a name plate with four screws, and grey cloth. Its name is our own, in a free font. We only show the upper part, as a head. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The Half Power switch sits on the front here. The Standby switch is only painted.
+The front follows a photo of a C-30 Reverb, whose reverb knob is left out: a black panel in wrinkled vinyl, cream pointer knobs in the same order, a name plate with four screws, and grey cloth. Its name is our own, in a free font. We only show the upper part, as a head. The panel is higher than on the real amp, so that the knobs are large enough for a mouse. The Half Power switch sits on the front here. The Standby switch is only painted.
 
 Level in dB for very quiet notes, through the 2x12 with its microphone as preset. Every other knob at 50 %, Cut at 0 %, Master at 100 %:
 
@@ -173,3 +174,4 @@ At rest the model has 350, 339.1, 311.7 and 318.2 V, against 350, 338, 308 and 3
 2. Philips, EL84 data sheet: https://frank.pocnet.net/sheets/010/e/EL84.pdf
 3. Philips, EF86 data sheet: https://frank.pocnet.net/sheets/010/e/EF86.pdf, and https://frank.pocnet.net/sheets/030/e/EF86.pdf
 4. Hammond 1750V, data sheet: https://www.hammfg.com/files/parts/pdf/1750V.pdf
+5. Matchless, the C-30 series, with the tubes and controls of the DC-30: https://www.matchlessamplifiers.com/amplifiers-and-cabinets/c-30

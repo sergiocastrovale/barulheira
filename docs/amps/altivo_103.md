@@ -29,6 +29,7 @@ Known from The Who and Pink Floyd. It is louder and firmer than other amps with 
 | Maker and model | Hiwatt (Hylight Electronics), DR103 Custom Hiwatt 100, mid-1970s |
 | Circuit we follow | Preamp with four inputs, drawing 1.4 of hiwatt.org [1], with its output stage [2] and supply [3] |
 | Tubes | Three ECC83 and one ECC81 in the preamp and phase inverter, four EL34 |
+| Looks | Drawn after photos of a head of 1976 [7] |
 | Cabinet it is meant for | 16 ohms with Fane speakers, [4x12 F70](../cabs/f70_4x12.md) here |
 
 The preamp changed over the years. We compared three drawings:

@@ -27,6 +27,7 @@ The small brother of [Fenda Dupla](fenda_dupla.md), and the one that fits in mos
 | Maker and model | Fender, Deluxe Reverb-Amp |
 | Circuit we follow | Factory schematic "Deluxe Reverb-Amp AB763" with the mark "C-FD" [1] |
 | Tubes | 7025 and 12AX7 (both ECC83), two 12AT7 (ECC81), two 6V6GT, one GZ34 as rectifier |
+| Looks | Drawn after photos of an amp of 1966 [4] |
 | Cabinet it is meant for | Its own, open at the back, with one 12-inch speaker of 8 Ω [3]. Here [2x12 Open Oxford](../cabs/oxford_2x12.md), from a larger Fender. [1x12 Open P12R](../cabs/p12r_1x12.md) has one speaker, an older one |
 
 **Schematic and layout disagree.** Fender drew both for the AB763, and five values differ. We follow the schematic, which others also call the standard [2] [3]:

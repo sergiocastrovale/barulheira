@@ -24,9 +24,10 @@ Three complete channels: clean, crunch and very high gain. It is brighter and mo
 
 | | |
 |---|---|
-| Maker and model | EVH, made by Fender, 5150 III, 100 watt head |
+| Maker and model | EVH, made by Fender, 5150 III, the first 100 watt head, out in 2007 [4]. Not a Peavey 5150, and not the later 5150 III S |
 | Circuit we follow | Fender service drawings 0070922000 and 0070916000, revision B, 2006 [1] |
 | Tubes | Eight ECC83, half of one for the effects loop; four 6L6GC |
+| Looks | Drawn after a photo of a smaller one, the 50 watt head with 6L6 tubes in ivory [3], but with the knobs of the 100 watt head |
 | Cabinet it is meant for | 16 ohms, [4x12 EVH](../cabs/evh_4x12.md) here |
 
 ## 2. Published specs
@@ -111,7 +112,7 @@ All values: schematic [1], unless noted.
 
 Defaults are ours.
 
-The front follows a photo of the 50 watt version of the 5150 III: ivory vinyl, a perforated grille with black stripes, an oval name plate, cream knobs, a large red light. Its name is our own, in a free font. The 100 watt amp we model has six knobs for each of its three channels, so there are 18 in one row, and they are smaller than on our other amps.
+The front follows a photo of the 50 watt version of the 5150 III [3]: ivory vinyl, a perforated grille with black stripes, an oval name plate, cream knobs, a large red light. Its name is our own, in a free font. The 100 watt amp we model has six knobs for each of its three channels, so there are 18 in one row, and they are smaller than on our other amps.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Presence at 0 %.
 
@@ -212,3 +213,5 @@ Against the voltages on Fender's drawing: the supplies are within 2 V, and the c
 
 1. Fender, service drawings of the EVH 5150 III, 2006: https://el34world.com/charts/Schematics/files/Fender/Fender_evh_5150iii_amphead_schematics.pdf
 2. Tubes: see [Marechal 800-2203](marechal_800_2203.md) and [Fenda Dupla](fenda_dupla.md)
+3. Guitar World about the 50 watt heads and how they differ from the 100 watt one: https://www.guitarworld.com/gear/review-evhs-5150iii-50-watt-6l6-head-is-the-perfect-gigging-and-studio-amp-for-discriminating-players
+4. Wikipedia, history of the 5150: https://en.wikipedia.org/wiki/Peavey_5150
