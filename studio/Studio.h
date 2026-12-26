@@ -226,6 +226,23 @@ private:
 
     struct Loop { float from, to; };            // seconds
 
+    /** Does one job after the other on a thread of its own, which it only has once there is a job. In a DAW there never is. */
+    class Worker
+    {
+    public:
+        void addJob (std::function<void()> job)
+        {
+            if (pool == nullptr)
+                pool = std::make_unique<juce::ThreadPool> (1);
+            pool->addJob (std::move (job));
+        }
+
+        int getNumJobs() const                  { return pool != nullptr ? pool->getNumJobs() : 0; }
+
+    private:
+        std::unique_ptr<juce::ThreadPool> pool;
+    };
+
     void timerCallback() override                               { update(); }
     void later (std::function<void()>);
     void changed()                                              { ++revision; }
@@ -302,7 +319,7 @@ private:
     std::vector<Column> columns = std::vector<Column> (1 << 12);
 
     juce::TimeSliceThread writing { "Barulheira recording" };
-    juce::ThreadPool files { 1 }, sounding { 1 };               // the first finishes recordings, the second reads tracks
+    Worker files, sounding;                                     // the first finishes recordings, the second reads tracks
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Studio)
 };
