@@ -14,6 +14,7 @@
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
 #include "amps/frito_be_100/FritoBE100Circuit.h"
 #include "amps/helena_5150_3/Helena5150Circuit.h"
+#include "amps/laranja_120/Laranja120Circuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "amps/marechal_800_2205/Marechal2205Circuit.h"
@@ -551,6 +552,22 @@ void altivo103Circuit (double)
                                             { 0.3, 0.0, 0.5, 0.0, 0.5, 1.0, 0.5, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr } });
 }
 
+void laranja120Circuit (double)
+{
+    using C = Laranja120Circuit;
+    using I = C::Input;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0, I::high, nullptr });
+    restsAt ("Laranja120", amp.getRest(), { 480.0, 470.0, 370.0, 330.0 }, 60.8);                // all on the drawing
+    power<C> ("Laranja120", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0, I::low, r }; }, 120.0, { 110.0, 160.0 }, 200.0);
+    circuitAgainstSpice<C> ("laranja_120", { { "clean",  { 0.5, 0.5, 0.5, 0.4, 0, I::low, nullptr }, -42.0 },
+                                             { "thin",   { 0.3, 0.8, 1.0, 0.6, 4, I::low, nullptr }, -38.0 },
+                                             { "crunch", { 0.6, 0.6, 0.3, 0.6, 2, I::high, nullptr }, -44.0 },
+                                             { "full",   { 1.0, 1.0, 1.0, 1.0, 0, I::high, nullptr }, -31.5 } }, 1);
+    calmWithEveryCabinet<C> ("Laranja120", { { 0.0, 1.0, 1.0, 0.5, 0, I::low, nullptr }, { 1.0, 1.0, 1.0, 1.0, 0, I::high, nullptr }, { 0.5, 1.0, 0.0, 1.0, 5, I::high, nullptr },
+                                             { 0.5, 0.0, 1.0, 1.0, 2, I::high, nullptr }, { 0.5, 0.5, 0.5, 0.3, 1, I::high, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0, I::high, nullptr } });
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -813,7 +830,11 @@ const std::vector<AmpTest>& ampsToTest()
         { "Altivo103", altivo103Circuit,
           { "amp1_altivo_103", {}, { { "normal", 100.0f }, { "brill", 100.0f }, { "bass", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "master", 100.0f }, { "input", 4.0f } },
             { { 440.0, -62.0 }, { 1318.5, -31.0 }, { 2637.0, -26.5 } }, 25.0, 1, -60.0, 4.0 },
-          { { "normal", 80.0f }, { "brill", 80.0f }, { "master", 100.0f } }, { { "input", 0.0f, {}, -47.0 }, { "input", 1.0f, {}, -46.0 }, { "input", 2.0f, {}, -47.0 }, { "input", 3.0f, {}, -42.0 } } } };
+          { { "normal", 80.0f }, { "brill", 80.0f }, { "master", 100.0f } }, { { "input", 0.0f, {}, -47.0 }, { "input", 1.0f, {}, -46.0 }, { "input", 2.0f, {}, -47.0 }, { "input", 3.0f, {}, -42.0 } } },
+        { "Laranja120", laranja120Circuit,
+          { "amp1_laranja_120", {}, { { "bass", 100.0f }, { "treble", 100.0f }, { "drive", 100.0f }, { "gain", 100.0f } },
+            { { 440.0, -72.0 }, { 1318.5, -39.0 }, { 2637.0, -23.0 } }, 25.0, 1, -60.0, 4.0 },
+          { { "gain", 70.0f } }, { { "input", 0.0f }, { "fac", 0.0f }, { "fac", 5.0f }, { "fac", 3.0f } } } };
     return tests;
 }
 
@@ -841,6 +862,7 @@ void directions (const AmpTest& t)
                         { "more", "volume2", 300, 0, { { "first", 0.0f } } }, { "more bass", "tone", 100, 3000, { { "first", 0.0f } } } } },
         { "Altivo103",      { { "more", "normal", 300, 0, { { "input", 0.0f } } }, { "more", "brill", 300, 0, { { "input", 2.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 },
                         { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "Laranja120",     { { "more", "gain", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "more treble", "drive", 3000, 300 }, { "less bass", "fac", 700, 100 } } },
         { "BancoDuplo",     { { "more", "red_gain", 300, 0 }, { "more", "red_master", 300, 0 }, { "more bass", "red_bass", 100, 700 }, { "more middle", "red_mid", 700, 100 }, { "more treble", "red_treble", 3000, 300 },
                         { "more treble", "red_presence", 3000, 300 }, { "more", "orange_gain", 300, 0, { { "red", 0.0f } } }, { "more", "orange_master", 300, 0, { { "red", 0.0f } } },
                         { "more bass", "orange_bass", 100, 700, { { "red", 0.0f } } }, { "more middle", "orange_mid", 700, 100, { { "red", 0.0f } } }, { "more treble", "orange_treble", 3000, 300, { { "red", 0.0f } } },
@@ -897,7 +919,7 @@ void directions (const AmpTest& t)
         };
         const auto tilt = [&] (float position) { return level (position, d.hertz) - (d.against > 0.0 ? level (position, d.against) : 0.0); };
         const juce::String knob (d.id);
-        const auto steps = knob == "tone" && t.name == "SemIgual30" ? 5.0f : t.name == "Feiticeiro002" && (knob == "high" || knob == "low") ? 6.0f : 0.0f;      // of a rotary switch
+        const auto steps = knob == "tone" && t.name == "SemIgual30" ? 5.0f : t.name == "Feiticeiro002" && (knob == "high" || knob == "low") ? 6.0f : knob == "fac" ? 5.0f : 0.0f;      // of a rotary switch
         const auto onlyEnds = t.name == "Altivo103" && knob == "presence";                  // a pot 45 times larger than what it shorts
         const auto top = steps > 0.0f ? steps : onlyEnds ? 100.0f : 90.0f, bottom = steps > 0.0f || onlyEnds ? 0.0f : 10.0f;
         const auto change = tilt (top) - tilt (bottom);

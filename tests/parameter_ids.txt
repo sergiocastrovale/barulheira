@@ -753,3 +753,15 @@ amp2_altivo_103_middle
 amp2_altivo_103_presence
 amp2_altivo_103_master
 amp2_altivo_103_input
+amp1_laranja_120_fac
+amp1_laranja_120_bass
+amp1_laranja_120_treble
+amp1_laranja_120_drive
+amp1_laranja_120_gain
+amp1_laranja_120_input
+amp2_laranja_120_fac
+amp2_laranja_120_bass
+amp2_laranja_120_treble
+amp2_laranja_120_drive
+amp2_laranja_120_gain
+amp2_laranja_120_input

@@ -48,8 +48,9 @@ def finish(p, m):
     return paint(color, p.get("roughness", 0.36), 0.0, p.get("coat", 0.0), p.get("specular", 0.3))
 
 
-def bark(color, rows=5.4, columns=8.8, strength=0.9, gloss=0.42):
-    """Vinyl pressed like a coarse weave: wavy rows from left to right with fine notches. rows and columns: per centimetre."""
+def bark(color, rows=5.4, columns=8.8, strength=0.9, gloss=0.42, dark=1.0):
+    """Vinyl pressed like a coarse weave: wavy rows from left to right with fine notches. rows and columns: per centimetre. dark: how
+    much of the light the valleys lose."""
     mat, tree, shader = material("Bark", Base_Color=rgba(color), Roughness=gloss, Specular_IOR_Level=0.42, Coat_Weight=0.10, Coat_Roughness=0.3)
     nodes, links = tree.nodes, tree.links
 
@@ -95,7 +96,7 @@ def bark(color, rows=5.4, columns=8.8, strength=0.9, gloss=0.42):
     # The valleys are dark.
     shade = nodes.new("ShaderNodeCombineColor")
     for socket, value in zip(shade.inputs, color):
-        links.new(calc("MULTIPLY", calc("MAXIMUM", calc("MULTIPLY_ADD", height, 1.9, 0.10), 0.05), value), socket)
+        links.new(calc("MULTIPLY", calc("MAXIMUM", calc("MULTIPLY_ADD", height, 1.9 * dark, 1.0 - 0.9 * dark), 0.05), value), socket)
     links.new(shade.outputs[0], shader.inputs["Base Color"])
     links.new(calc("MINIMUM", calc("MULTIPLY_ADD", height, 0.75, 0.05), 0.5), shader.inputs["Specular IOR Level"])
     return mat
@@ -372,14 +373,39 @@ def arch(text, font, size, x, y, radius, mat, gap, z):
         along += w + gap
 
 
+def rounded(points, closed, steps=8):
+    """A smooth line through these points."""
+    n, line_ = len(points), []
+    for i in range(n if closed else n - 1):
+        a, b, c, d = (points[(i + k) % n if closed else min(max(i + k, 0), n - 1)] for k in (-1, 0, 1, 2))
+        for step in range(steps):
+            t = step / steps
+            line_.append([0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3) for k in (0, 1)])
+    return line_ if closed else line_ + [points[-1]]
+
+
+def sector(x, y, inner, outer, start, end):
+    """A piece of a ring. Angles in degrees clockwise from the top."""
+    turn = [math.radians(a) for a in np.linspace(start, end, max(2, math.ceil(abs(end - start) / 3)))]
+    return [(x + outer * math.sin(a), y + outer * math.cos(a)) for a in turn] + [(x + inner * math.sin(a), y + inner * math.cos(a)) for a in reversed(turn)]
+
+
 def prints(p, spec, m, fonts):
     """Printed lines: "lines" are [x1, y1, x2, y2, width], "frames" boxes with round corners, "words" text. A word with an "arc" bends
-    around the point given for it, with that radius."""
+    around the point given for it, with that radius. "arcs" are [x, y, inner radius, outer radius, from, to], "shapes" and "paths" filled
+    and drawn with these "points", in the order of the list, one on top of the other. A "round" one has no corners."""
     mat, z = paint(p["color"], 0.45) if "color" in p else m["print"], p.get("z", 0.004)
     for f in p.get("frames", []):
         flat("Frame", mat, frame_line(f["box"], f.get("radius", 0.2), f.get("width", 0.05), f.get("gaps", ())), z)
     if p.get("lines"):
         flat("Lines", mat, [line(*l) for l in p["lines"]], z)
+    if p.get("arcs"):
+        flat("Arcs", mat, [sector(*a) for a in p["arcs"]], z)
+    for i, s in enumerate(p.get("shapes", []) + p.get("paths", [])):
+        points, closed = s["points"], s.get("closed", "width" not in s)
+        points = rounded(points, closed) if s.get("round") else points
+        lines = [line(*a, *b, s["width"]) for a, b in zip(points, points[1:] + (points[:1] if closed else []))] if "width" in s else [points]
+        flat("Shape", paint(s["color"], s.get("roughness", 0.45), 0.0, 0.0, s.get("specular", 0.3)) if "color" in s else mat, lines, z + 0.0003 * (i + 1))
     for w in p.get("words", []):
         text, x, y, size = w[:4]
         more = w[4] if len(w) > 4 else {}
@@ -532,7 +558,16 @@ def handle(p, spec, m, fonts):
     root.rotation_euler.z = math.radians(p.get("turn", 0.0))
 
 
-PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, tread, slots, cap, handle)}
+def rail(p, spec, m, fonts):
+    """A chrome bar in front of the panel, with both ends bent into it. ends: heights of its lower and its upper end."""
+    (low, high), x, out, bend = p["ends"], p["x"], p["out"], p.get("bend", 0.45)
+    turn = [math.radians(a) for a in range(0, 91, 9)]
+    points = [(x, low, -0.1)] + [(x, low + bend * (1 - math.cos(a)), out - bend + bend * math.sin(a)) for a in turn]
+    points += [(x, high - bend * (1 - math.cos(a)), out - bend + bend * math.sin(a)) for a in reversed(turn)] + [(x, high, -0.1)]
+    tube("Rail", m["chrome"], [(x, y, TOP + z) for x, y, z in points], p["radius"])
+
+
+PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, tread, slots, cap, handle, rail)}
 
 
 # ---------------------------------------------------------------- corners of the box
@@ -618,6 +653,37 @@ def make_silver_knob(m, x, y, r, turn=0.5):
     return root
 
 
+def dot(name, m, x, y, r, z, root):
+    return disc(name, [(r, z - 0.05), (r, z), (0.0, z + 0.3 * r)], m["white"], root, x, y, segments=32)
+
+
+def make_saucer_knob(m, x, y, r, turn=0.5):
+    """A wide black skirt with a white dot, and a grip with grooves whose top is smooth and a little domed."""
+    root = scene.empty("Knob", (x, y, TOP))
+    disc("Skirt", scene.rounded([(r, 0.0), (r, 0.10), (0.70 * r, 0.42), (0.5 * r, 0.46)], 0.05) + [(0.0, 0.46)], m["skirt"], root, segments=192)
+    grip = scene.rounded([(0.70 * r, 0.40), (0.67 * r, 0.96), (0.54 * r, 1.12)], 0.05)
+    grooves = len(grip) - 3
+    disc("Grip", grip + [(0.0, 1.12)], m["fluted"], root, shape=lambda a, i: 1.0 - (0.085 if i < grooves else 0.0) * max(0.0, math.cos(16 * a)) ** 2, segments=512)
+    disc("Cap", [(0.54 * r, 1.10)] + [(0.52 * r * math.sin(math.radians(a)), 1.10 + 0.09 * math.cos(math.radians(a))) for a in range(90, -1, -9)], m["black"], root, segments=128)
+    mark = dot("Mark", m, 0, 0.83 * r, 0.052 * r, 0.30, root)
+    mark.rotation_euler.x = math.radians(-40)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_stud_knob(m, x, y, r, turn=0.5):
+    """The same, small: a narrow rim with a dot around a grip with fine grooves."""
+    root = scene.empty("Knob", (x, y, TOP))
+    disc("Rim", scene.rounded([(r, 0.0), (r, 0.12), (0.80 * r, 0.24), (0.5 * r, 0.24)], 0.04) + [(0.0, 0.24)], m["skirt"], root, segments=128)
+    grip = scene.rounded([(0.80 * r, 0.20), (0.75 * r, 0.76), (0.58 * r, 0.88)], 0.04)
+    grooves = len(grip) - 3
+    disc("Grip", grip + [(0.0, 0.88)], m["fluted"], root, shape=lambda a, i: 1.0 - (0.10 if i < grooves else 0.0) * max(0.0, math.cos(14 * a)) ** 2, segments=448)
+    disc("Cap", [(0.58 * r, 0.86)] + [(0.56 * r * math.sin(math.radians(a)), 0.86 + 0.05 * math.cos(math.radians(a))) for a in range(90, -1, -9)], m["black"], root, segments=96)
+    dot("Mark", m, 0, 0.885 * r, 0.075 * r, 0.235, root)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
 def reflecting(name, stops, still, scale, bend=0.0):
     """Polished metal and what it mirrors, from the bottom of the picture to its top. It stays in place while the knob turns.
     stops: (place from 0 to 1, colour). scale: height of the whole, in cm. bend: how much the bands follow the round edge."""
@@ -678,16 +744,18 @@ def make_knob(m, style, x, y, r, fonts, turn=0.5):
         return boxes.KNOBS[style](m, x, y, r, turn=turn)
     if style in classics.KNOBS:
         return classics.KNOBS[style](m, x, y, r, turn)
-    return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob, "knurled": make_knurled_knob}[style](m, x, y, r, turn)
+    return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob, "knurled": make_knurled_knob, "saucer": make_saucer_knob, "stud": make_stud_knob}[style](m, x, y, r, turn)
 
 
 # ---------------------------------------------------------------- switches and lights
 
-def make_toggle(m, x, y, position, size=1.0):
-    """A small lever. position: 1 = up, 0 = middle, -1 = down."""
+def make_toggle(m, x, y, position, size=1.0, nut=None):
+    """A small lever. position: 1 = up, 0 = middle, -1 = down. nut: the material of a large one that covers the washer."""
     root = scene.empty("Toggle", (x, y, TOP))
     disc("Washer", scene.rounded([(0.36, 0.0), (0.36, 0.04), (0.0, 0.04)], 0.015), m["nickel"], root)
     disc("Nut", scene.rounded([(0.33, 0.04), (0.33, 0.16), (0.0, 0.18)], 0.02), m["chrome"], root, shape=heads.hexagon, segments=192)
+    if nut:
+        disc("Cover", scene.rounded([(0.47, 0.0), (0.47, 0.20), (0.40, 0.25), (0.24, 0.25)], 0.03), nut, root, shape=heads.hexagon, segments=192)
     disc("Bushing", scene.rounded([(0.20, 0.14), (0.20, 0.30), (0.13, 0.30)], 0.03) + [(0.10, 0.22), (0.0, 0.22)], m["nickel"], root)
     lever = disc("Lever", scene.rounded([(0.065, 0.0), (0.12, 0.72), (0.105, 0.86), (0.0, 0.88)], 0.05), m["lever"], root)
     lever.location.z = 0.20
@@ -742,7 +810,7 @@ def make_switch(m, s, on, fonts):
     color = s.get("color", (1.0, 0.018, 0.010))
     if kind == "toggle":
         up = -1 if s.get("flip") else 1
-        return [make_toggle(m, x, y, (1 - int(on)) if s.get("positions") == 3 else (up if on else -up), s.get("size", 1.0))]
+        return [make_toggle(m, x, y, (1 - int(on)) if s.get("positions") == 3 else (up if on else -up), s.get("size", 1.0), m[s["nut"]] if "nut" in s else None)]
     if kind == "rotary":
         return [make_silver_knob(m, x, y, s["r"], (0.28, 0.5, 0.72)[int(on)])]
     if kind == "led":

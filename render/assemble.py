@@ -123,6 +123,9 @@ def write_layout(spec, name, path):
             lines.append(rectangle("meterWindow", geo.pixels_of(spec, (left + 0.16, low + 0.13, right - 0.16, high - 0.13), round, round)))
         if spec["knobs"] and spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
             lines.append(f"inline constexpr float knobSize = {spec['knob_radius'] / geo.KNOB_RADII[spec['knob_style']]:.4f}f;")
+        for k in spec["knobs"]:
+            if "turn" in k:
+                lines.append("inline constexpr std::pair<float, float> {}Turn {{ {:.4f}f, {:.4f}f }};".format(k["id"], *geo.knob_turn(k)))
     if "faders" in spec:
         seen = 1.0 if spec.get("fader_sideways") else math.cos(geo.tilt_of(spec))
         lines.append(f"inline constexpr float faderTravel = {spec['fader_travel'] * seen * geo.PX_PER_CM:.2f}f;")
@@ -285,7 +288,8 @@ def head(spec, name, folder, only_mockup):
                 frames = knob_pictures(spec, folder, *geo.knob_of(spec, k))
                 x, y = (v * geo.OVERSAMPLE for v in places[k["id"]])
                 if frames:
-                    knob = frames[(2 * i + 1) % len(frames)]
+                    share = geo.knob_turn(k)
+                    knob = frames[(2 * i + 1) % len(frames) if share == (0.0, 1.0) else round(share[0] * (len(frames) - 1))]
                     canvas.alpha_composite(knob, (round(x - knob.width / 2), round(y - knob.height / 2)))
             if (folder / "fader.png").exists():
                 cap = slider_cap(spec, folder)

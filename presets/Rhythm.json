@@ -99,6 +99,12 @@
           "values": { "amp1_banco_duplo_red": 0, "amp1_banco_duplo_clean": 0, "amp1_banco_duplo_style": 0, "amp1_banco_duplo_rectifier": 0, "amp1_banco_duplo_orange_gain": 60, "amp1_banco_duplo_orange_treble": 58, "amp1_banco_duplo_orange_mid": 60, "amp1_banco_duplo_orange_bass": 36, "amp1_banco_duplo_orange_presence": 52, "amp1_banco_duplo_orange_master": 46, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": 4 } },
         { "name": "Windmill Chords", "genre": "1970 British rock", "board": "amps",
           "amps": [{ "amp": "altivo_103", "cab": "f70_4x12" }],
-          "values": { "amp1_altivo_103_input": 4, "amp1_altivo_103_normal": 80, "amp1_altivo_103_brill": 78, "amp1_altivo_103_bass": 40, "amp1_altivo_103_treble": 56, "amp1_altivo_103_middle": 68, "amp1_altivo_103_presence": 50, "amp1_altivo_103_master": 84, "amp1_lowcut": 70, "gate_on": 1, "gate": -62, "output": 0 } }
+          "values": { "amp1_altivo_103_input": 4, "amp1_altivo_103_normal": 80, "amp1_altivo_103_brill": 78, "amp1_altivo_103_bass": 40, "amp1_altivo_103_treble": 56, "amp1_altivo_103_middle": 68, "amp1_altivo_103_presence": 50, "amp1_altivo_103_master": 84, "amp1_lowcut": 70, "gate_on": 1, "gate": -62, "output": 0 } },
+        { "name": "Sweet Leaf Tea", "genre": "1992 stoner rock", "board": "pelo,amps",
+          "amps": [{ "amp": "laranja_120", "cab": "g12m_4x12" }],
+          "values": { "transpose": -4, "pelo_on": 1, "pelo_sustain": 58, "pelo_tone": 38, "pelo_volume": 34, "amp1_laranja_120_fac": 1, "amp1_laranja_120_bass": 52, "amp1_laranja_120_treble": 58, "amp1_laranja_120_drive": 46, "amp1_laranja_120_gain": 52, "amp1_laranja_120_input": 1, "amp1_lowcut": 55, "gate_on": 1, "gate": -54, "output": 0 } },
+        { "name": "Be There Then", "genre": "1997 Britpop", "board": "amps",
+          "amps": [{ "amp": "laranja_120", "cab": "g12m_4x12" }],
+          "values": { "amp1_laranja_120_fac": 2, "amp1_laranja_120_bass": 48, "amp1_laranja_120_treble": 64, "amp1_laranja_120_drive": 58, "amp1_laranja_120_gain": 66, "amp1_laranja_120_input": 1, "amp1_lowcut": 75, "gate_on": 1, "gate": -60, "output": 0 } }
     ]
 }

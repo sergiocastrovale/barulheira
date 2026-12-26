@@ -136,6 +136,8 @@ Names must be there only once. A name cannot change after a release, because pro
 | The Dry Channel | 1994 indie rock | [Fenda Luxo](amps/fenda_luxo.md) |  |
 | Both Tubes Glowing | 1995 alternative rock | [Banco Duplo](amps/banco_duplo.md) |  |
 | Windmill Chords | 1970 British rock | [Altivo 103](amps/altivo_103.md) |  |
+| Sweet Leaf Tea | 1992 stoner rock | [Laranja 120](amps/laranja_120.md) | Transpose -4, [Pelo](pedals/pelo.md) |
+| Be There Then | 1997 Britpop | [Laranja 120](amps/laranja_120.md) |  |
 
 ## Heavy
 
@@ -217,6 +219,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Doorbell Solo | 1970 heavy metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Campainha](pedals/campainha.md) |
 | Brown Stripes | 1978 hard rock | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Órbita](pedals/orbita.md) |
 | Pigs Over London | 1977 progressive rock | [Altivo 103](amps/altivo_103.md) | [Pelo](pedals/pelo.md), [Turbina](pedals/turbina.md), [Saudade](pedals/saudade.md) |
+| Green Mandarin | 1970 British blues | [Laranja 120](amps/laranja_120.md) | [Saudade](pedals/saudade.md) |
 
 ## Ambient
 

@@ -48,7 +48,8 @@ private:
 class Knob final : public WithMenu<juce::Slider>
 {
 public:
-    explicit Knob (const MipImage& allPositions);
+    /** turn: see PedalLayout::Knob. */
+    explicit Knob (const MipImage& allPositions, std::pair<float, float> turn = { 0.0f, 1.0f });
 
     juce::Point<int> frameSize() const;     // unscaled UI pixels
     void paint (juce::Graphics&) override;
@@ -56,6 +57,7 @@ public:
 
 private:
     const MipImage& art;
+    const std::pair<float, float> turn;
 };
 
 class Footswitch final : public WithMenu<juce::Button>

@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[30 pedals](#pedals), [22 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[260 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[30 pedals](#pedals), [23 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[263 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -111,6 +111,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Voz 30](docs/amps/voz_30.md)** | Vox AC30 with Top Boost | Chime and bright crunch, two channels |
 | **[Sem Igual 30](docs/amps/sem_igual_30.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
 | **[Altivo 103](docs/amps/altivo_103.md)** | Hiwatt Custom 100 DR103 | Loud, firm and clean: British rock with punch, and the base for fuzz, phaser and echo |
+| **[Laranja 120](docs/amps/laranja_120.md)** | Orange OR120 Graphic Mk II | Thick, woolly crunch with a sharp edge: 1970s rock, and stoner or doom with a fuzz in front |
 | **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 | Thick, singing high gain, and a channel for crunch and clean |
 | **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150 | Dense, percussive metal rhythm |
 | **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
@@ -162,7 +163,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 260 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 263 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 
@@ -202,4 +203,4 @@ Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation.
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. MP3 files are written by [LAME](https://lame.sourceforge.io) 3.100 (LGPL), tracks are slowed down by [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (MIT, © Geraint Luff / Signalsmith Audio Ltd.). Nuvens runs the [program of the Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) (MIT, © Emilie Gillet). The drums are the [MuldjordKit](https://drumgizmo.org/wiki/doku.php?id=kits:muldjordkit) by Lars Muldjord and the DrumGizmo team, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), mixed to stereo and shortened. VST and ASIO are registered trademarks of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License.
+[AGPL-3.0](LICENSE). Built with [JUCE](https://juce.com), used under its AGPLv3 option. MP3 files are written by [LAME](https://lame.sourceforge.io) 3.100 (LGPL), tracks are slowed down by [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (MIT, © Geraint Luff / Signalsmith Audio Ltd.). Nuvens runs the [program of the Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) (MIT, © Emilie Gillet). The drums are the [MuldjordKit](https://drumgizmo.org/wiki/doku.php?id=kits:muldjordkit) by Lars Muldjord and the DrumGizmo team, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), mixed to stereo and shortened. VST and ASIO are registered trademarks of Steinberg Media Technologies GmbH. Fonts: Righteous and Barlow Condensed in the plugin, and those in `render/fonts` in its pictures, all SIL Open Font License. Only Laranja is a font that we drew, under the license of this project.

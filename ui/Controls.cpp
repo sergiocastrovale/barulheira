@@ -146,6 +146,8 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::smallMagenta: return { UiAssets::knob_small_magenta_png, UiAssets::knob_small_magenta_pngSize };
             case PedalLayout::KnobStyle::smallTeal: return { UiAssets::knob_small_teal_png, UiAssets::knob_small_teal_pngSize };
             case PedalLayout::KnobStyle::smallPearl: return { UiAssets::knob_small_pearl_png, UiAssets::knob_small_pearl_pngSize };
+            case PedalLayout::KnobStyle::saucer:    return { UiAssets::knob_saucer_png, UiAssets::knob_saucer_pngSize };
+            case PedalLayout::KnobStyle::stud:      return { UiAssets::knob_stud_png, UiAssets::knob_stud_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
@@ -156,8 +158,8 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
 }
 
 //==============================================================================
-Knob::Knob (const MipImage& artwork)
-    : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork)
+Knob::Knob (const MipImage& artwork, std::pair<float, float> ends)
+    : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork), turn (ends)
 {
     setMouseDragSensitivity (220);
     setVelocityModeParameters (0.4, 1, 0.09, false);
@@ -172,7 +174,8 @@ juce::Point<int> Knob::frameSize() const
 void Knob::paint (juce::Graphics& g)
 {
     const auto size  = frameSize() * 2;
-    const auto frame = juce::roundToInt (valueToProportionOfLength (getValue()) * (SharedArtwork::knobFrames - 1));
+    const auto along = (float) valueToProportionOfLength (getValue());
+    const auto frame = juce::roundToInt (juce::jmap (along, turn.first, turn.second) * (float) (SharedArtwork::knobFrames - 1));
 
     art.draw (g, { (frame % SharedArtwork::knobColumns) * size.x, (frame / SharedArtwork::knobColumns) * size.y, size.x, size.y }, getLocalBounds());
 }

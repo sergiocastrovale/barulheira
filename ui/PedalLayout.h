@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace barulheira
@@ -20,7 +21,7 @@ struct PedalLayout
 
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
     enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, chicken, cream, round, metal, midget, knurled, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
-                           magenta, teal, pearl, smallMagenta, smallTeal, smallPearl };
+                           magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud };
 
     struct Knob
     {
@@ -31,6 +32,10 @@ struct PedalLayout
         /** For a knob that has several jobs, one after the other at the same place: it has this one while that control has this value. */
         juce::String selector {};
         int job = 0;
+
+        /** Where it is at its lowest and at its highest value, for one that does not turn all the way: 0 at the left stop, 1 at the
+            right one. It may go backwards. */
+        std::pair<float, float> turn { 0.0f, 1.0f };
     };
 
     struct Footswitch
