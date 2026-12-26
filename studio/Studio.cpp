@@ -351,18 +351,25 @@ void Studio::load (const juce::File& file, bool playAtOnce)
     readTrack (file, playAtOnce);
 }
 
-void Studio::readTrack (const juce::File& file, bool playAtOnce)
+void Studio::readTrack (const juce::File& file, bool playAtOnce, std::shared_ptr<const juce::AudioBuffer<float>> known)
 {
     const auto order = ++wanted;
     const auto sampleRate = rate > 0.0 ? rate.load() : 48000.0;
     ++loading;
     changed();
 
-    sounding.addJob ([this, file, playAtOnce, order, sampleRate]
+    sounding.addJob ([this, file, playAtOnce, order, sampleRate, known = std::move (known), knownRate = sourceRate]
     {
         const auto stopped = [this, order] { return quitting || wanted != order; };
         auto audio = std::make_shared<juce::AudioBuffer<float>>();
-        const auto result = sound_files::read (file, sampleRate, longestTrackSeconds, *audio, stopped);
+        auto result = sound_files::read (file, sampleRate, longestTrackSeconds, *audio, stopped);
+
+        if (result.failed() && known != nullptr)
+        {
+            *audio = sound_files::resample (*known, knownRate, sampleRate, stopped);
+            result = juce::Result::ok();
+        }
+
         auto shape = result.wasOk() ? sound_files::overview (*audio, overviewParts) : std::vector<juce::Range<float>>();
 
         later ([this, file, playAtOnce, order, sampleRate, audio, result, shape = std::move (shape)]
@@ -691,7 +698,7 @@ void Studio::update()
 
     // Another sound card can have another rate.
     if (track != nullptr && ! isLoading() && rate > 0.0 && ! juce::exactlyEqual (sourceRate, rate.load()))
-        readTrack (juce::File (track->file), false);
+        readTrack (juce::File (track->file), false, source);
 }
 
 void Studio::finish()

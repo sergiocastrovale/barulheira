@@ -229,7 +229,8 @@ private:
     void timerCallback() override                               { update(); }
     void later (std::function<void()>);
     void changed()                                              { ++revision; }
-    void readTrack (const juce::File&, bool playAtOnce);
+    /** known: what is in the file, at sourceRate, should it be gone. */
+    void readTrack (const juce::File&, bool playAtOnce, std::shared_ptr<const juce::AudioBuffer<float>> known = nullptr);
     void makeSound();
     void makeNextSound();
     int slowDown (double wantedSpeed, juce::Range<double> part, std::function<bool()> stopped, std::function<void (std::shared_ptr<const Sound>)> done);

@@ -329,6 +329,26 @@ void trackChecks (double rate)
         checkNear (rig.studio().getPosition(), 3.0 + block * 40 / rate, 0.05, "and stays when the speed changes" + at (rate));
     }
 
+    // Another sound card, after the file was deleted
+    {
+        const auto other = rate > 48000.0 ? 48000.0 : 96000.0;
+        AppRig rig ({}, rate, block, {});
+        rig.loadTrack (sine (rate, 2, 2.0, 1000.0, -12.0), rate);
+        rig.folder.getChildFile ("song.wav").deleteFile();
+        rig.plugin.prepareToPlay (other, block);
+        rig.studio().update();
+        rig.studio().wait();
+        check (! rig.studio().getMessage().isError && ! rig.studio().isLoading(), "a track that is loaded needs no file" + at (rate));
+        const auto revision = rig.studio().getRevision();
+        rig.studio().update();
+        check (rig.studio().getRevision() == revision && ! rig.studio().isLoading(), "and is not read again and again" + at (rate));
+        Buffer audio (2, (int) (1.5 * other));
+        audio.clear();
+        rig.studio().play();
+        rig.run (audio);
+        checkNear (analyse (audio, other, 1000.0, 1.0).levelDb, -12.0, 0.02, "and sounds the same with another sample rate" + at (rate));
+    }
+
     // Not a sound
     AppRig rig ({}, rate, block, {});
     const auto text = rig.folder.getChildFile ("text.wav");
