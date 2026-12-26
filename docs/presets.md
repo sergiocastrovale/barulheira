@@ -278,6 +278,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Preset | For | Amps | Pedals |
 |---|---|---|---|
 | The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| First Chapter | Devon Townsgate, Telepath, 2019 | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 
 ## Bass
 

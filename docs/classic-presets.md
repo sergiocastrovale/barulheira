@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**1 of 52 are built.**
+**2 of 52 are built.**
 
 ## How to read it
 
@@ -19,7 +19,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 1 | Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | Press | Can be built with substitutes |
 | 2 | The Looking Glass | Jon Petruchio, Roused, 1994 | Artist | Built |
 | 3 | Ninth Tide | Devon Townsgate, Sea Engine, 1997 | Not found | Can be built with substitutes |
-| 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Can be built now |
+| 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Built |
 | 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Waits for gear |
 | 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Can be built with substitutes |
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Can be built now |
@@ -80,6 +80,15 @@ Jon Petruchio, Roused, 1994. Proof: Artist.
 - **Settings:** Banco 2C+ as the player gives it: Bass almost off, Treble 7, Volume 1 between 7 and 8, Middle below half, Presence between 3 and 4, equalizer in a V. The rest is ours.
 - **What differs:** Delay and chorus came from a TC 2290, the reverb from a Lexicon PCM 70.
 
+### 4. First Chapter
+
+Devon Townsgate, Telepath, 2019. Proof: Artist.
+
+- **On the record:** Guitar recorded straight, then sent through a Fractal Axe-Fx. Real amps were tried and rejected.
+- **In the preset:** [Grito](pedals/grito.md), [Banco Duplo](amps/banco_duplo.md) on its orange channel, [4x12 V30](cabs/v30_4x12.md), the doubler, [Saudade](pedals/saudade.md) and [Neblina](pedals/neblina.md).
+- **Settings:** Grito and the orange channel as the player gives them for the Axe-Fx in an interview some years before: Drive 0, Level full, Tone middle, then Gain 10:00, Bass 12:00, Mid 10:00, Treble between 10:00 and 11:00, Presence 1:00, Master between 10:00 and 11:00. Two dynamic microphones, for the SM57 and MD 421 named there. Delay and reverb are ours.
+- **What differs:** The record was made with a modeller, and which models is not known.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -88,7 +97,6 @@ What was on the record. Microphones only where somebody names them.
 |---|---|---|---|---|
 | 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Parametric EQ (Aphex EQF-2, Furman PQ) |
-| 4 | First Chapter | Guitar recorded straight, then sent through a Fractal Axe-Fx. Real amps were tried and rejected. |  | Nothing for sure. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Third amp at the same time |
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 7 | Scarlet | Les Paul → Pete Cornish board with volume, fuzz and wah → Watkins Copicat → Hiwatt stack. |  | Nothing for sure. Perhaps: Burns Buzzaround |
