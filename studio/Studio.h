@@ -259,6 +259,7 @@ private:
     void handNext (std::shared_ptr<const Sound>);
     void loadKit();
     void startCounting();
+    bool isDiskFull() const;
     void stopRecording (const Message&);
     void takeSound();
     void playInto (juce::AudioBuffer<float>&, int length, int first);

@@ -137,6 +137,12 @@ void Studio::setRange()
 }
 
 //==============================================================================
+/** The parts of a mix are in the temporary folder until it is done, and that can be another disk. */
+bool Studio::isDiskFull() const
+{
+    return juce::jmin (takes.getFolder().getBytesFreeOnVolume(), juce::File::getSpecialLocation (juce::File::tempDirectory).getBytesFreeOnVolume()) < leastFreeBytes;
+}
+
 void Studio::record (const juce::String& preset, int delay, bool dryIsSingle)
 {
     const auto sampleRate = rate.load();
@@ -151,7 +157,7 @@ void Studio::record (const juce::String& preset, int delay, bool dryIsSingle)
     if (! takes.getFolder().createDirectory())
         return say ("Cannot make the folder " + takes.getFolder().getFullPathName() + ".", true);
 
-    if (takes.getFolder().getBytesFreeOnVolume() < leastFreeBytes)
+    if (isDiskFull())
         return say ("The disk is almost full.", true);
 
     writing.startThread (juce::Thread::Priority::high);
@@ -692,7 +698,7 @@ void Studio::update()
             stopRecording ({ "The disk was too slow, so the recording stopped. What is there is complete.", true });
         else if (interrupted)
             stopRecording ({ "The sound card changed, so the recording stopped.", true });
-        else if (++ticks % 40 == 0 && takes.getFolder().getBytesFreeOnVolume() < leastFreeBytes)
+        else if (++ticks % 40 == 0 && isDiskFull())
             stopRecording ({ "The disk is almost full, so the recording stopped.", true });
     }
 
