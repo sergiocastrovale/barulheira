@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**3 of 52 are built.**
+**4 of 52 are built.**
 
 ## How to read it
 
@@ -27,7 +27,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 9 | Sedated | Stellan Wilton, Dread of an Empty World, 2007 | Community | Waits for gear |
 | 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Can be built with substitutes |
 | 11 | Gym Class | Tobin Abbasi, The Thrill of Movement, 2014 | Artist | Waits for gear |
-| 12 | Homemade Towns | Plinius, Homemade Towns, 2016 | Community | Can be built now |
+| 12 | Homemade Towns | Plinius, Homemade Towns, 2016 | Community | Built |
 | 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Can be built with substitutes |
 | 14 | Iron Exhaustion | Alvin Holdsway, Iron Exhaustion, 1985 | Engineer | Waits for gear |
 | 15 | Fifteen Men of Thane | Alvin Holdsway, Fifteen Men of Thane, 2000 | Press | Waits for gear |
@@ -98,6 +98,15 @@ Rupert Fripley, Scarlet, 1974. Proof: Artist.
 - **Settings:** Ours. The knobs of the amp are near those of the list.
 - **What differs:** The fuzz on the record has no name in any source. Órbita stands for a Watkins Copicat.
 
+### 12. Homemade Towns
+
+Plinius, Homemade Towns, 2016. Proof: Community.
+
+- **On the record:** Fractal Axe-Fx, no real amps. Named models: Marshall, Mesa Mark V and the blue channel of an EVH 5150 III.
+- **In the preset:** [Helena 5150-3](amps/helena_5150_3.md) on channel 2, the blue one of the EVH, [4x12 V30](cabs/v30_4x12.md) with some ribbon microphone, [Órbita](pedals/orbita.md) at about 440 ms and [Neblina](pedals/neblina.md) as a plate.
+- **Settings:** Ours. The delay time is from the list.
+- **What differs:** The amp model is what fans report.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -112,7 +121,6 @@ What was on the record. Microphones only where somebody names them.
 | 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 10 | The Curtain Drops | PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds. | Two SM57 side by side, one straight on the speaker, one at about 55° (habit of the producer) | Engl (model not named) |
 | 11 | Gym Class | Guitar → Fractal Axe-Fx II with a tone match of a Port City Pearl 100 W head and a Port City OS Wave 2x12, on every sound. |  | Port City Pearl; 2x12 Port City OS Wave |
-| 12 | Homemade Towns | Fractal Axe-Fx, no real amps. Named models: Marshall, Mesa Mark V and the blue channel of an EVH 5150 III. |  | Nothing for sure |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). Perhaps: 1x15 Altec and 2x15 JBL |
 | 14 | Iron Exhaustion | Charvel → harmonizer (title track) → Hartley Thompson and Jim Kelly amps, Fender for clean → Yamaha 4x12. Yamaha E-1010 and ADA delays. | Neumann U87, halfway between centre and edge, 30 cm away | Hartley Thompson (transistors); Jim Kelly; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); 4x12 Yamaha. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 15 | Fifteen Men of Thane | DeLap headless guitar → Yamaha DG1000 preamp → two Rocktron Intellifex → Yamaha DG80 amps. Roland VG-8 for the chords of the title track. | Neumann U87 (habit of the player) | Yamaha DG1000 and DG80; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
