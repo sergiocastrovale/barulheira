@@ -1,5 +1,7 @@
 # Ferrugem
 
+<img src="images/ferrugem.webp" alt="Ferrugem" height="360">
+
 Distortion after the ProCo RAT. Origins are explained in the [index](../README.md).
 
 ## How to use it

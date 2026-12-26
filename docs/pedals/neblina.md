@@ -1,5 +1,7 @@
 # Neblina
 
+<img src="images/neblina.webp" alt="Neblina" height="360">
+
 Reverb after the Strymon blueSky V2. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -1,5 +1,7 @@
 # Miau
 
+<img src="images/miau.webp" alt="Miau" height="360">
+
 Envelope filter after the Musitronics Mu-Tron III. Origins are explained in the [index](../README.md).
 
 ## How to use it

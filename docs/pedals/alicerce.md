@@ -1,5 +1,7 @@
 # Alicerce
 
+<img src="images/alicerce.webp" alt="Alicerce" height="360">
+
 Bass preamp after the Tech 21 SansAmp Bass Driver DI. Origins are explained in the [index](../README.md).
 
 ## How to use it

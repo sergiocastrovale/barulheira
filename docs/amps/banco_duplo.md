@@ -1,5 +1,7 @@
 # Banco Duplo
 
+<img src="images/banco_duplo.webp" alt="Banco Duplo" width="720">
+
 Guitar amp after the Mesa/Boogie Dual Rectifier Solo Head with two channels, 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -1,5 +1,7 @@
 # Enxame
 
+<img src="images/enxame.webp" alt="Enxame" height="360">
+
 Fuzz, locked oscillator and subharmonics after the EarthQuaker Devices Data Corrupter. Origins are explained in the [index](../README.md).
 
 ## How to use it

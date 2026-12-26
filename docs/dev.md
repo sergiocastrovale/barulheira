@@ -95,14 +95,15 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 
 ### Add a pedal
 
-1. Describe the panel in `render/pedals/<name>.json`: size, finish, knobs, toggles, sliders, footswitches. There are four sizes, all equally high: `slim` for one column of knobs, `normal` for two columns or a triangle, `wide` for three or four, and `widest`, as wide as a wide and a slim one, for more. Keep switches out of the rows of knobs.
-   A pedal that looks like a certain real one has a `"shape"` instead of a size, and everything on it is measured on photos: `render/pedals/grito.json` is an example, and `render/boxes.py` has the shapes, materials and knobs. It also has its own pictures of foot switch and light. A knob can have another `"style"` than the rest, see `render/pedals/brasa.json`; `--knob-style` renders that one. Put a `--mockup` of it beside the photo before you call it done. The photos stay out of the repo, and the pages they are from go into the sources.
+1. Describe the panel in `render/pedals/<name>.json`: size, finish, knobs, toggles, sliders, footswitches. There are four sizes, all equally high: `slim` for one column of knobs, `normal` for two columns or a triangle, `wide` for three or four, and `widest`, as wide as a wide and a slim one, for more. Keep switches out of the rows of knobs. No pedal is made this way at the moment, because all of them look like real ones.
+   A pedal that looks like a certain real one has a `"shape"` instead of a size, and everything on it is measured on photos: `render/pedals/grito.json` is an example. `render/boxes.py` has the shapes and materials that most of them need, `render/hardware.py` more boxes, footswitches, levers and lamps, `render/knobs.py` more knobs, and `render/ornaments.py` drawings such as waves and torn gold leaf. It also has its own pictures of foot switch and light. A knob can have another `"style"` than the rest, see `render/pedals/brasa.json`; `--knob-style` renders that one. `"radius"` makes a single one larger or smaller, and `"turn"` is for one that does not turn all the way, in degrees clockwise from the top: see `render/pedals/enxame.json`. Put a `--mockup` of it beside the photo before you call it done. The photos stay out of the repo, and the pages they are from go into the sources. Name the exact model and version on them in the row "Looks" of the pedal's file, and list what differs under "Differences in the looks".
    Choices that the real one does not have on its front, like between two versions of it, go into `choices` of its `PedalLayout`. They appear in the menu that a right click opens. `pedals/careta/Careta.cpp` is an example.
    A pedal that a foot rocks has a `treadle`: `pedals/birra/Birra.cpp`, `render/pedals/birra.json`. It is rendered with `--parts front treadle`.
 2. Render it (Blender 5.2): `render/blender.sh <name> /tmp/art --quality final --parts enclosure`, then `python3 render/assemble.py <name> /tmp/art`. Knobs, switches, sliders and lights already exist in `ui/assets`.
 3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
-5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from.
+5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from. Add it to the table in `docs/pedals/README.md`, and to the one in the README.
+6. Make the [pictures](pictures.md): `python3 scripts/docs_pictures.py`. The test "Pictures" fails until this is done.
 
 ### Add a preset
 
@@ -135,7 +136,7 @@ The sounds in `studio/kit` come from `scripts/make_kit.py`, which explains where
 
 ### Add an amp or a cabinet
 
-An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a line in `core/AmpRegistry.cpp`, `docs/amps/<name>.md` and `python3 render/assemble.py <name> /tmp/art` after rendering. See `amps/solnado_100`.
+An amp works like a pedal, with `render/amps/<name>.json`, `amps/<name>/`, a line in `core/AmpRegistry.cpp`, `docs/amps/<name>.md` and `python3 render/assemble.py <name> /tmp/art` after rendering. See `amps/solnado_100`. It ends the same way: a row in the table of `docs/amps/README.md` and of the README, then the [pictures](pictures.md).
 
 Its JSON lists everything on the front from back to front: cloth, grille, panel, piping, name plate, print. Each `part` is a function in `render/parts.py`. The styles `marshall` and `fender` in `render/heads.py` build whole fronts at once. Switches and lights belong to the picture: `enclosure.png` shows all of them switched off, and `switches.png` has each one switched on. If the knobs do not exist in `ui/assets` yet, render all of their positions with `--parts front knob`. Write names in your own lettering, never with a traced logo. Render one amp at a time: several at once can crash the graphics driver.
 

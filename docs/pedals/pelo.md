@@ -1,5 +1,7 @@
 # Pelo
 
+<img src="images/pelo.webp" alt="Pelo" height="360">
+
 Fuzz after the Electro-Harmonix Sovtek Deluxe Big Muff Pi. Origins are explained in the [index](../README.md).
 
 ## How to use it

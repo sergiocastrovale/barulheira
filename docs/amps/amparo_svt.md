@@ -1,5 +1,7 @@
 # Amparo SVT
 
+<img src="images/amparo_svt.webp" alt="Amparo SVT" width="720">
+
 Bass amp after the Ampeg SVT with 6550 tubes, 300 W, as built in the 1970s. Origins are explained in the [index](../README.md).
 
 ## How to use it

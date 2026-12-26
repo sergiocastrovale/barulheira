@@ -1,5 +1,7 @@
 # Fenda Vibrante
 
+<img src="images/fenda_vibrante.webp" alt="Fenda Vibrante" width="720">
+
 Guitar amp after the Fender Vibroverb of 1964, 40 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

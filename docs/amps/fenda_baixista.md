@@ -1,5 +1,7 @@
 # Fenda Baixista
 
+<img src="images/fenda_baixista.webp" alt="Fenda Baixista" width="720">
+
 Guitar and bass amp after the Fender Bassman 5F6-A of 1958, 40 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

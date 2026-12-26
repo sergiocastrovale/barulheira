@@ -1,5 +1,7 @@
 # Serra
 
+<img src="images/serra.webp" alt="Serra" height="360">
+
 Distortion after the Boss HM-2 Heavy Metal. Origins are explained in the [index](../README.md).
 
 ## How to use it

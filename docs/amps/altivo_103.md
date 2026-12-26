@@ -1,5 +1,7 @@
 # Altivo 103
 
+<img src="images/altivo_103.webp" alt="Altivo 103" width="720">
+
 Guitar amp after the Hiwatt Custom 100, the DR103, with four inputs. Origins are explained in the [index](../README.md).
 
 ## How to use it

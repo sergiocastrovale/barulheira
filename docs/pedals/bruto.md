@@ -1,5 +1,7 @@
 # Bruto
 
+<img src="images/bruto.webp" alt="Bruto" height="360">
+
 High-gain distortion after the Friedman BE-OD. Origins are explained in the [index](../README.md).
 
 ## How to use it

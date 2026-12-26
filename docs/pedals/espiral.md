@@ -1,5 +1,7 @@
 # Espiral
 
+<img src="images/espiral.webp" alt="Espiral" height="360">
+
 Phaser after the Boss PH-3. Origins are explained in the [index](../README.md). One more is used here: **recording** means measured by us in the demo recordings Boss publishes [3].
 
 ## How to use it

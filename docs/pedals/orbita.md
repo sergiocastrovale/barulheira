@@ -1,5 +1,7 @@
 # Órbita
 
+<img src="images/orbita.webp" alt="Órbita" height="360">
+
 Tape echo and spring reverb after the Roland RE-201 Space Echo. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -1,5 +1,7 @@
 # Turbina
 
+<img src="images/turbina.webp" alt="Turbina" height="360">
+
 Flanger after the MXR M152 Micro Flanger. Origins are explained in the [index](../README.md).
 
 ## How to use it

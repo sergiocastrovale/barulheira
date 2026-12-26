@@ -1,5 +1,7 @@
 # Marechal 1959
 
+<img src="images/marechal_1959.webp" alt="Marechal 1959" width="720">
+
 Guitar amp after the Marshall 1959 Super Lead, the "Plexi", 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -1,5 +1,7 @@
 # Fenda Príncipe
 
+<img src="images/fenda_principe.webp" alt="Fenda Príncipe" width="720">
+
 Small guitar amp after the Fender Princeton Reverb of the 1960s, 12 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

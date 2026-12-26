@@ -1,5 +1,7 @@
 # Nuvens
 
+<img src="images/nuvens.webp" alt="Nuvens" height="360">
+
 Granular processor after the module Clouds by Mutable Instruments. Origins are explained in the [index](../README.md).
 
 ## How to use it

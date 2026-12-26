@@ -1,5 +1,7 @@
 # Bom Silva
 
+<img src="images/bom_silva.webp" alt="Bom Silva" width="720">
+
 Guitar amp after the Bogner Shiva with EL34 tubes, 80 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

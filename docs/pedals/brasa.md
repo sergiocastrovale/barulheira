@@ -1,5 +1,7 @@
 # Brasa
 
+<img src="images/brasa.webp" alt="Brasa" height="360">
+
 Distortion after the Boss DS-1. Origins are explained in the [index](../README.md).
 
 ## How to use it

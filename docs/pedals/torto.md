@@ -1,5 +1,7 @@
 # Torto
 
+<img src="images/torto.webp" alt="Torto" height="360">
+
 Fuzz after the Sola Sound Tone Bender Professional MkII. Origins are explained in the [index](../README.md).
 
 ## How to use it

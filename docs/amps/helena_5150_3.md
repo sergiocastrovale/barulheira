@@ -1,5 +1,7 @@
 # Helena 5150-3
 
+<img src="images/helena_5150_3.webp" alt="Helena 5150-3" width="720">
+
 Guitar amp after the EVH 5150 III, 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

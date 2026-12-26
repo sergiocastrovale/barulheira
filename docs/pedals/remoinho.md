@@ -1,5 +1,7 @@
 # Remoinho
 
+<img src="images/remoinho.webp" alt="Remoinho" height="360">
+
 Phaser and vibrato after the Shin-ei Uni-Vibe. Origins are explained in the [index](../README.md).
 
 ## How to use it

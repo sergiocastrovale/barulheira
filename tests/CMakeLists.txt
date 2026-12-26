@@ -69,8 +69,14 @@ foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Quimera" "Fado" "Ferru
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()
 
-# No code outside the fast circuits may need a new processor.
 find_package(Python3 COMPONENTS Interpreter)
+
+# Every pedal and amp has its file, its place in the tables and its picture. See docs/pictures.md.
+if(Python3_FOUND)
+    add_test(NAME "Pictures" COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/docs_pictures.py" --check)
+endif()
+
+# No code outside the fast circuits may need a new processor.
 find_program(OBJDUMP objdump)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64" AND Python3_FOUND AND OBJDUMP)
     add_test(NAME "Old processors" COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/check_fast.py" $<TARGET_FILE:BarulheiraTests>)

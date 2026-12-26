@@ -1,5 +1,7 @@
 # Sem Igual 30
 
+<img src="images/sem_igual_30.webp" alt="Sem Igual 30" width="720">
+
 Guitar amp after the Matchless DC-30, 30 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

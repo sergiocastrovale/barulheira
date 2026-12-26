@@ -1,5 +1,7 @@
 # Saudade
 
+<img src="images/saudade.webp" alt="Saudade" height="360">
+
 Analog delay after the Electro-Harmonix Memory Toy. Origins are explained in the [index](../README.md).
 
 ## How to use it

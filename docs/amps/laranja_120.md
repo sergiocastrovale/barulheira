@@ -1,5 +1,7 @@
 # Laranja 120
 
+<img src="images/laranja_120.webp" alt="Laranja 120" width="720">
+
 Guitar amp after the Orange OR120 Graphic Mk II of 1974, the head with the little pictures. Origins are explained in the [index](../README.md).
 
 ## How to use it

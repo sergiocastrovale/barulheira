@@ -1,5 +1,7 @@
 # Frito BE-100
 
+<img src="images/frito_be_100.webp" alt="Frito BE-100" width="720">
+
 Guitar amp after the Friedman BE-100, 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -1,5 +1,7 @@
 # Grito
 
+<img src="images/grito.webp" alt="Grito" height="360">
+
 Overdrive after the Ibanez TS808 Tube Screamer. Origins are explained in the [index](../README.md).
 
 ## How to use it

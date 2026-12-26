@@ -1,5 +1,7 @@
 # Abismo
 
+<img src="images/abismo.webp" alt="Abismo" height="360">
+
 One and two octaves down after the Boss OC-2. Origins are explained in the [index](../README.md).
 
 ## How to use it

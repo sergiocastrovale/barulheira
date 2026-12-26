@@ -1,5 +1,7 @@
 # Solnado 100
 
+<img src="images/solnado_100.webp" alt="Solnado 100" width="720">
+
 Guitar amp after the Soldano SLO-100, 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

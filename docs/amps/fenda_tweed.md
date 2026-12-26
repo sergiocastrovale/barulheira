@@ -1,5 +1,7 @@
 # Fenda Tweed
 
+<img src="images/fenda_tweed.webp" alt="Fenda Tweed" width="720">
+
 Guitar amp after the Fender Deluxe 5E3 of 1955, 15 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

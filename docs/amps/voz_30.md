@@ -1,5 +1,7 @@
 # Voz 30
 
+<img src="images/voz_30.webp" alt="Voz 30" width="720">
+
 Guitar amp after the Vox AC30 with Top Boost, 30 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

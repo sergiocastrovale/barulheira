@@ -1,5 +1,7 @@
 # Fenda Dupla
 
+<img src="images/fenda_dupla.webp" alt="Fenda Dupla" width="720">
+
 Guitar amp after the Fender Twin Reverb of the 1960s, 85 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

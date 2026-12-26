@@ -1,5 +1,7 @@
 # Dezena
 
+<img src="images/dezena.webp" alt="Dezena" height="360">
+
 Equalizer with ten bands after the MXR Ten Band EQ. Origins are explained in the [index](../README.md).
 
 ## How to use it

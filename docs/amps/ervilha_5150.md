@@ -1,5 +1,7 @@
 # Ervilha 5150
 
+<img src="images/ervilha_5150.webp" alt="Ervilha 5150" width="720">
+
 Guitar amp after the Peavey 5150, 120 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

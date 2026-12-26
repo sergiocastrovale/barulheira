@@ -1,5 +1,7 @@
 # Marechal 800-2205
 
+<img src="images/marechal_800_2205.webp" alt="Marechal 800-2205" width="720">
+
 Guitar amp after the Marshall JCM800 2205, 50 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

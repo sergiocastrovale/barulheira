@@ -1,5 +1,7 @@
 # Orlando JC-120
 
+<img src="images/orlando_jc_120.webp" alt="Orlando JC-120" width="720">
+
 Guitar amp after the Roland JC-120 Jazz Chorus, two times 60 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

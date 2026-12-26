@@ -1,0 +1,44 @@
+# Pictures of pedals and amps
+
+Make them again after every new pedal or amp, and after every change to the looks of one:
+
+```
+cmake --build build --target BarulheiraTests
+python3 scripts/docs_pictures.py
+```
+
+The second command takes less than a minute and needs [Pillow](https://pypi.org/project/pillow/) (`pip install pillow`).
+
+## What it makes
+
+| Picture | Where it is shown |
+|---|---|
+| `docs/pedals/images/<name>.webp` | At the top of `docs/pedals/<name>.md` |
+| `docs/amps/images/<name>.webp` | At the top of `docs/amps/<name>.md` |
+| `docs/all_pedals.webp`, `docs/all_amps.webp` | In the README, above the tables |
+
+It puts the picture into the file of a new pedal or amp by itself. Pictures of gear that no longer exists are deleted.
+
+## For new gear
+
+1. Write `docs/pedals/<name>.md` or `docs/amps/<name>.md`. The first line is the title.
+2. Add a row to the table in `docs/pedals/README.md` or `docs/amps/README.md`. The picture with all of them takes its order and names from there.
+3. Add a row to the table in the [README](../README.md).
+4. Run the two commands above.
+5. Look at the new pictures, and commit them together with the gear.
+
+If a file or a row is missing, the script names it and changes nothing.
+
+## Check
+
+```
+python3 scripts/docs_pictures.py --check
+```
+
+This needs neither a build nor Pillow. It names each pedal or amp without a file, a row or a picture. `ctest` runs it as the test "Pictures". It cannot tell that a picture is out of date, so run the script after you change the looks of something.
+
+## How it works
+
+`BarulheiraTests --pictures FOLDER` draws every pedal and amp with the code of the plugin, switched on and with its default settings. The script uses the newest test program in `build*/`, or the one whose path you give it. It stops if that program does not know the same gear as the source. Then it cuts off the empty border and saves WebP with a transparent background, which GitHub shows on light and dark pages. Sizes, rows and the colour of the names are at the top of `scripts/docs_pictures.py`.
+
+The screenshots of the window, like `docs/barulheira.png`, are not made by this script.

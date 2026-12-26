@@ -1,5 +1,7 @@
 # Quimera
 
+<img src="images/quimera.webp" alt="Quimera" height="360">
+
 Overdrive and clean boost after the Klon Centaur. Origins are explained in the [index](../README.md).
 
 ## How to use it

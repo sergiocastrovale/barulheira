@@ -1,5 +1,7 @@
 # Feiticeiro 002
 
+<img src="images/feiticeiro_002.webp" alt="Feiticeiro 002" width="720">
+
 Guitar amp after the Dumble Steel String Singer number 002, 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -9,6 +9,7 @@
 | [live.md](live.md) | Scenes, foot switches by MIDI and the live view | Built |
 | [presets.md](presets.md) | Every factory preset, and how to write one | 268 presets in 9 folders |
 | [dev.md](dev.md) | How to build and test, how the code is organised, how to add a pedal, preset, groove, amp or cabinet | |
+| [pictures.md](pictures.md) | How to make the pictures of pedals and amps again, after each new one | |
 | [neural-dsp.md](neural-dsp.md) | Which hardware the Neural DSP plugins are based on. Research only | December 2026 |
 
 Every pedal, amp and cabinet gets one file of the same form: how to use it, the exact model, published specs, circuit, controls, how the code does it, checks, open questions, sources. Change a value in the code and in its file here together.

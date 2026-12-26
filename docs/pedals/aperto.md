@@ -1,5 +1,7 @@
 # Aperto
 
+<img src="images/aperto.webp" alt="Aperto" height="360">
+
 Two compressors in a row after the Origin Effects Cali76 Stacked Edition, with a clean boost and a three-band EQ of our own. Origins are explained in the [index](../README.md).
 
 ## How to use it

@@ -1,5 +1,7 @@
 # Feitio
 
+<img src="images/feitio.webp" alt="Feitio" height="360">
+
 Micro-looper and ambience after the Chase Bliss MOOD MKII. Origins are explained in the [index](../README.md).
 
 ## How to use it

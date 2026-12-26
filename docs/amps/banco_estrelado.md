@@ -1,5 +1,7 @@
 # Banco Estrelado
 
+<img src="images/banco_estrelado.webp" alt="Banco Estrelado" width="720">
+
 Guitar amp after the Mesa/Boogie Lone Star, 100 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it

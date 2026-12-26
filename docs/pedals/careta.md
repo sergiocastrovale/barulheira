@@ -1,5 +1,7 @@
 # Careta
 
+<img src="images/careta.webp" alt="Careta" height="360">
+
 Fuzz after the Dallas Arbiter Fuzz Face. Origins are explained in the [index](../README.md).
 
 ## How to use it

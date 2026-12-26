@@ -1,5 +1,7 @@
 # Banco 2C+
 
+<img src="images/banco_2c.webp" alt="Banco 2C+" width="720">
+
 Guitar amp after the Mesa/Boogie Mark IIC+, 100 watts, with graphic equalizer. Origins are explained in the [index](../README.md).
 
 ## How to use it

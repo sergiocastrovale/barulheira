@@ -1,5 +1,7 @@
 # Birra
 
+<img src="images/birra.webp" alt="Birra" height="360">
+
 Wah after the Vox V846, and after the Cry Baby. Origins are explained in the [index](../README.md).
 
 ## How to use it

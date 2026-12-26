@@ -60,6 +60,8 @@ Windows may warn about an unknown publisher when the app starts for the first ti
 
 ## Pedals
 
+![All pedals](docs/all_pedals.webp)
+
 Each name links to the file of that pedal, amp or cabinet: how to use it, with settings to try, then the exact model, part values, sources, what was checked and what is assumed.
 
 | Pedal | Emulates | What it does |
@@ -80,14 +82,14 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
 | **[Alicerce](docs/pedals/alicerce.md)** | Tech 21 SansAmp Bass Driver DI, the first version | A bass amp with its cabinet in one small box: deep, hollow in the mids, bright on top |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
-| **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ | Equalizer with ten bands, level before and after |
+| **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ (M108S) | Equalizer with ten bands, level before and after |
 | **[Micróbio](docs/pedals/microbio.md)** | Electro-Harmonix Micro Synthesizer | Guitar synthesizer: octaves, square wave, filter sweep and slow attack |
 | **[Campainha](docs/pedals/campainha.md)** | Maestro RM-1A Ring Modulator | Ring modulator: turns notes into bells, metal and robots |
 | **[Enxame](docs/pedals/enxame.md)** | EarthQuaker Devices Data Corrupter | Fuzz, locked oscillator and subharmonics |
 | **[Noventa](docs/pedals/noventa.md)** | MXR Phase 90 of 1974, or the later one with feedback | The phaser with one knob: slow swirl on solos, wobble like a rotating speaker on chords |
 | **[Remoinho](docs/pedals/remoinho.md)** | Shin-ei Uni-Vibe of 1970, with its foot pedal | The throb of 1969: a lamp that breathes, and four photocells that turn the phase |
 | **[Coro](docs/pedals/coro.md)** | Boss CE-2 Chorus from Japan | The chorus of the 1980s: one guitar sounds like two |
-| **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger | Analog flanger with two knobs |
+| **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger of about 1981 | Analog flanger with two knobs |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |
@@ -96,6 +98,8 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Feitio](docs/pedals/feitio.md)** | Chase Bliss MOOD MKII | Ambience and micro-looper on one shared clock |
 
 ## Amps
+
+![All amps](docs/all_amps.webp)
 
 | Amp | Emulates | What it does |
 |---|---|---|

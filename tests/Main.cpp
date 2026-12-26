@@ -4,6 +4,7 @@
 //     GROUP [RATE]             one group, or one group at one sample rate
 //     --screenshot DIR         save the window at several sizes, with different boards
 //     --board PNG PEDAL...     save the window with these pedals on the board, to look at a new one
+//     --pictures DOCS          save a picture of every pedal and amp alone, in DOCS/pedals/images and DOCS/amps/images
 //     --compare IN OUT [BOARD ID=VALUE...]
 //                              check a DAW render of IN, made with a new instance, or with this board and
 //                              these parameters (see scripts/win_check.sh)
@@ -57,6 +58,7 @@ std::vector<TestGroup> sceneTests();
 std::vector<TestGroup> midiTests();
 int saveScreenshots (const juce::File& folder, bool onlyApp);
 int saveBoard (const juce::File&, const juce::StringArray& pedals);
+int savePictures (const juce::File& docs);
 int printPatterns();
 
 namespace
@@ -188,6 +190,9 @@ int main (int argc, char** argv)
 
     if (args[0] == "--board")
         return saveBoard (path (args[1]), { args.begin() + 2, args.size() - 2 });
+
+    if (args[0] == "--pictures")
+        return savePictures (path (args[1]));
 
     if (args[0] == "--compare")
         return compareRender (path (args[1]), path (args[2]), { args.begin() + 3, args.size() - 3 });

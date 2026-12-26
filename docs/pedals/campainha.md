@@ -1,5 +1,7 @@
 # Campainha
 
+<img src="images/campainha.webp" alt="Campainha" height="360">
+
 Ring modulator after the Maestro RM-1A. Origins are explained in the [index](../README.md).
 
 ## How to use it

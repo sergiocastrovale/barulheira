@@ -1,5 +1,7 @@
 # Coro
 
+<img src="images/coro.webp" alt="Coro" height="360">
+
 Chorus after the Boss CE-2. Origins are explained in the [index](../README.md).
 
 ## How to use it

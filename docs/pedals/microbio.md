@@ -1,5 +1,7 @@
 # Micróbio
 
+<img src="images/microbio.webp" alt="Micróbio" height="360">
+
 Guitar synthesizer after the Electro-Harmonix Micro Synthesizer. Origins are explained in the [index](../README.md).
 
 ## How to use it

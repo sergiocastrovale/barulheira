@@ -1,5 +1,7 @@
 # Crista
 
+<img src="images/crista.webp" alt="Crista" height="360">
+
 Overdrive after the EarthQuaker Devices Plumes. Origins are explained in the [index](../README.md).
 
 ## How to use it

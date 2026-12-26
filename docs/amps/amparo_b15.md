@@ -1,5 +1,7 @@
 # Amparo B-15
 
+<img src="images/amparo_b15.webp" alt="Amparo B-15" width="720">
+
 Bass amp after the Ampeg B-15NC Portaflex of early 1965, the one whose top flips into its cabinet. Origins are explained in the [index](../README.md).
 
 ## How to use it

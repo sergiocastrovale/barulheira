@@ -1,5 +1,7 @@
 # Fenda Luxo
 
+<img src="images/fenda_luxo.webp" alt="Fenda Luxo" width="720">
+
 Guitar amp after the Fender Deluxe Reverb of 1964, 22 watts. Origins are explained in the [index](../README.md).
 
 ## How to use it
