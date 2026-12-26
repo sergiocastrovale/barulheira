@@ -271,6 +271,14 @@ Names must be there only once. A name cannot change after a release, because pro
 | Pepper Pot Robot | 1963 space television | [Fenda Dupla](amps/fenda_dupla.md) | [Campainha](pedals/campainha.md) |
 | Broken Music Box | 2002 glitch electronica | [Fenda Príncipe](amps/fenda_principe.md) | [Aperto](pedals/aperto.md), [Nuvens](pedals/nuvens.md) |
 
+## Classic
+
+Full rigs of famous records, with invented names. What was on the record, and what we changed: [classic presets](classic-presets.md).
+
+| Preset | For | Amps | Pedals |
+|---|---|---|---|
+| The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+
 ## Bass
 
 For bass guitar.

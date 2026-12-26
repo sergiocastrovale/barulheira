@@ -98,6 +98,7 @@ juce_add_binary_data(PresetAssets NAMESPACE PresetAssets HEADER_NAME PresetAsset
     "presets/Lead.json"
     "presets/Ambient.json"
     "presets/Weird.json"
+    "presets/Classic.json"
     "presets/Bass.json"
     "presets/Pedals Only.json")
 set_target_properties(PresetAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)

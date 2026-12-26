@@ -559,7 +559,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 269 && factory.front().path() == "Default", "Default and 268 factory presets");
+        check (factory.size() == 270 && factory.front().path() == "Default", "Default and 269 factory presets");
         juce::StringArray names, folders;
 
         for (const auto& entry : factory)
@@ -570,7 +570,7 @@ void presetChecks (double)
         }
 
         check (names.size() == (int) factory.size(), "every name is there once");
-        check (folders.joinIntoString (",") == ",Clean,Dirty,Rhythm,Heavy,Lead,Ambient,Weird,Bass,Pedals Only", "the folders have their order: " + folders.joinIntoString (","));
+        check (folders.joinIntoString (",") == ",Clean,Dirty,Rhythm,Heavy,Lead,Ambient,Weird,Classic,Bass,Pedals Only", "the folders have their order: " + folders.joinIntoString (","));
         factoryFiles (plugin);
 
         for (const auto& entry : factory)
@@ -1012,7 +1012,7 @@ std::vector<TestGroup> stripTests()
     std::vector<TestGroup> groups { { "Strip", rates, stripChecks }, { "Transpose", rates, transposer }, { "Transpose cost", {}, transposerCost }, { "Tuner", rates, tunerChecks }, { "Presets", {}, presetChecks }, { "Old projects", {}, oldProjects }, { "History", {}, historyChecks } };
 
     // One for each folder, so they can run at the same time.
-    for (const auto* folder : { "", "Clean", "Dirty", "Rhythm", "Heavy", "Lead", "Ambient", "Weird", "Bass", "Pedals Only" })
+    for (const auto* folder : { "", "Clean", "Dirty", "Rhythm", "Heavy", "Lead", "Ambient", "Weird", "Classic", "Bass", "Pedals Only" })
         groups.push_back ({ (juce::String ("Preset levels ") + folder).trim(), {}, [folder] (double) { presetLevels (folder); } });
 
     return groups;

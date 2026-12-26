@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FOLDERS = re.findall(r'"presets/(.+?)\.json"', (ROOT / "CMakeLists.txt").read_text())
 ABOUT = {
+    "Classic": "Full rigs of famous records, with invented names. What was on the record, and what we changed: [classic presets](classic-presets.md).",
     "Pedals Only": "Without amps, for use in front of a real amp or another amp plugin.",
     "Bass": "For bass guitar.",
 }
