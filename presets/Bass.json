@@ -37,6 +37,9 @@
           "values": { "microbio_on": 1, "microbio_version": 1, "microbio_trigger": 70, "microbio_sub": 100, "microbio_guitar": 0, "microbio_octave": 0, "microbio_square": 70, "microbio_delay": 0, "microbio_resonance": 100, "microbio_start": 100, "microbio_stop": 0, "microbio_rate": 70, "gate_on": 0, "output": 8 } },
         { "name": "Star Shaped Bass", "genre": "1976 space funk", "board": "miau,amps",
           "amps": [{ "amp": "feiticeiro_002", "cab": "evm12l_1x12" }],
-          "values": { "miau_on": 1, "miau_mode": 0, "miau_peak": 85, "miau_gain": 60, "miau_range": 0, "miau_drive": 1, "gate_on": 0 } }
+          "values": { "miau_on": 1, "miau_mode": 0, "miau_peak": 85, "miau_gain": 60, "miau_range": 0, "miau_drive": 1, "gate_on": 0 } },
+        { "name": "Fat Tweed Bass", "genre": "1959 rhythm and blues", "board": "amps",
+          "amps": [{ "amp": "fenda_baixista", "cab": "p10r_4x10" }],
+          "values": { "amp1_fenda_baixista_input": 2, "amp1_fenda_baixista_bright": 0, "amp1_fenda_baixista_normal": 38, "amp1_fenda_baixista_treble": 45, "amp1_fenda_baixista_bass": 60, "amp1_fenda_baixista_middle": 60, "amp1_fenda_baixista_presence": 10, "output": 8 } }
     ]
 }

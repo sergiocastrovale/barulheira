@@ -38,11 +38,11 @@ AmpType Marechal1959::type()
                                       PedalLayout::KnobStyle::gold,
                                       juce::ImageCache::getFromMemory (Marechal1959Assets::switches_png, Marechal1959Assets::switches_pngSize),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
-                                        { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::high1 } }, at::high1Reach },
-                                        { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::low1 } }, at::low1Reach },
-                                        { "input", at::high2Area, at::high2Picture, Kind::button, { { "input", Circuit::high2 } }, at::high2Reach },
-                                        { "input", at::low2Area, at::low2Picture, Kind::button, { { "input", Circuit::low2 } }, at::low2Reach },
-                                        { "input", at::bothArea, at::bothPicture, Kind::button, { { "input", Circuit::both } }, at::bothReach } } };
+                                        { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
+                                        { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::low1Reach },
+                                        { "input", at::high2Area, at::high2Picture, Kind::button, { { "input", Circuit::Input::high2 } }, at::high2Reach },
+                                        { "input", at::low2Area, at::low2Picture, Kind::button, { { "input", Circuit::Input::low2 } }, at::low2Reach },
+                                        { "input", at::bothArea, at::bothPicture, Kind::button, { { "input", Circuit::Input::both } }, at::bothReach } } };
                  layout.knobSize = at::knobSize;
                  return layout;
              },

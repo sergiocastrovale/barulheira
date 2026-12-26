@@ -8,7 +8,6 @@ namespace
 {
 constexpr double gridToPlate = 2.3e-12, gridToCathode = 1.6e-12;    // 1.6 pF inside an ECC83, the rest is socket and wiring
 constexpr double feedbackWinding = 8.0;                             // ohms
-constexpr double open = 1.0e9;
 
 constexpr NextGrid v2 { 0.0, 60.0 }, v3 { 0.7, 30.0 };
 constexpr StrongFeedback fromSpeaker { { -0.3 }, 0.2 };
@@ -47,14 +46,8 @@ void Marechal1959Circuit::draw()
     {
         auto& n = first.net;
         const auto in = n.input(), high = n.input(), nextCathode = n.input(), nextPlate = n.input();
-        const auto grid1 = n.node(), grid2 = n.node(), jack = n.node();
-        contact[in1] = n.resistor (in, grid1, 34.0e3);              // R5, R6
-        contact[ground1] = n.resistor (grid1, n.ground, open);
-        contact[in2] = n.resistor (in, grid2, open);                // R3, R4
-        contact[ground2] = n.resistor (grid2, n.ground, 34.0e3);
-        contact[cable1] = n.resistor (grid1, jack, open);           // R6, R3 and R4 with the cable between the channels
-        contact[cable2] = n.resistor (jack, grid2, open);
-        n.resistor (jack, n.ground, 1.0e6);
+        const auto grid1 = n.node(), grid2 = n.node();
+        jacks.draw (n, in, grid1, grid2, 68.0e3);                   // R3 to R6
 
         const auto cathode1 = n.node(), plate1 = n.node(), top1 = n.node(), wiper1 = n.node(), nextGrid = n.node();
         n.capacitor (grid1, plate1, gridToPlate);
@@ -143,29 +136,10 @@ void Marechal1959Circuit::turn (const Controls& c)
     pot (second, middleTop, middleBottom, 25.0e3, c.middle);
     pot (inverter.section, presenceTop, presenceBottom, 5.0e3, 1.0 - c.presence);
 
-    // The upper jack of a channel reaches the grid through two resistors of 68k side by side, 34k. The lower one halves the
-    // guitar with them. An empty channel is grounded by its jacks. With the cable the guitar goes to the first grid and on to the second.
-    constexpr double pair = 34.0e3, single = 68.0e3;
-    static constexpr std::array<std::array<double, contacts>, 5> ohms { {
-        { pair, open, open, pair, open, open },
-        { single, single, open, pair, open, open },
-        { open, pair, pair, open, open, open },
-        { open, pair, single, single, open, open },
-        { single, open, open, open, single, pair } } };
-
-    std::array<double, contacts> conductances;
-    for (size_t i = 0; i < contacts; ++i)
-        conductances[i] = 1.0 / ohms[(size_t) c.input][i];
-    glides.aim (conductances);
+    jacks.turn (c.input);
 
     if (c.speaker != nullptr && std::exchange (speaker, c.speaker) != c.speaker)
         output.connect (*c.speaker);
-}
-
-void Marechal1959Circuit::setContacts()
-{
-    for (size_t i = 0; i < contacts; ++i)
-        first.setOhms (contact[i], 1.0 / glides[i]);
 }
 
 void Marechal1959Circuit::refresh()
@@ -196,10 +170,9 @@ void Marechal1959Circuit::setTolerance (double signal, double power)
 void Marechal1959Circuit::prepare (double rate, const Controls& c)
 {
     supply.prepare (rate);
-    glides.prepare (rate);
+    jacks.prepare (rate);
     turn (c);
-    glides.jump();
-    setContacts();
+    jacks.jump (first);
 
     // Every part of the amp rests at a voltage that depends on the others. A few rounds find them all.
     const auto zero = Pair (0.0);
@@ -238,8 +211,7 @@ void Marechal1959Circuit::prepare (double rate, const Controls& c)
 void Marechal1959Circuit::reset (const Controls& c)
 {
     turn (c);
-    glides.jump();
-    setContacts();
+    jacks.jump (first);
     forAll ([] (auto& section) { section.reset(); });
     output.reset();
     supply.reset();
@@ -248,11 +220,8 @@ void Marechal1959Circuit::reset (const Controls& c)
 
 Pair Marechal1959Circuit::process (Pair in)
 {
-    if (glides.process())
-    {
-        setContacts();
-        refresh();
-    }
+    if (jacks.process (first))
+        first.refresh();
 
     const auto& v = supply.volts;
     const auto g2 = first.process ({ in, v[early], memory.v2.cathode, memory.v2.plate })[0];

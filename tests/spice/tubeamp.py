@@ -1,6 +1,6 @@
 """Tubes, output transformer and speaker for the SPICE references of the amps. The same laws and values as in core/dsp/Tube.h."""
 
-from math import pi, sqrt
+from math import asin, pi, sin, sqrt
 
 from reference import ohms
 
@@ -8,19 +8,20 @@ SOFT = "(ln(1+exp({c}*({v})))/{c})"
 PENTODES = {      # gain, sharpness, exponent, mu of screen and anode, share, knee per drive, knee; gain, sharpness, exponent of the grid; pF at grid and to anode
     "EL34": (1.535e-3, 0.1324, 1.664, 11.39, 155.2, 0.916, 2.123e-3, 0.01251, 6e-4, 6, 1.5, 15.2, 1.1),
     "6L6GC": (7.604e-4, 0.09882, 1.603, 8.396, 310.1, 0.9384, 0, 0.03128, 1e-3, 6, 1.1, 10, 0.6),
+    "5881": (6.439e-4, 0.1446, 1.638, 8.159, 187.9, 0.9558, 0, 0.07899, 1e-3, 6, 1.1, 10.8, 0.6),
     "6V6GT": (6.895e-4, 0.2118, 1.55, 9.32, 206.3, 0.933, 5.484e-3, 0.01889, 5.5e-4, 6, 1.1, 9, 0.7),
     "EL84": (4.714e-3, 0.4986, 1.41, 20.59, 399.0, 0.9331, 4.087e-3, 0.01714, 6e-4, 6, 1.5, 10.8, 0.5),
     "EF86": (1.84e-3, 2.168, 1.187, 37.5, 3060, 0.8297, 1e-3, 0.1587, 6.177e-4, 9.901, 1.314, 3.8, 0.05),
 }
 
 
-def triode(name, gain, sharpness, exponent, mu):
+def triode(name, gain, sharpness, exponent, mu, to_plate=2.3):
     """Pins: plate, grid, cathode."""
     grid = f"6.177e-4*{SOFT.format(c=9.901, v='V(g,k)')}^1.314+8.025e-8"
     return f""".subckt {name} p g k
 Bg g k I={grid}
 Bp p k I={gain}*{SOFT.format(c=sharpness, v=f'V(g,k)+V(p,k)/{mu}')}^{exponent}-({grid})
-Cgp g p 2.3p
+Cgp g p {to_plate}p
 Cgk g k 1.6p
 .ends"""
 
@@ -46,6 +47,7 @@ DIODES = "\n".join(f"Bd{side} a{side} 0 I=-0.1*{SOFT.format(c=20, v=f'-V(a{side}
 ECC83 = triode("ECC83", 2.242e-3, 3.4, 1.26, 103.2)
 ECC81 = triode("ECC81", 2.1e-3, 0.7384, 1.605, 56.62)
 T5751 = triode("T5751", 2.17e-3, 2.329, 1.147, 76.94)
+T12AY7 = triode("T12AY7", 1.544e-3, 1.902, 1.112, 43.03, 2.0)
 
 
 def output(primary, henries, leakage, primary_ohms, secondary_ohms, secondary_nominal, farads, feedback, speaker, flip=False):
@@ -73,6 +75,24 @@ Ll c2 c3 {ll * k}
 Rc c3 0 {peak * k}
 Lc c3 0 {peak * k / (w * quality)}
 Cc c3 0 {quality / (w * peak * k)}"""
+
+
+def rectifier(node, volts, ohms_, drop):
+    """A rectifier tube that fills the capacitor at that node, without the hum. The same average as dsp::circuit::Rectifier."""
+    peak, points = volts * sqrt(2), []
+    for n in range(161):
+        v = peak * (0.5 + 0.505 * n / 160)
+        total, steps = 0.0, 200
+        start = asin(min(v / peak, 1))
+        for i in range(steps):
+            left = max(peak * sin(start + (i + 0.5) * (pi / 2 - start) / steps) - v, 0)
+            root = sqrt(left / drop)
+            for _ in range(12 if root > 0 else 0):
+                root -= (ohms_ * root**3 + drop * root**2 - left) / (3 * ohms_ * root**2 + 2 * drop * root)
+            total += root**3
+        points.append(f"{v:.5f},{total * (1 - start * 2 / pi) / steps:.8e}")
+    lines = [", ".join(points[i:i + 4]) for i in range(0, len(points), 4)]
+    return f"Brect 0 {node} I=pwl(V({node}),\n+ " + ",\n+ ".join(lines) + ")"
 
 
 def split(total, share):

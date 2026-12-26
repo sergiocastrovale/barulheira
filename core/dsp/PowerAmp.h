@@ -326,6 +326,65 @@ private:
 };
 
 //==============================================================================
+/** A rectifier tube with two anodes, between the mains transformer and the first filter capacitor.
+
+    A hundred times a second a short pulse of current fills that capacitor. How much flows on average depends on the voltage
+    that is left there. That is worked out once, from the law of the tube: a current of (volts / drop) ^ 1.5 amperes.
+*/
+class Rectifier
+{
+public:
+    /** volts: of each half of the winding, effective, before the amp draws any current. ohms: of that half, and what the primary
+        adds. drop: volts across one half of the tube at one ampere. */
+    Rectifier (double volts, double ohms, double drop)
+        : peak (volts * juce::MathConstants<double>::sqrt2),
+          curve (0.3 * peak, 1.02 * peak, [peak = peak, ohms, drop] (double capacitor) { return pulse (peak, ohms, drop, capacitor); }) {}
+
+    /** The current into a capacitor at these volts. */
+    forcedinline Pair amperes (Pair capacitor) const    { return max (curve (capacitor).value, Pair (0.0)); }
+
+    /** Where the capacitor rests while the amp draws that much. */
+    Pair volts (Pair amperes) const
+    {
+        auto v = Pair (0.3 * peak);
+        for (int i = 0; i < 40; ++i)            // the curve gets flatter towards the peak, so this comes from below and never passes it
+        {
+            const auto here = curve (v);
+            v = v + (here.value - amperes) / max (Pair (0.0) - here.slope, Pair (1.0e-9));
+        }
+        return v;
+    }
+
+private:
+    /** The average over a quarter of a period of the mains, and its slope. */
+    static std::pair<double, double> pulse (double peak, double ohms, double drop, double capacitor)
+    {
+        if (capacitor >= peak)
+            return { 0.0, 0.0 };
+
+        constexpr int steps = 200;
+        const auto quarter = juce::MathConstants<double>::halfPi, start = std::asin (capacitor / peak), step = (quarter - start) / steps;
+        auto sum = 0.0, slope = 0.0;
+
+        for (int i = 0; i < steps; ++i)
+        {
+            // Volts left for resistance and tube: ohms * root^3 + drop * root^2.
+            const auto left = peak * std::sin (start + (i + 0.5) * step) - capacitor;
+            auto root = std::sqrt (left / drop);
+            for (int n = 0; n < 12; ++n)
+                root -= (ohms * root * root * root + drop * root * root - left) / (3.0 * ohms * root * root + 2.0 * drop * root);
+
+            sum += root * root * root;
+            slope -= 1.0 / (ohms + drop / (1.5 * root));
+        }
+
+        return { sum * step / quarter, slope * step / quarter };
+    }
+
+    double peak;
+    TubeCurve curve;
+};
+
 /** The high voltage supply: rectifier, then filter capacitors one after the other. It sags when the amp plays loud,
     slowly enough to be calculated on the side. The hum of the mains is left out. */
 template <size_t stages>
@@ -345,6 +404,9 @@ public:
                 filters[i].from = (int) i - 1;
     }
 
+    /** With a rectifier tube. The first filter needs no ohms then. */
+    Supply (std::array<Filter, stages> parts, const Rectifier& tube) : Supply (parts, 0.0)     { rectifier = &tube; }
+
     /** For an amp that can rest in more than one way. Counts from the next settle(). */
     void setIdle (double idleVolts)         { idle = idleVolts; }
 
@@ -355,7 +417,7 @@ public:
         for (size_t i = stages; i-- > 1;)
             amps[before (i)] = amps[before (i)] + amps[i];
 
-        volts[0] = Pair (idle);
+        volts[0] = rectifier != nullptr ? rectifier->volts (amps[0]) : Pair (idle);
         for (size_t i = 1; i < stages; ++i)
             volts[i] = volts[before (i)] - amps[i] * Pair (filters[i].ohms);
 
@@ -376,7 +438,7 @@ public:
             amps[i] = f.henries > 0.0 ? amps[i] + (across - amps[i] * Pair (f.ohms)) * Pair (seconds / f.henries) : across * Pair (1.0 / f.ohms);
         }
 
-        amps[0] = max (amps[0], Pair (0.0));        // a rectifier only gives
+        amps[0] = rectifier != nullptr ? rectifier->amperes (volts[0]) : max (amps[0], Pair (0.0));        // a rectifier only gives
 
         auto left = draws;
         for (size_t i = stages; i-- > 1;)
@@ -392,6 +454,7 @@ private:
     size_t before (size_t i) const          { return (size_t) filters[i].from; }
 
     std::array<Filter, stages> filters;
+    const Rectifier* rectifier = nullptr;
     double idle, seconds = 0.0;
     Pair source { 0.0 };
     Volts amps, restingVolts, restingAmps;

@@ -53,6 +53,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Slow Diamonds | 1975 progressive rock | [Voz 30](amps/voz_30.md) | [Noventa](pedals/noventa.md), [Saudade](pedals/saudade.md) |
 | Rainy Manchester | 1984 indie | [Fenda Dupla](amps/fenda_dupla.md) | [Crista](pedals/crista.md), [Coro](pedals/coro.md) |
 | Breathe Out | 1973 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Remoinho](pedals/remoinho.md), [Neblina](pedals/neblina.md) |
+| Quiff And Slapback | 1956 rockabilly | [Fenda Baixista](amps/fenda_baixista.md) | [Órbita](pedals/orbita.md) |
 
 ## Dirty
 
@@ -91,6 +92,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | First Airship | 1969 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Torto](pedals/torto.md) |
 | Music Television | 1985 rock, wah left half open | [Marechal 800-2203](amps/marechal_800_2203.md) | [Birra](pedals/birra.md) |
 | Jumper Cable | 1969 blues rock | [Marechal 1959](amps/marechal_1959.md) |  |
+| Chicago After Hours | 1960 Chicago blues | [Fenda Baixista](amps/fenda_baixista.md) |  |
 
 ## Rhythm
 
@@ -124,6 +126,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Half Step Down | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | Transpose -1 |
 | Clavinet Hands | 1973 funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Miau](pedals/miau.md) |
 | Schoolboy Shorts | 1979 hard rock | [Marechal 1959](amps/marechal_1959.md) |  |
+| Tweed On Ten | 1978 heartland rock | [Fenda Baixista](amps/fenda_baixista.md) |  |
 
 ## Heavy
 
@@ -272,6 +275,7 @@ For bass guitar.
 | Grudge On Four Strings | 1990s alternative metal bass, picked |  | [Alicerce](pedals/alicerce.md) |
 | Twelve Foot Pedals | 1977 progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Micróbio](pedals/microbio.md) |
 | Star Shaped Bass | 1976 space funk | [Feiticeiro 002](amps/feiticeiro_002.md) | [Miau](pedals/miau.md) |
+| Fat Tweed Bass | 1959 rhythm and blues | [Fenda Baixista](amps/fenda_baixista.md) |  |
 
 ## Pedals Only
 

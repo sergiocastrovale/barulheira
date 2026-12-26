@@ -637,7 +637,7 @@ void restChecks (const juce::String& amp)
     };
 
     // These have a tremolo or a chorus, which goes on in silence.
-    const auto rests = ! amp.startsWith ("fenda_") && amp != "orlando_jc_120";
+    const auto rests = ! juce::StringArray { "fenda_dupla", "fenda_vibrante", "fenda_principe", "orlando_jc_120" }.contains (amp);
     const auto rested = play (silence, {}), awake = play (whisper, {});
     check (juce::exactlyEqual (rested.getMagnitude (moment, second - block), 0.0f) == rests, amp + (rests ? " rests in silence" : " never rests"));
     check (awake.getMagnitude (moment, second) > 0.0f, amp + " does not rest while there is a signal");

@@ -123,6 +123,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::skirt:     return { UiAssets::knob_skirt_png, UiAssets::knob_skirt_pngSize };
             case PedalLayout::KnobStyle::dial:      return { UiAssets::knob_dial_png, UiAssets::knob_dial_pngSize };
             case PedalLayout::KnobStyle::pointer:   return { UiAssets::knob_pointer_png, UiAssets::knob_pointer_pngSize };
+            case PedalLayout::KnobStyle::chicken:   return { UiAssets::knob_chicken_png, UiAssets::knob_chicken_pngSize };
             case PedalLayout::KnobStyle::cream:     return { UiAssets::knob_cream_png, UiAssets::knob_cream_pngSize };
             case PedalLayout::KnobStyle::round:     return { UiAssets::knob_round_png, UiAssets::knob_round_pngSize };
             case PedalLayout::KnobStyle::metal:     return { UiAssets::knob_metal_png, UiAssets::knob_metal_pngSize };

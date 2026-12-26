@@ -99,6 +99,9 @@
           "values": { "birra_on": 1, "birra_pedal": 40, "amp1_marechal_800_2203_gain": 62, "amp1_marechal_800_2203_master": 45, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 55, "gate_on": 1, "gate": -60, "output": 0 } },
         { "name": "Jumper Cable", "genre": "1969 blues rock", "board": "amps",
           "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
-          "values": { "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 45, "amp1_marechal_1959_loudness2": 50, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 60, "amp1_marechal_1959_treble": 55, "amp1_marechal_1959_presence": 25, "amp1_lowcut": 80, "gate_on": 1, "gate": -65, "output": 0 } }
+          "values": { "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 45, "amp1_marechal_1959_loudness2": 50, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 60, "amp1_marechal_1959_treble": 55, "amp1_marechal_1959_presence": 25, "amp1_lowcut": 80, "gate_on": 1, "gate": -65, "output": 0 } },
+        { "name": "Chicago After Hours", "genre": "1960 Chicago blues", "board": "amps",
+          "amps": [{ "amp": "fenda_baixista", "cab": "p10r_4x10" }],
+          "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 60, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 60, "amp1_fenda_baixista_bass": 45, "amp1_fenda_baixista_middle": 70, "amp1_fenda_baixista_presence": 35, "gate_on": 1, "gate": -65, "output": 4.5 } }
     ]
 }

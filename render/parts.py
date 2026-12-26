@@ -14,6 +14,7 @@ import classics
 import geometry as geo
 import heads
 import scene
+import tweed
 from heads import DENSITY, around, block, disc, edge, flat, line, loft, ring, script, smooth_noise, tube, write
 from scene import TOP, material, rgba
 
@@ -28,7 +29,7 @@ def glow(color, strength=0.85):
 
 def finish(p, m):
     """What a part is made of."""
-    color, kind = p["color"], p.get("finish", "plain")
+    color, kind = p.get("color"), p.get("finish", "plain")
     if kind == "brushed":
         mat = heads.brushed(color, p.get("roughness", 0.34), p.get("streaks", 0.16))
         if "metallic" in p:                             # less: brighter where nothing bright is reflected
@@ -36,6 +37,10 @@ def finish(p, m):
         return mat
     if kind == "metal":
         return paint(color, p.get("roughness", 0.25), 1.0)
+    if kind == "covering":                              # the same as the box
+        return m["covering"]
+    if kind == "mirror":
+        return tweed.mirror(p)
     if kind == "vinyl":
         return heads.vinyl(color, *p.get("grain", (8.5, 0.55, 0.10, 0.42)))
     return paint(color, p.get("roughness", 0.36), 0.0, p.get("coat", 0.0), p.get("specular", 0.3))
@@ -242,9 +247,13 @@ def panel(p, spec, m, fonts):
 
 
 def board(p, spec, m, fonts):
-    """A covered board with a hole in it, through which one sees the panel."""
+    """A covered board with a hole in it, through which one sees the panel. outer: the radii of its corners, if its edge is
+    round as well."""
     z, soft, turn = TOP + p["z"], p.get("soft", 0.16), [math.radians(a) for a in range(0, 91, 10)]
-    rings = [(ring(p["box"], [0.02] * 4), z - 0.4), (ring(p["box"], [0.02] * 4), z)]
+    if "outer" in p:
+        rings = edge(p["box"], p["outer"], z - p.get("deep", 1.6), z, p["round"])
+    else:
+        rings = [(ring(p["box"], [0.02] * 4), z - 0.4), (ring(p["box"], [0.02] * 4), z)]
     rings += [(ring(p["hole"], p["radii"], -soft * (1 - math.sin(a))), z - soft + soft * math.cos(a)) for a in turn]
     rings.append((ring(p["hole"], p["radii"]), TOP - 0.08))
     loft("Board", finish({"finish": "vinyl", **p}, m), rings, cap=False)
@@ -328,7 +337,7 @@ def plate(p, spec, m, fonts):
     inner = [x1 + wide, y1 + wide, x2 - wide, y2 - wide]
     panel({"box": inner, "radii": [max(0.02, corner - wide)] * 4, "thick": 0.02, "soft": 0.008, "z": z + 0.012, "color": p["color"], "finish": p.get("finish", "plain"), "roughness": p.get("roughness", 0.4)}, spec, m, fonts)
     for sx, sy in p.get("screws", []):
-        screw(sx, sy, z + 0.012, 0.12, m["dull"], m)
+        screw(sx, sy, z + 0.012, 0.12, finish({"finish": "metal", "color": p["screw_color"]}, m) if "screw_color" in p else m["dull"], m)
 
 
 def oval(p, spec, m, fonts):
@@ -508,6 +517,8 @@ def make_knob(m, style, x, y, r, fonts, turn=0.5):
         return make_pointer_knob(m, x, y, r, paint((0.78, 0.70, 0.52), 0.34, 0.0, 0.3), m["hole"], turn)
     if style in boxes.KNOBS:
         return boxes.KNOBS[style](m, x, y, r, turn=turn)
+    if style in classics.KNOBS:
+        return classics.KNOBS[style](m, x, y, r, turn)
     return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob}[style](m, x, y, r, turn)
 
 
@@ -622,7 +633,8 @@ def make_dial(spec, k, m, fonts):
 
 def build(spec, m, fonts):
     grain = spec.get("grain", (8.5, 0.55, 0.10, 0.42))
-    heads.make_cabinet(spec, heads.suede(spec["covering"]) if spec.get("cover") == "suede" else heads.vinyl(spec["covering"], *grain))
+    m["covering"] = {"suede": lambda: heads.suede(spec["covering"]), "tweed": lambda: tweed.tweed(spec)}.get(spec.get("cover"), lambda: heads.vinyl(spec["covering"], *grain))()
+    heads.make_cabinet(spec, m["covering"])
     if "corners" in spec:
         make_corners(spec, m)
     for p in spec["front"]:
@@ -638,7 +650,7 @@ def furnish(spec, m, fonts):
         make_dial(spec, k, m, fonts)
     for j in spec.get("jacks", []):
         if j.get("hex"):
-            classics.make_hex_jack(m, j["x"], j["y"], j.get("r", 0.49), j.get("turn", 30.0))
+            classics.make_hex_jack(m, j["x"], j["y"], j.get("r", 0.49), j.get("turn", 30.0), classics.worn(m) if j.get("worn") else m["dull"])
         elif j.get("black"):
             heads.make_black_jack(m, j["x"], j["y"], j.get("r", 0.45))
         else:

@@ -14,20 +14,24 @@ class TubeCurve
 {
 public:
     TubeCurve (double gain, double sharpness, double exponent, double lowestVolts, double highestVolts)
+        : TubeCurve (lowestVolts, highestVolts, [&] (double volts)
+          {
+              const auto x = sharpness * volts;
+              const auto soft = (x > 30.0 ? x : std::log1p (std::exp (x))) / sharpness, share = x > 30.0 ? 1.0 : 1.0 / (1.0 + std::exp (-x));
+              const auto value = gain * std::pow (soft, exponent);
+              return std::pair (value, exponent * value / soft * share);
+          }) {}
+
+    /** Any other smooth curve. The function takes volts and returns the value and its slope per volt. */
+    template <typename Exact>
+    TubeCurve (double lowestVolts, double highestVolts, Exact&& exact)
         : lowest (lowestVolts), perVolt ((double) pieces / (highestVolts - lowestVolts))
     {
-        const auto exact = [&] (double volts)
-        {
-            const auto x = sharpness * volts;
-            const auto soft = (x > 30.0 ? x : std::log1p (std::exp (x))) / sharpness, share = x > 30.0 ? 1.0 : 1.0 / (1.0 + std::exp (-x));
-            const auto value = gain * std::pow (soft, exponent);
-            return std::pair (value, exponent * value / soft * share / perVolt);
-        };
-
         for (size_t i = 0; i < pieces; ++i)
         {
-            const auto [a, da] = exact (lowest + (double) i / perVolt);
-            const auto [b, db] = exact (lowest + (double) (i + 1) / perVolt);
+            const auto [a, slopeA] = exact (lowest + (double) i / perVolt);
+            const auto [b, slopeB] = exact (lowest + (double) (i + 1) / perVolt);
+            const auto da = slopeA / perVolt, db = slopeB / perVolt;
             piece[i] = { a, da, 3.0 * (b - a) - 2.0 * da - db, 2.0 * (a - b) + da + db };
         }
     }
@@ -86,6 +90,14 @@ struct TriodeType
         grid current, so that is the one of the ECC83. With two, both halves of the tube are in parallel. */
     static const TriodeType& tube5751()     { static const TriodeType type = tube5751 (1.0); return type; }
     static const TriodeType& two5751()      { static const TriodeType type = tube5751 (2.0); return type; }
+
+    /** 12AY7, with less than half the gain of a 12AX7, fitted to the curves in General Electric's data sheet of July 1963. Its grid
+        current is that of the ECC83. */
+    static const TriodeType& tube12AY7()
+    {
+        static const TriodeType type { { 1.544e-3, 1.902, 1.112, -15.0, 25.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 43.03, 8.025e-8 };
+        return type;
+    }
 
 private:
     static TriodeType tube5751 (double count)
@@ -182,6 +194,13 @@ struct PentodeType
     static const PentodeType& tube6L6GC()
     {
         static const PentodeType type { { 7.604e-4, 0.09882, 1.603, -100.0, 120.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 8.396, 310.1, 0.9384, 0.0, 0.03128 };
+        return type;
+    }
+
+    /** 5881, a 6L6 in a smaller and stronger bulb. Tung-Sol data sheet of June 1962. Its grid current is that of the 6L6GC. */
+    static const PentodeType& tube5881()
+    {
+        static const PentodeType type { { 6.439e-4, 0.1446, 1.638, -100.0, 120.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 8.159, 187.9, 0.9558, 0.0, 0.07899 };
         return type;
     }
 

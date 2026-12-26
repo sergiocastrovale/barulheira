@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/dsp/Glides.h"
+#include "FourJacks.h"
 #include "core/dsp/PowerAmp.h"
 
 namespace barulheira::dsp
@@ -14,8 +14,8 @@ namespace barulheira::dsp
 class Marechal1959Circuit
 {
 public:
-    /** Where the guitar is. The last one also has a short cable from the lower jack of channel 1 to the upper one of channel 2. */
-    enum Input { high1, low1, high2, low2, both };
+    /** Where the guitar is. The upper jacks are the loud ones. */
+    using Input = FourJacks::Input;
 
     struct Controls
     {
@@ -50,11 +50,9 @@ private:
     struct Tube { Pair cathode, plate; };
 
     enum Supplies : size_t { anodes, screens, late, middle, early };        // power tubes, their screens, V3, V2, V1
-    enum Contacts : size_t { in1, ground1, in2, ground2, cable1, cable2, contacts };
 
     void draw();
     void turn (const Controls&);
-    void setContacts();
     void refresh();
     void setTolerance (double signal, double power);
     circuit::Supply<5>::Volts getDraws() const;
@@ -65,8 +63,7 @@ private:
     circuit::OutputStage output;                                                    // V4 to V7
     circuit::Supply<5> supply;
 
-    circuit::Glides<contacts, true> glides;                                         // conductances
-    std::array<int, contacts> contact {};
+    FourJacks jacks;
     int upper1 = 0, lower1 = 0, upper2 = 0, lower2 = 0, trebleTop = 0, trebleBottom = 0, bassOhms = 0, middleTop = 0, middleBottom = 0,
         presenceTop = 0, presenceBottom = 0;
     const circuit::SpeakerLoad* speaker = nullptr;
