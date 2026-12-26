@@ -32,13 +32,13 @@ Marechal2205Circuit::Marechal2205Circuit()
       gain (Triode (TriodeType::ecc83()), Diode (rectifier), DiodePair (rectifier, 3, 3), v3.device (TriodeType::ecc83())),
       tone (Triode (TriodeType::ecc83()), v4.device (TriodeType::ecc83())),
       lift (Triode (TriodeType::ecc83()), v5.device (TriodeType::ecc83())),
-      reverb ({ &TriodeType::ecc83(), 220.0e3, 0.01e-6, 1.0e6, 1.0e3, 4.7e-9, 100.0e3, 1.5e3, 0.0, 0.01e-6, 10.0e3, 100.0e3, true, 1.0e12 }),
+      reverb ({ &TriodeType::ecc83(), 220.0e3, 0.01e-6, 1.0e6, 1.0e3, 4.7e-9, 100.0e3, 1.5e3, 0.0, 0.01e-6, 10.0e3, 100.0e3, true, 1.0e12, 22.0e-6, 0.0, SpringTank::medium }),
       inverter (TriodeType::ecc83(), PentodeType::el34(), 1.0),
       output (PentodeType::el34(), 1.0),
       supply ({ { { 160.0, 0.0, 50.0e-6 },              // mains transformer, C43
                   { 150.0, 5.0, 50.0e-6 },              // T3, C43
                   { 10.0e3, 0.0, 50.0e-6 },             // R59, C44
-                  { 10.0e3, 0.0, 50.0e-6 } } }, 450.0)  // R58, C44
+                  { 10.0e3, 0.0, 50.0e-6 } } }, 367.0)  // R58, C44
 {
     draw();
 }
@@ -213,8 +213,8 @@ void Marechal2205Circuit::draw()
         n.output (plate);
     }
 
-    // Two power tubes put 15.2 pF at each grid, and 1.1 pF from there to the anode. The bias is an estimate, see the docs.
-    inverter.draw ({ 82.0e3, 100.0e3, 470.0, 22.0e3, 120.0e3, 4.7e3, 100.0e3, 0.1e-6, 0.022e-6, 220.0e3, 5.6e3, 100.0e-12 + 17.0e-12, -38.0, fromSpeaker });
+    // Two power tubes put 15.2 pF at each grid, and 1.1 pF from there to the anode. The bias is Marshall's, see the docs.
+    inverter.draw ({ 82.0e3, 100.0e3, 470.0, 22.0e3, 120.0e3, 4.7e3, 100.0e3, 0.1e-6, 0.022e-6, 220.0e3, 5.6e3, 100.0e-12 + 17.0e-12, -30.0, fromSpeaker });
     auto& i = inverter.section.net;
     const auto wiper = i.node();
     i.capacitor (inverter.foot, wiper, 0.1e-6);                     // C31

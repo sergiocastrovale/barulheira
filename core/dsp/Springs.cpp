@@ -141,7 +141,7 @@ Pair SpringTank::process (Pair amperes)
 }
 
 //==============================================================================
-SpringReverb::SpringReverb (const Parts& p) : parts (p), driver (Triode (*p.driver)), recovery (Triode (TriodeType::ecc83()))
+SpringReverb::SpringReverb (const Parts& p) : parts (p), driver (Triode (*p.driver)), recovery (Triode (TriodeType::ecc83())), tank (p.tank)
 {
     {
         auto& n = driver.net;

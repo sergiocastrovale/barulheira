@@ -51,6 +51,8 @@ public:
 
     /** Accutronics 4AB3C1B: 17 inches, "long". With the losses its decay is about 3 seconds in the middle, and "long" is 2.75 to 4. */
     static constexpr Type large { { 0.0333, 0.0411 }, 4.4, 0.155 };
+    /** The same tank with the shorter decay that Accutronics calls "medium", 1.75 to 3 seconds. */
+    static constexpr Type medium { { 0.0333, 0.0411 }, 2.8, 0.155 };
 
     explicit SpringTank (const Type& t = large) : type (t) {}
 
@@ -111,6 +113,7 @@ public:
         double load;                                // ohms of what follows
         double driverBypass = 25.0e-6;              // farads across the cathode resistor of the driver
         double supplyOhms = 0.0;                    // between the supply and the transformer of the driver
+        SpringTank::Type tank = SpringTank::large;
     };
 
     explicit SpringReverb (const Parts&);

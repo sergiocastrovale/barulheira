@@ -204,8 +204,8 @@ void marechal2205Circuit (double)
     using C = Marechal2205Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, true, nullptr });
-    restsAt ("Marechal2205", amp.getRest(), { 450.0, 447.0, 366.7, 311.7 }, 37.6);
-    power<C> ("Marechal2205", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.5, false, r }; }, 50.0, { 45.0, 70.0 }, 100.0);
+    restsAt ("Marechal2205", amp.getRest(), { 367.0, 364.1, 298.8, 253.9 }, 37.8);         // Marshall's drawing of these 50 W amps has 367 and 365 V
+    power<C> ("Marechal2205", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.5, false, r }; }, 50.0, { 32.0, 50.0 }, 60.0);
     circuitAgainstSpice<C> ("marechal_800_2205", { { "normal", { 0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, false, nullptr }, -44.0 },
                                           { "crunch", { 0.9, 0.4, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.8, false, nullptr }, -32.0 },
                                           { "boost",  { 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.4, 0.7, 0.0, 0.5, true,  nullptr }, -23.0 },
@@ -666,9 +666,10 @@ void twoSpeakers (double)
 /** The springs against what is published about them. */
 void springs (double)
 {
+    for (const auto& [name, type, shortest, longest] : { std::tuple ("Springs", SpringTank::large, 2.3, 4.0), { "Medium springs", SpringTank::medium, 1.75, 3.0 } })
     for (const auto rate : { 44100.0, 48000.0 })
     {
-        SpringTank tank;
+        SpringTank tank (type);
         tank.prepare (rate);
         std::vector<double> answer ((size_t) (6.0 * rate));
         for (size_t i = 0; i < answer.size(); ++i)
@@ -706,9 +707,10 @@ void springs (double)
         }
         const auto decay = 2.0 * (double) (slow - fast) / rate;
 
-        std::cout << "Springs: " << juce::String (level, 1) << " mV from 90 mA, gone after " << juce::String (decay, 2) << " s" << at (rate) << std::endl;
+        std::cout << name << ": " << juce::String (level, 1) << " mV from 90 mA, gone after " << juce::String (decay, 2) << " s" << at (rate) << std::endl;
         check (level > 11.0 && level < 17.0, "the springs give " + juce::String (level, 1) + " mV" + at (rate));
-        check (decay > 2.3 && decay < 4.0, "their decay is long: " + juce::String (decay, 2) + " s" + at (rate));       // 2.75 to 4 s, says the maker. All pitches at once are a little shorter
+        // The maker says 2.75 to 4 s for "long" and 1.75 to 3 s for "medium". All pitches at once are a little shorter.
+        check (decay > shortest && decay < longest, juce::String (name) + ", decay: " + juce::String (decay, 2) + " s" + at (rate));
     }
 }
 

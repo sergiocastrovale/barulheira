@@ -125,7 +125,7 @@ C32 p5 u 0.022u
 C34 p5b l 0.022u
 R52 u bias 220k
 R53 l bias 220k
-Vbias bias 0 -38
+Vbias bias 0 -30
 R60 u gu 5.6k
 R61 l gl 5.6k
 R62 hs su 1k
@@ -149,7 +149,7 @@ CH1 h1 0 50u
 MODELS = "\n".join((ECC83, pentode("EL34", 1)))
 TRANSFORMER = (3200, 18.3, 13.41e-3, 84.9, 0.770, 16, 1.5e-9, 4)
 SPEAKER = (16, 13.1, 0.4e-3, 0.9e-3, 20.0, 110.0, 85.0, 6.0)
-SUPPLY = 465.31
+SUPPLY = 382.22
 
 
 def build(models, source, boost, volume=0.5, bass=0.5, treble=0.5, gain=0.5, boost_volume=0.5, treble2=0.5, middle2=0.5, bass2=0.5, master=0.5, presence=0.5):

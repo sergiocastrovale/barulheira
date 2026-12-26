@@ -25,19 +25,37 @@ Two channels in one amp. Its Boost channel clips with diodes as well as with tub
 
 | | |
 |---|---|
-| Maker and model | Marshall, JCM800 "50 W Split Channel Reverb", type 2205 |
+| Maker and model | Marshall, JCM800 "50 W Split Channel Reverb", type 2205, the later circuit, as built in 1988 |
 | Circuit we follow | Factory drawings "2205 Preamp", issue 2, 18 May 1988, and "2205 STD Output Stage & PSU", issue 2, 4 May 1988 [1] |
 | Tubes | Five ECC83, two EL34 |
+| Looks | Drawn after a photo of an old JCM800 head with two channels. We do not know its year |
 | Cabinet it is meant for | 16 ohms, [4x12 Greenback](../cabs/g12m_4x12.md) here |
+
+**There are two different amps with this number. Ours is the later one.** The tubes have other jobs in each:
+
+| Part | Here, 1987 and 1988 [1] | Until 1983 or later [4] |
+|---|---|---|
+| First tube | V1a, shared by both channels | V1a for Normal, V1b for Boost |
+| V2 | works in Normal | works in Boost |
+| Order in Boost | half of Gain, V1b, other half of Gain, diodes, Volume, V3a, tone controls | V1b, tone controls, Gain, V2, diodes, Volume |
+| V1b | 470 kΩ and 10 kΩ, a cold tube that cuts one half of the wave | 220 kΩ, 2.7 kΩ and 0.68 µF |
+| Diodes that clip | a bridge W005 with a 1N4007: three in a row each way | four 1N4007: two in a row each way |
+| Master | one pot, before the reverb and the loop | two pots on one shaft, behind the phase inverter |
+| Screens of the power tubes | 1 kΩ each | 1 kΩ only in amps for the United States |
+
+Owners tell them apart by V2 as well: it belongs to Boost in the early one and to Normal in the later one [10].
 
 ## 2. Published specs
 
 | Item | Value | Source |
 |---|---|---|
-| Power | 50 W | [1] |
+| Power | 50 W. "Typical", says Marshall about the early one | [1], specifications [5] |
 | Feedback | From the 4 ohm winding, through R47, 100 kΩ | [1] |
 | Output transformer | Marshall 789-139 | [1] |
-| Voltages, bias | Not on the drawings | |
+| Mains transformer | Marshall 1202-324 | [1] |
+| Voltages with this mains transformer | 367 V at the first capacitor, 365 V at the anodes, bias -30 V for EL34 | Marshall's drawing of its 50 watt amps of 1981 [6]. Those for the 2205 print none |
+| The same, measured by owners | 390 V in an amp of 1982 with 6550 tubes, 380 V in another one | others [7] [8] |
+| Springs | 4FB2A1C, "Hammond 2 sec. delay". The number says 1.75 to 3 seconds | drawing and specifications of the early one [4] [5], others [9] |
 
 ## 3. Circuit
 
@@ -117,23 +135,23 @@ Boost channel:
 
 | Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
 |---|---|---|---|---|---|---|---|---|
-| All at 50 % | -33.3 | -7.0 | -6.2 | -12.3 | -11.0 | -6.5 | -4.2 | -21.5 |
-| Bass 0 / 100 % | -53.6 / -29.6 | -24.5 / -4.7 | -18.2 / -5.2 | -16.9 / -12.2 | -12.3 / -11.1 | -7.3 / -6.5 | -4.9 / -4.2 | -21.8 / -21.5 |
-| Middle 0 / 100 % | -33.1 / -33.6 | -6.6 / -6.0 | -6.1 / -2.5 | -15.8 / -5.5 | -17.2 / -5.2 | -9.3 / -4.0 | -5.9 / -4.0 | -22.5 / -21.9 |
-| Treble 0 / 100 % | -30.6 / -35.4 | -3.8 / -9.4 | -2.3 / -9.1 | -8.2 / -14.1 | -9.9 / -9.7 | -9.7 / -3.3 | -10.1 / 0.5 | -29.1 / -15.5 |
-| Presence 100 % | -33.6 | -8.0 | -5.8 | -11.1 | -8.7 | -2.8 | 1.7 | -13.5 |
-| Gain 100 % | -8.9 | 20.1 | 23.5 | 19.6 | 22.0 | 27.0 | 29.5 | 12.5 |
+| All at 50 % | -34.8 | -8.4 | -7.7 | -14.0 | -12.8 | -8.4 | -6.2 | -23.4 |
+| Bass 0 / 100 % | -55.0 / -31.0 | -25.9 / -6.2 | -19.7 / -6.7 | -18.5 / -13.9 | -14.1 / -12.9 | -9.2 / -8.4 | -6.8 / -6.2 | -23.7 / -23.4 |
+| Middle 0 / 100 % | -34.5 / -35.0 | -8.0 / -7.4 | -7.6 / -4.0 | -17.5 / -7.1 | -19.0 / -7.0 | -11.2 / -5.8 | -7.8 / -5.9 | -24.4 / -23.8 |
+| Treble 0 / 100 % | -32.0 / -36.8 | -5.2 / -10.8 | -3.8 / -10.6 | -9.8 / -15.8 | -11.7 / -11.5 | -11.6 / -5.2 | -12.0 / -1.4 | -30.9 / -17.4 |
+| Presence 100 % | -35.0 | -9.4 | -7.3 | -12.7 | -10.6 | -4.8 | -0.4 | -15.7 |
+| Gain 100 % | -10.5 | 18.5 | 22.0 | 17.9 | 20.1 | 25.0 | 27.4 | 10.5 |
 
 Normal channel:
 
 | Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
 |---|---|---|---|---|---|---|---|---|
-| All at 50 % | -34.3 | -7.5 | -3.7 | -6.4 | -5.7 | -2.7 | 1.8 | -11.6 |
-| Bass 0 / 100 % | -40.2 / -25.5 | -12.3 / -1.4 | -7.2 / 0.4 | -8.9 / -3.9 | -7.6 / -4.2 | -4.2 / -1.7 | 0.4 / 2.6 | -13.0 / -10.8 |
-| Treble 0 / 100 % | -34.2 / -34.2 | -7.2 / -6.6 | -3.1 / -1.3 | -5.8 / -2.2 | -6.4 / -0.5 | -6.8 / 3.1 | -7.3 / 8.1 | -25.5 / -4.4 |
-| Volume 100 % | -17.6 | 9.0 | 12.8 | 10.0 | 10.2 | 11.8 | 13.5 | -2.3 |
+| All at 50 % | -35.2 | -8.4 | -4.6 | -7.5 | -6.9 | -4.0 | 0.5 | -12.9 |
+| Bass 0 / 100 % | -41.2 / -26.5 | -13.2 / -2.3 | -8.1 / -0.6 | -10.0 / -5.0 | -8.8 / -5.4 | -5.5 / -2.9 | -1.0 / 1.4 | -14.3 / -12.0 |
+| Treble 0 / 100 % | -35.2 / -35.2 | -8.1 / -7.5 | -4.1 / -2.2 | -6.9 / -3.3 | -7.6 / -1.7 | -8.1 / 1.8 | -8.6 / 6.8 | -26.8 / -5.7 |
+| Volume 100 % | -18.6 | 8.1 | 11.8 | 8.9 | 9.0 | 10.5 | 12.3 | -3.6 |
 
-A note of 0.2 V at the default settings peaks at -20.5 dBFS.
+A note of 110 Hz with 0.2 V peaks at -20.7 dBFS at the default settings.
 
 ## 5. How our code models it
 
@@ -155,11 +173,12 @@ A note of 0.2 V at the default settings peaks at -20.5 dBFS.
 | Diodes | 1N4007: 76.9 pA, 1.45. The bridge gets the same values | manual: SPICE model of Diodes Incorporated |
 | Output transformer | 3200 Ω, 18.3 H, leakage 13.41 mH, wire 84.9 Ω and 0.770 Ω | manual: Hammond 1750N, sold as a replacement for 50 watt Marshalls [2]. The original may differ |
 | Its capacitance | 1.5 nF | ours, an estimate |
-| Idle voltage at the anodes | 450 V | ours. The drawings give none |
-| Bias | -38 V, which gives 37.6 mA per tube | derived |
+| Idle voltage at the first capacitor | 367 V | drawing of 1981 [6] |
+| Bias | -30 V, which gives 37.8 mA per tube | drawing of 1981 [6] |
 | Mains transformer and diodes | 160 Ω | ours, an estimate |
 | Choke | 5 H, 150 Ω | ours, an estimate |
-| Transformer and springs of the reverb | the same as in the Fender amps | ours. The drawings do not name them |
+| Springs | those of the Fender amps, but gone after 1.9 s instead of 2.7 s | the decay follows [4] and [5] |
+| Transformer in front of the springs | the same as in the Fender amps | ours. The drawings only give a number, C2659 |
 
 ## 6. Checks
 
@@ -167,16 +186,17 @@ A note of 0.2 V at the default settings peaks at -20.5 dBFS.
 
 | Case | Note, peak voltage | Settings | Difference to SPICE |
 |---|---|---|---|
-| normal | 196 Hz, 50 mV | Normal: Volume 50, Bass 60, Treble 50, Master 70, Presence 50 | -45.9 dB |
-| crunch | 110 Hz, 0.4 V | Normal: Volume 90, Bass 40, Treble 70, Master 100, Presence 80 | -33.9 dB |
-| boost | 196 Hz, 50 mV | Boost: Gain 50, Volume 50, Treble 60, Middle 50, Bass 40, Master 70, Presence 50 | -25.4 dB |
-| lead | 110 Hz, 0.2 V | Boost: Gain 100, Volume 70, Treble 70, Middle 80, Bass 60, Master 100, Presence 80 | -24.8 dB |
+| normal | 196 Hz, 50 mV | Normal: Volume 50, Bass 60, Treble 50, Master 70, Presence 50 | -46.1 dB |
+| crunch | 110 Hz, 0.4 V | Normal: Volume 90, Bass 40, Treble 70, Master 100, Presence 80 | -34.1 dB |
+| boost | 196 Hz, 50 mV | Boost: Gain 50, Volume 50, Treble 60, Middle 50, Bass 40, Master 70, Presence 50 | -25.2 dB |
+| lead | 110 Hz, 0.2 V | Boost: Gain 100, Volume 70, Treble 70, Middle 80, Bass 60, Master 100, Presence 80 | -25.6 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 45 to 70 W | 63 W |
-| Power at most | below 100 W | 76 W |
-| Unwanted sound, Gain 80 %, Volume and Master 60 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -65 / -48 / -35 dB | -75 / -58 / -39 dB |
+| Power at 1 kHz, below 12 % distortion | 32 to 50 W | 35 W |
+| Power at most | below 60 W | 44 W |
+| The same in SPICE, but with the screens connected directly as in 1981 | about 50 W, as sold | 48 W below 12 % distortion, 56 W at most |
+| Unwanted sound, Gain 80 %, Volume and Master 60 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -65 / -48 / -35 dB | -76 / -64 / -41 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
 | CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 10 % on Linux, 12 % on Windows, both with AVX2 |
@@ -185,10 +205,11 @@ A note of 0.2 V at the default settings peaks at -20.5 dBFS.
 ## 7. Caveats
 
 - Nobody has compared it with a real 2205, and nobody has judged it by ear yet.
-- The voltages and the bias are our choice, because the drawings do not show them.
+- The voltages come from a drawing of 1981 for amps with the same mains transformer. Owners report up to 25 V more, so some real ones are a little louder.
+- It has 35 W before 12 % distortion, less than the 50 W it is sold with. The resistors R62 and R63 at the screens, which only came later, cost about 10 W.
 - The Boost channel differs more from SPICE than the other amps do. It has the most tubes in a row, and every cut adds a little.
 - The transistors that switch the channels are left out. A real one may let a little of the other channel through.
-- Early versions of the 2205 may have other values.
+- An early 2205 sounds different, because its Boost channel is another circuit. See the table in section 1.
 - The effects loop is missing.
 
 ## 8. Sources
@@ -196,3 +217,12 @@ A note of 0.2 V at the default settings peaks at -20.5 dBFS.
 1. Marshall, factory drawings of the 2205: https://schematicheaven.net/marshallamps/jcm800_splitch_50w_2205.pdf
 2. Hammond 1750N, data sheet: https://www.hammfg.com/files/parts/pdf/1750N.pdf
 3. Tubes: see [Marechal 800-2203](marechal_800_2203.md)
+4. Marshall, drawing of the 4210 and 2205, issue 5, 12 September 1983: https://drtube.com/schematics/marshall/4210.gif
+5. Marshall, specifications of the 4210, the combo with the same circuit as the early 2205: https://drtube.com/schematics/marshall/4210specs.gif
+6. Marshall, drawing of the output stages of 24 April 1981, with voltages: https://drtube.com/schematics/marshall/jcm800pw.gif
+7. An owner measured a JCM800 of 1982 with the mains transformer 1202-324, post 16: https://music-electronics-forum.com/forum/amplification/guitar-amps/maintenance-troubleshooting-repair/21239-1982-jcm-800-2204-problems?p=286762
+8. Others about the voltage of 50 watt Marshalls, posts 4 and 15: https://music-electronics-forum.com/forum/amplification/guitar-amps/maintenance-troubleshooting-repair/21746-marshall-jmp-50w-voltage-question?p=317283
+9. Amplified Parts, what the numbers of reverb tanks mean: https://www.amplifiedparts.com/tech_corner/spring_reverb_tanks_explained_and_compared
+10. Rig-Talk, which 2205 is which: https://rig-talk.com/forum/threads/jcm800-2210-2205-which-year-version.185916
+
+We know 9 and 10 only from excerpts that a search engine shows.
