@@ -4,6 +4,8 @@
 
 #include "Testing.h"
 
+#include <filesystem>
+
 /** The next plugin is one in the app. */
 struct AsApp
 {
@@ -13,8 +15,16 @@ struct AsApp
 /** A folder that is gone afterwards. */
 struct TemporaryFolder
 {
-    TemporaryFolder() : folder (juce::File::createTempFile ({}))    { folder.createDirectory(); }
-    ~TemporaryFolder()                                              { folder.deleteRecursively(); }
+    TemporaryFolder() : folder (make())     {}
+    ~TemporaryFolder()                      { folder.deleteRecursively(); }
+
+    /** Tests that start at the same moment can come up with the same name. Only one of them makes the folder. */
+    static juce::File make()
+    {
+        for (;;)
+            if (const auto wanted = juce::File::createTempFile ({}); std::filesystem::create_directory (reinterpret_cast<const char8_t*> (wanted.getFullPathName().toRawUTF8())))
+                return wanted;
+    }
 
     const juce::File folder;
 };
