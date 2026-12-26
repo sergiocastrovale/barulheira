@@ -85,7 +85,7 @@ private:
     static constexpr float silentInput = 1.0e-8f, silentOutput = 1.0e-7f;
     static constexpr double secondsUntilRest = 30.0;                    // some amps need that long until nothing in them moves any more
 
-    static constexpr int longestCycle = 48;                             // springs are calculated every few samples, and have to stay in step
+    static constexpr int longestCycle = 240;                            // springs are calculated every few samples, mostly in cycles of 20, and have to stay in step
 
     static constexpr int controlInterval = 128;     // oversampled samples between knob updates
 
