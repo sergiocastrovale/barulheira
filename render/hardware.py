@@ -101,7 +101,9 @@ def make_lever(m, s, position):
 
 
 def make_lamp(m, s, on):
-    """A lamp in a holder. bezel: [radius, height], black: it is of plastic. off: how the glass looks without light. ribs: it is a small lens with rings."""
+    """A lamp in a holder. hidden: only there while it is on, for the second color of one that has two. bezel: [radius, height], black: it is of plastic. off: how the glass looks without light. ribs: it is a small lens with rings."""
+    if s.get("hidden") and not on:
+        return []
     root, r, color = scene.empty("Light", (s["x"], s["y"], TOP)), s["r"], s["color"]
     off = s.get("off", [0.26 * c for c in color])
     glass = kit.glow(color, s.get("strength", 0.95)) if on else kit.paint(off, 0.10, s.get("metallic", 0.0), 1.0, 0.5)
@@ -167,6 +169,15 @@ def make_cube(m, s, down):
     return root
 
 
+def make_tile(m, s, down):
+    """A flat white push button. size: width, height."""
+    root, (w, h) = scene.empty("Button", (s["x"], s["y"], TOP)), s["size"]
+    high = 0.07 if down else 0.30
+    block("Hole", m["hole"], around(0, 0, w + 0.07, h + 0.07), 0.0, 0.005, 0.03, 0.002, root)
+    block("Button", kit.paint(s.get("color", (0.80, 0.78, 0.70)), 0.34, 0.0, 0.10, 0.36), around(0, 0, w, h), 0.0, high, 0.05, 0.035, root)
+    return root
+
+
 def make_ivory(m, s, down):
     """A round button of pale plastic, a little hollow on top, that stays down when pressed."""
     root, r, high = scene.empty("Button", (s["x"], s["y"], TOP)), s["r"], s.get("high", 0.66) - (0.30 if down else 0.0)
@@ -190,7 +201,7 @@ def make_side_plug(m, s, on):
     return root
 
 
-SWITCHES = {"side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+SWITCHES = {"tile": make_tile, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing

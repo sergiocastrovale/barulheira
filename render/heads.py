@@ -949,7 +949,8 @@ def build(spec, out, parts, step=1, style=None):
     if "knob" in parts:
         style = style or spec["knob_style"]
         fitting = [(knob, geo.knob_of(spec, k)[1]) for knob, k in zip(knobs, spec["knobs"]) if geo.knob_of(spec, k)[0] == style]
-        knob, radius = fitting[len(fitting) // 2]
+        # The one that has the size of the shared picture, if there is one.
+        knob, radius = next((f for f in fitting if f[1] == geo.KNOB_RADII[style]), fitting[len(fitting) // 2])
         everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT", "CURVE"} and not ob.name.startswith(("Front", "Top", "Left strip", "Right strip"))]
         for shown, objects in states.items():
             for ob in objects:

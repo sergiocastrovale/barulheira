@@ -32,6 +32,7 @@
 #include "Remoinho.h"
 #include "Saudade.h"
 #include "Serra.h"
+#include "Sosia.h"
 #include "Torto.h"
 #include "Turbina.h"
 #include "Valvula.h"
@@ -75,6 +76,7 @@ std::vector<PedalType> everyPedal()
              Saudade::type(),
              Orbita::type(),
              Beira::type(),
+             Sosia::type(),
              Nuvens::type(),
              Neblina::type(),
              Feitio::type() };

@@ -168,6 +168,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::chalk:      return { UiAssets::knob_chalk_png, UiAssets::knob_chalk_pngSize };
             case PedalLayout::KnobStyle::pebble:     return { UiAssets::knob_pebble_png, UiAssets::knob_pebble_pngSize };
             case PedalLayout::KnobStyle::canary:     return { UiAssets::knob_canary_png, UiAssets::knob_canary_pngSize };
+            case PedalLayout::KnobStyle::onyx:       return { UiAssets::knob_onyx_png, UiAssets::knob_onyx_pngSize };
             case PedalLayout::KnobStyle::cherry:     return { UiAssets::knob_cherry_png, UiAssets::knob_cherry_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
@@ -527,7 +528,7 @@ void Needle::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-Readout::Readout (const PedalLayout::Readout& readout, float scale) : window (readout.window * scale), digits (readout.digits), colour (readout.colour)
+Readout::Readout (const PedalLayout::Readout& readout, float scale) : window (readout.window * scale), digits (readout.digits), decimals (readout.decimals), colour (readout.colour)
 {
     setBounds (window.getSmallestIntegerContainer());
     setInterceptsMouseClicks (false, false);
@@ -574,6 +575,12 @@ void Readout::paint (juce::Graphics& g)
             }
             g.setColour (on ? colour : colour.withAlpha (0.055f));
             g.fillPath (bar);
+        }
+
+        if (decimals > 0 && digit == decimals)
+        {
+            g.setColour (number ? colour : colour.withAlpha (0.055f));
+            g.fillEllipse (juce::Rectangle<float> (1.25f * thick, 1.25f * thick).withCentre (middle + juce::Point<float> (0.5f * pitch - 0.35f * thick, 0.5f * tall)));
         }
     }
 }

@@ -1,8 +1,9 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Beira (digital delay), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Beira (digital delay), Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
 #include "BeiraCircuit.h"
+#include "PitchChanger.h"
 #include "Espiral.h"
 #include "Feitio.h"
 #include "EnxameCircuit.h"
@@ -17,6 +18,7 @@ namespace
 {
 using barulheira::Ambience;
 using barulheira::BeiraCircuit;
+using barulheira::PitchChanger;
 using barulheira::EnxameCircuit;
 using barulheira::Espiral;
 using barulheira::Feitio;
@@ -824,6 +826,150 @@ void beiraCircuit (double)
 }
 
 //==============================================================================
+const Subject sosia { "sosia",
+                      { { "pitch", 0.0f }, { "function", 0.0f }, { "main_12", 1.0f }, { "only_25", 1.0f }, { "main_feedback", 40.0f }, { "delay_feedback", 20.0f }, { "mix", 50.0f } },
+                      { { "pitch", 0.0f }, { "function", 0.0f }, { "main_12", 1.0f }, { "only_25", 1.0f }, { "main_feedback", 50.0f }, { "delay_feedback", 25.0f }, { "mix", 90.0f }, { "input", 60.0f }, { "low", 45.0f }, { "high", 60.0f } }, {}, 3.0 };
+
+/** Only what the main output gives, as function 0...7, see PitchChanger. */
+Settings sosiaDoing (int function, float manual, const Settings& others = {})
+{
+    return with ({ { "mix", 100.0f }, { "pitch", function > 3 ? 1.0f : 0.0f }, { "function", (float) (function % 4) }, { "manual", manual } }, others);
+}
+
+/** The strongest tone, and how much of everything else there is, in dB. */
+std::pair<double, double> strongest (const Buffer& audio, double rate)
+{
+    const auto length = 1 << (int) std::log2 (audio.getNumSamples() - 0.5 * rate), from = audio.getNumSamples() - length;
+    juce::dsp::FFT fft ((int) std::log2 (length));
+    std::vector<float> data ((size_t) (2 * length));
+    std::copy_n (audio.getReadPointer (0, from), length, data.begin());
+    juce::dsp::WindowingFunction<float> ((size_t) length, juce::dsp::WindowingFunction<float>::blackmanHarris, false).multiplyWithWindowingTable (data.data(), (size_t) length);
+    fft.performFrequencyOnlyForwardTransform (data.data());
+
+    const auto top = (int) (std::max_element (data.begin(), data.begin() + length / 2) - data.begin());
+    const double a = std::log (data[(size_t) top - 1]), b = std::log (data[(size_t) top]), c = std::log (data[(size_t) top + 1]);
+    const auto near = juce::jmax (5, (int) (4.0 * length / rate));
+    auto inside = 0.0, outside = 0.0;
+
+    for (int i = (int) (15.0 * length / rate); i < length / 2; ++i)
+        (std::abs (i - top) <= near ? inside : outside) += (double) data[(size_t) i] * data[(size_t) i];
+
+    return { (top + 0.5 * (a - c) / (a - 2.0 * b + c)) * rate / length, 10.0 * std::log10 (outside / inside + 1.0e-20) };
+}
+
+void sosiaChecks (double rate)
+{
+    separateSides (sosia, rate);
+    delay (sosia, rate);
+    quietSwitches (sosia, rate);
+    turningKnobs (sosia, rate);
+    silence ("sosia", rate, sosia.loudest);
+
+    for (int function = 0; function < 8; ++function)
+    {
+        const auto settings = sosiaDoing (function, 80.0f, { { "main_50", 1.0f }, { "main_feedback", 100.0f }, { "delay_feedback", 100.0f }, { "low", 100.0f }, { "high", 100.0f }, { "input", 100.0f }, { "stereo", 1.0f } });
+        if (function % 3 == 0)
+            robustness ("sosia", rate, settings);
+        blockSizeIndependence ("sosia", rate, with (settings, { { "main_feedback", 40.0f }, { "delay_feedback", 0.0f }, { "input", 50.0f }, { "soft", function % 2 == 0 ? 1.0f : 0.0f } }), 1.0e-6);
+
+        // Whatever goes round: it stays within the converters, apart from what the interpolation adds between two samples.
+        Rig rig ("sosia", rate, 1, 512, settings);
+        auto audio = sine (rate, 1, 2.0, 220.0, -6.0);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 1.4f, "sosia stays within its converters with full feedback, function " + juce::String (function) + at (rate));
+    }
+
+    // The buttons for the delay add up, separately for both outputs.
+    for (const auto& [settings, left, right] : { std::tuple { Settings { { "main_6", 1.0f }, { "only_12", 1.0f }, { "only_100", 1.0f } }, 6.25, 112.5 },
+                                                 { Settings { { "main_25", 1.0f }, { "main_50", 1.0f }, { "main_200", 1.0f } }, 275.0, 0.0 } })
+    {
+        Rig rig ("sosia", rate, 2, 512, sosiaDoing (0, 0.0f, with (settings, { { "stereo", 1.0f } })));
+        Buffer audio (2, (int) (0.5 * rate));
+        audio.clear();
+        const auto first = (int) (0.05 * rate);
+        audio.setSample (0, first, 0.25f);
+        audio.setSample (1, first, 0.25f);
+        rig.run (audio);
+
+        for (const auto& [ch, expected] : { std::pair (0, left), std::pair (1, right) })
+        {
+            const auto* x = audio.getReadPointer (ch);
+            const auto place = std::max_element (x, x + audio.getNumSamples(), [] (float a, float b) { return std::abs (a) < std::abs (b); }) - x;
+            checkNear (1000.0 * (double) (place - first) / rate, expected, 0.2, "delay of sosia in ms, output " + juce::String (ch + 1) + at (rate));
+        }
+    }
+
+    // How much it moves a tone, and how clean that is with the extra board.
+    const auto tone = [rate] (const Settings& settings, double hz, double seconds = 2.0)
+    {
+        Rig rig ("sosia", rate, 1, 512, settings);
+        auto audio = sine (rate, 1, seconds, hz, -12.0);
+        rig.run (audio);
+        return strongest (audio, rate);
+    };
+
+    for (const auto hz : { 196.3, 1046.5 })
+        for (const auto& [function, manual] : { std::pair (4, 33.3f), { 4, 52.8f }, { 4, 66.0f }, { 4, 86.2f }, { 4, 100.0f }, { 6, 50.0f }, { 7, 40.0f }, { 7, 100.0f } })
+        {
+            const auto wanted = PitchChanger::ratioOf (function, 0.01 * manual);
+            const auto [found, rest] = tone (sosiaDoing (function, manual), hz);
+            const auto what = "sosia times " + juce::String (wanted, 3) + ", " + juce::String (hz) + " Hz" + at (rate);
+            std::cout << what << ": " << juce::String (found / hz, 4) << ", rest " << juce::String (rest, 1) << " dB" << std::endl;
+            checkNear (1200.0 * std::log2 (found / hz / wanted), 0.0, 6.0, "cents of " + what);
+            check (rest < -38.0, "clean jumps: " + what + ": " + juce::String (rest, 1) + " dB");
+        }
+
+    // Without it one hears the jumps.
+    check (tone (sosiaDoing (4, 86.2f, { { "deglitch", 0.0f } }), 196.3).second > -25.0, "sosia glitches without the extra board" + at (rate));
+
+    // A single tone read backwards has the same pitch where it does not jump, 25 ms at a time are too short for that, 400 ms are not.
+    checkNear (tone (sosiaDoing (3, 66.67f), 1000.0).first, 1000.0, 6.0, "sosia backwards, in Hz" + at (rate));
+
+    // What is in the memory stays there without losing anything.
+    Rig rig ("sosia", rate, 1, 512, sosiaDoing (0, 0.0f));
+    auto audio = sine (rate, 1, 4.0, 300.0, -12.0);
+    const auto held = (int) rate / 512 * 512;
+    rig.run (audio, 0, held);
+    rig.apply ({ { "repeat", 1.0f } });
+    audio.clear (held, audio.getNumSamples() - held);
+    rig.run (audio, held);
+    checkNear (toDb (audio.getRMSLevel (0, (int) (3.1 * rate), (int) (0.8 * rate)) / audio.getRMSLevel (0, (int) (0.4 * rate), (int) (0.4 * rate))), 0.0, 0.2, "level of what sosia repeats, in dB" + at (rate));
+}
+
+/** The figures in the manual of the original. */
+void sosiaNumbers (double)
+{
+    check (juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::normal, 0.0), 0.25) && juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::normal, 1.0), 2.0), "normal goes from 0.25 to 2");
+    check (juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::flat, 0.0), 1.0) && juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::sharp, 0.0), 1.0), "the fine functions begin at 1");
+    check (juce::exactlyEqual (PitchChanger::segmentSeconds (0), 0.4) && juce::exactlyEqual (PitchChanger::segmentSeconds (32), 0.2) && juce::exactlyEqual (PitchChanger::segmentSeconds (48), 0.1)
+               && juce::exactlyEqual (PitchChanger::segmentSeconds (56), 0.05) && juce::exactlyEqual (PitchChanger::segmentSeconds (24), 0.4), "segments of extend and reverse");
+
+    const auto rate = 48000.0;
+    const auto level = [rate] (const Settings& changes, double hz, double from)
+    {
+        Rig rig ("sosia", rate, 1, 512, sosiaDoing (0, 0.0f, changes));
+        auto audio = sine (rate, 1, 0.8, hz, -30.0);
+        audio.clear ((int) (0.1 * rate), audio.getNumSamples() - (int) (0.1 * rate));
+        rig.run (audio);
+        return toDb (audio.getRMSLevel (0, (int) ((from + 0.03) * rate), (int) (0.05 * rate)));
+    };
+
+    for (const auto& [hz, expected] : { std::pair (20.0, -0.5), { 1000.0, 0.0 }, { 10000.0, 0.0 }, { 15000.0, 0.0 } })
+        checkNear (level ({}, hz, 0.0) - level ({}, 500.0, 0.0), expected, 1.0, "sosia at " + juce::String (hz) + " Hz in dB, sheet: +-1 dB");
+
+    // The curves of LOW and HIGH, seen in the first repeat.
+    for (const auto& [low, high, hz, expected] : { std::tuple { 50.0f, 50.0f, 1000.0, 0.0 }, { 100.0f, 50.0f, 100.0, 8.6 }, { 0.0f, 50.0f, 100.0, -12.0 }, { 50.0f, 100.0f, 5000.0, 4.0 }, { 50.0f, 0.0f, 10000.0, -9.8 } })
+        checkNear (level ({ { "main_200", 1.0f }, { "main_feedback", 100.0f }, { "low", low }, { "high", high } }, hz, 0.4) - level ({ { "main_200", 1.0f }, { "main_feedback", 100.0f }, { "low", low }, { "high", high } }, hz, 0.2),
+                   expected, 1.0, "feedback of sosia at " + juce::String (hz) + " Hz, low " + juce::String (low) + ", high " + juce::String (high));
+
+    // Distortion at 6 dB below the lamp for the limit, sheet: 0.15 %.
+    Rig rig ("sosia", rate, 1, 512, sosiaDoing (0, 0.0f));
+    auto audio = sine (rate, 1, 2.0, 1000.0, -6.0);
+    rig.run (audio);
+    check (strongest (audio, rate).second < toDb (0.0015), "distortion of sosia, sheet: 0.15 %");
+}
+
+//==============================================================================
 // Both at the same speed of the tape: its motor takes seconds to change it.
 const Subject orbita { "orbita",
                        { { "instrument", 50.0f }, { "mode", 3.0f }, { "intensity", 30.0f }, { "echo", 60.0f } },
@@ -1464,6 +1610,7 @@ std::vector<TestGroup> timePedalTests()
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
              { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
              { "Beira", rates, beiraChecks }, { "Beira circuit", {}, beiraCircuit },
+             { "Sosia", rates, sosiaChecks }, { "Sosia numbers", {}, sosiaNumbers },
              { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
@@ -1473,6 +1620,7 @@ std::vector<TestGroup> timePedalTests()
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
              { "Orbita cost", {}, [] (double) { cost (orbita); } },
              { "Beira cost", {}, [] (double) { cost ("beira", { { "", with (beira.typical, { { "intensity", 50.0f } }) } }, beira.costLimit); } },
+             { "Sosia cost", {}, [] (double) { cost ("sosia", { { "", sosiaDoing (7, 40.0f) }, { " with two readers", sosiaDoing (4, 86.0f, { { "soft", 1.0f } }) }, { " an octave up", sosiaDoing (4, 100.0f) } }, sosia.costLimit); } },
              { "Nuvens cost", {}, [] (double) { cost ("nuvens", { { " with many grains", with (echoing, { { "density", 100.0f }, { "texture", 100.0f }, { "pitch", 90.0f } }) },
                                                                   { " stretching", with (echoing, { { "mode", 1.0f } }) }, { " spectral", with (echoing, { { "mode", 3.0f } }) } }, 4.0); } },
              { "Neblina cost", {}, [] (double) { cost ("neblina", { { " plate", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f } }) },

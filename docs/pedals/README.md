@@ -36,6 +36,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
 | [beira.md](beira.md) | Beira | Korg SDD-3000 | Very good: Korg's service manual with every part, and Korg's published figures, which ours meets. Two resistors are hard to read on the scan and were calculated |
+| [sosia.md](sosia.md) | Sósia | Eventide H949 | Good for behaviour: Eventide's owner's manual with ranges and curves. No schematic; how the de-glitch board decides is ours |
 | [nuvens.md](nuvens.md) | Nuvens | Mutable Instruments Clouds | Excellent: it runs the program of the real module, which its author published, bit for bit. Around it the author's drawing and the data sheet of the converter |
 | [neblina.md](neblina.md) | Neblina | Strymon blueSky V2 | Low by nature. Digital and closed: the manual gives behaviour, not numbers. The algorithm is ours |
 | [feitio.md](feitio.md) | Feitio | Chase Bliss MOOD MKII | Medium. Digital and closed, but clock steps, loop lengths and speeds are published. The algorithm is ours |
