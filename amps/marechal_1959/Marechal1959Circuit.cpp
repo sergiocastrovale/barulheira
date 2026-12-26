@@ -10,7 +10,7 @@ constexpr double gridToPlate = 2.3e-12, gridToCathode = 1.6e-12;    // 1.6 pF in
 constexpr double feedbackWinding = 8.0;                             // ohms
 
 constexpr NextGrid v2 { 0.0, 60.0 }, v3 { 0.7, 30.0 };
-constexpr StrongFeedback fromSpeaker { { -0.3 }, 0.2 };
+constexpr StrongFeedback fromSpeaker { { -0.35 }, 0.2 };
 
 /** No drawing gives data for the original transformer. These are measurements of a Hammond 1750U, sold as its replacement.
     The capacitance is an estimate. */

@@ -135,7 +135,7 @@ Level in dB for very quiet notes, through the 4x12 Greenback with its microphone
 | `core/dsp/Tube.h`, `core/dsp/PowerAmp.h`, `core/dsp/Section.h` | As for [Marechal 800-2203](marechal_800_2203.md) |
 
 - The amp is cut in four: both halves of V1 with the inputs and the Loudness knobs, V2 with the tone controls, V3, and the power tubes with transformer and speaker. Every part includes the grid of the next tube.
-- The feedback is about twice as strong as in Marechal 800-2203. It arrives one step late, 5.2 µs, and `fromSpeaker` predicts part of it. This step is nearly all of the difference to SPICE below: at four times the rate it falls by 4 to 9 dB in every case but "full".
+- The feedback is about twice as strong as in Marechal 800-2203. It arrives one step late, 5.2 µs, and `fromSpeaker` predicts part of it. It predicts a little more than would be closest to SPICE: with less, the amp whistled at 44.1 kHz with both Loudness knobs and Treble full, Presence at 0 and the 4x12 F70. This step is nearly all of the difference to SPICE below: at four times the rate it falls by 4 to 9 dB in every case but "full".
 - The jacks are six resistances that change over a few milliseconds.
 - 192 kHz inside, at 48 kHz.
 
@@ -158,10 +158,10 @@ At rest the model has 480 V at the anodes of the power tubes, 475 V at their scr
 
 | Case | Note, peak voltage | Input | Loudness 1 / 2 / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
-| clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -50.3 dB | -49 |
-| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -33.3 dB | -31 |
-| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -30.9 dB | -29 |
-| quiet | 440 Hz, 10 mV | 1 Low | 60 / 0 / 20 / 0 / 100 / 0 | -33.8 dB | -32 |
+| clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -47.8 dB | -46 |
+| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -32.1 dB | -31 |
+| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -30.0 dB | -29 |
+| quiet | 440 Hz, 10 mV | 1 Low | 60 / 0 / 20 / 0 / 100 / 0 | -32.7 dB | -32 |
 | full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -35.5 dB | -33 |
 
 | Check | Limit | Measured |
@@ -170,7 +170,7 @@ At rest the model has 480 V at the anodes of the power tubes, 475 V at their scr
 | Power at most | below 220 W | 167 W |
 | At rest | the voltages above, 41.4 mA per tube | passes |
 | Unwanted sound, Loudness 1 at 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -51 / -37 / -29 dB | -54 / -42 / -31 dB |
-| After a loud note with every cabinet at six settings, movement from step to step | below 50 mV | 0.08 mV |
+| After a loud note with every cabinet at eight settings, movement from step to step | below 50 mV | 0.08 mV |
 | Moving the cable between the jacks | -60 dB, with the second cable -27 dB | -139 dB, with the second cable -30 dB |
 | Every knob does what its name says | 2 dB | passes |
 | CPU, stereo at 48 kHz, one amp with its cabinet | 25 % of one core | 14 % on Linux with AVX2 |

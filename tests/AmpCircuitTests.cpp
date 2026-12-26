@@ -455,14 +455,15 @@ void marechal1959Circuit (double)
     amp.prepare (C::wantedRate, { 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, I::high1, nullptr });
     restsAt ("Marechal1959", amp.getRest(), { 480.0, 475.0, 320.0, 276.0, 250.0 }, 41.4);      // measured in a real one: 276 V at V2
     power<C> ("Marechal1959", [] (Load r) { return C::Controls { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
-    circuitAgainstSpice<C> ("marechal_1959", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -49.0 },
+    circuitAgainstSpice<C> ("marechal_1959", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -46.0 },
                                       { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::high1, nullptr }, -31.0 },
                                       { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -29.0 },
                                       { "quiet",  { 0.6, 0.0, 0.2, 0.0, 1.0, 0.0, I::low1, nullptr }, -32.0 },
                                       { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -33.0 } }, 1);
     calmWithEveryCabinet<C> ("Marechal1959", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
                                                { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::high2, nullptr },
-                                               { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr } });
+                                               { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
+                                               { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
 }
 
 void fendaBaixistaCircuit (double)
