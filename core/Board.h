@@ -37,6 +37,9 @@ public:
 
     void prepare (double sampleRate, int maximumBlock, int channels);
     void process (juce::AudioBuffer<float>&, const Transport& = {});
+    /** Instead of process(), while nobody hears it. Changes of the board still arrive, and with the next process() everything
+        on it starts over. */
+    void skip();
     void reset();
 
     /** Whether the echoes of a pedal go on when it is switched off. */
@@ -46,6 +49,9 @@ public:
     int getLatency() const;
     int getSoundingLatency() const                                  { return latencyOf (sounding, amps.getSoundingLatency()); }
     int getMaximumLatency() const;
+
+    /** So long something may be heard after the input has ended. */
+    double getTailSeconds() const;
 
 private:
     static constexpr size_t maximumPedals = 64;
@@ -61,6 +67,7 @@ private:
     };
 
     Order getWanted() const;
+    void change();
     int latencyOf (const Order&, int latencyOfAmps) const;
 
     /** Calls action with the pedal of that number, or with the amps, which come after all pedals. */
@@ -74,5 +81,6 @@ private:
     mutable juce::SpinLock wantedLock;  // the audio thread only ever tries it
     std::atomic<bool> changed { false };
     juce::SmoothedValue<float> fade;
+    bool skipped = false;
 };
 }

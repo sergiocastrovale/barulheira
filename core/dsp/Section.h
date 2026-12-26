@@ -525,8 +525,15 @@ public:
 
     void setHenries (int inductor, double henries)  { changed |= ! juce::exactlyEqual (std::exchange (net.henries (inductor), henries), henries); }
 
+    /** The solver starts from where the old device was. There the new one may take more current than the solver finds back from. */
     template <size_t index, typename Device>
-    void setDevice (const Device& device)           { std::get<index> (devices) = device; changed = true; }
+    void setDevice (const Device& device)
+    {
+        const std::array<Pair, Device::ports> resting {};
+        device.limit (at.data() + firstPort (index), resting.data());
+        std::get<index> (devices) = device;
+        changed = true;
+    }
 
     /** Recalculates the matrices if a part has changed. */
     void refresh()

@@ -106,7 +106,7 @@ public:
     bool isPlaying() const                                      { return playing; }
     /** Whether there is something to play along with. */
     bool hasBacking() const                                     { return usesDrums() ? drums.hasKit() : track != nullptr; }
-    bool usesDrums() const                                      { return settings.backing == Backing::drums; }
+    bool usesDrums() const                                      { return withDrums; }
     bool isCounting() const                                     { return counting; }
     /** Beats until it starts. 0: it does not wait for anything. */
     int getCount() const                                        { return countLeft; }
@@ -226,10 +226,28 @@ private:
 
     struct Loop { float from, to; };            // seconds
 
+    /** Does one job after the other on a thread of its own, which it only has once there is a job. In a DAW there never is. */
+    class Worker
+    {
+    public:
+        void addJob (std::function<void()> job)
+        {
+            if (pool == nullptr)
+                pool = std::make_unique<juce::ThreadPool> (1);
+            pool->addJob (std::move (job));
+        }
+
+        int getNumJobs() const                  { return pool != nullptr ? pool->getNumJobs() : 0; }
+
+    private:
+        std::unique_ptr<juce::ThreadPool> pool;
+    };
+
     void timerCallback() override                               { update(); }
     void later (std::function<void()>);
     void changed()                                              { ++revision; }
-    void readTrack (const juce::File&, bool playAtOnce);
+    /** known: what is in the file, at sourceRate, should it be gone. */
+    void readTrack (const juce::File&, bool playAtOnce, std::shared_ptr<const juce::AudioBuffer<float>> known = nullptr);
     void makeSound();
     void makeNextSound();
     int slowDown (double wantedSpeed, juce::Range<double> part, std::function<bool()> stopped, std::function<void (std::shared_ptr<const Sound>)> done);
@@ -241,6 +259,7 @@ private:
     void handNext (std::shared_ptr<const Sound>);
     void loadKit();
     void startCounting();
+    bool isDiskFull() const;
     void stopRecording (const Message&);
     void takeSound();
     void playInto (juce::AudioBuffer<float>&, int length, int first);
@@ -301,7 +320,7 @@ private:
     std::vector<Column> columns = std::vector<Column> (1 << 12);
 
     juce::TimeSliceThread writing { "Barulheira recording" };
-    juce::ThreadPool files { 1 }, sounding { 1 };               // the first finishes recordings, the second reads tracks
+    Worker files, sounding;                                     // the first finishes recordings, the second reads tracks
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Studio)
 };

@@ -2,8 +2,11 @@
 
 #include "Testing.h"
 
+#include <thread>
+
 namespace
 {
+using barulheira::AmpRig;
 using barulheira::Board;
 const juce::StringArray both { "aperto", "pelo" }, reversed { "pelo", "aperto" };
 
@@ -111,8 +114,58 @@ void sleeping (double rate)
     check (db < -80.0f, "switching on after silence stays silent, " + juce::String (db, 1) + " dB" + at (rate));
 }
 
+/** The board does not play while the DAW bypasses it or the tuner is open. */
+void unheard (double rate)
+{
+    constexpr int block = 128;
+    const auto quarter = block * (int) (0.25 * rate / block);
+    const Settings on { { "mono", 0.0f }, { "crista_on", 1.0f }, { "saudade_on", 1.0f } };
+    const auto input = noise (2, 8 * quarter, 0.1f);
+
+    for (const auto tuner : { false, true })
+    {
+        const auto what = juce::String (tuner ? " with the tuner" : " with the bypass") + at (rate);
+        Rig rig ({}, rate, 2, block, on);
+        const auto hear = [&] (bool heard) { tuner ? (void) (rig.plugin.tuner.open = ! heard) : rig.apply ({ { "bypass", heard ? 0.0f : 1.0f } }); };
+        rig.plugin.setBoard ({ "crista", AmpRig::id, "saudade" });
+        rig.plugin.prepareToPlay (rate, block);
+
+        auto audio = input;
+        rig.run (audio, 0, quarter);
+        hear (false);
+        rig.run (audio, quarter, 3 * quarter);
+
+        // Another pedal, a second amp, and back. The delay changes with them, for the bypassed signal too.
+        rig.plugin.setBoard ({ "crista", "dezena", AmpRig::id, "saudade" });
+        rig.plugin.setAmp (1, "fenda_dupla");
+        rig.run (audio, 3 * quarter, 5 * quarter);
+        const auto late = rig.plugin.getLatencySamples();
+        const auto expected = [&] (int i) { return tuner ? 0.0f : input.getSample (0, i - late); };
+        auto worst = 0.0f;
+        for (int i = 4 * quarter; i < 5 * quarter; ++i)
+            worst = juce::jmax (worst, std::abs (audio.getSample (0, i) - expected (i)));
+        check (worst <= 0.0f, "the untouched signal is as late as the changed board" + what);
+
+        // It comes back as if it had just been switched on.
+        hear (true);
+        auto fresh = input;
+        Rig other ({}, rate, 2, block, on);
+        const auto state = rig.save();
+        other.plugin.setStateInformation (state.getData(), (int) state.getSize());
+        other.plugin.prepareToPlay (rate, block);
+        rig.run (audio, 5 * quarter, 8 * quarter);
+        other.run (fresh, 5 * quarter, 8 * quarter);
+        worst = 0.0f;
+        for (int i = 6 * quarter; i < 8 * quarter; ++i)
+            worst = juce::jmax (worst, std::abs (audio.getSample (0, i) - fresh.getSample (0, i)));
+        check (worst < 1.0e-3f * fresh.getMagnitude (6 * quarter, 2 * quarter) && fresh.getMagnitude (6 * quarter, 2 * quarter) > 0.01f, "and the board starts over" + what + ", " + juce::String (toDb (worst / fresh.getMagnitude (6 * quarter, 2 * quarter)), 1) + " dB");
+        check (maxStep (audio, 5 * quarter, 6 * quarter) < 2.0 * maxStep (fresh, 6 * quarter, 8 * quarter) + 0.2, "without a click" + what);
+    }
+}
+
 void checksAt (double rate)
 {
+    unheard (rate);
     order (rate);
     latency (rate);
     changesDoNotClick (rate);
@@ -286,8 +339,37 @@ void placeOfNewPedals()
     check (all == Board::withAmps (Board::everyPedal()), "one after the other gives the usual order");
 }
 
+/** Some hosts save and load on a thread of their own. */
+void stateOnAnotherThread()
+{
+    barulheira::Plugin plugin (noPresets()), other (noPresets());
+    plugin.setBoard ({ "crista", "neblina" });
+    juce::MemoryBlock saved;
+
+    // Here the message thread waits for the other one, as when a DAW loads a project.
+    std::thread host ([&] { plugin.getStateInformation (saved); other.setStateInformation (saved.getData(), (int) saved.getSize()); });
+    host.join();
+    check (other.getBoard().getOrder() == juce::StringArray { "crista", "neblina" }, "saves and loads while the message thread waits");
+}
+
+/** A DAW that is not told cuts off echoes at the end of a song. */
+void tail()
+{
+    barulheira::Plugin plugin (noPresets());
+    const auto set = [&plugin] (const juce::String& id, float value) { plugin.params.getParameter (id)->setValueNotifyingHost (value); };
+    plugin.setBoard ({ "crista", "neblina", AmpRig::id });
+    set ("neblina_on", 0.0f);
+    check (plugin.getTailLengthSeconds() >= 3.0 && plugin.getTailLengthSeconds() < 10.0, "an amp rings out for some seconds");
+    set ("neblina_on", 1.0f);
+    check (plugin.getTailLengthSeconds() >= 15.0, "a reverb rings out for longer");
+    plugin.setBoard ({ "crista", AmpRig::id });
+    check (plugin.getTailLengthSeconds() < 10.0, "but not without its pedal");
+}
+
 void pluginChecks (double)
 {
+    tail();
+    stateOnAnotherThread();
     parameterIDs();
     newInstance();
     placeOfNewPedals();
@@ -301,6 +383,16 @@ void cost (double)
 {
     processingCost ({}, "whole board with one amp", with (bothOn, { { "crista_on", 1.0f }, { "fado_on", 1.0f }, { "bruto_on", 1.0f }, { "turbina_on", 1.0f }, { "espiral_on", 1.0f }, { "abismo_on", 1.0f }, { "ferrugem_on", 1.0f }, { "enxame_on", 1.0f }, { "quimera_on", 1.0f },
                                                      { "saudade_on", 1.0f }, { "neblina_on", 1.0f }, { "feitio_on", 1.0f }, { "gate_on", 1.0f }, { "doubler_on", 1.0f } }), 100.0);
+    for (const auto* hidden : { "bypass", "tuner" })
+    {
+        Rig rig ({}, 48000.0, 2, 128, with (bothOn, { { "bypass", juce::String (hidden) == "bypass" ? 1.0f : 0.0f } }));
+        rig.plugin.tuner.open = juce::String (hidden) == "tuner";
+        auto audio = chords();
+        const auto start = juce::Time::getMillisecondCounterHiRes();
+        rig.run (audio);
+        reportCost (start, "board that nobody hears because of the " + juce::String (hidden), 1.5);
+    }
+
     processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f } }, 0.4);
 }
 }

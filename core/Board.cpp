@@ -117,6 +117,13 @@ int Board::getMaximumLatency() const
     return total;
 }
 
+double Board::getTailSeconds() const
+{
+    static constexpr double springs = 5.0, echoes = 20.0;
+    const auto order = getWanted();
+    return std::any_of (order.pedal.begin(), order.pedal.begin() + order.count, [this] (size_t i) { return i < pedals.size() && pedals[i]->hasEchoes(); }) ? echoes : springs;
+}
+
 void Board::prepare (double sampleRate, int maximumBlock, int channels)
 {
     for (auto& pedal : pedals)
@@ -145,7 +152,8 @@ void Board::setEchoesRingOn (bool ringOn)
         pedal->setRingsOn (ringOn);
 }
 
-void Board::process (juce::AudioBuffer<float>& block, const Transport& transport)
+/** Fades out, changes to the wanted board in silence, and fades in. */
+void Board::change()
 {
     if (changed)
     {
@@ -175,6 +183,29 @@ void Board::process (juce::AudioBuffer<float>& block, const Transport& transport
             }
         }
     }
+}
+
+void Board::skip()
+{
+    fade.setCurrentAndTargetValue (0.0f);           // it is silent already
+    change();
+    skipped = true;
+
+    if (sounding.contains (pedals.size()))
+        amps.skip();
+}
+
+void Board::process (juce::AudioBuffer<float>& block, const Transport& transport)
+{
+    if (std::exchange (skipped, false))
+    {
+        for (size_t i = 0; i < sounding.count; ++i)
+            with (sounding.pedal[i], [] (auto& part) { part.reset(); });
+
+        fade.setCurrentAndTargetValue (1.0f);
+    }
+
+    change();
 
     for (size_t i = 0; i < sounding.count; ++i)
         with (sounding.pedal[i], [&] (auto& part) { part.process (block, transport); });

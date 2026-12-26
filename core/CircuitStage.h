@@ -34,10 +34,11 @@ inline int oversamplingLatency (double sampleRate, double wantedRate)
     names its knobs and turns their positions into Controls. The circuit runs at about 384 kHz, or
     at the rate it asks for with a constant named wantedRate.
 
-    An amp without a signal would cost as much as one that plays. So once it has been silent for a
+    Without a signal it would cost as much as one that plays. So once it has been silent for a
     while, it stops until something comes in or a knob moves. By then its voltages have settled, so
     it goes on as if it had never stopped. Not so with a tremolo or a chorus, which would come back at
-    another point of its swing: a circuit with a constant named neverRests always goes on.
+    another point of its swing, nor with parts that need minutes to settle: a circuit with a constant
+    named neverRests always goes on.
 */
 template <typename Circuit, typename Base>
 class CircuitStage : public Base
@@ -81,9 +82,9 @@ private:
             return 384000.0;
     }
 
-    static constexpr bool canRest = std::is_base_of_v<Amp, Base> && ! requires { Circuit::neverRests; };    // pedals cost little
+    static constexpr bool canRest = ! requires { Circuit::neverRests; };
     static constexpr float silentInput = 1.0e-8f, silentOutput = 1.0e-7f;
-    static constexpr double secondsUntilRest = 30.0;                    // some amps need that long until nothing in them moves any more
+    static constexpr double secondsUntilRest = 30.0;                    // some circuits need that long until nothing in them moves any more
 
     static constexpr int longestCycle = 240;                            // springs are calculated every few samples, mostly in cycles of 20, and have to stay in step
 

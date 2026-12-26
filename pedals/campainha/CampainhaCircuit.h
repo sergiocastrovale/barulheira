@@ -15,6 +15,8 @@ namespace barulheira
 class CampainhaCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // for the oscillator
+
     using Source = dsp::circuit::GuitarSource::Kind;
 
     /** Sliders 0...1. squelch: the trimmer TR1. leak: how many volts the trimmer TR4 is away from silence. */

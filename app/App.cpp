@@ -494,7 +494,8 @@ struct AppLook final : Look
 
 /** With "--self-test <folder>" it starts with its own settings, records for two seconds, saves pictures of itself and the state of
     the sound card there, and quits. */
-class App final : public juce::JUCEApplication
+class App final : public juce::JUCEApplication,
+                  private juce::Timer
 {
 public:
     const juce::String getApplicationName() override        { return JucePlugin_Name; }
@@ -528,6 +529,7 @@ public:
         juce::LookAndFeel::setDefaultLookAndFeel (&look);
         window = std::make_unique<Window> (getApplicationName(), *settings, std::make_unique<juce::StandalonePluginHolder> (settings.get(), false));
         window->setVisible (true);
+        startTimer (20000);
 
         if (test != juce::File())
         {
@@ -544,6 +546,7 @@ public:
 
     void shutdown() override
     {
+        stopTimer();
         window = nullptr;
         if (settings != nullptr)
             settings->saveIfNeeded();
@@ -566,6 +569,13 @@ public:
     }
 
 private:
+    /** So that a crash or a power cut costs at most the last moments of a sound. Nothing is written if nothing has changed. */
+    void timerCallback() override
+    {
+        window->getHolder().savePluginState();
+        settings->saveIfNeeded();
+    }
+
     Studio& getStudio()     { return dynamic_cast<Plugin&> (*window->getHolder().processor).studio; }
 
     juce::File getTestFolder() const

@@ -131,7 +131,7 @@ public:
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     bool acceptsMidi() const override                           { return false; }
     bool producesMidi() const override                          { return false; }
-    double getTailLengthSeconds() const override                { return 0.0; }
+    double getTailLengthSeconds() const override                { return board.getTailSeconds(); }
 
     int getNumPrograms() override                               { return 1; }
     int getCurrentProgram() override                            { return 0; }
@@ -143,6 +143,9 @@ public:
     void setStateInformation (const void*, int) override;
 
 private:
+    static void onMessageThread (std::function<void()>);
+    void saveState (juce::MemoryBlock&);
+    void loadState (const void*, int);
     void processChunk (juce::AudioBuffer<float>&, const Transport&);
     void addTrackAndClicks (juce::AudioBuffer<float>&, const juce::AudioBuffer<float>& dry, double beatsPerMinute);
     /** Of the DAW, or our own in the app. */

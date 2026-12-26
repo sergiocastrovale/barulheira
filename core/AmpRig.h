@@ -59,6 +59,8 @@ public:
 
     void prepare (double sampleRate, int maximumBlock, int channels);
     void process (juce::AudioBuffer<float>&, const Transport&);
+    /** Instead of process(), while nobody hears it. Changes of the amps still arrive. Needs a reset() afterwards. */
+    void skip();
     void reset();
 
     /** The same for every kind of amp, for mono and stereo, and for amps that are off. Only a second amp adds to it. */
@@ -68,7 +70,7 @@ public:
     int getMaximumLatency() const                           { return latencyWith (slots); }
 
     /** Follows the knobs of the microphones and frees amps that are no longer in use. Runs by itself while the message
-        thread is alive. */
+        thread is alive. Not for the audio thread, unless it has all the time it wants. */
     void refresh();
 
 private:
@@ -82,7 +84,6 @@ private:
         const std::atomic<float> &on, &level, &pan;
         std::unique_ptr<Amp> amp;                           // belongs to the audio thread
         std::unique_ptr<Amp> incoming;                      // guarded by handOver. After the swap this is the old one
-        juce::SpinLock handOver;                            // the audio thread only ever tries it
         std::atomic<bool> waiting { false };
         juce::SmoothedValue<float> gain, place;             // place: -1 left, 1 right
         Cabinet cabinet;
@@ -103,6 +104,7 @@ private:
     juce::CriticalSection building;                         // some hosts prepare on another thread than the message thread
     Choices choices;
     std::array<std::unique_ptr<SlotState>, slots> states;
+    juce::SpinLock handOver;                                // one for all slots, so that never only half of a change is taken. The audio thread only ever tries it
 
     double sampleRate = 0.0;
     int maximumBlock = 0, channels = 0;

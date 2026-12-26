@@ -1,4 +1,5 @@
 #include "Cabinet.h"
+#include "studio/SoundFiles.h"
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
@@ -124,23 +125,31 @@ Cabinet::Settings Cabinet::getSettings() const
 
 const std::vector<float>& Cabinet::listen (const CabType& type, const Mic& mic, Take& take) const
 {
-    if (take.impulse.empty() || take.cab != type.id || ! juce::exactlyEqual (take.rate, sampleRate) || ! (take.mic == mic))
-        take = { type.id, sampleRate, mic, dsp::makeImpulse (*type.model, { (dsp::Microphone::Type) juce::roundToInt (mic.type), 0.01 * mic.position, 0.01 * mic.distance }, sampleRate) };
+    if (take.impulse.empty() || take.cab != type.id || ! juce::exactlyEqual (take.rate, spec.sampleRate) || ! (take.mic == mic))
+        take = { type.id, spec.sampleRate, mic, dsp::makeImpulse (*type.model, { (dsp::Microphone::Type) juce::roundToInt (mic.type), 0.01 * mic.position, 0.01 * mic.distance }, spec.sampleRate) };
 
     return take.impulse;
 }
 
-juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s, double& impulseRate)
+std::vector<float> Cabinet::makeImpulse (const Settings& s)
 {
     std::vector<float> impulse { 1.0f };
     auto gain = 1.0;
-    impulseRate = sampleRate;
 
     if (s.cab == CabFile::cabID && s.file != nullptr)
     {
         impulse = s.file->samples;
-        impulseRate = s.file->sampleRate;
         gain = s.file->gain;
+
+        // JUCE would draw straight lines between the samples, which takes away treble.
+        if (! juce::exactlyEqual (s.file->sampleRate, spec.sampleRate))
+        {
+            juce::AudioBuffer<float> response (1, (int) impulse.size());
+            response.copyFrom (0, 0, impulse.data(), (int) impulse.size());
+            response = sound_files::resample (response, s.file->sampleRate, spec.sampleRate, {});
+            impulse.assign (response.getReadPointer (0), response.getReadPointer (0) + response.getNumSamples());
+            gain = dsp::loudnessCorrection (impulse, spec.sampleRate);
+        }
     }
     else if (const auto* type = findCabType (s.cab); type != nullptr && type->model != nullptr)
     {
@@ -159,28 +168,30 @@ juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s, double& impuls
             for (size_t i = 0; i < impulse.size(); ++i)
                 impulse[i] = (1.0f - share) * first[i] + share * second[i];
 
-            gain = dsp::loudnessCorrection (impulse, sampleRate);
+            gain = dsp::loudnessCorrection (impulse, spec.sampleRate);
         }
     }
 
-    juce::AudioBuffer<float> result (1, (int) impulse.size());
-    result.copyFrom (0, 0, impulse.data(), (int) impulse.size(), (float) gain);
-    return result;
+    juce::FloatVectorOperations::multiply (impulse.data(), (float) gain, (int) impulse.size());
+    return impulse;
 }
 
-void Cabinet::prepare (double newSampleRate, int maximumBlock, int channels)
+std::unique_ptr<dsp::Convolver> Cabinet::makeConvolver (const Settings& s)
 {
-    sampleRate = newSampleRate;
+    return std::make_unique<dsp::Convolver> (makeImpulse (s), (int) spec.numChannels, (int) spec.maximumBlockSize);
+}
+
+void Cabinet::prepare (double sampleRate, int maximumBlock, int channels)
+{
+    spec = { sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels };
     made = getSettings();
     waiting = false;
+    convolver = makeConvolver (made);
+    for (auto* unused : { &before, &next, &finished })
+        unused->reset();
 
-    double impulseRate = 0.0;
-    auto impulse = makeImpulse (made, impulseRate);
-    const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels };
-
-    // In this order the impulse response is ready for the very first block.
-    convolution.loadImpulseResponse (std::move (impulse), impulseRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
-    convolution.prepare (spec);
+    old.setSize (channels, maximumBlock);
+    fade.reset (sampleRate, fadeSeconds);
 
     low.prepare (spec);
     high.prepare (spec);
@@ -191,25 +202,57 @@ void Cabinet::prepare (double newSampleRate, int maximumBlock, int channels)
 
 void Cabinet::refresh()
 {
-    if (sampleRate <= 0.0)
+    if (spec.sampleRate <= 0.0)
         return;
 
-    if (const auto wanted = getSettings(); ! (wanted == made))
-    {
-        double impulseRate = 0.0;
-        auto impulse = makeImpulse (wanted, impulseRate);
-        made = wanted;
+    std::unique_ptr<dsp::Convolver> unused, wanted;
 
-        const juce::SpinLock::ScopedLockType lock (handOver);
-        std::swap (next, impulse);
-        nextRate = impulseRate;
+    if (const auto settings = getSettings(); ! (settings == made))
+    {
+        wanted = makeConvolver (settings);
+        made = settings;
+    }
+
+    const juce::SpinLock::ScopedLockType lock (handOver);
+    std::swap (finished, unused);
+
+    if (wanted != nullptr)
+    {
+        std::swap (next, wanted);
         waiting = true;
+    }
+}
+
+/** Takes the next one, and gives back the one that has faded out. */
+void Cabinet::change()
+{
+    if (! waiting && (before == nullptr || fade.isSmoothing()))
+        return;
+
+    const juce::SpinLock::ScopedTryLockType lock (handOver);
+
+    if (! lock.isLocked())
+        return;
+
+    if (! fade.isSmoothing() && finished == nullptr)
+        std::swap (before, finished);
+
+    if (waiting && before == nullptr)
+    {
+        std::swap (before, convolver);
+        std::swap (convolver, next);
+        waiting = false;
+        fade.setCurrentAndTargetValue (0.0f);
+        fade.setTargetValue (1.0f);
     }
 }
 
 void Cabinet::reset()
 {
-    convolution.reset();
+    if (convolver != nullptr)
+        convolver->reset();
+
+    fade.setCurrentAndTargetValue (1.0f);
     low.reset();
     high.reset();
     lowHertz.setCurrentAndTargetValue (lowCut);
@@ -218,22 +261,34 @@ void Cabinet::reset()
 
 void Cabinet::process (juce::AudioBuffer<float>& audio)
 {
-    if (waiting)
-    {
-        const juce::SpinLock::ScopedTryLockType lock (handOver);
+    change();
+    const auto length = audio.getNumSamples(), channels = audio.getNumChannels();
 
-        if (lock.isLocked())
+    if (fade.isSmoothing())
+    {
+        jassert (length <= old.getNumSamples());
+        for (int ch = 0; ch < channels; ++ch)
+            old.copyFrom (ch, 0, audio, ch, 0, length);
+
+        before->process (old.getArrayOfWritePointers(), channels, length);
+        convolver->process (audio.getArrayOfWritePointers(), channels, length);
+
+        for (int i = 0; i < length; ++i)
         {
-            waiting = false;
-            convolution.loadImpulseResponse (std::move (next), nextRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
+            const auto share = fade.getNextValue();
+            for (int ch = 0; ch < channels; ++ch)
+                audio.setSample (ch, i, old.getSample (ch, i) + share * (audio.getSample (ch, i) - old.getSample (ch, i)));
         }
     }
-
-    juce::dsp::AudioBlock<float> all (audio);
-    convolution.process (juce::dsp::ProcessContextReplacing<float> (all));
+    else
+    {
+        convolver->process (audio.getArrayOfWritePointers(), channels, length);
+    }
 
     lowHertz.setTargetValue (lowCut);
     highHertz.setTargetValue (highCut);
+
+    juce::dsp::AudioBlock<float> all (audio);
 
     for (size_t start = 0; start < all.getNumSamples(); start += 32)
     {
@@ -249,7 +304,7 @@ void Cabinet::process (juce::AudioBuffer<float>& audio)
 
         if (to < highestCut)
         {
-            high.setCutoffFrequency (juce::jmin (to, 0.45f * (float) sampleRate));
+            high.setCutoffFrequency (juce::jmin (to, 0.45f * (float) spec.sampleRate));
             high.process (context);
         }
     }

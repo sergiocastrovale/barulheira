@@ -1,5 +1,5 @@
 juce_add_console_app(BarulheiraTests PRODUCT_NAME BarulheiraTests)
-target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp ClassicPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp StudioTests.cpp PracticeTests.cpp SceneTests.cpp MidiTests.cpp EditorTests.cpp PatternTests.cpp)
+target_sources(BarulheiraTests PRIVATE Main.cpp ApertoTests.cpp PeloTests.cpp CircuitPedalTests.cpp ClassicPedalTests.cpp TimePedalTests.cpp AmpCircuitTests.cpp AmpTests.cpp BoardTests.cpp StripTests.cpp StudioTests.cpp PracticeTests.cpp SceneTests.cpp MidiTests.cpp EditorTests.cpp PatternTests.cpp HandsTests.cpp ThreadTests.cpp)
 target_link_libraries(BarulheiraTests PRIVATE BarulheiraCode DrumAssets juce::juce_audio_formats)
 target_compile_definitions(BarulheiraTests PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 
@@ -45,6 +45,9 @@ foreach(amp marechal_800_2203 marechal_800_2205 fenda_dupla fenda_vibrante fenda
     add_test(NAME "${amp} at rest" COMMAND BarulheiraTests "${amp} at rest")
     add_test(NAME "${amp} silence" COMMAND BarulheiraTests "${amp} silence")
 endforeach()
+foreach(pedal abismo alicerce birra brasa bruto careta crista dezena enxame fado grito quimera torto)
+    add_test(NAME "${pedal} at rest" COMMAND BarulheiraTests "${pedal} at rest")
+endforeach()
 barulheira_add_test("Cabinet" 44100 48000 96000 192000)
 barulheira_add_test("Amps"   44100 48000 96000 192000)
 barulheira_add_test("Board"  44100 48000 96000 192000)
@@ -56,8 +59,10 @@ barulheira_add_test("Studio" 44100 48000 96000 192000)
 barulheira_add_test("Practice" 44100 48000 96000 192000)
 barulheira_add_test("Echoes" 44100 48000 96000 192000)
 barulheira_add_test("Drums"  44100 48000 96000 192000)
+barulheira_add_test("Hands on pedals" 44100 48000 96000)
+barulheira_add_test("Hands on amps" 44100 48000 96000)
 
-foreach(group "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Orbita circuit" "Nuvens circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
+foreach(group "Broken effects" "Threads" "Convolver" "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Orbita circuit" "Nuvens circuit" "Espiral numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
               "Plugin" "Sound files" "Takes" "Drum grooves" "Presets" "Old projects" "History" "Scenes" "MIDI" "Preset levels" "Preset levels Clean" "Preset levels Dirty" "Preset levels Rhythm" "Preset levels Heavy" "Preset levels Lead"
               "Preset levels Ambient" "Preset levels Weird" "Preset levels Bass" "Preset levels Pedals Only" "Editor")
     add_test(NAME "${group}" COMMAND BarulheiraTests "${group}")

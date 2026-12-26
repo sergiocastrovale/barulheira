@@ -80,13 +80,8 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
 
     processEffect (block);
 
-    // Should an effect ever break down, drop that block and start over instead of staying broken forever.
-    if (! isFinite (block))
-    {
-        resetEffect();
-        block.clear();
+    if (startsOver (block))
         return;
-    }
 
     if (! wetness.isFading() && wetness.current() >= 1.0f)
         return;
@@ -101,6 +96,21 @@ void Stage::process (juce::AudioBuffer<float>& block, const Transport& position)
             block.setSample (ch, i, d + wet * (block.getSample (ch, i) - d));
         }
     }
+}
+
+/** Should an effect ever break down, drop that block and start over instead of staying broken forever. A circuit whose
+    solver has lost its way may still give numbers, but none that any gear could reach. */
+bool Stage::startsOver (juce::AudioBuffer<float>& block)
+{
+    static constexpr float impossible = 1.0e6f;      // +120 dB. Aperto with everything at full reaches +100
+
+    if (isFinite (block) && block.getMagnitude (0, block.getNumSamples()) < impossible)
+        return false;
+
+    ++breakdowns;
+    resetEffect();
+    block.clear();
+    return true;
 }
 
 void Stage::delay (juce::AudioBuffer<float>& audio, int used, int length)
@@ -166,12 +176,8 @@ void Stage::processRinging (juce::AudioBuffer<float>& block)
     delay (dry, used, length);
     processEffect (block);
 
-    if (! isFinite (block))
-    {
-        resetEffect();
-        block.clear();
+    if (startsOver (block))
         return;
-    }
 
     if (always)
     {

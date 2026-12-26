@@ -15,6 +15,8 @@ namespace barulheira
 class SaudadeCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // for the oscillator
+
     static constexpr double wantedRate = 192000.0;      // almost linear, so it needs less than the overdrives
     struct Controls { double delay, blend, feedback; bool modulation; };     // knobs 0...1
 

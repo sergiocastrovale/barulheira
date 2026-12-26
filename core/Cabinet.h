@@ -2,6 +2,7 @@
 
 #include "Parameters.h"
 #include "dsp/CabinetModel.h"
+#include "dsp/Convolver.h"
 #include "dsp/SpeakerLoad.h"
 
 #include <juce_dsp/juce_dsp.h>
@@ -50,7 +51,8 @@ struct CabFile
     Between the microphones there is no delay, as if somebody had moved their tracks until they fit. So a blend of both
     never sounds hollow.
 
-    The impulse response is made on the message thread, and the audio thread fades over to it.
+    The impulse response is made on the message thread, or on the one that calculates when that is faster than real time.
+    The audio thread fades over to it.
 */
 class Cabinet
 {
@@ -63,7 +65,8 @@ public:
     /** Allocates. Call while no audio is running. */
     void prepare (double sampleRate, int maximumBlock, int channels);
 
-    /** Makes a new impulse response if the cabinet or a microphone has changed. For the message thread. */
+    /** Makes a new impulse response if the cabinet or a microphone has changed, and throws away what is no longer heard.
+        Not for the audio thread. */
     void refresh();
 
     void process (juce::AudioBuffer<float>&);
@@ -105,7 +108,9 @@ private:
     };
 
     Settings getSettings() const;
-    juce::AudioBuffer<float> makeImpulse (const Settings&, double& impulseRate);
+    std::vector<float> makeImpulse (const Settings&);
+    std::unique_ptr<dsp::Convolver> makeConvolver (const Settings&);
+    void change();
     const std::vector<float>& listen (const CabType&, const Mic&, Take&) const;
 
     const std::array<MicParameters, 2> mics;
@@ -114,14 +119,19 @@ private:
     juce::String cab;
     std::shared_ptr<const CabFile> file;
 
-    double sampleRate = 0.0;
-    juce::dsp::Convolution convolution;
+    static constexpr double fadeSeconds = 0.050;
+
+    juce::dsp::ProcessSpec spec {};
     Settings made;
 
     juce::SpinLock handOver;                    // the audio thread only ever tries it
-    juce::AudioBuffer<float> next;
-    double nextRate = 0.0;
+    std::unique_ptr<dsp::Convolver> next, finished;
     std::atomic<bool> waiting { false };
+
+    // The audio thread's own
+    std::unique_ptr<dsp::Convolver> convolver, before;                  // before: fades out
+    juce::SmoothedValue<float> fade;
+    juce::AudioBuffer<float> old;
 
     juce::dsp::StateVariableTPTFilter<float> low, high;
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> lowHertz, highHertz;

@@ -381,6 +381,10 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
     for (int ch = getTotalNumInputChannels(); ch < channels; ++ch)
         buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
 
+    // A bounce is faster than the timer that does this otherwise, and automated microphones would come too late.
+    if (isNonRealtime())
+        board.getAmps().refresh();
+
     auto transport = readTransport();
     tempo.played = transport.beatsPerMinute;
 
@@ -466,7 +470,14 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     transposer.process (data, channels, length, juce::roundToInt (transpose.load()));
     const auto transposedAfter = transposer.getMix();
 
-    board.process (chunk, transport);
+    // Nobody hears the board while the DAW bypasses it or while the tuner is open. The app may be recording it meanwhile.
+    const auto isBypassed = bypass >= 0.5f && ! effectOn.isFading() && effectOn.current() <= 0.0f;
+    const auto isMuted = tuner.open && ! isApp() && ! audible.isFading() && audible.current() <= 0.0f;
+
+    if (isBypassed || isMuted)
+        board.skip();
+    else
+        board.process (chunk, transport);
 
     if (channels > 1)
         doubler.process (data[1], length, doublerOn > 0.5f, doublerMs);
@@ -634,7 +645,64 @@ void Plugin::setEchoesRingOn (bool wanted)
     board.setEchoesRingOn (wanted);
 }
 
+/** Some hosts save and load projects on a thread of their own, while the window shows and changes the same things. So
+    this runs action on the message thread and waits for it. If the host keeps that thread waiting until we are done, nobody
+    comes, but then it cannot disturb us either, and action runs here. */
+void Plugin::onMessageThread (std::function<void()> action)
+{
+    struct Job
+    {
+        std::function<void()> action;
+        std::atomic<bool> taken { false };
+        juce::WaitableEvent done;
+    };
+
+    // A window that opens can keep the message thread busy for a while. But when it waits for us, it does so for a whole
+    // project with many instances. Any sign of life makes us patient again.
+    static constexpr int patient = 2000, impatient = 5;         // ms
+    static std::atomic<int> patience { patient };
+
+    if (juce::MessageManager::getInstanceWithoutCreating() == nullptr || juce::MessageManager::existsAndIsCurrentThread())
+        return action();
+
+    const auto job = std::make_shared<Job>();
+    job->action = std::move (action);
+    const auto posted = juce::MessageManager::callAsync ([job]
+    {
+        patience = patient;
+
+        if (! job->taken.exchange (true))
+        {
+            job->action();
+            job->done.signal();
+        }
+    });
+
+    if (posted && job->done.wait (patience))
+        return;
+
+    if (! job->taken.exchange (true))
+    {
+        patience = impatient;
+        job->action();
+    }
+    else
+    {
+        job->done.wait();
+    }
+}
+
 void Plugin::getStateInformation (juce::MemoryBlock& destination)
+{
+    onMessageThread ([&] { saveState (destination); });
+}
+
+void Plugin::setStateInformation (const void* data, int size)
+{
+    onMessageThread ([&] { loadState (data, size); });
+}
+
+void Plugin::saveState (juce::MemoryBlock& destination)
 {
     auto state = params.copyState();
     state.setProperty (property::preset, presets.getCurrentPath(), nullptr);
@@ -673,7 +741,7 @@ void Plugin::addMissingParameters (juce::XmlElement& state) const
     }
 }
 
-void Plugin::setStateInformation (const void* data, int size)
+void Plugin::loadState (const void* data, int size)
 {
     const auto xml = getXmlFromBinary (data, size);
 

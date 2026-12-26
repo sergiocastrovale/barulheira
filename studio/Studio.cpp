@@ -93,7 +93,7 @@ void Studio::setSettings (const Settings& s)
     if (settings.backing != before.backing)
     {
         counting = playing = false;
-        withDrums = usesDrums();
+        withDrums = settings.backing == Backing::drums;
     }
 
     through = isThroughAmps();
@@ -137,6 +137,12 @@ void Studio::setRange()
 }
 
 //==============================================================================
+/** The parts of a mix are in the temporary folder until it is done, and that can be another disk. */
+bool Studio::isDiskFull() const
+{
+    return juce::jmin (takes.getFolder().getBytesFreeOnVolume(), juce::File::getSpecialLocation (juce::File::tempDirectory).getBytesFreeOnVolume()) < leastFreeBytes;
+}
+
 void Studio::record (const juce::String& preset, int delay, bool dryIsSingle)
 {
     const auto sampleRate = rate.load();
@@ -151,7 +157,7 @@ void Studio::record (const juce::String& preset, int delay, bool dryIsSingle)
     if (! takes.getFolder().createDirectory())
         return say ("Cannot make the folder " + takes.getFolder().getFullPathName() + ".", true);
 
-    if (takes.getFolder().getBytesFreeOnVolume() < leastFreeBytes)
+    if (isDiskFull())
         return say ("The disk is almost full.", true);
 
     writing.startThread (juce::Thread::Priority::high);
@@ -351,18 +357,25 @@ void Studio::load (const juce::File& file, bool playAtOnce)
     readTrack (file, playAtOnce);
 }
 
-void Studio::readTrack (const juce::File& file, bool playAtOnce)
+void Studio::readTrack (const juce::File& file, bool playAtOnce, std::shared_ptr<const juce::AudioBuffer<float>> known)
 {
     const auto order = ++wanted;
     const auto sampleRate = rate > 0.0 ? rate.load() : 48000.0;
     ++loading;
     changed();
 
-    sounding.addJob ([this, file, playAtOnce, order, sampleRate]
+    sounding.addJob ([this, file, playAtOnce, order, sampleRate, known = std::move (known), knownRate = sourceRate]
     {
         const auto stopped = [this, order] { return quitting || wanted != order; };
         auto audio = std::make_shared<juce::AudioBuffer<float>>();
-        const auto result = sound_files::read (file, sampleRate, longestTrackSeconds, *audio, stopped);
+        auto result = sound_files::read (file, sampleRate, longestTrackSeconds, *audio, stopped);
+
+        if (result.failed() && known != nullptr)
+        {
+            *audio = sound_files::resample (*known, knownRate, sampleRate, stopped);
+            result = juce::Result::ok();
+        }
+
         auto shape = result.wasOk() ? sound_files::overview (*audio, overviewParts) : std::vector<juce::Range<float>>();
 
         later ([this, file, playAtOnce, order, sampleRate, audio, result, shape = std::move (shape)]
@@ -685,13 +698,13 @@ void Studio::update()
             stopRecording ({ "The disk was too slow, so the recording stopped. What is there is complete.", true });
         else if (interrupted)
             stopRecording ({ "The sound card changed, so the recording stopped.", true });
-        else if (++ticks % 40 == 0 && takes.getFolder().getBytesFreeOnVolume() < leastFreeBytes)
+        else if (++ticks % 40 == 0 && isDiskFull())
             stopRecording ({ "The disk is almost full, so the recording stopped.", true });
     }
 
     // Another sound card can have another rate.
     if (track != nullptr && ! isLoading() && rate > 0.0 && ! juce::exactlyEqual (sourceRate, rate.load()))
-        readTrack (juce::File (track->file), false);
+        readTrack (juce::File (track->file), false, source);
 }
 
 void Studio::finish()

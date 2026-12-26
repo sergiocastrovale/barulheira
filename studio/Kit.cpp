@@ -26,6 +26,7 @@ juce::String Kit::nameOf (Drum drum)
 std::shared_ptr<const Kit> Kit::load (double sampleRate, const sound_files::Stop& stop)
 {
     auto kit = std::make_shared<Kit>();
+    kit->sampleRate = sampleRate;
     const auto lines = juce::StringArray::fromLines (readText ("kit_txt"));
 
     for (int d = 0; d < drumCount; ++d)

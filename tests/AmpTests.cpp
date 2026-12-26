@@ -125,8 +125,110 @@ void recordedChecks (double rate)
             check (recordings.empty() || seen.contains (cab.id) || recordings.front().decibels == common.decibels, cab.name + " is compared with its recordings");
 }
 
+/** Impulse responses from files keep their tone at any sample rate. */
+void files (double rate)
+{
+    for (const auto fileRate : { 44100.0, 48000.0, 88200.0, 96000.0 })
+    {
+        // Where the click falls between two samples makes a difference to bad ways of changing the rate. A click right at the
+        // start is the hardest case, because a good way also needs what would come before it.
+        for (const auto place : { 0, 3, 40, 71, 110 })
+        {
+            auto file = std::make_shared<barulheira::CabFile>();
+            file->path = juce::String (place);
+            file->sampleRate = fileRate;
+            file->samples.assign (2000, 0.0f);
+            file->samples[(size_t) place] = 1.0f;
+            file->gain = loudnessCorrection (file->samples, fileRate);
+
+            barulheira::Plugin plugin (noPresets());
+            barulheira::Cabinet cabinet (plugin.params, "amp1");
+            cabinet.set (barulheira::CabFile::cabID, file);
+            cabinet.prepare (rate, 8192, 1);
+            Buffer click (1, 8192);
+            click.clear();
+            click.setSample (0, 0, 1.0f);
+            cabinet.process (click);
+            const std::vector<float> response (click.getReadPointer (0), click.getReadPointer (0) + click.getNumSamples());
+            const auto what = " of a file with " + juce::String (fileRate) + " and a click at " + juce::String (place) + at (rate);
+
+            for (const auto hertz : { 200.0, 3000.0, 8000.0, 12000.0, 16000.0 })
+                checkNear (responseDb (response, rate, hertz), toDb (file->gain), place < 10 ? 1.5 : 0.2, juce::String (hertz) + " Hz" + what);
+        }
+    }
+}
+
+/** Nobody turns the message loop here, as if a bounce were much faster than real time. */
+void automatedMicrophone (double rate)
+{
+    const auto play = [rate] (bool bounces, float before, float after)
+    {
+        Rig rig ({}, rate, 2, 256, {});
+        rig.plugin.setBoard ({ AmpRig::id }, Rig::ampAt ("amp1_marechal_800_2203", "v30_4x12"));
+        auto& position = *rig.plugin.params.getParameter ("amp1_position");
+        position.setValueNotifyingHost (before);
+        rig.plugin.setNonRealtime (bounces);
+        rig.plugin.prepareToPlay (rate, 256);
+        auto audio = noise (2, (int) (0.6 * rate), 0.05f);
+        const auto moment = audio.getNumSamples() / 3;
+        rig.run (audio, 0, moment);
+        position.setValueNotifyingHost (after);
+        rig.run (audio, moment, audio.getNumSamples());
+        return audio;
+    };
+    const auto late = (int) (0.2 * rate), from = (int) (0.4 * rate);
+    const auto moved = play (true, 0.0f, 1.0f), there = play (true, 1.0f, 1.0f), live = play (false, 0.0f, 1.0f);
+    const auto level = there.getMagnitude (from, late);
+    check (maxDifference (part (moved, 0, from, late - 256), part (there, 0, from, late - 256)) < 1.0e-3 * level, "a bounce follows an automated microphone at once" + at (rate));
+    check (maxDifference (part (live, 0, from, late - 256), part (there, 0, from, late - 256)) > 0.05 * level, "which can be heard" + at (rate));
+    check (maxStep (moved, (int) (0.19 * rate), (int) (0.26 * rate)) < 1.5 * juce::jmax (maxStep (there, 0, there.getNumSamples()), maxStep (live, 0, live.getNumSamples())), "without a click" + at (rate));
+}
+
+/** Against the plain sum, in blocks of any length. */
+void convolver (double)
+{
+    for (const auto& [length, block] : { std::pair (1, 32), { 63, 64 }, { 64, 64 }, { 65, 64 }, { 3000, 128 }, { 3000, 4096 }, { 40000, 32 } })
+    {
+        const auto sound = noise (2, 6000, 0.5f), response = noise (1, length, 0.1f);
+        const std::vector<float> impulse (response.getReadPointer (0), response.getReadPointer (0) + length);
+        Convolver convolver (impulse, 2, block);
+        auto worst = 0.0;
+
+        for (const auto again : { false, true })
+        {
+            if (again)
+                convolver.reset();
+
+            Buffer audio;
+            audio.makeCopyOf (sound);
+            juce::Random random (length);
+
+            for (int start = 0; start < audio.getNumSamples();)
+            {
+                const auto count = juce::jmin (1 + random.nextInt (2 * block), audio.getNumSamples() - start);
+                float* const channels[] { audio.getWritePointer (0, start), audio.getWritePointer (1, start) };
+                convolver.process (channels, 2, count);
+                start += count;
+            }
+
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < audio.getNumSamples(); i += 7)
+                {
+                    auto sum = 0.0;
+                    for (int k = 0; k <= juce::jmin (i, length - 1); ++k)
+                        sum += (double) impulse[(size_t) k] * sound.getSample (ch, i - k);
+                    worst = juce::jmax (worst, std::abs (sum - audio.getSample (ch, i)));
+                }
+        }
+
+        check (worst < 3.0e-6 * std::sqrt ((double) length) + 1.0e-6, "an impulse response of " + juce::String (length) + " samples is right, also after a reset: " + juce::String (toDb (worst), 1) + " dB off");
+    }
+}
+
 void cabinetChecks (double rate)
 {
+    automatedMicrophone (rate);
+    files (rate);
     twoMics (rate);
     recordedChecks (rate);
 
@@ -607,8 +709,8 @@ void silenceChecks (const juce::String& amp)
     }
 }
 
-/** A silent amp stops calculating. Nobody may hear that, nor when it goes on. */
-void restChecks (const juce::String& amp)
+/** A silent amp or pedal stops calculating. Nobody may hear that, nor when it goes on. */
+void restChecks (const juce::String& amp, bool isPedal)
 {
     constexpr auto rate = 48000.0;
     constexpr int second = 48000, again = 46 * second, moment = again - second, block = 512;
@@ -628,7 +730,7 @@ void restChecks (const juce::String& amp)
 
     const auto play = [&] (const Buffer& input, const Settings& changes)
     {
-        Rig rig ("amp1_" + amp, rate, 2, block, {});
+        Rig rig (isPedal ? amp : "amp1_" + amp, rate, 2, block, {});
         auto audio = input;
         rig.run (audio, 0, moment);
         rig.apply (changes);
@@ -690,13 +792,17 @@ void ampsCost (double)
 std::vector<TestGroup> ampTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    std::vector<TestGroup> groups { { "Cabinet", rates, cabinetChecks }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
+    std::vector<TestGroup> groups { { "Cabinet", rates, cabinetChecks }, { "Convolver", {}, convolver }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
 
     for (const auto& type : barulheira::ampTypes())
     {
-        groups.push_back ({ type.id + " at rest", {}, [id = type.id] (double) { restChecks (id); } });
+        groups.push_back ({ type.id + " at rest", {}, [id = type.id] (double) { restChecks (id, false); } });
         groups.push_back ({ type.id + " silence", {}, [id = type.id] (double) { silenceChecks (id); } });
     }
+
+    // The other pedals have oscillators, are no circuits, or take minutes to settle.
+    for (const auto* id : { "abismo", "alicerce", "birra", "brasa", "bruto", "careta", "crista", "dezena", "enxame", "fado", "grito", "quimera", "torto" })
+        groups.push_back ({ juce::String (id) + " at rest", {}, [id] (double) { restChecks (id, true); } });
 
     return groups;
 }

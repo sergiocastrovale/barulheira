@@ -13,6 +13,8 @@ namespace barulheira
 class SerraCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // parts of it go on settling for longer than that
+
     struct Controls { double low, high, level, dist; };     // knobs 0...1
 
     SerraCircuit()

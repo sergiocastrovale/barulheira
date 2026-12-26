@@ -27,19 +27,32 @@
 thread_local bool AllocationCounter::active = false;
 thread_local int AllocationCounter::count = 0;
 
-void* operator new (std::size_t size)
+// All forms that a library may use, or memory of one kind of allocator ends up in another.
+void* operator new (std::size_t size, const std::nothrow_t&) noexcept
 {
     if (AllocationCounter::active)
         ++AllocationCounter::count;
 
-    if (auto* p = std::malloc (size == 0 ? 1 : size))
+    return std::malloc (size == 0 ? 1 : size);
+}
+
+void* operator new (std::size_t size)
+{
+    if (auto* p = operator new (size, std::nothrow))
         return p;
 
     throw std::bad_alloc();
 }
 
-void operator delete (void* p) noexcept                 { std::free (p); }
-void operator delete (void* p, std::size_t) noexcept    { std::free (p); }
+void* operator new[] (std::size_t size)                                     { return operator new (size); }
+void* operator new[] (std::size_t size, const std::nothrow_t&) noexcept     { return operator new (size, std::nothrow); }
+
+void operator delete (void* p) noexcept                             { std::free (p); }
+void operator delete (void* p, std::size_t) noexcept                { std::free (p); }
+void operator delete (void* p, const std::nothrow_t&) noexcept      { std::free (p); }
+void operator delete[] (void* p) noexcept                           { std::free (p); }
+void operator delete[] (void* p, std::size_t) noexcept              { std::free (p); }
+void operator delete[] (void* p, const std::nothrow_t&) noexcept    { std::free (p); }
 
 std::vector<TestGroup> apertoTests();
 std::vector<TestGroup> peloTests();
@@ -52,6 +65,8 @@ std::vector<TestGroup> ampTests();
 std::vector<TestGroup> ampCircuitTests();
 std::vector<TestGroup> editorTests();
 std::vector<TestGroup> patternTests();
+std::vector<TestGroup> handsTests();
+std::vector<TestGroup> threadTests();
 std::vector<TestGroup> studioTests();
 std::vector<TestGroup> practiceTests();
 std::vector<TestGroup> sceneTests();
@@ -225,7 +240,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), classicPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), classicPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests(), handsTests(), threadTests() })
     {
         for (const auto& group : groups)
         {

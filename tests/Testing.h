@@ -116,6 +116,13 @@ struct Rig
         }
     }
 
+    juce::MemoryBlock save()
+    {
+        juce::MemoryBlock state;
+        plugin.getStateInformation (state);
+        return state;
+    }
+
     void run (Buffer& audio, int from = 0, int to = -1)
     {
         juce::MidiBuffer midi;

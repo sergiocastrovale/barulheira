@@ -41,6 +41,12 @@ public:
 
     int getLatency() const                                      { return latency; }
 
+    /** Whether something may go on for many seconds after the input has ended. */
+    bool hasEchoes() const                                      { return power > 0.5f && secondsOfEchoes() >= 0.0; }
+
+    /** For tests: how often any effect broke down and had to start over. */
+    static inline std::atomic<int> breakdowns { 0 };
+
     /** Full parameter ID of one of the stage's own controls. */
     juce::String parameterID (const juce::String& control) const { return prefix + "_" + control; }
 
@@ -72,6 +78,7 @@ protected:
 
 private:
     void processRinging (juce::AudioBuffer<float>&);
+    bool startsOver (juce::AudioBuffer<float>&);
     /** Makes a clean signal as late as the effect is. */
     void delay (juce::AudioBuffer<float>&, int used, int length);
 

@@ -14,6 +14,8 @@ namespace barulheira
 class NoventaCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // for the oscillator
+
     static constexpr double wantedRate = 192000.0;          // the FETs bend softly, so it needs less than the overdrives
     enum Version { script, block };
     struct Controls { double speed; Version version; };     // speed: 0...1

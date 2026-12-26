@@ -314,6 +314,17 @@ void list()
 
     const barulheira::Plugin inDaw (place.folder.getChildFile ("Presets"));
     check (inDaw.midi.get().empty() && ! inDaw.acceptsMidi(), "a DAW does this by itself");
+
+    // Whatever damaged the file, the next change may not be the end of what was in it.
+    const auto text = file.loadFileAsString();
+    const auto half = text.substring (0, text.length() / 2);
+    file.replaceWithText (half);
+    const auto damaged = open();
+    check (damaged->midi.get().empty() && damaged->midi.getError().isNotEmpty(), "says that the file is damaged");
+    damaged->midi.learn ("scene1");
+    damaged->midi.receive (MidiMessage::noteOn (4, 41, 1.0f));
+    damaged->midi.refresh (true);
+    check (damaged->midi.get().size() == 1 && file.getSiblingFile ("MIDI damaged.json").loadFileAsString() == half, "and keeps a copy of it");
 }
 
 void midi (double)

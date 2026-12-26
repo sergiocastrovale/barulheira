@@ -69,7 +69,8 @@ public:
     const DrumSong& get() const                 { return song; }
 
     void setKit (std::shared_ptr<const Kit>);
-    bool hasKit() const                         { return ready; }
+    /** False also while the kit is still that of another sample rate. */
+    bool hasKit() const                         { return juce::exactlyEqual (kitRate.load(), sampleRate.load()); }
 
     /** One fill in the next bar: 0 or 1, or the other one than last time with -1. */
     void playFill (int which = -1)              { wantedFill = which < 0 ? 2 : which; }
@@ -131,14 +132,17 @@ private:
     };
 
     static std::shared_ptr<const Score> makeScore (const DrumSong&);
-    void take();
+    /** Whether the kit that was taken is there and has the right sample rate. */
+    bool canPlay() const                        { return kit != nullptr && juce::exactlyEqual (kit->getSampleRate(), sampleRate.load()); }
+    /** True if there is a new song. */
+    bool take();
     int findPart (int) const;                   // its first place, or -1
     void nextBar();
     void strike (Drum, float strength, juce::uint32 seed);
     void play (float* const* data, int channels, int from, int length);
 
     DrumSong song;
-    std::atomic<bool> ready { false };
+    std::atomic<double> sampleRate { 48000.0 }, kitRate { 0.0 };        // 0: there is no kit
 
     juce::SpinLock lock;                        // the audio thread only ever tries it
     std::shared_ptr<const Score> nextScore;     // after the swap these are the old ones
@@ -151,7 +155,7 @@ private:
     // The audio thread's own
     std::shared_ptr<const Score> score;
     std::shared_ptr<const Kit> kit;
-    double sampleRate = 48000.0, position = 0.0;                // beats since the start of the bar
+    double position = 0.0;                                      // beats since the start of the bar
     const Groove::Bar* bar = nullptr;
     size_t nextHit = 0;
     int beats = 4, place = -1, count = 0, lastFill = 1;         // count: bars since the start

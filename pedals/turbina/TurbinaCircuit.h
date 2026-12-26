@@ -14,6 +14,8 @@ namespace barulheira
 class TurbinaCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // for the oscillator
+
     static constexpr double wantedRate = 192000.0;      // almost linear, so it needs less than the overdrives
     struct Controls { double rate, regeneration; };     // knobs 0...1
 

@@ -69,6 +69,8 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 
 Speed is measured too, in the tests with "cost" in their name. They need a computer that is doing nothing else.
 
+Every week GitHub also runs some of the tests with sanitizers, which find memory used wrongly and threads that get in each other's way (`.github/workflows/sanitizers.yml`). Start it by hand after a change to what the threads share.
+
 ## Code
 
 | Folder | Content |
@@ -91,7 +93,7 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 
 - **Zeros are left out.** Most parts of a circuit do not touch each other, so many numbers in the equations are always zero. `core/dsp/Patterns.h` lists where, and the compiler leaves those out. The list is generated. Write it again after a change to a schematic: `BarulheiraTests --patterns > /tmp/Patterns.h && mv /tmp/Patterns.h core/dsp/Patterns.h`, then build again. The test "Patterns" fails if it is out of date. For a circuit that is not in the list, everything is calculated.
 - **Every circuit is compiled twice.** One version is for processors with AVX2 and FMA (Intel since 2013, AMD since 2015), the other for all older ones. The plugin chooses when it starts. They sound the same: the test "Fast circuits" allows a difference of -90 dB. `core/Fast.h` explains how it works. `BarulheiraTests --plain` runs any test with the version for older processors. ARM processors have only one version.
-- **Silent amps rest.** See `core/CircuitStage.h`. If a circuit does something on its own, such as a tremolo, give it a constant named `neverRests`. The tests "at rest" compare every amp with one that never rests.
+- **Silent pedals and amps rest.** See `core/CircuitStage.h`. If a circuit does something on its own, such as a tremolo, or needs minutes to settle, give it a constant named `neverRests`. The tests "at rest" compare every amp, and the pedals listed in `tests/AmpTests.cpp`, with one that never rests.
 
 ### Add a pedal
 
