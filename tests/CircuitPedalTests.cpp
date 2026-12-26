@@ -74,6 +74,22 @@ void cristaChecks (double rate)
     const auto led = loudness (0.0f), open = loudness (1.0f), silicon = loudness (2.0f);
     ears.between (open - led, 3.0, 20.0, "no diodes against LEDs");
     ears.between (led - silicon, 1.0, 12.0, "LEDs against silicon");
+
+    // The op amp may be far beyond what the diodes let through at the moment when they are switched in.
+    for (const auto block : { 64, 512 })
+    {
+        Rig rig ("crista", rate, 2, block, crista.typical);
+        auto audio = chords();
+        juce::Random random (5);
+        auto loudest = 0.0f;
+        for (int from = 0, step = juce::roundToInt (0.05 * rate); from + step < audio.getNumSamples(); from += step)
+        {
+            rig.apply ({ { "clipping", (float) random.nextInt (3) } });
+            rig.run (audio, from, from + step);
+            loudest = juce::jmax (loudest, audio.getMagnitude (from, step));
+        }
+        check (loudest < 4.0f, "switching the clipping never gets loud: " + juce::String (toDb (loudest), 1) + " dB with blocks of " + juce::String (block));
+    }
 }
 
 void fadoChecks (double rate)
