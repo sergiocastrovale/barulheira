@@ -17,7 +17,7 @@ An op amp with a lot of gain drives both halves of a 12AX7. The tube has only so
 | To get | Out Level | Hi | Lo | Tube Drive | Factory preset |
 |---|---|---|---|---|---|
 | A bit of grit | 60 % | 60 % | 50 % | 20 % | |
-| Singing leads into a loud Marshall, 1987 | 70 % | 80 % | 40 % | 60 % | |
+| Singing leads into a loud Marshall, 1987 | 70 % | 80 % | 40 % | 60 % | Skating With the Martian |
 | Thick, on a clean amp | 40 % | 50 % | 60 % | 80 % | |
 
 ## 1. Exact model

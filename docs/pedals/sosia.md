@@ -19,7 +19,7 @@ It writes the guitar into a memory and reads it at another speed. A little off, 
 
 | To get | Function | Manual | Mix | Others | Factory preset |
 |---|---|---|---|---|---|
-| Thick leads of 1987 | red, ♭ | 40 %, display 0.989 | 50 % | | |
+| Thick leads of 1987 | red, ♭ | 40 %, display 0.989 | 36 % | Main feedback 60 % | Skating With the Martian |
 | A second player | green, Random | 50 % | 50 % | Stereo | |
 | Fourths below | red, Norm | 52.8 %, display 0.749 | 50 % | | |
 | Spirals | red, Norm | display 1.060 | 60 % | Main delay 100, Main feedback 60 % | |
