@@ -30,6 +30,9 @@ public:
         float gain = 0.0f;                      // to what is in the kit
     };
 
+    /** Its sounds play at the right speed only with this one. */
+    double getSampleRate() const                { return sampleRate; }
+
     /** strength: 0 to 1. any: chooses between hits that are equally strong. */
     Hit get (Drum, float strength, juce::uint32 any) const;
 
@@ -41,5 +44,6 @@ private:
     struct Sounds { std::vector<juce::int16> audio; std::vector<Layer> layers; };
 
     std::array<Sounds, drumCount> sounds;
+    double sampleRate = 0.0;
 };
 }

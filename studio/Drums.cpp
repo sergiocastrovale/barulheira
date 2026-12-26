@@ -296,10 +296,11 @@ void Drums::set (const DrumSong& wanted)
 
 void Drums::setKit (std::shared_ptr<const Kit> next)
 {
-    ready = next != nullptr;
+    const auto itsRate = next != nullptr ? next->getSampleRate() : 0.0;
     const juce::SpinLock::ScopedLockType scope (lock);
     nextKit.swap (next);
     kitWaits = true;
+    kitRate = itsRate;
 }
 
 void Drums::update()
@@ -331,18 +332,17 @@ void Drums::hush()
 }
 
 /** A new song or a new kit. */
-void Drums::take()
+bool Drums::take()
 {
     const juce::SpinLock::ScopedTryLockType scope (lock);
 
     if (! scope.isLocked())
-        return;
+        return false;
 
-    if (scoreWaits)
-    {
+    const auto isNew = scoreWaits.exchange (false);
+
+    if (isNew)
         score.swap (nextScore);
-        scoreWaits = false;
-    }
 
     if (kitWaits)
     {
@@ -352,6 +352,8 @@ void Drums::take()
         kit.swap (nextKit);
         kitWaits = false;
     }
+
+    return isNew;
 }
 
 void Drums::start()
@@ -391,13 +393,12 @@ void Drums::nextBar()
 {
     const auto part = place >= 0 && score != nullptr && place < (int) score->places.size() ? score->places[(size_t) place].part : -1;
     const auto barOfPart = part >= 0 ? score->places[(size_t) place].barOfPart : -1;
-    const auto isNew = scoreWaits.load();
-    take();
+    const auto isNew = take();
     position = 0.0;
     nextHit = 0;
     bar = nullptr;
 
-    if (score == nullptr || kit == nullptr || score->grooves.empty())
+    if (score == nullptr || ! canPlay() || score->grooves.empty())
         return;
 
     const auto& places = score->places;
@@ -473,7 +474,7 @@ void Drums::nextBar()
 
 void Drums::strike (Drum drum, float strength, juce::uint32 seed)
 {
-    if (kit == nullptr)
+    if (! canPlay())
         return;
 
     // Closing the hi-hat ends its open sound.

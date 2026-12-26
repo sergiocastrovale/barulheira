@@ -470,6 +470,34 @@ void withDrums (double rate)
         checkNear (crossings, i % 3 == 0 ? 30.0 : 20.0, 1.0, "the metronome follows the groove, click " + juce::String (i) + at (rate));
     }
 
+    // Another sound card: the drums of the old sample rate would be too fast or too slow.
+    rig.plugin.setMetronome (false);
+    rig.set ([&song] (auto& s) { s.drums = song; s.drumsDb = -6.0f; });
+    const auto other = rate > 48000.0 ? 48000.0 : 96000.0;
+    rig.plugin.prepareToPlay (other, block);
+    check (! rig.studio().hasBacking(), "no drums before those for the new sample rate are there" + at (rate));
+    rig.studio().play();
+    auto wrong = silence (other, 1.0);
+    rig.run (wrong);
+    check (wrong.getMagnitude (0, wrong.getNumSamples()) <= 0.0f, "and nothing plays at the wrong speed" + at (rate));
+    rig.studio().stop();
+    rig.studio().update();
+    rig.studio().wait();
+    check (rig.studio().hasBacking(), "then they come" + at (rate));
+    auto right = Drums::render (song, kitAt (other), other, bpm, 0);
+    right.applyGain (level);
+    wrong.clear();
+    rig.run (wrong, 0, block * 20);
+    wrong.clear();
+    rig.studio().play();
+    rig.run (wrong);
+    check (difference (wrong, 0, right, wrong.getNumSamples()) <= 1.0e-6, "at the right speed" + at (rate));
+    rig.studio().stop();
+    rig.plugin.prepareToPlay (rate, block);
+    rig.studio().update();
+    rig.studio().wait();
+    rig.studio().play();
+
     AllocationCounter::count = 0;
     AllocationCounter::active = true;
     rig.run (audio);
