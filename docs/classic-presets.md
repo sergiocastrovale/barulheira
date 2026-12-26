@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**18 of 52 are built.**
+**19 of 52 are built.**
 
 ## How to read it
 
@@ -16,7 +16,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 
 | No. | Preset | After | Proof | State |
 |---|---|---|---|---|
-| 1 | Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | Press | Can be built with substitutes |
+| 1 | Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | Press | Built |
 | 2 | The Looking Glass | Jon Petruchio, Roused, 1994 | Artist | Built |
 | 3 | Ninth Tide | Devon Townsgate, Sea Engine, 1997 | Not found | Can be built now |
 | 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Built |
@@ -70,6 +70,15 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist | Can be built with substitutes |
 
 ## Built
+
+### 1. Drag Me Down
+
+Jon Petruchio, Pictures and Phrases, 1992. Proof: Press.
+
+- **On the record:** Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds.
+- **In the preset:** [Banco Quádruplo](amps/banco_quadruplo.md) on Lead 1, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. [Orlando JC-120](amps/orlando_jc_120.md) is in the row, switched off: for clean parts make a second [scene](live.md) in which it is on and the other one off. [Beira](pedals/beira.md) and [Neblina](pedals/neblina.md) are there too, switched off, for solos.
+- **Settings:** No setting of the record is known. The knobs of channel 1 are those that the manual of the preamp recommends, with a little less Lead Drive: Volume 6.7, Treble 6, Bass 3, Middle 5, Master 5, Lead Master 3, Output 3. The rest is ours: both Shift switches, and an equalizer with more bass than the V in the manual.
+- **What differs:** The cabinet and the microphones of the record are not known.
 
 ### 2. The Looking Glass
 
@@ -239,7 +248,6 @@ What was on the record. Microphones only where somebody names them.
 
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
-| 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps |
 | 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure |
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Third amp at the same time |
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Another chorus (Boss CE-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
@@ -270,7 +278,7 @@ What was on the record. Microphones only where somebody names them.
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
-| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Another chorus (Boss CE-1, EHX Small Clone); Mesa/Boogie Quad and Studio preamps |
+| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Another chorus (Boss CE-1, EHX Small Clone) |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W; Boss DS-2; Another chorus (Boss CE-1, EHX Small Clone); EHX English Muff'n; Moog MF-101, MF-103 and MF-105; Rotating speaker (Leslie 147) |
 | 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+; Mu-Tron Bi-Phase |
 
@@ -309,7 +317,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 |---|---|---|---|
 | ADA MP-1 preamp | 19, 27 |  | Orlando JC-120 for clean, Marechal 800-2205 for distortion |
 | Diezel VH4 | 5, 42 |  | Helena 5150-3 or Bom Silva |
-| Mesa/Boogie Quad and Studio preamps | 1, 50 |  | Banco 2C+ |
 | CAE 3+ ("Bradshaw") preamp | 30 | 35 | Solnado 100 |
 | Carvin X-100B | 19 |  | Banco 2C+ |
 | Dumble Dumbleland Special | 49 |  | Feiticeiro 002 |

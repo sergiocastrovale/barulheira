@@ -277,6 +277,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 
 | Preset | For | Amps | Pedals |
 |---|---|---|---|
+| Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | [Banco Quádruplo](amps/banco_quadruplo.md) and [Orlando JC-120](amps/orlando_jc_120.md) | [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | First Chapter | Devon Townsgate, Telepath, 2019 | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Scarlet | Rupert Fripley, Scarlet, 1974 | [Altivo 103](amps/altivo_103.md) | [Birra](pedals/birra.md), [Torto](pedals/torto.md), [Órbita](pedals/orbita.md) |
