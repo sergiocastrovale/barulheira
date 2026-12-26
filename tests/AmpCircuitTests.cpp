@@ -4,6 +4,7 @@
 
 #include "amps/altivo_103/Altivo103Circuit.h"
 #include "amps/amparo_b15/AmparoB15Circuit.h"
+#include "amps/amparo_svt/AmparoSVTCircuit.h"
 #include "amps/banco_2c/Banco2CCircuit.h"
 #include "amps/banco_duplo/BancoDuploCircuit.h"
 #include "amps/banco_estrelado/BancoEstreladoCircuit.h"
@@ -75,9 +76,12 @@ void tubes (double)
     triode ("ECC81", TriodeType::ecc81(), -2.0, 250.0, 10.0, 5.5, 60.0);
     triode ("12AY7", TriodeType::tube12AY7(), -4.0, 250.0, 3.0, 1.75, 44.0);
     triode ("6SL7GT", TriodeType::tube6SL7(), -2.0, 250.0, 2.3, 1.6, 70.0, 0.12);          // its curves say 78 for less than 1 mA, where amps use it
+    triode ("half of a 12AU7", TriodeType::tube12AU7(), -8.5, 250.0, 10.5, 2.2, 17.0);
+    triode ("half of a 12BH7", TriodeType::tube12BH7(), -10.5, 250.0, 11.5, 3.1, 16.5);
     pentode ("EL34",   PentodeType::el34(),      { -13.5, 265.0, 250.0 }, { 100.0, 12.0, 14.9, 5.0, 11.0, 2.0 });
     pentode ("6L6GC",  PentodeType::tube6L6GC(), { -14.0, 250.0, 250.0 }, { 72.0, 8.0, 5.0, 2.0, 6.0, 0.8 });
     pentode ("5881",   PentodeType::tube5881(),  { -14.0, 250.0, 250.0 }, { 75.0, 5.0, 4.3, 1.5, 6.1, 0.6 });
+    pentode ("6550",   PentodeType::tube6550(),  { -14.0, 250.0, 250.0 }, { 140.0, 8.0, 12.0, 5.0, 11.0, 1.0 });
     pentode ("6V6GT",  PentodeType::tube6V6GT(), { -12.5, 250.0, 250.0 }, { 45.0, 6.0, 4.5, 2.0, 4.1, 0.7 });
     pentode ("EL84",   PentodeType::el84(),      { -7.3, 250.0, 250.0 },  { 48.0, 6.0, 5.5, 2.0, 11.3, 2.0 });
     pentode ("EF86",   PentodeType::ef86(),      { -2.0, 140.0, 250.0 },  { 3.0, 0.6, 0.6, 0.2, 2.0, 0.4 });
@@ -589,6 +593,24 @@ void amparoB15Circuit (double)
                                             { Two { off, C::Channel { 1.0, 1.0, 0.5 } }, I::instrument, nullptr }, { Two { C::Channel { 0.3, 0.5, 0.5 }, off }, I::bass, nullptr }, { Two { C::Channel { 0.0, 0.0, 0.0 }, off }, I::bass, nullptr } });
 }
 
+void amparoSVTCircuit (double)
+{
+    using C = AmparoSVTCircuit;
+    using I = C::Input;
+    constexpr C::Channel off { 0.0, 0.5, 0.5, false, 0 }, all { 1.0, 1.0, 1.0, true, 0 };
+    C amp;
+    amp.prepare (C::wantedRate, { off, off, 0.5, 1, I::normal1, nullptr });
+    restsAt ("AmparoSVT", amp.getRest(), { 660.0, 452.0, 350.0, 298.0, 350.0, 342.0 }, 23.8);
+    power<C> ("AmparoSVT", [&] (Load r) { return C::Controls { { 0.3, 0.5, 0.5, false, 0 }, off, 0.5, 1, I::normal1, r }; }, 300.0, { 300.0, 380.0 }, 530.0);
+    circuitAgainstSpice<C> ("amparo_svt", { { "clean",    { { 0.12, 0.5, 0.5, false, 0 }, off, 0.5, 1, I::normal1, nullptr }, -43.0 },
+                                            { "switches", { { 0.3, 0.3, 0.8, true, 1 }, off, 1.0, 1, I::bright1, nullptr }, -43.0 },
+                                            { "two",      { off, { 0.35, 0.7, 0.6, true, 1 }, 0.5, 1, I::normal2, nullptr }, -38.5 },
+                                            { "both",     { { 0.15, 0.5, 0.5, false, -1 }, { 0.2, 1.0, 0.5, false, 0 }, 0.2, 0, I::both, nullptr }, -42.0 },
+                                            { "full",     { { 1.0, 1.0, 1.0, false, 0 }, { 1.0, 0.0, 1.0, false, 1 }, 0.7, 2, I::normal1, nullptr }, -39.0 } }, 1);
+    calmWithEveryCabinet<C> ("AmparoSVT", { { all, off, 1.0, 2, I::normal1, nullptr }, { off, { 1.0, 1.0, 1.0, true, 1 }, 0.5, 1, I::normal2, nullptr }, { all, all, 0.0, 0, I::both, nullptr },
+                                            { { 0.2, 0.5, 0.5, false, 0 }, off, 0.5, 1, I::normal1, nullptr }, { { 1.0, 0.0, 1.0, false, 1 }, off, 1.0, 0, I::bright1, nullptr }, { off, off, 0.5, 1, I::normal1, nullptr } });
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -859,7 +881,12 @@ const std::vector<AmpTest>& ampsToTest()
         { "AmparoB15", amparoB15Circuit,
           { "amp1_amparo_b15", {}, { { "volume1", 100.0f }, { "treble1", 100.0f }, { "bass1", 100.0f } },
             { { 440.0, -110.0 }, { 1318.5, -98.0 }, { 2637.0, -74.0 } }, 25.0, 1, -60.0, 4.0 },
-          { { "volume1", 70.0f }, { "volume2", 70.0f } }, { { "input", 0.0f }, { "input", 2.0f }, { "input", 0.0f, { { "input", 2.0f } } } } } };
+          { { "volume1", 70.0f }, { "volume2", 70.0f } }, { { "input", 0.0f }, { "input", 2.0f }, { "input", 0.0f, { { "input", 2.0f } } } } },
+        { "AmparoSVT", amparoSVTCircuit,
+          { "amp1_amparo_svt", {}, { { "volume1", 100.0f }, { "treble1", 100.0f }, { "middle", 100.0f }, { "bass1", 100.0f }, { "volume2", 100.0f }, { "treble2", 100.0f }, { "bass2", 100.0f }, { "ultra_high1", 1.0f }, { "ultra_high2", 1.0f }, { "input", 4.0f } },
+            { { 440.0, -77.0 }, { 1318.5, -52.0 }, { 2637.0, -37.0 } }, 25.0, 1, -60.0, 4.0 },
+          { { "volume1", 50.0f }, { "volume2", 50.0f } }, { { "input", 0.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -50.0 }, { "ultra_high1", 1.0f }, { "ultra_low1", 0.0f }, { "ultra_low1", 2.0f }, { "frequency", 0.0f }, { "frequency", 2.0f },
+                                                                    { "ultra_high2", 1.0f, { { "input", 3.0f } } }, { "ultra_low2", 1.0f, { { "input", 3.0f } } } } } };
     return tests;
 }
 
@@ -889,6 +916,8 @@ void directions (const AmpTest& t)
                         { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
         { "AmparoB15",      { { "more", "volume1", 300, 0 }, { "more bass", "bass1", 100, 700 }, { "more treble", "treble1", 3000, 300 }, { "more", "volume2", 300, 0, { { "input", 2.0f } } },
                         { "more bass", "bass2", 100, 700, { { "input", 2.0f } } }, { "more treble", "treble2", 3000, 300, { { "input", 2.0f } } } } },
+        { "AmparoSVT",      { { "more", "volume1", 300, 0 }, { "more bass", "bass1", 60, 700 }, { "more middle", "middle", 800, 100 }, { "more treble", "treble1", 3000, 300 }, { "more", "volume2", 300, 0, { { "input", 3.0f } } },
+                        { "more bass", "bass2", 60, 700, { { "input", 3.0f } } }, { "more treble", "treble2", 3000, 300, { { "input", 3.0f } } } } },
         { "Laranja120",     { { "more", "gain", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "more treble", "drive", 3000, 300 }, { "less bass", "fac", 700, 100 } } },
         { "BancoDuplo",     { { "more", "red_gain", 300, 0 }, { "more", "red_master", 300, 0 }, { "more bass", "red_bass", 100, 700 }, { "more middle", "red_mid", 700, 100 }, { "more treble", "red_treble", 3000, 300 },
                         { "more treble", "red_presence", 3000, 300 }, { "more", "orange_gain", 300, 0, { { "red", 0.0f } } }, { "more", "orange_master", 300, 0, { { "red", 0.0f } } },

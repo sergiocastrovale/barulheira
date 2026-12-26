@@ -203,7 +203,22 @@ def grid_weave(shape, rng):
     return lines, 0.012 + 0.020 * fine + 0.46 * lines
 
 
-heads.WEAVES.update(twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
+def dash_weave(shape, rng):
+    """Black cloth with short silver dashes, each of two rows of fine stitches. Every row begins a little further on, and they lean."""
+    y, x = grid(shape)
+    y += 1.3 * smooth_noise(shape, (90, 340), rng)
+    x += 1.3 * smooth_noise(shape, (300, 90), rng)
+    tall, wide = 0.150 * DENSITY, 0.270 * DENSITY
+    row, _, v, _ = cells(y, x, tall, wide)
+    along = x / wide - 0.40 * row - 0.16 * v
+    column, u = np.floor(along).astype(np.int64), along % 1.0
+    dash = np.clip(9 * (0.38 - np.abs(u - 0.5)), 0, 1) * np.clip(7 * (0.36 - np.abs(v - 0.5)), 0, 1)
+    stitch = (0.5 + 0.5 * np.cos(2 * np.pi * 6 * u)) * (0.5 - 0.5 * np.cos(4 * np.pi * (v - 0.14) / 0.72))
+    bright = 0.045 + dash * (0.46 + 0.62 * stitch) * shades(row, column, rng, 0.72, 1.18)
+    return 0.3 + 0.7 * dash * (0.6 + 0.4 * stitch), bright
+
+
+heads.WEAVES.update(dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
 
 
 def hex_holes(y, x):
@@ -518,6 +533,22 @@ def cap(p, spec, m, fonts):
     disc("Cap", [(r, 0.02), (r, 0.12), (0.96 * r, 0.16)] + dome, finish(p, m), scene.empty("Dead knob", (*p["at"], TOP)), segments=128)
 
 
+def stars(p, spec, m, fonts):
+    """A black plate with short points that stands behind each knob and does not turn. at: its middles, "points": where these are, in
+    degrees clockwise from the top, "wide": how many degrees each takes at its foot."""
+    r, tip, half = p["r"], p["tip"], p["wide"] / 2
+    outline = []
+    for a in p["points"]:
+        outline += [(r, a - half), (tip, a), (r, a + half)]
+    line_ = []
+    for (r1, a1), (r2, a2) in zip(outline, outline[1:] + [(outline[0][0], outline[0][1] + 360)]):
+        steps = max(1, math.ceil((a2 - a1) / 4)) if r1 == r2 else 1
+        line_ += [(r1 + (r2 - r1) * k / steps, a1 + (a2 - a1) * k / steps) for k in range(steps)]
+    for x, y in p["at"]:
+        ring_ = [(x + r1 * math.sin(math.radians(a)), y + r1 * math.cos(math.radians(a))) for r1, a in line_]
+        loft("Star", finish(p, m), [(ring_, TOP), (ring_, TOP + p.get("high", 0.05))])
+
+
 def slots(p, spec, m, fonts):
     """A metal plate with groups of upright slots: [from, to, how many]."""
     panel({"finish": "brushed", **p}, spec, m, fonts)
@@ -571,7 +602,7 @@ def rail(p, spec, m, fonts):
     tube("Rail", m["chrome"], [(x, y, TOP + z) for x, y, z in points], p["radius"])
 
 
-PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, tread, slots, cap, handle, rail)}
+PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, tread, slots, stars, cap, handle, rail)}
 
 
 # ---------------------------------------------------------------- corners of the box

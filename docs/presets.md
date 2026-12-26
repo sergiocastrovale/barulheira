@@ -293,6 +293,9 @@ For bass guitar.
 | Fat Tweed Bass | 1959 rhythm and blues | [Fenda Baixista](amps/fenda_baixista.md) |  |
 | Dock Of The Bass | 1967 Memphis soul bass | [Amparo B-15](amps/amparo_b15.md) |  |
 | Flip Top Growl | 1969 rock bass, amp turned up | [Amparo B-15](amps/amparo_b15.md) |  |
+| Stadium Low End | 1972 stadium rock bass with a pick | [Amparo SVT](amps/amparo_svt.md) |  |
+| Three Hundred Watts | Heavy rock bass, amp turned far up | [Amparo SVT](amps/amparo_svt.md) |  |
+| Scooped Giant | Slap and funk bass, Ultra Lo and Ultra Hi | [Amparo SVT](amps/amparo_svt.md) | [Aperto](pedals/aperto.md) |
 
 ## Pedals Only
 

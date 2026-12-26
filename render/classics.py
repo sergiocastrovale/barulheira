@@ -3,6 +3,7 @@
 import math
 
 import bpy
+import numpy as np
 
 import scene
 import geometry as geo
@@ -51,7 +52,8 @@ def make_square_lamp(m, s, on):
 
 
 def make_patched_plug(m, s, on):
-    """The guitar in one jack, and a short cable that joins two others. "from" and "to" are where its plugs are."""
+    """The guitar in one jack, and a short cable that joins two others. "from" and "to" are where its plugs are. "loop": it hangs
+    down that far between them."""
     import parts
 
     if not on:
@@ -64,6 +66,12 @@ def make_patched_plug(m, s, on):
         roots.append(root)
     (x1, y1), (x2, y2) = ends
     root = scene.empty("Cable", (0, 0, TOP))
+    if "loop" in s:
+        low = min(y1, y2) - s["loop"]
+        for x, y in ends:
+            tube("Sleeve", m["nickel"], [(x, y - 0.20, 0.32), (x, y - 0.56, 0.32)], 0.165, parent=root)
+        tube("Cable", m["dull"], [(x1, y1 - 0.50, 0.32), (x1, y1 - 0.85, 0.34), (x1 + 0.05, low, 0.40), (x2 - 0.05, low, 0.40), (x2, y2 - 0.85, 0.34), (x2, y2 - 0.50, 0.32)], 0.105, True, root)
+        return roots + [root]
     dx, dy = s.get("bow", (0.5, 0.0))
     tube("Sleeve", m["nickel"], [(x1 + 0.20, y1, 0.32), (x1 + 0.56, y1, 0.32)], 0.165, parent=root)
     tube("Sleeve", m["nickel"], [(x2 - 0.20, y2, 0.32), (x2 - 0.56, y2, 0.32)], 0.165, parent=root)
@@ -136,5 +144,50 @@ def make_chicken_knob(m, x, y, r, turn=0.5):
     return root
 
 
-KNOBS = {"chicken": make_chicken_knob}
-SWITCHES = {"ringed": make_ringed_toggle, "square": make_square_lamp, "patch": make_patched_plug, "bat": make_bat_toggle, "fuse": make_fuse_holder}
+def make_ridge_knob(m, x, y, r, turn=0.5):
+    """A black knob with fine grooves around a turned silver cap. A ridge down its side points where the black line does. r: to the ridge."""
+    root, still = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP))
+    foot, neck, tall = 0.93 * r, 0.84 * r, 0.92
+    side = [(foot + (neck - foot) * k / 8, 0.05 + (tall - 0.12) * k / 8) for k in range(9)]
+    edge = [((neck - 0.07) + 0.07 * math.cos(math.radians(a)), tall - 0.07 + 0.07 * math.sin(math.radians(a))) for a in range(15, 91, 15)]
+    disc("Body", [(foot, 0.0)] + side + edge + [(0.70 * r, tall)], m["fluted"], root,
+         shape=lambda a, i: 1.0 - (0.030 if i <= len(side) else 0.0) * max(0.0, math.cos(32 * a)) ** 2, segments=640)
+    disc("Groove", [(0.72 * r, tall - 0.005), (0.70 * r, tall - 0.03), (0.0, tall - 0.03)], m["hole"], root)
+    disc("Cap", scene.rounded([(0.69 * r, tall - 0.04), (0.69 * r, tall + 0.01), (0.0, tall + 0.01)], 0.012), heads.spun("Cap", (0.88, 0.87, 0.85), heads.RAYS[2:] + heads.RAYS[:2], still, 0.24), root, segments=192)
+    block("Line", m["hole"], around(0, 0.40 * r, 0.050 * r, 0.56 * r), tall - 0.02, tall + 0.016, 0.005, 0.002, root)
+    half = 0.115 * r
+    point = lambda foot_, tip: [(-half, foot_), (half, foot_), (0.35 * half, tip - 0.02 * r), (0.0, tip), (-0.35 * half, tip - 0.02 * r)]
+    loft("Ridge", m["fluted"], [(point(0.80 * r, r), 0.0), (point(0.74 * r, 0.93 * r), tall - 0.03), (point(0.73 * r, 0.90 * r), tall + 0.005)], parent=root, smooth=20)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_thumb_slide(m, s, on):
+    """A black slide in a slot that lies on its side. A high ridge for the thumb rises from it with hollow slopes, at the left, in the
+    middle or at the right."""
+    from dome import solid
+
+    root = scene.empty("Slide", (s["x"], s["y"], TOP + s.get("z", 0.0)))
+    wide, tall = s["size"]
+    dark = material("Slide", Base_Color=rgba((0.010, 0.010, 0.012)), Roughness=0.30, Specular_IOR_Level=0.5)[0]
+    block("Slot", m["hole"], around(0, 0, wide, tall), 0.0, 0.012, 0.03, 0.004, root)
+    travel = 0.24 * wide
+    at = travel * (int(on) - 1) if s.get("positions") == 3 else (travel if on else -travel)
+    half, high = wide / 2 - 0.035, tall / 2 - 0.03
+
+    def rise(px):
+        away = max(0.0, abs(px - at) - 0.095 * wide) / (0.17 * wide)
+        return 0.07 + 0.30 * (max(0.0, 1.0 - away) ** 2 if away > 0 else 1.0)
+
+    places = np.linspace(-half, half, 81)
+    columns = []
+    for py, k in [(-high, 0.0), (-high, 0.90), (-high + 0.012, 0.97), (-high + 0.03, 1.0), (high - 0.03, 1.0), (high - 0.012, 0.97), (high, 0.90), (high, 0.0)]:
+        columns.append([(px, py, 0.01 + k * rise(px)) for px in places])
+    solid("Slider", columns, dark, False).parent = root
+    for end in (-half, half):
+        block("End", dark, around(end - math.copysign(0.01, end), 0, 0.02, 2 * high), 0.0, rise(end) - 0.004, 0.003, 0.002, root)
+    return root
+
+
+KNOBS = {"chicken": make_chicken_knob, "ridge": make_ridge_knob}
+SWITCHES = {"thumb": make_thumb_slide, "ringed": make_ringed_toggle, "square": make_square_lamp, "patch": make_patched_plug, "bat": make_bat_toggle, "fuse": make_fuse_holder}

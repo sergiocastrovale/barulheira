@@ -3,11 +3,11 @@
 | Folder or file | What is in it | State |
 |---|---|---|
 | [pedals](pedals/README.md) | One file per pedal | 30 pedals, all built |
-| [amps](amps/README.md) | One file per amp. The real amps we want to follow, and which circuit drawings exist | 24 amps built |
+| [amps](amps/README.md) | One file per amp. The real amps we want to follow, and which circuit drawings exist | 25 amps built |
 | [cabs](cabs/README.md) | One file per cabinet, and how they are calculated. The real cabinets we want to follow | 17 cabinets built |
 | [studio.md](studio.md) | Recording, playing along, drums, speed trainer and tempo | Built |
 | [live.md](live.md) | Scenes, foot switches by MIDI and the live view | Built |
-| [presets.md](presets.md) | Every factory preset, and how to write one | 265 presets in 9 folders |
+| [presets.md](presets.md) | Every factory preset, and how to write one | 268 presets in 9 folders |
 | [dev.md](dev.md) | How to build and test, how the code is organised, how to add a pedal, preset, groove, amp or cabinet | |
 | [neural-dsp.md](neural-dsp.md) | Which hardware the Neural DSP plugins are based on. Research only | December 2026 |
 

@@ -46,6 +46,15 @@
           "values": { "amp1_amparo_b15_input": 1, "amp1_amparo_b15_volume1": 42, "amp1_amparo_b15_treble1": 62, "amp1_amparo_b15_bass1": 55, "amp1_amparo_b15_volume2": 0, "amp1_mic": 0, "amp1_position": 40, "output": 10 } },
         { "name": "Flip Top Growl", "genre": "1969 rock bass, amp turned up", "board": "amps",
           "amps": [{ "amp": "amparo_b15", "cab": "b15_1x15" }],
-          "values": { "amp1_amparo_b15_input": 2, "amp1_amparo_b15_volume2": 68, "amp1_amparo_b15_treble2": 66, "amp1_amparo_b15_bass2": 45, "amp1_amparo_b15_volume1": 0, "amp1_mic": 0, "amp1_position": 35, "gate_on": 1, "gate": -62, "output": 4 } }
+          "values": { "amp1_amparo_b15_input": 2, "amp1_amparo_b15_volume2": 68, "amp1_amparo_b15_treble2": 66, "amp1_amparo_b15_bass2": 45, "amp1_amparo_b15_volume1": 0, "amp1_mic": 0, "amp1_position": 35, "gate_on": 1, "gate": -62, "output": 4 } },
+        { "name": "Stadium Low End", "genre": "1972 stadium rock bass with a pick", "board": "amps",
+          "amps": [{ "amp": "amparo_svt", "cab": "b15_1x15" }],
+          "values": { "amp1_amparo_svt_input": 1, "amp1_amparo_svt_volume1": 20, "amp1_amparo_svt_treble1": 60, "amp1_amparo_svt_middle": 70, "amp1_amparo_svt_frequency": 1, "amp1_amparo_svt_bass1": 55, "amp1_amparo_svt_volume2": 0, "amp1_mic": 0, "amp1_position": 35, "output": 6 } },
+        { "name": "Three Hundred Watts", "genre": "Heavy rock bass, amp turned far up", "board": "amps",
+          "amps": [{ "amp": "amparo_svt", "cab": "b15_1x15" }],
+          "values": { "amp1_amparo_svt_input": 4, "amp1_amparo_svt_volume1": 36, "amp1_amparo_svt_treble1": 62, "amp1_amparo_svt_middle": 75, "amp1_amparo_svt_frequency": 1, "amp1_amparo_svt_bass1": 55, "amp1_amparo_svt_volume2": 12, "amp1_amparo_svt_ultra_high2": 1, "amp1_mic": 0, "amp1_position": 30, "output": -1 } },
+        { "name": "Scooped Giant", "genre": "Slap and funk bass, Ultra Lo and Ultra Hi", "board": "aperto,amps",
+          "amps": [{ "amp": "amparo_svt", "cab": "b15_1x15" }],
+          "values": { "aperto_in": 44, "aperto_attrel1": 40, "aperto_dry": 30, "amp1_amparo_svt_input": 1, "amp1_amparo_svt_volume1": 12, "amp1_amparo_svt_treble1": 58, "amp1_amparo_svt_middle": 50, "amp1_amparo_svt_bass1": 50, "amp1_amparo_svt_ultra_low1": 2, "amp1_amparo_svt_ultra_high1": 1, "amp1_amparo_svt_volume2": 0, "amp1_mic": 0, "amp1_position": 30, "output": 10 } }
     ]
 }

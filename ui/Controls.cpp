@@ -149,6 +149,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::saucer:    return { UiAssets::knob_saucer_png, UiAssets::knob_saucer_pngSize };
             case PedalLayout::KnobStyle::stud:      return { UiAssets::knob_stud_png, UiAssets::knob_stud_pngSize };
             case PedalLayout::KnobStyle::fin:       return { UiAssets::knob_fin_png, UiAssets::knob_fin_pngSize };
+            case PedalLayout::KnobStyle::ridge:     return { UiAssets::knob_ridge_png, UiAssets::knob_ridge_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 

@@ -107,6 +107,21 @@ struct TriodeType
         return type;
     }
 
+    /** Half of a 12AU7: the larger half of a 12DW7 (whose other half is a 12AX7), and a 6C4. Fitted to the curves in Tung-Sol's
+        data sheet of the 12DW7, 1960, for what an Ampeg SVT asks of it. Its grid current is that of the ECC83. */
+    static const TriodeType& tube12AU7()
+    {
+        static const TriodeType type { { 1.3238e-3, 0.7927, 1.2158, -40.0, 40.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 17.49, 8.025e-8 };
+        return type;
+    }
+
+    /** Half of a 12BH7, fitted to the curves in Tung-Sol's data sheet of 1950. Its grid current is that of the ECC83. */
+    static const TriodeType& tube12BH7()
+    {
+        static const TriodeType type { { 2.4159e-3, 0.6849, 1.1735, -60.0, 60.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 17.62, 8.025e-8 };
+        return type;
+    }
+
 private:
     static TriodeType tube5751 (double count)
     {
@@ -209,6 +224,13 @@ struct PentodeType
     static const PentodeType& tube5881()
     {
         static const PentodeType type { { 6.439e-4, 0.1446, 1.638, -100.0, 120.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 8.159, 187.9, 0.9558, 0.0, 0.07899 };
+        return type;
+    }
+
+    /** Tung-Sol data sheet of 1963. Its grid current is that of the 6L6GC. */
+    static const PentodeType& tube6550()
+    {
+        static const PentodeType type { { 1.238e-3, 0.1418, 1.638, -120.0, 140.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 8.003, 265.8, 0.9422, 4.038e-3, 0.01262 };
         return type;
     }
 
