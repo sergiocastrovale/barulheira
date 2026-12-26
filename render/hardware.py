@@ -5,7 +5,7 @@ import math
 import parts as kit
 import scene
 from boxes import cast_metal, enamel, profiled
-from heads import around, block, disc, hexagon
+from heads import around, block, disc, hexagon, tube
 from scene import TOP
 
 
@@ -162,7 +162,22 @@ def make_ivory(m, s, down):
     return root
 
 
-SWITCHES = {"ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+def make_side_plug(m, s, on):
+    """A cable in a socket of a side wall, or none. side: -1 left, 1 right. z: of the middle of the socket, from TOP. The cable goes
+    down to the floor right behind the plug."""
+    if not on:
+        return []
+    root = scene.empty("Plug", (s["x"], s["y"], TOP + s["z"]))
+    black, r = kit.paint((0.0110, 0.0110, 0.0120), 0.40, 0.0, 0.08, 0.40), s.get("r", 0.52)
+    disc("Collar", scene.rounded([(0.50 * r, -0.10), (0.92 * r, 0.02), (0.92 * r, 0.20), (0.0, 0.20)], 0.03), m["nickel"], root)
+    disc("Barrel", scene.rounded([(0.98 * r, 0.18), (r, 0.30), (r, 1.32), (0.80 * r, 1.46), (0.0, 1.46)], 0.05), black, root,
+         shape=lambda a, i: 1.0 - 0.035 * (0.5 + 0.5 * math.cos(24 * a)), segments=480)
+    tube("Cable", black, [(0.0, 0.0, 1.36), (0.0, 0.0, 1.66), (0.55 * s["side"], 0.0, 1.98), (2.2 * s["side"], 0.0, 2.10)], 0.30, True, root)
+    root.rotation_euler = (0, math.radians(90 * s["side"]), 0)
+    return root
+
+
+SWITCHES = {"side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing

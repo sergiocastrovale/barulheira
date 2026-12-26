@@ -12,6 +12,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [abismo.md](abismo.md) | Abismo | Boss OC-2 Octaver, 1982 | Very good. Boss's own service notes with the schematic and a table of measured levels, which our model meets within 1 dB in five of six cases |
 | [crista.md](crista.md) | Crista | EarthQuaker Devices Plumes | Good. Hobbyist trace, published by two board makers whose drawings probably share one origin. One resistor and one pot taper corrected by people who own the original |
 | [grito.md](grito.md) | Grito | Ibanez TS808 Tube Screamer | Very good for the parts: two independent drawings agree on every value. Medium for the op amp's limits, which are typical values of its data sheet |
+| [faisca.md](faisca.md) | Faísca | Boss SD-1 Super Overdrive | Very good for the parts: drawing by Boss, and a second layout that agrees on every value. Medium for the op amp's limits, which are typical values |
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
 | [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
@@ -28,6 +29,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [noventa.md](noventa.md) | Noventa | MXR Phase 90 of 1974, or the later one with feedback | Very good: three drawings that agree, and measurements that others published of a real one: its sweep, its transistors and its harmonics |
 | [remoinho.md](remoinho.md) | Remoinho | Shin-ei Uni-Vibe of 1970, with its foot pedal | Very good: four drawings that agree, and lamp and cells fitted to what others measured on a real one |
 | [coro.md](coro.md) | Coro | Boss CE-2 Chorus from Japan | Very good: drawing by Boss, data sheets of both chips, and the clock of a real one, which ours meets within 4 % |
+| [mare.md](mare.md) | Maré | Boss CH-1 Super Chorus of 1989, the analog one | Very good for the circuit: service notes by Boss with drawing and board, and data sheets of the chips. Good for the clock: the same parts as in the CE-2, simulated. Nobody published measurements of a real one |
 | [turbina.md](turbina.md) | Turbina | MXR M152 Micro Flanger, 1981-82 | Very good for the circuit: MXR's factory drawing. Medium for the sweep range, which depends on timing the drawing does not give |
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
@@ -49,7 +51,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
@@ -57,7 +59,7 @@ These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado,
 | Audio taper ("A" pots) | 15 % of the resistance at half a turn, exponential | ours, a common figure for guitar pots | `audioTaper()` in `core/dsp/Netlist.h` |
 | Reverse audio ("C" pots) | the same curve, turned the other way | ours | the circuit headers |
 | "W" pots | S-shaped, built from two audio tapers | ours | `sTaper()` in `core/dsp/Netlist.h` |
-| Silicon diode (1N914, 1N4148, BAV99, 1SS133) | IS 2.52 nA, N 1.752 | the usual SPICE model of these parts. The file it came from was not recorded | `core/dsp/Section.h`, `core/dsp/Circuit.h` |
+| Silicon diode (1N914, 1N4148, BAV99, 1SS133, 1S2473) | IS 2.52 nA, N 1.752 | the usual SPICE model of these parts. The file it came from was not recorded | `core/dsp/Section.h`, `core/dsp/Circuit.h` |
 | Red LED | IS 3.4e-19 A, N 1.9: 1.52 V at 10 µA, 1.64 V at 0.1 mA, 1.75 V at 1 mA, 1.90 V at 20 mA | ours. No measured curve of a 3 mm red LED was found | `core/dsp/Section.h` |
 | Germanium diode (1S-188FM) | IS 0.3 µA, N 1.5: 0.23 V at 0.1 mA, 0.31 V at 1 mA | ours, fitted to levels that Boss measured in an OC-2 | `core/dsp/Section.h` |
 | Germanium diode (Klon) | IS 0.425 µA, N 1.3, 7 Ω in series: 0.18 V at 0.1 mA, 0.27 V at 1 mA, 0.35 V at 5 mA | derived from one measured point, shape ours | `pedals/quimera/QuimeraCircuit.h` |

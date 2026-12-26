@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**14 of 52 are built.**
+**15 of 52 are built.**
 
 ## How to read it
 
@@ -51,7 +51,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Waits for gear |
 | 34 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | Artist | Built |
 | 35 | Overture of Ruin | Dale Mustang, Countdown to Erosion, 1992 | Community | Waits for gear |
-| 36 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | Press | Can be built with substitutes |
+| 36 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | Press | Built |
 | 37 | Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | Engineer | Can be built with substitutes |
 | 38 | Sensible Stare | Frode Thorndal, Zilch, 2002 | Artist, in general | Built |
 | 39 | Living on a Wish | Ritchie Sambuca, Slick If Damp, 1986 | Artist | Can be built with substitutes |
@@ -161,6 +161,15 @@ Morty Freeman, Corrode in Peace, 1990. Proof: Artist.
 - **Settings:** Ours.
 - **What differs:** The player names several Marshalls without their models, and a Crate cabinet.
 
+### 36. Done With Weeping
+
+Zeke Wilder, Done With Weeping, 1991. Proof: Press.
+
+- **On the record:** Les Paul Custom (EMG) → Boss SD-1 → Boss CH-1, in stereo → two Marshall JCM800 2203 with 6550 tubes → 4x12 G12T-75.
+- **In the preset:** [Faísca](pedals/faisca.md), then [Maré](pedals/mare.md) with a cable in each output: the left [Marechal 800-2203](amps/marechal_800_2203.md) only gets the moving half of the chorus, the right one only the plain half. Each has [4x12 G12T-75](cabs/t75_4x12.md) with one dynamic microphone.
+- **Settings:** All knobs of the pedals and amps as Guitar World gives them. Faísca: Level 6.5, Tone 5, Drive 6.5. Maré: Effect Level 8, EQ 5, Rate 6, Depth 5. Amps: Pre-Amp 10, Bass 10, Middle 5, Treble 9, Presence 3, Master 4. Microphones are ours.
+- **What differs:** The amps had 6550 tubes in the power stage, ours has EL34. How the two sides were placed on the record is not known. Ours are 60 % to the left and to the right, so they also meet in headphones.
+
 ### 38. Sensible Stare
 
 Frode Thorndal, Zilch, 2002. Proof: Artist, in general.
@@ -206,7 +215,7 @@ What was on the record. Microphones only where somebody names them.
 | 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps |
 | 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Third amp at the same time |
-| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
+| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Another chorus (Boss CE-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Colorsound Power Boost; Rotating speaker (Leslie 147) |
 | 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50 |
 | 10 | The Curtain Drops | PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds. | Two SM57 side by side, one straight on the speaker, one at about 55° (habit of the producer) | Engl (model not named) |
@@ -218,7 +227,7 @@ What was on the record. Microphones only where somebody names them.
 | 17 | Habit Collision | Guitar → Suhr Koko Boost → Suhr Badger 30, mixed with a Fender Super-Sonic 22 that has an Analog Man Sun Face or a Wampler Euphoria in front. |  | Suhr Badger 30; Fender Super-Sonic 22; Suhr Koko Boost |
 | 18 | Dusk and Dawn | ES-175, mostly the sound of the guitar itself in front of a microphone, with some amp or direct signal. |  | Nothing for sure. Perhaps: Polytone Mini-Brute (transistors) |
 | 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Marshall JCM900; Carvin X-100B; ADA MP-1 preamp |
-| 20 | Skating With the Martian | Kramer Pacer → wah → Chandler Tube Driver → Marshall 1959 100 W → 4x12 G12T-75. Eventide H949. On other songs a DS-1, an SD-1, a JC-120 and a Rockman. | SM57 at the grille, for the solos | Tube Driver (Chandler, BK Butler); Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Boss SD-1; 4x12 Celestion G12T-75 (Marshall 1960) |
+| 20 | Skating With the Martian | Kramer Pacer → wah → Chandler Tube Driver → Marshall 1959 100 W → 4x12 G12T-75. Eventide H949. On other songs a DS-1, an SD-1, a JC-120 and a Rockman. | SM57 at the grille, for the solos | Tube Driver (Chandler, BK Butler); Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 21 | Bluffs of Calais | ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80. |  | Tube Driver (Chandler, BK Butler); Echoplex EP-3, with its preamp; 4x12 Celestion G12-80 |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
@@ -228,9 +237,8 @@ What was on the record. Microphones only where somebody names them.
 | 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
-| 36 | Done With Weeping | Les Paul Custom (EMG) → Boss SD-1 → Boss CH-1, in stereo → two Marshall JCM800 2203 with 6550 tubes → 4x12 G12T-75. |  | Boss SD-1; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); 4x12 Celestion G12T-75 (Marshall 1960) |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H |
-| 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box. Perhaps: Boss SD-1; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
+| 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Marshall JCM2000 DSL100 |
 | 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | MXR 117 Flanger and MXR 126 Flanger/Doubler; Echoplex EP-3, with its preamp |
@@ -238,9 +246,9 @@ What was on the record. Microphones only where somebody names them.
 | 46 | Greetings From the Swamp | Les Paul → Marshall 1959 modified by Frank Levi → 4x12 V30. Roland SRV-2000 as delay for the intro. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
-| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); Mesa/Boogie Quad and Studio preamps; 4x12 Celestion G12T-75 (Marshall 1960) |
-| 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W; Boss DS-2; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); EHX English Muff'n; Moog MF-101, MF-103 and MF-105; Rotating speaker (Leslie 147) |
-| 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+; Mu-Tron Bi-Phase. Perhaps: 4x12 Celestion G12T-75 (Marshall 1960) |
+| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Another chorus (Boss CE-1, EHX Small Clone); Mesa/Boogie Quad and Studio preamps |
+| 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W; Boss DS-2; Another chorus (Boss CE-1, EHX Small Clone); EHX English Muff'n; Moog MF-101, MF-103 and MF-105; Rotating speaker (Leslie 147) |
+| 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+; Mu-Tron Bi-Phase |
 
 ## Gear we miss
 
@@ -251,10 +259,9 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
 | Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) | 14, 19, 20, 41 | 3, 39, 42 | none. The transposer moves the whole signal, without a mix or a treadle |
-| Second chorus (Boss CE-1 and CH-1, EHX Small Clone) | 6, 36, 50, 51 |  | Coro (Boss CE-2) |
+| Another chorus (Boss CE-1, EHX Small Clone) | 6, 50, 51 |  | Coro (Boss CE-2), Maré (Boss CH-1) |
 | MXR Distortion+ | 6, 37, 52 |  | Brasa with little distortion |
 | Rotating speaker (Leslie 147) | 8, 45, 51 |  | Remoinho or Noventa |
-| Boss SD-1 | 20, 36 | 39 | Grito |
 | Echoplex EP-3, with its preamp | 21, 43 |  | Órbita |
 | Mu-Tron Bi-Phase | 24, 52 |  | Espiral |
 | MXR 117 Flanger and MXR 126 Flanger/Doubler | 32, 43 |  | Turbina (MXR Micro Flanger) |
@@ -317,7 +324,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
-| 4x12 Celestion G12T-75 (Marshall 1960) | 20, 36, 50 | 26, 29, 52 | 4x12 Greenback or V30, or an own IR file |
 | 1x15 Altec and 2x15 JBL | 49 | 13 | 1x15 C15N |
 | 2x12 McKenzie | 6 |  | 2x12 G12H |
 | 2x12 Port City OS Wave | 11 |  | 2x12 V30 |

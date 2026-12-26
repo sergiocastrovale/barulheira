@@ -16,9 +16,11 @@
 #include "Enxame.h"
 #include "Espiral.h"
 #include "Fado.h"
+#include "Faisca.h"
 #include "Feitio.h"
 #include "Ferrugem.h"
 #include "Grito.h"
+#include "Mare.h"
 #include "Miau.h"
 #include "Microbio.h"
 #include "Neblina.h"
@@ -48,6 +50,7 @@ std::vector<PedalType> everyPedal()
              Abismo::type(),
              Crista::type(),
              Grito::type(),
+             Faisca::type(),
              Quimera::type(),
              Fado::type(),
              Brasa::type(),
@@ -64,6 +67,7 @@ std::vector<PedalType> everyPedal()
              Noventa::type(),
              Remoinho::type(),
              Coro::type(),
+             Mare::type(),
              Turbina::type(),
              Espiral::type(),
              Saudade::type(),

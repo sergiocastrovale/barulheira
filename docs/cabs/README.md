@@ -6,6 +6,7 @@ One file per cabinet that is built:
 |---|---|---|---|
 | [v30_4x12.md](v30_4x12.md) | 4x12 Vintage 30, closed | Celestion Vintage 30 | Good for the tone: Celestion's curve, corrected by recordings of a Mesa/Boogie 4x12. Low for the load, which has typical values |
 | [g12m_4x12.md](g12m_4x12.md) | 4x12 Greenback, closed | Celestion G12M | The same, with a Marshall 1960TV |
+| [t75_4x12.md](t75_4x12.md) | 4x12 G12T-75, closed | Celestion G12T-75 | Good for the speaker: Celestion's curve. Low for the box and the load, which have typical values. No recordings |
 | [oxford_2x12.md](oxford_2x12.md) | 2x12, open back | Oxford 12T6-10 | Good for the tone: recordings of a Twin Reverb from 1971. Low for the load, which is that of a Jensen C12N |
 | [jc120_2x12.md](jc120_2x12.md) | 2x12, open back | Roland JC-120 | Medium for the tone: six recordings of one. Low for the load, which is that of a Jensen C12N |
 | [p10r_4x10.md](p10r_4x10.md) | 4x10, open back | Jensen P10R | Good for the tone and the load: Jensen's curves, corrected by 68 recordings of a '65 Super Reverb with ten microphones |
@@ -24,7 +25,7 @@ One file per cabinet that is built:
 
 ## How a cabinet is calculated
 
-`core/dsp/CabinetModel.cpp` turns facts about a speaker into an impulse response, 45 ms long, in about 5 to 8 ms at 48 kHz. `juce::dsp::Convolution` plays it without added latency.
+`core/dsp/CabinetModel.cpp` turns facts about a speaker into an impulse response, 45 ms long, in about 5 to 8 ms at 48 kHz. `core/dsp/Convolver.h` plays it without added latency.
 
 1. **Speaker:** the response that its maker published, taken far away on the axis.
 2. **Box:** the bass of that curve is replaced by the bass of a box of our choice. A closed one lifts the resonance of the speaker, an open one leaves it where it is.

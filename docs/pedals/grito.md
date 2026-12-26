@@ -11,6 +11,7 @@ It is not made to sound good alone, but to push an amp that is already close to 
 - **Place:** first, or after compressor and octave, in front of the amp.
 - **To push an amp:** Overdrive low, Level high.
 - **To tighten a high-gain amp:** Overdrive at 0, Level at 80 % or more. The amp distorts, Grito only thins the lows in front of it.
+- **More gain, rougher:** take [Faísca](faisca.md), its relative with uneven clipping.
 - **On bass:** it takes lows away for good. Use Quimera instead, or play it on a second amp.
 
 | To get | Overdrive | Tone | Level | Factory preset |

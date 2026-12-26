@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[32 pedals](#pedals), [25 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[282 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[34 pedals](#pedals), [25 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[283 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -74,6 +74,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Abismo](docs/pedals/abismo.md)** | Boss OC-2 | One and two octaves down |
 | **[Crista](docs/pedals/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
 | **[Grito](docs/pedals/grito.md)** | Ibanez TS808 Tube Screamer | Overdrive with a hump in the mids, made to push an amp |
+| **[Faísca](docs/pedals/faisca.md)** | Boss SD-1 Super Overdrive | Overdrive that clips both halves of the wave differently, with more gain than Grito |
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
 | **[Fado](docs/pedals/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |
 | **[Brasa](docs/pedals/brasa.md)** | Boss DS-1 | Hard, bright distortion with a hole in the mids |
@@ -90,6 +91,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Noventa](docs/pedals/noventa.md)** | MXR Phase 90 of 1974, or the later one with feedback | The phaser with one knob: slow swirl on solos, wobble like a rotating speaker on chords |
 | **[Remoinho](docs/pedals/remoinho.md)** | Shin-ei Uni-Vibe of 1970, with its foot pedal | The throb of 1969: a lamp that breathes, and four photocells that turn the phase |
 | **[Coro](docs/pedals/coro.md)** | Boss CE-2 Chorus from Japan | The chorus of the 1980s: one guitar sounds like two |
+| **[Maré](docs/pedals/mare.md)** | Boss CH-1 Super Chorus of 1989 | Clear chorus with its own highs, and a second output: effect on one side, guitar on the other |
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger of about 1981 | Analog flanger with two knobs |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
@@ -137,6 +139,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 |---|---|
 | **[4x12 Vintage 30](docs/cabs/v30_4x12.md)** | Celestion Vintage 30 |
 | **[4x12 Greenback](docs/cabs/g12m_4x12.md)** | Celestion G12M |
+| **[4x12 G12T-75](docs/cabs/t75_4x12.md)** | Celestion G12T-75 |
 | **[2x12 Open Oxford](docs/cabs/oxford_2x12.md)** | Oxford 12T6-10 |
 | **[2x12 Open JC-120](docs/cabs/jc120_2x12.md)** | The speaker of the Roland JC-120 |
 | **[1x15 Open C15N](docs/cabs/c15n_1x15.md)** | Jensen C15N |
@@ -175,7 +178,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 282 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 283 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

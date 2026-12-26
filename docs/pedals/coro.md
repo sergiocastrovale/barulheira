@@ -10,6 +10,7 @@ Plays everything a second time, about 5 ms later and slightly out of tune, up an
 
 - **Rate:** how fast the second one goes up and down, 0.3 to 3.6 times per second.
 - **Depth:** how far. At zero only a fixed, slightly hollow sound is left.
+- **Two amps, or more highs:** take [Maré](mare.md), its younger relative.
 - **Place:** in front of a clean amp, as in the early 1980s. With distortion put it behind, or it turns to mush.
 - **More Rate needs less Depth.** Both high make you seasick.
 

@@ -832,3 +832,13 @@ bisturi_mid_boost
 bisturi_treble_frequency
 bisturi_treble_width
 bisturi_treble_boost
+faisca_on
+faisca_drive
+faisca_tone
+faisca_level
+mare_on
+mare_level
+mare_eq
+mare_rate
+mare_depth
+mare_stereo

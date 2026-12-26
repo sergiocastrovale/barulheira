@@ -1,0 +1,339 @@
+{
+ "class": "Faisca",
+ "shape": "compact",
+ "width": 7.93,
+ "height": 14.83,
+ "body": {
+  "line": [
+   [
+    7.52,
+    0.0
+   ],
+   [
+    2.05,
+    0.0
+   ],
+   [
+    1.95,
+    0.55
+   ],
+   [
+    -6.86,
+    -1.35
+   ]
+  ],
+  "width": 7.72,
+  "base": 4.1,
+  "corner": 0.26,
+  "soft": 0.13,
+  "crease": 0.1,
+  "color": [
+   0.77,
+   0.585,
+   0.135
+  ],
+  "roughness": 0.36,
+  "coat": 0.12,
+  "specular": 0.24,
+  "under": [
+   0.42,
+   0.42,
+   0.42
+  ],
+  "wear": 0.14
+ },
+ "planes": {
+  "lid": {
+   "y": -7.06,
+   "z": -0.3,
+   "angle": 9.3
+  }
+ },
+ "print": [
+  0.012,
+  0.01,
+  0.01
+ ],
+ "knob_style": "flange",
+ "knob_radius": 1.08,
+ "label_font": "sans",
+ "label_size": 0.7,
+ "label_dy": -1.9,
+ "scale": {
+  "kind": "dots",
+  "gap": 0.37,
+  "size": 0.105,
+  "at": [
+   0,
+   5,
+   10
+  ]
+ },
+ "knobs": [
+  {
+   "id": "level",
+   "label": "",
+   "x": -1.985,
+   "y": 5.52
+  },
+  {
+   "id": "tone",
+   "label": "",
+   "x": 0.0,
+   "y": 3.98,
+   "style": "ribbed",
+   "label_dy": 1.36,
+   "label_size": 0.62,
+   "scale": {
+    "kind": "none"
+   }
+  },
+  {
+   "id": "drive",
+   "label": "",
+   "x": 1.985,
+   "y": 5.52
+  }
+ ],
+ "switches": [
+  {
+   "id": "on",
+   "kind": "lid",
+   "x": 0.0,
+   "y": -2.3,
+   "plane": "lid",
+   "area": [
+    -4.3,
+    -8.4,
+    4.3,
+    2.75
+   ],
+   "mockup": false,
+   "box": [
+    -3.965,
+    -7.06,
+    3.965,
+    2.39
+   ],
+   "hinge": 1.6,
+   "body": {
+    "base": 1.0,
+    "corner": 0.26,
+    "soft": 0.14,
+    "color": [
+     0.77,
+     0.585,
+     0.135
+    ],
+    "roughness": 0.36,
+    "coat": 0.12,
+    "specular": 0.24,
+    "under": [
+     0.42,
+     0.42,
+     0.42
+    ],
+    "wear": 0.18,
+    "seed": 7.0
+   },
+   "pad": [
+    -3.56,
+    -6.6,
+    3.66,
+    -1.98
+   ],
+   "emblem": {
+    "y": -3.15,
+    "bold": 0.02,
+    "spacing": 0.96,
+    "frame": [
+     -2.64,
+     -3.67,
+     -1.62,
+     -2.64
+    ],
+    "words": [
+     [
+      "c",
+      -2.13,
+      1.12,
+      "square",
+      1.0
+     ],
+     [
+      "CHEFE",
+      0.72,
+      1.38,
+      "square",
+      0.93
+     ]
+    ]
+   },
+   "print": [
+    [
+     "OUTPUT",
+     -1.74,
+     1.52,
+     0.6,
+     {
+      "font": "plain",
+      "spacing": 1.04
+     }
+    ],
+    [
+     "INPUT",
+     1.96,
+     1.55,
+     0.6,
+     {
+      "font": "plain",
+      "spacing": 1.04
+     }
+    ],
+    [
+     "SUPER",
+     -1.42,
+     0.13,
+     1.0,
+     {
+      "font": "rounded",
+      "bold": 0.013,
+      "stretch": 1.04
+     }
+    ],
+    [
+     "Over Drive",
+     0.33,
+     -0.7,
+     1.0,
+     {
+      "font": "rounded",
+      "bold": 0.013
+     }
+    ],
+    [
+     "FAÍSCA-1",
+     3.09,
+     -1.4,
+     0.68,
+     {
+      "font": "rounded",
+      "bold": 0.008,
+      "align": "RIGHT"
+     }
+    ]
+   ],
+   "arrows": [
+    [
+     -3.66,
+     1.51,
+     0.68
+    ],
+    [
+     2.93,
+     1.55,
+     0.68
+    ]
+   ]
+  },
+  {
+   "id": "light",
+   "kind": "bulb",
+   "x": 0.0,
+   "r": 0.19,
+   "color": [
+    1.0,
+    0.018,
+    0.01
+   ],
+   "area": [
+    -0.75,
+    5.95,
+    0.75,
+    7.1
+   ],
+   "y": 6.62
+  }
+ ],
+ "front": [
+  {
+   "part": "side_screw",
+   "side": -1,
+   "y": 1.75,
+   "z": 0.55
+  },
+  {
+   "part": "side_screw",
+   "side": 1,
+   "y": 1.75,
+   "z": 0.55
+  },
+  {
+   "part": "side_jack",
+   "side": -1,
+   "y": 1.25,
+   "z": -0.85,
+   "r": 0.46
+  },
+  {
+   "part": "side_jack",
+   "side": 1,
+   "y": 1.25,
+   "z": -0.85,
+   "r": 0.46
+  },
+  {
+   "part": "thumb_screw",
+   "x": 0.1,
+   "y": -7.0,
+   "z": -1.05,
+   "r": 0.6
+  },
+  {
+   "part": "prints",
+   "words": [
+    [
+     "CHECK",
+     0.0,
+     7.16,
+     0.46,
+     {
+      "font": "sans",
+      "spacing": 1.04,
+      "bold": 0.008
+     }
+    ],
+    [
+     "LEVEL",
+     -1.985,
+     3.62,
+     0.7,
+     {
+      "font": "sans",
+      "bold": 0.016
+     }
+    ],
+    [
+     "TONE",
+     0.0,
+     5.34,
+     0.62,
+     {
+      "font": "sans",
+      "bold": 0.014
+     }
+    ],
+    [
+     "DRIVE",
+     1.985,
+     3.62,
+     0.7,
+     {
+      "font": "sans",
+      "bold": 0.016
+     }
+    ]
+   ]
+  }
+ ]
+}

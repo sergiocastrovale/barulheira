@@ -8,7 +8,9 @@
 #include "CampainhaCircuit.h"
 #include "CaretaCircuit.h"
 #include "CoroCircuit.h"
+#include "FaiscaCircuit.h"
 #include "GritoCircuit.h"
+#include "MareCircuit.h"
 #include "MiauCircuit.h"
 #include "MicrobioCircuit.h"
 #include "NoventaCircuit.h"
@@ -24,7 +26,9 @@ using barulheira::BrasaCircuit;
 using barulheira::CampainhaCircuit;
 using barulheira::CaretaCircuit;
 using barulheira::CoroCircuit;
+using barulheira::FaiscaCircuit;
 using barulheira::GritoCircuit;
+using barulheira::MareCircuit;
 using barulheira::MiauCircuit;
 using barulheira::MicrobioCircuit;
 using barulheira::NoventaCircuit;
@@ -56,6 +60,42 @@ void gritoCircuit (double)
 {
     circuitAgainstSpice<GritoCircuit> ("grito", { { "guitar", { 0.5, 0.5, 0.5 }, -64.0 }, { "full",  { 1.0, 1.0, 0.8 }, -60.0 }, { "boost", { 0.0, 0.6, 1.0 }, -66.0 },
                                                   { "quiet",  { 0.8, 0.2, 0.5 }, -72.0 }, { "bass",  { 0.6, 0.0, 0.6 }, -66.0 } });
+}
+
+//==============================================================================
+const Subject faisca { "faisca",
+                       { { "drive", 40.0f }, { "tone", 50.0f }, { "level", 50.0f } },
+                       { { "drive", 100.0f }, { "tone", 100.0f }, { "level", 100.0f } },
+                       { { 440.0, -110.0 }, { 1318.5, -80.0 }, { 2637.0, -66.0 } }, 9.0 };       // no capacitor across the diodes, so more than in Grito
+
+void faiscaChecks (double rate)
+{
+    checksFor (faisca, rate);
+    const Listener ears { faisca, rate };
+
+    // 33k to 1033k against 4.7k, less what the 47 nF in the leg hold back at 1 kHz.
+    ears.between (ears.range ("drive", 1000.0), 24.0, 30.0, "Drive adds");
+    // Lows leave twice: below 720 Hz in the leg, and below 88 Hz in front of it.
+    const auto hump = [&] (double hz) { return ears.level ({ { "drive", 20.0f } }, hz); };
+    ears.between (hump (720.0) - hump (82.0), 14.0, 19.0, "mids over lows");
+    ears.between (hump (720.0) - hump (5000.0), 6.0, 20.0, "mids over highs");
+    ears.between (ears.range ("tone", 3000.0) - ears.range ("tone", 100.0), 14.0, 34.0, "Tone brightens by");
+}
+
+void faiscaCircuit (double)
+{
+    circuitAgainstSpice<FaiscaCircuit> ("faisca", { { "guitar", { 0.5, 0.5, 0.5 }, -62.0 }, { "full",  { 1.0, 1.0, 0.8 }, -60.0 }, { "boost", { 0.0, 0.6, 1.0 }, -69.0 },
+                                                    { "quiet",  { 0.8, 0.2, 0.5 }, -69.0 }, { "bass",  { 0.6, 0.0, 0.6 }, -64.0 } });
+
+    // One diode one way and two the other way: even harmonics, which a pair of equal ones does not make.
+    const auto second = [] (auto& circuit) { const auto levels = harmonicsOf (circuit, 100, 0.1, 4); return levels[1] - levels[0]; };
+    FaiscaCircuit lopsided;
+    lopsided.prepare (384000.0, { 0.5, 0.5, 0.5 });
+    GritoCircuit even;
+    even.prepare (384000.0, { 0.5, 0.5, 0.5 });
+    const auto here = second (lopsided), there = second (even);
+    std::cout << "faisca: second harmonic " << here << " dB, grito " << there << " dB" << std::endl;
+    check (here > -35.0 && here > there + 15.0, "faisca: clips one side earlier than the other");
 }
 
 //==============================================================================
@@ -529,12 +569,13 @@ void coroChecks (double rate)
     ears.between (ears.level ({}, 16000.0) + 50.0, -1.5, 1.5, "highs pass unchanged");
 }
 
-/** Per cent of distortion that the delay chip makes of a sine with this level at its input. dbm: effective volts compared to 0.775 V. */
+/** Per cent of distortion that the delay chip of this pedal makes of a sine with this level at its input. dbm: effective volts compared to 0.775 V. */
+template <typename Circuit = CoroCircuit>
 double chipDistortion (double dbm)
 {
     struct Chip
     {
-        barulheira::dsp::circuit::Pair process (barulheira::dsp::circuit::Pair volts) { return CoroCircuit::bend (volts); }
+        barulheira::dsp::circuit::Pair process (barulheira::dsp::circuit::Pair volts) { return Circuit::bend (volts); }
     } chip;
 
     const auto levels = harmonicsOf (chip, 100, 0.775 * std::sqrt (2.0) * std::pow (10.0, dbm / 20.0), 20);
@@ -609,6 +650,114 @@ void coroCircuit (double)
     const auto levels = harmonicsOf (held, 451, 0.25, 1);
     std::cout << "aliasing of coro: " << levels.back() - levels.front() << " dB" << std::endl;
     check (levels.back() - levels.front() < -80.0, "coro: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+}
+
+//==============================================================================
+const Subject mare { "mare", { { "level", 70.0f }, { "eq", 50.0f }, { "rate", 30.0f }, { "depth", 50.0f } }, { { "level", 100.0f }, { "eq", 100.0f }, { "rate", 30.0f }, { "depth", 100.0f } }, {}, 6.0 };
+const Subject mareApart { "mare", { { "level", 70.0f }, { "eq", 50.0f }, { "rate", 30.0f }, { "depth", 50.0f }, { "stereo", 1.0f } }, { { "level", 100.0f }, { "eq", 100.0f }, { "depth", 100.0f }, { "stereo", 1.0f } }, {}, 6.0 };
+
+void mareChecks (double rate)
+{
+    checksFor (mare, rate);
+    const Listener ears { mare, rate };
+
+    // At its lowest Effect Level the delayed half is 16 dB weaker, and with EQ down nothing above 500 Hz is left of it.
+    ears.between (ears.level ({ { "level", 0.0f }, { "eq", 0.0f } }, 5000.0) + 50.0, -1.0, 1.0, "highs of the plain half");
+}
+
+void mareCircuit (double)
+{
+    using Pair = barulheira::dsp::circuit::Pair;
+
+    // The clock stands still, which ngspice can follow.
+    const std::map<juce::String, double> delays { { "middle", 0.00455 }, { "bright", 0.0032 }, { "quiet", 0.0040 }, { "loud", 0.0050 } };
+    circuitAgainstSpice<MareCircuit> ("mare", { { "middle", { 0.5, 0.5, 0.0, 0.0, false }, -62.0 }, { "bright", { 1.0, 1.0, 0.0, 0.0, false }, -65.0 },
+                                                { "quiet", { 0.0, 0.5, 0.0, 0.0, false }, -69.0 }, { "loud", { 0.8, 0.7, 0.0, 0.0, false }, -57.0 } }, 1,
+                                      [&] (MareCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+
+    // With a plug in the second output, only the first one is compared.
+    MareCircuit alone;
+    alone.holdDelay (0.0057);
+    alone.prepare (192000.0, { 0.7, 0.0, 0.0, 0.0, true });
+    againstSpice ("mare_alone", 1, -45.0, [&] (double* volts)
+    {
+        std::array<double, 2> out;
+        alone.process (Pair (*volts)).store (out.data());
+        *volts = out[0];
+    });
+
+    // The voltage that moves the clock.
+    MareCircuit moving;
+    moving.prepare (192000.0, { 0.5, 0.5, 0.9, 1.0, false });
+    againstSpice ("mare_sweep", 1, -40.0, [&] (double* volts)
+    {
+        moving.process (Pair (0.0));
+        *volts = moving.getControl();
+    });
+
+    // How far and how fast it sweeps.
+    const auto sweep = [] (double rateKnob, double depth, double seconds)
+    {
+        MareCircuit circuit;
+        circuit.prepare (192000.0, { 0.5, 0.5, rateKnob, depth, false });
+        auto low = 1.0, high = 0.0, first = 0.0, last = 0.0, before = 1.0;
+        auto turns = 0;
+
+        for (int i = 0; i < (int) (seconds * 192000.0); ++i)
+        {
+            circuit.process (Pair (0.0));
+            const auto now = circuit.getDelay();
+            low = juce::jmin (low, now);
+            high = juce::jmax (high, now);
+            if (before < 0.0045 && now >= 0.0045)
+                (turns++ == 0 ? first : last) = i / 192000.0;
+            before = now;
+        }
+
+        return std::array { 1000.0 * low, 1000.0 * high, turns > 1 ? (turns - 1) / (last - first) : 0.0 };
+    };
+
+    const auto still = sweep (0.0, 0.0, 0.5), slow = sweep (0.0, 1.0, 11.5), fast = sweep (1.0, 1.0, 2.0);
+    std::cout << "mare: " << still[0] << " ms without Depth, " << slow[0] << " to " << slow[1] << " ms with all of it, " << slow[2] << " to " << fast[2] << " Hz" << std::endl;
+    checkNear (still[0], 4.55, 0.05, "mare: milliseconds without Depth");
+    checkNear (slow[0], 3.1, 0.2, "mare: shortest delay in ms");
+    checkNear (slow[1], 5.6, 0.2, "mare: longest delay in ms");
+    checkNear (slow[2], 0.27, 0.02, "mare: sweeps per second at its slowest");
+    checkNear (fast[2], 4.7, 0.2, "mare: sweeps per second at its fastest");
+
+    // The data sheet of the chip, for a supply of 8 V: 2.5 % at -0.2 dBm, and 1 % at 6 dB less.
+    checkNear (chipDistortion<MareCircuit> (-0.2), 2.5, 0.2, "mare: per cent of distortion of the chip at its limit");
+    checkNear (chipDistortion<MareCircuit> (-6.2), 1.0, 0.1, "mare: per cent of distortion of the chip 6 dB below");
+    // Boss names -3 dBm at 100 Hz and -10 dBm at 1 kHz as the highest levels. The treble boost adds 0.1 and 7.7 dB, and R13 takes 0.4 dB.
+    const auto lows = chipDistortion<MareCircuit> (-3.3), mids = chipDistortion<MareCircuit> (-2.7);
+    std::cout << "mare: distortion of the chip " << lows << " %, " << mids << " % at the highest levels that Boss names" << std::endl;
+    check (lows < 2.5 && mids < 2.5, "mare: the chip is clean enough at the highest levels that Boss names");
+
+    // With a cable in the second output the plain signal is only there, and only the effect in the first one.
+    MareCircuit apart;
+    apart.holdDelay (0.0040);
+    apart.prepare (192000.0, { 1.0, 1.0, 0.5, 0.5, true });
+    auto early = 0.0, late = 0.0, difference = 0.0, plain = 0.0;
+    for (int i = 0; i < 1920; ++i)
+    {
+        const auto in = 0.1 * std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / 192000.0);
+        std::array<double, 2> out;
+        apart.process (Pair (in)).store (out.data());
+        (i < 760 ? early : late) = juce::jmax (i < 760 ? early : late, std::abs (out[0]));
+        difference = juce::jmax (difference, std::abs (out[1] - in));
+        plain = juce::jmax (plain, std::abs (out[1]));
+    }
+    std::cout << "mare: first output " << early << " V before the delay and " << late << " V after it, second " << plain << " V, off by " << difference << " V" << std::endl;
+    check (early < 1.0e-5 && late > 0.08, "mare: with two cables the first output only has the effect");
+    check (plain > 0.09 && difference < 0.003, "mare: with two cables the second output has the plain signal");
+
+    // Everything between the harmonics is folded back, by the chip itself or by us.
+    MareCircuit held;
+    held.holdDelay (0.00455);
+    held.prepare (192000.0, { 0.5, 0.5, 0.5, 0.5, false });
+    const auto levels = harmonicsOf (held, 451, 0.25, 1);
+    std::cout << "aliasing of mare: " << levels.back() - levels.front() << " dB" << std::endl;
+    check (levels.back() - levels.front() < -80.0, "mare: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
 }
 
 //==============================================================================
@@ -837,6 +986,7 @@ std::vector<TestGroup> classicPedalTests()
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
     return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } },
+             { "Faisca", rates, faiscaChecks }, { "Faisca circuit", {}, faiscaCircuit }, { "Faisca cost", {}, [] (double) { cost (faisca); } },
              { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } },
              { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } },
              { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },
@@ -846,6 +996,7 @@ std::vector<TestGroup> classicPedalTests()
              { "Noventa", rates, noventaChecks }, { "Noventa circuit", {}, noventaCircuit }, { "Noventa cost", {}, [] (double) { cost (noventa); } },
              { "Remoinho", rates, remoinhoChecks }, { "Remoinho circuit", {}, remoinhoCircuit }, { "Remoinho cost", {}, [] (double) { cost (remoinho); } },
              { "Coro", rates, coroChecks }, { "Coro circuit", {}, coroCircuit }, { "Coro cost", {}, [] (double) { cost (coro); } },
+             { "Mare", rates, mareChecks }, { "Mare circuit", {}, mareCircuit }, { "Mare cost", {}, [] (double) { cost (mare); cost (mareApart); } },
              { "Alicerce", rates, alicerceChecks }, { "Alicerce circuit", {}, alicerceCircuit }, { "Alicerce cost", {}, [] (double) { cost (alicerce); } },
              { "Microbio", rates, microbioChecks }, { "Microbio circuit", {}, microbioCircuit }, { "Microbio cost", {}, [] (double) { cost (microbio); } },
              { "Campainha", rates, campainhaChecks }, { "Campainha circuit", {}, campainhaCircuit }, { "Campainha cost", {}, [] (double) { cost (campainha); } } };
