@@ -282,6 +282,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Scarlet | Rupert Fripley, Scarlet, 1974 | [Altivo 103](amps/altivo_103.md) | [Birra](pedals/birra.md), [Torto](pedals/torto.md), [Órbita](pedals/orbita.md) |
 | Homemade Towns | Plinius, Homemade Towns, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1959](amps/marechal_1959.md) | [Órbita](pedals/orbita.md) |
+| The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Neblina](pedals/neblina.md) |
 
 ## Bass
 
