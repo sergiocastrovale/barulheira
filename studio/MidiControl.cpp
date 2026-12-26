@@ -129,6 +129,13 @@ void MidiControl::read()
     const auto saved = juce::JSON::parse (file);
     const auto* list = saved["assignments"].getArray();
 
+    // The next change would overwrite it. Maybe somebody can still get something out of it.
+    if (list == nullptr && file.getSize() > 0)
+    {
+        const auto copy = file.getSiblingFile (file.getFileNameWithoutExtension() + " damaged" + file.getFileExtension());
+        error = "Cannot read the foot switches in \"" + file.getFullPathName() + "\"." + (file.copyFileTo (copy) ? " There is a copy, \"" + copy.getFileName() + "\"." : juce::String());
+    }
+
     for (int i = 0; list != nullptr && i < list->size(); ++i)
     {
         const auto& entry = list->getReference (i);
