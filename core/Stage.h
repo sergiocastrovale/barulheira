@@ -41,6 +41,9 @@ public:
 
     int getLatency() const                                      { return latency; }
 
+    /** Whether something may go on for many seconds after the input has ended. */
+    bool hasEchoes() const                                      { return power > 0.5f && secondsOfEchoes() >= 0.0; }
+
     /** For tests: how often any effect broke down and had to start over. */
     static inline std::atomic<int> breakdowns { 0 };
 

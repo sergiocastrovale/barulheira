@@ -131,7 +131,7 @@ public:
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     bool acceptsMidi() const override                           { return false; }
     bool producesMidi() const override                          { return false; }
-    double getTailLengthSeconds() const override                { return 0.0; }
+    double getTailLengthSeconds() const override                { return board.getTailSeconds(); }
 
     int getNumPrograms() override                               { return 1; }
     int getCurrentProgram() override                            { return 0; }

@@ -117,6 +117,13 @@ int Board::getMaximumLatency() const
     return total;
 }
 
+double Board::getTailSeconds() const
+{
+    static constexpr double springs = 5.0, echoes = 20.0;
+    const auto order = getWanted();
+    return std::any_of (order.pedal.begin(), order.pedal.begin() + order.count, [this] (size_t i) { return i < pedals.size() && pedals[i]->hasEchoes(); }) ? echoes : springs;
+}
+
 void Board::prepare (double sampleRate, int maximumBlock, int channels)
 {
     for (auto& pedal : pedals)

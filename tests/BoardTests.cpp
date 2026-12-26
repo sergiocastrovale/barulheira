@@ -286,8 +286,23 @@ void placeOfNewPedals()
     check (all == Board::withAmps (Board::everyPedal()), "one after the other gives the usual order");
 }
 
+/** A DAW that is not told cuts off echoes at the end of a song. */
+void tail()
+{
+    barulheira::Plugin plugin (noPresets());
+    const auto set = [&plugin] (const juce::String& id, float value) { plugin.params.getParameter (id)->setValueNotifyingHost (value); };
+    plugin.setBoard ({ "crista", "neblina", barulheira::AmpRig::id });
+    set ("neblina_on", 0.0f);
+    check (plugin.getTailLengthSeconds() >= 3.0 && plugin.getTailLengthSeconds() < 10.0, "an amp rings out for some seconds");
+    set ("neblina_on", 1.0f);
+    check (plugin.getTailLengthSeconds() >= 15.0, "a reverb rings out for longer");
+    plugin.setBoard ({ "crista", barulheira::AmpRig::id });
+    check (plugin.getTailLengthSeconds() < 10.0, "but not without its pedal");
+}
+
 void pluginChecks (double)
 {
+    tail();
     parameterIDs();
     newInstance();
     placeOfNewPedals();

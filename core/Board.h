@@ -47,6 +47,9 @@ public:
     int getSoundingLatency() const                                  { return latencyOf (sounding, amps.getSoundingLatency()); }
     int getMaximumLatency() const;
 
+    /** So long something may be heard after the input has ended. */
+    double getTailSeconds() const;
+
 private:
     static constexpr size_t maximumPedals = 64;
     static constexpr double fadeSeconds = 0.010;
