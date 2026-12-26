@@ -27,6 +27,7 @@
 #include "Noventa.h"
 #include "Nuvens.h"
 #include "Orbita.h"
+#include "Vaivem.h"
 #include "Pelo.h"
 #include "Quimera.h"
 #include "Remoinho.h"
@@ -75,6 +76,7 @@ std::vector<PedalType> everyPedal()
              Espiral::type(),
              Saudade::type(),
              Orbita::type(),
+             Vaivem::type(),
              Beira::type(),
              Sosia::type(),
              Nuvens::type(),

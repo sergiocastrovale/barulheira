@@ -35,6 +35,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
+| [vaivem.md](vaivem.md) | Vaivém | Maestro Echoplex EP-3 | Very good for the electronics: the drawing of the service manual with its voltages. Tape and heads are calculated |
 | [beira.md](beira.md) | Beira | Korg SDD-3000 | Very good: Korg's service manual with every part, and Korg's published figures, which ours meets. Two resistors are hard to read on the scan and were calculated |
 | [sosia.md](sosia.md) | Sósia | Eventide H949 | Good for behaviour: Eventide's owner's manual with ranges and curves. No schematic; how the de-glitch board decides is ours |
 | [nuvens.md](nuvens.md) | Nuvens | Mutable Instruments Clouds | Excellent: it runs the program of the real module, which its author published, bit for bit. Around it the author's drawing and the data sheet of the converter |

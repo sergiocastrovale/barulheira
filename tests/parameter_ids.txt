@@ -973,3 +973,9 @@ amp2_banco_quadruplo_bass_shift2
 amp2_banco_quadruplo_deep2
 amp2_banco_quadruplo_lead_bright2
 amp2_banco_quadruplo_equalizer2
+vaivem_on
+vaivem_sustain
+vaivem_record
+vaivem_volume
+vaivem_delay
+vaivem_sync

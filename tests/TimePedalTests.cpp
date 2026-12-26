@@ -10,6 +10,7 @@
 #include "NoteLength.h"
 #include "NuvensModule.h"
 #include "OrbitaCircuit.h"
+#include "VaivemCircuit.h"
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
 #include "TurbinaCircuit.h"
@@ -24,6 +25,7 @@ using barulheira::Espiral;
 using barulheira::Feitio;
 using barulheira::MicroLooper;
 using barulheira::OrbitaCircuit;
+using barulheira::VaivemCircuit;
 using barulheira::Phaser;
 using barulheira::Reverb;
 using barulheira::SaudadeCircuit;
@@ -1125,6 +1127,147 @@ void orbitaCircuit (double)
 }
 
 //==============================================================================
+const Subject vaivem { "vaivem",
+                       { { "sustain", 30.0f }, { "volume", 40.0f } },
+                       { { "sustain", 40.0f }, { "volume", 60.0f }, { "record", 100.0f } },
+                       {}, 20.0, 1, -100.0, 6.0 };
+
+/** Volts out per volt in between two times, in dB, for a tone that ends at stop. */
+double vaivemGain (const VaivemCircuit::Controls& c, double hz, double volts, double from, double to, double stop = 100.0)
+{
+    constexpr auto rate = 192000.0;
+    VaivemCircuit circuit;
+    circuit.holdSpeed();
+    circuit.prepare (rate, c);
+    std::complex<double> sum;
+    auto count = 0;
+
+    for (int i = 0; i < (int) (to * rate); ++i)
+    {
+        const auto phase = juce::MathConstants<double>::twoPi * hz * i / rate;
+        const auto out = leftOf (circuit.process (Pair (i < stop * rate ? volts * std::sin (phase) : 0.0)));
+
+        if (i >= from * rate)
+        {
+            sum += out * std::polar (1.0, -phase);
+            ++count;
+        }
+    }
+
+    return toDb (std::abs (sum) / count * 2.0 / volts);
+}
+
+void vaivemChecks (double rate)
+{
+    checksFor (vaivem, rate);
+
+    const auto echoAt = [rate] (const Settings& settings, double tempo)
+    {
+        Rig rig ("vaivem", rate, 2, 512, with ({ { "sustain", 0.0f }, { "volume", 100.0f } }, settings));
+        Song song;
+        song.tempo = tempo;
+        const auto start = tempo > 0.0 ? 2.5 : 0.5;         // the head has to slide there first
+        auto audio = quiet (rate, start + 0.9);
+        addBurst (audio, rate, start, 700.0, 0.02, 0.05f);
+        runInSong (rig, song, audio);
+        return 1000.0 * (centre (audio, rate, start + 0.045, start + 0.9) - start - 0.01) - 1000.0 * rig.plugin.getLatencySamples() / rate;
+    };
+
+    // The speed is never quite steady, so not to the millisecond.
+    for (const auto& [knob, milliseconds] : { std::tuple (0.0f, 60.0), { 50.0f, 330.0 }, { 100.0f, 600.0 } })
+        checkNear (echoAt ({ { "delay", knob } }, 0.0), milliseconds, 0.01 * milliseconds + 1.0, "echo of vaivem in ms, slider at " + juce::String (knob) + at (rate));
+
+    // In time with the song: the closest note that the slider can reach.
+    for (const auto& [knob, tempo, milliseconds] : { std::tuple (50.0f, 120.0, 375.0), { 100.0f, 90.0, 500.0 }, { 50.0f, 0.0, 330.0 } })
+        checkNear (echoAt ({ { "delay", knob }, { "sync", 1.0f } }, tempo), milliseconds, 0.01 * milliseconds + 1.0, "echo of vaivem in time, in ms at slider " + juce::String (knob) + " and " + juce::String (tempo) + " BPM" + at (rate));
+
+    // Echo Sustain: "Somewhere above 5 a run-away effect will start", says the lid. 5 is the middle.
+    const auto tail = [rate] (float sustain)
+    {
+        Rig rig ("vaivem", rate, 1, 512, { { "delay", 0.0f }, { "volume", 100.0f }, { "sustain", sustain } });
+        auto audio = quiet (rate, 8.0, 1);
+        addBurst (audio, rate, 0.1, 440.0, 0.05, 0.1f);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 4.0f, "vaivem stays inside its supply at sustain " + juce::String (sustain) + at (rate));
+        return energyDb (audio, rate, 7.0, 8.0);
+    };
+    check (tail (40.0f) < -90.0, "echoes of vaivem die away below 5" + at (rate));
+    within (tail (75.0f), -35.0, 6.0, "vaivem runs away above 5, level in dB" + at (rate));
+}
+
+void vaivemCircuit (double)
+{
+    constexpr auto rate = 192000.0;
+
+    // The slider at its shortest, and the tape without drift.
+    circuitAgainstSpice<VaivemCircuit> ("vaivem", { { "one",    { 0.0, 0.9, 1.0, 0.0 }, -70.0 }, { "repeats", { 0.4, 0.9, 0.6, 0.0 }, -50.0 }, { "direct", { 0.0, 0.9, 0.0, 0.0 }, -80.0 },
+                                                    { "loud",   { 0.2, 1.0, 0.7, 0.0 }, -65.0 }, { "quiet",  { 0.0, 0.9, 0.9, 0.0 }, -62.0 } }, 1,
+                                        [] (VaivemCircuit& c, const juce::String&) { c.holdSpeed(); });
+
+    // The preamp alone: about as loud as it came, and duller.
+    const VaivemCircuit::Controls direct { 0.0, 0.95, 0.0, 0.0 }, echo { 0.0, 0.95, 1.0, 0.0 };
+    const auto middle = vaivemGain (direct, 1000.0, 0.01, 0.2, 0.3), high = vaivemGain (direct, 5000.0, 0.01, 0.2, 0.3);
+    const auto echoes = vaivemGain (echo, 1000.0, 0.1095, 0.41, 0.45, 0.40);
+    std::cout << "vaivem: direct " << middle << " dB, at 5 kHz " << high << " dB, echoes " << echoes << " dB" << std::endl;
+    checkNear (middle, -0.3, 0.5, "vaivem: dB of the preamp at 1 kHz");
+    checkNear (high, -3.9, 0.7, "vaivem: dB of the preamp at 5 kHz");
+    checkNear (echoes, 16.0, 1.5, "vaivem: dB of the echo at 1 kHz");
+
+    // A head that slides towards the place where the tape is read runs after the tape, and writes a higher note, which is heard once it gets there.
+    VaivemCircuit moving;
+    moving.holdSpeed();
+    moving.prepare (rate, { 0.0, 0.95, 1.0, 1.0 });
+    const auto pitch = [&] (double seconds)
+    {
+        auto crossings = 0;
+        auto before = 0.0;
+        for (int i = 0; i < (int) (seconds * rate); ++i)
+        {
+            const auto out = leftOf (moving.process (Pair (0.05 * std::sin (juce::MathConstants<double>::twoPi * 500.0 * i / rate))));
+            crossings += before < 0.0 && out >= 0.0;
+            before = out;
+        }
+        return crossings / seconds;
+    };
+    pitch (1.0);
+    checkNear (pitch (0.2), 500.0, 6.0, "vaivem: Hz while the slider rests");
+    moving.setControls ({ 0.0, 0.95, 1.0, 0.0 });
+    auto highest = 0.0;
+    for (int i = 0; i < 20; ++i)
+        highest = juce::jmax (highest, pitch (0.04));
+    std::cout << "vaivem: up to " << highest << " Hz while the slider moves" << std::endl;
+    check (highest > 600.0, "vaivem: the pitch bends up when the slider goes to shorter echoes, Hz " + juce::String (highest));
+    pitch (0.5);
+    checkNear (pitch (0.2), 500.0, 6.0, "vaivem: Hz after the slider has moved");
+
+    // The motor never runs quite steadily.
+    VaivemCircuit machine;
+    machine.prepare (rate, echo);
+    auto low = 1.0, fast = 0.0;
+    for (int i = 0; i < (int) (10.0 * rate); ++i)
+    {
+        machine.process (Pair (0.0));
+        low = juce::jmin (low, machine.getSpeed());
+        fast = juce::jmax (fast, machine.getSpeed());
+    }
+    const auto drift = 100.0 * (fast - low) / (fast + low);
+    std::cout << "vaivem: speed off by " << drift << " %" << std::endl;
+    check (drift > 0.2 && drift < 0.9, "vaivem: speed of the tape off by " + juce::String (drift, 2) + " %");
+
+    // Everything between the harmonics of the echo is folded back. The louder tone clips the recording amplifier hard.
+    for (const auto& [volts, limit] : { std::pair (0.1, -75.0), { 0.25, -55.0 } })
+    {
+        VaivemCircuit held;
+        held.holdSpeed();
+        held.prepare (rate, echo);
+        harmonicsOf (held, 451, volts, 1);
+        const auto levels = harmonicsOf (held, 451, volts, 1);
+        std::cout << "aliasing of vaivem at " << volts << " V: " << levels.back() - levels.front() << " dB" << std::endl;
+        check (levels.back() - levels.front() < limit, "vaivem: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+    }
+}
+
+//==============================================================================
 /** Reverb time in one octave: seconds for 60 dB, from the first 25 dB after the sound stops. */
 double decayTime (double rate, const Settings& changes, double hz, double expected)
 {
@@ -1609,6 +1752,7 @@ std::vector<TestGroup> timePedalTests()
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
              { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
+             { "Vaivem", rates, vaivemChecks }, { "Vaivem circuit", {}, vaivemCircuit },
              { "Beira", rates, beiraChecks }, { "Beira circuit", {}, beiraCircuit },
              { "Sosia", rates, sosiaChecks }, { "Sosia numbers", {}, sosiaNumbers },
              { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
@@ -1619,6 +1763,7 @@ std::vector<TestGroup> timePedalTests()
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
              { "Orbita cost", {}, [] (double) { cost (orbita); } },
+             { "Vaivem cost", {}, [] (double) { cost (vaivem); } },
              { "Beira cost", {}, [] (double) { cost ("beira", { { "", with (beira.typical, { { "intensity", 50.0f } }) } }, beira.costLimit); } },
              { "Sosia cost", {}, [] (double) { cost ("sosia", { { "", sosiaDoing (7, 40.0f) }, { " with two readers", sosiaDoing (4, 86.0f, { { "soft", 1.0f } }) }, { " an octave up", sosiaDoing (4, 100.0f) } }, sosia.costLimit); } },
              { "Nuvens cost", {}, [] (double) { cost ("nuvens", { { " with many grains", with (echoing, { { "density", 100.0f }, { "texture", 100.0f }, { "pitch", 90.0f } }) },

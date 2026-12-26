@@ -29,6 +29,7 @@ barulheira_add_test("Turbina" 44100 48000 96000 192000)
 barulheira_add_test("Espiral" 44100 48000 96000 192000)
 barulheira_add_test("Saudade" 44100 48000 96000 192000)
 barulheira_add_test("Orbita" 44100 48000 96000 192000)
+barulheira_add_test("Vaivem" 44100 48000 96000 192000)
 barulheira_add_test("Beira" 44100 48000 96000 192000)
 barulheira_add_test("Sosia" 44100 48000 96000 192000)
 barulheira_add_test("Nuvens" 44100 48000 96000 192000)
@@ -65,14 +66,14 @@ barulheira_add_test("Drums"  44100 48000 96000 192000)
 barulheira_add_test("Hands on pedals" 44100 48000 96000)
 barulheira_add_test("Hands on amps" 44100 48000 96000)
 
-foreach(group "Broken effects" "Threads" "Convolver" "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Bisturi circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Orbita circuit" "Beira circuit" "Nuvens circuit" "Espiral numbers" "Sosia numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
+foreach(group "Broken effects" "Threads" "Convolver" "Patterns" "Fast circuits" "Pelo circuit" "Abismo circuit" "Crista circuit" "Dezena circuit" "Bisturi circuit" "Quimera circuit" "Fado circuit" "Ferrugem circuit" "Bruto circuit" "Enxame circuit" "Turbina circuit" "Saudade circuit" "Orbita circuit" "Vaivem circuit" "Beira circuit" "Nuvens circuit" "Espiral numbers" "Sosia numbers" "Tubes" "Springs" "Tremolos" "Two speakers" "Amp changes"
               "Plugin" "Sound files" "Takes" "Drum grooves" "Presets" "Old projects" "History" "Scenes" "MIDI" "Preset levels" "Preset levels Clean" "Preset levels Dirty" "Preset levels Rhythm" "Preset levels Heavy" "Preset levels Lead"
               "Preset levels Ambient" "Preset levels Weird" "Preset levels Classic" "Preset levels Bass" "Preset levels Pedals Only" "Editor")
     add_test(NAME "${group}" COMMAND BarulheiraTests "${group}")
 endforeach()
 
 # Speed can only be measured while nothing else is running.
-foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Bisturi" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Orbita" "Beira" "Sosia" "Nuvens" "Neblina" "Feitio" ${classic_pedals} "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Marechal1959" "MarechalTres" "FendaBaixista" "FendaTweed" "FendaLuxo" "BancoDuplo" "BancoQuadruplo" "Altivo103" "Laranja120" "AmparoB15" "AmparoSVT" "Amps" "Board" "Transpose" "Studio" "Drums")
+foreach(group "Aperto" "Pelo" "Abismo" "Crista" "Dezena" "Bisturi" "Quimera" "Fado" "Ferrugem" "Bruto" "Enxame" "Turbina" "Espiral" "Saudade" "Orbita" "Vaivem" "Beira" "Sosia" "Nuvens" "Neblina" "Feitio" ${classic_pedals} "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Marechal1959" "MarechalTres" "FendaBaixista" "FendaTweed" "FendaLuxo" "BancoDuplo" "BancoQuadruplo" "Altivo103" "Laranja120" "AmparoB15" "AmparoSVT" "Amps" "Board" "Transpose" "Studio" "Drums")
     add_test(NAME "${group} cost" COMMAND BarulheiraTests "${group} cost")
     set_tests_properties("${group} cost" PROPERTIES RUN_SERIAL ON)
 endforeach()
