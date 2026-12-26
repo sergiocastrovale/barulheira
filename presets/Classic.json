@@ -24,6 +24,9 @@
           "values": { "grito_on": 1, "grito_drive": 15, "grito_tone": 60, "grito_level": 85, "amp1_helena_5150_3_channel": 2, "amp1_helena_5150_3_gain3": 55, "amp1_helena_5150_3_low3": 60, "amp1_helena_5150_3_middle3": 55, "amp1_helena_5150_3_high3": 65, "amp1_helena_5150_3_presence3": 60, "amp1_helena_5150_3_volume3": 30, "amp1_position": 32, "amp1_lowcut": 75, "gate_on": 1, "gate": -50, "doubler_on": 1, "doubler": 14, "output": 2.5 } },
         { "name": "Cyclone of Ghosts", "genre": "Morty Freeman, Corrode in Peace, 1990", "board": "amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "v30_4x12" }],
-          "values": { "amp1_marechal_800_2203_gain": 95, "amp1_marechal_800_2203_master": 50, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 70, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 45, "amp1_position": 40, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": -1 } }
+          "values": { "amp1_marechal_800_2203_gain": 95, "amp1_marechal_800_2203_master": 50, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 70, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 45, "amp1_position": 40, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": -1 } },
+        { "name": "Sensible Stare", "genre": "Frode Thorndal, Zilch, 2002", "board": "amps",
+          "amps": [{ "amp": "banco_duplo", "cab": "v30_4x12" }],
+          "values": { "amp1_banco_duplo_red_gain": 62, "amp1_banco_duplo_red_bass": 36, "amp1_banco_duplo_red_mid": 65, "amp1_banco_duplo_red_treble": 66, "amp1_banco_duplo_red_presence": 62, "amp1_banco_duplo_red_master": 40, "amp1_banco_duplo_rectifier": 1, "amp1_position": 35, "amp1_lowcut": 85, "gate_on": 1, "gate": -44, "doubler_on": 1, "doubler": 13 } }
     ]
 }

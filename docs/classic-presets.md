@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**8 of 52 are built.**
+**9 of 52 are built.**
 
 ## How to read it
 
@@ -53,7 +53,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 35 | Overture of Ruin | Dale Mustang, Countdown to Erosion, 1992 | Community | Waits for gear |
 | 36 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | Press | Can be built with substitutes |
 | 37 | Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | Engineer | Can be built with substitutes |
-| 38 | Sensible Stare | Frode Thorndal, Zilch, 2002 | Artist, in general | Can be built now |
+| 38 | Sensible Stare | Frode Thorndal, Zilch, 2002 | Artist, in general | Built |
 | 39 | Living on a Wish | Ritchie Sambuca, Slick If Damp, 1986 | Artist | Can be built with substitutes |
 | 40 | Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | None | Can be built now |
 | 41 | Switch On Honey | Max Bellamo, Source of Balance, 2001 | Press | Waits for gear |
@@ -143,6 +143,15 @@ Morty Freeman, Corrode in Peace, 1990. Proof: Artist.
 - **Settings:** Ours.
 - **What differs:** The player names several Marshalls without their models, and a Crate cabinet.
 
+### 38. Sensible Stare
+
+Frode Thorndal, Zilch, 2002. Proof: Artist, in general.
+
+- **On the record:** Guitar → Mesa/Boogie Dual Rectifier. Both guitarists say they use these in the studio.
+- **In the preset:** [Banco Duplo](amps/banco_duplo.md) on its red channel with silicon diodes, [4x12 V30](cabs/v30_4x12.md), a gate that closes fast, the doubler for the two rhythm guitars.
+- **Settings:** Ours.
+- **What differs:** The guitars were tuned below those with six strings. Transpose at -5 or lower comes near, or play a seven-string.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -178,7 +187,6 @@ What was on the record. Microphones only where somebody names them.
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
 | 36 | Done With Weeping | Les Paul Custom (EMG) → Boss SD-1 → Boss CH-1, in stereo → two Marshall JCM800 2203 with 6550 tubes → 4x12 G12T-75. |  | Boss SD-1; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); 4x12 Celestion G12T-75 (Marshall 1960) |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
-| 38 | Sensible Stare | Guitar → Mesa/Boogie Dual Rectifier. Both guitarists say they use these in the studio. |  | Nothing for sure |
 | 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box. Perhaps: Boss SD-1; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 40 | Hang On to Hope | Not known. The list names a Soldano SLO-100 and a Twin Reverb in stereo, with a Tube Screamer, a Dyna Comp and a Boss DD-2. |  | Nothing for sure. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Marshall JCM2000 DSL100 |

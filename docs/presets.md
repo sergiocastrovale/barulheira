@@ -285,6 +285,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Neblina](pedals/neblina.md) |
 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Grito](pedals/grito.md) |
 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
+| Sensible Stare | Frode Thorndal, Zilch, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
 
 ## Bass
 
