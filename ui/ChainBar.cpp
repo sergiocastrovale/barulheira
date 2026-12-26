@@ -36,14 +36,14 @@ void remove (Plugin& plugin, const juce::String& id)
 }
 }
 
-void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& target, bool inTheRow)
+juce::PopupMenu createPedalMenu (Plugin& plugin, const juce::String& id, bool inTheRow)
 {
     auto order = plugin.getBoard().getOrder();
     const auto at = order.indexOf (slotOf (id) >= 0 ? juce::String (AmpRig::id) : id);
     auto* power = plugin.params.getParameter (id + "_on");
 
     if (at < 0 || power == nullptr)
-        return;
+        return {};
 
     const auto move = [&plugin, order, at] (int direction)
     {
@@ -53,18 +53,17 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
     };
 
     juce::PopupMenu menu;
-    menu.setLookAndFeel (&target.getLookAndFeel());
     menu.addItem (power->getValue() > 0.5f ? "Switch off" : "Switch on", [power]
     {
         turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
     });
     addMidiItems (menu, plugin, MidiControl::parameterTarget (id + "_on"));
 
-    if (auto* pedal = plugin.getBoard().find (id))
+    const auto addChoices = [&plugin, &menu] (const PedalLayout& layout, const juce::String& prefix)
     {
-        for (const auto& choice : pedal->createLayout().choices)
+        for (const auto& choice : layout.choices)
         {
-            auto& parameter = *dynamic_cast<juce::AudioParameterChoice*> (plugin.params.getParameter (id + "_" + choice.control));
+            auto& parameter = *dynamic_cast<juce::AudioParameterChoice*> (plugin.params.getParameter (prefix + "_" + choice.control));
             juce::PopupMenu names;
 
             for (int i = 0; i < parameter.choices.size(); ++i)
@@ -72,7 +71,13 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
 
             menu.addSubMenu (choice.title, names);
         }
-    }
+    };
+
+    if (auto* pedal = plugin.getBoard().find (id))
+        addChoices (pedal->createLayout(), id);
+    else if (const auto slot = slotOf (id); slot >= 0)
+        if (const auto* amp = findAmpType (plugin.getAmps().get()[(size_t) slot].amp))
+            addChoices (amp->createLayout(), id + "_" + amp->id);
 
     if (inTheRow)
     {
@@ -82,6 +87,13 @@ void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& tar
 
     menu.addSeparator();
     menu.addItem (slotOf (id) >= 0 ? "Remove amp" : "Remove from board", [&plugin, id] { remove (plugin, id); });
+    return menu;
+}
+
+void showPedalMenu (Plugin& plugin, const juce::String& id, juce::Component& target, bool inTheRow)
+{
+    auto menu = createPedalMenu (plugin, id, inTheRow);
+    menu.setLookAndFeel (&target.getLookAndFeel());
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (target).withMousePosition().withDeletionCheck (target));
 }
 

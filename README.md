@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[30 pedals](#pedals), [20 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[254 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[30 pedals](#pedals), [21 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[257 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -114,6 +114,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150 | Dense, percussive metal rhythm |
 | **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III | Three complete channels, from clean to very high gain |
 | **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ | Fluid leads and tight metal, with a five-band equalizer |
+| **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
 | **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star | Big American clean, a warm drive channel, spring reverb |
 | **[Feiticeiro 002](docs/amps/feiticeiro_002.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 | Tight hot-rodded high gain and a clean channel |
@@ -160,7 +161,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 254 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 257 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

@@ -305,8 +305,21 @@ def frame_line(box, radius, width, gaps=()):
     return found
 
 
+def arch(text, font, size, x, y, radius, mat, gap, z):
+    """Letters that stand on a circle around this point, centred at its top."""
+    made = [write(c, font, size, x, y, mat, z=z) for c in text]
+    bpy.context.view_layer.update()
+    wide = [ob.dimensions.x for ob in made]
+    along = -(sum(wide) + gap * (len(made) - 1)) / 2
+    for ob, w in zip(made, wide):
+        a = (along + w / 2) / radius
+        ob.location.x, ob.location.y, ob.rotation_euler.z = x + radius * math.sin(a), y + radius * math.cos(a), -a
+        along += w + gap
+
+
 def prints(p, spec, m, fonts):
-    """Printed lines: "lines" are [x1, y1, x2, y2, width], "frames" boxes with round corners, "words" text."""
+    """Printed lines: "lines" are [x1, y1, x2, y2, width], "frames" boxes with round corners, "words" text. A word with an "arc" bends
+    around the point given for it, with that radius."""
     mat, z = paint(p["color"], 0.45) if "color" in p else m["print"], p.get("z", 0.004)
     for f in p.get("frames", []):
         flat("Frame", mat, frame_line(f["box"], f.get("radius", 0.2), f.get("width", 0.05), f.get("gaps", ())), z)
@@ -316,7 +329,11 @@ def prints(p, spec, m, fonts):
         text, x, y, size = w[:4]
         more = w[4] if len(w) > 4 else {}
         color = paint(more["color"], 0.45) if "color" in more else mat
-        ob = write(text, fonts[more.get("font", p.get("font", "narrow"))], size, x, y, color, more.get("spacing", 1.02), more.get("align", "CENTER"), TOP + z + 0.001)
+        font = fonts[more.get("font", p.get("font", "narrow"))]
+        if "arc" in more:
+            arch(text, font, size, x, y, more["arc"], color, more.get("gap", 0.12 * size), TOP + z + 0.001)
+            continue
+        ob = write(text, font, size, x, y, color, more.get("spacing", 1.02), more.get("align", "CENTER"), TOP + z + 0.001)
         ob.scale.x = more.get("stretch", 1.0)
         ob.data.shear, ob.data.offset = more.get("slant", 0.0), more.get("bold", 0.0)
         ob.rotation_euler.z = math.radians(more.get("turn", 0.0))
@@ -387,6 +404,46 @@ def vent(p, spec, m, fonts):
         block("Bar", bar, (x - 0.10, y1 + 0.2, x + 0.10, y2 - 0.2), TOP + z + 0.05, TOP + z + 0.165, 0.01, 0.03)
 
 
+def tread(p, spec, m, fonts):
+    """Polished steel plate with raised diamonds, whose rows lean to the right and to the left by turns. Its edges cut them."""
+    left, bottom, right, top = p["box"]
+    z, (long, wide), (across, down), lean = TOP + p.get("z", 0.0), p.get("size", (0.68, 0.19)), p.get("pitch", (1.66, 0.80)), math.radians(p.get("lean", 46))
+    panel({"finish": "mirror", **p}, spec, m, fonts)
+    steel = paint(p.get("diamonds", (0.62, 0.62, 0.66)), p.get("shine", 0.17), 1.0)
+    outline = [(u, (1 - abs(u)) ** 0.85 * (1 + 0.5 * abs(u))) for u in np.linspace(-1, 1, 17)]
+    outline += [(-u, -v) for u, v in outline[1:-1]]
+
+    def ring_of(x, y, turn, k, j):
+        c, s = math.cos(turn), math.sin(turn)
+        places = [(x + k * long * u * c - j * wide * v * s, y + k * long * u * s + j * wide * v * c) for u, v in outline]
+        return [(min(max(a, left), right), min(max(b, bottom), top)) for a, b in places]
+
+    for row in range(math.ceil((top - bottom) / down) + 2):
+        y, turn = bottom + p.get("from", 0.2) + (row - 0.5) * down, lean if row % 2 else -lean
+        for column in range(math.ceil((right - left) / across) + 2):
+            x = left + (column - 0.5 * (row % 2) + 0.25) * across
+            if left - 0.3 < x < right + 0.3 and bottom - 0.3 < y < top + 0.3:
+                loft("Diamond", steel, [(ring_of(x, y, turn, 1.0, 1.0), z - 0.01), (ring_of(x, y, turn, 0.97, 0.72), z + 0.040), (ring_of(x, y, turn, 0.88, 0.10), z + 0.095)], smooth=50)
+
+
+def cap(p, spec, m, fonts):
+    """A round knob that nobody can turn here. at: its middle."""
+    r, h = p["r"], p["high"]
+    dome = [(math.cos(math.radians(a)) ** 0.7 * r * 0.96, h - 0.5 * r + 0.5 * r * math.sin(math.radians(a))) for a in range(0, 91, 6)]
+    disc("Cap", [(r, 0.02), (r, 0.12), (0.96 * r, 0.16)] + dome, finish(p, m), scene.empty("Dead knob", (*p["at"], TOP)), segments=128)
+
+
+def slots(p, spec, m, fonts):
+    """A metal plate with groups of upright slots: [from, to, how many]."""
+    panel({"finish": "brushed", **p}, spec, m, fonts)
+    low, high = p["reach"]
+    for first, last, count in p["groups"]:
+        step = (last - first) / (count - 1)
+        shapes = [ring(around(first + i * step, (low + high) / 2, p["wide"], high - low), [p["wide"] / 2] * 4, steps=8) for i in range(count)]
+        flat("Lit", paint((0.42, 0.42, 0.43), 0.30, 1.0), [[(x + 0.02, y - 0.02) for x, y in s] for s in shapes], p.get("z", 0.0) + 0.002)
+        flat("Slots", m["hole"], shapes, p.get("z", 0.0) + 0.004)
+
+
 def handle(p, spec, m, fonts):
     """A rubber handle with a pattern of diamonds between two smooth ends, on chrome posts."""
     root = scene.empty("Handle", (p["x"], p["y"], TOP + p["z"]))
@@ -420,7 +477,7 @@ def handle(p, spec, m, fonts):
     root.rotation_euler.z = math.radians(p.get("turn", 0.0))
 
 
-PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, handle)}
+PARTS = {f.__name__: f for f in (mesh, tubes, cloth, panel, board, piping, prints, letters, plate, oval, screws, vent, tread, slots, cap, handle)}
 
 
 # ---------------------------------------------------------------- corners of the box
@@ -506,6 +563,53 @@ def make_silver_knob(m, x, y, r, turn=0.5):
     return root
 
 
+def reflecting(name, stops, still, scale, bend=0.0):
+    """Polished metal and what it mirrors, from the bottom of the picture to its top. It stays in place while the knob turns.
+    stops: (place from 0 to 1, colour). scale: height of the whole, in cm. bend: how much the bands follow the round edge."""
+    mat, tree, shader = material(name, Metallic=0.55, Roughness=0.12, Specular_IOR_Level=0.5)
+    coords, split, square, scaled, add = (tree.nodes.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeMath", "ShaderNodeMath", "ShaderNodeMath"))
+    coords.object = still
+    square.operation, scaled.operation, add.operation = "POWER", "MULTIPLY_ADD", "MULTIPLY_ADD"
+    square.inputs[1].default_value = 2.0
+    scaled.inputs[1].default_value, scaled.inputs[2].default_value = 1.0 / scale, 0.5
+    add.inputs[1].default_value = bend / scale ** 2
+    ramp = tree.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "B_SPLINE"
+    elements = ramp.color_ramp.elements
+    for i, (place, color) in enumerate(stops):
+        element = elements[0] if i == 0 else elements[-1] if i == len(stops) - 1 else elements.new(place)
+        element.position, element.color = place, rgba(color)
+    link = tree.links.new
+    link(coords.outputs["Object"], split.inputs[0])
+    link(split.outputs["Y"], scaled.inputs[0])
+    link(split.outputs["X"], square.inputs[0])
+    link(square.outputs[0], add.inputs[0])
+    link(scaled.outputs[0], add.inputs[2])
+    link(add.outputs[0], ramp.inputs["Fac"])
+    link(ramp.outputs["Color"], shader.inputs["Base Color"])
+    return mat
+
+
+def make_knurled_knob(m, x, y, r, turn=0.5):
+    """Chrome: a wall with crossed grooves, a round shoulder and a flat polished top. The hole of its screw shows where it stands."""
+    root, still, top, rows = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 1.20, 12
+    wall = [((1.0 - 0.065 * k / (rows - 1)) * r, 0.05 + 0.85 * k / (rows - 1)) for k in range(rows)]
+    disc("Wall", wall + [(0.90 * r, 0.93)], m["nickel"], root, shape=lambda a, i: 1.0 - (0.045 * abs(math.sin(30 * a + math.pi / 2 * (i % 2))) if i < rows else 0.0), segments=720)
+    grey, warm = lambda v: (v, v, 1.05 * v), lambda v: (v, 0.88 * v, 0.78 * v)
+    shoulder = reflecting("Shoulder", [(0.0, grey(0.75)), (0.10, grey(0.62)), (0.20, grey(0.13)), (0.40, grey(0.20)), (0.60, grey(0.52)), (0.76, grey(0.95)), (0.86, grey(0.90)), (0.93, grey(0.16)), (1.0, grey(0.34))], still, 1.9 * r, 0.55)
+    cap = reflecting("Cap", [(0.0, warm(0.42)), (0.20, warm(0.26)), (0.36, warm(0.012)), (0.52, warm(0.20)), (0.66, warm(0.015)), (0.82, warm(0.09)), (1.0, grey(0.01))], still, 1.2 * r, -0.15)
+    round_ = [((0.60 + 0.345 * math.cos(math.radians(a))) * r, top - 0.30 + 0.30 * math.sin(math.radians(a))) for a in range(0, 86, 5)]
+    disc("Shoulder", [(0.93 * r, top - 0.36)] + round_, shoulder, root, segments=192)
+    disc("Rim", [(0.632 * r, top - 0.002), (0.615 * r, top + 0.006), (0.595 * r, top - 0.004)], paint((0.06, 0.06, 0.07), 0.2, 0.8), root, segments=192)
+    disc("Cap", [(0.605 * r, top - 0.001), (0.40 * r, top + 0.010), (0.0, top + 0.016)], cap, root, segments=192)
+    ball = [(0.12 * r * math.cos(math.radians(a)), 0.12 * r * math.sin(math.radians(a))) for a in range(-80, 81, 10)] + [(0.0, 0.12 * r)]
+    rim = disc("Screw rim", [(0.155 * r * c / 0.12, h) for c, h in ((0.12, -0.02), (0.12, 0.004), (0.09, 0.012), (0.075, 0.0))], m["chrome"], root, 0.0, 0.80 * r)
+    hole = disc("Hole", ball, m["hole"], root, 0.0, 0.80 * r)
+    rim.location.z, hole.location.z = top - 0.055, top - 0.085
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
 def make_knob(m, style, x, y, r, fonts, turn=0.5):
     if style in ("gold", "silver"):
         return heads.make_capped_knob(m, x, y, r, {"gold": (0.92, 0.64, 0.28), "silver": (0.80, 0.79, 0.76)}[style], turn)
@@ -519,7 +623,7 @@ def make_knob(m, style, x, y, r, fonts, turn=0.5):
         return boxes.KNOBS[style](m, x, y, r, turn=turn)
     if style in classics.KNOBS:
         return classics.KNOBS[style](m, x, y, r, turn)
-    return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob}[style](m, x, y, r, turn)
+    return {"round": make_round_knob, "metal": make_metal_knob, "midget": make_silver_knob, "knurled": make_knurled_knob}[style](m, x, y, r, turn)
 
 
 # ---------------------------------------------------------------- switches and lights
@@ -547,9 +651,9 @@ def make_led(m, x, y, r, on, color, bare=False):
     return root
 
 
-def make_gem(m, x, y, r, on, color):
+def make_gem(m, x, y, r, on, color, socket):
     """The jewel of heads.py in another colour."""
-    root = heads.make_jewel(m, x, y, r, False)
+    root = heads.make_jewel({**m, "nickel": socket}, x, y, r, False)
     lens = next(ob for ob in scene.tree_of(root) if ob.name.startswith("Lens"))
     lens.data.materials.clear()
     lens.data.materials.append(heads.lit_jewel(r, color) if on else paint([0.20 * c for c in color], 0.10, 0.0, 1.0))
@@ -589,7 +693,7 @@ def make_switch(m, s, on, fonts):
     if kind == "led":
         return [make_led(m, x, y, s["r"], on, color, s.get("bare", False))]
     if kind == "gem":
-        return [make_gem(m, x, y, s["r"], on, color)]
+        return [make_gem(m, x, y, s["r"], on, color, m[s.get("socket", "nickel")])]
     if kind == "key":
         roots = [make_key(m, x, y, on, s["cap"], *s["size"])]
         return roots + ([make_led(m, *s["led"], on, color)] if "led" in s else [])

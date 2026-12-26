@@ -3,6 +3,7 @@
 #include "CircuitTesting.h"
 
 #include "amps/banco_2c/Banco2CCircuit.h"
+#include "amps/banco_duplo/BancoDuploCircuit.h"
 #include "amps/banco_estrelado/BancoEstreladoCircuit.h"
 #include "amps/bom_silva/BomSilvaCircuit.h"
 #include "amps/ervilha_5150/Ervilha5150Circuit.h"
@@ -512,6 +513,26 @@ void fendaLuxoCircuit (double)
                                     { "full",   vibrato (1.0, 1.0, 1.0, C::vibrato1, all), -27.0 } }, 1);
 }
 
+void bancoDuploCircuit (double)
+{
+    using C = BancoDuploCircuit;
+    static constexpr C::Channel half { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5 };
+    const auto orange = [] (const C::Channel& knobs, bool clean) { return C::Controls { knobs, half, false, clean, C::normal, false, nullptr }; };
+    const auto red = [] (const C::Channel& knobs, C::Style style, bool silicon) { return C::Controls { half, knobs, true, false, style, silicon, nullptr }; };
+    C amp;
+    amp.prepare (C::wantedRate, red (half, C::normal, true));
+    restsAt ("BancoDuplo with diodes", amp.getRest(), { 460.0, 454.0, 422.0, 406.0, 402.0 }, 26.0);         // those of the drawing
+    amp.prepare (C::wantedRate, red (half, C::normal, false));
+    restsAt ("BancoDuplo with rectifier tubes", amp.getRest(), { 432.0, 426.0, 396.0, 377.0, 377.0 }, 18.0);
+    const auto playing = [&] (bool silicon) { return [&orange, silicon] (Load r) { auto c = orange ({ 0.5, 0.5, 0.5, 0.5, 0.5, 1.0 }, true); c.silicon = silicon; c.speaker = r; return c; }; };
+    power<C> ("BancoDuplo with diodes", playing (true), 100.0, { 90.0, 125.0 }, 150.0);
+    power<C> ("BancoDuplo with rectifier tubes", playing (false), 100.0, { 65.0, 100.0 }, 120.0);
+    circuitAgainstSpice<C> ("banco_duplo", { { "clean",   orange ({ 0.6, 0.5, 0.5, 0.5, 0.5, 0.4 }, true), -42.0 },
+                                     { "vintage", orange ({ 0.7, 0.6, 0.7, 0.4, 0.8, 0.6 }, false), -30.0 },
+                                     { "modern",  red ({ 0.6, 0.5, 0.3, 0.5, 0.5, 0.4 }, C::normal, true), -37.0 },
+                                     { "full",    red ({ 1.0, 0.7, 0.8, 0.6, 0.9, 1.0 }, C::redToVintage, false), -25.0 } }, 1);
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -765,7 +786,12 @@ const std::vector<AmpTest>& ampsToTest()
         { "FendaLuxo", fendaLuxoCircuit,
           { "amp1_fenda_luxo", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
             { { 440.0, -75.0 }, { 1318.5, -55.0 }, { 2637.0, -36.0 } }, 25.0, 1, -60.0, 5.0 },
-          { { "volume", 70.0f }, { "normal_volume", 70.0f }, { "reverb", 0.0f } }, { { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f } } } };
+          { { "volume", 70.0f }, { "normal_volume", 70.0f }, { "reverb", 0.0f } }, { { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f } } },
+        { "BancoDuplo", bancoDuploCircuit,
+          { "amp1_banco_duplo", {}, { { "orange_gain", 100.0f }, { "orange_treble", 100.0f }, { "orange_mid", 100.0f }, { "orange_bass", 100.0f }, { "orange_presence", 100.0f }, { "orange_master", 100.0f },
+                                      { "red_gain", 100.0f }, { "red_treble", 100.0f }, { "red_mid", 100.0f }, { "red_bass", 100.0f }, { "red_presence", 100.0f }, { "red_master", 100.0f } },
+            { { 440.0, -34.5 }, { 1318.5, -28.5 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "red_gain", 70.0f } }, { { "red", 0.0f }, { "clean", 1.0f, { { "red", 0.0f } } }, { "style", 2.0f }, { "style", 1.0f, { { "red", 0.0f } } }, { "rectifier", 1.0f } } } };
     return tests;
 }
 
@@ -791,6 +817,10 @@ void directions (const AmpTest& t)
         { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
         { "SemIgual30",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },
                         { "more", "volume2", 300, 0, { { "first", 0.0f } } }, { "more bass", "tone", 100, 3000, { { "first", 0.0f } } } } },
+        { "BancoDuplo",     { { "more", "red_gain", 300, 0 }, { "more", "red_master", 300, 0 }, { "more bass", "red_bass", 100, 700 }, { "more middle", "red_mid", 700, 100 }, { "more treble", "red_treble", 3000, 300 },
+                        { "more treble", "red_presence", 3000, 300 }, { "more", "orange_gain", 300, 0, { { "red", 0.0f } } }, { "more", "orange_master", 300, 0, { { "red", 0.0f } } },
+                        { "more bass", "orange_bass", 100, 700, { { "red", 0.0f } } }, { "more middle", "orange_mid", 700, 100, { { "red", 0.0f } } }, { "more treble", "orange_treble", 3000, 300, { { "red", 0.0f } } },
+                        { "more treble", "orange_presence", 3000, 300, { { "red", 0.0f } } } } },
         { "Solnado100",     { { "more", "overdrive", 300, 0 }, { "more", "overdrive_master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 },
                         { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 }, { "more", "normal", 300, 0, { { "lead", 0.0f } } },
                         { "more", "normal_master", 300, 0, { { "lead", 0.0f } } } } },

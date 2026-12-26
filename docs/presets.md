@@ -133,6 +133,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Tweed On Ten | 1978 heartland rock | [Fenda Baixista](amps/fenda_baixista.md) |  |
 | Three Knobs Is Plenty | 1972 roots rock | [Fenda Tweed](amps/fenda_tweed.md) |  |
 | The Dry Channel | 1994 indie rock | [Fenda Luxo](amps/fenda_luxo.md) |  |
+| Both Tubes Glowing | 1995 alternative rock | [Banco Duplo](amps/banco_duplo.md) |  |
 
 ## Heavy
 
@@ -171,6 +172,8 @@ Names must be there only once. A name cannot change after a release, because pro
 | Six Strings Play Seven | djent | [Ervilha 5150](amps/ervilha_5150.md) | Transpose -5, [Crista](pedals/crista.md) |
 | Tightened Screws | metal | [Ervilha 5150](amps/ervilha_5150.md) | [Grito](pedals/grito.md) |
 | Left Hand Saw | Swedish death metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Serra](pedals/serra.md) |
+| Detuned In Denim | 1998 nu metal | [Banco Duplo](amps/banco_duplo.md) | Transpose -4 |
+| Diamond Plate | 2001 modern metal | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md) |
 
 ## Lead
 

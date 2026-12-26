@@ -6,6 +6,7 @@ namespace barulheira
 {
 /** The actions of a right-click on a pedal: its picture on the board, or its icon in the row, which also offers to move it.
     For an amp the ID is that of its slot. */
+juce::PopupMenu createPedalMenu (Plugin&, const juce::String& id, bool inTheRow);
 void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bool inTheRow);
 
 /** The whole signal path as a row of icons, the same on every page, and the only place to change the order.

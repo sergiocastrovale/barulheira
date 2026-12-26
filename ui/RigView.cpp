@@ -1,5 +1,6 @@
 #include "RigView.h"
 #include "CabPictures.h"
+#include "ChainBar.h"
 #include "UiAssets.h"
 
 namespace barulheira
@@ -384,6 +385,7 @@ void RigView::update()
             const auto box = layout.body();
             slot.amp = std::make_unique<PedalView> (plugin.params, AmpRig::slotID (i) + "_" + id, layout, AmpRig::slotID (i) + "_on",
                                                     juce::jmin (ampWidth / box.getWidth(), ampHeight / box.getHeight()));
+            slot.amp->addMouseListener (this, false);
             stage.addChildComponent (*slot.amp);
         }
     }
@@ -735,11 +737,20 @@ void RigView::paintCab (juce::Graphics& g, int slot) const
 //==============================================================================
 void RigView::mouseMove (const juce::MouseEvent& e)
 {
-    setMouseCursor (emptySlotAt (e.position) >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+    setMouseCursor (emptySlotAt (e.getEventRelativeTo (this).position) >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
 }
 
 void RigView::mouseDown (const juce::MouseEvent& e)
 {
+    if (auto* view = dynamic_cast<PedalView*> (e.eventComponent))
+    {
+        for (int i = 0; i < AmpRig::slots; ++i)
+            if (e.mods.isPopupMenu() && getAmp (i) == view)
+                showPedalMenu (plugin, AmpRig::slotID (i), *view, false);
+
+        return;
+    }
+
     if (const auto slot = emptySlotAt (e.position); slot >= 0)
         showAmps (slot);
 }

@@ -67,13 +67,19 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
                                                { "dezena", 14 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 16 } };
 
-/** Choices that a pedal only has in its menu, because the real one has no control for them. */
+/** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
 {
     for (const auto& type : barulheira::pedalTypes())
         for (const auto& choice : plugin.getBoard().find (type.id)->createLayout().choices)
             if (parameter == type.id + "_" + choice.control)
                 return true;
+
+    for (const auto& type : barulheira::ampTypes())
+        for (const auto& choice : type.createLayout().choices)
+            for (int slot = 0; slot < AmpRig::slots; ++slot)
+                if (parameter == AmpRig::slotID (slot) + "_" + type.id + "_" + choice.control)
+                    return true;
 
     return false;
 }
@@ -1049,7 +1055,7 @@ void ampFronts()
 
         for (const auto* p : plugin.getParameters())
             if (const auto& id = dynamic_cast<const juce::AudioProcessorParameterWithID&> (*p).paramID; id.startsWith ("amp1_" + type.id + "_"))
-                check (titles.contains (p->getName (64)) || chosen.contains (p->getName (64) + " "), "there is a control for " + id);
+                check (titles.contains (p->getName (64)) || chosen.contains (p->getName (64) + " ") || isInMenu (plugin, id), "there is a control for " + id);
 
         const auto isAt = [] (juce::Component* c, juce::Point<int> at) { return c->getBounds().contains (at) && c->hitTest (at.x - c->getX(), at.y - c->getY()); };
         std::map<juce::Component*, juce::Rectangle<int>> reach;
@@ -1253,6 +1259,32 @@ void collect (const juce::PopupMenu& menu, const juce::String& path, std::map<ju
 }
 
 const auto choicesOf = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
+
+/** What the real one has on its back is in the menu of a right-click. */
+void menusOfAmps()
+{
+    barulheira::Plugin plugin (noPresets());
+
+    for (const auto& type : barulheira::ampTypes())
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
+        {
+            plugin.setAmp (slot, type.id);
+            const auto id = AmpRig::slotID (slot);
+            auto menu = choicesOf (barulheira::createPedalMenu (plugin, id, false));
+            check (menu.contains ("Remove amp") && menu.contains ("Switch off"), "the menu of " + type.id);
+
+            for (const auto& choice : type.createLayout().choices)
+            {
+                auto& parameter = *dynamic_cast<juce::AudioParameterChoice*> (plugin.params.getParameter (id + "_" + type.id + "_" + choice.control));
+
+                for (int i = parameter.choices.size(); --i >= 0;)
+                {
+                    menu[choice.title + "/" + parameter.choices[i]].action();
+                    check (parameter.getIndex() == i, choice.title + " of " + type.id + " can be set to " + parameter.choices[i]);
+                }
+            }
+        }
+}
 
 /** The caps go from left to right, and can be taken wherever they are. */
 void sidewaysSliders()
@@ -1761,7 +1793,7 @@ void presetBrowser()
 
         check (! browser.isVisible(), "the browser is closed at first");
         editor.strip.presetBar.onBrowse();
-        check (browser.isVisible() && shown().size() == 255, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
+        check (browser.isVisible() && shown().size() == 258, "a click on the name opens it, with all presets: " + juce::String (shown().size()));
         check (browser.getBounds().getY() == Editor::stripHeight && browser.getBottom() == Editor::baseHeight, "it leaves the strip free");
 
         // Folders
@@ -1841,7 +1873,7 @@ void presetBrowser()
         check (shown() == juce::StringArray { "Live/Opener" }, "with their presets");
         presets.removeFolder ("Live");
         settle();
-        check (! hasGroup (Kind::yours, "Live") && shown().size() == 255, "shows all when the folder is gone");
+        check (! hasGroup (Kind::yours, "Live") && shown().size() == 258, "shows all when the folder is gone");
 
         browser.mouseDown (mouse (browser, { 300.0f, 200.0f }, { 300.0f, 200.0f }));
         check (browser.isVisible(), "a click inside leaves it open");
@@ -2087,6 +2119,9 @@ void editorChecks (double)
     cabArrows();
     microphones();
     equalizerSliders();
+    menusOfAmps();
+    sidewaysSliders();
+    knobWithJobs();
     scrolling();
     leverSwitch();
     tunerWindow();
@@ -2340,8 +2375,6 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         }
     }
     {
-    sidewaysSliders();
-    knobWithJobs();
         Editor editor (plugin);
         editor.setTunerOpen (true);
         play();

@@ -57,7 +57,7 @@ VIEWS = ("enclosure.png", "switched.png", "switched_2.png", "switched_3.png")
 
 
 # Radius of the knobs of heads, as they are rendered. An amp may show them larger or smaller.
-KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "chicken": 0.92, "round": 0.68, "metal": 0.74, "midget": 0.60,
+KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointer": 0.80, "cream": 0.80, "chicken": 0.92, "round": 0.68, "metal": 0.74, "midget": 0.60, "knurled": 0.60,
               "grip": 0.95, "flange": 1.08, "ribbed": 0.80, "peg": 0.76, "hat": 1.16, "beak": 1.35, "tyre": 1.75, "fluted": 1.15,
               "turned": 0.94, "selector": 1.18, "rimmed": 0.72, "magenta": 1.063, "teal": 1.063, "pearl": 1.063, "small_magenta": 0.816, "small_teal": 0.816, "small_pearl": 0.816}
 KNOB_LIFT = 0.5                  # what the middle of the picture of a knob is above the panel

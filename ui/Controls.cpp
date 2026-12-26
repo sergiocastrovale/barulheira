@@ -128,6 +128,7 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::round:     return { UiAssets::knob_round_png, UiAssets::knob_round_pngSize };
             case PedalLayout::KnobStyle::metal:     return { UiAssets::knob_metal_png, UiAssets::knob_metal_pngSize };
             case PedalLayout::KnobStyle::midget:    return { UiAssets::knob_midget_png, UiAssets::knob_midget_pngSize };
+            case PedalLayout::KnobStyle::knurled:   return { UiAssets::knob_knurled_png, UiAssets::knob_knurled_pngSize };
             case PedalLayout::KnobStyle::grip:      return { UiAssets::knob_grip_png, UiAssets::knob_grip_pngSize };
             case PedalLayout::KnobStyle::flange:    return { UiAssets::knob_flange_png, UiAssets::knob_flange_pngSize };
             case PedalLayout::KnobStyle::fluted:    return { UiAssets::knob_fluted_png, UiAssets::knob_fluted_pngSize };

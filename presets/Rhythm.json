@@ -93,6 +93,9 @@
           "values": { "amp1_fenda_tweed_input": 0, "amp1_fenda_tweed_instrument": 62, "amp1_fenda_tweed_microphone": 30, "amp1_fenda_tweed_tone": 60, "amp1_lowcut": 70, "gate_on": 1, "gate": -65, "output": 5 } },
         { "name": "The Dry Channel", "genre": "1994 indie rock", "board": "amps",
           "amps": [{ "amp": "fenda_luxo", "cab": "oxford_2x12" }],
-          "values": { "amp1_fenda_luxo_normal_volume": 62, "amp1_fenda_luxo_normal_treble": 66, "amp1_fenda_luxo_normal_bass": 28, "amp1_fenda_luxo_input": 0, "amp1_lowcut": 80, "gate_on": 1, "gate": -62, "output": 4 } }
+          "values": { "amp1_fenda_luxo_normal_volume": 62, "amp1_fenda_luxo_normal_treble": 66, "amp1_fenda_luxo_normal_bass": 28, "amp1_fenda_luxo_input": 0, "amp1_lowcut": 80, "gate_on": 1, "gate": -62, "output": 4 } },
+        { "name": "Both Tubes Glowing", "genre": "1995 alternative rock", "board": "amps",
+          "amps": [{ "amp": "banco_duplo", "cab": "v30_4x12" }],
+          "values": { "amp1_banco_duplo_red": 0, "amp1_banco_duplo_clean": 0, "amp1_banco_duplo_style": 0, "amp1_banco_duplo_rectifier": 0, "amp1_banco_duplo_orange_gain": 60, "amp1_banco_duplo_orange_treble": 58, "amp1_banco_duplo_orange_mid": 60, "amp1_banco_duplo_orange_bass": 36, "amp1_banco_duplo_orange_presence": 52, "amp1_banco_duplo_orange_master": 46, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": 4 } }
     ]
 }

@@ -244,8 +244,12 @@ public:
     void draw (const Parts& p)
     {
         auto& n = section.net;
-        const auto grid = n.input(), high = n.input(), feedback = n.input(), cathodes = n.input(), bias = n.supply (p.bias);
-        const auto common = n.node(), plateA = n.node(), plateB = n.node(), tailNode = n.node();
+        const auto grid = n.input();
+        high = n.input();
+        const auto feedback = n.input(), cathodes = n.input(), bias = n.supply (p.bias), common = n.node();
+        plateA = n.node();
+        plateB = n.node();
+        const auto tailNode = n.node();
         foot = p.foot > 0.0 ? n.node() : n.ground;
         const auto gridB = p.gridB > 0.0 ? n.node() : n.input();
 
@@ -323,7 +327,7 @@ public:
     }
 
     Section section;
-    int foot = 0, winding = 0, upperSide = 0, lowerSide = 0;     // nodes
+    int high = 0, plateA = 0, plateB = 0, foot = 0, winding = 0, upperSide = 0, lowerSide = 0;     // nodes
 
 private:
     std::array<int, 2> stoppers {};
@@ -413,6 +417,9 @@ public:
 
     /** For an amp that can rest in more than one way. Counts from the next settle(). */
     void setIdle (double idleVolts)         { idle = idleVolts; }
+
+    /** For an amp with a choice of two. Heard at once. */
+    void setRectifier (const Rectifier& tube)   { rectifier = &tube; }
 
     /** The voltages of a silent amp that draws these currents at the capacitors. */
     void settle (const Volts& draws)
