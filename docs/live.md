@@ -77,7 +77,7 @@ The switch LIVE beside TRANSPOSE turns the whole window into a view for the stag
 
 - The scene that plays is in the parameters. The other three are lists of values, and are saved with the preset and the project.
 - MIDI messages keep the time at which they came, so TAP is exact. They take effect on the message thread, like clicks.
-- The list of foot switches is the file `MIDI.json` in the folder of your presets.
+- The list of foot switches is the file `MIDI.json` in the folder of your presets. If it is damaged, a copy named `MIDI damaged.json` stays beside it.
 
 Checked in `tests/SceneTests.cpp`, `tests/MidiTests.cpp` and `tests/EditorTests.cpp`: every scene keeps its values through saving, loading, undo and A/B; no clicks when scenes change; echoes that ring on sound the same as without the switch, at 44.1, 48, 96 and 192 kHz; every kind of message and switch; the list after a new start and with a damaged file.
 
