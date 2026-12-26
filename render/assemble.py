@@ -19,6 +19,18 @@ import geometry as geo  # noqa: E402
 
 GLOW = (255, 120, 30)
 
+# Renders have noise, and noise does not compress. With only every third value a file is a third smaller, and no colour
+# is off by more than 1 of 255.
+THIRDS = [(v + 1) // 3 * 3 for v in range(256)]
+
+
+def save(picture, path):
+    """Writes artwork of the plugin, as small as it gets without anybody seeing it."""
+    alpha = picture.getchannel("A")
+    seen = alpha.point(lambda v: 255 if v else 0)
+    rounded = picture.point(THIRDS * 3 + list(range(256)))
+    Image.composite(rounded, Image.new("RGBA", picture.size), seen).save(path, optimize=True)
+
 
 def led_with_glow(path):
     """Adds the light an LED throws on the paint around it."""
@@ -308,9 +320,9 @@ def head(spec, name, folder, only_mockup):
                         y += away * math.cos(geo.tilt_of(spec))
                     canvas.alpha_composite(cap, (round(x - cap.width / 2), round(y - cap.height / 2)))
             return canvas.convert("RGB").save(folder / "mockup.png")
-        front.save(plugin / "enclosure.png", optimize=True)
+        save(front, plugin / "enclosure.png")
         if row:
-            row.save(plugin / "switches.png", optimize=True)
+            save(row, plugin / "switches.png")
         if treadle:
             save_treadle(treadle, plugin)
         write_layout(spec, name, plugin / f"{spec['class']}Layout.h")
@@ -318,9 +330,9 @@ def head(spec, name, folder, only_mockup):
         if len(list((folder / style).glob("knob_*.png"))) == geo.KNOB_FRAMES:
             if radius != geo.KNOB_RADII[style]:
                 continue                                    # from an amp or a pedal that has it in its own size
-            knob_sheet(folder / style, geo.knob_frame(style, radius)).save(ROOT / "ui" / "assets" / f"knob_{style}.png", optimize=True)
+            save(knob_sheet(folder / style, geo.knob_frame(style, radius)), ROOT / "ui" / "assets" / f"knob_{style}.png")
     for picture, cap in slider_caps(spec, folder).items():
-        cap.save(ROOT / "ui" / "assets" / f"{picture}.png", optimize=True)
+        save(cap, ROOT / "ui" / "assets" / f"{picture}.png")
 
 
 def write_cab_pictures():
@@ -349,7 +361,7 @@ struct CabPicture
 
 
 def cab(name, folder):
-    with_shadow(folder / "enclosure.png", 0.35).save(ROOT / "ui" / "assets" / f"cab_{name}.png", optimize=True)
+    save(with_shadow(folder / "enclosure.png", 0.35), ROOT / "ui" / "assets" / f"cab_{name}.png")
     write_cab_pictures()
 
 
@@ -378,16 +390,16 @@ def main():
     plugin.mkdir(exist_ok=True)
     if has_sprites:
         if spec["knobs"]:
-            neutral(knob_sheet(args.renders)).save(shared / "knob.png", optimize=True)
+            save(neutral(knob_sheet(args.renders)), shared / "knob.png")
         for name in ("switch_up", "switch_down", "led_off"):
-            neutral(Image.open(args.renders / f"{name}.png")).save(shared / f"{name}.png", optimize=True)
-        neutral(led_with_glow(args.renders / "led_on.png")).save(shared / "led_on.png", optimize=True)
+            save(neutral(Image.open(args.renders / f"{name}.png")), shared / f"{name}.png")
+        save(neutral(led_with_glow(args.renders / "led_on.png")), shared / "led_on.png")
     for sprite in args.renders.glob("toggle_*.png"):
-        neutral(Image.open(sprite)).save(shared / sprite.name, optimize=True)
+        save(neutral(Image.open(sprite)), shared / sprite.name)
     if (args.renders / "fader_lit.png").exists():
         for image, name in zip(caps(args.renders), ("fader_dark.png", "fader_lit.png")):
-            image.save(shared / name, optimize=True)
-    with_shadow(args.renders / "enclosure.png").save(plugin / "enclosure.png", optimize=True)
+            save(image, shared / name)
+    save(with_shadow(args.renders / "enclosure.png"), plugin / "enclosure.png")
     write_layout(spec, args.pedal, plugin / f"{spec['name']}Layout.h")
 
 
