@@ -677,7 +677,7 @@ const std::vector<AmpTest>& ampsToTest()
           { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
         { "FendaPrincipe", fendaPrincipeCircuit,
           { "amp1_fenda_principe", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
-            { { 440.0, -75.0 }, { 1318.5, -31.0 }, { 2637.0, -31.0 } }, 25.0, 1, -60.0, 5.0 },
+            { { 440.0, -75.0 }, { 1318.5, -57.0 }, { 2637.0, -45.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 80.0f }, { "reverb", 0.0f } }, {} },
         { "Voz30", voz30Circuit,
           { "amp1_voz_30", {}, { { "normal", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "cut", 0.0f }, { "channel", 1.0f } },

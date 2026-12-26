@@ -261,7 +261,14 @@ struct Pentodes
         s.slope[0][0] = s.slope[0][0] + (one - positive) * diode;
     }
 
-    void limit (Pair*, const Pair*) const {}
+    /** At zero volts the current of the anode starts with a sharp bend. Steps across it can jump back and forth for ever, so they
+        end there first. From the bend itself they may go either way. */
+    void limit (Pair* next, const Pair* last) const
+    {
+        const auto one = Pair (1.0), near = Pair (1.0e-6), far = Pair (0.5e9);
+        const auto lowest = (withSign (one, last[0] - near) - one) * far, highest = (withSign (one, last[0] + near) + one) * far;
+        next[0] = min (max (next[0], lowest), highest);
+    }
 
     const PentodeType* type;
     double count;
