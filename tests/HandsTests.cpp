@@ -15,7 +15,7 @@ void randomHands (const juce::String& id, double rate, int block, double seconds
             controls.push_back (control);
 
     auto audio = chords();
-    auto loudest = 0.0f;
+    const auto before = barulheira::Stage::breakdowns.load();
     juce::String last, culprit;
 
     for (int i = 0; i * block < seconds * rate; ++i)
@@ -35,14 +35,40 @@ void randomHands (const juce::String& id, double rate, int block, double seconds
             part.copyFrom (ch, 0, audio, ch, from, block);
 
         rig.run (part);
-        if (const auto level = part.getMagnitude (0, block); ! (level <= loudest))
-        {
-            loudest = level;
+        if (culprit.isEmpty() && barulheira::Stage::breakdowns != before)
             culprit = last;
-        }
     }
 
-    check (loudest < 100.0f, id + " stays sane in random hands: " + juce::String (toDb (loudest), 1) + " dB after " + culprit + ", " + juce::String (rate) + " Hz, blocks of " + juce::String (block));
+    check (culprit.isEmpty(), id + " does not break down in random hands: after " + culprit + ", " + juce::String (rate) + " Hz, blocks of " + juce::String (block));
+}
+
+/** An effect that can be broken in two ways. */
+struct Fragile final : barulheira::Stage
+{
+    explicit Fragile (barulheira::ParameterState& state) : Stage (state, "crista", "crista_on", WhenOff::pass) {}
+    void prepareEffect() override                           {}
+    void processEffect (Buffer& block) override             { block.applyGain (gain); }
+    void resetEffect() override                             { gain = 1.0f; }
+    float gain = 1.0f;
+};
+
+void broken (double)
+{
+    for (const auto gain : { 1.0e8f, std::numeric_limits<float>::infinity(), std::numeric_limits<float>::quiet_NaN() })
+    {
+        Rig rig ("crista", 48000.0, 2, 512, {});
+        Fragile stage (rig.plugin.params);
+        stage.prepare (48000.0, 512, 2);
+        auto audio = noise (2, 512, 0.5f);
+        stage.process (audio);
+        check (audio.getMagnitude (0, 512) > 0.4f, "an effect that works is left alone");
+        stage.gain = gain;
+        stage.process (audio);
+        check (juce::exactlyEqual (audio.getMagnitude (0, 512), 0.0f), "what a broken effect gives is dropped: gain " + juce::String (gain));
+        audio = noise (2, 512, 0.5f);
+        stage.process (audio);
+        check (audio.getMagnitude (0, 512) > 0.4f, "then it starts over");
+    }
 }
 
 template <typename Types>
@@ -57,6 +83,7 @@ void handsOnAll (const Types& types, const juce::String& prefix, double rate)
 std::vector<TestGroup> handsTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0 };
-    return { { "Hands on pedals", rates, [] (double rate) { handsOnAll (barulheira::pedalTypes(), {}, rate); } },
+    return { { "Broken effects", {}, broken },
+             { "Hands on pedals", rates, [] (double rate) { handsOnAll (barulheira::pedalTypes(), {}, rate); } },
              { "Hands on amps", rates, [] (double rate) { handsOnAll (barulheira::ampTypes(), "amp1_", rate); } } };
 }
