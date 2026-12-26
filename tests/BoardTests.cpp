@@ -2,6 +2,8 @@
 
 #include "Testing.h"
 
+#include <thread>
+
 namespace
 {
 using barulheira::Board;
@@ -286,6 +288,19 @@ void placeOfNewPedals()
     check (all == Board::withAmps (Board::everyPedal()), "one after the other gives the usual order");
 }
 
+/** Some hosts save and load on a thread of their own. */
+void stateOnAnotherThread()
+{
+    barulheira::Plugin plugin (noPresets()), other (noPresets());
+    plugin.setBoard ({ "crista", "neblina" });
+    juce::MemoryBlock saved;
+
+    // Here the message thread waits for the other one, as when a DAW loads a project.
+    std::thread host ([&] { plugin.getStateInformation (saved); other.setStateInformation (saved.getData(), (int) saved.getSize()); });
+    host.join();
+    check (other.getBoard().getOrder() == juce::StringArray { "crista", "neblina" }, "saves and loads while the message thread waits");
+}
+
 /** A DAW that is not told cuts off echoes at the end of a song. */
 void tail()
 {
@@ -303,6 +318,7 @@ void tail()
 void pluginChecks (double)
 {
     tail();
+    stateOnAnotherThread();
     parameterIDs();
     newInstance();
     placeOfNewPedals();

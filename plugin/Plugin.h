@@ -143,6 +143,9 @@ public:
     void setStateInformation (const void*, int) override;
 
 private:
+    static void onMessageThread (std::function<void()>);
+    void saveState (juce::MemoryBlock&);
+    void loadState (const void*, int);
     void processChunk (juce::AudioBuffer<float>&, const Transport&);
     void addTrackAndClicks (juce::AudioBuffer<float>&, const juce::AudioBuffer<float>& dry, double beatsPerMinute);
     /** Of the DAW, or our own in the app. */

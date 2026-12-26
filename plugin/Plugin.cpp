@@ -638,7 +638,61 @@ void Plugin::setEchoesRingOn (bool wanted)
     board.setEchoesRingOn (wanted);
 }
 
+/** Some hosts save and load projects on a thread of their own, while the window shows and changes the same things. So
+    this runs action on the message thread and waits for it. If the host keeps that thread waiting until we are done, nobody
+    comes, but then it cannot disturb us either, and action runs here. */
+void Plugin::onMessageThread (std::function<void()> action)
+{
+    struct Job
+    {
+        std::function<void()> action;
+        std::atomic<bool> taken { false };
+        juce::WaitableEvent done;
+    };
+
+    static constexpr int patient = 200, impatient = 5;          // ms
+    static std::atomic<int> patience { patient };               // a big project asks many times
+
+    if (juce::MessageManager::getInstanceWithoutCreating() == nullptr || juce::MessageManager::existsAndIsCurrentThread())
+        return action();
+
+    const auto job = std::make_shared<Job>();
+    job->action = std::move (action);
+    const auto posted = juce::MessageManager::callAsync ([job]
+    {
+        if (! job->taken.exchange (true))
+        {
+            job->action();
+            job->done.signal();
+        }
+    });
+
+    if (posted && job->done.wait (patience))
+    {
+        patience = patient;
+    }
+    else if (! job->taken.exchange (true))
+    {
+        patience = impatient;
+        job->action();
+    }
+    else
+    {
+        job->done.wait();
+    }
+}
+
 void Plugin::getStateInformation (juce::MemoryBlock& destination)
+{
+    onMessageThread ([&] { saveState (destination); });
+}
+
+void Plugin::setStateInformation (const void* data, int size)
+{
+    onMessageThread ([&] { loadState (data, size); });
+}
+
+void Plugin::saveState (juce::MemoryBlock& destination)
 {
     auto state = params.copyState();
     state.setProperty (property::preset, presets.getCurrentPath(), nullptr);
@@ -677,7 +731,7 @@ void Plugin::addMissingParameters (juce::XmlElement& state) const
     }
 }
 
-void Plugin::setStateInformation (const void* data, int size)
+void Plugin::loadState (const void* data, int size)
 {
     const auto xml = getXmlFromBinary (data, size);
 
