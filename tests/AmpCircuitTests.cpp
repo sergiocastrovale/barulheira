@@ -7,6 +7,7 @@
 #include "amps/amparo_svt/AmparoSVTCircuit.h"
 #include "amps/banco_2c/Banco2CCircuit.h"
 #include "amps/banco_duplo/BancoDuploCircuit.h"
+#include "amps/banco_quadruplo/BancoQuadruploCircuit.h"
 #include "amps/banco_estrelado/BancoEstreladoCircuit.h"
 #include "amps/bom_silva/BomSilvaCircuit.h"
 #include "amps/ervilha_5150/Ervilha5150Circuit.h"
@@ -331,6 +332,27 @@ void banco2CCircuit (double)
                                         { "crunch", { 0.9, 0.7, 0.3, 0.5, 0.8, 0.5, 0.5, 0.7, smile, false, false, true, true, true, false, true, nullptr }, -31.5 },
                                         { "lead", { 0.7, 0.7, 0.2, 0.4, 0.5, 0.7, 0.5, 0.5, smile, true, false, true, false, false, true, true, nullptr }, -25.5 },
                                         { "full", { 1.0, 0.8, 0.4, 0.6, 1.0, 1.0, 1.0, 0.9, flat, true, true, true, true, true, true, true, nullptr }, -25.5 } }, 1);
+}
+
+void bancoQuadruploCircuit (double)
+{
+    using C = BancoQuadruploCircuit;
+    static constexpr std::array<double, 5> flat { 0.5, 0.5, 0.5, 0.5, 0.5 }, smile { 0.8, 0.6, 0.25, 0.6, 0.75 };
+    static constexpr C::Channel usual { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, flat, false, false, false, false, false, QuadChannel::off };
+    static constexpr C::Channel clean { 0.6, 0.6, 0.3, 0.5, 0.6, 0.5, 0.5, flat, true, false, true, false, false, QuadChannel::off },
+                                lead { 0.67, 0.6, 0.3, 0.5, 0.5, 0.6, 0.4, smile, true, true, false, true, false, QuadChannel::inLead },
+                                crunch { 0.9, 0.8, 0.5, 0.4, 0.6, 0.5, 0.5, smile, false, true, false, true, false, QuadChannel::inRhythm },
+                                full { 1.0, 0.8, 0.5, 0.6, 1.0, 0.8, 0.8, flat, true, true, true, true, true, QuadChannel::inLead };
+    C amp;
+    amp.prepare (C::wantedRate, { { usual, usual }, C::rhythm1, 0.0, 0.4, 0.5, nullptr });
+    restsAt ("BancoQuadruplo", amp.getRest(), { 456.0, 453.0, 433.0 }, 24.0);
+    power<C> ("BancoQuadruplo", [] (Load r) { return C::Controls { { usual, usual }, C::rhythm1, 0.0, 0.4, 0.5, r }; }, 90.0, { 70.0, 135.0 }, 220.0);
+    circuitAgainstSpice<C> ("banco_quadruplo", { { "rhythm1", { { clean, usual }, C::rhythm1, 0.0, 0.4, 0.5, nullptr }, -30.0 },
+                                                 { "lead1", { { lead, usual }, C::lead1, 0.0, 0.4, 0.5, nullptr }, -20.0 },
+                                                 { "rhythm2", { { usual, crunch }, C::rhythm2, 0.0, 0.4, 0.7, nullptr }, -19.0 },
+                                                 { "lead2", { { usual, full }, C::lead2, 0.0, 0.8, 0.9, nullptr }, -18.0 } }, 1);
+    calmWithEveryCabinet<C> ("BancoQuadruplo", { { { full, usual }, C::rhythm1, 0.0, 1.0, 1.0, nullptr }, { { usual, usual }, C::rhythm1, 0.0, 0.2, 0.0, nullptr },
+                                                 { { usual, crunch }, C::rhythm2, 0.0, 0.6, 1.0, nullptr }, { { clean, usual }, C::rhythm1, 0.0, 1.0, 0.3, nullptr } });
 }
 
 void bancoEstreladoCircuit (double)
@@ -850,6 +872,12 @@ const std::vector<AmpTest>& ampsToTest()
                              { "presence", 100.0f }, { "eq80", 100.0f }, { "eq240", 100.0f }, { "eq750", 100.0f }, { "eq2200", 100.0f }, { "eq6600", 100.0f } },
             { { 440.0, -34.5 }, { 1318.5, -32.0 }, { 2637.0, -28.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "lead_drive", 70.0f }, { "lead_master", 50.0f }, { "master", 50.0f } }, { { "lead", 0.0f, {}, -56.0 }, { "bright", 1.0f }, { "treble_shift", 1.0f }, { "bass_shift", 1.0f }, { "deep", 1.0f }, { "lead_bright", 1.0f }, { "equalizer", 0.0f } } },
+        { "BancoQuadruplo", bancoQuadruploCircuit,
+          { "amp1_banco_quadruplo", {}, { { "volume1", 100.0f }, { "treble1", 100.0f }, { "bass1", 100.0f }, { "middle1", 100.0f }, { "master1", 100.0f }, { "lead_drive1", 100.0f }, { "lead_master1", 100.0f }, { "eq80_1", 100.0f }, { "eq240_1", 100.0f }, { "eq750_1", 100.0f }, { "eq2200_1", 100.0f }, { "eq6600_1", 100.0f }, { "volume2", 100.0f }, { "treble2", 100.0f }, { "bass2", 100.0f }, { "middle2", 100.0f }, { "master2", 100.0f }, { "lead_drive2", 70.0f }, { "lead_master2", 100.0f }, { "eq80_2", 100.0f }, { "eq240_2", 100.0f }, { "eq750_2", 100.0f }, { "eq2200_2", 100.0f }, { "eq6600_2", 100.0f }, { "output", 100.0f }, { "presence", 100.0f }, { "mode", 3.0f } },
+            { { 440.0, -44.0 }, { 1318.5, -42.0 }, { 2637.0, -41.0 } }, 30.0, 1, -60.0, 15.0 },
+          { { "mode", 3.0f }, { "output", 40.0f } }, { { "mode", 0.0f }, { "mode", 2.0f }, { "mode", 3.0f, {}, -34.0 }, { "bright1", 0.0f, { { "mode", 0.0f } } }, { "treble_shift1", 1.0f, { { "mode", 2.0f } } },
+            { "bass_shift1", 1.0f, { { "mode", 0.0f } } }, { "deep1", 0.0f, { { "mode", 0.0f } } }, { "lead_bright1", 1.0f, { { "mode", 2.0f } } }, { "equalizer1", 1.0f, { { "mode", 2.0f } } }, { "treble_shift2", 1.0f, { { "mode", 1.0f } } },
+            { "equalizer2", 1.0f, { { "mode", 1.0f } } } } },
         { "BancoEstrelado", bancoEstreladoCircuit,
           { "amp1_banco_estrelado", {}, { { "gain1", 100.0f }, { "treble1", 100.0f }, { "middle1", 100.0f }, { "bass1", 100.0f }, { "presence1", 100.0f }, { "master1", 100.0f }, { "reverb1", 100.0f },
                                { "gain2", 100.0f }, { "treble2", 100.0f }, { "middle2", 100.0f }, { "bass2", 100.0f }, { "presence2", 100.0f }, { "master2", 100.0f }, { "reverb2", 100.0f },
@@ -970,6 +998,10 @@ void directions (const AmpTest& t)
         { "Banco2C",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more", "middle", 300, 0, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } }, { "more", "master", 300, 0 },
                         { "more", "lead_drive", 300, 0 }, { "more", "lead_master", 300, 0 }, { "more treble", "presence", 3000, 300 }, { "more at 80 Hz", "eq80", 80, 750, { { "lead", 0.0f } } },
                         { "more at 240 Hz", "eq240", 240, 2200, { { "lead", 0.0f } } }, { "more at 750 Hz", "eq750", 750, 80, { { "lead", 0.0f } } }, { "more at 2200 Hz", "eq2200", 2200, 240, { { "lead", 0.0f } } }, { "more at 6600 Hz", "eq6600", 6600, 240, { { "lead", 0.0f } } } } },
+        { "BancoQuadruplo", { { "more", "volume1", 300, 0, { { "mode", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "mode", 0.0f } } }, { "more", "middle1", 300, 0, { { "mode", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "mode", 0.0f } } }, { "more", "master1", 300, 0, { { "mode", 0.0f } } },
+                        { "more", "lead_drive1", 300, 0, { { "mode", 2.0f } } }, { "more", "lead_master1", 300, 0, { { "mode", 2.0f } } }, { "more at 80 Hz", "eq80_1", 80, 750, { { "mode", 0.0f }, { "equalizer1", 0.0f } } }, { "more at 750 Hz", "eq750_1", 750, 80, { { "mode", 0.0f }, { "equalizer1", 0.0f } } }, { "more at 6600 Hz", "eq6600_1", 6600, 240, { { "mode", 0.0f }, { "equalizer1", 0.0f } } },
+                        { "more", "volume2", 300, 0, { { "mode", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "mode", 1.0f } } }, { "more treble", "treble2", 3000, 300, { { "mode", 1.0f } } }, { "more", "master2", 300, 0, { { "mode", 1.0f } } }, { "more", "lead_drive2", 300, 0, { { "mode", 3.0f } } }, { "more", "lead_master2", 300, 0, { { "mode", 3.0f } } },
+                        { "more at 240 Hz", "eq240_2", 240, 2200, { { "mode", 1.0f } } }, { "more at 2200 Hz", "eq2200_2", 2200, 240, { { "mode", 1.0f } } }, { "more", "output", 300, 0, { { "mode", 0.0f } } }, { "more treble", "presence", 3000, 300, { { "mode", 0.0f } } } } },
         { "BancoEstrelado",  { { "more", "gain1", 300, 0, { { "second", 0.0f } } }, { "more", "master1", 300, 0, { { "second", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "second", 0.0f } } },
                         { "more middle", "middle1", 700, 100, { { "second", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "second", 0.0f } } },
                         { "more treble", "presence1", 3000, 300, { { "second", 0.0f } } }, { "more", "gain2", 300, 0, { { "second", 1.0f } } },

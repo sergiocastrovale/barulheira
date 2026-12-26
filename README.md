@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[36 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[36 pedals](#pedals), [27 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[286 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -131,6 +131,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ (1984) | Fluid leads and tight metal, with a five-band equalizer |
 | **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier, two channels (1993) | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
 | **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star, 100 watts (2004) | Big American clean, a warm drive channel, spring reverb |
+| **[Banco Quádruplo](docs/amps/banco_quadruplo.md)** | Mesa/Boogie Quad Preamp with a 2:90 power amp | Four sounds in a rack, from clean to very high gain, two graphic equalizers, spring reverb |
 | **[Feiticeiro 002](docs/amps/feiticeiro_002.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
 | **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
