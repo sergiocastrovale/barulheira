@@ -17,6 +17,7 @@ None of this changes the sound: `tests/spice/nuvens.py` runs the original of Apr
 2. The state of the dice in `stmlib/utils/random.*` is separate for each thread. `NuvensModule.cpp` keeps one for each pedal.
 3. `clouds/dsp/correlator.cc` no longer shifts a number of 32 bits by 32. The processor of the module gives 0 for that, others do not.
 4. The parts for its processor, lamps and buttons are not here.
+5. `Interpolate` in `stmlib/dsp/dsp.h` no longer reads the value behind the end of a table, and `clouds/dsp/granular_processor.cc` keeps Blend at 1 where adding it up went a little above. Whatever was read there hardly counted.
 
 ## Not the newest version
 
