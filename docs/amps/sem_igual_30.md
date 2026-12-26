@@ -143,15 +143,15 @@ At rest the model has 350, 339.1, 311.7 and 318.2 V, against 350, 338, 308 and 3
 
 | Case | Note, peak voltage | Settings | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 10 mV | Volume 35, Bass 50, Treble 50, Cut 30, Master 100 | -38.0 dB |
-| loud | 110 Hz, 0.15 V | Volume 60, Bass 30, Treble 60, Cut 0, Master 60 | -34.3 dB |
-| pentode | 196 Hz, 10 mV | Channel 2, Volume 2 40, Tone 4, Cut 30, Master 100 | -36.9 dB |
-| drive | 110 Hz, 0.2 V | Channel 2, Volume 2 80, Tone 6, Cut 0, Master 100, Half Power | -32.5 dB |
+| clean | 196 Hz, 10 mV | Volume 35, Bass 50, Treble 50, Cut 30, Master 100 | -45.1 dB |
+| loud | 110 Hz, 0.15 V | Volume 60, Bass 30, Treble 60, Cut 0, Master 60 | -57.9 dB |
+| pentode | 196 Hz, 10 mV | Channel 2, Volume 2 40, Tone 4, Cut 30, Master 100 | -41.8 dB |
+| drive | 110 Hz, 0.2 V | Channel 2, Volume 2 80, Tone 6, Cut 0, Master 100, Half Power | -32.9 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 28 to 46 W, with Half Power 13 to 24 W | 37.5 W, with Half Power 13.6 W |
-| Power at most | below 75 W, with Half Power 40 W | 41.6 W, with Half Power 22.2 W |
+| Power at 1 kHz, below 12 % distortion | 28 to 46 W, with Half Power 13 to 24 W | 36.3 W, with Half Power 13.5 W |
+| Power at most | below 75 W, with Half Power 40 W | 39.8 W, with Half Power 21.9 W |
 | Unwanted sound, Volume 80 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -72 / -52 / -32 dB | -79 / -58 / -36 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

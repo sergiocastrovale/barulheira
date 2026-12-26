@@ -160,17 +160,17 @@ At rest the model has 490, 488, 387, 317 and 293 V.
 
 | Case | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|
-| clean | Channel 1, Bright: Treble 60, Bass 40 | -40.1 dB | -40 dB |
-| shift | Channel 2, Shift: Middle 70, Master 40 | -32.3 dB | -32 dB |
-| lead | Channel 2, Bright: Gain 80, Treble 60, Volume 60 | -31.0 dB | -33 dB |
-| full | Channel 2: Gain 100, Treble 70, Middle 80, Bass 60, Volume 100, Master 100, Presence 80 | -25.0 dB | -30 dB |
+| clean | Channel 1, Bright: Treble 60, Bass 40 | -39.7 dB | -40 dB |
+| shift | Channel 2, Shift: Middle 70, Master 40 | -32.0 dB | -32 dB |
+| lead | Channel 2, Bright: Gain 80, Treble 60, Volume 60 | -30.8 dB | -32 dB |
+| full | Channel 2: Gain 100, Treble 70, Middle 80, Bass 60, Volume 100, Master 100, Presence 80 | -25.1 dB | -30 dB |
 
 Knobs that are not named are at 50 %.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 75 to 150 W | 83 W |
-| Power at most | below 220 W | 118 W |
+| Power at 1 kHz, below 12 % distortion | 75 to 150 W | 81 W |
+| Power at most | below 220 W | 115 W |
 | Unwanted sound, channel 2: Gain 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -58 / -45 / -23 dB | -63 / -51 / -54 dB. At 44.1 kHz the last one is -25 dB |
 | Click of Shift | -52 dB | -54.7 dB |
 | Steady at every setting | 1944 combinations of knobs and switches, after a kick | none of them rings |

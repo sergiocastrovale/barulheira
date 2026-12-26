@@ -111,14 +111,14 @@ At rest the model has 420, 406.9, 330.5 and 254.1 V, against 420, 400, 320 and 2
 
 | Case | Note, peak voltage | Volume / Treble / Bass | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | 30 / 60 / 40 | -47.0 dB |
-| loud | 110 Hz, 0.2 V | 50 / 50 / 30 | -36.4 dB |
-| full | 82.4 Hz, 0.5 V | 100 / 100 / 100 | -32.6 dB |
+| clean | 196 Hz, 50 mV | 30 / 60 / 40 | -60.3 dB |
+| loud | 110 Hz, 0.2 V | 50 / 50 / 30 | -57.1 dB |
+| full | 82.4 Hz, 0.5 V | 100 / 100 / 100 | -37.7 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 12 to 36 W | 32 W |
-| Power at most | below 50 W | 43 W |
+| Power at 1 kHz, below 12 % distortion | 12 to 36 W | 31 W |
+| Power at most | below 50 W | 41 W |
 | Unwanted sound, Volume 80 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -75 / -31 / -31 dB | -82 / -35 / -35 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
@@ -128,7 +128,7 @@ At rest the model has 420, 406.9, 330.5 and 254.1 V, against 420, 400, 320 and 2
 ## 7. Caveats
 
 - Nobody has compared it with a real Princeton Reverb, and nobody has judged it by ear yet.
-- **It makes far more power than 12 W:** 32 W before 12 % distortion. With the voltages of the drawing, two 6V6GT and an ideal supply that is what comes out. A real one has a weaker mains transformer and a small output transformer that gives up in the bass. Neither is in a data sheet, so neither is in the model. Expect a real one to compress sooner.
+- **It makes far more power than 12 W:** 31 W before 12 % distortion. With the voltages of the drawing, two 6V6GT and an ideal supply that is what comes out. A real one has a weaker mains transformer and a small output transformer that gives up in the bass. Neither is in a data sheet, so neither is in the model. Expect a real one to compress sooner.
 - High notes at high Volume contain more sound that is not harmonic than in the other Fenders, about -35 dB.
 - Tubes, transformers and pots differ from amp to amp.
 

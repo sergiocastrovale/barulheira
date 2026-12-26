@@ -101,14 +101,14 @@ At rest the model has 460, 458, 445.7 and 407.4 V, against 460, 460, 450 and 410
 
 | Case | Note, peak voltage | Volume / Treble / Bass | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | 30 / 60 / 40 | -46.1 dB |
-| loud | 110 Hz, 0.2 V | 50 / 50 / 30 | -34.9 dB |
-| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 | -32.6 dB |
+| clean | 196 Hz, 50 mV | 30 / 60 / 40 | -47.0 dB |
+| loud | 110 Hz, 0.2 V | 50 / 50 / 30 | -47.8 dB |
+| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 | -46.7 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 35 to 60 W | 48 W |
-| Power at most | below 80 W | 69 W |
+| Power at 1 kHz, below 12 % distortion | 35 to 60 W | 46 W |
+| Power at most | below 80 W | 66 W |
 | Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -75 / -59 / -51 dB | -83 / -64 / -56 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

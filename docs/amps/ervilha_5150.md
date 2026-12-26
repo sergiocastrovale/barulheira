@@ -163,16 +163,16 @@ A note of 0.2 V at the default settings peaks at -28.2 dBFS.
 | Case | Note, peak voltage | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|---|
 | clean | 196 Hz, 50 mV | Rhythm, Clean, Bright: Gain 60, Post 60 | -40.6 dB | -42 dB |
-| crunch | 110 Hz, 0.4 V | Rhythm, Crunch: Gain 80, Low 40, Mid 70, High 60, Post 80, Resonance 80, Presence 30 | -24.3 dB | -31 dB |
+| crunch | 110 Hz, 0.4 V | Rhythm, Crunch: Gain 80, Low 40, Mid 70, High 60, Post 80, Resonance 80, Presence 30 | -24.4 dB | -31 dB |
 | lead | 196 Hz, 50 mV | Lead | -16.8 dB | -33 dB |
-| full | 110 Hz, 0.2 V | Lead: Gain 100, Low 60, Mid 80, High 70, Post 100, Resonance 70, Presence 90 | -23.7 dB | -30 dB |
+| full | 110 Hz, 0.2 V | Lead: Gain 100, Low 60, Mid 80, High 70, Post 100, Resonance 70, Presence 90 | -23.8 dB | -31 dB |
 
 Knobs that are not named are at 50 %. In a nearly square wave a shift of one microsecond already makes a difference of -20 dB, so the loud cases look worse than they are.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 100 to 170 W | 139 W |
-| Power at most | below 250 W | 191 W |
+| Power at 1 kHz, below 12 % distortion | 100 to 170 W | 137 W |
+| Power at most | below 250 W | 188 W |
 | Unwanted sound, Lead: Gain 60 %, Post 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -34.5 / -31 / -28.5 dB | -40 / -36 / -31 dB |
 | Click of Channel | -49 dB | -52 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

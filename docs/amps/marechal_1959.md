@@ -154,16 +154,16 @@ At rest the model has 480 V at the anodes of the power tubes, 475 V at their scr
 
 | Case | Note, peak voltage | Input | Loudness 1 / 2 / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
-| clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -50.8 dB | -49 |
-| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -32.7 dB | -31 |
-| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -30.7 dB | -29 |
-| quiet | 440 Hz, 10 mV | 1 Low | 60 / 0 / 20 / 0 / 100 / 0 | -34.0 dB | -32 |
-| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -34.6 dB | -33 |
+| clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -50.3 dB | -49 |
+| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -33.3 dB | -31 |
+| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -30.9 dB | -29 |
+| quiet | 440 Hz, 10 mV | 1 Low | 60 / 0 / 20 / 0 / 100 / 0 | -33.8 dB | -32 |
+| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -35.5 dB | -33 |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 139 W |
-| Power at most | below 220 W | 169 W |
+| Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 137 W |
+| Power at most | below 220 W | 167 W |
 | At rest | the voltages above, 41.4 mA per tube | passes |
 | Unwanted sound, Loudness 1 at 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -51 / -37 / -29 dB | -54 / -42 / -31 dB |
 | After a loud note with every cabinet at six settings, movement from step to step | below 50 mV | 0.08 mV |
@@ -176,7 +176,7 @@ At rest the model has 480 V at the anodes of the power tubes, 475 V at their scr
 
 - Nobody has compared it with a real Super Lead, and nobody has judged it by ear yet.
 - High notes at full Loudness contain sound that is not harmonic, a side effect of calculating in steps: around -30 dB at 2.6 kHz.
-- 139 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
+- 137 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
 - Joining the channels thumps a little. The first grid then sees another resistance and rests at another voltage, so a real amp does the same.
 - Amps of the 1960s had other transformers and carbon resistors, and hardly two of them the same values. This is the reissue without its loop, not one certain old amp.
 - The amp does not know the volume in a room. This one was famous for being played far too loud.

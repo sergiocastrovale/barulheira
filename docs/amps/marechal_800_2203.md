@@ -145,18 +145,18 @@ Normal playing comes out with peaks near -16.5 dBFS at every setting that distor
 
 | Case | Note, peak voltage | Pre-Amp / Master / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|
-| clean | 196 Hz, 30 mV | 25 / 50 / 50 / 50 / 50 / 50 | -51.7 dB | -50 |
-| crunch | 110 Hz, 0.2 V | 50 / 40 / 50 / 60 / 60 / 40 | -45.1 dB | -43 |
-| quiet | 440 Hz, 2 mV | 40 / 30 / 30 / 0 / 100 / 0 | -33.8 dB | -32 |
-| lead | 329.6 Hz, 0.2 V | 90 / 70 / 70 / 80 / 70 / 70 | -24.7 dB | -23 |
-| full | 82.4 Hz, 0.6 V | 100 / 100 / 100 / 100 / 100 / 100 | -27.8 dB | -26 |
+| clean | 196 Hz, 30 mV | 25 / 50 / 50 / 50 / 50 / 50 | -52.6 dB | -50 |
+| crunch | 110 Hz, 0.2 V | 50 / 40 / 50 / 60 / 60 / 40 | -49.4 dB | -47.5 |
+| quiet | 440 Hz, 2 mV | 40 / 30 / 30 / 0 / 100 / 0 | -33.6 dB | -32 |
+| lead | 329.6 Hz, 0.2 V | 90 / 70 / 70 / 80 / 70 / 70 | -24.8 dB | -23 |
+| full | 82.4 Hz, 0.6 V | 100 / 100 / 100 / 100 / 100 / 100 | -27.9 dB | -26 |
 
 The pedals come much closer to SPICE. The rest here is the price of cutting the amp in four.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 137 W |
-| Power at most | below 220 W | 191 W |
+| Power into a 16 Ω resistor at 1 kHz, below 12 % distortion | 90 to 150 W | 135 W |
+| Power at most | below 220 W | 188 W |
 | At rest | 465 to 475 V, 32 to 38 mA per tube | passes |
 | ECC83 and EL34 at the typical values of their data sheets | see the test | passes |
 | Unwanted sound, Pre-Amp 85 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -36 / -32 dB | -66 / -39 / -35 dB |
@@ -170,7 +170,7 @@ The pedals come much closer to SPICE. The rest here is the price of cutting the 
 
 - Nobody has compared it with a real 2203, and nobody has judged it by ear yet.
 - High notes at full gain contain sound that is not harmonic, a side effect of calculating in steps: around -20 dB with every knob at 100 %. Twice the internal rate would lower it by 10 to 14 dB and cost nearly twice the time.
-- 137 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
+- 135 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
 - Switching the Input thumps a little, at -45 dB. The grid of the next tube rests at another voltage then, so a real amp does the same.
 - Tubes, transformers and pots differ from amp to amp. Older 2203 amps also have other filter capacitors and other values around V1.
 - The amp does not know the volume in a room. A real one sounds different at stage level, because ears and guitar strings react to it.

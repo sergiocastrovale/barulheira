@@ -35,13 +35,17 @@ public:
         transformer = t;
         auto& n = section.net;
         const auto supply = n.input(), screens = n.input();
-        const auto primary = n.node(), mirror = n.copy (primary, -1.0);
+        const auto primary = n.node(), upper = n.node(), lower = n.node(), mirror = n.copy (lower, -1.0);
+
+        // Each half of the wire carries the current of one side only.
+        n.resistor (upper, primary, t.primaryOhms / 2.0);
+        n.resistor (lower, primary, t.primaryOhms / 2.0);
 
         n.inductor (primary, n.ground, t.inductance / 4.0);
         n.capacitor (primary, n.ground, t.capacitance * 4.0);
 
         const auto wire = n.node(), terminal = n.node();
-        n.resistor (primary, wire, (t.primaryOhms + t.secondaryOhms * t.primary / t.secondaryNominal) / 4.0);
+        n.resistor (primary, wire, t.secondaryOhms * t.primary / t.secondaryNominal / 4.0);
         n.inductor (wire, terminal, t.leakage / 4.0);
 
         const auto coil = n.node(), lossy = n.node(), cone = n.node();
@@ -56,7 +60,7 @@ public:
 
         for (const auto up : { true, false })
         {
-            n.port (supply, up ? primary : mirror, up ? n.ground : primary, up ? primary : n.ground);
+            n.port (supply, up ? upper : mirror, up ? n.ground : lower, up ? upper : n.ground);
 
             const auto screen = n.node();
             screenOhms[up ? 0 : 1] = n.resistor (screens, screen, screenOhmsPerSide);

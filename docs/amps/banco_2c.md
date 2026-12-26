@@ -192,17 +192,17 @@ A note of 0.2 V at the default settings peaks at -16.7 dBFS.
 
 | Case | Note, peak voltage | Settings | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | Bright: Volume 50, Treble 60, Bass 40, Master 60 | -42.3 dB |
-| crunch | 110 Hz, 0.4 V | Treble Shift, Bass Shift, Deep: Volume 90, Treble 70, Bass 30, Master 80, Presence 70, EQ 80 60 25 60 75 | -32.6 dB |
-| lead | 196 Hz, 50 mV | Lead, Treble Shift, Lead Bright: Volume 70, Treble 70, Bass 20, Middle 40, Drive 70, EQ the same | -27.0 dB |
+| clean | 196 Hz, 50 mV | Bright: Volume 50, Treble 60, Bass 40, Master 60 | -43.7 dB |
+| crunch | 110 Hz, 0.4 V | Treble Shift, Bass Shift, Deep: Volume 90, Treble 70, Bass 30, Master 80, Presence 70, EQ 80 60 25 60 75 | -33.1 dB |
+| lead | 196 Hz, 50 mV | Lead, Treble Shift, Lead Bright: Volume 70, Treble 70, Bass 20, Middle 40, Drive 70, EQ the same | -27.1 dB |
 | full | 110 Hz, 0.2 V | Lead and all switches: Volume 100, Treble 80, Bass 40, Middle 60, Master 100, Drive 100, Lead Master 100, Presence 90, EQ flat | -27.6 dB |
 
 Knobs that are not named are at 50 %. With finer steps all four come to about -40 dB.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 130 W |
-| Power at most | below 230 W | 179 W |
+| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 128 W |
+| Power at most | below 230 W | 176 W |
 | Unwanted sound, Lead: Drive 70 %, Lead Master and Master 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -34.5 / -32 / -28 dB | -36.5 / -33 / -29 dB |
 | Click of Lead | -56 dB | -58 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

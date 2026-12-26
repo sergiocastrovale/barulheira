@@ -178,17 +178,17 @@ At rest the model has 470, 469, 324, 273 and 248 V.
 
 | Case | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|
-| clean | Clean, Bright 100 pF: Clean Bass and Treble 60 | -43.3 dB | -43 dB |
-| crunch | BE, Full, C45: Gain 40, Bass 40, Middle 70, Treble 60, Master 40 | -45.3 dB | -45 dB |
+| clean | Clean, Bright 100 pF: Clean Bass and Treble 60 | -42.5 dB | -42 dB |
+| crunch | BE, Full, C45: Gain 40, Bass 40, Middle 70, Treble 60, Master 40 | -43.9 dB | -44 dB |
 | lead | BE, Dark, Fat: Gain 70 | -34.4 dB | -35 dB |
-| full | HBE, Saturation: Gain 100, Bass 60, Middle 80, Treble 70, Master 100, Presence 80 | -31.2 dB | -38 dB |
+| full | HBE, Saturation: Gain 100, Bass 60, Middle 80, Treble 70, Master 100, Presence 80 | -31.6 dB | -40 dB |
 
 Knobs that are not named are at 50 %.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 138 W |
-| Power at most | below 220 W | 172 W |
+| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 136 W |
+| Power at most | below 220 W | 169 W |
 | Unwanted sound, BE: Gain 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -56 / -49 / -37 dB | -60 / -53 / -43 dB |
 | Click of Channel, from BE to HBE | -43 dB | -45.6 dB. A real relay makes a noise too |
 | Steady at every setting | 2025 combinations of knobs and switches, after a kick | none of them rings |

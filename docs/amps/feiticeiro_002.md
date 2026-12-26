@@ -196,15 +196,15 @@ At rest the model has 438, 435, 406, 342, 337 and 389 V, -46.5 V at the grids of
 | Case | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|
 | clean | Volume 50, Treble 60, Middle 50, Bass 40, Level 50, filters 5 and 5, Deep | -32.0 dB | -32 dB |
-| mic | Volume 60, Middle 50, Bass 60, Level 60, filters 3 and 3, Bright, Mic, Mid | -34.8 dB | -35 dB |
-| loud | Volume 70, Treble 60, Middle 60, Level 70, filters 6 and 6, Bright | -39.8 dB | -40 dB |
+| mic | Volume 60, Middle 50, Bass 60, Level 60, filters 3 and 3, Bright, Mic, Mid | -34.7 dB | -35 dB |
+| loud | Volume 70, Treble 60, Middle 60, Level 70, filters 6 and 6, Bright | -39.9 dB | -40 dB |
 | full | Volume 100, Treble 80, Middle 70, Level 100, filters 7 and 7, Bright, Deep, Mid | -25.2 dB | -31 dB |
 
 Knobs that are not named are at 50 %.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 97 W |
+| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 96 W |
 | Power at most | below 220 W | 116 W |
 | Unwanted sound, Volume and Level 80 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -90 / -61 / -42 dB | -96 / -67 / -53 dB |
 | Click of Deep | -45 dB | -47.7 dB. A real one makes a noise too |

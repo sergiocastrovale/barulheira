@@ -155,18 +155,18 @@ A note of 0.2 V at the default settings peaks at -17.1 dBFS.
 
 | Case | Note, peak voltage | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|---|
-| clean | 196 Hz, 0.1 V | Channel 1: Treble 60, Bass 40 | -35.1 dB | -38 dB |
-| crunch | 110 Hz, 0.4 V | Channel 2, Drive off, Thicker, 50 W: Gain 90, Treble 70, Mid 60, Bass 30, Presence 80, Master 60 | -26.1 dB | -30 dB |
-| lead | 196 Hz, 50 mV | Channel 2, Drive 70, Thick: Gain 70, Treble 70, Bass 30, Presence 60, Master 40 | -25.9 dB | -28 dB |
-| full | 110 Hz, 0.2 V | Channel 2, Drive 100: Gain 100, Treble 80, Mid 80, Bass 50, Presence 100, Master 100 | -22.9 dB | -32 dB |
+| clean | 196 Hz, 0.1 V | Channel 1: Treble 60, Bass 40 | -35.3 dB | -39 dB |
+| crunch | 110 Hz, 0.4 V | Channel 2, Drive off, Thicker, 50 W: Gain 90, Treble 70, Mid 60, Bass 30, Presence 80, Master 60 | -26.2 dB | -30 dB |
+| lead | 196 Hz, 50 mV | Channel 2, Drive 70, Thick: Gain 70, Treble 70, Bass 30, Presence 60, Master 40 | -26.1 dB | -28 dB |
+| full | 110 Hz, 0.2 V | Channel 2, Drive 100: Gain 100, Treble 80, Mid 80, Bass 50, Presence 100, Master 100 | -23.0 dB | -32 dB |
 
 Knobs that are not named are at 50 %. With finer steps they come to -44, -29, -32 and -37 dB.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 116 W |
+| Power at 1 kHz, below 12 % distortion | 85 to 150 W | 115 W |
 | The same at 50 W | 40 to 80 W | 45 W |
-| Power at most | below 220 W, 120 W | 158 W, 64 W |
+| Power at most | below 220 W, 120 W | 156 W, 64 W |
 | Unwanted sound, channel 2: Gain 60 %, Drive 70 %, Master 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -70 / -48 / -35 dB | -74 / -54 / -41 dB |
 | Click of Drive | -54 dB | -56 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

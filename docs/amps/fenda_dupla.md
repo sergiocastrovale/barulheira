@@ -141,15 +141,15 @@ At rest the model has 460, 457.6, 444.9 and 406.6 V, against 460, 458, 450 and 4
 
 | Case | Note, peak voltage | Volume / Treble / Middle / Bass | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | 30 / 60 / 50 / 40 | -42.8 dB |
-| loud | 110 Hz, 0.2 V | 50 / 50 / 70 / 30 | -44.5 dB |
-| bright | 440 Hz, 20 mV, Bright on | 40 / 100 / 0 / 0 | -34.2 dB |
-| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 / 100 | -37.0 dB |
+| clean | 196 Hz, 50 mV | 30 / 60 / 50 / 40 | -43.5 dB |
+| loud | 110 Hz, 0.2 V | 50 / 50 / 70 / 30 | -44.0 dB |
+| bright | 440 Hz, 20 mV, Bright on | 40 / 100 / 0 / 0 | -34.0 dB |
+| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 / 100 | -37.3 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 80 to 120 W | 103 W |
-| Power at most | below 150 W | 137 W |
+| Power at 1 kHz, below 12 % distortion | 80 to 120 W | 102 W |
+| Power at most | below 150 W | 136 W |
 | Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -85 / -65 / -50 dB | -93 / -71 / -56 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
@@ -159,7 +159,7 @@ At rest the model has 460, 457.6, 444.9 and 406.6 V, against 460, 458, 450 and 4
 ## 7. Caveats
 
 - Nobody has compared it with a real Twin Reverb, and nobody has judged it by ear yet.
-- It makes more power than the 85 W usually given: 103 W before 12 % distortion. Real transformers and supplies lose more than our estimates.
+- It makes more power than the 85 W usually given: 102 W before 12 % distortion. Real transformers and supplies lose more than our estimates.
 - The tremolo's lamp and light dependent resistor have no data sheet. Their values are estimates, so the shape of the tremolo may differ.
 - The Normal channel cannot be used.
 - Tubes, transformers and pots differ from amp to amp, and Fender changed the circuit over the years.

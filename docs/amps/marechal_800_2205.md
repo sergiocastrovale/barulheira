@@ -167,15 +167,15 @@ A note of 0.2 V at the default settings peaks at -20.5 dBFS.
 
 | Case | Note, peak voltage | Settings | Difference to SPICE |
 |---|---|---|---|
-| normal | 196 Hz, 50 mV | Normal: Volume 50, Bass 60, Treble 50, Master 70, Presence 50 | -42.5 dB |
-| crunch | 110 Hz, 0.4 V | Normal: Volume 90, Bass 40, Treble 70, Master 100, Presence 80 | -32.4 dB |
-| boost | 196 Hz, 50 mV | Boost: Gain 50, Volume 50, Treble 60, Middle 50, Bass 40, Master 70, Presence 50 | -25.2 dB |
-| lead | 110 Hz, 0.2 V | Boost: Gain 100, Volume 70, Treble 70, Middle 80, Bass 60, Master 100, Presence 80 | -24.5 dB |
+| normal | 196 Hz, 50 mV | Normal: Volume 50, Bass 60, Treble 50, Master 70, Presence 50 | -45.9 dB |
+| crunch | 110 Hz, 0.4 V | Normal: Volume 90, Bass 40, Treble 70, Master 100, Presence 80 | -33.9 dB |
+| boost | 196 Hz, 50 mV | Boost: Gain 50, Volume 50, Treble 60, Middle 50, Bass 40, Master 70, Presence 50 | -25.4 dB |
+| lead | 110 Hz, 0.2 V | Boost: Gain 100, Volume 70, Treble 70, Middle 80, Bass 60, Master 100, Presence 80 | -24.8 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 45 to 70 W | 64 W |
-| Power at most | below 100 W | 78 W |
+| Power at 1 kHz, below 12 % distortion | 45 to 70 W | 63 W |
+| Power at most | below 100 W | 76 W |
 | Unwanted sound, Gain 80 %, Volume and Master 60 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -65 / -48 / -35 dB | -75 / -58 / -39 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

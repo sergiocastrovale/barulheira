@@ -181,10 +181,10 @@ A note of 0.2 V at the default settings peaks at -17.9 dBFS.
 
 | Case | Note, peak voltage | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|---|
-| clean | 196 Hz, 50 mV | Channel 1: Gain 70, Volume 60 | -36.2 dB | -38 dB |
-| crunch | 110 Hz, 0.4 V | Channel 2: Gain 70, Low 40, Mid 70, High 60, Volume 80, Presence 80 | -33.2 dB | -38 dB |
+| clean | 196 Hz, 50 mV | Channel 1: Gain 70, Volume 60 | -37.8 dB | -40 dB |
+| crunch | 110 Hz, 0.4 V | Channel 2: Gain 70, Low 40, Mid 70, High 60, Volume 80, Presence 80 | -34.4 dB | -41 dB |
 | lead | 196 Hz, 50 mV | Channel 3: Volume 40 | -23.3 dB | -34 dB |
-| full | 110 Hz, 0.2 V | Channel 3: Gain 100, Low 60, Mid 80, High 70, Volume 100, Presence 90 | -18.9 dB | -23 dB |
+| full | 110 Hz, 0.2 V | Channel 3: Gain 100, Low 60, Mid 80, High 70, Volume 100, Presence 90 | -18.8 dB | -23 dB |
 
 Knobs that are not named are at 50 %. In a nearly square wave a shift of one microsecond already makes a difference of -20 dB, so the loud cases look worse than they are.
 
@@ -192,8 +192,8 @@ Against the voltages on Fender's drawing: the supplies are within 2 V, and the c
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 90 to 150 W | 136 W |
-| Power at most | below 230 W | 178 W |
+| Power at 1 kHz, below 12 % distortion | 90 to 150 W | 133 W |
+| Power at most | below 230 W | 174 W |
 | Unwanted sound, channel 3: Gain 60 %, Volume 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -39.5 / -32.5 / -30.5 dB | -44 / -35 / -39 dB |
 | Click of Channel | -55 dB | -58 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

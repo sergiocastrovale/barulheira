@@ -134,15 +134,15 @@ At rest the model has 399, 344 and 252 V at the three supplies and 22.0 V at the
 
 | Case | Note, peak voltage | Input | Inst. / Mic. / Tone | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
-| clean | 196 Hz, 50 mV | Mic. 1 | 0 / 30 / 50 | -42.7 dB | -41 |
-| crunch | 110 Hz, 0.2 V | Inst. 1 | 60 / 0 / 60 | -37.8 dB | -36 |
-| both | 146.8 Hz, 0.2 V | both | 50 / 60 / 30 | -37.0 dB | -35.5 |
-| quiet | 440 Hz, 10 mV | Inst. 2 | 50 / 0 / 0 | -48.0 dB | -46 |
-| full | 82.4 Hz, 0.6 V | both | 100 / 100 / 100 | -39.0 dB | -37 |
+| clean | 196 Hz, 50 mV | Mic. 1 | 0 / 30 / 50 | -65.3 dB | -63.5 |
+| crunch | 110 Hz, 0.2 V | Inst. 1 | 60 / 0 / 60 | -55.3 dB | -53.5 |
+| both | 146.8 Hz, 0.2 V | both | 50 / 60 / 30 | -55.9 dB | -54 |
+| quiet | 440 Hz, 10 mV | Inst. 2 | 50 / 0 / 0 | -59.5 dB | -58 |
+| full | 82.4 Hz, 0.6 V | both | 100 / 100 / 100 | -45.7 dB | -44 |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power into a resistor at 1 kHz, below 12 % distortion | 14 to 24 W | 21.6 W |
+| Power into a resistor at 1 kHz, below 12 % distortion | 14 to 24 W | 21.2 W |
 | Power at most | below 40 W | 26 W |
 | At rest | the three supplies within 3 %, 44 mA per tube with its screen, 22 V at the cathodes | passes |
 | Unwanted sound, both volumes at 70 and 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -73 / -55 / -43 dB | -77 / -59 / -46 dB |
@@ -155,7 +155,7 @@ At rest the model has 399, 344 and 252 V at the three supplies and 22.0 V at the
 ## 7. Caveats
 
 - Nobody has compared it with a real Deluxe, and nobody has judged it by ear yet.
-- 21.6 W before 12 % distortion is more than the 12 to 15 W that people write. We use a mains transformer of today at 120 V. The real one was made for 110 V, and small transformers lose more than ours. Expect a real one to give up a little sooner.
+- 21.2 W before 12 % distortion is more than the 12 to 15 W that people write. We use a mains transformer of today at 120 V. The real one was made for 110 V, and small transformers lose more than ours. Expect a real one to give up a little sooner.
 - High notes at full volume contain sound that is not harmonic, a side effect of calculating in steps: around -46 dB at 2.6 kHz.
 - The drawings do not say which curve the pots have. With another one, the same sounds sit elsewhere on the knobs.
 - The amp hums a little in reality, and this one does not.

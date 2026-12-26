@@ -184,7 +184,7 @@ void marechal2203Circuit (double)
     checkNear (1000.0 * amp.getRest().amperesPerTube, 35.0, 3.0, "mA per power tube at rest");
     power<C> ("Marechal2203", [] (Load r) { return C::Controls { 0.3, 1.0, 0.5, 0.5, 0.5, 0.5, false, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
     circuitAgainstSpice<C> ("marechal_800_2203", { { "clean",  { 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr }, -50.0 },
-                                          { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -43.0 },
+                                          { "crunch", { 0.5,  0.4, 0.5, 0.6, 0.6, 0.4, false, nullptr }, -47.5 },
                                           { "quiet",  { 0.4,  0.3, 0.3, 0.0, 1.0, 0.0, false, nullptr }, -32.0 },
                                           { "lead",   { 0.9,  0.7, 0.7, 0.8, 0.7, 0.7, false, nullptr }, -23.0 },
                                           { "full",   { 1.0,  1.0, 1.0, 1.0, 1.0, 1.0, false, nullptr }, -26.0 } }, 1);
@@ -197,8 +197,8 @@ void marechal2205Circuit (double)
     amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 0.5, true, nullptr });
     restsAt ("Marechal2205", amp.getRest(), { 450.0, 447.0, 366.7, 311.7 }, 37.6);
     power<C> ("Marechal2205", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.5, false, r }; }, 50.0, { 45.0, 70.0 }, 100.0);
-    circuitAgainstSpice<C> ("marechal_800_2205", { { "normal", { 0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, false, nullptr }, -40.0 },
-                                          { "crunch", { 0.9, 0.4, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.8, false, nullptr }, -30.0 },
+    circuitAgainstSpice<C> ("marechal_800_2205", { { "normal", { 0.5, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.0, 0.5, false, nullptr }, -44.0 },
+                                          { "crunch", { 0.9, 0.4, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.0, 0.8, false, nullptr }, -32.0 },
                                           { "boost",  { 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.4, 0.7, 0.0, 0.5, true,  nullptr }, -23.0 },
                                           { "lead",   { 0.5, 0.5, 0.5, 1.0, 0.7, 0.7, 0.8, 0.6, 1.0, 0.0, 0.8, true,  nullptr }, -22.0 } }, 1);
 }
@@ -235,9 +235,9 @@ void fendaPrincipeCircuit (double)
     amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
     restsAt ("FendaPrincipe", amp.getRest(), { 420.0, 406.9, 330.5, 254.1 }, 30.2);
     power<C> ("FendaPrincipe", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 12.0, { 12.0, 36.0 }, 50.0);
-    circuitAgainstSpice<C> ("fenda_principe", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -44.0 },
-                                         { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -34.0 },
-                                         { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, false }, 0.5, 0.0, nullptr }, -30.0 } }, 1);
+    circuitAgainstSpice<C> ("fenda_principe", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -58.5 },
+                                         { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -55.5 },
+                                         { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, false }, 0.5, 0.0, nullptr }, -36.0 } }, 1);
 }
 
 void voz30Circuit (double)
@@ -248,10 +248,10 @@ void voz30Circuit (double)
     restsAt ("Voz30", amp.getRest(), { 325.0, 319.9, 294.0, 280.8 }, 47.3);
     checkNear (amp.getRest().cathodes, 10.4, 0.5, "volts at the cathodes of the power tubes");
     power<C> ("Voz30", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, 0.5, 0.5, C::topBoost, r }; }, 30.0, { 25.0, 38.0 }, 60.0);
-    circuitAgainstSpice<C> ("voz_30", { { "clean",  { 0.0, 0.35, 0.5, 0.5, 0.3, C::topBoost, nullptr }, -35.0 },
-                                      { "loud",   { 0.0, 0.6,  0.6, 0.3, 0.0, C::topBoost, nullptr }, -32.0 },
-                                      { "normal", { 0.6, 0.0,  0.5, 0.5, 0.5, C::normal,   nullptr }, -31.0 },
-                                      { "full",   { 1.0, 1.0,  1.0, 1.0, 0.0, C::both,     nullptr }, -23.0 } }, 1);
+    circuitAgainstSpice<C> ("voz_30", { { "clean",  { 0.0, 0.35, 0.5, 0.5, 0.3, C::topBoost, nullptr }, -52.5 },
+                                      { "loud",   { 0.0, 0.6,  0.6, 0.3, 0.0, C::topBoost, nullptr }, -49.5 },
+                                      { "normal", { 0.6, 0.0,  0.5, 0.5, 0.5, C::normal,   nullptr }, -48.0 },
+                                      { "full",   { 1.0, 1.0,  1.0, 1.0, 0.0, C::both,     nullptr }, -27.5 } }, 1);
 }
 
 void semIgual30Circuit (double)
@@ -263,9 +263,9 @@ void semIgual30Circuit (double)
     checkNear (amp.getRest().cathodes, 11.75, 0.6, "volts at the cathodes of the power tubes");
     power<C> ("SemIgual30", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, false, r }; }, 30.0, { 28.0, 46.0 }, 75.0);
     power<C> ("SemIgual30 at half power", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.0, 0, 0.5, 1.0, false, true, r }; }, 15.0, { 13.0, 24.0 }, 40.0);
-    circuitAgainstSpice<C> ("sem_igual_30", { { "clean",   { 0.35, 0.5, 0.5, 0.0, 0, 0.3, 1.0, false, false, nullptr }, -36.0 },
-                                        { "loud",    { 0.6,  0.3, 0.6, 0.0, 0, 0.0, 0.6, false, false, nullptr }, -31.0 },
-                                        { "pentode", { 0.0,  0.5, 0.5, 0.4, 3, 0.3, 1.0, true,  false, nullptr }, -34.0 },
+    circuitAgainstSpice<C> ("sem_igual_30", { { "clean",   { 0.35, 0.5, 0.5, 0.0, 0, 0.3, 1.0, false, false, nullptr }, -43.5 },
+                                        { "loud",    { 0.6,  0.3, 0.6, 0.0, 0, 0.0, 0.6, false, false, nullptr }, -56.0 },
+                                        { "pentode", { 0.0,  0.5, 0.5, 0.4, 3, 0.3, 1.0, true,  false, nullptr }, -40.0 },
                                         { "drive",   { 0.0,  0.5, 0.5, 0.8, 5, 0.0, 1.0, true,  true,  nullptr }, -30.0 } }, 1);
 }
 
@@ -276,7 +276,7 @@ void solnado100Circuit (double)
     amp.prepare (C::wantedRate, { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr });
     restsAt ("Solnado100", amp.getRest(), { 497.0, 496.1, 382.0, 356.1, 364.5 }, 39.0);
     power<C> ("Solnado100", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, false, false, false, r }; }, 100.0, { 90.0, 160.0 }, 230.0);
-    circuitAgainstSpice<C> ("solnado_100", { { "clean", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr }, -43.0 },
+    circuitAgainstSpice<C> ("solnado_100", { { "clean", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr }, -44.5 },
                                        { "crunch", { 0.9, 0.5, 0.4, 0.7, 0.6, 0.8, 0.5, 0.8, false, true, false, nullptr }, -17.0 },
                                        { "lead", { 0.5, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, true, true, false, nullptr }, -23.0 },
                                        { "full", { 0.5, 1.0, 0.6, 0.8, 0.7, 0.5, 1.0, 0.8, true, true, false, nullptr }, -13.0 } }, 1);
@@ -303,8 +303,8 @@ void helena5150Circuit (double)
     amp.prepare (C::wantedRate, { { C::Channel { 0.7, 0.5, 0.5, 0.5, 0.6, 0.5 }, half, half }, 0, nullptr });
     restsAt ("Helena5150", amp.getRest(), { 485.0, 476.9, 401.5, 340.9, 295.4 }, 20.1);
     power<C> ("Helena5150", [] (Load r) { return C::Controls { { C::Channel { 0.5, 0.5, 0.5, 0.5, 1.0, 0.5 }, half, half }, 0, r }; }, 100.0, { 90.0, 150.0 }, 230.0);
-    circuitAgainstSpice<C> ("helena_5150_3", { { "clean", { { C::Channel { 0.7, 0.5, 0.5, 0.5, 0.6, 0.5 }, half, half }, 0, nullptr }, -34.0 },
-                                        { "crunch", { { half, C::Channel { 0.7, 0.4, 0.7, 0.6, 0.8, 0.8 }, half }, 1, nullptr }, -31.0 },
+    circuitAgainstSpice<C> ("helena_5150_3", { { "clean", { { C::Channel { 0.7, 0.5, 0.5, 0.5, 0.6, 0.5 }, half, half }, 0, nullptr }, -36.0 },
+                                        { "crunch", { { half, C::Channel { 0.7, 0.4, 0.7, 0.6, 0.8, 0.8 }, half }, 1, nullptr }, -32.5 },
                                         { "lead", { { half, half, C::Channel { 0.5, 0.5, 0.5, 0.5, 0.4, 0.5 } }, 2, nullptr }, -21.5 },
                                         { "full", { { half, half, C::Channel { 1.0, 0.6, 0.8, 0.7, 1.0, 0.9 } }, 2, nullptr }, -17.0 } }, 1);
 }
@@ -317,9 +317,9 @@ void banco2CCircuit (double)
     amp.prepare (C::wantedRate, { 0.5, 0.6, 0.4, 0.5, 0.6, 0.5, 0.5, 0.5, flat, false, true, false, false, false, false, false, nullptr });
     restsAt ("Banco2C", amp.getRest(), { 480.0, 475.6, 417.3, 414.8 }, 30.8);
     power<C> ("Banco2C", [] (Load r) { return C::Controls { 0.4, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, 0.5, flat, false, false, false, false, false, false, false, r }; }, 100.0, { 85.0, 150.0 }, 230.0);
-    circuitAgainstSpice<C> ("banco_2c", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.6, 0.5, 0.5, 0.5, flat, false, true, false, false, false, false, false, nullptr }, -39.0 },
-                                        { "crunch", { 0.9, 0.7, 0.3, 0.5, 0.8, 0.5, 0.5, 0.7, smile, false, false, true, true, true, false, true, nullptr }, -30.0 },
-                                        { "lead", { 0.7, 0.7, 0.2, 0.4, 0.5, 0.7, 0.5, 0.5, smile, true, false, true, false, false, true, true, nullptr }, -22.0 },
+    circuitAgainstSpice<C> ("banco_2c", { { "clean", { 0.5, 0.6, 0.4, 0.5, 0.6, 0.5, 0.5, 0.5, flat, false, true, false, false, false, false, false, nullptr }, -42.0 },
+                                        { "crunch", { 0.9, 0.7, 0.3, 0.5, 0.8, 0.5, 0.5, 0.7, smile, false, false, true, true, true, false, true, nullptr }, -31.5 },
+                                        { "lead", { 0.7, 0.7, 0.2, 0.4, 0.5, 0.7, 0.5, 0.5, smile, true, false, true, false, false, true, true, nullptr }, -25.5 },
                                         { "full", { 1.0, 0.8, 0.4, 0.6, 1.0, 1.0, 1.0, 0.9, flat, true, true, true, true, true, true, true, nullptr }, -25.5 } }, 1);
 }
 
@@ -361,7 +361,7 @@ void fritoBE100Circuit (double)
     circuitAgainstSpice<C> ("frito_be_100", { { "clean", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, C::clean, C::bright100, C::normal, false, false, false, nullptr }, -41.0 },
                                         { "crunch", { 0.4, 0.4, 0.7, 0.6, 0.4, 0.5, 0.5, 0.5, 0.5, C::be, C::brightOff, C::full, false, true, false, nullptr }, -42.0 },
                                         { "lead", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, C::be, C::brightOff, C::dark, true, false, false, nullptr }, -32.0 },
-                                        { "full", { 1.0, 0.6, 0.8, 0.7, 1.0, 0.8, 0.5, 0.5, 0.5, C::hbe, C::brightOff, C::normal, false, false, true, nullptr }, -28.0 } }, 1);
+                                        { "full", { 1.0, 0.6, 0.8, 0.7, 1.0, 0.8, 0.5, 0.5, 0.5, C::hbe, C::brightOff, C::normal, false, false, true, nullptr }, -30.0 } }, 1);
 }
 
 void bomSilvaCircuit (double)
@@ -464,9 +464,9 @@ void fendaBaixistaCircuit (double)
     amp.prepare (C::wantedRate, { 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, I::high1, nullptr });
     restsAt ("FendaBaixista", amp.getRest(), { 432.0, 430.0, 385.0, 325.0 }, 24.0);            // printed on the drawing
     power<C> ("FendaBaixista", [] (Load r) { return C::Controls { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, r }; }, 40.0, { 35.0, 55.0 }, 90.0);
-    circuitAgainstSpice<C> ("fenda_baixista", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -52.0 },
-                                      { "crunch", { 0.6, 0.0, 0.6, 0.4, 0.7, 0.4, I::high1, nullptr }, -37.0 },
-                                      { "both",   { 0.5, 0.6, 0.6, 0.3, 0.6, 0.3, I::both, nullptr }, -40.0 },
+    circuitAgainstSpice<C> ("fenda_baixista", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -56.0 },
+                                      { "crunch", { 0.6, 0.0, 0.6, 0.4, 0.7, 0.4, I::high1, nullptr }, -55.0 },
+                                      { "both",   { 0.5, 0.6, 0.6, 0.3, 0.6, 0.3, I::both, nullptr }, -43.5 },
                                       { "quiet",  { 0.6, 0.0, 1.0, 0.2, 0.0, 0.0, I::low1, nullptr }, -43.0 },
                                       { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -24.5 } }, 1);
     calmWithEveryCabinet<C> ("FendaBaixista", { { 0.6, 0.0, 1.0, 0.2, 0.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
@@ -483,11 +483,11 @@ void fendaTweedCircuit (double)
     restsAt ("FendaTweed", amp.getRest(), { 398.9, 343.6, 252.2 }, 43.9);
     checkNear (amp.getRest().cathodes, 21.95, 0.5, "volts at the cathodes of the power tubes");
     power<C> ("FendaTweed", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, I::high2, r }; }, 15.0, { 14.0, 24.0 }, 40.0);
-    circuitAgainstSpice<C> ("fenda_tweed", { { "clean",  { 0.0, 0.3, 0.5, I::high2, nullptr }, -41.0 },
-                                     { "crunch", { 0.6, 0.0, 0.6, I::high1, nullptr }, -36.0 },
-                                     { "both",   { 0.5, 0.6, 0.3, I::both, nullptr }, -35.5 },
-                                     { "quiet",  { 0.5, 0.0, 0.0, I::low1, nullptr }, -46.0 },
-                                     { "full",   { 1.0, 1.0, 1.0, I::both, nullptr }, -37.0 } }, 1);
+    circuitAgainstSpice<C> ("fenda_tweed", { { "clean",  { 0.0, 0.3, 0.5, I::high2, nullptr }, -63.5 },
+                                     { "crunch", { 0.6, 0.0, 0.6, I::high1, nullptr }, -53.5 },
+                                     { "both",   { 0.5, 0.6, 0.3, I::both, nullptr }, -54.0 },
+                                     { "quiet",  { 0.5, 0.0, 0.0, I::low1, nullptr }, -58.0 },
+                                     { "full",   { 1.0, 1.0, 1.0, I::both, nullptr }, -44.0 } }, 1);
     calmWithEveryCabinet<C> ("FendaTweed", { { 0.6, 0.0, 1.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, I::both, nullptr }, { 1.0, 0.0, 1.0, I::high1, nullptr },
                                              { 0.0, 1.0, 0.5, I::high2, nullptr }, { 0.3, 0.0, 0.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, I::high1, nullptr } });
 }

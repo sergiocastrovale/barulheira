@@ -157,17 +157,17 @@ A note of 0.2 V at the default settings peaks at -21.1 dBFS.
 
 | Case | Note, peak voltage | Settings | Difference to SPICE | Below 6 kHz |
 |---|---|---|---|---|
-| clean | 196 Hz, 50 mV | Normal, Clean, Bright: Gain 70, Master 60 | -46.3 dB | -46 dB |
-| crunch | 110 Hz, 0.4 V | Normal, Crunch: Gain 90, Bass 40, Middle 70, Treble 60, Master 80, Presence 80 | -19.3 dB | -26 dB |
-| lead | 196 Hz, 50 mV | Overdrive: Gain 40, Master 50 | -25.1 dB | -29 dB |
-| full | 110 Hz, 0.2 V | Overdrive: Gain 100, Bass 60, Middle 80, Treble 70, Master 100, Presence 80 | -15.1 dB | -22 dB |
+| clean | 196 Hz, 50 mV | Normal, Clean, Bright: Gain 70, Master 60 | -46.0 dB | -46 dB |
+| crunch | 110 Hz, 0.4 V | Normal, Crunch: Gain 90, Bass 40, Middle 70, Treble 60, Master 80, Presence 80 | -19.4 dB | -25 dB |
+| lead | 196 Hz, 50 mV | Overdrive: Gain 40, Master 50 | -25.2 dB | -28 dB |
+| full | 110 Hz, 0.2 V | Overdrive: Gain 100, Bass 60, Middle 80, Treble 70, Master 100, Presence 80 | -15.1 dB | -21 dB |
 
 Knobs that are not named are at 50 %. In a nearly square wave a shift of one microsecond already makes a difference of -20 dB, so the loud cases look worse than they are.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 90 to 160 W | 154 W |
-| Power at most | below 230 W | 203 W |
+| Power at 1 kHz, below 12 % distortion | 90 to 160 W | 152 W |
+| Power at most | below 230 W | 199 W |
 | Unwanted sound, Overdrive: Gain 70 %, Master 40 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz, without a cabinet | -32 / -30.5 / -28 dB | -35 / -34 / -32 dB |
 | Click of Channel | -52 dB | -54 dB. A real one makes a noise too |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

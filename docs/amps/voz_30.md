@@ -138,15 +138,15 @@ At rest the model has 325 V at the anodes, 319.9 V at the screens, 294 V at the 
 
 | Case | Note, peak voltage | Channel | Normal / Volume / Treble / Bass / Cut | Difference to SPICE |
 |---|---|---|---|---|
-| clean | 196 Hz, 10 mV | Top Boost | 0 / 35 / 50 / 50 / 30 | -38.1 dB |
-| loud | 110 Hz, 0.15 V | Top Boost | 0 / 60 / 60 / 30 / 0 | -33.2 dB |
-| normal | 196 Hz, 0.1 V | Normal | 60 / 0 / 50 / 50 / 50 | -33.5 dB |
-| full | 82.4 Hz, 0.5 V | Both | 100 / 100 / 100 / 100 / 0 | -27.2 dB |
+| clean | 196 Hz, 10 mV | Top Boost | 0 / 35 / 50 / 50 / 30 | -54.2 dB |
+| loud | 110 Hz, 0.15 V | Top Boost | 0 / 60 / 60 / 30 / 0 | -51.2 dB |
+| normal | 196 Hz, 0.1 V | Normal | 60 / 0 / 50 / 50 / 50 | -49.5 dB |
+| full | 82.4 Hz, 0.5 V | Both | 100 / 100 / 100 / 100 / 0 | -29.0 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power at 1 kHz, below 12 % distortion | 25 to 38 W | 32 W |
-| Power at most | below 60 W | 35.5 W |
+| Power at 1 kHz, below 12 % distortion | 25 to 38 W | 31 W |
+| Power at most | below 60 W | 34 W |
 | Unwanted sound, Volume 80 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -60 / -47 / -30 dB | -64 / -51 / -32.5 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |

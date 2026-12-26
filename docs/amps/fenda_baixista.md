@@ -151,18 +151,18 @@ At rest the model has 431, 430, 386 and 321 V at the four supplies. V1 has 159 V
 
 | Case | Note, peak voltage | Input | Bright / Normal / Treble / Bass / Middle / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
-| clean | 196 Hz, 50 mV | Normal 1 | 0 / 30 / 50 / 50 / 50 / 50 | -54.2 dB | -52 |
-| crunch | 110 Hz, 0.2 V | Bright 1 | 60 / 0 / 60 / 40 / 70 / 40 | -38.6 dB | -37 |
-| both | 146.8 Hz, 0.2 V | both | 50 / 60 / 60 / 30 / 60 / 30 | -41.9 dB | -40 |
-| quiet | 440 Hz, 10 mV | Bright 2 | 60 / 0 / 100 / 20 / 0 / 0 | -45.3 dB | -43 |
-| full | 82.4 Hz, 0.6 V | both | 100 / 100 / 100 / 100 / 100 / 100 | -26.0 dB | -24.5 |
+| clean | 196 Hz, 50 mV | Normal 1 | 0 / 30 / 50 / 50 / 50 / 50 | -57.8 dB | -56 |
+| crunch | 110 Hz, 0.2 V | Bright 1 | 60 / 0 / 60 / 40 / 70 / 40 | -56.9 dB | -55 |
+| both | 146.8 Hz, 0.2 V | both | 50 / 60 / 60 / 30 / 60 / 30 | -45.4 dB | -43.5 |
+| quiet | 440 Hz, 10 mV | Bright 2 | 60 / 0 / 100 / 20 / 0 / 0 | -44.9 dB | -43 |
+| full | 82.4 Hz, 0.6 V | both | 100 / 100 / 100 / 100 / 100 / 100 | -26.3 dB | -24.5 |
 
 With every knob at 100 % the wave jumps from one side to the other, and once in every period it hangs near zero for a moment. There the smallest difference decides which way it goes. A higher rate does not change that. Everywhere else in the wave both agree within about 0.5 V of 40 V.
 
 | Check | Limit | Measured |
 |---|---|---|
-| Power into a resistor at 1 kHz, below 12 % distortion | 35 to 55 W | 50 W |
-| Power at most | below 90 W | 60 W |
+| Power into a resistor at 1 kHz, below 12 % distortion | 35 to 55 W | 49 W |
+| Power at most | below 90 W | 59 W |
 | At rest | the four supplies within 3 %, 24 mA per tube with its screen | passes |
 | Unwanted sound, both volumes at 70 and 50 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -72 / -56 / -39 dB | -82 / -62 / -45 dB |
 | After a loud note with every cabinet at six settings, movement from step to step | below 50 mV | 0.03 mV |
@@ -177,7 +177,7 @@ With every knob at 100 % the wave jumps from one side to the other, and once in 
 - High notes at full volume contain sound that is not harmonic, a side effect of calculating in steps: around -45 dB at 2.6 kHz.
 - The output transformer is a replacement of today. The original may have a little more or less bass and treble.
 - We found no idle current published. Ours, 24 mA per tube, follows from the -48 V of the drawings and the curves of the 5881.
-- 50 W before 12 % distortion is more than the 40 W it is sold with. Real supplies sag more, or real transformers lose more, than our estimates.
+- 49 W before 12 % distortion is more than the 40 W it is sold with. Real supplies sag more, or real transformers lose more, than our estimates.
 - Fender allows 20 % for every voltage, and no two of these amps sound the same after sixty years.
 - The amp hums a little in reality, and this one does not.
 
