@@ -105,8 +105,9 @@ At the right end of the bottom row: the tempo, `TAP` and the metronome.
 | Names and folder of the recordings | `studio/Takes.h` |
 | Reading, converting, mixing, slowing down | `studio/SoundFiles.h` |
 
-- The audio thread copies samples into a buffer for 4 seconds, and another thread writes them to the disk. If the disk is too slow for that, the recording ends with a message, and what is there stays.
-- A track is read into memory completely, at the rate of the sound card: about 23 MB for each minute at 48 kHz. Slowed down, it takes that much again for its new length.
+- The audio thread copies samples into a buffer for 4 seconds, and another thread writes them to the disk. If the disk is too slow for that, the recording ends with a message, and what is there stays. The same happens with less than 200 MB free, on the disk of the recordings or on that of the temporary folder, where the parts of a mix wait.
+- A track is read into memory completely, at the rate of the sound card: about 23 MB for each minute at 48 kHz. Slowed down, it takes that much again for its new length. If its file is gone when the sound card changes its rate, the one in memory is converted.
+- The threads of the Studio only start when they have work. In a DAW they never have any.
 - The drums are the MuldjordKit, recorded by Lars Muldjord and the DrumGizmo team with 16 microphones. `scripts/make_kit.py` mixes them to stereo and keeps 2 to 7 strengths of each drum with 2 to 6 different hits. They are only in the app, and are unpacked when you first choose "Drums". How to write a groove is in [dev.md](dev.md#add-a-groove).
 - The same song of the drummer always sounds the same, to the last sample, so a file of the drums fits every recording.
 - While track, drums or metronome sound, a second limiter keeps the sum below -1 dB.

@@ -41,7 +41,7 @@ In Ableton Live, turn on "Use VST3 Plug-in System Folders" in Settings, Plug-Ins
 5. Set the buffer to 128 samples or less. If it crackles, take the next larger one.
 6. The input goes on by itself as soon as you have chosen a sound card. "Input is on" at the top of the audio settings switches it off and on. Before the first choice it is off, because a microphone near speakers would howl.
 
-The row at the bottom shows the delay from string to speaker, as the sound card reports it. Below 10 ms is hard to notice. The app remembers its settings, and the sound you had when you closed it.
+The row at the bottom shows the delay from string to speaker, as the sound card reports it. Below 10 ms is hard to notice. The app remembers its settings, and the sound you had when you closed it. It also saves that sound every 20 seconds, so a crash costs little.
 
 ### Which systems
 

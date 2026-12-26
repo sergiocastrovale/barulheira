@@ -106,7 +106,7 @@ The amp also feels the cabinet: resistance, coil and resonance of the speaker ar
 
 ## Your own impulse response
 
-`Load IR` takes WAV, AIFF or FLAC files. They run through the same path and are brought to the same loudness, so a louder file never seems better. The microphone controls disappear.
+`Load IR` takes WAV, AIFF or FLAC files. They run through the same path and are brought to the same loudness, so a louder file never seems better. A file with another sample rate than your project is converted without losing treble. The microphone controls disappear.
 
 The other files of the same folder are shown then. A click loads one, the arrows beside the name and the up and down keys load the one before or after, and folders can be opened. Plugin and app remember the last folder for all projects, in `IR folder.txt` beside your presets.
 
