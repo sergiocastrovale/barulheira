@@ -14,6 +14,8 @@ namespace barulheira
 class FerrugemCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // its diodes take minutes to empty the capacitor before them
+
     struct Controls { double distortion, filter, volume; };     // knobs 0...1
 
     FerrugemCircuit()

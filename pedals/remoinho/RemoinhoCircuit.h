@@ -15,6 +15,8 @@ namespace barulheira
 class RemoinhoCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // for the oscillator
+
     static constexpr double wantedRate = 192000.0;          // the transistors bend softly, so it needs less than the overdrives
     using Source = dsp::circuit::GuitarSource::Kind;
     enum Mode { chorus, vibrato };

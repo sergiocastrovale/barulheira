@@ -668,8 +668,8 @@ void silenceChecks (const juce::String& amp)
     }
 }
 
-/** A silent amp stops calculating. Nobody may hear that, nor when it goes on. */
-void restChecks (const juce::String& amp)
+/** A silent amp or pedal stops calculating. Nobody may hear that, nor when it goes on. */
+void restChecks (const juce::String& amp, bool isPedal)
 {
     constexpr auto rate = 48000.0;
     constexpr int second = 48000, again = 46 * second, moment = again - second, block = 512;
@@ -689,7 +689,7 @@ void restChecks (const juce::String& amp)
 
     const auto play = [&] (const Buffer& input, const Settings& changes)
     {
-        Rig rig ("amp1_" + amp, rate, 2, block, {});
+        Rig rig (isPedal ? amp : "amp1_" + amp, rate, 2, block, {});
         auto audio = input;
         rig.run (audio, 0, moment);
         rig.apply (changes);
@@ -755,9 +755,13 @@ std::vector<TestGroup> ampTests()
 
     for (const auto& type : barulheira::ampTypes())
     {
-        groups.push_back ({ type.id + " at rest", {}, [id = type.id] (double) { restChecks (id); } });
+        groups.push_back ({ type.id + " at rest", {}, [id = type.id] (double) { restChecks (id, false); } });
         groups.push_back ({ type.id + " silence", {}, [id = type.id] (double) { silenceChecks (id); } });
     }
+
+    // The other pedals have oscillators, are no circuits, or take minutes to settle.
+    for (const auto* id : { "abismo", "alicerce", "birra", "brasa", "bruto", "careta", "crista", "dezena", "enxame", "fado", "grito", "quimera", "torto" })
+        groups.push_back ({ juce::String (id) + " at rest", {}, [id] (double) { restChecks (id, true); } });
 
     return groups;
 }

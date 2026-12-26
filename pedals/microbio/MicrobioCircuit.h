@@ -19,6 +19,8 @@ class MicrobioCircuit
     using Sides = std::array<double, Pair::size>;
 
 public:
+    static constexpr bool neverRests = true;            // parts of it go on settling for longer than that
+
     using Source = dsp::circuit::GuitarSource::Kind;
 
     /** Sliders 0...1. gain: of the preamp, 1.6...30, which is a trimmer inside the pedal. */

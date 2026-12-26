@@ -19,6 +19,8 @@ namespace barulheira
 class OrbitaCircuit
 {
 public:
+    static constexpr bool neverRests = true;            // for the oscillator
+
     static constexpr double wantedRate = 192000.0;
     static constexpr int modes = 12, levels = 3;
 
