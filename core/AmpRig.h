@@ -68,7 +68,7 @@ public:
     int getMaximumLatency() const                           { return latencyWith (slots); }
 
     /** Follows the knobs of the microphones and frees amps that are no longer in use. Runs by itself while the message
-        thread is alive. */
+        thread is alive. Not for the audio thread, unless it has all the time it wants. */
     void refresh();
 
 private:

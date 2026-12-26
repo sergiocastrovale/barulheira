@@ -158,8 +158,35 @@ void files (double rate)
     }
 }
 
+/** Nobody turns the message loop here, as if a bounce were much faster than real time. */
+void automatedMicrophone (double rate)
+{
+    const auto play = [rate] (bool bounces, float before, float after)
+    {
+        Rig rig ({}, rate, 2, 256, {});
+        rig.plugin.setBoard ({ AmpRig::id }, Rig::ampAt ("amp1_marechal_800_2203", "v30_4x12"));
+        auto& position = *rig.plugin.params.getParameter ("amp1_position");
+        position.setValueNotifyingHost (before);
+        rig.plugin.setNonRealtime (bounces);
+        rig.plugin.prepareToPlay (rate, 256);
+        auto audio = noise (2, (int) (0.6 * rate), 0.05f);
+        const auto moment = audio.getNumSamples() / 3;
+        rig.run (audio, 0, moment);
+        position.setValueNotifyingHost (after);
+        rig.run (audio, moment, audio.getNumSamples());
+        return audio;
+    };
+    const auto late = (int) (0.2 * rate), from = (int) (0.4 * rate);
+    const auto moved = play (true, 0.0f, 1.0f), there = play (true, 1.0f, 1.0f), live = play (false, 0.0f, 1.0f);
+    const auto level = there.getMagnitude (from, late);
+    check (maxDifference (part (moved, 0, from, late - 256), part (there, 0, from, late - 256)) < 1.0e-3 * level, "a bounce follows an automated microphone at once" + at (rate));
+    check (maxDifference (part (live, 0, from, late - 256), part (there, 0, from, late - 256)) > 0.05 * level, "which can be heard" + at (rate));
+    check (maxStep (moved, (int) (0.19 * rate), (int) (0.26 * rate)) < 1.5 * juce::jmax (maxStep (there, 0, there.getNumSamples()), maxStep (live, 0, live.getNumSamples())), "without a click" + at (rate));
+}
+
 void cabinetChecks (double rate)
 {
+    automatedMicrophone (rate);
     files (rate);
     twoMics (rate);
     recordedChecks (rate);

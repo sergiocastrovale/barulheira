@@ -381,6 +381,10 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
     for (int ch = getTotalNumInputChannels(); ch < channels; ++ch)
         buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
 
+    // A bounce is faster than the timer that does this otherwise, and automated microphones would come too late.
+    if (isNonRealtime())
+        board.getAmps().refresh();
+
     auto transport = readTransport();
     tempo.played = transport.beatsPerMinute;
 
