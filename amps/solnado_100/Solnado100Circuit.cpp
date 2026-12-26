@@ -213,8 +213,8 @@ void Solnado100Circuit::draw()
         n.output (nextGrid);
     }
 
-    // Four power tubes put 10 pF at each grid, and 0.6 pF from there to the anode. The bias is an estimate, see the docs.
-    inverter.draw ({ 82.0e3, 100.0e3, 470.0, 10.0e3, 1.0e6, 4.7e3, 39.0e3, 0.1e-6, 0.047e-6, 220.0e3, 2.2e3 / 2.0, 47.0e-12 + 17.0e-12, -52.0, fromSpeaker, 1.0e6 });
+    // Four power tubes put 10 pF at each grid, and 0.6 pF from there to the anode. The bias is what owners set, see the docs.
+    inverter.draw ({ 82.0e3, 100.0e3, 470.0, 10.0e3, 1.0e6, 4.7e3, 39.0e3, 0.1e-6, 0.047e-6, 220.0e3, 2.2e3 / 2.0, 47.0e-12 + 17.0e-12, -55.5, fromSpeaker, 1.0e6 });
     auto& i = inverter.section.net;
     const auto wiper = i.node();
     i.capacitor (inverter.foot, wiper, 0.1e-6);                     // C19

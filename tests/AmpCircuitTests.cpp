@@ -283,9 +283,9 @@ void solnado100Circuit (double)
     using C = Solnado100Circuit;
     C amp;
     amp.prepare (C::wantedRate, { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr });
-    restsAt ("Solnado100", amp.getRest(), { 497.0, 496.1, 382.0, 356.1, 364.5 }, 39.0);
+    restsAt ("Solnado100", amp.getRest(), { 497.0, 496.2, 382.0, 356.1, 364.5 }, 27.9);     // the drawing has 497, 495, 378, 350 and 359 V
     power<C> ("Solnado100", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, false, false, false, r }; }, 100.0, { 90.0, 160.0 }, 230.0);
-    circuitAgainstSpice<C> ("solnado_100", { { "clean", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr }, -44.5 },
+    circuitAgainstSpice<C> ("solnado_100", { { "clean", { 0.7, 0.5, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, false, false, true, nullptr }, -42.5 },
                                        { "crunch", { 0.9, 0.5, 0.4, 0.7, 0.6, 0.8, 0.5, 0.8, false, true, false, nullptr }, -17.0 },
                                        { "lead", { 0.5, 0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, true, true, false, nullptr }, -23.0 },
                                        { "full", { 0.5, 1.0, 0.6, 0.8, 0.7, 0.5, 1.0, 0.8, true, true, false, nullptr }, -13.0 } }, 1);

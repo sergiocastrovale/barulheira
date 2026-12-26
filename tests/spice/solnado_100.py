@@ -122,7 +122,7 @@ CB3 b3 0 10u
 MODELS = "\n".join((ECC83, pentode("6L6GC", 2)))
 TRANSFORMER = (2200, 11.45, 10.3e-3, 41.3, 0.320, 16, 2e-9, 4)
 SPEAKER = (16, 12.9, 0.4e-3, 0.9e-3, 25.0, 120.0, 85.0, 6.0)
-SUPPLY, BIAS = 514.85, -52.0
+SUPPLY, BIAS = 510.1, -55.5
 LIT, DARK = "250", "50meg"
 
 
