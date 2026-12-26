@@ -168,13 +168,13 @@ void AmpRig::set (const Choices& wanted)
         if (choice.amp != current.amp)
         {
             auto amp = build (slot, choice);
-            const juce::SpinLock::ScopedLockType lock (state.handOver);
+            const juce::SpinLock::ScopedLockType lock (handOver);
             std::swap (state.incoming, amp);
             state.waiting = true;
         }
         else if (const auto* load = loadOf (choice); load != nullptr && load != loadOf (current))
         {
-            const juce::SpinLock::ScopedLockType lock (state.handOver);
+            const juce::SpinLock::ScopedLockType lock (handOver);
             if (auto* amp = state.waiting ? state.incoming.get() : state.amp.get())
                 amp->setSpeaker (*load);
         }
@@ -206,7 +206,7 @@ void AmpRig::refresh()
 
         if (! state->waiting)
         {
-            const juce::SpinLock::ScopedLockType lock (state->handOver);
+            const juce::SpinLock::ScopedLockType lock (handOver);
             if (! state->waiting)
                 old = std::move (state->incoming);
         }
@@ -285,17 +285,15 @@ void AmpRig::rewire()
     if (fade.getCurrentValue() > 0.0f)
         return fade.setTargetValue (0.0f);
 
-    for (auto& state : states)
     {
-        if (state->waiting)
-        {
-            const juce::SpinLock::ScopedTryLockType lock (state->handOver);
+        const juce::SpinLock::ScopedTryLockType lock (handOver);
 
-            if (! lock.isLocked())
-                return;             // the next block tries again
+        if (! lock.isLocked())
+            return;                 // the next block tries again
 
-            take (*state);
-        }
+        for (auto& state : states)
+            if (state->waiting)
+                take (*state);
     }
 
     reset();

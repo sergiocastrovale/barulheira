@@ -82,7 +82,6 @@ private:
         const std::atomic<float> &on, &level, &pan;
         std::unique_ptr<Amp> amp;                           // belongs to the audio thread
         std::unique_ptr<Amp> incoming;                      // guarded by handOver. After the swap this is the old one
-        juce::SpinLock handOver;                            // the audio thread only ever tries it
         std::atomic<bool> waiting { false };
         juce::SmoothedValue<float> gain, place;             // place: -1 left, 1 right
         Cabinet cabinet;
@@ -103,6 +102,7 @@ private:
     juce::CriticalSection building;                         // some hosts prepare on another thread than the message thread
     Choices choices;
     std::array<std::unique_ptr<SlotState>, slots> states;
+    juce::SpinLock handOver;                                // one for all slots, so that never only half of a change is taken. The audio thread only ever tries it
 
     double sampleRate = 0.0;
     int maximumBlock = 0, channels = 0;
