@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**2 of 52 are built.**
+**3 of 52 are built.**
 
 ## How to read it
 
@@ -22,7 +22,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Built |
 | 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Waits for gear |
 | 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Can be built with substitutes |
-| 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Can be built now |
+| 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
 | 8 | Glow On, Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Can be built with substitutes |
 | 9 | Sedated | Stellan Wilton, Dread of an Empty World, 2007 | Community | Waits for gear |
 | 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Can be built with substitutes |
@@ -89,6 +89,15 @@ Devon Townsgate, Telepath, 2019. Proof: Artist.
 - **Settings:** Grito and the orange channel as the player gives them for the Axe-Fx in an interview some years before: Drive 0, Level full, Tone middle, then Gain 10:00, Bass 12:00, Mid 10:00, Treble between 10:00 and 11:00, Presence 1:00, Master between 10:00 and 11:00. Two dynamic microphones, for the SM57 and MD 421 named there. Delay and reverb are ours.
 - **What differs:** The record was made with a modeller, and which models is not known.
 
+### 7. Scarlet
+
+Rupert Fripley, Scarlet, 1974. Proof: Artist.
+
+- **On the record:** Les Paul → Pete Cornish board with volume, fuzz and wah → Watkins Copicat → Hiwatt stack.
+- **In the preset:** [Torto](pedals/torto.md), [Altivo 103](amps/altivo_103.md) with both channels joined, [4x12 Fane F70](cabs/f70_4x12.md), a short echo from [Órbita](pedals/orbita.md). [Birra](pedals/birra.md) is in the row, switched off and parked in the middle.
+- **Settings:** Ours. The knobs of the amp are near those of the list.
+- **What differs:** The fuzz on the record has no name in any source. Órbita stands for a Watkins Copicat.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -99,7 +108,6 @@ What was on the record. Microphones only where somebody names them.
 | 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Parametric EQ (Aphex EQF-2, Furman PQ) |
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Third amp at the same time |
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
-| 7 | Scarlet | Les Paul → Pete Cornish board with volume, fuzz and wah → Watkins Copicat → Hiwatt stack. |  | Nothing for sure. Perhaps: Burns Buzzaround |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Colorsound Power Boost; Rotating speaker (Leslie 147) |
 | 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 10 | The Curtain Drops | PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds. | Two SM57 side by side, one straight on the speaker, one at about 55° (habit of the producer) | Engl (model not named) |
