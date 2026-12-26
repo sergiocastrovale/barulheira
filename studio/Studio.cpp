@@ -93,7 +93,7 @@ void Studio::setSettings (const Settings& s)
     if (settings.backing != before.backing)
     {
         counting = playing = false;
-        withDrums = usesDrums();
+        withDrums = settings.backing == Backing::drums;
     }
 
     through = isThroughAmps();

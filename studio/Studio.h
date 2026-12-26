@@ -106,7 +106,7 @@ public:
     bool isPlaying() const                                      { return playing; }
     /** Whether there is something to play along with. */
     bool hasBacking() const                                     { return usesDrums() ? drums.hasKit() : track != nullptr; }
-    bool usesDrums() const                                      { return settings.backing == Backing::drums; }
+    bool usesDrums() const                                      { return withDrums; }
     bool isCounting() const                                     { return counting; }
     /** Beats until it starts. 0: it does not wait for anything. */
     int getCount() const                                        { return countLeft; }
