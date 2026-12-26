@@ -304,12 +304,13 @@ void PresetBrowser::drawPreset (juce::Graphics& g, int row, juce::Rectangle<int>
     if (! search.isEmpty() || group.kind == Group::Kind::all || group.kind == Group::Kind::favourites)
         note = entry.folder + (entry.folder.isNotEmpty() && note.isNotEmpty() ? ", " : "") + note;
 
-    g.setFont (Look::label (15.0f));
-    g.setColour (colour::dim);
-    g.drawText (note, rest.removeFromRight (190), juce::Justification::centredRight);
-    g.setFont (Look::label (17.0f));
+    const auto font = Look::label (17.0f);
+    g.setFont (font);
     g.setColour (current ? colour::accent : colour::text);
     g.drawText (entry.name, rest, juce::Justification::centredLeft);
+    g.setFont (Look::label (15.0f));
+    g.setColour (colour::dim);
+    g.drawText (note, rest.withTrimmedLeft (juce::GlyphArrangement::getStringWidthInt (font, entry.name) + 14), juce::Justification::centredRight);
 }
 
 void PresetBrowser::paint (juce::Graphics& g)
