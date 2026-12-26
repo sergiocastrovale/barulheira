@@ -281,6 +281,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | First Chapter | Devon Townsgate, Telepath, 2019 | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Scarlet | Rupert Fripley, Scarlet, 1974 | [Altivo 103](amps/altivo_103.md) | [Birra](pedals/birra.md), [Torto](pedals/torto.md), [Órbita](pedals/orbita.md) |
 | Homemade Towns | Plinius, Homemade Towns, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
+| Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1959](amps/marechal_1959.md) | [Órbita](pedals/orbita.md) |
 
 ## Bass
 

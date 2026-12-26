@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**4 of 52 are built.**
+**5 of 52 are built.**
 
 ## How to read it
 
@@ -39,7 +39,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Can be built with substitutes |
 | 22 | Quick Start | Craig Howell, Soul Searching, 1993 | Artist | Waits for gear |
 | 23 | The Tall Swell | Scot Enderby, Contraband, 1992 | Artist | Waits for gear |
-| 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Can be built now |
+| 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Built |
 | 25 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | Community | Can be built now |
 | 26 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | Engineer | Can be built with substitutes |
 | 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Can be built with substitutes |
@@ -107,6 +107,15 @@ Plinius, Homemade Towns, 2016. Proof: Community.
 - **Settings:** Ours. The delay time is from the list.
 - **What differs:** The amp model is what fans report.
 
+### 24. Sprint With the Demon
+
+Al di Miele, Graceful Wanderer, 1977. Proof: Press.
+
+- **On the record:** Les Paul with DiMarzio pickups → Marshall 1987 50 W → 4x12 G12M. No effects except echo on a few short overdubs. A flanger and a Mu-Tron Bi-Phase on other songs.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md), [4x12 Greenback](cabs/g12m_4x12.md), nothing else. [Órbita](pedals/orbita.md) is in the row, switched off, for the few short echoes of the record.
+- **Settings:** Presence 0, Bass 10, Middle 10 and Treble 1 are what Guitar World found. It gives 6 for the volume of a 50 W amp. Ours has 100 W and distorts later, so it stands at 6.8.
+- **What differs:** The amp was a Marshall 1987 with 50 W and 6550 tubes.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -132,7 +141,6 @@ What was on the record. Microphones only where somebody names them.
 | 21 | Bluffs of Calais | ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80. |  | Tube Driver (Chandler, BK Butler); Echoplex EP-3, with its preamp; 4x12 Celestion G12-80 |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
-| 24 | Sprint With the Demon | Les Paul with DiMarzio pickups → Marshall 1987 50 W → 4x12 G12M. No effects except echo on a few short overdubs. A flanger and a Mu-Tron Bi-Phase on other songs. |  | Marshall 1987 50 W; Mu-Tron Bi-Phase |
 | 25 | The Midday Run | Les Paul Custom → Marshall 100 W. |  | Nothing for sure |
 | 26 | Lord of Marionettes | Explorer → Mark IIC+ as preamp → 100 W Marshall power amp → two 4x12. An Aphex EQ in the insert of the amp. Rhythm guitars on 4 to 8 tracks. | SM57 right in the cone | Parametric EQ (Aphex EQF-2, Furman PQ). Perhaps: 4x12 Celestion G12T-75 (Marshall 1960) |
 | 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | Parametric EQ (Aphex EQF-2, Furman PQ); ADA MP-1 preamp |
