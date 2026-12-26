@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**10 of 52 are built.**
+**11 of 52 are built.**
 
 ## How to read it
 
@@ -59,7 +59,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 41 | Switch On Honey | Max Bellamo, Source of Balance, 2001 | Press | Waits for gear |
 | 42 | Frenzy | Max Bellamo, Exoneration, 2003 | Engineer | Waits for gear |
 | 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Can be built with substitutes |
-| 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Can be built now |
+| 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built with substitutes |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer | Can be built with substitutes |
 | 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer | Can be built with substitutes |
@@ -161,6 +161,15 @@ Ritchie Sambuca, Hang On to Hope, 1992. Proof: None.
 - **Settings:** Ours. The delay time is from the list.
 - **What differs:** No source confirms any of this gear. It is the rig of the list, with an analog delay for a digital one.
 
+### 44. Out Along the Lighthouse
+
+Jimmy Hendry, Electric Fairyland, 1968. Proof: Engineer.
+
+- **On the record:** Stratocaster → wah, Fuzz Face → Marshall 100 W → 4x12.
+- **In the preset:** [Careta](pedals/careta.md) in its germanium version, [Marechal 1959](amps/marechal_1959.md) with both channels joined, [4x12 Greenback](cabs/g12m_4x12.md) with a condenser and a ribbon microphone in equal parts, then [Aperto](pedals/aperto.md) and [Neblina](pedals/neblina.md) behind the amp. [Birra](pedals/birra.md) is in the row, switched off, for the part with the wah.
+- **Settings:** Ours. The microphones are what the engineer names, and so are compression and reverb while recording.
+- **What differs:** An Octavia is on other songs, perhaps. We have none.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -200,7 +209,6 @@ What was on the record. Microphones only where somebody names them.
 | 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Marshall JCM2000 DSL100 |
 | 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | MXR 117 Flanger and MXR 126 Flanger/Doubler; Echoplex EP-3, with its preamp |
-| 44 | Out Along the Lighthouse | Stratocaster → wah, Fuzz Face → Marshall 100 W → 4x12. | Neumann U67 or Beyer M160, or both | Nothing for sure. Perhaps: Roger Mayer Octavia |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
 | 46 | Greetings From the Swamp | Les Paul → Marshall 1959 modified by Frank Levi → 4x12 V30. Roland SRV-2000 as delay for the intro. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
