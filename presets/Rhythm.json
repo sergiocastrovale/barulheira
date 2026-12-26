@@ -96,6 +96,9 @@
           "values": { "amp1_fenda_luxo_normal_volume": 62, "amp1_fenda_luxo_normal_treble": 66, "amp1_fenda_luxo_normal_bass": 28, "amp1_fenda_luxo_input": 0, "amp1_lowcut": 80, "gate_on": 1, "gate": -62, "output": 4 } },
         { "name": "Both Tubes Glowing", "genre": "1995 alternative rock", "board": "amps",
           "amps": [{ "amp": "banco_duplo", "cab": "v30_4x12" }],
-          "values": { "amp1_banco_duplo_red": 0, "amp1_banco_duplo_clean": 0, "amp1_banco_duplo_style": 0, "amp1_banco_duplo_rectifier": 0, "amp1_banco_duplo_orange_gain": 60, "amp1_banco_duplo_orange_treble": 58, "amp1_banco_duplo_orange_mid": 60, "amp1_banco_duplo_orange_bass": 36, "amp1_banco_duplo_orange_presence": 52, "amp1_banco_duplo_orange_master": 46, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": 4 } }
+          "values": { "amp1_banco_duplo_red": 0, "amp1_banco_duplo_clean": 0, "amp1_banco_duplo_style": 0, "amp1_banco_duplo_rectifier": 0, "amp1_banco_duplo_orange_gain": 60, "amp1_banco_duplo_orange_treble": 58, "amp1_banco_duplo_orange_mid": 60, "amp1_banco_duplo_orange_bass": 36, "amp1_banco_duplo_orange_presence": 52, "amp1_banco_duplo_orange_master": 46, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": 4 } },
+        { "name": "Windmill Chords", "genre": "1970 British rock", "board": "amps",
+          "amps": [{ "amp": "altivo_103", "cab": "f70_4x12" }],
+          "values": { "amp1_altivo_103_input": 4, "amp1_altivo_103_normal": 80, "amp1_altivo_103_brill": 78, "amp1_altivo_103_bass": 40, "amp1_altivo_103_treble": 56, "amp1_altivo_103_middle": 68, "amp1_altivo_103_presence": 50, "amp1_altivo_103_master": 84, "amp1_lowcut": 70, "gate_on": 1, "gate": -62, "output": 0 } }
     ]
 }

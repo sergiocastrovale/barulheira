@@ -56,6 +56,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Quiff And Slapback | 1956 rockabilly | [Fenda Baixista](amps/fenda_baixista.md) | [Órbita](pedals/orbita.md) |
 | Kitchen Session | 1957 country | [Fenda Tweed](amps/fenda_tweed.md) | [Neblina](pedals/neblina.md) |
 | Porch Light | 1965 country soul | [Fenda Luxo](amps/fenda_luxo.md) |  |
+| Dark Side of the Valley | 1973 progressive rock | [Altivo 103](amps/altivo_103.md) | [Remoinho](pedals/remoinho.md), [Órbita](pedals/orbita.md) |
 
 ## Dirty
 
@@ -134,6 +135,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Three Knobs Is Plenty | 1972 roots rock | [Fenda Tweed](amps/fenda_tweed.md) |  |
 | The Dry Channel | 1994 indie rock | [Fenda Luxo](amps/fenda_luxo.md) |  |
 | Both Tubes Glowing | 1995 alternative rock | [Banco Duplo](amps/banco_duplo.md) |  |
+| Windmill Chords | 1970 British rock | [Altivo 103](amps/altivo_103.md) |  |
 
 ## Heavy
 
@@ -214,6 +216,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Prophet In Seven | 1977 jam band | [Fenda Dupla](amps/fenda_dupla.md) | [Miau](pedals/miau.md), [Neblina](pedals/neblina.md) |
 | Doorbell Solo | 1970 heavy metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Campainha](pedals/campainha.md) |
 | Brown Stripes | 1978 hard rock | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Órbita](pedals/orbita.md) |
+| Pigs Over London | 1977 progressive rock | [Altivo 103](amps/altivo_103.md) | [Pelo](pedals/pelo.md), [Turbina](pedals/turbina.md), [Saudade](pedals/saudade.md) |
 
 ## Ambient
 

@@ -41,9 +41,64 @@ def finish(p, m):
         return m["covering"]
     if kind == "mirror":
         return tweed.mirror(p)
+    if kind == "bark":
+        return bark(color, *p.get("grain", ()))
     if kind == "vinyl":
         return heads.vinyl(color, *p.get("grain", (8.5, 0.55, 0.10, 0.42)))
     return paint(color, p.get("roughness", 0.36), 0.0, p.get("coat", 0.0), p.get("specular", 0.3))
+
+
+def bark(color, rows=5.4, columns=8.8, strength=0.9, gloss=0.42):
+    """Vinyl pressed like a coarse weave: wavy rows from left to right with fine notches. rows and columns: per centimetre."""
+    mat, tree, shader = material("Bark", Base_Color=rgba(color), Roughness=gloss, Specular_IOR_Level=0.42, Coat_Weight=0.10, Coat_Roughness=0.3)
+    nodes, links = tree.nodes, tree.links
+
+    def calc(kind, a, b=0.0, c=0.0):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = kind
+        for socket, value in zip(node.inputs, (a, b, c)):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                links.new(value, socket)
+        return node.outputs[0]
+
+    coords = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(coords, split.inputs[0])
+    x, y, z = split.outputs
+
+    def noise(scale, squeeze, detail, shift=0.0):
+        """Around 0. squeeze: how much longer its spots are from left to right."""
+        place, node = nodes.new("ShaderNodeCombineXYZ"), nodes.new("ShaderNodeTexNoise")
+        for socket, value in zip(place.inputs, (calc("DIVIDE", x, squeeze), y, calc("ADD", z, shift))):
+            links.new(value, socket)
+        links.new(place.outputs[0], node.inputs["Vector"])
+        node.inputs["Scale"].default_value, node.inputs["Detail"].default_value = scale, detail
+        return calc("SUBTRACT", node.outputs[0], 0.5)
+
+    def ridges(along, per_centimetre):
+        return calc("MULTIPLY_ADD", calc("SINE", calc("MULTIPLY", along, 2 * math.pi * per_centimetre)), 0.5, 0.5)
+
+    # Front and sides alike: the depth counts as height as well as width.
+    across = calc("ADD", calc("ADD", y, z), calc("ADD", calc("MULTIPLY", noise(0.55, 2.0, 1.0), 0.40), calc("MULTIPLY", noise(3.4, 2.6, 3.0, 7.0), 0.26)))
+    along = calc("ADD", calc("ADD", x, z), calc("MULTIPLY", noise(5.5, 2.0, 2.0, 21.0), 0.15))
+    row, notch = calc("POWER", ridges(across, rows), 0.8), ridges(along, columns)
+    height = calc("MULTIPLY", row, calc("ADD", calc("MULTIPLY_ADD", notch, 0.56, 0.24), calc("MULTIPLY", noise(7.0, 2.2, 3.0, 40.0), 1.5)))
+
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = strength, 0.035
+    links.new(height, bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    links.new(calc("SUBTRACT", gloss + 0.35, calc("MULTIPLY", height, 0.35)), shader.inputs["Roughness"])
+
+    # The valleys are dark.
+    shade = nodes.new("ShaderNodeCombineColor")
+    for socket, value in zip(shade.inputs, color):
+        links.new(calc("MULTIPLY", calc("MAXIMUM", calc("MULTIPLY_ADD", height, 1.9, 0.10), 0.05), value), socket)
+    links.new(shade.outputs[0], shader.inputs["Base Color"])
+    links.new(calc("MINIMUM", calc("MULTIPLY_ADD", height, 0.75, 0.05), 0.5), shader.inputs["Specular IOR Level"])
+    return mat
 
 
 # ---------------------------------------------------------------- cloth and sheet metal, drawn thread by thread
@@ -737,7 +792,7 @@ def make_dial(spec, k, m, fonts):
 
 def build(spec, m, fonts):
     grain = spec.get("grain", (8.5, 0.55, 0.10, 0.42))
-    m["covering"] = {"suede": lambda: heads.suede(spec["covering"]), "tweed": lambda: tweed.tweed(spec)}.get(spec.get("cover"), lambda: heads.vinyl(spec["covering"], *grain))()
+    m["covering"] = {"suede": lambda: heads.suede(spec["covering"]), "tweed": lambda: tweed.tweed(spec), "bark": lambda: bark(spec["covering"], *spec["grain"])}.get(spec.get("cover"), lambda: heads.vinyl(spec["covering"], *grain))()
     heads.make_cabinet(spec, m["covering"])
     if "corners" in spec:
         make_corners(spec, m)

@@ -29,8 +29,8 @@ class OutputStage
 public:
     OutputStage (const PentodeType& type, double tubesPerSide) : section (Pentodes (type, tubesPerSide), Pentodes (type, tubesPerSide)) {}
 
-    /** Call once. */
-    void draw (const OutputTransformer& t, const SpeakerLoad& speaker, double screenOhmsPerSide)
+    /** Call once. sharedScreenOhms: between the supply and the resistors of both sides, without a capacitor behind it. */
+    void draw (const OutputTransformer& t, const SpeakerLoad& speaker, double screenOhmsPerSide, double sharedScreenOhms = 0.0)
     {
         transformer = t;
         auto& n = section.net;
@@ -58,12 +58,16 @@ public:
         coneHenries = n.inductor (cone, n.ground, 1.0);
         connect (speaker);
 
+        const auto screenFeed = sharedScreenOhms > 0.0 ? n.node() : screens;
+        if (sharedScreenOhms > 0.0)
+            n.resistor (screens, screenFeed, sharedScreenOhms);
+
         for (const auto up : { true, false })
         {
             n.port (supply, up ? upper : mirror, up ? n.ground : lower, up ? upper : n.ground);
 
             const auto screen = n.node();
-            screenOhms[up ? 0 : 1] = n.resistor (screens, screen, screenOhmsPerSide);
+            screenOhms[up ? 0 : 1] = n.resistor (screenFeed, screen, screenOhmsPerSide);
             n.port (screen, n.ground);
         }
 
@@ -223,7 +227,7 @@ class LongTail
 public:
     struct Parts
     {
-        double plate, plateB, cathode, tail, leakB;     // ohms
+        double plate, plateB, cathode, tail, leakB;     // ohms. No cathode resistor: 0
         double foot, feedback;                          // ohms: from the tail to ground, and from there to the speaker. 0: none, or drawn by the amp
         double gridB;                                   // farads from the second grid to the foot. 0: that grid comes from outside
         double coupling, leak, stopper;                 // farads, ohms, and ohms again for all tubes of one side together
@@ -240,7 +244,8 @@ public:
     LongTail (const TriodeType& triode, const PentodeType& power, double tubesPerSide)
         : section (Triode (triode), Triode (triode), PentodeGrids { &power, tubesPerSide }, PentodeGrids { &power, tubesPerSide }) {}
 
-    /** Inputs: first grid, supply, feedback, cathodes of the power tubes, and maybe the second grid. */
+    /** Inputs: first grid, supply, feedback, cathodes of the power tubes, and maybe the second grid. If that one has its own
+        capacitor, the fifth input is what its leak leads to, instead of the tail. */
     void draw (const Parts& p)
     {
         auto& n = section.net;
@@ -249,20 +254,21 @@ public:
         const auto feedback = n.input(), cathodes = n.input(), bias = n.supply (p.bias), common = n.node();
         plateA = n.node();
         plateB = n.node();
-        const auto tailNode = n.node();
+        const auto tailNode = p.cathode > 0.0 ? n.node() : common;
         foot = p.foot > 0.0 ? n.node() : n.ground;
         const auto gridB = p.gridB > 0.0 ? n.node() : n.input();
 
         n.resistor (high, plateA, p.plate);
         n.resistor (high, plateB, p.plateB);
-        n.resistor (common, tailNode, p.cathode);
+        if (p.cathode > 0.0)
+            n.resistor (common, tailNode, p.cathode);
         n.resistor (tailNode, foot, p.tail);
         if (p.leakA > 0.0)
             n.resistor (grid, tailNode, p.leakA);
 
         if (p.gridB > 0.0)
         {
-            n.resistor (tailNode, gridB, p.leakB);
+            n.resistor (inputs > 4 ? n.input() : tailNode, gridB, p.leakB);
             n.capacitor (gridB, foot, p.gridB);
         }
 

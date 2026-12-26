@@ -123,6 +123,9 @@
           "values": { "amp1_fenda_tweed_input": 1, "amp1_fenda_tweed_instrument": 42, "amp1_fenda_tweed_microphone": 0, "amp1_fenda_tweed_tone": 65, "amp1_lowcut": 80, "neblina_on": 1, "neblina_verb": 0, "neblina_decay": 22, "neblina_mix": 14, "output": 7.5 } },
         { "name": "Porch Light", "genre": "1965 country soul", "board": "amps",
           "amps": [{ "amp": "fenda_luxo", "cab": "oxford_2x12" }],
-          "values": { "amp1_fenda_luxo_volume": 40, "amp1_fenda_luxo_treble": 62, "amp1_fenda_luxo_bass": 42, "amp1_fenda_luxo_reverb": 32, "amp1_fenda_luxo_speed": 42, "amp1_fenda_luxo_intensity": 45, "amp1_fenda_luxo_input": 2, "amp1_lowcut": 70, "output": 6 } }
+          "values": { "amp1_fenda_luxo_volume": 40, "amp1_fenda_luxo_treble": 62, "amp1_fenda_luxo_bass": 42, "amp1_fenda_luxo_reverb": 32, "amp1_fenda_luxo_speed": 42, "amp1_fenda_luxo_intensity": 45, "amp1_fenda_luxo_input": 2, "amp1_lowcut": 70, "output": 6 } },
+        { "name": "Dark Side of the Valley", "genre": "1973 progressive rock", "board": "remoinho,amps,orbita",
+          "amps": [{ "amp": "altivo_103", "cab": "f70_4x12" }],
+          "values": { "remoinho_on": 1, "remoinho_speed": 14, "remoinho_intensity": 60, "remoinho_volume": 85, "amp1_altivo_103_input": 4, "amp1_altivo_103_normal": 54, "amp1_altivo_103_brill": 50, "amp1_altivo_103_bass": 48, "amp1_altivo_103_treble": 56, "amp1_altivo_103_middle": 50, "amp1_altivo_103_presence": 46, "amp1_altivo_103_master": 84, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 0, "orbita_rate": 36, "orbita_intensity": 22, "orbita_echo": 30, "orbita_reverb": 28, "orbita_level": 1, "gate_on": 1, "gate": -65, "output": 5 } }
     ]
 }

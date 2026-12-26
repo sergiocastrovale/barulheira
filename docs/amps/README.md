@@ -15,6 +15,7 @@ One file per amp that is built:
 | [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
 | [voz_30.md](voz_30.md) | Voz 30 | Vox AC30/6 with Top Boost, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
 | [sem_igual_30.md](sem_igual_30.md) | Sem Igual 30 | Matchless DC-30, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
+| [altivo_103.md](altivo_103.md) | Altivo 103 | Hiwatt DR103 Custom 100, four inputs, mid-1970s | Very good for the circuit: drawings of the amps themselves, compared with those of the maker. Good for the voltages: on the drawing, and measured by an owner. Good for the transformer: ohms and range are published |
 | [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Low for the voltages, which neither gives |
 | [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
 | [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |

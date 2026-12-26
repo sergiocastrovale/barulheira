@@ -50,20 +50,32 @@ T5751 = triode("T5751", 2.17e-3, 2.329, 1.147, 76.94)
 T12AY7 = triode("T12AY7", 1.544e-3, 1.902, 1.112, 43.03, 2.0)
 
 
-def output(primary, henries, leakage, primary_ohms, secondary_ohms, secondary_nominal, farads, feedback, speaker, flip=False):
+def output(primary, henries, leakage, primary_ohms, secondary_ohms, secondary_nominal, farads, feedback, speaker, flip=False, windings=True):
     """Transformer and speaker between the nodes ht, au, al and out. Everything is scaled to a speaker of 16 ohms. The node
-    fb has the voltage of the winding for that many ohms."""
+    fb has the voltage of the winding for that many ohms. windings: three coupled inductors. With tens of henries rounding stops
+    ngspice there, and an ideal transformer beside one inductor does the same."""
     nominal, coil, le, ll, rl, hz, peak, quality = speaker
     k, w = 16 / nominal, 2 * pi * hz
     ends = ("au", "hu", "hl", "al") if flip else ("hu", "au", "al", "hl")
-    return f"""RPu ht hu {primary_ohms / 2}
-RPl ht hl {primary_ohms / 2}
-LPu {ends[0]} {ends[1]} {henries / 4}
+    if windings:
+        core = f"""LPu {ends[0]} {ends[1]} {henries / 4}
 LPl {ends[2]} {ends[3]} {henries / 4}
 LS 0 s0 {henries / 4 * 16 / (primary / 4)}
 K1 LPu LPl 0.9999999
 K2 LPu LS 0.9999999
-K3 LPl LS 0.9999999
+K3 LPl LS 0.9999999"""
+    else:
+        turns = sqrt(16 / (primary / 4))
+        core = f"""LM core 0 {henries / 4}
+EPu {ends[0]} {ends[1]} core 0 1
+FPu 0 core EPu 1
+EPl {ends[2]} {ends[3]} core 0 1
+FPl 0 core EPl 1
+ES 0 s0 core 0 {turns}
+FS 0 core ES {turns}"""
+    return f"""RPu ht hu {primary_ohms / 2}
+RPl ht hl {primary_ohms / 2}
+{core}
 Cw au al {farads}
 Rs s0 s1 {secondary_ohms * 16 / secondary_nominal}
 Lleak s1 out {leakage * 16 / primary}

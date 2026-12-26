@@ -17,17 +17,20 @@ public:
     /** Where the guitar is. The last one also has that cable. */
     enum Input { high1, low1, high2, low2, both };
 
-    /** Call while drawing the first section. resistor: one of the four. */
-    void draw (circuit::Netlist& n, int in, int grid1, int grid2, double resistor)
+    /** Call while drawing the first section. resistor: one of the four. Hiwatt's jacks short the one that is not in use, so
+        their first jack has a single resistor as well: loud. */
+    void draw (circuit::Netlist& n, int in, int grid1, int grid2, double resistor)      { draw (n, in, grid1, grid2, resistor, 0.5 * resistor); }
+
+    void draw (circuit::Netlist& n, int in, int grid1, int grid2, double resistor, double loud)
     {
         constexpr double open = 1.0e9, jackToGround = 1.0e6;
         const auto jack = n.node();
-        contact = { n.resistor (in, grid1, 0.5 * resistor), n.resistor (grid1, n.ground, open),
-                    n.resistor (in, grid2, open),           n.resistor (grid2, n.ground, 0.5 * resistor),
+        contact = { n.resistor (in, grid1, loud),           n.resistor (grid1, n.ground, open),
+                    n.resistor (in, grid2, open),           n.resistor (grid2, n.ground, loud),
                     n.resistor (grid1, jack, open),         n.resistor (jack, grid2, open) };
         n.resistor (jack, n.ground, jackToGround);
 
-        const auto pair = 0.5 * resistor, single = resistor;
+        const auto pair = loud, single = resistor;
         ohms = { { { pair, open, open, pair, open, open },
                    { single, single, open, pair, open, open },
                    { open, pair, pair, open, open, open },
