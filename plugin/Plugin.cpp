@@ -650,8 +650,10 @@ void Plugin::onMessageThread (std::function<void()> action)
         juce::WaitableEvent done;
     };
 
-    static constexpr int patient = 200, impatient = 5;          // ms
-    static std::atomic<int> patience { patient };               // a big project asks many times
+    // A window that opens can keep the message thread busy for a while. But when it waits for us, it does so for a whole
+    // project with many instances. Any sign of life makes us patient again.
+    static constexpr int patient = 2000, impatient = 5;         // ms
+    static std::atomic<int> patience { patient };
 
     if (juce::MessageManager::getInstanceWithoutCreating() == nullptr || juce::MessageManager::existsAndIsCurrentThread())
         return action();
@@ -660,6 +662,8 @@ void Plugin::onMessageThread (std::function<void()> action)
     job->action = std::move (action);
     const auto posted = juce::MessageManager::callAsync ([job]
     {
+        patience = patient;
+
         if (! job->taken.exchange (true))
         {
             job->action();
@@ -668,10 +672,9 @@ void Plugin::onMessageThread (std::function<void()> action)
     });
 
     if (posted && job->done.wait (patience))
-    {
-        patience = patient;
-    }
-    else if (! job->taken.exchange (true))
+        return;
+
+    if (! job->taken.exchange (true))
     {
         patience = impatient;
         job->action();
