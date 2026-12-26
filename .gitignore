@@ -3,3 +3,4 @@ build*/
 __pycache__/
 *.blend
 *.blend1
+.claude/scheduled_tasks.lock

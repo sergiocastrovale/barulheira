@@ -105,6 +105,23 @@ Speed is measured too, in the tests with "cost" in their name. They need a compu
 5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from. Add it to the table in `docs/pedals/README.md`, and to the one in the README.
 6. Make the [pictures](pictures.md): `python3 scripts/docs_pictures.py`. The test "Pictures" fails until this is done.
 
+### Update the docs of gear
+
+In [Claude Code](https://claude.com/claude-code), the skill `/update-docs` does this work:
+
+```
+/update-docs fado          one pedal, amp or cabinet: its ID, our name or the real model
+/update-docs               all of them
+```
+
+It makes the [pictures](pictures.md) again, also those in the README, adds missing sections, compares the file with the code, and looks for new findings about the real gear, with sources. It does not change the sound or the looks, and it does not commit. All gear at once takes long, because there are more than 70 files. The skill is in `.claude/skills/update-docs/SKILL.md`.
+
+Its check works without Claude too. It names missing sections, rows, sources and broken links:
+
+```
+python3 scripts/check_gear_docs.py [ID]
+```
+
 ### Add a preset
 
 See [presets.md](presets.md#write-one).
