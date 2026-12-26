@@ -5,6 +5,7 @@
 #include "Aperto.h"
 #include "Beira.h"
 #include "Birra.h"
+#include "Bisturi.h"
 #include "Brasa.h"
 #include "Bruto.h"
 #include "Campainha.h"
@@ -56,6 +57,7 @@ std::vector<PedalType> everyPedal()
              Alicerce::type(),
              Pelo::type(),
              Dezena::type(),
+             Bisturi::type(),
              Microbio::type(),
              Campainha::type(),
              Enxame::type(),

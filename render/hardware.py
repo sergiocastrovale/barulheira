@@ -154,7 +154,15 @@ def make_cube(m, s, down):
     return root
 
 
-SWITCHES = {"cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+def make_ivory(m, s, down):
+    """A round button of pale plastic, a little hollow on top, that stays down when pressed."""
+    root, r, high = scene.empty("Button", (s["x"], s["y"], TOP)), s["r"], s.get("high", 0.66) - (0.30 if down else 0.0)
+    disc("Hole", [(1.10 * r, 0.004), (0.0, 0.004)], m["hole"], root)
+    disc("Button", scene.rounded([(r, 0.0), (0.97 * r, high), (0.0, high - 0.06)], 0.14 * r), kit.paint(s["color"], 0.32, 0.0, 0.15, 0.40), root, segments=192)
+    return root
+
+
+SWITCHES = {"ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing

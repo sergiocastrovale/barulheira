@@ -1,8 +1,11 @@
-// Measures the pedals that are nothing but their circuit: Abismo, Crista, Dezena, Fado, Ferrugem, Bruto and Quimera.
+// Measures the pedals that are nothing but their circuit: Abismo, Bisturi, Crista, Dezena, Fado, Ferrugem, Bruto and Quimera.
 
 #include "CircuitTesting.h"
 
+#include <complex>
+
 #include "AbismoCircuit.h"
+#include "BisturiCircuit.h"
 #include "BrutoCircuit.h"
 #include "CristaCircuit.h"
 #include "DezenaCircuit.h"
@@ -13,6 +16,7 @@
 namespace
 {
 using barulheira::AbismoCircuit;
+using barulheira::BisturiCircuit;
 using barulheira::BrutoCircuit;
 using barulheira::CristaCircuit;
 using barulheira::DezenaCircuit;
@@ -59,6 +63,12 @@ const Subject dezena { "dezena",
                        { { "hz31", 12.0f }, { "hz62", 12.0f }, { "hz125", 12.0f }, { "hz250", 12.0f }, { "hz500", 12.0f }, { "hz1000", 12.0f }, { "hz2000", 12.0f }, { "hz4000", 12.0f },
                          { "hz8000", 12.0f }, { "hz16000", 12.0f }, { "volume", 12.0f }, { "gain", 12.0f } },
                        { { 440.0, -70.0 }, { 1318.5, -55.0 }, { 2637.0, -45.0 } }, 8.0 };
+
+const Subject bisturi { "bisturi",
+                        { { "bass_frequency", 40.0f }, { "bass_width", 80.0f }, { "bass_boost", 30.0f }, { "mid_boost", 62.0f }, { "treble_frequency", 80.0f }, { "treble_boost", 70.0f } },
+                        { { "level", 100.0f }, { "bass_frequency", 42.7f }, { "bass_width", 100.0f }, { "bass_boost", 100.0f }, { "mid_width", 100.0f }, { "mid_boost", 100.0f },
+                          { "treble_frequency", 67.3f }, { "treble_width", 100.0f }, { "treble_boost", 100.0f } },
+                        { { 440.0, -66.0 }, { 1318.5, -55.0 }, { 2637.0, -39.0 } }, 9.0 };
 
 void cristaChecks (double rate)
 {
@@ -212,7 +222,78 @@ void dezenaChecks (double rate)
     ears.between (harmonics (7.0), -60.0, -15.0, "third harmonic above the largest level");
 }
 
+void bisturiChecks (double rate)
+{
+    checksFor (bisturi, rate);
+
+    // At exactly this frequency. Without any width a band needs seconds to swing in.
+    const auto level = [&] (const Settings& changes, double hz, double db = -50.0)
+    {
+        Rig rig ("bisturi", rate, 1, 512, changes);
+        auto audio = sine (rate, 1, 1.5, hz, db);
+        rig.run (audio);
+        return analyse (audio, rate, hz, 0.7).levelDb - db;
+    };
+
+    for (const auto hz : { 30.0, 100.0, 440.0, 1000.0, 3000.0, 10000.0, 16000.0 })
+        checkNear (level ({}, hz), 0.0, 0.15, "bisturi as it comes at " + juce::String (hz) + " Hz, at " + juce::String (rate));
+
+    // The maker says 26 dB with everything flat.
+    checkNear (level ({ { "level", 100.0f } }, 1000.0), 26.0, 0.8, "all of Input level at " + juce::String (rate));
+
+    const auto inRange = [] (double value, double low, double high, const juce::String& what) { check (value >= low && value <= high, what + ": " + juce::String (value, 3)); };
+
+    struct Band { const char* name; std::vector<std::pair<float, double>> printed; double lowest, highest; };
+    const std::array<Band, 3> bands { { { "bass",   { { 26.2f, 50.0 }, { 42.7f, 100.0 }, { 70.0f, 200.0 }, { 88.0f, 400.0 } }, 25.0, 500.0 },
+                                        { "mid",    { { 17.9f, 200.0 }, { 36.8f, 400.0 }, { 62.5f, 800.0 }, { 70.0f, 1000.0 }, { 86.8f, 2000.0 } }, 150.0, 2500.0 },
+                                        { "treble", { { 21.4f, 1000.0 }, { 40.9f, 2000.0 }, { 67.3f, 4000.0 }, { 82.7f, 8000.0 } }, 600.0, 10000.0 } } };
+
+    for (size_t i = 0; i < bands.size(); ++i)
+    {
+        const auto& [name, printed, lowest, highest] = bands[i];
+        const juce::String id (name);
+        const auto turned = [&] (float frequency, float width, float boost) { return Settings { { id + "_frequency", frequency }, { id + "_width", width }, { id + "_boost", boost } }; };
+        const auto where = id + " at " + juce::String (rate);
+
+        // The numbers around the knobs. The parts of a real one are 5 to 10 % off as well.
+        for (const auto& [knob, hz] : printed)
+            checkNear (BisturiCircuit::hertz (i, 0.01 * knob), hz, 0.09 * hz, "frequency printed on " + where);
+        inRange (BisturiCircuit::hertz (i, 0.0) / lowest, 0.95, 1.3, "lowest frequency of " + where);
+        inRange (BisturiCircuit::hertz (i, 1.0) / highest, 0.95, 1.2, "highest frequency of " + where);
+
+        for (const auto& [knob, db] : std::vector<std::pair<float, double>> { { 15.5f, -15.0 }, { 30.2f, -6.0 }, { 50.0f, 0.0 }, { 62.3f, 3.0 }, { 75.8f, 9.0 }, { 89.5f, 18.0 }, { 100.0f, 21.6 } })
+        {
+            const auto hz = BisturiCircuit::hertz (i, 0.6);
+            for (const auto width : { 30.0f, 100.0f })
+                checkNear (level (turned (60.0f, width, knob), hz), db, 0.15, "boost printed on " + where);
+        }
+
+        const auto middle = BisturiCircuit::hertz (i, 0.6);
+        check (level (turned (60.0f, 60.0f, 0.0f), middle) < -45.0, "nothing left in the middle of the band of " + where);
+
+        // Where half of the boost in decibels is left is what the readout of the width says, for a boost as large as a cut.
+        const auto octaves = 2.0 * std::asinh (0.5 / BisturiCircuit::quality (0.5)) / std::log (2.0);
+        const auto edge = level (turned (60.0f, 50.0f, 100.0f), middle * std::pow (2.0, 0.5 * octaves));
+        // A peak of 12 times that is mixed from the plain signal and 11 parts of a band that is down by 3 dB and turned by 45 degrees.
+        checkNear (edge, 20.0 * std::log10 (std::abs (std::complex<double> (1.0, 0.0) + 10.99 / std::complex<double> (1.0, 1.0))), 0.3, "width of " + where);
+    }
+
+    // The amplifiers reach the end of the supply. 13.5 V behind 21 dB of gain.
+    const auto harmonics = [&] (float knob, double peakDb) { const auto h = spectrum ("bisturi", rate, 1000.0, peakDb, { { "level", knob } }).harmonicDb; return h[2] - h[0]; };
+    check (harmonics (50.0f, -6.0) < -72.0, "as clean as the maker says below the end of the supply at " + juce::String (rate));
+    check (harmonics (95.0f, 0.0) > -40.0, "clips at the end of the supply at " + juce::String (rate));
+}
+
 //==============================================================================
+void bisturiCircuit (double)
+{
+    constexpr auto full = 1.0;
+    circuitAgainstSpice<BisturiCircuit> ("bisturi", { { "guitar", { 0.30,  { { { 0.42, 0.8, 0.155 },  { 0.37, 0.35, 0.623 }, { 0.69, 0.5, 0.698 } } } }, -70.0 },
+                                                      { "narrow", { 0.265, { { { 0.625, 0.0, 0.811 }, { 0.42, 0.0, 0.0 },     { 0.20, 0.0, 0.895 } } } }, -50.0 },
+                                                      { "broad",  { 0.4,   { { { 0.69, full, 0.188 }, { 0.625, full, full },  { 0.825, full, 0.242 } } } }, -60.0 },
+                                                      { "loud",   { 0.8,   { { { 0.42, 0.6, 0.698 },  { 0.625, 0.5, 0.811 },  { 0.37, 0.7, 0.302 } } } }, -50.0 } }, 1);
+}
+
 void dezenaCircuit (double)
 {
     circuitAgainstSpice<DezenaCircuit> ("dezena", { { "flat",  { 0.0, 0.0, {} }, -90.0 },
@@ -296,6 +377,7 @@ std::vector<TestGroup> circuitPedalTests()
     return { { "Abismo", rates, abismoChecks }, { "Abismo circuit", {}, abismoCircuit }, { "Abismo cost", {}, [] (double) { cost (abismo); } },
              { "Crista", rates, cristaChecks }, { "Crista circuit", {}, cristaCircuit }, { "Crista cost", {}, [] (double) { cost (crista); } },
              { "Dezena", rates, dezenaChecks }, { "Dezena circuit", {}, dezenaCircuit }, { "Dezena cost", {}, [] (double) { cost (dezena); } },
+             { "Bisturi", rates, bisturiChecks }, { "Bisturi circuit", {}, bisturiCircuit }, { "Bisturi cost", {}, [] (double) { cost (bisturi); } },
              { "Fado", rates, fadoChecks },     { "Fado circuit", {}, fadoCircuit },     { "Fado cost", {}, [] (double) { cost (fado); } },
              { "Quimera", rates, quimeraChecks }, { "Quimera circuit", {}, quimeraCircuit }, { "Quimera cost", {}, [] (double) { cost (quimera); } },
              { "Ferrugem", rates, ferrugemChecks }, { "Ferrugem circuit", {}, ferrugemCircuit }, { "Ferrugem cost", {}, [] (double) { cost (ferrugem); } },

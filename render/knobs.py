@@ -181,6 +181,16 @@ def make_coin_knob(m, x, y, r, turn=0.5, color=(0.85, 0.62, 0.010), style="lemon
     return turned(root, style, turn)
 
 
+def make_cherry_knob(m, x, y, r, turn=0.5):
+    """Dark red with fine ribs all the way down, a smooth face, and a white pointer on its side that reaches beyond it."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.26
+    red = kit.paint((0.320, 0.0330, 0.0360), 0.44, 0.0, 0.0, 0.36)
+    wall = [(r, 0.05), (r, 0.12), (0.985 * r, 0.60), (0.955 * r, top - 0.16), (0.935 * r, top - 0.08)]
+    disc("Body", wall + [(0.900 * r, top - 0.02), (0.870 * r, top), (0.0, top + 0.02)], red, root, shape=lambda a, i: 1.0 - 0.052 * (0.5 + 0.5 * math.cos(52 * a)) ** 1.5 if i < 5 else 1.0, segments=1040)
+    block("Pointer", m["white"], around(0, 1.05 * r, 0.090 * r, 0.32 * r), 0.10, top - 0.10, 0.010, 0.006, root)
+    return turned(root, "cherry", turn)
+
+
 def make_trimmer(m, x, y, r, turn=0.5):
     """What one turns with a screwdriver: a brass screw in a round hole of the box. A white dot shows which end of the slot points."""
     root, brass = scene.empty("Knob", (x, y, TOP)), kit.paint((0.86, 0.62, 0.30), 0.30, 1.0)
@@ -205,4 +215,4 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
-         "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}
+         "cherry": make_cherry_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

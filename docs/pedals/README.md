@@ -21,6 +21,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [alicerce.md](alicerce.md) | Alicerce | Tech 21 SansAmp Bass Driver DI, the first version | Good: traced from two opened units, and two other copies agree on almost everything |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
 | [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ M108S, with the circuit of the M-108 of 1977 | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
+| [bisturi.md](bisturi.md) | Bisturi | Furman PQ-3 | Good: Furman's own drawing without values, two traces with values, and a photo of the board whose colour codes agree. The numbers on the front and the published range match |
 | [microbio.md](microbio.md) | Micróbio | Electro-Harmonix Micro Synthesizer | Very good for the circuit: two complete drawings, one of them the maker's, that agree in all but a few places. Sliders calibrated by the maker's own sheet of settings |
 | [campainha.md](campainha.md) | Campainha | Maestro RM-1A Ring Modulator | Very good: the maker's drawing with its instructions for the trimmers, a second drawing with part numbers, and the chip transistor by transistor from its data sheet. No measurement of a real one |
 | [enxame.md](enxame.md) | Enxame | EarthQuaker Devices Data Corrupter | Good for the circuit: public schematic of a clone that has every control of the original's manual. The oscillator chip runs far outside its data sheet, so its curve is ours |
@@ -48,7 +49,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Noventa, Remoinho, Coro, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
@@ -61,7 +62,7 @@ These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado,
 | Germanium diode (1S-188FM) | IS 0.3 µA, N 1.5: 0.23 V at 0.1 mA, 0.31 V at 1 mA | ours, fitted to levels that Boss measured in an OC-2 | `core/dsp/Section.h` |
 | Germanium diode (Klon) | IS 0.425 µA, N 1.3, 7 Ω in series: 0.18 V at 0.1 mA, 0.27 V at 1 mA, 0.35 V at 5 mA | derived from one measured point, shape ours | `pedals/quimera/QuimeraCircuit.h` |
 | Temperature | 27 °C (thermal voltage 25.852 mV) | ours | `core/dsp/Junction.h` |
-| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena and Beira have ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
+| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena, Bisturi and Beira have ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
 
 The audio taper in numbers: 0 / 4.4 / 15 / 40 / 100 % of the resistance at 0 / 25 / 50 / 75 / 100 % of the turn.
 

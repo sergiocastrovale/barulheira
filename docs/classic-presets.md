@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**12 of 52 are built.**
+**14 of 52 are built.**
 
 ## How to read it
 
@@ -41,10 +41,10 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 23 | The Tall Swell | Scot Enderby, Contraband, 1992 | Artist | Waits for gear |
 | 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Built |
 | 25 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | Community | Built |
-| 26 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | Engineer | Can be built with substitutes |
+| 26 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | Engineer | Built |
 | 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Can be built with substitutes |
 | 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Can be built with substitutes |
-| 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer | Can be built with substitutes |
+| 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer, Press | Built |
 | 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Can be built with substitutes |
 | 31 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | None for the amps | Built |
 | 32 | Strut | Dollarbag Daryl, Crude Show of Force, 1992 | Press | Waits for gear |
@@ -125,6 +125,24 @@ Jon McLoughlan, The Inner Rising Blaze, 1971. Proof: Community.
 - **Settings:** Ours.
 - **What differs:** The amp is what players report. Nobody who was there names it.
 
+### 26. Lord of Marionettes
+
+Jamie Heathfield, Lord of Marionettes, 1986. Proof: Engineer.
+
+- **On the record:** Explorer → Mark IIC+ as preamp → 100 W Marshall power amp → two 4x12. An Aphex EQ in the insert of the amp. Rhythm guitars on 4 to 8 tracks.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with one dynamic microphone near the middle of the cone, [Bisturi](pedals/bisturi.md) behind it, the doubler for the rhythm guitars. No distortion pedal, as the engineer says.
+- **Settings:** Ours. The equalizer of the amp stands in the V that players of this amp report. Nobody names the settings of the parametric one, so ours only helps the V: more at 100 Hz, a little more at 6 kHz, a little less at 1 kHz.
+- **What differs:** The parametric equalizer was an Aphex EQF-2, of which no circuit is public. Ours is after the Furman PQ-3 of the same years. It sat between preamp and power amp, ours stands behind the amp. The power amp was a Marshall with 100 W, ours is that of the Mesa.
+
+### 29. Lord of Marionettes Solo
+
+Kurt Hamnett, Lord of Marionettes, 1986. Proof: Engineer, Press.
+
+- **On the record:** Guitar → wah → Tube Screamer → Mark IIC+ as preamp → 100 W Marshall power amp → two 4x12.
+- **In the preset:** [Grito](pedals/grito.md) in front of [Banco 2C+](amps/banco_2c.md) with less of the V than in the rhythm sound, [4x12 V30](cabs/v30_4x12.md), [Bisturi](pedals/bisturi.md) with a little more at 1.2 kHz, a plate from [Neblina](pedals/neblina.md). [Birra](pedals/birra.md) is in the row, switched off, for the second half of the solo.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** Like the rhythm sound: another parametric equalizer in another place, and another power amp.
+
 ### 31. Fallen Utopia
 
 Nico Loureto, Fallen Utopia, 2016. Proof: None for the amps.
@@ -186,7 +204,7 @@ What was on the record. Microphones only where somebody names them.
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
 | 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps |
-| 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Parametric EQ (Aphex EQF-2, Furman PQ) |
+| 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Third amp at the same time |
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Colorsound Power Boost; Rotating speaker (Leslie 147) |
@@ -204,12 +222,10 @@ What was on the record. Microphones only where somebody names them.
 | 21 | Bluffs of Calais | ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80. |  | Tube Driver (Chandler, BK Butler); Echoplex EP-3, with its preamp; 4x12 Celestion G12-80 |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
-| 26 | Lord of Marionettes | Explorer → Mark IIC+ as preamp → 100 W Marshall power amp → two 4x12. An Aphex EQ in the insert of the amp. Rhythm guitars on 4 to 8 tracks. | SM57 right in the cone | Parametric EQ (Aphex EQF-2, Furman PQ). Perhaps: 4x12 Celestion G12T-75 (Marshall 1960) |
-| 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | Parametric EQ (Aphex EQF-2, Furman PQ); ADA MP-1 preamp |
+| 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | ADA MP-1 preamp |
 | 28 | Not My Mutt | Guitar → Marshall modified by Jose Arredondo. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi). Perhaps: Wizard Modern Classic; Talk box |
-| 29 | Lord of Marionettes Solo | Guitar → wah → Tube Screamer → Mark IIC+ as preamp → 100 W Marshall power amp → two 4x12. | SM57 right in the cone | Parametric EQ (Aphex EQF-2, Furman PQ). Perhaps: 4x12 Celestion G12T-75 (Marshall 1960) |
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
-| 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); Parametric EQ (Aphex EQF-2, Furman PQ); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
+| 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
 | 36 | Done With Weeping | Les Paul Custom (EMG) → Boss SD-1 → Boss CH-1, in stereo → two Marshall JCM800 2203 with 6550 tubes → 4x12 G12T-75. |  | Boss SD-1; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); 4x12 Celestion G12T-75 (Marshall 1960) |
@@ -235,7 +251,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
 | Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) | 14, 19, 20, 41 | 3, 39, 42 | none. The transposer moves the whole signal, without a mix or a treadle |
-| Parametric EQ (Aphex EQF-2, Furman PQ) | 26, 27, 29, 32 | 3 | Dezena, but its bands are fixed |
 | Second chorus (Boss CE-1 and CH-1, EHX Small Clone) | 6, 36, 50, 51 |  | Coro (Boss CE-2) |
 | MXR Distortion+ | 6, 37, 52 |  | Brasa with little distortion |
 | Rotating speaker (Leslie 147) | 8, 45, 51 |  | Remoinho or Noventa |

@@ -821,3 +821,14 @@ beira_attenuator
 beira_sync
 beira_hold
 beira_stereo
+bisturi_on
+bisturi_level
+bisturi_bass_frequency
+bisturi_bass_width
+bisturi_bass_boost
+bisturi_mid_frequency
+bisturi_mid_width
+bisturi_mid_boost
+bisturi_treble_frequency
+bisturi_treble_width
+bisturi_treble_boost

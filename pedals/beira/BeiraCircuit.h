@@ -2,6 +2,7 @@
 
 #include "BeiraMemory.h"
 #include "dsp/Glides.h"
+#include "dsp/Limit.h"
 #include "dsp/Section.h"
 
 #include <functional>
@@ -188,18 +189,18 @@ public:
         }
         routes.process();
 
-        const auto amplified = clip (input.process (volts) * Pair (knobs.level), supply);
+        const auto amplified = limited (input.process (volts) * Pair (knobs.level), supply);
         const auto echoes = filters.process (after.process (played));
 
         // Emphasis also turns the signal around, and so do the filters behind the memory.
-        const auto toMemory = clip (emphasis.process ({ amplified, echoes * Pair (knobs.feedback * routes[turnedFeedback]) })[0], supply);
+        const auto toMemory = limited (emphasis.process ({ amplified, echoes * Pair (knobs.feedback * routes[turnedFeedback]) })[0], supply);
         loudest = juce::jmax (loudest, abs (toMemory).largest() / converterLimit);
-        const auto filtered = clip (steep.process (before.process (toMemory)), converterLimit);
+        const auto filtered = limited (steep.process (before.process (toMemory)), converterLimit);
         played = memory.process (filtered, nextTicks (amplified)) * Pair (conversion);
 
-        const auto direct = clip (amplified, switchLimit) * Pair (directGain);
+        const auto direct = limited (amplified, switchLimit) * Pair (directGain);
         const auto effect = echoes * Pair (effectGain * routes[turnedOutput]) * Pair::load (std::array { 1.0, routes[turnedRight] }.data());
-        return clip (direct + effect, supply) * Pair (-routes[outputGain]);
+        return limited (direct + effect, supply) * Pair (-routes[outputGain]);
     }
 
     /** The sections with one input. */
@@ -231,13 +232,6 @@ private:
         const auto half = juce::MathConstants<double>::pi * 16000.0 / stepsPerSecond;
         for (const auto& trim : trims)
             trim (half / std::tan (half));
-    }
-
-    /** An amplifier that has reached the end of its supply: a clean middle and short bends. */
-    static Pair clip (Pair x, double limit)
-    {
-        const auto r = x * Pair (1.0 / limit), r2 = r * r, r4 = r2 * r2;
-        return x / sqrt (sqrt (sqrt (Pair (1.0) + r4 * r4)));
     }
 
     static int samples (const Controls& c)              { return juce::jlimit (1, BeiraMemory::longest, juce::roundToInt (BeiraMemory::hertz * c.seconds)); }
