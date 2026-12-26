@@ -28,6 +28,7 @@ Use it for a warm echo that stays behind your playing, a short doubling, or repe
 | Version | Any. The circuit board has at least two versions: early units lack one trimmer (others [4]) |
 | Circuit we follow | The Electro-Harmonix Deluxe Memory Man in its big enclosure, as traced and rebuilt by madbeanpedals in "Total Recall" (first published 2015, document © 2024, updated 10 March 2025). Part numbers below are madbean's |
 | Why this one | No schematic of the Memory Toy is public. Its manual says it is based on the Deluxe Memory Man circuit [1], and that circuit is well documented |
+| Looks | Drawn after the maker's own photo of the Memory Toy [6], not of the Deluxe Memory Man |
 
 What we take from where:
 
@@ -198,6 +199,7 @@ The Toy has no input level knob and no choice between chorus and vibrato.
 | `core/NoteLength.h` | The closest note for Sync |
 | `core/dsp/BucketBrigade.h` | The delay chips |
 | `core/CircuitStage.h`, `core/dsp/Netlist.h`, `core/dsp/Section.h` | Oversampling and the equations of the circuit |
+| `render/pedals/saudade.json` | The looks, measured on the photos |
 
 - Runs at about 192 kHz: 4× below 60 kHz, 2× at 88 and 96 kHz, 1× above.
 - **Five networks** in a row: mixer with the feedback pot (C31, R45, C32, FDBK, C33, R46, R6, C4), coupling of the compressor (C6), filter before the chips, filters after them, output amplifier (R42 to R44, C28, C29). Op amps count as perfect, the signals are far inside their limits.
@@ -219,6 +221,12 @@ The Toy has no input level knob and no choice between chorus and vibrato.
 | Modulation | triangle, 0.5 Hz, ±2 % of the delay | speed: measured on a Memory Boy [5]. Depth: ours |
 
 Left out on purpose: hiss, clock whine. The echo is in phase with the clean signal; the calibration sheet's comb pattern depends on where the output is taken.
+
+### Differences in the looks
+
+- Other names, in similar letters.
+- A second lever for Sync, beside the one for Mod. The original has no tempo.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -277,3 +285,4 @@ Also checked: silence, clicks, left and right apart, broken input, block sizes, 
 3. [David Morrin, Electro-Harmonix Memory Man](https://sites.google.com/site/davidmorrinoldsite/home/trouble/troubleeffects/electro-harmonix-memory-man): history of the pedals and chips, link to Howard Davis's calibration figures.
 4. Trimmers: [calibration procedure by atomiumamps](https://www.tumblr.com/atomiumamps/97652543611/eh-memory-toy-calibration-procedure-this-is-my), and the Electro-Harmonix forum: [Memory Toy trims](https://www.ehx.com/topic/memory-toy-trims/), [page 2](https://www.ehx.com/topic/memory-toy-trims/page/2/), [messed-up trims](https://www.ehx.com/topic/memory-toy-with-messed-up-trims/), [modulation doesn't work](https://www.ehx.com/topic/memory-toy-modulation-doesnt-work/).
 5. [False Electronics, Memory Boy repair](https://falseelectronics.blogspot.com/2016/04/electro-harmonix-memory-boy-1.html): chips, clock range, modulation speed.
+6. [Electro-Harmonix, Memory Toy](https://www.ehx.com/products/memory-toy/): photo, for the artwork.

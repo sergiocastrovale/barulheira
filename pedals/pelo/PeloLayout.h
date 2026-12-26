@@ -5,17 +5,23 @@
 
 namespace barulheira::pelo_layout
 {
-inline constexpr juce::Point<float> volume { 192.20f, 174.21f };
-inline constexpr juce::Point<float> blend { 343.40f, 174.21f };
-inline constexpr juce::Point<float> tone { 494.60f, 174.21f };
-inline constexpr juce::Point<float> sustain { 645.80f, 174.21f };
-inline constexpr juce::Point<float> gate { 267.80f, 290.41f };
-inline constexpr juce::Point<float> mids { 419.00f, 290.41f };
-inline constexpr juce::Point<float> freq { 570.20f, 290.41f };
-inline constexpr juce::Point<float> midsSwitch { 203.00f, 541.55f };
-inline constexpr juce::Point<float> midsLed { 203.00f, 480.41f };
-inline constexpr juce::Point<float> bypassSwitch { 635.00f, 541.55f };
-inline constexpr juce::Point<float> bypassLed { 635.00f, 480.41f };
-inline constexpr juce::Point<float> highQToggle { 357.80f, 532.37f };
-inline constexpr juce::Point<float> wickerToggle { 480.20f, 532.37f };
+inline const juce::Rectangle<float> wickerArea { 232.0f, 294.0f, 60.0f, 62.0f };
+inline constexpr int wickerPicture = 0;
+inline const juce::Rectangle<float> high_qArea { 532.0f, 294.0f, 60.0f, 62.0f };
+inline constexpr int high_qPicture = 128;
+inline const juce::Rectangle<float> mids_onArea { 170.0f, 478.0f, 82.0f, 86.0f };
+inline constexpr int mids_onPicture = 256;
+inline const juce::Rectangle<float> onArea { 572.0f, 478.0f, 82.0f, 86.0f };
+inline constexpr int onPicture = 428;
+inline const juce::Rectangle<float> midsLightArea { 296.0f, 448.0f, 58.0f, 56.0f };
+inline constexpr int midsLightPicture = 600;
+inline const juce::Rectangle<float> lightArea { 470.0f, 448.0f, 58.0f, 56.0f };
+inline constexpr int lightPicture = 724;
+inline constexpr juce::Point<float> volume { 161.80f, 207.80f };
+inline constexpr juce::Point<float> blend { 261.88f, 207.80f };
+inline constexpr juce::Point<float> tone { 361.96f, 207.80f };
+inline constexpr juce::Point<float> sustain { 462.04f, 207.80f };
+inline constexpr juce::Point<float> gate { 562.12f, 207.80f };
+inline constexpr juce::Point<float> mids { 662.20f, 207.80f };
+inline constexpr juce::Point<float> freq { 662.20f, 315.20f };
 }

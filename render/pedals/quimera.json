@@ -1,22 +1,56 @@
 {
-  "name": "Quimera",
-  "size": "normal",
-  "title": "quimera",
-  "title_y": -1.6,
-  "subtitle": "CLEAN + DRIVE",
-  "title_size": 1.65,
-  "print": [0.006, 0.003, 0.002],
-  "finish": {
-    "type": "metallic_paint",
-    "color": [0.38, 0.22, 0.055],
-    "flake_color": [0.95, 0.66, 0.24]
+  "class": "Quimera",
+  "shape": "stepped",
+  "width": 16.61,
+  "height": 13.2,
+  "body": {
+    "line": [[6.796, 0.0], [-5.956, 0.0]],
+    "base": 3.6,
+    "corner": 0.34,
+    "soft": 0.24,
+    "color": [0.52, 0.335, 0.095],
+    "roughness": 0.34,
+    "metallic": 0.72,
+    "coat": 0.25,
+    "grain": 16.0,
+    "peel": 0.08,
+    "lid": [-7.787, -5.358, 7.787, 6.367],
+    "steps": [[-8.055, -5.76, 8.055, 6.492, -0.75], [-6.921, -5.956, 6.921, 6.796, -0.55], [-8.305, -4.643, 8.305, 5.492, -0.55]]
   },
-  "knobs": [
-    { "id": "gain", "label": "GAIN", "x": -1.9, "y": 4.9 },
-    { "id": "treble", "label": "TREBLE", "x": 0.0, "y": 1.75 },
-    { "id": "output", "label": "OUTPUT", "x": 1.9, "y": 4.9 }
-  ],
+  "print": [0.01, 0.008, 0.006],
+  "knob_style": "oxblood",
+  "knob_radius": 1.27,
+  "label_font": "old",
+  "label_size": 0.7,
+  "label_dy": 0,
+  "knobs": [{ "id": "gain", "label": "", "x": -5.626, "y": 3.706 }, { "id": "treble", "label": "", "x": -0.134, "y": 3.706 }, { "id": "output", "label": "", "x": 5.313, "y": 3.706 }],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
+    {
+      "id": "on",
+      "kind": "stomp",
+      "x": 2.608,
+      "y": -3.482,
+      "r": 0.5,
+      "rise": 0.7,
+      "ring": 1.52,
+      "color": [0.68, 0.66, 0.62],
+      "bushing": [0.62, 0.59, 0.53],
+      "round": 0.06,
+      "area": [1.75, -4.4, 3.47, -2.3]
+    },
+    { "id": "light", "kind": "lamp", "x": -7.144, "y": 1.831, "r": 0.22, "color": [1.0, 0.018, 0.01], "area": [-7.8, 1.15, -6.48, 2.5] }
+  ],
+  "front": [
+    {
+      "part": "prints",
+      "font": "old",
+      "words": [
+        ["GAIN", -5.492, 1.831, 0.74, { "spacing": 1.16, "bold": 0.014 }],
+        ["TREBLE", -0.134, 1.831, 0.74, { "spacing": 1.16, "bold": 0.014 }],
+        ["OUTPUT", 5.313, 1.831, 0.74, { "spacing": 1.16, "bold": 0.014 }],
+        ["QUIMERA", 5.447, -3.348, 0.68, { "spacing": 1.16, "bold": 0.014 }]
+      ]
+    },
+    { "part": "drawing", "of": "chimera", "x": -6.653, "y": -5.224, "size": 6.05, "pen": 0.082, "color": [0.01, 0.008, 0.006] }
   ]
 }

@@ -25,8 +25,10 @@ PedalLayout Ferrugem::createLayout()
 {
     namespace at = ferrugem_layout;
 
-    return { juce::ImageCache::getFromMemory (FerrugemAssets::enclosure_png, FerrugemAssets::enclosure_pngSize),
-             { { "distortion", at::distortion }, { "filter", at::filter }, { "volume", at::volume } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (FerrugemAssets::enclosure_png, FerrugemAssets::enclosure_pngSize),
+             .knobs = { { "distortion", at::distortion }, { "filter", at::filter }, { "volume", at::volume } },
+             .knobStyle = PedalLayout::KnobStyle::drum,
+             .pictures = juce::ImageCache::getFromMemory (FerrugemAssets::switches_png, FerrugemAssets::switches_pngSize),
+             .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } } };
 }
 }

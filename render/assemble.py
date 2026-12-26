@@ -124,6 +124,9 @@ def write_layout(spec, name, path):
         if spec["knobs"] and spec["knob_radius"] != geo.KNOB_RADII[spec["knob_style"]]:
             lines.append(f"inline constexpr float knobSize = {spec['knob_radius'] / geo.KNOB_RADII[spec['knob_style']]:.4f}f;")
         for k in spec["knobs"]:
+            if "radius" in k:
+                style, radius = geo.knob_of(spec, k)
+                lines.append(f"inline constexpr float {k['id']}Size = {radius / geo.KNOB_RADII[style]:.4f}f;")
             if "turn" in k:
                 lines.append("inline constexpr std::pair<float, float> {}Turn {{ {:.4f}f, {:.4f}f }};".format(k["id"], *geo.knob_turn(k)))
     if "faders" in spec:
@@ -212,7 +215,7 @@ def with_glow(picture, dark, color):
     return Image.merge("RGBA", (*ImageChops.screen(picture.convert("RGB"), glow).split(), picture.getchannel("A")))
 
 
-LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb", "window", "square"}
+LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb", "window", "square", "lamp", "crystal"}
 
 
 def switched(spec, folder):
@@ -265,10 +268,14 @@ def knob_pictures(spec, folder, style, radius):
     return [f.resize((round(f.width * zoom),) * 2, Image.LANCZOS) for f in frames] if zoom != 1 else frames
 
 
-def slider_cap(spec, folder):
-    """Those of pedals are high enough to throw a shadow."""
+def slider_caps(spec, folder):
+    """The caps of the sliders by the names of their pictures, if they were rendered. Those of pedals are high enough to throw a shadow."""
+    if (folder / "fader_lit.png").exists():
+        return dict(zip(("fader_dark", "fader_lit"), caps(folder)))
+    if not (folder / "fader.png").exists():
+        return {}
     cap = Image.open(folder / "fader.png").convert("RGBA")
-    return with_cap_shadow(cap) if "fader_style" in spec else cap
+    return {f"fader_{spec['fader_style']}": with_cap_shadow(cap)} if "fader_style" in spec else {"fader": cap}
 
 
 def head(spec, name, folder, only_mockup):
@@ -291,8 +298,7 @@ def head(spec, name, folder, only_mockup):
                     share = geo.knob_turn(k)
                     knob = frames[(2 * i + 1) % len(frames) if share == (0.0, 1.0) else round(share[0] * (len(frames) - 1))]
                     canvas.alpha_composite(knob, (round(x - knob.width / 2), round(y - knob.height / 2)))
-            if (folder / "fader.png").exists():
-                cap = slider_cap(spec, folder)
+            for cap in list(slider_caps(spec, folder).values())[-1:]:       # lit, if it has a light
                 for f in spec["faders"]:
                     x, y = (v * geo.OVERSAMPLE for v in places[f["id"]])
                     away = (0.5 - f.get("mockup", 0.5)) * spec["fader_travel"] * geo.PX_PER_CM * geo.OVERSAMPLE
@@ -310,11 +316,11 @@ def head(spec, name, folder, only_mockup):
         write_layout(spec, name, plugin / f"{spec['class']}Layout.h")
     for style, radius in {geo.knob_of(spec, k) for k in spec["knobs"]}:
         if len(list((folder / style).glob("knob_*.png"))) == geo.KNOB_FRAMES:
-            assert radius == geo.KNOB_RADII[style], "render this knob from an amp that has it in its own size"
+            if radius != geo.KNOB_RADII[style]:
+                continue                                    # from an amp or a pedal that has it in its own size
             knob_sheet(folder / style, geo.knob_frame(style, radius)).save(ROOT / "ui" / "assets" / f"knob_{style}.png", optimize=True)
-    if (folder / "fader.png").exists():
-        style = spec.get("fader_style")
-        slider_cap(spec, folder).save(ROOT / "ui" / "assets" / (f"fader_{style}.png" if style else "fader.png"), optimize=True)
+    for picture, cap in slider_caps(spec, folder).items():
+        cap.save(ROOT / "ui" / "assets" / f"{picture}.png", optimize=True)
 
 
 def write_cab_pictures():

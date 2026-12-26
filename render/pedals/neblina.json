@@ -1,28 +1,55 @@
 {
-  "name": "Neblina",
-  "size": "wide",
-  "title": "neblina",
-  "subtitle": "PLATE + ROOM + SPRING REVERB",
-  "title_size": 1.7,
-  "title_y": -1.6,
-  "finish": {
-    "type": "metallic_paint",
-    "color": [0.10, 0.15, 0.20],
-    "flake_color": [0.42, 0.58, 0.70]
-  },
+  "class": "Neblina",
+  "shape": "cast",
+  "width": 12.86,
+  "height": 14.83,
+  "body": { "line": [[7.56, 0.0], [-6.72, 0.0]], "base": 4.0, "bend": [1.05, 0.62], "corner": 0.03, "soft": 0.06, "color": [0.0, 0.402, 0.68], "roughness": 0.36, "grain": 60.0, "depth": 0.05 },
+  "print": [0.88, 0.89, 0.9],
+  "knob_style": "flange",
+  "knob_radius": 1.2,
+  "label_font": "friendly",
+  "label_size": 0.5,
+  "label_dy": 0,
   "knobs": [
-    { "id": "decay",    "label": "DECAY",     "x": -3.7, "y": 5.05 },
-    { "id": "predelay", "label": "PRE-DELAY", "x":  0.0, "y": 5.05 },
-    { "id": "mix",      "label": "MIX",       "x":  3.7, "y": 5.05 },
-    { "id": "low",      "label": "LOW",       "x": -3.7, "y": 1.55 },
-    { "id": "high",     "label": "HIGH",      "x":  0.0, "y": 1.55 },
-    { "id": "shimmer",  "label": "SHIMMER",   "x":  3.7, "y": 1.55 }
-  ],
-  "toggles": [
-    { "id": "verb", "label": "VERB", "x": -4.2, "y": -4.95, "label_dx": 0.0, "label_dy": -1.35, "positions": ["PLATE", "ROOM", "SPRING"] },
-    { "id": "mod",  "label": "MOD",  "x":  3.2, "y": -4.95, "label_dx": 0.0, "label_dy": -1.35, "positions": ["OFF", "LIGHT", "DEEP"] }
+    { "id": "decay", "label": "", "x": -4.5, "y": 4.88 },
+    { "id": "predelay", "label": "", "x": -4.5, "y": 1.4 },
+    { "id": "low", "label": "", "x": -1.63, "y": 2.36 },
+    { "id": "high", "label": "", "x": 1.63, "y": 2.36 },
+    { "id": "mix", "label": "", "x": 4.5, "y": 4.88 },
+    { "id": "shimmer", "label": "", "x": 4.5, "y": 1.4 }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.9 }
+    { "id": "verb", "kind": "round lever", "positions": 3, "x": -0.98, "y": 5.02, "size": 1.18, "turn": 30, "area": [-1.72, 4.1, -0.24, 6.0] },
+    { "id": "mod", "kind": "round lever", "positions": 3, "x": 0.98, "y": 5.02, "size": 1.18, "turn": 20, "area": [0.24, 4.1, 1.72, 6.0] },
+    { "id": "on", "kind": "hex stomp", "x": 4.1, "y": -4.05, "r": 0.72, "nut": 1.0, "turn": 22, "color": [0.7, 0.69, 0.67], "washer": 1.02, "area": [2.98, -5.15, 5.22, -2.73] },
+    { "id": "light", "kind": "lamp", "x": 4.1, "y": -2.02, "r": 0.2, "high": 0.1, "off": [0.34, 0.045, 0.045], "color": [1.0, 0.02, 0.012], "area": [3.35, -2.52, 4.85, -1.74] }
+  ],
+  "front": [
+    { "part": "far_nuts", "at": [-2.95, -0.98, 0.98, 2.95], "y": 7.56, "z": -1.4, "r": 0.92 },
+    {
+      "part": "prints",
+      "font": "friendly",
+      "lines": [[-3.86, -2.66, -2.96, -2.66, 0.035]],
+      "words": [
+        ["DECAY", -4.5, 3.16, 0.5, {}],
+        ["PRE-DELAY", -4.5, -0.32, 0.5, {}],
+        ["LOW", -1.63, 0.64, 0.5, {}],
+        ["HIGH", 1.63, 0.64, 0.5, {}],
+        ["MIX", 4.5, 3.16, 0.5, {}],
+        ["SHIMMER", 4.5, -0.32, 0.5, {}],
+        ["VERB", -1.6, 6.24, 0.44, {}],
+        ["MOD", 1.6, 6.24, 0.44, {}],
+        ["plate", -2.36, 5.6, 0.42, {}],
+        ["room", -2.36, 5.06, 0.42, {}],
+        ["spring", -2.36, 4.52, 0.42, {}],
+        ["off", 2.3, 5.6, 0.42, {}],
+        ["light", 2.3, 5.06, 0.42, {}],
+        ["deep", 2.3, 4.52, 0.42, {}],
+        ["ON", 4.1, -1.44, 0.48, {}],
+        ["Neblina", -1.55, -1.52, 2.1, { "font": "round brush" }],
+        ["reverberator", -2.8, -2.66, 0.44, { "align": "LEFT", "spacing": 1.1 }],
+        ["estremoz", -1.6, -4.05, 1.36, { "spacing": 0.98 }]
+      ]
+    }
   ]
 }

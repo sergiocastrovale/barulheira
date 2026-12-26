@@ -10,7 +10,7 @@ Aperto::Aperto (ParameterState& state) : Pedal (state, "aperto")
 
 PedalType Aperto::type()
 {
-    return { "aperto", "Aperto", juce::Colour (0xff1d3f9c), true,
+    return { "aperto", "Aperto", juce::Colour (0xffc2beb6), true,
              [] (ParameterList& p)
              {
                  p.onOff    ("on",       "On",               true);
@@ -140,14 +140,20 @@ void Aperto::processEffect (juce::AudioBuffer<float>& buffer)
 PedalLayout Aperto::createLayout()
 {
     namespace at = aperto_layout;
+    using Style = PedalLayout::KnobStyle;
+    using Kind = PedalLayout::Painted::Kind;
     const auto meter = [this] (size_t stage) { return [this, stage] { return compOn > 0.5f ? juce::jlimit (0.0f, 1.0f, reductionDb[stage] / 15.0f) : 0.0f; }; };
 
-    return { juce::ImageCache::getFromMemory (ApertoAssets::enclosure_png, ApertoAssets::enclosure_pngSize),
-             { { "in",    at::in },    { "attrel1", at::attrel1 }, { "thru", at::thru }, { "attrel2", at::attrel2 }, { "dry", at::dry }, { "out", at::out },
-               { "boost", at::boost }, { "bass",    at::bass },    { "mid",  at::mid },  { "treble",  at::treble } },
-             { { "comp_on",  at::compSwitch,  at::compLed,  [this] { return compOn > 0.5f ? 1.0f : 0.0f; } },
-               { "boost_on", at::boostSwitch, at::boostLed, [this] { return boostOn > 0.5f ? 1.0f : 0.0f; } } },
-             {},
-             { { at::stage1Light, meter (0) }, { at::stage2Light, meter (1) } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (ApertoAssets::enclosure_png, ApertoAssets::enclosure_pngSize),
+             .knobs = { { "in",    at::in },    { "attrel1", at::attrel1 }, { "thru", at::thru, Style::gilded }, { "attrel2", at::attrel2 }, { "dry", at::dry }, { "out", at::out },
+                        { "boost", at::boost }, { "bass",    at::bass },    { "mid",  at::mid },  { "treble",  at::treble } },
+             .knobStyle = Style::machined,
+             .pictures = juce::ImageCache::getFromMemory (ApertoAssets::switches_png, ApertoAssets::switches_pngSize),
+             .painted = { { "comp_on",  at::compArea,  at::compPicture,  Kind::foot },
+                          { "boost_on", at::boostArea, at::boostPicture, Kind::foot },
+                          { "comp_on",  at::jewelArea, at::jewelPicture, Kind::light },
+                          { "boost_on", at::boostLightArea, at::boostLightPicture, Kind::light },
+                          { .control = "comp_on", .area = at::stage1Area, .picture = at::stage1Picture, .kind = Kind::light, .brightness = meter (0) },
+                          { .control = "comp_on", .area = at::stage2Area, .picture = at::stage2Picture, .kind = Kind::light, .brightness = meter (1) } } };
 }
 }

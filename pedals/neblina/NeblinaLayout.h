@@ -5,14 +5,19 @@
 
 namespace barulheira::neblina_layout
 {
-inline constexpr juce::Point<float> decay { 186.80f, 174.21f };
-inline constexpr juce::Point<float> predelay { 320.00f, 174.21f };
-inline constexpr juce::Point<float> mix { 453.20f, 174.21f };
-inline constexpr juce::Point<float> low { 186.80f, 297.46f };
-inline constexpr juce::Point<float> high { 320.00f, 297.46f };
-inline constexpr juce::Point<float> shimmer { 453.20f, 297.46f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 550.35f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 492.74f };
-inline constexpr juce::Point<float> verbToggle { 168.80f, 527.09f };
-inline constexpr juce::Point<float> modToggle { 435.20f, 527.09f };
+inline const juce::Rectangle<float> verbArea { 272.0f, 158.0f, 56.0f, 68.0f };
+inline constexpr int verbPicture = 0;
+inline const juce::Rectangle<float> modArea { 344.0f, 158.0f, 54.0f, 68.0f };
+inline constexpr int modPicture = 240;
+inline const juce::Rectangle<float> onArea { 442.0f, 466.0f, 82.0f, 86.0f };
+inline constexpr int onPicture = 472;
+inline const juce::Rectangle<float> lightArea { 456.0f, 430.0f, 56.0f, 30.0f };
+inline constexpr int lightPicture = 644;
+inline constexpr float knobSize = 1.1111f;
+inline constexpr juce::Point<float> decay { 173.50f, 194.42f };
+inline constexpr juce::Point<float> predelay { 173.50f, 316.96f };
+inline constexpr juce::Point<float> low { 276.82f, 283.15f };
+inline constexpr juce::Point<float> high { 394.18f, 283.15f };
+inline constexpr juce::Point<float> mix { 497.50f, 194.42f };
+inline constexpr juce::Point<float> shimmer { 497.50f, 316.96f };
 }

@@ -32,6 +32,7 @@ It has two footswitches. **Wet** is an effect on your playing. **Loop** plays ba
 | Version | MKII. The original MOOD is used where its manual explains something the newer one does not |
 | Designers | Chase Bliss with Drolo FX (micro-looper) and Old Blood Noise Endeavors (wet effects), credited in the original's manual [4] |
 | Why this one | It is the current version, in stereo, with three published documents. Its Classic switch brings back the original's behaviour, so one pedal covers both |
+| Looks | Drawn after the maker's own photos of the MOOD MKII in purple [5] |
 
 The pedal is digital and its program is not public. Unlike most, its maker publishes clock steps, loop lengths and playback speeds. **Behaviour and those numbers come from the manuals; the algorithms are ours.**
 
@@ -181,6 +182,7 @@ All switches sit on top of the pedal. The second bank chooses which knobs move b
 | `pedals/feitio/Feitio.cpp` | Knobs, clock, routing, Mix, layout |
 | `pedals/feitio/Ambience.h`, `Ambience.cpp` | Wet channel |
 | `pedals/feitio/MicroLooper.h`, `MicroLooper.cpp` | Micro-looper |
+| `render/pedals/feitio.json` | The looks, measured on the photos |
 
 - **Clock:** both channels count time in ticks of one clock, at the eleven steps of the manual. The input is read at the moment of each tick without any filter against aliasing, and a straight line connects two ticks at the output. So a slow clock sounds rough and dark, and changing it transposes what is playing.
 - **The clock is the sample rate**, as in the MKII manual, not half of it.
@@ -231,6 +233,14 @@ Freeze: Reverb and Delay repeat what is in them, unchanged, and let nothing in. 
 
 Presets on the pedal (the plugin has its own), the hidden options, Classic, Trails, Dry Kill, Latch, No Dub, Smooth, Sync, ramping, half loop length.
 
+### Differences in the looks
+
+- Another name, in similar letters.
+- Freeze, Spread and Overdub are a red block of three small switches between the footswitches. The original has a lever there. It has two such blocks at its back edge, and freezes and overdubs while a footswitch is held.
+- The light in the middle shows Freeze.
+- The lever in the middle has words instead of signs: In, In+Loop, Loop.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+
 ## 6. Checks
 
 `tests/TimePedalTests.cpp`, groups "Feitio" and "Feitio cost", at 44.1, 48, 96 and 192 kHz.
@@ -268,3 +278,4 @@ Presets on the pedal (the plugin has its own), the hidden options, Classic, Trai
 2. [MOOD MKII MIDI manual](https://www.chasebliss.com/s/MOOD-MKII_MIDI-Manual_Pedal_Chase-Bliss.pdf): clock steps, speeds, knob ranges.
 3. [What's new in MKII](https://www.chasebliss.com/s/MOOD-MKII_Whats-New_Pedal_Chase-Bliss.pdf): differences to the original, the Classic switch.
 4. [Original MOOD manual](https://www.chasebliss.com/s/MOOD_Manual_Pedal_Chase-Bliss.pdf): sample rate as half of the clock, shorter loops, the designers.
+5. [Chase Bliss, MOOD MKII](https://www.chasebliss.com/mood-mkii): photos from above and from behind, for the artwork.

@@ -11,7 +11,7 @@ Saudade::Saudade (ParameterState& state) : CircuitStage (state, "saudade", { "de
 
 PedalType Saudade::type()
 {
-    return { "saudade", "Saudade", juce::Colour (0xffd6a13a), false,
+    return { "saudade", "Saudade", juce::Colour (0xffa9abae), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",       "On",         false);
@@ -37,10 +37,15 @@ double Saudade::delayInTime() const
 PedalLayout Saudade::createLayout()
 {
     namespace at = saudade_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (SaudadeAssets::enclosure_png, SaudadeAssets::enclosure_pngSize),
-             { { "delay", at::delay }, { "blend", at::blend }, { "feedback", at::feedback } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } },
-             { { "mod", at::modToggle }, { "sync", at::syncToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (SaudadeAssets::enclosure_png, SaudadeAssets::enclosure_pngSize),
+             .knobs = { { "delay", at::delay }, { "blend", at::blend }, { "feedback", at::feedback } },
+             .knobStyle = PedalLayout::KnobStyle::smooth,
+             .pictures = juce::ImageCache::getFromMemory (SaudadeAssets::switches_png, SaudadeAssets::switches_pngSize),
+             .painted = { { "mod",  at::modArea,  at::modPicture },
+                          { "sync", at::syncArea, at::syncPicture },
+                          { "on", at::onArea, at::onPicture, Kind::foot },
+                          { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

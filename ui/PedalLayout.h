@@ -21,7 +21,8 @@ struct PedalLayout
 
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
     enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, chicken, cream, round, metal, midget, knurled, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
-                           magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud, fin, ridge };
+                           magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud, fin, ridge,
+                           brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer };
 
     struct Knob
     {
@@ -33,6 +34,7 @@ struct PedalLayout
         juce::String selector {};
         int job = 0;
 
+        float size = 1.0f;                  // of this one, compared to its picture
         /** Where it is at its lowest and at its highest value, for one that does not turn all the way: 0 at the left stop, 1 at the
             right one. It may go backwards. */
         std::pair<float, float> turn { 0.0f, 1.0f };

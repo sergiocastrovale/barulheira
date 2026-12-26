@@ -25,6 +25,7 @@ Use it to turn a guitar or bass into an old synthesizer: stacked intervals, sub-
 | Maker and model | EarthQuaker Devices, Data Corrupter, "Modulated Monophonic Harmonizing PLL" |
 | Circuit we follow | Madbean Pedals "Tone Virus" (2020), a clone with a public build document [1] |
 | Is it the same? | Madbean calls it "based on the EQD Data Corrupter". Every control of the original's manual [2] exists in it and does what the manual says |
+| Looks | Drawn after EarthQuaker's own photos of the Data Corrupter in black and white [6] |
 
 It plays one note at a time. The manual promises "chaos" for chords.
 
@@ -111,6 +112,7 @@ Defaults are ours. They are about as loud as the clean signal.
 | `pedals/enxame/EnxameCircuit.h` | Both together, and the mixer |
 | `pedals/enxame/Enxame.cpp` | Knobs, switches, layout |
 | `core/dsp/Section.h` | `CmosInverter`, made for this pedal |
+| `render/pedals/enxame.json` | The looks, measured on the photos |
 
 - The logic goes from event to event. Moments lie between our steps, so notes stay in tune and do not jitter.
 - The moment when the square switches is taken one amplifier earlier, where the voltage moves 20 times slower and can be read far better.
@@ -132,6 +134,12 @@ Defaults are ours. They are about as loud as the clean signal.
 | 2.5 V | 921 Hz |
 | 3.0 V | 1774 Hz |
 | 4.0 V | 4148 Hz |
+
+### Differences in the looks
+
+- Other names, in similar letters. The maze at the bottom is our own drawing in the manner of the original.
+- The two white knobs click into the eight places of their tables, and Root points at its three lines, as on the original.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -168,3 +176,4 @@ Defaults are ours. They are about as loud as the clean signal.
 3. Texas Instruments, CD4069UB data sheet (SCHS054E): https://www.ti.com/lit/ds/symlink/cd4069ub.pdf
 4. Texas Instruments, CD40106B data sheet: https://www.ti.com/lit/ds/symlink/cd40106b.pdf
 5. Texas Instruments, CD4046B data sheet: https://www.ti.com/lit/ds/symlink/cd4046b.pdf
+6. EarthQuaker Devices, Data Corrupter: https://www.earthquakerdevices.com/data-corrupter (photos from above, for the artwork)

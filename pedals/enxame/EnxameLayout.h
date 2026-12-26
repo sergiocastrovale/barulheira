@@ -5,16 +5,22 @@
 
 namespace barulheira::enxame_layout
 {
-inline constexpr juce::Point<float> square { 181.40f, 168.93f };
-inline constexpr juce::Point<float> sub { 300.20f, 168.93f };
-inline constexpr juce::Point<float> osc { 419.00f, 168.93f };
-inline constexpr juce::Point<float> rate { 537.80f, 168.93f };
-inline constexpr juce::Point<float> level { 656.60f, 168.93f };
-inline constexpr juce::Point<float> osc_interval { 289.40f, 297.46f };
-inline constexpr juce::Point<float> sub_interval { 548.60f, 297.46f };
-inline constexpr juce::Point<float> bypassSwitch { 635.00f, 541.55f };
-inline constexpr juce::Point<float> bypassLed { 635.00f, 480.41f };
-inline constexpr juce::Point<float> osc_rootToggle { 181.40f, 532.37f };
-inline constexpr juce::Point<float> sub_rootToggle { 307.40f, 532.37f };
-inline constexpr juce::Point<float> vibratoToggle { 433.40f, 532.37f };
+inline const juce::Rectangle<float> vibratoArea { 290.0f, 246.0f, 56.0f, 56.0f };
+inline constexpr int vibratoPicture = 0;
+inline const juce::Rectangle<float> sub_rootArea { 220.0f, 362.0f, 60.0f, 56.0f };
+inline constexpr int sub_rootPicture = 120;
+inline const juce::Rectangle<float> onArea { 282.0f, 472.0f, 72.0f, 76.0f };
+inline constexpr int onPicture = 248;
+inline const juce::Rectangle<float> lightArea { 192.0f, 484.0f, 60.0f, 56.0f };
+inline constexpr int lightPicture = 400;
+inline constexpr float levelSize = 1.2407f;
+inline constexpr std::pair<float, float> osc_rootTurn { 0.3100f, 0.0900f };
+inline constexpr juce::Point<float> square { 160.90f, 181.74f };
+inline constexpr juce::Point<float> sub { 240.10f, 181.74f };
+inline constexpr juce::Point<float> osc { 319.30f, 181.74f };
+inline constexpr juce::Point<float> level { 455.02f, 182.44f };
+inline constexpr juce::Point<float> sub_interval { 164.86f, 309.21f };
+inline constexpr juce::Point<float> osc_interval { 393.82f, 309.21f };
+inline constexpr juce::Point<float> rate { 317.50f, 353.58f };
+inline constexpr juce::Point<float> osc_root { 480.22f, 389.50f };
 }

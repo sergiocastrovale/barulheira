@@ -11,7 +11,7 @@ Espiral::Espiral (ParameterState& state) : Pedal (state, "espiral")
 
 PedalType Espiral::type()
 {
-    return { "espiral", "Espiral", juce::Colour (0xffb9d13a), false,
+    return { "espiral", "Espiral", juce::Colour (0xff3fc24a), false,
              [] (ParameterList& p)
              {
                  p.onOff     ("on",    "On",    false);
@@ -49,10 +49,14 @@ void Espiral::processEffect (juce::AudioBuffer<float>& buffer)
 PedalLayout Espiral::createLayout()
 {
     namespace at = espiral_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (EspiralAssets::enclosure_png, EspiralAssets::enclosure_pngSize),
-             { { "rate", at::rate }, { "depth", at::depth }, { "res", at::res }, { "stage", at::stage } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } },
-             { { "sync", at::syncToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (EspiralAssets::enclosure_png, EspiralAssets::enclosure_pngSize),
+             .knobs = { { "rate", at::rate }, { "depth", at::depth }, { "res", at::res }, { .control = "stage", .centre = at::stage, .turn = at::stageTurn } },
+             .knobStyle = PedalLayout::KnobStyle::domed,
+             .pictures = juce::ImageCache::getFromMemory (EspiralAssets::switches_png, EspiralAssets::switches_pngSize),
+             .painted = { { "sync", at::syncArea, at::syncPicture },
+                          { "on", at::onArea, at::onPicture, Kind::foot },
+                          { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

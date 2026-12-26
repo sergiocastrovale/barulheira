@@ -1,0 +1,195 @@
+"""Knobs of the pedals after photos that boxes.py does not have yet: turned aluminium, smooth black, white, lilac, oxblood and more."""
+
+import math
+
+import geometry as geo
+import parts as kit
+import scene
+from boxes import BRIGHT, Nodes, make_flange_knob, make_ribbed_knob, stripe
+from heads import around, block, disc, edge, loft, spun
+from scene import TOP, material, rgba
+
+GOLD = (0.93, 0.66, 0.33)
+
+
+def turned(root, style, turn):
+    root.rotation_euler.z = math.radians(geo.knob_angle(style, turn))
+    return root
+
+
+def scored(color, roughness=0.34):
+    """A metal face with fine straight scratches, all one way. Not all metal, or it would be as dark as the room that it reflects."""
+    mat, tree, shader = material("Scored", Metallic=0.40, Roughness=roughness)
+    n = Nodes(tree)
+    lines = n.noise(1.6, 7.0, (30.0, 0.5, 1.0))
+    n.links.new(n.blend(lines, [0.80 * c for c in color], [min(1.0, 1.14 * c) for c in color]), shader.inputs["Base Color"])
+    n.links.new(n.bump(lines, 0.10, 0.008), shader.inputs["Normal"])
+    return mat
+
+
+def paler(mat, metallic=0.5):
+    """The same metal, less like a mirror."""
+    next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Metallic"].default_value = metallic
+    return mat
+
+
+def make_domed_knob(m, x, y, r, turn=0.5):
+    """Slim and black. Its lower half has ribs, its upper half is smooth and ends in a low dome with a short white mark near the rim."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.36
+    satin = kit.paint((0.0125, 0.0120, 0.0135), 0.30, 0.0, 0.18, 0.42)
+    low = [(0.97 * r, 0.04), (r, 0.09), (r, 0.50), (0.985 * r, 0.60)]
+    dome = [(0.94 * r, 0.66), (0.925 * r, top - 0.10), (0.90 * r, top - 0.03), (0.84 * r, top + 0.02), (0.70 * r, top + 0.055), (0.45 * r, top + 0.085), (0.0, top + 0.10)]
+    disc("Body", low + dome, satin, root, shape=lambda a, i: 1.0 - 0.050 * (0.5 + 0.5 * math.cos(40 * a)) if i < 4 else 1.0, segments=640)
+    stripe(m["white"], [(0.53 * r, top + 0.083), (0.70 * r, top + 0.064), (0.84 * r, top + 0.029), (0.885 * r, top - 0.006)], 0.155 * r, root)
+    return turned(root, "domed", turn)
+
+
+def aluminium(style, color):
+    """A thick disc of solid metal: a scored face, a polished edge, and a black line from halfway out to the rim."""
+    def make(m, x, y, r, turn=0.5):
+        root, top = scene.empty("Knob", (x, y, TOP)), 1.02
+        side = kit.paint([0.80 * c for c in color], 0.22, 0.60)
+        disc("Wall", [(0.95 * r, 0.05), (0.985 * r, 0.09), (0.985 * r, top - 0.10), (0.925 * r, top - 0.02), (0.915 * r, top)], side, root, segments=192)
+        disc("Face", [(0.920 * r, top - 0.004), (0.0, top - 0.004)], scored(color), root, segments=192)
+        block("Line", m["hole"], around(0, 0.665 * r, 0.085 * r, 0.50 * r), top - 0.04, top + 0.003, 0.004, 0.002, root)
+        return turned(root, style, turn)
+
+    return make
+
+
+def make_lobed_knob(m, x, y, r, turn=0.5):
+    """Shiny black plastic: a wide round foot, a body with seven hollows for the fingers, and a cream line on its arched top."""
+    root, foot, neck, top = scene.empty("Knob", (x, y, TOP)), 0.42, 0.86 * r, 1.72
+    gloss = material("Gloss", Base_Color=rgba((0.0075, 0.0075, 0.0085)), Roughness=0.13, Specular_IOR_Level=0.5, Coat_Weight=0.4, Coat_Roughness=0.04)[0]
+    cream = kit.paint((0.78, 0.68, 0.45), 0.45)
+    body = [(0.975 * r, 0.03), (r, 0.08), (r, 0.20), (0.97 * r, 0.30), (0.92 * r, foot), (neck + 0.02 * r, foot + 0.10)]
+    walls = [(neck - 0.03 * r * k / 4, foot + 0.12 + (top - 0.30 - foot - 0.12) * k / 4) for k in range(5)]
+    crown = [(0.79 * r, top - 0.15), (0.73 * r, top - 0.07), (0.62 * r, top - 0.02), (0.40 * r, top + 0.01), (0.0, top + 0.02)]
+    points = body + walls + crown
+
+    def hollows(angle, i):
+        deep = {len(body) - 1: 0.5}.get(i, 1.0 if len(body) <= i < len(body) + len(walls) else {len(body) + len(walls): 0.9, len(body) + len(walls) + 1: 0.45, len(body) + len(walls) + 2: 0.12}.get(i, 0.0))
+        return 1.0 - 0.135 * deep * (0.5 - 0.5 * math.cos(7 * (angle - math.pi / 2))) ** 1.7
+
+    disc("Body", points, gloss, root, shape=hollows, segments=560)
+    over = 0.008
+    stripe(cream, [(0.10 * r, top + 0.018 + over), (0.40 * r, top + 0.01 + over), (0.62 * r, top - 0.02 + over), (0.73 * r, top - 0.07 + over), (0.79 * r + over, top - 0.15)], 0.070 * r, root)
+    return turned(root, "lobed", turn)
+
+
+def make_oxblood_knob(m, x, y, r, turn=0.5):
+    """Dark red bakelite, as on old radios: a smooth cap over a milled skirt, with a pointed nose that carries a bright mark. r: without the nose."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.18
+    red = material("Oxblood", Base_Color=rgba((0.060, 0.0085, 0.0060)), Roughness=0.17, Specular_IOR_Level=0.5, Coat_Weight=0.5, Coat_Roughness=0.05)[0]
+    dull = kit.paint((0.046, 0.0070, 0.0050), 0.34)
+    skirt = [(0.97 * r, 0.05), (r, 0.10), (r, 0.52), (0.975 * r, 0.56), (0.90 * r, 0.58)]
+    disc("Skirt", skirt, dull, root, shape=lambda a, i: 1.0 - 0.030 * (0.5 + 0.5 * math.cos(80 * a)) if i < 3 else 1.0, segments=960)
+    cap = [(0.90 * r, 0.50), (0.895 * r, top - 0.18)] + [(0.895 * r - 0.16 + 0.16 * math.cos(math.radians(a)), top - 0.18 + 0.16 * math.sin(math.radians(a))) for a in range(12, 91, 13)]
+    disc("Cap", cap + [(0.40 * r, top + 0.005), (0.0, top + 0.015)], red, root, segments=192)
+    tip = 1.265 * r
+
+    def nose(inset):
+        flank = [(0.34 * r, 0.90 * r), (0.17 * r, 1.03 * r), (0.085 * r, 1.14 * r), (0.060 * r, tip)]
+        right = [(px - inset, py - 0.5 * inset) for px, py in flank]
+        return right + [(-px, py) for px, py in reversed(right)]
+
+    loft("Beak", red, [(nose(0.0), 0.08), (nose(0.0), 0.44), (nose(0.02), 0.52), (nose(0.05), 0.545)], parent=root, smooth=50)
+    block("Line", kit.paint((0.74, 0.70, 0.64), 0.30, 0.6), around(0, 1.10 * r, 0.075 * r, 0.33 * r), 0.42, 0.62, 0.02, 0.02, root)
+    return turned(root, "oxblood", turn)
+
+
+def make_lilac_knob(m, x, y, r, turn=0.5):
+    """Coloured metal with a milled edge. A dark groove runs around its turned face, and a white bar from near the middle to the rim."""
+    root, still, top = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 1.12
+    color = (0.74, 0.42, 0.72)
+    side = kit.paint([0.80 * c for c in color], 0.24, 0.6)
+    wall = [(0.96 * r, 0.05), (r, 0.10), (r, top - 0.18), (0.985 * r, top - 0.12), (0.93 * r, top - 0.02), (0.90 * r, top)]
+    disc("Wall", wall + [(0.5 * r, top)], side, root, shape=lambda a, i: 1.0 - 0.028 * (0.5 + 0.5 * math.cos(96 * a)) if i < 3 else 1.0, segments=1152)
+    disc("Face", [(0.915 * r, top + 0.003), (0.0, top + 0.003)], paler(spun("Face", color, BRIGHT, still, 0.36)), root, segments=192)
+    groove = kit.paint((0.050, 0.014, 0.050), 0.45)
+    disc("Groove", [(0.735 * r, top + 0.005), (0.690 * r, top + 0.005)], groove, root, segments=192)
+    block("Line", kit.paint((0.90, 0.87, 0.90), 0.40), around(0, 0.52 * r, 0.185 * r, 0.80 * r), top - 0.03, top + 0.010, 0.01, 0.003, root)
+    return turned(root, "lilac", turn)
+
+
+def make_snow_knob(m, x, y, r, turn=0.5):
+    """Small and white, milled at its foot, with a turned disc let into its top, and a short nose with a black notch. r: without the nose."""
+    root, still, top = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 1.10
+    white = kit.paint((0.80, 0.80, 0.79), 0.32, 0.0, 0.2)
+    disc("Skirt", [(0.97 * r, 0.04), (r, 0.09), (r, 0.44), (0.96 * r, 0.50), (0.90 * r, 0.52)], white, root, shape=lambda a, i: 1.0 - 0.045 * (0.5 + 0.5 * math.cos(48 * a)) if i < 3 else 1.0, segments=768)
+    disc("Cap", scene.rounded([(0.90 * r, 0.45), (0.885 * r, top), (0.0, top)], 0.05), white, root, segments=192)
+    disc("Inlay", scene.rounded([(0.735 * r, top - 0.03), (0.735 * r, top + 0.012), (0.0, top + 0.012)], 0.010), spun("Inlay", (0.95, 0.95, 0.94), BRIGHT, still, 0.42), root, segments=192)
+
+    def nose(inset):
+        right = [(0.30 * r - inset, 0.84 * r), (0.20 * r - inset, 1.08 * r), (0.15 * r - inset, 1.20 * r - inset)]
+        return right + [(-px, py) for px, py in reversed(right)]
+
+    loft("Beak", white, [(nose(0.0), 0.06), (nose(0.0), 0.62), (nose(0.03), 0.68)], parent=root, smooth=50)
+    block("Line", m["hole"], around(0, 1.05 * r, 0.10 * r, 0.33 * r), 0.55, 0.690, 0.005, 0.002, root)
+    return turned(root, "snow", turn)
+
+
+def make_smooth_knob(m, x, y, r, turn=0.5):
+    """A plain black cylinder, a little narrower at its top, with a short white mark near the edge."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.32
+    satin = material("Satin plastic", Base_Color=rgba((0.0135, 0.0135, 0.0145)), Roughness=0.34, Specular_IOR_Level=0.42)[0]
+    disc("Body", scene.rounded([(r, 0.04), (0.955 * r, top), (0.0, top + 0.01)], 0.09), satin, root, segments=192)
+    block("Line", m["white"], around(0, 0.715 * r, 0.070 * r, 0.30 * r), top - 0.05, top + 0.014, 0.012, 0.003, root)
+    return turned(root, "smooth", turn)
+
+
+def make_drum_knob(m, x, y, r, turn=0.5):
+    """Black rubber with straight ribs down its side, a flat face and a thin line from its middle to the rim."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.62
+    black, face = kit.paint((0.0115, 0.0110, 0.0105), 0.42), kit.paint((0.029, 0.0275, 0.025), 0.50, 0.0, 0.0, 0.35)
+    wall = [(0.99 * r, 0.04), (r, 0.10), (0.975 * r, 0.80), (0.950 * r, top - 0.12), (0.945 * r, top - 0.05)]
+    disc("Body", wall + [(0.90 * r, top - 0.01), (0.88 * r, top)], black, root, shape=lambda a, i: 1.0 - 0.045 * (0.5 + 0.5 * math.cos(56 * a)) ** 1.4 if i < 5 else 1.0, segments=896)
+    disc("Face", [(0.89 * r, top - 0.002), (0.0, top + 0.004)], face, root, segments=192)
+    block("Line", kit.paint((0.80, 0.77, 0.70), 0.45), around(0, 0.44 * r, 0.052 * r, 0.88 * r), top - 0.03, top + 0.012, 0.006, 0.002, root)
+    return turned(root, "drum", turn)
+
+
+def make_bar_knob(m, x, y, r, turn=0.5):
+    """A black round foot like a cone, and across it a thick bar for thumb and finger, with a white line on its pointing end."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.46
+    black = kit.paint((0.0105, 0.0105, 0.0115), 0.34, 0.0, 0.12, 0.42)
+    disc("Foot", scene.rounded([(r, 0.03), (0.985 * r, 0.26), (0.86 * r, 0.80), (0.0, 0.86)], 0.07), black, root, segments=192)
+    half = 0.455 * r
+
+    def ends(reach, inset):
+        """The bar with ends that follow the round foot."""
+        a = math.asin(min(1.0, (half - inset) / reach))
+        far = [((reach - inset) * math.sin(a * (1 - k / 6)), (reach - inset) * math.cos(a * (1 - k / 6))) for k in range(13)]
+        return far + [(-px, -py) for px, py in far]
+
+    turns = [math.radians(a) for a in range(0, 91, 15)]
+    rings = [(ends(0.99 * r, 0.0), 0.20)] + [(ends(0.965 * r, 0.06 * (1 - math.cos(a))), top - 0.06 + 0.06 * math.sin(a)) for a in turns]
+    loft("Beak", black, rings, parent=root, smooth=50)
+    block("Line", m["white"], around(0, 0.585 * r, 0.115 * r, 0.70 * r), top - 0.04, top + 0.008, 0.01, 0.003, root)
+    return turned(root, "bar", turn)
+
+
+def make_trimmer(m, x, y, r, turn=0.5):
+    """What one turns with a screwdriver: a brass screw in a round hole of the box. A white dot shows which end of the slot points."""
+    root, brass = scene.empty("Knob", (x, y, TOP)), kit.paint((0.86, 0.62, 0.30), 0.30, 1.0)
+    disc("Well", [(r, 0.004), (0.0, 0.004)], m["hole"], root)
+    disc("Collar", scene.rounded([(r, 0.0), (r, 0.06), (0.86 * r, 0.06), (0.84 * r, 0.0)], 0.015), m["nickel"], root, segments=96)
+    disc("Screw", scene.rounded([(0.80 * r, 0.0), (0.80 * r, 0.10), (0.0, 0.13)], 0.03), brass, root, segments=96)
+    block("Line", m["hole"], around(0, 0, 0.17 * r, 1.42 * r), 0.09, 0.136, 0.005, 0.002, root)
+    disc("Mark", [(0.105 * r, 0.139), (0.0, 0.139)], m["white"], root, 0.0, 0.50 * r)
+    return turned(root, "trimmer", turn)
+
+
+def recoloured(make, style, **colours):
+    def knob(m, x, y, r, turn=0.5):
+        return turned(make(m, x, y, r, 0.5, **colours), style, turn)
+
+    return knob
+
+
+FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0.004, 0.004, 0.004)}
+
+KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
+         "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
+         "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
+         "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer}

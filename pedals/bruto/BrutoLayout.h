@@ -5,13 +5,15 @@
 
 namespace barulheira::bruto_layout
 {
-inline constexpr juce::Point<float> volume { 170.96f, 174.21f };
-inline constexpr juce::Point<float> bass { 270.32f, 174.21f };
-inline constexpr juce::Point<float> treble { 369.68f, 174.21f };
-inline constexpr juce::Point<float> presence { 469.04f, 174.21f };
-inline constexpr juce::Point<float> tight { 220.64f, 297.46f };
-inline constexpr juce::Point<float> gain { 320.00f, 297.46f };
-inline constexpr juce::Point<float> trim { 419.36f, 297.46f };
-inline constexpr juce::Point<float> bypassSwitch { 320.00f, 550.35f };
-inline constexpr juce::Point<float> bypassLed { 320.00f, 492.74f };
+inline const juce::Rectangle<float> onArea { 200.0f, 502.0f, 82.0f, 84.0f };
+inline constexpr int onPicture = 0;
+inline const juce::Rectangle<float> lightArea { 218.0f, 440.0f, 48.0f, 38.0f };
+inline constexpr int lightPicture = 172;
+inline constexpr juce::Point<float> bass { 156.54f, 162.72f };
+inline constexpr juce::Point<float> treble { 241.50f, 162.72f };
+inline constexpr juce::Point<float> presence { 326.46f, 162.72f };
+inline constexpr juce::Point<float> volume { 156.54f, 283.86f };
+inline constexpr juce::Point<float> gain { 241.50f, 283.86f };
+inline constexpr juce::Point<float> tight { 326.46f, 283.86f };
+inline constexpr juce::Point<float> trim { 326.10f, 479.64f };
 }

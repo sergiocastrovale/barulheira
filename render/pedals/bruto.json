@@ -1,24 +1,39 @@
 {
-  "name": "Bruto",
-  "size": "wide",
-  "title": "bruto",
-  "subtitle": "HIGH-GAIN DISTORTION",
-  "title_size": 1.8,
-  "title_y": -1.6,
-  "finish": {
-    "type": "worn_powder_coat",
-    "color": [0.150, 0.010, 0.007]
-  },
+  "class": "Bruto",
+  "shape": "profile",
+  "width": 7.64,
+  "height": 14.83,
+  "body": { "line": [[7.56, 0.0], [-6.72, 0.0]], "base": 4.0, "corner": 0.4, "soft": 0.26, "color": [0.0105, 0.0105, 0.0115], "roughness": 0.46, "coat": 0.0, "grain": 34.0, "peel": 0.45 },
+  "print": [0.7, 0.52, 0.225],
+  "knob_style": "bar",
+  "knob_radius": 0.96,
+  "label_font": "humanist",
+  "label_size": 0.58,
+  "label_dy": -1.72,
   "knobs": [
-    { "id": "volume",   "label": "VOLUME",   "x": -4.14, "y": 5.05 },
-    { "id": "bass",     "label": "BASS",     "x": -1.38, "y": 5.05 },
-    { "id": "treble",   "label": "TREBLE",   "x":  1.38, "y": 5.05 },
-    { "id": "presence", "label": "PRESENCE", "x":  4.14, "y": 5.05 },
-    { "id": "tight",    "label": "TIGHT",    "x": -2.76, "y": 1.55 },
-    { "id": "gain",     "label": "GAIN",     "x":  0.0,  "y": 1.55 },
-    { "id": "trim",     "label": "TRIM",     "x":  2.76, "y": 1.55 }
+    { "id": "bass", "label": "Bass", "x": -2.36, "y": 5.78 },
+    { "id": "treble", "label": "Treble", "x": 0.0, "y": 5.78 },
+    { "id": "presence", "label": "Pres", "x": 2.36, "y": 5.78 },
+    { "id": "volume", "label": "Vol", "x": -2.36, "y": 2.34 },
+    { "id": "gain", "label": "Gain", "x": 0.0, "y": 2.34 },
+    { "id": "tight", "label": "Tight", "x": 2.36, "y": 2.34 },
+    { "id": "trim", "label": "Trim", "x": 2.35, "y": -3.22, "style": "trimmer", "label_dy": -0.7, "label_size": 0.42 }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.9 }
+    { "id": "on", "kind": "hex stomp", "x": 0.0, "y": -5.0, "r": 0.58, "nut": 0.9, "washer": 0.96, "turn": 20, "color": [0.7, 0.68, 0.65], "area": [-1.1, -6.1, 1.1, -3.8] },
+    { "id": "light", "kind": "lamp", "x": 0.0, "y": -2.5, "r": 0.17, "bezel": [0.26, 0.07], "black": true, "color": [1.0, 0.018, 0.01], "area": [-0.65, -3.05, 0.65, -1.99] }
+  ],
+  "front": [
+    { "part": "side_nut", "side": -1, "y": -2.0, "z": -1.3, "r": 0.85 },
+    { "part": "side_nut", "side": 1, "y": -2.0, "z": -1.3, "r": 0.85 },
+    { "part": "drawing", "of": "torn", "box": [-3.44, -6.44, 3.44, 7.28], "wide": 0.14, "rough": 0.055, "color": [0.7, 0.52, 0.225], "seed": 4 },
+    { "part": "drawing", "of": "torn", "box": [-2.76, -1.94, 2.76, -0.2], "rough": 0.035, "bites": 0.6, "color": [0.7, 0.52, 0.225], "seed": 2 },
+    {
+      "part": "prints",
+      "z": 0.012,
+      "color": [0.0105, 0.0105, 0.0115],
+      "words": [["B", -1.93, -1.02, 2.0, { "font": "deco" }], ["RUTO", 0.58, -1.12, 1.62, { "font": "deco", "spacing": 1.06 }]]
+    },
+    { "part": "prints", "words": [["BR-OD", 0.0, -3.36, 0.86, { "font": "humanist" }]] }
   ]
 }

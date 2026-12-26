@@ -5,20 +5,32 @@
 
 namespace barulheira::feitio_layout
 {
-inline constexpr juce::Point<float> time { 231.80f, 161.88f };
-inline constexpr juce::Point<float> mix { 419.00f, 161.88f };
-inline constexpr juce::Point<float> length { 606.20f, 161.88f };
-inline constexpr juce::Point<float> wet_modify { 231.80f, 274.57f };
-inline constexpr juce::Point<float> clock { 419.00f, 274.57f };
-inline constexpr juce::Point<float> loop_modify { 606.20f, 274.57f };
-inline constexpr juce::Point<float> wetSwitch { 192.20f, 541.55f };
-inline constexpr juce::Point<float> wetLed { 192.20f, 478.65f };
-inline constexpr juce::Point<float> loopSwitch { 645.80f, 541.55f };
-inline constexpr juce::Point<float> loopLed { 645.80f, 478.65f };
-inline constexpr juce::Point<float> wet_modeToggle { 221.00f, 375.67f };
-inline constexpr juce::Point<float> routingToggle { 404.60f, 375.67f };
-inline constexpr juce::Point<float> loop_modeToggle { 591.80f, 375.67f };
-inline constexpr juce::Point<float> freezeToggle { 332.60f, 539.42f };
-inline constexpr juce::Point<float> spreadToggle { 419.00f, 539.42f };
-inline constexpr juce::Point<float> overdubToggle { 505.40f, 539.42f };
+inline const juce::Rectangle<float> wet_modeArea { 120.0f, 310.0f, 68.0f, 54.0f };
+inline constexpr int wet_modePicture = 0;
+inline const juce::Rectangle<float> routingArea { 208.0f, 310.0f, 68.0f, 54.0f };
+inline constexpr int routingPicture = 288;
+inline const juce::Rectangle<float> loop_modeArea { 294.0f, 310.0f, 68.0f, 54.0f };
+inline constexpr int loop_modePicture = 576;
+inline const juce::Rectangle<float> wetLightArea { 132.0f, 470.0f, 54.0f, 48.0f };
+inline constexpr int wetLightPicture = 864;
+inline const juce::Rectangle<float> freezeLightArea { 214.0f, 470.0f, 54.0f, 48.0f };
+inline constexpr int freezeLightPicture = 980;
+inline const juce::Rectangle<float> loopLightArea { 298.0f, 470.0f, 54.0f, 48.0f };
+inline constexpr int loopLightPicture = 1096;
+inline const juce::Rectangle<float> freezeArea { 198.0f, 526.0f, 30.0f, 38.0f };
+inline constexpr int freezePicture = 1212;
+inline const juce::Rectangle<float> spreadArea { 226.0f, 526.0f, 30.0f, 38.0f };
+inline constexpr int spreadPicture = 1280;
+inline const juce::Rectangle<float> overdubArea { 254.0f, 526.0f, 30.0f, 38.0f };
+inline constexpr int overdubPicture = 1348;
+inline const juce::Rectangle<float> wet_onArea { 116.0f, 512.0f, 76.0f, 82.0f };
+inline constexpr int wet_onPicture = 1416;
+inline const juce::Rectangle<float> loop_onArea { 290.0f, 512.0f, 78.0f, 82.0f };
+inline constexpr int loop_onPicture = 1576;
+inline constexpr juce::Point<float> time { 152.94f, 154.27f };
+inline constexpr juce::Point<float> mix { 241.50f, 154.27f };
+inline constexpr juce::Point<float> length { 330.06f, 154.27f };
+inline constexpr juce::Point<float> wet_modify { 152.94f, 258.50f };
+inline constexpr juce::Point<float> clock { 241.50f, 258.50f };
+inline constexpr juce::Point<float> loop_modify { 330.06f, 258.50f };
 }

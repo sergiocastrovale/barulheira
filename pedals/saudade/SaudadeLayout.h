@@ -5,11 +5,15 @@
 
 namespace barulheira::saudade_layout
 {
-inline constexpr juce::Point<float> delay { 179.60f, 158.36f };
-inline constexpr juce::Point<float> blend { 248.00f, 249.92f };
-inline constexpr juce::Point<float> feedback { 316.40f, 158.36f };
-inline constexpr juce::Point<float> bypassSwitch { 248.00f, 552.11f };
-inline constexpr juce::Point<float> bypassLed { 248.00f, 496.26f };
-inline constexpr juce::Point<float> modToggle { 179.60f, 343.98f };
-inline constexpr juce::Point<float> syncToggle { 302.00f, 343.98f };
+inline const juce::Rectangle<float> modArea { 170.0f, 324.0f, 56.0f, 58.0f };
+inline constexpr int modPicture = 0;
+inline const juce::Rectangle<float> syncArea { 272.0f, 324.0f, 56.0f, 58.0f };
+inline constexpr int syncPicture = 120;
+inline const juce::Rectangle<float> onArea { 202.0f, 416.0f, 78.0f, 84.0f };
+inline constexpr int onPicture = 240;
+inline const juce::Rectangle<float> lightArea { 146.0f, 428.0f, 58.0f, 56.0f };
+inline constexpr int lightPicture = 404;
+inline constexpr juce::Point<float> delay { 173.82f, 188.43f };
+inline constexpr juce::Point<float> feedback { 310.62f, 188.43f };
+inline constexpr juce::Point<float> blend { 242.22f, 262.38f };
 }

@@ -20,7 +20,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
 | [alicerce.md](alicerce.md) | Alicerce | Tech 21 SansAmp Bass Driver DI, the first version | Good: traced from two opened units, and two other copies agree on almost everything |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
-| [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
+| [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ M108S, with the circuit of the M-108 of 1977 | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
 | [microbio.md](microbio.md) | Micróbio | Electro-Harmonix Micro Synthesizer | Very good for the circuit: two complete drawings, one of them the maker's, that agree in all but a few places. Sliders calibrated by the maker's own sheet of settings |
 | [campainha.md](campainha.md) | Campainha | Maestro RM-1A Ring Modulator | Very good: the maker's drawing with its instructions for the trimmers, a second drawing with part numbers, and the chip transistor by transistor from its data sheet. No measurement of a real one |
 | [enxame.md](enxame.md) | Enxame | EarthQuaker Devices Data Corrupter | Good for the circuit: public schematic of a clone that has every control of the original's manual. The oscillator chip runs far outside its data sheet, so its curve is ours |
@@ -36,6 +36,8 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [feitio.md](feitio.md) | Feitio | Chase Bliss MOOD MKII | Medium. Digital and closed, but clock steps, loop lengths and speeds are published. The algorithm is ours |
 
 None of the pedals has been compared with a real unit.
+
+Every pedal also looks like the real one. The row "Looks" in its file names the unit on the photos, which can be another version than the one whose circuit we follow. "Differences in the looks" lists what is ours.
 
 ## How to read the files
 

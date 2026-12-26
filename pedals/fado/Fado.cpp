@@ -10,7 +10,7 @@ Fado::Fado (ParameterState& state) : CircuitStage (state, "fado", { "level", "to
 
 PedalType Fado::type()
 {
-    return { "fado", "Fado", juce::Colour (0xff6b3fa0), false,
+    return { "fado", "Fado", juce::Colour (0xff1c5fa8), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",    "On",    false);
@@ -29,9 +29,12 @@ FadoCircuit::Controls Fado::getControls() const
 PedalLayout Fado::createLayout()
 {
     namespace at = fado_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (FadoAssets::enclosure_png, FadoAssets::enclosure_pngSize),
-             { { "level", at::level }, { "tone", at::tone }, { "gain", at::gain } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (FadoAssets::enclosure_png, FadoAssets::enclosure_pngSize),
+             .knobs = { { "level", at::level }, { "tone", at::tone, PedalLayout::KnobStyle::brassRibbed }, { "gain", at::gain } },
+             .knobStyle = PedalLayout::KnobStyle::brassFlange,
+             .pictures = juce::ImageCache::getFromMemory (FadoAssets::switches_png, FadoAssets::switches_pngSize),
+             .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

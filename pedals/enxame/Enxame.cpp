@@ -12,7 +12,7 @@ Enxame::Enxame (ParameterState& state)
 
 PedalType Enxame::type()
 {
-    return { "enxame", "Enxame", juce::Colour (0xff1f8fb8), false,
+    return { "enxame", "Enxame", juce::Colour (0xffdcdcda), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",           "On",         false);
@@ -46,11 +46,18 @@ int Enxame::getSwitches() const
 PedalLayout Enxame::createLayout()
 {
     namespace at = enxame_layout;
+    using Style = PedalLayout::KnobStyle;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (EnxameAssets::enclosure_png, EnxameAssets::enclosure_pngSize),
-             { { "square", at::square }, { "sub", at::sub }, { "osc", at::osc }, { "level", at::level },
-               { "osc_interval", at::osc_interval }, { "sub_interval", at::sub_interval }, { "rate", at::rate } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } },
-             { { "osc_root", at::osc_rootToggle }, { "sub_root", at::sub_rootToggle }, { "vibrato", at::vibratoToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (EnxameAssets::enclosure_png, EnxameAssets::enclosure_pngSize),
+             .knobs = { { "square", at::square }, { "sub", at::sub }, { "osc", at::osc }, { .control = "level", .centre = at::level, .style = Style::flange, .size = at::levelSize },
+                        { "osc_interval", at::osc_interval, Style::frost }, { "sub_interval", at::sub_interval, Style::frost },
+                        { "rate", at::rate }, { .control = "osc_root", .centre = at::osc_root, .turn = at::osc_rootTurn } },
+             .knobStyle = Style::snow,
+             .pictures = juce::ImageCache::getFromMemory (EnxameAssets::switches_png, EnxameAssets::switches_pngSize),
+             .painted = { { "sub_root", at::sub_rootArea, at::sub_rootPicture },
+                          { "vibrato",  at::vibratoArea,  at::vibratoPicture },
+                          { "on", at::onArea, at::onPicture, Kind::foot },
+                          { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

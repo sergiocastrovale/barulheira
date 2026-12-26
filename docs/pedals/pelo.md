@@ -26,6 +26,7 @@ Use it for long, thick fuzz on guitar, or for bass fuzz that keeps its low end.
 | Version | The current pedal, as described on the maker's product page and in its manual |
 | Fuzz circuit we follow | Kit Rae's traced schematic "Version 7B All Green Civil War / Version 7C Tall Font Green Russian". Part numbers below are his |
 | Why this one | No schematic of the Deluxe is public. The maker says the pedal combines the "Civil War" / "Tall Font" Green Russian Big Muff with the controls of the Deluxe Big Muff Pi [1], and Kit Rae's schematic is that circuit |
+| Looks | Drawn after the maker's own photos of the Sovtek Deluxe Big Muff Pi, cream and blue [1] |
 
 So the pedal has two halves of very different quality: the **fuzz** is modelled part by part, and **gate, mids, blend and Wicker** follow the manual only.
 
@@ -130,6 +131,7 @@ The clean signal is boosted by 4 before Volume, so it passes at its original lev
 | `pedals/pelo/MidsEq.h` | Mids section |
 | `core/dsp/NoiseGate.h` | Gate, shared with the gate of the board |
 | `pedals/pelo/Pelo.cpp` | Knobs, blend, order of the parts |
+| `render/pedals/pelo.json` | The looks, measured on the photos |
 
 - All four transistors are solved together, because each stage loads the one before it.
 - Runs at 16× below 60 kHz, 8× below 120 kHz, 4× above: about 700 kHz. Normally one step covers four samples. With Wicker open, a step is split into four wherever a collector moves more than 0.15 V, because the edges are then up to 50 times faster.
@@ -146,6 +148,12 @@ The clean signal is boosted by 4 before Volume, so it passes at its original lev
 | Gate timing | opens 0.5 ms, holds 30 ms, closes 6 ms, level release 25 ms, 4 dB hysteresis | ours. A review of the plain Deluxe Big Muff [7] says its gate cuts off abruptly |
 
 Left out: the input buffer switch, because an audio interface already buffers the guitar; the expression jack, because Freq can be automated; the internal trimmers; supply filter, noise.
+
+### Differences in the looks
+
+- Other names, in similar letters. The Russian word is the one of the original.
+- The mark of the expression jack is left out, as is the jack.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -182,7 +190,7 @@ Left out: the input buffer switch, because an audio interface already buffers th
 
 ## 8. Sources
 
-1. [Electro-Harmonix, Sovtek Deluxe Big Muff Pi](https://www.ehx.com/products/sovtek-deluxe-big-muff-pi/): which circuit is inside, features.
+1. [Electro-Harmonix, Sovtek Deluxe Big Muff Pi](https://www.ehx.com/products/sovtek-deluxe-big-muff-pi/): which circuit is inside, features, and the photos for the artwork.
 2. [Manual, hosted by Thomann](https://images.static-thomann.de/pics/atg/atgdata/document/manual/454336_en.pdf): impedances, ranges, switch behaviour, trimmers.
 3. [Kit Rae, Big Muff Pi versions, part 3](http://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part3.html): the schematic, variants, transistor and diode types. [Part 4](http://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part4.html): later versions.
 4. [Perf and PCB Effects Layouts, EHX Big Muff Green Russian](https://effectslayouts.blogspot.com/2015/01/ehx-big-muff-green-russian.html): second opinion on part values.

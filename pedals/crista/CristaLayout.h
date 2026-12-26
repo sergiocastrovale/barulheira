@@ -5,10 +5,14 @@
 
 namespace barulheira::crista_layout
 {
-inline constexpr juce::Point<float> level { 179.60f, 158.36f };
-inline constexpr juce::Point<float> tone { 248.00f, 249.92f };
-inline constexpr juce::Point<float> gain { 316.40f, 158.36f };
-inline constexpr juce::Point<float> bypassSwitch { 248.00f, 552.11f };
-inline constexpr juce::Point<float> bypassLed { 248.00f, 496.26f };
-inline constexpr juce::Point<float> clippingToggle { 235.40f, 343.98f };
+inline const juce::Rectangle<float> clippingArea { 210.0f, 178.0f, 68.0f, 52.0f };
+inline constexpr int clippingPicture = 0;
+inline const juce::Rectangle<float> onArea { 202.0f, 444.0f, 82.0f, 88.0f };
+inline constexpr int onPicture = 288;
+inline const juce::Rectangle<float> lightArea { 130.0f, 460.0f, 64.0f, 60.0f };
+inline constexpr int lightPicture = 460;
+inline constexpr float knobSize = 1.0556f;
+inline constexpr juce::Point<float> level { 160.42f, 197.94f };
+inline constexpr juce::Point<float> tone { 244.30f, 288.79f };
+inline constexpr juce::Point<float> gain { 327.46f, 197.94f };
 }

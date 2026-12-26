@@ -10,7 +10,7 @@ Bruto::Bruto (ParameterState& state) : CircuitStage (state, "bruto", { "volume",
 
 PedalType Bruto::type()
 {
-    return { "bruto", "Bruto", juce::Colour (0xff9c2b20), false,
+    return { "bruto", "Bruto", juce::Colour (0xff2b2822), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",       "On",       false);
@@ -33,10 +33,13 @@ BrutoCircuit::Controls Bruto::getControls() const
 PedalLayout Bruto::createLayout()
 {
     namespace at = bruto_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (BrutoAssets::enclosure_png, BrutoAssets::enclosure_pngSize),
-             { { "volume", at::volume }, { "bass", at::bass }, { "treble", at::treble }, { "presence", at::presence },
-               { "tight", at::tight }, { "gain", at::gain }, { "trim", at::trim } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (BrutoAssets::enclosure_png, BrutoAssets::enclosure_pngSize),
+             .knobs = { { "volume", at::volume }, { "bass", at::bass }, { "treble", at::treble }, { "presence", at::presence },
+                        { "tight", at::tight }, { "gain", at::gain }, { "trim", at::trim, PedalLayout::KnobStyle::trimmer } },
+             .knobStyle = PedalLayout::KnobStyle::bar,
+             .pictures = juce::ImageCache::getFromMemory (BrutoAssets::switches_png, BrutoAssets::switches_pngSize),
+             .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

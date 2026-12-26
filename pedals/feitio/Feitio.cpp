@@ -10,7 +10,7 @@ Feitio::Feitio (ParameterState& state) : Pedal (state, "feitio")
 
 PedalType Feitio::type()
 {
-    return { "feitio", "Feitio", juce::Colour (0xffa0206c), false,
+    return { "feitio", "Feitio", juce::Colour (0xffb06cc0), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",          "On",          false);
@@ -161,14 +161,23 @@ void Feitio::processEffect (juce::AudioBuffer<float>& buffer)
 PedalLayout Feitio::createLayout()
 {
     namespace at = feitio_layout;
-    const auto lit = [] (const std::atomic<float>& on) { return [&on] { return on > 0.5f ? 1.0f : 0.0f; }; };
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (FeitioAssets::enclosure_png, FeitioAssets::enclosure_pngSize),
-             { { "time",       at::time },       { "mix",   at::mix },   { "length",      at::length },
-               { "wet_modify", at::wet_modify }, { "clock", at::clock }, { "loop_modify", at::loop_modify } },
-             { { "wet_on",  at::wetSwitch,  at::wetLed,  lit (wetOn) },
-               { "loop_on", at::loopSwitch, at::loopLed, lit (loopOn) } },
-             { { "wet_mode", at::wet_modeToggle }, { "routing", at::routingToggle }, { "loop_mode", at::loop_modeToggle },
-               { "freeze",   at::freezeToggle },   { "spread",  at::spreadToggle },  { "overdub",   at::overdubToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (FeitioAssets::enclosure_png, FeitioAssets::enclosure_pngSize),
+             .knobs = { { "time",       at::time },       { "mix",   at::mix },   { "length",      at::length },
+                        { "wet_modify", at::wet_modify }, { "clock", at::clock }, { "loop_modify", at::loop_modify } },
+             .knobStyle = PedalLayout::KnobStyle::lilac,
+             .pictures = juce::ImageCache::getFromMemory (FeitioAssets::switches_png, FeitioAssets::switches_pngSize),
+             .painted = { { "wet_mode",  at::wet_modeArea,  at::wet_modePicture,  Kind::rotary },
+                          { "routing",   at::routingArea,   at::routingPicture,   Kind::rotary },
+                          { "loop_mode", at::loop_modeArea, at::loop_modePicture, Kind::rotary },
+                          { "freeze",  at::freezeArea,  at::freezePicture },
+                          { "spread",  at::spreadArea,  at::spreadPicture },
+                          { "overdub", at::overdubArea, at::overdubPicture },
+                          { "wet_on",  at::wet_onArea,  at::wet_onPicture,  Kind::foot },
+                          { "loop_on", at::loop_onArea, at::loop_onPicture, Kind::foot },
+                          { "wet_on",  at::wetLightArea,    at::wetLightPicture,    Kind::light },
+                          { "freeze",  at::freezeLightArea, at::freezeLightPicture, Kind::light },
+                          { "loop_on", at::loopLightArea,   at::loopLightPicture,   Kind::light } } };
 }
 }

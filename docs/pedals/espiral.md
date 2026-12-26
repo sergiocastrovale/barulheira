@@ -25,6 +25,7 @@ Use it for a classic swirl, for sweeps that never seem to end, or for movement i
 | Maker and model | Boss (Roland), PH-3 Phase Shifter |
 | Made | since 2000, still in production |
 | Manuals used | © 2000 [2] and the revision of 2018 [1]. Same controls, same text |
+| Looks | Drawn after Boss's own photo of the PH-3 as sold today [7] |
 
 The pedal is digital. No schematic or service notes were found, and its program is not public. The manual gives the seven modes and the range of the tempo. **Everything about the filters comes from Boss's own recordings:** the last chord of each example rings for a few seconds while the notches travel through its overtones, which shows where they are.
 
@@ -130,6 +131,7 @@ All eight examples of the manual, in percent of the knob's way. "Any" is printed
 |---|---|
 | `pedals/espiral/Phaser.h`, `Phaser.cpp` | the phaser |
 | `pedals/espiral/Espiral.cpp` | knobs, defaults, tempo, layout |
+| `render/pedals/espiral.json` | the looks, measured on the photos |
 
 Runs at the sample rate of the project, without added delay. The feedback loop is solved exactly, so it needs no sample of delay either.
 
@@ -157,6 +159,13 @@ Runs at the sample rate of the project, without added delay. The feedback loop i
 - **Rate at 0** brings the sweep to its lowest point and leaves it there, so Depth moves a fixed filter.
 - **Sync** replaces tapping the tempo. The cycle becomes the closest note length, dotted ones included, at the tempo of the song, and starts at its lowest point on the beat, as the original does when it is tapped.
 - **Changing STAGE** fades to the clean sound and back in 10 ms.
+
+### Differences in the looks
+
+- Other names, in similar letters. The big words are those of the original.
+- Where the original explains how to tap the tempo, ours has a small switch for Sync.
+- The marks of the EXP/CTL jack are left out, as is the jack.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -202,3 +211,4 @@ Time of the cycle and start of the sweep were taken from the recordings here.
 4. [Boss PH-1R drawing by R.G. Keen](https://music-electronics-forum.com/filedata/fetch?id=915102), 2007: wiring of the resonance in an older Boss phaser.
 5. [Boss PH-2 drawing](https://superphasermods.blogspot.com/2009/08/schematics.html): looked at for its number of stages, no values used.
 6. [Rex and the Bass, PH-3 review](http://www.rexbass.com/2015/02/boss-ph-3-phase-shifter-guitar-effect.html): confirms what the controls do.
+7. [Boss, PH-3, photos](https://www.boss.info/global/products/ph-3/): photo straight from above, for the artwork.

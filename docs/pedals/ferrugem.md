@@ -26,6 +26,7 @@ Use it for anything from a rough edge to near fuzz, for rhythm as well as solos.
 | Circuit we follow | Tonepad "La Rata" (revision 8 January 2005), described there as "the original RAT circuit" |
 | Second source | Nash Reilly's LTspice file of the RAT. It has the same parts with the same values |
 | Why the LM308 version | It is the one people look for, and the chip's slowness is a large part of the sound |
+| Looks | Drawn after photos of a "white face" RAT without a light [8]. "White face" means black letters on a white field in the logo, as on one from 1985 [4] |
 
 Turbo RAT (LEDs) and You Dirty RAT (germanium) are the same circuit with other diodes. Ferrugem has the 1N914 of the original only.
 
@@ -131,6 +132,7 @@ Defaults are ours. Volume 47 % is about as loud as the clean signal.
 | `pedals/ferrugem/FerrugemCircuit.h` | The circuit, part by part |
 | `pedals/ferrugem/Ferrugem.cpp` | Knobs, defaults, layout |
 | `core/dsp/Section.h` | `SlewLimit` (input stage of the op amp) and `Rails` (its supply limits), both made for this pedal |
+| `render/pedals/ferrugem.json` | The looks, measured on the photos |
 
 - Two sections: everything up to the gate of the FET, solved together, and the follower with Volume.
 - The op amp is an input stage with a limited current (tanh curve), a compensation capacitor, two diodes that hold the voltage inside the supply, and an output resistance. The current limit divided by the capacitor is the slew rate. Rising and falling have different limits.
@@ -143,6 +145,12 @@ Defaults are ours. Volume 47 % is about as loud as the clean signal.
 | Diodes | shared silicon model | see the index |
 
 Left out: the load of the next pedal or amplifier on Volume, supply sag, noise, the capacitance of the diodes and the FET.
+
+### Differences in the looks
+
+- Another logo, in similar letters.
+- There is no light, because this version had none. Whether the pedal is on shows in the row at the bottom of the window.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -183,3 +191,4 @@ The SPICE op amp uses the same bandwidth, slew rates and limits as ours. The com
 5. [ElectroSmash, ProCo Rat analysis](https://electrosmash.com/proco-rat): slew rate figure, seen in a search result.
 6. [MusicRadar, The FX files: Pro Co Rat](https://musicradar.com/news/the-fx-files-pro-co-rat): 67 dB on paper, less in practice, seen in a search result.
 7. [PedalPCB forum, LM308 and OP07](https://forum.pedalpcb.com/goto/post?id=220727): gain of an LM308 at 1 kHz, seen in a search result.
+8. [Found Sound, Pro Co RAT](https://foundsound.com.au/products/37223): photos of an early unit from above, for the artwork.

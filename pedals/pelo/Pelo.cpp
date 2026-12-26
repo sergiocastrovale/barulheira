@@ -10,7 +10,7 @@ Pelo::Pelo (ParameterState& state) : Pedal (state, "pelo")
 
 PedalType Pelo::type()
 {
-    return { "pelo", "Pelo", juce::Colour (0xff66713a), false,
+    return { "pelo", "Pelo", juce::Colour (0xffddd5c0), false,
              [] (ParameterList& p)
              {
                  p.onOff    ("on",      "On",          false);
@@ -189,13 +189,18 @@ void Pelo::processEffect (juce::AudioBuffer<float>& buffer)
 PedalLayout Pelo::createLayout()
 {
     namespace at = pelo_layout;
-    const auto& on = raw ("on");
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (PeloAssets::enclosure_png, PeloAssets::enclosure_pngSize),
-             { { "volume", at::volume }, { "blend", at::blend }, { "tone", at::tone }, { "sustain", at::sustain },
-               { "gate", at::gate }, { "mids", at::mids }, { "freq", at::freq } },
-             { { "mids_on", at::midsSwitch,   at::midsLed,   [this] { return midsOn > 0.5f ? 1.0f : 0.0f; } },
-               { "on",      at::bypassSwitch, at::bypassLed, [&on] { return on > 0.5f ? 1.0f : 0.0f; } } },
-             { { "wicker", at::wickerToggle }, { "high_q", at::highQToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (PeloAssets::enclosure_png, PeloAssets::enclosure_pngSize),
+             .knobs = { { "volume", at::volume }, { "blend", at::blend }, { "tone", at::tone }, { "sustain", at::sustain },
+                        { "gate", at::gate }, { "mids", at::mids }, { "freq", at::freq } },
+             .knobStyle = PedalLayout::KnobStyle::smooth,
+             .pictures = juce::ImageCache::getFromMemory (PeloAssets::switches_png, PeloAssets::switches_pngSize),
+             .painted = { { "wicker",  at::wickerArea,  at::wickerPicture },
+                          { "high_q",  at::high_qArea,  at::high_qPicture },
+                          { "mids_on", at::mids_onArea, at::mids_onPicture, Kind::foot },
+                          { "on",      at::onArea,      at::onPicture,      Kind::foot },
+                          { "mids_on", at::midsLightArea, at::midsLightPicture, Kind::light },
+                          { "on",      at::lightArea,     at::lightPicture,     Kind::light } } };
 }
 }

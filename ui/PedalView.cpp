@@ -16,7 +16,7 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
     for (const auto& spec : layout.knobs)
     {
         auto knob = std::make_unique<Knob> (art->knob (spec.style.value_or (layout.knobStyle)), spec.turn);
-        const auto frame = (knob->frameSize().toFloat() * layout.knobSize).roundToInt();
+        const auto frame = (knob->frameSize().toFloat() * layout.knobSize * spec.size).roundToInt();
         add (params, std::move (knob), frame, spec.control, spec.centre);
 
         if (spec.selector.isEmpty())

@@ -25,6 +25,7 @@ Use it for slow jet-like sweeps, a gentle shimmer on clean chords, or a fast war
 | Circuit we follow | MXR's factory drawing C 152-4001, drawn in March 1981, with revisions 102 (June 1981), 103 (August 1981), 104 (November 1981) and 105 (January 1982) |
 | Delay chip | Reticon SAD512D |
 | Why this one | It is the maker's own document. No schematic of the reissue is public, so what its circuit shares with the original is unknown. The manual of the reissue is used for the ranges only |
+| Looks | Drawn after photos of two original units, not the reissue: one from about 1982 [3], and one that its shop dates to the 1980s [6] |
 
 Some original units are said to carry a Reticon R5106 instead of the SAD512D (others [3]). The scan has handwritten notes "ECG-199" and "ECG-159"; these are replacement transistors noted by a repairer, not original parts.
 
@@ -168,6 +169,7 @@ The original has no control for depth, delay or mix. The bias trimmer is interna
 | `pedals/turbina/Turbina.cpp` | Knobs, defaults, layout |
 | `core/dsp/BucketBrigade.h` | The delay chip |
 | `core/CircuitStage.h`, `core/dsp/Netlist.h`, `core/dsp/Section.h` | Oversampling and the equations of the circuit |
+| `render/pedals/turbina.json` | The looks, measured on the photos |
 
 - Runs at about 192 kHz: 4× below 60 kHz, 2× at 88 and 96 kHz, 1× above.
 - **Amplifiers and regeneration are one network**: U1A, the mixer U1B, the output and the path through C16 and REGENERATION. So the regeneration takes the clean signal back too, as in the drawing.
@@ -189,6 +191,12 @@ The original has no control for depth, delay or mix. The bias trimmer is interna
 | REGEN and RATE | 15 % at half a turn, reversed | ours |
 
 Left out: R1 (10 kΩ in series with 1 MΩ), noise, the supply filter, the light.
+
+### Differences in the looks
+
+- Other names, in similar letters.
+- Both knobs are of the kind that the unit from about 1982 has, and so is the light. The other unit has a replaced knob and no light.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -238,6 +246,7 @@ Also checked: silence, clicks, left and right apart, broken input, block sizes, 
 
 1. [MXR M152 drawing](https://schematicsonline.com/wp-content/uploads/2022/11/MXR-M152-Micro-Flanger.pdf), from the [Schematics Online page](https://schematicsonline.com/schematic/mxr-m152-micro-flanger/): every part value and the revision dates.
 2. [Manual of the M152 reissue, Dunlop](https://www.jimdunlop.com/content/manuals/M152.pdf), document 92503009394 revision C: published specs.
-3. [Crave Guitars, 1982 MXR Micro Flanger](https://craveguitars.co.uk/home/features/effects/feature-1982-mxr-micro-flanger/): year of introduction, SAD512 and R5106.
+3. [Crave Guitars, 1982 MXR Micro Flanger](https://craveguitars.co.uk/home/features/effects/feature-1982-mxr-micro-flanger/): year of introduction, SAD512 and R5106, photos of a unit with its first knobs and a light.
 4. DIY Stompboxes forum, topic 122932: the clock measurement, seen in a search result only.
 5. [GroupDIY, MXR Micro Flanger M-152](https://groupdiy.com/threads/mxr-micro-flanger-m-152.32307/): list of the chips on an original board, seen in a search result only.
+6. [The Music Emporium, MXR Micro Flanger, 1980s](https://www.themusicemporium.com/products/mxr-micro-flanger-used-1980s): photo straight from above, the main one for the artwork.

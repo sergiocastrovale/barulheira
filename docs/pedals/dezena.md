@@ -25,11 +25,12 @@ There is no factory preset with it yet.
 
 | | |
 |---|---|
-| Maker and model | MXR Ten Band EQ |
+| Maker and model | MXR (Dunlop), Ten Band EQ M108S, with the circuit of the older M-108 |
 | Circuit we follow | M-108 of 1977, mains powered, circuit board 108-3001-103. It has no Volume and no Gain |
 | Controls, layout and levels | today's M108S (Dunlop), which has Volume and Gain and runs from 18 V |
 | Source of the circuit | trace by George Giblet, revision 1.0 of 2021 [1] |
 | Why the mix | No drawing of the M108S is public. Both have the same ten bands and the same range, and players know the controls of the M108S |
+| Looks | Drawn after the maker's own photos of the M108S in silver [5, 6] |
 
 ## 2. Published specs
 
@@ -111,12 +112,19 @@ The M108S has marks at +12, +6, 0, -6 and -12 with even distances, so ours follo
 |---|---|
 | `pedals/dezena/DezenaCircuit.h` | The circuit, part by part, with its own solver |
 | `pedals/dezena/Dezena.cpp` | Sliders, defaults, layout |
+| `render/pedals/dezena.json` | The looks, measured on the photos |
 
 - The shared solver would need a matrix with 30 unknowns. Here everything between two samples is known except the voltage at the op amp of the bands, so one division solves all ten at once.
 - Op amps are ideal up to a hard limit of ±7.45 V. That is the published +14 dBV, times the 5 % that the first op amp adds at 1 kHz. The op amps of the coils have the same limit, so a strong low note with 31 Hz up distorts as it would in the pedal.
 - 4× oversampling at 44.1 and 48 kHz. Sliders glide over 30 ms.
 
 Left out: bandwidth and slew rate of the RC4558, noise, supply, the load of the next pedal.
+
+### Differences in the looks
+
+- Other names, in similar letters.
+- Bypassed, the sliders are dark. That is all that shows whether the pedal is on: like the original, it has no other light.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -155,3 +163,5 @@ Left out: bandwidth and slew rate of the RC4558, noise, supply, the load of the 
 2. [Dunlop, M108S Ten Band EQ, manual](https://www.jimdunlop.com/content/manuals/M108S.pdf): controls, marks, specs.
 3. Dunlop, manual of the M108: place and range of Gain, seen in a search result.
 4. [freestompboxes.org, MXR Ten Band EQ](https://www.freestompboxes.org/viewtopic.php?t=18445): 470 Ω sets width and strength of a band, seen in a search result.
+5. [Dunlop, MXR Ten Band EQ](https://www.jimdunlop.com/mxr-ten-band-eq/): photos from above and from the sides, for the artwork.
+6. [Vintage King, MXR M108S](https://vintageking.com/products/mxr-m108s-ten-band-eq-pedal): the same photo from above, without the empty border.

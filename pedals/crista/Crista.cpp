@@ -10,7 +10,7 @@ Crista::Crista (ParameterState& state) : CircuitStage (state, "crista", { "level
 
 PedalType Crista::type()
 {
-    return { "crista", "Crista", juce::Colour (0xff1f8a7c), false,
+    return { "crista", "Crista", juce::Colour (0xff58752c), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",       "On",       false);
@@ -30,10 +30,15 @@ CristaCircuit::Controls Crista::getControls() const
 PedalLayout Crista::createLayout()
 {
     namespace at = crista_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (CristaAssets::enclosure_png, CristaAssets::enclosure_pngSize),
-             { { "level", at::level }, { "tone", at::tone }, { "gain", at::gain } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } },
-             { { "clipping", at::clippingToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (CristaAssets::enclosure_png, CristaAssets::enclosure_pngSize),
+             .knobs = { { "level", at::level }, { "tone", at::tone }, { "gain", at::gain } },
+             .knobStyle = PedalLayout::KnobStyle::flange,
+             .pictures = juce::ImageCache::getFromMemory (CristaAssets::switches_png, CristaAssets::switches_pngSize),
+             .painted = { { "clipping", at::clippingArea, at::clippingPicture, Kind::rotary },
+                          { "on", at::onArea, at::onPicture, Kind::foot },
+                          { "on", at::lightArea, at::lightPicture, Kind::light } },
+             .knobSize = at::knobSize };
 }
 }

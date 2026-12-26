@@ -397,7 +397,9 @@ class Lettering:
              "deco": "Deco-Bold.ttf", "old": "SortsMillGoudy-Regular.ttf", "soft": "Caprasimo-Regular.ttf", "sign script": "Damion-Regular.ttf", "tall": "MedulaOne-Regular.ttf",
              "rounded": "BrunoAce-Regular.ttf", "hand": "Mansalva-Regular.ttf", "light": "Jost-Regular.ttf", "copperplate": "PinyonScript-Regular.ttf",
              "bold script": "LeckerliOne-Regular.ttf", "wide serif": "GoblinOne-Regular.ttf", "block serif": "Bevan-Regular.ttf", "laranja": "Laranja.ttf", "amparo": "Amparo.ttf",
-             "sign": "DDIN-Regular.ttf", "bold sign": "DDIN-Bold.ttf"}
+             "sign": "DDIN-Regular.ttf", "bold sign": "DDIN-Bold.ttf",
+             "curled": "MysteryQuest-Regular.ttf", "fair": "Milonga-Regular.ttf", "cut": "Gugi-Regular.ttf", "stencil": "KeaniaOne-Regular.ttf",
+             "round brush": "Pacifico-Regular.ttf", "friendly": "Nunito-ExtraBold.ttf", "humanist": "Cabin-Medium.ttf"}
 
     def __init__(self):
         self.loaded = {}
@@ -970,10 +972,15 @@ def build(spec, out, parts, step=1, style=None):
         bpy.context.scene.render.dither_intensity = 1.0
 
     if "fader" in parts:
-        cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"], spec.get("fader_style"))
-        chosen = set(scene.tree_of(cap))
-        for ob in bpy.data.objects:
-            if ob.type in {"MESH", "FONT", "CURVE"}:
-                ob.visible_camera = ob in chosen
-        scene.aim_camera((*cap.location.xy, TOP + geo.FADER_MID), (geo.FADER_PX, geo.FADER_PX), tilt)
-        scene.render(os.path.join(out, "fader.png"))
+        style = spec.get("fader_style")
+        # One with a light in it has two pictures.
+        for kind, name in ((("dark", "fader_dark.png"), ("lit", "fader_lit.png")) if style == "lit" else ((style, "fader.png"),)):
+            cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"], kind)
+            chosen = set(scene.tree_of(cap))
+            for ob in bpy.data.objects:
+                if ob.type in {"MESH", "FONT", "CURVE"}:
+                    ob.visible_camera = ob in chosen
+            scene.aim_camera((*cap.location.xy, TOP + geo.FADER_MID), (geo.FADER_PX, geo.FADER_PX), tilt)
+            scene.render(os.path.join(out, name))
+            for ob in chosen:
+                ob.hide_render = True

@@ -10,7 +10,7 @@ Abismo::Abismo (ParameterState& state) : CircuitStage (state, "abismo", { "oct2"
 
 PedalType Abismo::type()
 {
-    return { "abismo", "Abismo", juce::Colour (0xff8a5226), false,
+    return { "abismo", "Abismo", juce::Colour (0xff5c3b2c), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",     "On",       false);
@@ -24,9 +24,12 @@ PedalType Abismo::type()
 PedalLayout Abismo::createLayout()
 {
     namespace at = abismo_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (AbismoAssets::enclosure_png, AbismoAssets::enclosure_pngSize),
-             { { "oct2", at::oct2 }, { "direct", at::direct }, { "oct1", at::oct1 } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (AbismoAssets::enclosure_png, AbismoAssets::enclosure_pngSize),
+             .knobs = { { "oct2", at::oct2 }, { "direct", at::direct, PedalLayout::KnobStyle::ribbed }, { "oct1", at::oct1 } },
+             .knobStyle = PedalLayout::KnobStyle::flange,
+             .pictures = juce::ImageCache::getFromMemory (AbismoAssets::switches_png, AbismoAssets::switches_pngSize),
+             .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

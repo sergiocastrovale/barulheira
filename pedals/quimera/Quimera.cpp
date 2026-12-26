@@ -24,9 +24,13 @@ PedalType Quimera::type()
 PedalLayout Quimera::createLayout()
 {
     namespace at = quimera_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (QuimeraAssets::enclosure_png, QuimeraAssets::enclosure_pngSize),
-             { { "gain", at::gain }, { "treble", at::treble }, { "output", at::output } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (QuimeraAssets::enclosure_png, QuimeraAssets::enclosure_pngSize),
+             .knobs = { { "gain", at::gain }, { "treble", at::treble }, { "output", at::output } },
+             .box = { 104.0f, 136.5f, 598.0f, 470.0f },
+             .knobStyle = PedalLayout::KnobStyle::oxblood,
+             .pictures = juce::ImageCache::getFromMemory (QuimeraAssets::switches_png, QuimeraAssets::switches_pngSize),
+             .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

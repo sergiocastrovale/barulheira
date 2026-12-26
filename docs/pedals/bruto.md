@@ -25,6 +25,7 @@ Use it as the distorted channel of an amp: tight riffs, or solos with a lot of g
 | Version | The original single pedal, popular since 2016 (others [6]). Not the BE-OD Deluxe |
 | Circuit we follow | PedalPCB "Thermionic Distortion", © 2017, revision 10.25.19, a trace of the BE-OD. Part numbers below are PedalPCB's, not Friedman's |
 | Why this one | Friedman has published no schematic. This trace has the clearest numbering, and three other documents have the same resistors and capacitors |
+| Looks | Drawn after Friedman's own photos of the single BE-OD [9] |
 
 The original is built with surface-mount parts. The community traced it on the FreeStompBoxes forum [6][7], and all four documents we read appear to go back to that work.
 
@@ -145,6 +146,7 @@ Builders report trimmer positions from 9 o'clock to the centre. One build with a
 | `pedals/bruto/Bruto.cpp` | Knobs, defaults, layout |
 | `core/CircuitStage.h` | Oversampling, knob smoothing |
 | `core/dsp/Netlist.h`, `core/dsp/Section.h` | Turn the parts into equations and solve them |
+| `render/pedals/bruto.json` | The looks, measured on the photos |
 
 - Six sections, cut at the op amp outputs: input, first, second, trimmer, third (Presence and Treble), output.
 - All voltages are measured from the reference, so the supply is ±4.335 V in the code.
@@ -158,6 +160,12 @@ Builders report trimmer positions from 9 o'clock to the centre. One build with a
 | Silicon capacitance | 1.5 pF, added to C12 | ours |
 
 In section "third", 30 pF of LED capacitance is added to C14. Left out: R1, supply ripple and sag, noise, slew rate limit (the SPICE reference has 13 V/µs).
+
+### Differences in the looks
+
+- Other names, in similar letters. The plate and the torn gold edge are our own drawing in the manner of the original.
+- Trim is a small screw on the front. In the original it is inside of the box.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -204,3 +212,4 @@ In section "third", 30 pF of LED capacitance is added to C14. Left out: R1, supp
 6. [DIY Fever, Friedman BE-OD](http://diy-fever.com/effects/friedman-be-od/): history of the trace, year, BAV99 or four 1N4148.
 7. [Guitar FX Layouts, Friedman BE-OD](https://tagboardeffects.blogspot.com/2017/05/friedman-be-od.html): history of the trace, trimmer reports.
 8. [Dirtbox Layouts, Friedman BE-OD](https://dirtboxlayouts.blogspot.com/2019/07/friedman-be-od.html): BAV99 in the original, and a build that squealed above 70 % of the trimmer (both in the comments).
+9. [Friedman Amplification, BE-OD](https://friedmanamplification.com/be-od): photos from above and from the side, for the artwork.

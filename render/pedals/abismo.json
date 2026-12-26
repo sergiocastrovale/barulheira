@@ -1,21 +1,73 @@
 {
-  "name": "Abismo",
-  "size": "normal",
-  "title": "abismo",
-  "title_y": -1.6,
-  "subtitle": "ONE + TWO OCTAVES DOWN",
-  "title_size": 1.65,
-  "finish": {
-    "type": "metallic_paint",
-    "color": [0.055, 0.02, 0.006],
-    "flake_color": [0.36, 0.15, 0.045]
+  "class": "Abismo",
+  "shape": "compact",
+  "width": 7.93,
+  "height": 14.83,
+  "body": {
+    "line": [[7.52, 0.0], [2.05, 0.0], [1.95, 0.55], [-6.86, -1.35]],
+    "width": 7.72,
+    "base": 4.1,
+    "corner": 0.26,
+    "soft": 0.13,
+    "crease": 0.1,
+    "color": [0.03, 0.0122, 0.0082],
+    "flake_color": [0.17, 0.08, 0.045],
+    "flakes": 80
   },
+  "planes": { "lid": { "y": -7.06, "z": -0.3, "angle": 9.3 } },
+  "print": [0.66, 0.68, 0.64],
+  "knob_style": "flange",
+  "knob_radius": 1.19,
+  "label_font": "sans",
+  "label_size": 0.6,
+  "label_dy": -2.12,
+  "scale": { "kind": "dots", "gap": 0.26, "size": 0.105, "at": [0, 5, 10], "gaps": { "5": 0.22 } },
   "knobs": [
-    { "id": "oct2", "label": "OCT 2", "x": -1.9, "y": 4.9 },
-    { "id": "direct", "label": "DIRECT", "x": 0.0, "y": 1.75 },
-    { "id": "oct1", "label": "OCT 1", "x": 1.9, "y": 4.9 }
+    { "id": "oct2", "label": "", "x": -1.97, "y": 5.42 },
+    { "id": "direct", "label": "", "x": 0.0, "y": 3.85, "style": "ribbed", "scale": { "kind": "none" } },
+    { "id": "oct1", "label": "", "x": 1.97, "y": 5.42 }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
+    {
+      "id": "on",
+      "kind": "lid",
+      "x": 0.0,
+      "y": -2.3,
+      "plane": "lid",
+      "area": [-4.3, -8.4, 4.3, 2.75],
+      "mockup": false,
+      "box": [-3.965, -7.06, 3.965, 2.39],
+      "hinge": 1.6,
+      "body": { "base": 1.0, "corner": 0.26, "soft": 0.14, "color": [0.03, 0.0122, 0.0082], "flake_color": [0.17, 0.08, 0.045], "flakes": 80 },
+      "pad": [-3.6, -6.54, 3.6, -1.88],
+      "emblem": { "y": -3.05, "bold": 0.02, "spacing": 0.96, "frame": [-2.64, -3.57, -1.62, -2.54], "words": [["c", -2.13, 1.12, "square", 1.0], ["CHEFE", 0.72, 1.38, "square", 0.93]] },
+      "print": [
+        ["OUTPUT", -1.757, 1.64, 0.55, { "font": "plain", "spacing": 1.04 }],
+        ["INPUT", 2.07, 1.67, 0.55, { "font": "plain", "spacing": 1.04 }],
+        ["Octave", 3.14, -0.2, 1.64, { "font": "rounded", "bold": 0.022, "align": "RIGHT" }],
+        ["ABISMO-2", 3.12, -1.2, 0.68, { "font": "rounded", "bold": 0.01, "align": "RIGHT" }]
+      ],
+      "arrows": [[-3.63, 1.62, 0.68], [2.95, 1.67, 0.68]]
+    },
+    { "id": "light", "kind": "bulb", "x": 0.0, "y": 6.62, "r": 0.19, "color": [1.0, 0.018, 0.01], "area": [-0.75, 6.0, 0.75, 7.15] }
+  ],
+  "front": [
+    { "part": "side_screw", "side": -1, "y": 1.75, "z": 0.55 },
+    { "part": "side_screw", "side": 1, "y": 1.75, "z": 0.55 },
+    { "part": "side_jack", "side": -1, "y": 1.25, "z": -0.85, "r": 0.46 },
+    { "part": "side_jack", "side": 1, "y": 1.25, "z": -0.85, "r": 0.46 },
+    { "part": "thumb_screw", "x": 0.1, "y": -7.0, "z": -1.05, "r": 0.6 },
+    {
+      "part": "prints",
+      "words": [
+        ["CHECK", 0.0, 7.12, 0.42, { "font": "sans", "spacing": 1.04 }],
+        ["DIRECT", 0.0, 5.86, 0.585, { "font": "sans", "spacing": 1.0, "bold": 0.006 }],
+        ["LEVEL", 0.0, 5.36, 0.585, { "font": "sans", "spacing": 1.0, "bold": 0.006 }],
+        ["OCT", -2.13, 3.34, 0.7, { "font": "sans", "bold": 0.006 }],
+        ["2", -1.25, 3.38, 0.88, { "font": "sans", "bold": 0.006 }],
+        ["OCT", 1.75, 3.34, 0.7, { "font": "sans", "bold": 0.006 }],
+        ["1", 2.6, 3.38, 0.88, { "font": "sans", "bold": 0.006 }]
+      ]
+    }
   ]
 }

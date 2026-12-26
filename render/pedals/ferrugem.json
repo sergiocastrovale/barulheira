@@ -1,20 +1,46 @@
 {
-  "name": "Ferrugem",
-  "size": "normal",
-  "title": "ferrugem",
-  "title_y": -1.6,
-  "subtitle": "SLOW-CHIP DISTORTION",
-  "title_size": 1.65,
-  "finish": {
-    "type": "worn_powder_coat",
-    "color": [0.02, 0.019, 0.019]
+  "class": "Ferrugem",
+  "shape": "flanged",
+  "width": 13.05,
+  "height": 14.83,
+  "body": {
+    "line": [[7.56, 0.0], [-6.72, 0.0]],
+    "base": 4.0,
+    "walls": [0.5, 0.36, 0.1],
+    "soft": 0.13,
+    "color": [0.0125, 0.012, 0.011],
+    "roughness": 0.38,
+    "coat": 0.08,
+    "grain": 20.0,
+    "peel": 0.22
   },
-  "knobs": [
-    { "id": "distortion", "label": "DISTORTION", "x": -1.9, "y": 4.9 },
-    { "id": "filter", "label": "FILTER", "x": 0.0, "y": 1.75 },
-    { "id": "volume", "label": "VOLUME", "x": 1.9, "y": 4.9 }
-  ],
-  "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
+  "print": [0.84, 0.83, 0.79],
+  "knob_style": "drum",
+  "knob_radius": 1.2,
+  "label_font": "sans",
+  "label_size": 0.6,
+  "label_dy": 0,
+  "knobs": [{ "id": "distortion", "label": "", "x": -3.677, "y": 3.327 }, { "id": "filter", "label": "", "x": 0.0, "y": 3.327 }, { "id": "volume", "label": "", "x": 3.677, "y": 3.327 }],
+  "switches": [{ "id": "on", "kind": "hex stomp", "x": 0.0, "y": -4.094, "r": 0.66, "nut": 1.0, "washer": 1.14, "turn": 8, "color": [0.68, 0.63, 0.53], "area": [-1.3, -5.45, 1.3, -2.75] }],
+  "front": [
+    { "part": "far_nuts", "at": [-2.196, 2.579], "y": 7.18, "z": -1.05, "r": 0.62, "black": false },
+    { "part": "drawing", "of": "gauges", "at": [[-3.677, 3.327], [0.0, 3.327], [3.677, 3.327]], "r": 1.8, "reach": 136, "marks": 7, "long": 0.42, "pen": 0.055, "color": [0.84, 0.83, 0.79] },
+    {
+      "part": "prints",
+      "font": "sans",
+      "lines": [[-1.843, 5.389, -1.843, 6.765, 0.055], [1.843, 5.389, 1.843, 6.765, 0.055]],
+      "frames": [{ "box": [-5.539, 5.389, 5.539, 6.765], "radius": 0.01, "width": 0.055 }],
+      "words": [["DISTORTION", -3.677, 6.077, 0.62, {}], ["FILTER", 0.0, 6.077, 0.62, {}], ["VOLUME", 3.677, 6.077, 0.62, {}]]
+    },
+    { "part": "prints", "frames": [{ "box": [-4.345, -1.639, 4.297, 0.366], "radius": 0.01, "width": 0.07 }] },
+    { "part": "field", "z": 0.004, "color": [0.84, 0.83, 0.79], "corners": [[-4.215, -1.509, 0], [4.167, -1.509, 0], [4.167, 0.236, 0], [-4.215, 0.236, 0]] },
+    { "part": "drawing", "of": "badge", "z": 0.008, "boxes": [[-4.02, -1.4, -1.86, 0.14, 0.3], [-3.86, -1.5, -2.02, 0.24, 0.3]], "rims": [[0.0, [0.0125, 0.012, 0.011]]] },
+    {
+      "part": "prints",
+      "z": 0.012,
+      "color": [0.84, 0.83, 0.79],
+      "words": [["ferru", -2.94, -0.18, 0.88, { "font": "friendly", "spacing": 0.96 }], ["gem", -2.94, -0.96, 0.88, { "font": "friendly", "spacing": 0.96 }]]
+    },
+    { "part": "prints", "z": 0.008, "color": [0.0125, 0.012, 0.011], "words": [["RATO", 1.18, -0.64, 2.16, { "font": "heavy", "spacing": 1.0, "stretch": 0.94 }]] }
   ]
 }

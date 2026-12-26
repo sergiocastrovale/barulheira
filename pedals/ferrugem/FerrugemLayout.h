@@ -5,9 +5,9 @@
 
 namespace barulheira::ferrugem_layout
 {
-inline constexpr juce::Point<float> distortion { 179.60f, 179.49f };
-inline constexpr juce::Point<float> filter { 248.00f, 290.41f };
-inline constexpr juce::Point<float> volume { 316.40f, 179.49f };
-inline constexpr juce::Point<float> bypassSwitch { 248.00f, 550.35f };
-inline constexpr juce::Point<float> bypassLed { 248.00f, 490.98f };
+inline const juce::Rectangle<float> onArea { 292.0f, 466.0f, 94.0f, 96.0f };
+inline constexpr int onPicture = 0;
+inline constexpr juce::Point<float> distortion { 206.63f, 249.10f };
+inline constexpr juce::Point<float> filter { 339.00f, 249.10f };
+inline constexpr juce::Point<float> volume { 471.37f, 249.10f };
 }

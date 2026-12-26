@@ -1,20 +1,45 @@
 {
-  "name": "Turbina",
-  "size": "slim",
-  "title": "turbina",
-  "subtitle": "MICRO FLANGER",
-  "title_size": 1.3,
-  "title_y": -1.5,
-  "finish": {
-    "type": "metallic_paint",
-    "color": [0.13, 0.022, 0.001],
-    "flake_color": [0.75, 0.16, 0.012]
-  },
-  "knobs": [
-    { "id": "rate", "label": "RATE", "x": 0.0, "y": 4.9 },
-    { "id": "regen", "label": "REGEN", "x": 0.0, "y": 1.5 }
-  ],
+  "class": "Turbina",
+  "shape": "profile",
+  "width": 7.66,
+  "height": 14.83,
+  "body": { "line": [[7.56, 0.0], [-6.72, 0.0]], "base": 4.0, "corner": 0.4, "soft": 0.22, "color": [0.0165, 0.017, 0.0185], "roughness": 0.36, "coat": 0.1, "grain": 14.0, "peel": 0.12 },
+  "print": [0.8, 0.8, 0.78],
+  "knob_style": "lobed",
+  "knob_radius": 1.67,
+  "label_font": "narrow",
+  "label_size": 0.62,
+  "label_dy": -2.28,
+  "knobs": [{ "id": "rate", "label": "RATE", "x": -1.9, "y": 5.18 }, { "id": "regen", "label": "REGEN", "x": 1.9, "y": 5.18 }],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
+    {
+      "id": "on",
+      "kind": "stomp",
+      "x": 0.0,
+      "y": -2.7,
+      "r": 0.6,
+      "rise": 0.86,
+      "ring": 1.5,
+      "color": [0.66, 0.65, 0.63],
+      "bushing": [0.6, 0.58, 0.54],
+      "round": 0.1,
+      "area": [-1.15, -3.85, 1.15, -1.15]
+    },
+    { "id": "light", "kind": "lamp", "x": 1.42, "y": -1.05, "r": 0.2, "bezel": [0.32, 0.06], "color": [1.0, 0.018, 0.01], "area": [0.75, -1.7, 2.1, -0.35] }
+  ],
+  "front": [
+    { "part": "side_jack", "side": -1, "y": 0.75, "z": -1.3, "r": 0.8 },
+    { "part": "side_jack", "side": 1, "y": 0.75, "z": -1.3, "r": 0.8 },
+    {
+      "part": "prints",
+      "frames": [{ "box": [-1.98, 0.16, 1.98, 1.72], "radius": 0.42, "width": 0.165 }],
+      "words": [
+        ["MEXER", 0.0, 0.94, 0.94, { "font": "extended", "bold": 0.03, "spacing": 1.1, "stretch": 0.88 }],
+        ["micro", 0.0, -4.42, 1.2, { "font": "rounded", "bold": 0.02 }],
+        ["turbina", 0.0, -5.42, 1.2, { "font": "rounded", "bold": 0.02 }],
+        ["OUTPUT", -3.22, 0.98, 0.6, { "turn": 90 }],
+        ["INPUT", 3.22, 0.84, 0.6, { "turn": -90 }]
+      ]
+    }
   ]
 }

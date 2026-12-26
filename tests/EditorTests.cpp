@@ -64,8 +64,8 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 5 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
-                                               { "dezena", 14 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 16 } };
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
+                                               { "dezena", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
 
 /** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
@@ -137,42 +137,30 @@ void layout()
             check (dynamic_cast<juce::AudioParameterChoice*> (plugin.params.getParameter (type.id + "_" + choice.control)) != nullptr, choice.title + " of " + type.name + " is a choice");
 }
 
-/** Four widths, one height. The widest takes the place of a wide and a slim pedal. Those that look like a certain real pedal are as wide as that one. */
+/** One height. Each pedal is as wide as the real one that it looks like, and may be lower. */
 void sizes()
 {
     barulheira::Plugin plugin (noPresets());
     setPedals (plugin, barulheira::Board::everyPedal());
     Editor editor (plugin);
     std::map<juce::String, juce::Rectangle<float>> boxes;
-    std::set<juce::String> afterPhoto;
     for (auto* pedal : pedalsOf (editor))
     {
-        boxes[pedal->getPedalID()] = pedal->body();
-        for (auto* child : pedal->getChildren())
-            if (dynamic_cast<barulheira::PaintedSwitch*> (child) != nullptr || dynamic_cast<barulheira::Treadle*> (child) != nullptr)
-                afterPhoto.insert (pedal->getPedalID());
+        const auto id = pedal->getPedalID();
+        boxes[id] = pedal->body();
+        const auto children = pedal->getChildren();
+        check (std::any_of (children.begin(), children.end(), [] (auto* child) { return dynamic_cast<barulheira::PaintedSwitch*> (child) != nullptr || dynamic_cast<barulheira::Treadle*> (child) != nullptr; }),
+               id + " has the switches of a real one");
     }
 
-    const auto slim = boxes["turbina"].getWidth(), normal = boxes["quimera"].getWidth(), wide = boxes["bruto"].getWidth(), widest = boxes["pelo"].getWidth();
-    check (slim < 0.75f * normal && normal < 0.75f * wide && wide < 0.75f * widest, "four sizes");
-    checkNear (widest, wide + slim, 1.0, "the widest is as wide as a wide and a slim one");
+    const auto shape = [&boxes] (const juce::String& id) { return boxes[id].getWidth() / boxes[id].getHeight(); };
+    check (shape ("bruto") < 0.6f && shape ("abismo") < 0.6f && shape ("quimera") > 1.2f && shape ("dezena") > 1.2f, "real pedals have their own shape");
 
     for (const auto& [id, box] : boxes)
     {
-        const auto lower = boxes["aperto"].getHeight() - box.getHeight();
-        check (std::abs (lower) < 0.01f || (afterPhoto.contains (id) && lower > 0.0f), id + " is as high as the others, or a real one that is lower");
-        const auto isOneOf = [w = box.getWidth()] (std::initializer_list<float> all) { return std::any_of (all.begin(), all.end(), [w] (float x) { return std::abs (w - x) < 0.01f; }); };
-        check (afterPhoto.contains (id) || isOneOf ({ slim, normal, wide, widest }), id + " has one of the four sizes");
+        const auto lower = boxes["abismo"].getHeight() - box.getHeight();
+        check (lower > -0.01f && lower < 0.5f * box.getHeight(), id + " is as high as the others, or a little lower");
     }
-
-    // Knobs share their rows with knobs, switches with switches. A real pedal does as it likes.
-    for (auto* pedal : pedalsOf (editor))
-        if (! afterPhoto.contains (pedal->getPedalID()))
-            for (auto* knob : pedal->getChildren())
-                if (dynamic_cast<barulheira::Knob*> (knob) != nullptr)
-                    for (auto* other : pedal->getChildren())
-                        if (dynamic_cast<barulheira::Knob*> (other) == nullptr)
-                            check (std::abs (knob->getBounds().getCentreY() - other->getBounds().getCentreY()) > 35, knob->getTitle() + " is not in a row with a switch");
 }
 
 /** Like visitAll(), also with the other jobs of the knob that has four. */
@@ -452,7 +440,7 @@ void scrolling()
         for (auto* control : pedal->getChildren())
             for (const auto direction : { -1, 1 })
                 if (const auto area = board.getLocalArea (pedal, control->getBounds()); board.getLocalBounds().contains (area))
-                    check (! board.getArrow (direction).getBounds().intersects (area), "arrow beside " + control->getTitle());
+                    check (! board.getArrow (direction).isVisible() || ! board.getArrow (direction).getBounds().intersects (area), "arrow beside " + control->getTitle());
 
     // Dragging takes the row along, from a pedal and from the space around it, and stops at the ends.
     auto* first = pedalsOf (editor)[0];
@@ -469,16 +457,16 @@ void scrolling()
 
     // Pedals that appear come into view, and with four there is nothing to scroll.
     plugin.dispatchPendingMessages();
-    setPedals (plugin, { "bruto", "crista", "fado", "quimera" });
+    setPedals (plugin, { "bruto", "crista", "fado", "turbina" });
     plugin.dispatchPendingMessages();
-    checkNear (leftEdge (0), start, 1.0, "four pedals fill the board");
+    check (leftEdge (0) > start - 1.0f, "four pedals fit the board");
     check (arrows() == std::pair { false, false }, "four pedals need no arrows");
-    setPedals (plugin, { "bruto", "crista", "fado", "quimera", "pelo" });
+    setPedals (plugin, { "bruto", "crista", "fado", "turbina", "pelo" });
     plugin.dispatchPendingMessages();
     checkNear (rightGap (4), start, 1.5, "a pedal that was added is in view");
 }
 
-/** The three-way lever goes where it is clicked. */
+/** The three-way lever goes where it is clicked. This one lies on its side. */
 void leverSwitch()
 {
     barulheira::Plugin plugin (noPresets());
@@ -488,11 +476,11 @@ void leverSwitch()
     visitAll (editor, [&lever] (juce::Component& c) { if (auto* found = dynamic_cast<barulheira::Selector*> (&c); found != nullptr && found->getTitle().startsWith ("Crista")) lever = found; });
     check (lever != nullptr, "Crista has a lever");
 
-    for (const auto& [share, choice] : { std::pair { 0.75f, 2.0f }, std::pair { 0.5f, 1.0f }, std::pair { 0.25f, 0.0f } })
+    for (const auto& [share, choice] : { std::pair { 0.8f, 2.0f }, std::pair { 0.5f, 1.0f }, std::pair { 0.2f, 0.0f } })
     {
-        const juce::Point<float> p (0.5f * (float) lever->getWidth(), share * (float) lever->getHeight());
+        const juce::Point<float> p (share * (float) lever->getWidth(), 0.5f * (float) lever->getHeight());
         lever->mouseDown (mouse (*lever, p, p));
-        checkNear (*plugin.params.getRawParameterValue ("crista_clipping"), choice, 0.0, "clicking the lever at " + juce::String (share) + " of its height");
+        checkNear (*plugin.params.getRawParameterValue ("crista_clipping"), choice, 0.0, "clicking the lever at " + juce::String (share) + " of its width");
     }
 
     check (lever->getTextFromValue (2.0).trim() == "Silicon", "the lever tells its position by name");

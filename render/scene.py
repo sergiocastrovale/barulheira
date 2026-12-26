@@ -53,13 +53,13 @@ def noise_bump(tree, shader, scale, strength, distance=0.01, detail=2.0, socket=
 
 
 def metallic_paint(finish):
-    """Metal flakes that each tilt a little, under a glossy clear coat with faint orange peel."""
+    """Metal flakes that each tilt a little, under a glossy clear coat with faint orange peel. flakes: how many there are in a centimetre."""
     mat, tree, shader = material("Enclosure", Metallic=0.65, Roughness=0.36, Coat_Weight=1.0, Coat_Roughness=0.035)
     nodes, links = tree.nodes, tree.links
 
     coords = nodes.new("ShaderNodeTexCoord")
     flakes = nodes.new("ShaderNodeTexVoronoi")
-    flakes.inputs["Scale"].default_value = 55.0
+    flakes.inputs["Scale"].default_value = finish.get("flakes", 55.0)
     links.new(coords.outputs["Object"], flakes.inputs["Vector"])
 
     split = nodes.new("ShaderNodeSeparateColor")

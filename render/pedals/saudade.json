@@ -1,24 +1,56 @@
 {
-  "name": "Saudade",
-  "size": "normal",
-  "title": "saudade",
-  "subtitle": "ANALOG ECHO + CHORUS",
-  "title_size": 1.4,
-  "title_y": -2.05,
-  "finish": {
-    "type": "worn_powder_coat",
-    "color": [0.34, 0.165, 0.018]
-  },
-  "knobs": [
-    { "id": "delay", "label": "DELAY", "x": -1.9, "y": 5.5 },
-    { "id": "blend", "label": "BLEND", "x": 0.0, "y": 2.9 },
-    { "id": "feedback", "label": "FEEDBACK", "x": 1.9, "y": 5.5 }
-  ],
-  "toggles": [
-    { "id": "mod", "label": "MOD", "x": -1.9, "y": 0.25, "label_dx": 0.2, "label_dy": -1.2, "positions": ["ON", "", "OFF"] },
-    { "id": "sync", "label": "SYNC", "x": 1.5, "y": 0.25, "label_dx": 0.2, "label_dy": -1.2, "positions": ["ON", "", "OFF"] }
-  ],
+  "class": "Saudade",
+  "shape": "cast",
+  "width": 7.64,
+  "height": 14.83,
+  "body": { "line": [[7.56, 0.0], [-6.72, 0.0]], "base": 4.0, "corner": 0.62, "soft": 0.26, "color": [0.6, 0.605, 0.61], "roughness": 0.36, "grain": 9.0, "depth": 0.34 },
+  "print": [0.86, 0.86, 0.85],
+  "knob_style": "smooth",
+  "knob_radius": 1.02,
+  "label_font": "wide",
+  "label_size": 0.46,
+  "label_dy": 0,
+  "knobs": [{ "id": "delay", "label": "", "x": -1.88, "y": 5.05 }, { "id": "feedback", "label": "", "x": 1.92, "y": 5.05 }, { "id": "blend", "label": "", "x": 0.02, "y": 2.95 }],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.65, "led_y": -4.0 }
+    { "id": "mod", "kind": "round lever", "x": -1.22, "y": 0.42, "size": 1.05, "turn": 10, "area": [-1.98, -0.3, -0.46, 1.28] },
+    { "id": "sync", "kind": "round lever", "x": 1.62, "y": 0.42, "size": 1.05, "turn": 24, "area": [0.86, -0.3, 2.38, 1.28] },
+    { "id": "on", "kind": "hex stomp", "x": 0.0, "y": -2.62, "r": 0.6, "nut": 0.94, "turn": 16, "color": [0.7, 0.69, 0.67], "area": [-1.06, -3.66, 1.06, -1.36] },
+    { "id": "light", "kind": "lamp", "x": -1.8, "y": -2.45, "r": 0.3, "high": 0.4, "off": [0.2, 0.006, 0.01], "color": [1.0, 0.018, 0.012], "area": [-2.6, -3.2, -1.06, -1.7] }
+  ],
+  "front": [
+    { "part": "side_nut", "side": -1, "y": 0.3, "z": -1.3, "r": 0.85 },
+    { "part": "side_nut", "side": 1, "y": 0.3, "z": -1.3, "r": 0.85 },
+    { "part": "field", "z": 0.004, "color": [0.0085, 0.0085, 0.009], "corners": [[-3.4, -4.12, 0.24], [3.4, -4.12, 0.24], [3.4, 7.08, 0.24], [-3.4, 7.08, 0.24]] },
+    { "part": "field", "z": 0.008, "color": [0.86, 0.86, 0.85], "corners": [[3.04, 1.15, 0], [3.04, 6.66, 0], [-1.02, 6.66, 0]] },
+    {
+      "part": "prints",
+      "z": 0.01,
+      "color": [0.62, 0.012, 0.018],
+      "frames": [{ "box": [-3.22, -3.92, 3.22, 6.88], "radius": 0.14, "width": 0.075, "gaps": { "left": [[-0.12, 1.02]], "right": [[-0.24, 1.1]] } }]
+    },
+    { "part": "drawing", "of": "badge", "z": 0.012, "boxes": [[-2.46, -4.42, 2.46, -3.5, 0.4]], "rims": [[0.0, [0.0085, 0.0085, 0.009]], [0.09, [0.62, 0.012, 0.018]]] },
+    { "part": "drawing", "of": "supply", "z": 0.012, "kind": "small", "x": 0.46, "y": 6.24, "size": 0.44, "color": [0.0085, 0.0085, 0.009] },
+    { "part": "prints", "z": 0.012, "color": [0.0085, 0.0085, 0.009], "font": "wide", "words": [["9V", 0.02, 6.23, 0.3, {}], ["FEED", 2.32, 3.72, 0.4, {}], ["BACK", 2.32, 3.36, 0.4, {}]] },
+    {
+      "part": "prints",
+      "z": 0.016,
+      "font": "wide",
+      "words": [
+        ["DELAY", -1.88, 3.52, 0.46, {}],
+        ["BLEND", 0.02, 1.52, 0.46, {}],
+        ["MOD", -2.42, 0.42, 0.4, {}],
+        ["SYNC", 0.42, 0.42, 0.4, {}],
+        ["ON", -0.36, 0.72, 0.32, {}],
+        ["OFF", -0.36, 0.18, 0.32, {}],
+        ["ON", 2.48, 0.72, 0.32, {}],
+        ["OFF", 2.48, 0.18, 0.32, {}],
+        ["OUTPUT", -3.2, 0.44, 0.3, { "turn": 90, "stretch": 0.9 }],
+        ["INPUT", 3.2, 0.42, 0.34, { "turn": 90 }],
+        ["SAUDADE", 0.0, -0.78, 1.22, { "font": "cut", "spacing": 1.0 }],
+        ["TOY", 1.96, -1.84, 1.1, { "font": "cut", "spacing": 1.0 }],
+        ["analog delay", 0.0, -3.95, 0.54, { "font": "extended", "stretch": 0.92 }]
+      ]
+    },
+    { "part": "prints", "color": [0.0085, 0.0085, 0.009], "words": [["electro-harmonia", 0.0, -5.62, 0.92, { "font": "fair", "spacing": 0.92, "stretch": 0.9 }]] }
   ]
 }

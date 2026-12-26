@@ -24,6 +24,7 @@ Use it as an always-on overdrive, as a push for a distortion behind it, or as a 
 | Version | The original of 2019. EarthQuaker's manual is marked "EQDPLUMV1USA-R0", © 2019 (others: seen in a search result, the file itself could not be opened) |
 | Circuit we follow | PedalPCB "Greengage Overdrive", revision 10.18.19, a trace of the Plumes. Part numbers below are PedalPCB's, not EarthQuaker's |
 | Why this one | It is the only open document with the corrected gain resistor (R6 = 4.7 kΩ), and its numbering is used by most builders |
+| Looks | Drawn after EarthQuaker's own photos of the Plumes in its usual green and yellow [8] |
 
 EarthQuaker has not published a schematic. The Plumes descends from the Ibanez Tube Screamer: the same clipping amplifier and tone stage, with op amp buffers instead of transistors and a supply of about ±9 V.
 
@@ -132,6 +133,7 @@ Defaults are ours. Level starts at 12 % because the pedal is then about as loud 
 | `pedals/crista/Crista.cpp` | Knobs, defaults, layout |
 | `core/CircuitStage.h` | Oversampling, knob smoothing |
 | `core/dsp/Netlist.h`, `core/dsp/Section.h` | Turn the parts into equations and solve them |
+| `render/pedals/crista.json` | The looks, measured on the photos |
 
 - Four sections solved one after another: buffer, clipper, tone, level. They are cut where an op amp output drives the next part, so nothing flows back.
 - Runs at 8× below 60 kHz, 4× below 120 kHz, 2× above: about 353 to 384 kHz. Capacitors use the trapezoidal rule.
@@ -144,6 +146,12 @@ Defaults are ours. Level starts at 12 % because the pedal is then about as loud 
 | Extra capacitance across the feedback | 30 pF with LEDs, 6 pF with silicon | ours: 15 pF per LED; 4 pF for the single diode plus 2 pF for the two in series |
 
 Simplifications: the diodes' capacitance is constant, and the op amp has no slew rate limit (the SPICE reference has 13 V/µs). Left out: R1, the output buffer, everything in the supply, noise, charge pump whine.
+
+### Differences in the looks
+
+- Other names, in similar letters. The waves are our own drawing in the manner of the original.
+- 1, 2 and 3 at the switch are LED, Open and Silicon.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -187,3 +195,4 @@ The "opamp" case is the worst because the op amp hits the supply, and the edges 
 5. [Dirtbox Layouts, EarthQuaker Devices Blumes](https://dirtboxlayouts.blogspot.com/2024/02/earthquaker-devices-blumes.html): the gain taper correction, on the bass version of the pedal.
 6. [PCB Guitar Mania, Pluma Drive](https://pcbguitarmania.com/wp-content/uploads/2020/03/Pluma-Building-Docs.pdf), v1.1, 25 March 2020: second drawing.
 7. [Vero P2P, Plumes](https://vero-p2p.blogspot.com/2020/08/earthquaker-devices-plumes-vero-layout.html) and [Stomp Box Schematics, Greengage](https://stompboxschematics.com/circuits/greengage-overdrive-by-pedalpcb/): read for further comments, no values used.
+8. [EarthQuaker Devices, Plumes](https://www.earthquakerdevices.com/plumes): photos from above and from the side, for the artwork.

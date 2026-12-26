@@ -10,7 +10,7 @@ Neblina::Neblina (ParameterState& state) : Pedal (state, "neblina")
 
 PedalType Neblina::type()
 {
-    return { "neblina", "Neblina", juce::Colour (0xff8fb0c6), false,
+    return { "neblina", "Neblina", juce::Colour (0xff0b93c4), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",       "On",        false);
@@ -80,11 +80,17 @@ void Neblina::processEffect (juce::AudioBuffer<float>& buffer)
 PedalLayout Neblina::createLayout()
 {
     namespace at = neblina_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (NeblinaAssets::enclosure_png, NeblinaAssets::enclosure_pngSize),
-             { { "decay", at::decay }, { "predelay", at::predelay }, { "mix",     at::mix },
-               { "low",   at::low },   { "high",     at::high },     { "shimmer", at::shimmer } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } },
-             { { "verb", at::verbToggle }, { "mod", at::modToggle } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (NeblinaAssets::enclosure_png, NeblinaAssets::enclosure_pngSize),
+             .knobs = { { "decay", at::decay }, { "predelay", at::predelay }, { "mix",     at::mix },
+                        { "low",   at::low },   { "high",     at::high },     { "shimmer", at::shimmer } },
+             .knobStyle = PedalLayout::KnobStyle::flange,
+             .pictures = juce::ImageCache::getFromMemory (NeblinaAssets::switches_png, NeblinaAssets::switches_pngSize),
+             .painted = { { "verb", at::verbArea, at::verbPicture },
+                          { "mod",  at::modArea,  at::modPicture },
+                          { "on", at::onArea, at::onPicture, Kind::foot },
+                          { "on", at::lightArea, at::lightPicture, Kind::light } },
+             .knobSize = at::knobSize };
 }
 }

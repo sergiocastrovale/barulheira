@@ -26,6 +26,7 @@ Use it as a clean boost, as a light overdrive that keeps your clean sound undern
 | Second source | Aion FX "Refractor", document 2.0.1 of 16 July 2026 [2]: same circuit, same value for every part that the sound goes through |
 | Gold or silver | The same circuit. Only the box differs [6] |
 | KTR (2012) | "Identical to the original Centaur circuit except for two components" [6]: R2 is 2 MΩ, with another 2 MΩ in parallel for its true bypass switch |
+| Looks | Drawn after photos of two silver ones, one with the drawing of the centaur [8] and one without [9]. Ours has a drawing, and the gold of the earlier ones [8] |
 
 ## 2. Published specs
 
@@ -108,6 +109,7 @@ Level from input to output in dB, at Treble 50 % and Output 100 %, for quiet not
 |---|---|
 | `pedals/quimera/QuimeraCircuit.h` | The circuit, in four sections: input, drive, sum, treble and output |
 | `pedals/quimera/Quimera.cpp` | Knobs, layout |
+| `render/pedals/quimera.json` | The looks, measured on the photos |
 
 - Sections are cut where an op amp holds a voltage. The drive section also contains a copy of the path to the diodes, because that load pulls the op amp down when it clips.
 - 384 kHz inside. With 192 kHz unwanted sound at full Gain would be 20 to 30 dB louder.
@@ -134,6 +136,13 @@ Nobody has published a full curve of a diode from an original. We ran the circui
 | Silicon | 0.48 / 0.58 / 0.66 V | +2.5 / +6.4 dB | -14 dB |
 
 So the one measured point decides nearly everything, and a voltage without its current says little. The post in [3] does not name the current. Others found the D9E an exact match by ear [6], which fits the reading at 1 mA.
+
+### Differences in the looks
+
+- Another name, and a chimera of our own instead of the centaur: lion, goat and snake, which is what the name means.
+- It is lower than our other pedals because the real one is much wider than deep.
+- Its gold was chosen by eye, not measured.
+- The camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -174,3 +183,5 @@ So the one measured point decides nearly everything, and a voltage without its c
 5. Jatin Chowdhury, ChowCentaur: https://github.com/jatinchowdhury18/KlonCentaur
 6. Aion FX, Klon Centaur circuit analysis and history: https://aionfx.com/project/refractor-professional-overdrive/
 7. Manticore FX, "The Soul Food... WTF?", a look inside: https://manticorefx.wordpress.com/2014/09/05/the-soul-food-wtf/
+8. MusicRadar, The FX files: Klon Centaur: https://www.musicradar.com/how-to/the-fx-files-klon-centaur (photo of a silver one straight from above, the main one for the artwork)
+9. Guitar World, Klon Centaur explained: https://www.guitarworld.com/gear/effects-pedals/klon-centaur-explainer (photo of a silver one at an angle, for the steps of the box and the height of the knobs)

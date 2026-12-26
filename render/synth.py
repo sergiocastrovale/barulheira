@@ -63,5 +63,24 @@ def make_ivory_fader(m, x, y):
     return root
 
 
+def make_window_fader(m, x, y, on=False):
+    """A narrow black lever. Its middle is a window of clear blue plastic, in which one sees a light."""
+    root = scene.empty("Fader", (x, y, TOP))
+    black = kit.paint((0.020, 0.020, 0.024), 0.34)
+    block("Lever", black, around(0.0, 0.0, 0.42, 0.94), 0.0, 0.44, 0.03, 0.04, root)
+    for side in (-1, 1):
+        block("End", black, around(0.0, 0.385 * side, 0.42, 0.17), 0.40, 0.52, 0.03, 0.03, root)
+    glass = kit.glow((0.006, 0.095, 0.560), 0.72) if on else kit.paint((0.022, 0.050, 0.085), 0.12, 0.0, 1.0, 0.5)
+    core = kit.glow((0.560, 0.840, 1.000), 1.60) if on else kit.paint((0.230, 0.290, 0.340), 0.25, 0.0, 0.8)
+    block("Window", glass, around(0.0, 0.0, 0.38, 0.60), 0.36, 0.485, 0.02, 0.02, root)
+    disc("Chip", [(0.105, 0.488), (0.090, 0.500), (0.0, 0.500)], core, root, segments=64)
+    block("Wire", core, around(0.0, 0.0, 0.075, 0.42), 0.484, 0.492, 0.01, 0.002, root)
+    return root
+
+
+def make_lit_fader(m, x, y):
+    return make_window_fader(m, x, y, True)
+
+
 PARTS = {f.__name__: f for f in (far_things, bezel, emblem)}
-FADERS = {"ivory": make_ivory_fader}
+FADERS = {"ivory": make_ivory_fader, "dark": make_window_fader, "lit": make_lit_fader}

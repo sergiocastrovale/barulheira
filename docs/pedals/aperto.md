@@ -22,11 +22,15 @@ Use it to even out your playing, to push the pedal behind it, or as an EQ that i
 
 ## 1. Exact model
 
-Compressor: **Origin Effects Cali76 Stacked Edition** (Cali76-SE), after the manuals of 2019 and 2022. It holds two complete compressors in the style of the UREI 1176 in series, built from discrete class A transistors.
+| | |
+|---|---|
+| Maker and model | Origin Effects, Cali76 Stacked Edition (Cali76-SE) |
+| What it is | Two complete compressors in the style of the UREI 1176 in series, built from discrete class A transistors |
+| Manuals used | 2019 and 2022 |
+| Boost and EQ | Not in the original. They are **ours** |
+| Looks | Drawn after photos of a Cali76 Stacked Edition in its silver box with the black field, at two shops. See the end of the sources |
 
 Origin publishes no schematic, no ratio, no threshold and no times. Where its manual gives only behaviour, the figures are those of the UREI/Universal Audio 1176 the pedal is based on, or ours. **This is a model of the published behaviour, not of the circuit, and it was never compared with a real unit.**
-
-Boost and EQ are not in the original. They are **ours**.
 
 ## 2. Published specs
 
@@ -39,7 +43,7 @@ Boost and EQ are not in the original. They are **ours**.
 | Thru | level into compressor 2. To the left it stays below its threshold | manual | same |
 | Dry | amount of untouched signal at the output | manual | same |
 | Out | level of the compressed signal at the output | manual | same |
-| Lights | one per compressor, brighter with more reduction | manual | same. The original has stage 1 on the right, we follow the order of the knobs |
+| Lights | one per compressor, brighter with more reduction | manual | same |
 | Impedances | 1 MΩ in, 1 kΩ out | manual | not modelled, no effect behind an audio interface |
 | Supply | 24 V inside (current version) | manual | sets the level where the preamp clips |
 | Attack of an 1176 | 20 to 800 µs | manual (Universal Audio) | same range |
@@ -133,6 +137,7 @@ The default Out makes the pedal as loud as the clean signal for plucked chords. 
 | `pedals/aperto/Aperto.cpp`, `.h` | Parameters, oversampling, switches, boost |
 | `core/dsp/ToneStack.h` | The three EQ bands, double precision |
 | `core/dsp/SmoothedSwitch.h` | 10 ms fades of the switches |
+| `render/pedals/aperto.json` | The looks, measured on the photos |
 
 - Runs at 176 to 192 kHz, because the attack is as short as one sample at 48 kHz and the gain moves within the waveform.
 - The oversampling delays the signal by a few samples, also with Comp off, and reports it to the DAW. Dry takes the same way, so it stays in phase with the rest.
@@ -140,6 +145,14 @@ The default Out makes the pedal as loud as the clean signal for plucked chords. 
 - Both compressors keep running while Comp is off, so switching on starts from the right gain.
 - Knobs are smoothed over 30 ms, except Att/Rel, which only changes speeds.
 - The boost has no limit inside the pedal. Loud input plus 24 dB can go over 0 dBFS.
+
+### Differences in the looks
+
+- Other names, in similar letters.
+- The original ends where our second black field begins. That one, its light and its footswitch belong to Boost and EQ, which are ours, and are drawn in the manner of the rest.
+- The big lens shows whether Comp is on.
+- Stage 1 is the small light at the right, below its knobs, and stage 2 the one at the left, like on the original.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -184,3 +197,5 @@ The real units used the fastest attack as well. Our knob ties the fastest releas
 - [Universal Audio, 1176LN manual](https://media.uaudio.com/assetlibrary/1/1/1176ln_manual.pdf): attack, release, ratios, behaviour after loud passages.
 - [Austin Moore, thesis, University of Huddersfield](https://eprints.hud.ac.uk/id/eprint/34118/1/FINAL%20THESIS%20-%20MOORE.pdf): distortion measured on several 1176 units.
 - [Sound on Sound, Cali76 Compact and Compact Deluxe](https://www.soundonsound.com/reviews/origin-effects-cali76-compact-compact-deluxe) and [Cali76 FET and Bass](https://www.soundonsound.com/reviews/origin-effects-cali76-fet-cali76-bass): ratios and threshold of the sister models.
+- [Chicago Music Exchange, Cali76 Stacked Edition](https://www.chicagomusicexchange.com/products/origin-effects-cali76-stacked-edition-pedal-657499): photo straight from above, the main one for the artwork.
+- [zZounds, Cali76 Stacked Edition](https://www.zzounds.com/item--ORICALI76STACKED): photos from the side, for the height of knobs and lens.

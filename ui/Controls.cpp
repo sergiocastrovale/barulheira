@@ -150,6 +150,20 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::stud:      return { UiAssets::knob_stud_png, UiAssets::knob_stud_pngSize };
             case PedalLayout::KnobStyle::fin:       return { UiAssets::knob_fin_png, UiAssets::knob_fin_pngSize };
             case PedalLayout::KnobStyle::ridge:     return { UiAssets::knob_ridge_png, UiAssets::knob_ridge_pngSize };
+            case PedalLayout::KnobStyle::brassFlange: return { UiAssets::knob_brass_flange_png, UiAssets::knob_brass_flange_pngSize };
+            case PedalLayout::KnobStyle::brassRibbed: return { UiAssets::knob_brass_ribbed_png, UiAssets::knob_brass_ribbed_pngSize };
+            case PedalLayout::KnobStyle::frost:      return { UiAssets::knob_frost_png, UiAssets::knob_frost_pngSize };
+            case PedalLayout::KnobStyle::domed:      return { UiAssets::knob_domed_png, UiAssets::knob_domed_pngSize };
+            case PedalLayout::KnobStyle::machined:   return { UiAssets::knob_machined_png, UiAssets::knob_machined_pngSize };
+            case PedalLayout::KnobStyle::gilded:     return { UiAssets::knob_gilded_png, UiAssets::knob_gilded_pngSize };
+            case PedalLayout::KnobStyle::lobed:      return { UiAssets::knob_lobed_png, UiAssets::knob_lobed_pngSize };
+            case PedalLayout::KnobStyle::oxblood:    return { UiAssets::knob_oxblood_png, UiAssets::knob_oxblood_pngSize };
+            case PedalLayout::KnobStyle::lilac:      return { UiAssets::knob_lilac_png, UiAssets::knob_lilac_pngSize };
+            case PedalLayout::KnobStyle::snow:       return { UiAssets::knob_snow_png, UiAssets::knob_snow_pngSize };
+            case PedalLayout::KnobStyle::smooth:     return { UiAssets::knob_smooth_png, UiAssets::knob_smooth_pngSize };
+            case PedalLayout::KnobStyle::drum:       return { UiAssets::knob_drum_png, UiAssets::knob_drum_pngSize };
+            case PedalLayout::KnobStyle::bar:        return { UiAssets::knob_bar_png, UiAssets::knob_bar_pngSize };
+            case PedalLayout::KnobStyle::trimmer:    return { UiAssets::knob_trimmer_png, UiAssets::knob_trimmer_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 

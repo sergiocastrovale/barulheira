@@ -1,0 +1,172 @@
+"""Boxes, footswitches, levers and lamps of the pedals after photos that boxes.py does not have yet. Heights are measured from TOP."""
+
+import math
+
+import parts as kit
+import scene
+from boxes import cast_metal, enamel, profiled
+from heads import around, block, disc, hexagon
+from scene import TOP
+
+
+# ---------------------------------------------------------------- boxes
+
+def bent(y1, y2, reach, drop):
+    """The line of a top from the back to the front that is round at both ends: over this distance it falls by drop."""
+    turn = [math.radians(a) for a in range(0, 91, 6)]
+    end = [(reach * (1 - math.sin(a)), -drop * (1 - math.cos(a))) for a in reversed(turn)]
+    return [(y1 - away, z) for away, z in end] + [(y2 + away, z) for away, z in reversed(end)]
+
+
+def cast_box(spec, m):
+    """Bare or anodised metal. bend: [how far from its far and near edge the top begins to fall, by how much], for one that was drawn as a tube."""
+    b = spec["body"]
+    line = bent(b["line"][0][0], b["line"][-1][0], *b["bend"]) if "bend" in b else b["line"]
+    metal = cast_metal(b["color"], b.get("roughness", 0.40), b.get("grain", 26.0), b.get("depth", 0.10))
+    profiled("Box", metal, spec["width"] / 2, line, b["base"], b.get("corner", 0.4), b.get("soft", 0.2), 0.0)
+
+
+def stepped_box(spec, m):
+    """A cast lid whose edge steps back at all four corners. steps: [left, bottom, right, top, height] of the lower parts around it."""
+    b, paint = spec["body"], enamel(spec["body"])
+    for x1, y1, x2, y2, z in b["steps"]:
+        block("Step", paint, (x1, y1, x2, y2), TOP - b["base"], TOP + z, b.get("corner", 0.4), b.get("soft", 0.2))
+    block("Lid", paint, b["lid"], TOP - b["base"], TOP, b.get("corner", 0.4), b.get("soft", 0.2))
+
+
+def flanged_box(spec, m):
+    """A folded lid between two upright side walls that stand out a little. walls: [their thickness, how far beyond the lid, height above it]."""
+    b, paint = spec["body"], enamel(spec["body"])
+    thick, beyond, rise = b["walls"]
+    half, (y1, y2) = spec["width"] / 2, (b["line"][-1][0], b["line"][0][0])
+    block("Lid", paint, (-half + thick + 0.05, y1 + beyond, half - thick - 0.05, y2 - beyond), TOP - b["base"], TOP, 0.05, b.get("soft", 0.12))
+    block("Gap", m["hole"], (-half + 0.1, y1 + beyond + 0.1, half - 0.1, y2 - beyond - 0.1), TOP - b["base"], TOP - 0.25, 0.02, 0.01)
+    for side in (-1, 1):
+        x = sorted((side * half, side * (half - thick)))
+        block("Wall", paint, (x[0], y1, x[1], y2), TOP - b["base"], TOP + rise, 0.10, 0.09)
+
+
+SHAPES = {"cast": cast_box, "stepped": stepped_box, "flanged": flanged_box}
+
+
+# ---------------------------------------------------------------- switches
+
+def make_hex_stomp(m, s, down):
+    """A metal button in a threaded bushing, held by a six-sided nut. nut: from its middle to a corner. washer: under it. turn: of the nut."""
+    root, r, nut = scene.empty("Foot", (s["x"], s["y"], TOP)), s["r"], s["nut"]
+    steel = cast_metal(s.get("color", (0.66, 0.655, 0.65)), s.get("roughness", 0.24), 14.0, 0.03)
+    high, rise = s.get("high", 0.24), s.get("rise", 0.78) - (0.26 if down else 0.0)
+    if "washer" in s:
+        disc("Washer", scene.rounded([(s["washer"], 0.0), (s["washer"], 0.07), (0.0, 0.07)], 0.025), steel, root, segments=192)
+    piece = disc("Nut", scene.rounded([(nut, 0.05), (nut, 0.05 + high), (0.80 * nut, 0.07 + high)], 0.04) + [(1.10 * r, 0.07 + high)], steel, root, shape=lambda a, i: hexagon(a, i) if i < 8 else 1.0, segments=384)
+    piece.rotation_euler.z = math.radians(s.get("turn", 0.0))
+    disc("Bushing", scene.rounded([(1.36 * r, high), (1.36 * r, high + 0.20), (1.10 * r, high + 0.20)], 0.03) + [(1.06 * r, 0.10)], steel, root)
+    disc("Shade", [(1.10 * r, 0.12), (0.0, 0.12)], m["hole"], root)
+    disc("Button", scene.rounded([(0.96 * r, 0.12), (r, rise + 0.02), (r, rise + 0.34), (0.0, rise + 0.34)], s.get("round", 0.06)), steel, root, segments=192)
+    return root
+
+
+def make_lever(m, s, position):
+    """A small lever in a six-sided nut, whose end is round. positions 3: 0 is the first, else 0 is off. sideways: the first is at the left,
+    not at the top. flip: on is the lower one. size: how large all of it is. washer: a round one under the nut."""
+    root, chrome = scene.empty("Toggle", (s["x"], s["y"], TOP)), m["chrome"]
+    where = 1 - int(position) if s.get("positions") == 3 else (1 if bool(position) != bool(s.get("flip")) else -1)
+    if s.get("washer"):
+        disc("Washer", scene.rounded([(0.42, 0.0), (0.42, 0.04), (0.0, 0.04)], 0.015), chrome, root)
+    nut = disc("Nut", scene.rounded([(0.36, 0.03), (0.36, 0.15), (0.28, 0.17)], 0.02) + [(0.20, 0.17)], m["nickel"], root, shape=lambda a, i: hexagon(a, i) if i < 8 else 1.0, segments=192)
+    nut.rotation_euler.z = math.radians(s.get("turn", 0.0))
+    disc("Bushing", scene.rounded([(0.225, 0.14), (0.225, 0.30), (0.150, 0.30)], 0.03) + [(0.13, 0.20), (0.0, 0.18)], chrome, root)
+    ball = [(0.115 * math.cos(math.radians(a)), 0.74 + 0.115 * math.sin(math.radians(a))) for a in range(-30, 91, 12)]
+    lever = disc("Lever", [(0.062, 0.0), (0.095, 0.66)] + ball, m["lever"], root)
+    lever.location.z = 0.20
+    if s.get("sideways"):
+        lever.rotation_euler.y = math.radians(-30 * where)
+    else:
+        lever.rotation_euler.x = math.radians(-30 * where)
+    root.scale = (s.get("size", 1.0),) * 3
+    return root
+
+
+def make_lamp(m, s, on):
+    """A lamp in a holder. bezel: [radius, height], black: it is of plastic. off: how the glass looks without light. ribs: it is a small lens with rings."""
+    root, r, color = scene.empty("Light", (s["x"], s["y"], TOP)), s["r"], s["color"]
+    off = s.get("off", [0.26 * c for c in color])
+    glass = kit.glow(color, s.get("strength", 0.95)) if on else kit.paint(off, 0.10, s.get("metallic", 0.0), 1.0, 0.5)
+    base = 0.0
+    if "bezel" in s:
+        wide, base = s["bezel"]
+        holder = kit.paint((0.012, 0.012, 0.013), 0.35) if s.get("black") else m["chrome"]
+        disc("Bezel", scene.rounded([(wide, 0.0), (0.96 * wide, base), (1.12 * r, base + 0.04)], 0.4 * base) + [(1.03 * r, 0.4 * base)], holder, root, segments=128)
+        disc("Shade", [(1.08 * r, 0.35 * base), (0.0, 0.35 * base)], m["hole"], root)
+        base *= 0.4
+    else:
+        disc("Hole", [(1.14 * r, 0.004), (0.0, 0.004)], m["hole"], root)
+    high = s.get("high", 0.55 * r)
+    if s.get("ribs"):
+        rings = [(r * (1 - k / 5) - (0.05 * r if j else 0.0), base + high * (1 - 0.5 * (1 - k / 5) ** 2) - (0.0 if j else 0.10 * r)) for k in range(5) for j in (0, 1)]
+        dome = [(r, 0.0)] + rings + [(0.0, base + high)]
+    else:
+        dome = [(r, 0.0), (r, base)] + [(r * math.cos(math.radians(a)), base + high * math.sin(math.radians(a))) for a in range(9, 91, 9)]
+    disc("Lens", dome, glass, root, segments=128)
+    return root
+
+
+def make_crystal(m, s, on):
+    """A big cut glass lens in a milled chrome ring."""
+    root, r = scene.empty("Light", (s["x"], s["y"], TOP)), s["r"]
+    disc("Ring", scene.rounded([(1.30 * r, 0.0), (1.30 * r, 0.24), (1.10 * r, 0.30)], 0.04) + [(1.03 * r, 0.10)], m["chrome"], root, shape=lambda a, i: 1.0 - 0.016 * (0.5 + 0.5 * math.cos(90 * a)) if i < 7 else 1.0, segments=1080)
+    disc("Shade", [(1.06 * r, 0.08), (0.0, 0.08)], m["hole"], root)
+    gem = kit.make_gem(m, 0, 0, r, on, s["color"])
+    for ob in list(gem.children):
+        if ob.name.startswith("Lens"):
+            ob.parent, ob.location.z = root, 0.12
+            if not on:
+                ob.data.materials.clear()
+                ob.data.materials.append(cut_glass(s["off"]))
+        else:
+            scene.bpy.data.objects.remove(ob)
+    return root
+
+
+def cut_glass(color):
+    """Clear glass over a dark socket: each facet shows another part of the room."""
+    return kit.paint(color, 0.05, 0.85, 1.0)
+
+
+def make_dip(m, s, on):
+    """One lever of a block of small switches: on is up. size: of its slot. rows: how many blocks of it lie on the panel is up to the print."""
+    root, (w, h) = scene.empty("Dip", (s["x"], s["y"], TOP + s.get("z", 0.16))), s["size"]
+    block("Slot", m["hole"], around(0, 0, w, h), 0.0, 0.008, 0.02, 0.002, root)
+    block("Lever", kit.paint((0.86, 0.86, 0.85), 0.35), around(0, (0.25 if on else -0.25) * h, 0.84 * w, 0.44 * h), 0.0, 0.10, 0.02, 0.02, root)
+    return root
+
+
+SWITCHES = {"hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+
+
+# ---------------------------------------------------------------- what does nothing
+
+def far_nuts(p, spec, m, fonts):
+    """Sockets in the far wall: a black washer and a nut, of which one sees the upper edge. at: x of each. z: of their middle."""
+    y, metal = p.get("y", spec["body"]["line"][0][0] if "line" in spec["body"] else 0.0), cast_metal((0.55, 0.54, 0.52), 0.34)
+    for x in p["at"]:
+        root, r = scene.empty("Socket", (x, y, TOP + p["z"])), p.get("r", 0.80)
+        disc("Washer", scene.rounded([(r, -0.05), (0.97 * r, 0.10), (0.0, 0.10)], 0.03), m["black"] if p.get("black", True) else m["nickel"], root, segments=128)
+        disc("Nut", scene.rounded([(0.84 * r, 0.08), (0.84 * r, 0.28), (0.0, 0.28)], 0.03), metal, root, shape=hexagon, segments=192)
+        root.rotation_euler = (math.radians(-90), 0, 0)
+
+
+def side_nut(p, spec, m, fonts):
+    """The same in a side wall. side: -1 left, 1 right."""
+    root, r = scene.empty("Socket", (p["side"] * spec["width"] / 2, p["y"], TOP + p["z"])), p.get("r", 0.80)
+    disc("Washer", scene.rounded([(r, -0.05), (0.97 * r, 0.16), (0.0, 0.16)], 0.04), m["black"], root, segments=128)
+    disc("Nut", scene.rounded([(0.84 * r, 0.14), (0.84 * r, 0.36), (0.0, 0.36)], 0.04), m["nickel"], root, shape=hexagon, segments=192)
+    root.rotation_euler = (0, math.radians(90 * p["side"]), 0)
+
+
+def lump(p, spec, m, fonts):
+    """A block of plastic. box, bottom and top: from TOP."""
+    block("Lump", kit.paint(p["color"], p.get("roughness", 0.38), 0.0, p.get("coat", 0.1)), p["box"], TOP + p.get("bottom", 0.0), TOP + p["top"], p.get("corner", 0.04), p.get("soft", 0.03))
+
+
+PARTS = {f.__name__: f for f in (far_nuts, side_nut, lump)}

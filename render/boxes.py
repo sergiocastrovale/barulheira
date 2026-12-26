@@ -106,7 +106,10 @@ def patches(n, spots, places, height=lambda x, y: 0.0):
 
 
 def enamel(finish):
-    """Stove enamel. wear: how much of it has chipped off, mostly at the edges, down to what is "under" it. chips: size of the chips."""
+    """Stove enamel. wear: how much of it has chipped off, mostly at the edges, down to what is "under" it. chips: size of the chips.
+    flake_color: it is a metallic paint with flakes of this color instead."""
+    if "flake_color" in finish:
+        return scene.metallic_paint(finish)
     mat, tree, shader = material("Enamel", Roughness=finish.get("roughness", 0.30), Coat_Weight=finish.get("coat", 0.35), Coat_Roughness=0.10,
                                  Specular_IOR_Level=finish.get("specular", 0.4), Metallic=finish.get("metallic", 0.0))
     n, color = Nodes(tree), finish["color"]
@@ -302,9 +305,13 @@ def mounted(m, x, y, r, still_name="Still"):
     return root, scene.empty(still_name, (x, y, TOP))
 
 
-def make_flange_knob(m, x, y, r, turn=0.5):
-    """Tall and black, with ten hollows around it, a wide foot, a turned metal disc on top and a white line."""
+CAP = (0.95, 0.94, 0.92)
+
+
+def make_flange_knob(m, x, y, r, turn=0.5, cap_color=CAP, body=None, line=None):
+    """Tall and black, with ten hollows around it, a wide foot, a turned metal disc on top and a white line. body, line: other colors."""
     root, still = mounted(m, x, y, 1.0)
+    plastic, mark = (enamel({"color": c, "roughness": 0.30, "coat": 0.3, "peel": 0.0}) if c else m[usual] for c, usual in ((body, "black"), (line, "white")))
     neck, foot, top, cap = 0.80 * r, 0.42, 1.62, 0.58 * r
     walls = [(r, 0.22), (r, 0.32), (0.90 * r, 0.44), (neck, 0.56), (0.985 * neck, 0.95), (0.97 * neck, 1.30)]
     body = [(0.96 * r, 0.20)] + walls + scene.rounded([(0.97 * neck, 1.31), (0.96 * neck, top), (0.5 * r, top)], 0.07)
@@ -314,15 +321,15 @@ def make_flange_knob(m, x, y, r, turn=0.5):
         deep = 0.105 * min(1.0, max(0.0, (z - 0.32) / 0.24))
         return 1.0 - deep * (0.5 - 0.5 * math.cos(10 * (angle - math.pi / 2))) ** 1.6
 
-    disc("Body", body + [(cap + 0.02, top), (cap + 0.02, top - 0.03), (0.0, top - 0.03)], m["black"], root, shape=lambda a, i: lobes(a, i) if i < len(body) else 1.0, segments=480)
-    disc("Cap", scene.rounded([(cap, top - 0.04), (cap, top + 0.012), (0.0, top + 0.012)], 0.012), spun("Cap", (0.95, 0.94, 0.92), BRIGHT, still, 0.44), root)
+    disc("Body", body + [(cap + 0.02, top), (cap + 0.02, top - 0.03), (0.0, top - 0.03)], plastic, root, shape=lambda a, i: lobes(a, i) if i < len(body) else 1.0, segments=480)
+    disc("Cap", scene.rounded([(cap, top - 0.04), (cap, top + 0.012), (0.0, top + 0.012)], 0.012), spun("Cap", cap_color, BRIGHT, still, 0.44), root)
     over = 0.008
-    stripe(m["white"], [(cap + 0.015, top + over), (0.93 * neck, top + over), (0.965 * neck + over, top - 0.05), (0.985 * neck + over, 0.95), (neck + over, 0.57), (0.90 * r + over, 0.45), (r + over, 0.33)], 0.075 * r, root)
+    stripe(mark, [(cap + 0.015, top + over), (0.93 * neck, top + over), (0.965 * neck + over, top - 0.05), (0.985 * neck + over, 0.95), (neck + over, 0.57), (0.90 * r + over, 0.45), (r + over, 0.33)], 0.075 * r, root)
     root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
     return root
 
 
-def make_ribbed_knob(m, x, y, r, turn=0.5):
+def make_ribbed_knob(m, x, y, r, turn=0.5, cap_color=CAP):
     """Its small brother: a straight cylinder with ribs, the same disc and the same line."""
     root, still = mounted(m, x, y, 0.8)
     top, cap = 1.45, 0.74 * r
@@ -334,7 +341,7 @@ def make_ribbed_knob(m, x, y, r, turn=0.5):
         return 1.0 - 0.055 * min(1.0, max(0.0, 2.5 * math.cos(24 * (angle - math.pi / 2 - math.pi / 24)) + 0.4))
 
     disc("Body", body + [(cap + 0.02, top), (cap + 0.02, top - 0.03), (0.0, top - 0.03)], m["black"], root, shape=lambda a, i: ribs(a, i) if i < len(body) else 1.0, segments=576)
-    disc("Cap", scene.rounded([(cap, top - 0.04), (cap, top + 0.012), (0.0, top + 0.012)], 0.012), spun("Cap", (0.95, 0.94, 0.92), BRIGHT, still, 0.44), root)
+    disc("Cap", scene.rounded([(cap, top - 0.04), (cap, top + 0.012), (0.0, top + 0.012)], 0.012), spun("Cap", cap_color, BRIGHT, still, 0.44), root)
     stripe(m["white"], [(cap + 0.015, top + 0.008), (0.91 * r, top + 0.008), (0.96 * r, top - 0.05), (0.975 * r, 1.24), (r + 0.004, 1.10), (r + 0.008, 0.2)], 0.095 * r, root)
     root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
     return root
@@ -536,7 +543,10 @@ def build(spec, m, fonts):
 import dome                                             # these need what is defined above
 import echo
 import envelope
+import hardware
+import knobs
 import module
+import ornaments
 import ringmod
 import synth
 import treadle
@@ -547,3 +557,7 @@ SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES | echo.SHAPE
 PARTS |= dome.PARTS | echo.PARTS | envelope.PARTS | module.PARTS | ringmod.PARTS | synth.PARTS | wedge.PARTS | vibe.PARTS
 SWITCHES |= dome.SWITCHES | vibe.SWITCHES | echo.SWITCHES | envelope.SWITCHES | module.SWITCHES | ringmod.SWITCHES
 KNOBS |= wedge.KNOBS | echo.KNOBS | envelope.KNOBS | module.KNOBS
+SHAPES |= hardware.SHAPES
+PARTS |= hardware.PARTS | ornaments.PARTS
+SWITCHES |= hardware.SWITCHES
+KNOBS |= knobs.KNOBS

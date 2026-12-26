@@ -5,19 +5,19 @@
 
 namespace barulheira::dezena_layout
 {
-inline constexpr float faderTravel = 161.98f;
-inline constexpr juce::Point<float> bypassSwitch { 419.00f, 550.35f };
-inline constexpr juce::Point<float> bypassLed { 419.00f, 490.98f };
-inline constexpr juce::Point<float> volume { 156.20f, 241.23f };
-inline constexpr juce::Point<float> hz31 { 219.20f, 241.23f };
-inline constexpr juce::Point<float> hz62 { 263.60f, 241.23f };
-inline constexpr juce::Point<float> hz125 { 308.00f, 241.23f };
-inline constexpr juce::Point<float> hz250 { 352.40f, 241.23f };
-inline constexpr juce::Point<float> hz500 { 396.80f, 241.23f };
-inline constexpr juce::Point<float> hz1000 { 441.20f, 241.23f };
-inline constexpr juce::Point<float> hz2000 { 485.60f, 241.23f };
-inline constexpr juce::Point<float> hz4000 { 530.00f, 241.23f };
-inline constexpr juce::Point<float> hz8000 { 574.40f, 241.23f };
-inline constexpr juce::Point<float> hz16000 { 618.80f, 241.23f };
-inline constexpr juce::Point<float> gain { 681.80f, 241.23f };
+inline const juce::Rectangle<float> onArea { 404.0f, 460.0f, 106.0f, 120.0f };
+inline constexpr int onPicture = 0;
+inline constexpr float faderTravel = 145.08f;
+inline constexpr juce::Point<float> volume { 142.76f, 358.21f };
+inline constexpr juce::Point<float> hz31 { 210.54f, 358.21f };
+inline constexpr juce::Point<float> hz62 { 265.34f, 358.21f };
+inline constexpr juce::Point<float> hz125 { 320.16f, 358.21f };
+inline constexpr juce::Point<float> hz250 { 375.06f, 358.21f };
+inline constexpr juce::Point<float> hz500 { 429.82f, 358.21f };
+inline constexpr juce::Point<float> hz1000 { 484.58f, 358.21f };
+inline constexpr juce::Point<float> hz2000 { 539.33f, 358.21f };
+inline constexpr juce::Point<float> hz4000 { 594.09f, 358.21f };
+inline constexpr juce::Point<float> hz8000 { 648.84f, 358.21f };
+inline constexpr juce::Point<float> hz16000 { 703.60f, 358.21f };
+inline constexpr juce::Point<float> gain { 770.27f, 358.21f };
 }

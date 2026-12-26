@@ -10,7 +10,7 @@ Turbina::Turbina (ParameterState& state) : CircuitStage (state, "turbina", { "ra
 
 PedalType Turbina::type()
 {
-    return { "turbina", "Turbina", juce::Colour (0xffc8641e), false,
+    return { "turbina", "Turbina", juce::Colour (0xff2a2a2e), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",    "On",           false);
@@ -23,9 +23,12 @@ PedalType Turbina::type()
 PedalLayout Turbina::createLayout()
 {
     namespace at = turbina_layout;
+    using Kind = PedalLayout::Painted::Kind;
 
-    return { juce::ImageCache::getFromMemory (TurbinaAssets::enclosure_png, TurbinaAssets::enclosure_pngSize),
-             { { "rate", at::rate }, { "regen", at::regen } },
-             { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
+    return { .enclosure = juce::ImageCache::getFromMemory (TurbinaAssets::enclosure_png, TurbinaAssets::enclosure_pngSize),
+             .knobs = { { "rate", at::rate }, { "regen", at::regen } },
+             .knobStyle = PedalLayout::KnobStyle::lobed,
+             .pictures = juce::ImageCache::getFromMemory (TurbinaAssets::switches_png, TurbinaAssets::switches_pngSize),
+             .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

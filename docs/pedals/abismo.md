@@ -21,9 +21,10 @@ Use it to add one or two octaves below what you play: a bass line under a guitar
 | | |
 |---|---|
 | Maker and model | Boss OC-2 Octaver, later called Octave |
-| Version | First edition, May 1982, circuit board ET5220-510 |
+| Version | First edition, May 1982, circuit board ET5220-510. The OC-2 was sold until 2005 [8] |
 | Circuit we follow | Boss's own service notes of 10 May 1982 [1]: schematic, parts list and a table of measured levels |
 | Second sources | Three redraws by others [2, 3, 4]. One of them was built and measured with an oscilloscope [3] |
+| Looks | Drawn after Boss's own photo of an OC-2 [8]. Its label says Octave, so it is a later one than the circuit. The flakes in the paint are after a shop's photo [9] |
 
 It plays one note at a time. Chords make the octaves stumble, on the original and here.
 
@@ -118,6 +119,7 @@ Defaults are ours. They are about as loud as the clean signal. Two redraws call 
 | `pedals/abismo/AbismoCircuit.h` | The circuit, part by part |
 | `pedals/abismo/Abismo.cpp` | Knobs, defaults, layout |
 | `core/dsp/Section.h` | `Diode` and `Load`, both made for this pedal |
+| `render/pedals/abismo.json` | The looks, measured on the photo |
 
 - The analog parts are solved as circuits. The peak detectors, the latch and the dividers are plain logic, one set for the left and one for the right side.
 - 4× oversampling at 44.1 and 48 kHz (192 kHz). Nothing distorts on purpose, so it needs less than the overdrives.
@@ -133,6 +135,11 @@ Defaults are ours. They are about as loud as the clean signal. Two redraws call 
 | Offset of the comparators | 1 mV | ours. It keeps the dividers quiet in silence |
 
 Left out: the delay of the comparators (about 10 to 20 µs), the 1 MΩ and gate capacitance that slow the FETs by a few µs, leakage of the switching signal into the audio, noise.
+
+### Differences in the looks
+
+- Other names, in similar letters. The big word is the one of the original.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -188,3 +195,5 @@ Behaviour:
 5. Dataforte Understudy, another emulation. It led us to the service notes. No code or value was taken from it: https://github.com/dataforte-audio/understudy
 6. Merlin Blencowe on the principle ("inverts on the peak of the audio"): https://valvewizard.co.uk/uboat.html
 7. Parts catalogue entry for the BA634F, seen in a search result: https://datasheets360.com/part/detail/ba634f/7311827557168048076/
+8. Boss, history of its pitch pedals: https://articles.boss.info/shifting-with-the-times-the-history-of-boss-pitch-pedals/ (photo straight from above, for the artwork)
+9. zZounds, Boss OC-2: https://www.zzounds.com/item--BOSOC2 (photo from above, for the paint)

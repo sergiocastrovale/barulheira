@@ -27,6 +27,7 @@ Use it as a room around your sound, as a surf-style spring, or as a cloud to pla
 | Maker and model | Strymon, blueSky Reverberator |
 | Version we follow | V2, manual revision C, © 2022 [1] |
 | Why this one | It is the current version, its manual is complete, and it does nearly everything the first version does and more |
+| Looks | Drawn after photos of the blueSky V2, the one with the Shimmer knob, at two shops [6, 7] |
 
 The pedal is digital and its program is not public. There is no schematic that would help, and nobody has published measurements of its reverb. **The manual tells what each control does, almost never by how much.** Behaviour comes from the manual; the reverb itself is ours.
 
@@ -134,6 +135,7 @@ Useful as a list of what the original treats as one parameter.
 | `pedals/neblina/Reverb.h`, `Reverb.cpp` | The reverb: only the wet signal |
 | `pedals/neblina/Neblina.cpp` | Knobs, defaults, Mix, layout |
 | `core/dsp/Ring.h` | Delay memory and diffusers |
+| `render/pedals/neblina.json` | The looks, measured on the photos |
 
 Everything runs at the sample rate of the project. All values in this section are **ours** unless noted.
 
@@ -186,6 +188,12 @@ Two read heads that take turns over 90 ms. No lows below 120 Hz and little above
 
 Changing Verb fades out, clears the reverb and starts again.
 
+### Differences in the looks
+
+- Other names, in similar letters.
+- The footswitch FAV and its light are left out: presets and scenes do that here. The name stands further left instead.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+
 ## 6. Checks
 
 `tests/TimePedalTests.cpp`, groups "Neblina" and "Neblina cost". There is nothing to compare with, so these check that the reverb does what this file says.
@@ -222,3 +230,5 @@ Changing Verb fades out, clears the reverb and starts again.
 3. [Jon Dattorro, Effect Design Part 1](https://ccrma.stanford.edu/~dattorro/EffectDesignPart1.pdf), Journal of the Audio Engineering Society, 1997: plate reverb structure.
 4. V. Välimäki, J. Parker, J. S. Abel, "Parametric Spring Reverberation Effect", Journal of the Audio Engineering Society, 2010: spring reverb structure.
 5. [Guitar.com, blueSky V2 review](https://guitar.com/reviews/effects-pedal/strymon-bluesky-v2-review/): seen in a search result only, no numbers used.
+6. [Kraft Music, Strymon blueSky V2](https://www.kraftmusic.com/products/strymon-bluesky-reverberator-v2-reverb-pedal): photo straight from above, the main one for the artwork.
+7. [Vintage King, Strymon blueSky V2](https://vintageking.com/products/strymon-bluesky-v2-reverberator-pedal): photo at an angle, for the shape of the box.

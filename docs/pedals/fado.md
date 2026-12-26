@@ -25,6 +25,7 @@ Use it for overdrive that follows your hands: play softly and it cleans up, dig 
 | Circuit we follow | Boss's own factory drawing "BD-2 MT BOARD", assembly number 70567645 [1] |
 | Date of the drawing | Not readable in the scan we have |
 | Why this one | It is the maker's document, not a trace. Part numbers below are Boss's |
+| Looks | Drawn after Boss's own photo of the standard BD-2 as sold today [6] |
 
 Not followed and not looked at: the Waza Craft BD-2W, and any later revision of the BD-2.
 
@@ -33,11 +34,14 @@ Not followed and not looked at: the Waza Craft BD-2W, and any later revision of 
 | Item | Value | Origin |
 |---|---|---|
 | Controls | Level, Tone, Gain | schematic |
-| Input impedance | 1 MΩ (R15) | schematic |
+| Input impedance | 1 MΩ (R15) | schematic, and manual [6] |
+| Nominal input and output level | -20 dBu each | manual [6] |
+| Output impedance, recommended load | 1 kΩ, 10 kΩ or more | manual [6] |
+| Supply, current draw | 9 V, 20 mA | manual [6] |
 | Internal supply | about 8 V behind a transistor filter, with a 4 V reference | schematic |
 | Circuit idea | Two amplifiers built like small op amps from two FETs and a transistor each | schematic, explained in [2] |
 
-Boss's published figures (input level, current draw) were not collected. Nothing in the model depends on them.
+The levels, the load and the current are those of the BD-2 as sold today. Nothing in the model depends on them.
 
 ## 3. Circuit
 
@@ -195,6 +199,7 @@ Defaults are ours. Level starts at 32 %, where the pedal is about as loud as the
 | `pedals/fado/Fado.cpp` | Knobs, defaults, layout |
 | `core/CircuitStage.h` | Oversampling, knob smoothing |
 | `core/dsp/Netlist.h`, `core/dsp/Section.h` | Turn the parts into equations and solve them |
+| `render/pedals/fado.json` | The looks, measured on the photos |
 
 - Five sections: buffer, first amplifier with tone stack and diodes, second amplifier, bass lift, output.
 - Tone and level load the second amplifier, and the op amp's input diodes load tone and level. That network is therefore calculated twice: once as a load on the amplifier, once feeding the op amp.
@@ -210,6 +215,11 @@ Defaults are ours. Level starts at 32 %, where the pedal is about as loud as the
 | Diodes | see the [index](README.md) | |
 
 Left out: bypass switch FETs, footswitch memory, dry path, output buffer, supply ripple and sag, noise, junction capacitances of the FETs and transistors. The op amp has no slew rate limit (SPICE reference: 2.2 V/µs).
+
+### Differences in the looks
+
+- Other names, in similar letters. The big words are those of the original.
+- The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks
 
@@ -249,3 +259,4 @@ Fado is the most expensive of the first five pedals. Each of its amplifiers has 
 3. [Premier Guitar, Boss BD-2 mods](https://www.premierguitar.com/gear/boss-bd-2-mods): confirms R36.
 4. [2SK184 data sheet](https://dtsheet.com/model/301406): FET figures, seen in a search result only.
 5. [Guitar FX Layouts, Boss BD-2](https://tagboardeffects.blogspot.com/2013/03/boss-bd2-blues-driver.html): second opinion on part values.
+6. [Boss, BD-2](https://www.boss.info/global/products/bd-2/): published specs, and photo straight from above, for the artwork.

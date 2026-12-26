@@ -1,21 +1,65 @@
 {
-  "name": "Fado",
-  "size": "normal",
-  "title": "fado",
-  "title_y": -1.6,
-  "subtitle": "FET OVERDRIVE",
-  "title_size": 1.65,
-  "finish": {
-    "type": "metallic_paint",
-    "color": [0.022, 0.003, 0.05],
-    "flake_color": [0.2, 0.045, 0.42]
+  "class": "Fado",
+  "shape": "compact",
+  "width": 7.93,
+  "height": 14.83,
+  "body": {
+    "line": [[7.52, 0.0], [2.05, 0.0], [1.95, 0.55], [-6.86, -1.35]],
+    "width": 7.72,
+    "base": 4.1,
+    "corner": 0.26,
+    "soft": 0.13,
+    "crease": 0.1,
+    "color": [0.004, 0.088, 0.262],
+    "roughness": 0.3,
+    "coat": 0.3,
+    "specular": 0.35,
+    "wear": 0.0
   },
+  "planes": { "lid": { "y": -7.06, "z": -0.3, "angle": 9.3 } },
+  "print": [0.8, 0.4, 0.012],
+  "knob_style": "brass_flange",
+  "knob_radius": 1.12,
+  "label_font": "sans",
+  "label_size": 0.64,
+  "label_dy": -1.9,
+  "scale": { "kind": "dots", "gap": 0.4, "size": 0.1, "at": [0, 5, 10], "gaps": { "5": 0.22 } },
   "knobs": [
-    { "id": "level", "label": "LEVEL", "x": -1.9, "y": 4.9 },
-    { "id": "tone", "label": "TONE", "x": 0.0, "y": 1.75 },
-    { "id": "gain", "label": "GAIN", "x": 1.9, "y": 4.9 }
+    { "id": "level", "label": "LEVEL", "x": -1.97, "y": 5.56 },
+    { "id": "tone", "label": "TONE", "x": 0.0, "y": 4.0, "style": "brass_ribbed", "label_dy": 1.4, "label_size": 0.56, "scale": { "kind": "none" } },
+    { "id": "gain", "label": "GAIN", "x": 1.97, "y": 5.56 }
   ],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.6, "led_y": -3.85 }
+    {
+      "id": "on",
+      "kind": "lid",
+      "x": 0.0,
+      "y": -2.3,
+      "plane": "lid",
+      "area": [-4.3, -8.4, 4.3, 2.75],
+      "mockup": false,
+      "box": [-3.965, -7.06, 3.965, 2.39],
+      "hinge": 1.6,
+      "body": { "base": 1.0, "corner": 0.26, "soft": 0.14, "color": [0.004, 0.088, 0.262], "roughness": 0.3, "coat": 0.3, "specular": 0.35, "wear": 0.0 },
+      "pad": [-3.56, -6.54, 3.66, -1.88],
+      "emblem": { "y": -3.05, "bold": 0.02, "spacing": 0.96, "frame": [-2.64, -3.57, -1.62, -2.54], "words": [["c", -2.13, 1.12, "square", 1.0], ["CHEFE", 0.72, 1.38, "square", 0.93]] },
+      "print": [
+        ["OUTPUT", -1.757, 1.64, 0.55, { "font": "plain", "spacing": 1.04 }],
+        ["INPUT", 2.07, 1.67, 0.55, { "font": "plain", "spacing": 1.04 }],
+        ["Blues", -3.12, 0.44, 1.1, { "font": "rounded", "bold": 0.016, "align": "LEFT" }],
+        ["Overdrive", 3.17, -0.42, 1.1, { "font": "rounded", "bold": 0.016, "align": "RIGHT" }],
+        ["FADO-2", 3.17, -1.2, 0.7, { "font": "rounded", "bold": 0.01, "align": "RIGHT" }]
+      ],
+      "arrows": [[-3.63, 1.62, 0.68], [2.95, 1.67, 0.68]]
+    },
+    { "id": "light", "kind": "bulb", "x": 0.0, "y": 6.62, "r": 0.19, "color": [1.0, 0.018, 0.01], "area": [-0.75, 6.0, 0.75, 7.15] }
+  ],
+  "front": [
+    { "part": "side_screw", "side": -1, "y": 1.75, "z": 0.55 },
+    { "part": "side_screw", "side": 1, "y": 1.75, "z": 0.55 },
+    { "part": "side_jack", "side": -1, "y": 1.25, "z": -0.85, "r": 0.46 },
+    { "part": "side_jack", "side": 1, "y": 1.25, "z": -0.85, "r": 0.46 },
+    { "part": "thumb_screw", "x": 0.1, "y": -7.0, "z": -1.05, "r": 0.6 },
+    { "part": "prints", "words": [["CHECK", 0.0, 7.12, 0.42, { "font": "sans", "spacing": 1.04 }]] }
   ]
 }

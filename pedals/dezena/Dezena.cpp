@@ -52,8 +52,10 @@ PedalLayout Dezena::createLayout()
 {
     namespace at = dezena_layout;
 
-    PedalLayout layout { juce::ImageCache::getFromMemory (DezenaAssets::enclosure_png, DezenaAssets::enclosure_pngSize), {}, { { "on", at::bypassSwitch, at::bypassLed, [] { return 1.0f; } } } };
-    layout.faderStyle = PedalLayout::FaderStyle::lit;
+    PedalLayout layout { .enclosure = juce::ImageCache::getFromMemory (DezenaAssets::enclosure_png, DezenaAssets::enclosure_pngSize),
+                         .pictures = juce::ImageCache::getFromMemory (DezenaAssets::switches_png, DezenaAssets::switches_pngSize),
+                         .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
+                         .faderStyle = PedalLayout::FaderStyle::lit };
 
     for (const auto& [control, centre] : std::initializer_list<std::pair<const char*, juce::Point<float>>> {
              { "volume", at::volume }, { "hz31", at::hz31 }, { "hz62", at::hz62 }, { "hz125", at::hz125 }, { "hz250", at::hz250 }, { "hz500", at::hz500 },

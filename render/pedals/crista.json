@@ -1,24 +1,77 @@
 {
-  "name": "Crista",
-  "size": "normal",
-  "title": "crista",
-  "subtitle": "THREE-WAY OVERDRIVE",
-  "title_size": 1.4,
-  "title_y": -2.05,
-  "finish": {
-    "type": "metallic_paint",
-    "color": [0.001, 0.03, 0.028],
-    "flake_color": [0.015, 0.3, 0.24]
-  },
-  "knobs": [
-    { "id": "level", "label": "LEVEL", "x": -1.9, "y": 5.5 },
-    { "id": "tone", "label": "TONE", "x": 0.0, "y": 2.9 },
-    { "id": "gain", "label": "GAIN", "x": 1.9, "y": 5.5 }
-  ],
-  "toggles": [
-    { "id": "clipping", "label": "CLIPPING", "x": -0.35, "y": 0.25, "label_dx": 0.35, "label_dy": -1.2, "positions": ["LED", "OPEN", "SILICON"] }
-  ],
+  "class": "Crista",
+  "shape": "profile",
+  "width": 7.7,
+  "height": 14.83,
+  "body": { "line": [[7.56, 0.0], [-6.72, 0.0]], "base": 4.0, "corner": 0.55, "soft": 0.24, "color": [0.07, 0.118, 0.036], "roughness": 0.3, "coat": 0.35, "peel": 0.06 },
+  "print": [0.6, 0.36, 0.018],
+  "knob_style": "flange",
+  "knob_radius": 1.14,
+  "label_font": "wide",
+  "label_size": 0.5,
+  "label_dy": 0,
+  "knobs": [{ "id": "level", "label": "", "x": -2.28, "y": 4.78 }, { "id": "tone", "label": "", "x": 0.05, "y": 2.2 }, { "id": "gain", "label": "", "x": 2.36, "y": 4.78 }],
   "switches": [
-    { "id": "bypass", "label": "BYPASS", "x": 0.0, "y": -5.65, "led_y": -4.0 }
+    { "id": "clipping", "kind": "round lever", "positions": 3, "sideways": true, "x": 0.04, "y": 4.62, "size": 1.25, "turn": 30, "area": [-0.86, 4.0, 0.94, 5.42] },
+    { "id": "on", "kind": "hex stomp", "x": 0.0, "y": -3.42, "r": 0.56, "nut": 1.0, "turn": 14, "color": [0.6, 0.59, 0.58], "area": [-1.1, -4.55, 1.1, -2.15] },
+    { "id": "light", "kind": "lamp", "x": -2.25, "y": -3.45, "r": 0.29, "bezel": [0.55, 0.14], "off": [0.5, 0.47, 0.36], "color": [1.0, 0.035, 0.015], "area": [-3.1, -4.25, -1.4, -2.6] }
+  ],
+  "front": [
+    { "part": "far_nuts", "at": [-1.75, 1.75], "z": -1.25, "r": 0.92 },
+    { "part": "field", "z": 0.004, "color": [0.6, 0.36, 0.018], "corners": [[-3.43, 1.9, 0], [3.43, 1.9, 0], [3.43, 7.1, 0.22], [-3.43, 7.1, 0.22]] },
+    {
+      "part": "drawing",
+      "of": "ripples",
+      "z": 0.0044,
+      "step": 0.23,
+      "within": [-3.43, -2.4, 3.43, 6.9],
+      "at": [
+        [-2.4, 1.75, 1.0],
+        [-1.0, 1.85, 1.0],
+        [1.1, 1.7, 1.05],
+        [2.55, 1.8, 1.0],
+        [-3.2, 0.8, 1.05],
+        [-0.35, 0.75, 1.0],
+        [-1.75, 1.05, 1.15],
+        [0.75, 0.8, 1.0],
+        [1.95, 0.95, 1.2],
+        [3.25, 0.35, 1.1],
+        [-0.15, -0.2, 1.0],
+        [-2.05, -1.15, 1.05],
+        [1.2, -1.25, 1.05],
+        [-1.35, -0.6, 1.1],
+        [-2.75, -0.6, 1.15],
+        [0.15, -0.8, 1.1],
+        [2.75, -0.8, 1.15],
+        [1.4, -0.55, 1.15]
+      ],
+      "color": [0.6, 0.36, 0.018],
+      "ground": [0.07, 0.118, 0.036]
+    },
+    {
+      "part": "prints",
+      "z": 0.014,
+      "color": [0.07, 0.118, 0.036],
+      "font": "wide",
+      "words": [
+        ["9V", 0.0, 6.5, 0.36, {}],
+        ["Mode", 0.03, 5.9, 0.38, {}],
+        ["1 | 2 | 3", 0.04, 5.55, 0.32, { "font": "light" }],
+        ["Level", -2.28, 3.16, 0.6, { "stretch": 0.86 }],
+        ["Gain", 2.36, 3.16, 0.6, { "stretch": 0.86 }],
+        ["Tone", 0.04, 3.8, 0.52, { "stretch": 0.86 }]
+      ]
+    },
+    { "part": "drawing", "of": "supply", "z": 0.014, "x": 0.0, "y": 6.84, "size": 0.36, "color": [0.07, 0.118, 0.036] },
+    { "part": "field", "z": 0.014, "color": [0.07, 0.118, 0.036], "corners": [[-2.22, 6.7, 0], [-1.84, 6.7, 0], [-2.03, 7.0, 0]] },
+    { "part": "field", "z": 0.014, "color": [0.07, 0.118, 0.036], "corners": [[2.03, 6.7, 0], [2.22, 7.0, 0], [1.84, 7.0, 0]] },
+    {
+      "part": "prints",
+      "words": [
+        ["Crista", 0.1, -4.86, 1.72, { "font": "curled", "spacing": 1.06, "bold": 0.012 }],
+        ["Terramoto", -0.08, -6.12, 0.43, { "font": "heavy", "align": "RIGHT", "spacing": 1.0 }],
+        ["Aparelhos", -0.04, -6.12, 0.43, { "font": "sans", "align": "LEFT", "spacing": 1.0 }]
+      ]
+    }
   ]
 }
