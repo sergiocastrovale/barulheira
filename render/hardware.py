@@ -46,7 +46,20 @@ def flanged_box(spec, m):
         block("Wall", paint, (x[0], y1, x[1], y2), TOP - b["base"], TOP + rise, 0.10, 0.09)
 
 
-SHAPES = {"cast": cast_box, "stepped": stepped_box, "flanged": flanged_box}
+def sleeve_box(spec, m):
+    """A painted sheet that is bent around both ends of a box, between two flat side walls in another color. bend: as in cast_box().
+    walls: their thickness and how far they stand out."""
+    b, half = spec["body"], spec["width"] / 2
+    thick, rise = b["walls"]
+    line = bent(b["line"][0][0], b["line"][-1][0], *b["bend"])
+    profiled("Sheet", enamel(b), half - thick, line, b["base"], 0.03, 0.03, 0.0)
+    wall = enamel({**b["wall"], "peel": 0.2})
+    for side in (-1, 1):
+        ob = profiled("Wall", wall, thick / 2, [(y, z + rise) for y, z in line], b["base"], 0.02, 0.03, 0.0)
+        ob.location.x = side * (half - thick / 2)
+
+
+SHAPES = {"sleeve": sleeve_box, "cast": cast_box, "stepped": stepped_box, "flanged": flanged_box}
 
 
 # ---------------------------------------------------------------- switches
@@ -205,6 +218,11 @@ def lump(p, spec, m, fonts):
     block("Lump", kit.paint(p["color"], p.get("roughness", 0.38), 0.0, p.get("coat", 0.1)), p["box"], TOP + p.get("bottom", 0.0), TOP + p["top"], p.get("corner", 0.04), p.get("soft", 0.03))
 
 
+def lamp(p, spec, m, fonts):
+    """A lamp that is always on, or always off if "on" is false. Like a switch of the kind "lamp"."""
+    make_lamp(m, p, p.get("on", True))
+
+
 def readout(p, spec, m, fonts):
     """A dark window for a number, which the plugin draws. Its place goes into the layout under the name in "id"."""
     left, low, right, high = p["box"]
@@ -212,4 +230,4 @@ def readout(p, spec, m, fonts):
     block("Window", kit.paint(p.get("color", (0.0105, 0.0095, 0.0050)), 0.42, specular=0.12), (left + 0.10, low + 0.10, right - 0.10, high - 0.10), TOP, TOP + 0.053, 0.03, 0.001)
 
 
-PARTS = {f.__name__: f for f in (far_nuts, side_nut, lump, readout)}
+PARTS = {f.__name__: f for f in (far_nuts, side_nut, lump, lamp, readout)}

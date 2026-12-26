@@ -34,6 +34,7 @@
 #include "Serra.h"
 #include "Torto.h"
 #include "Turbina.h"
+#include "Valvula.h"
 
 namespace barulheira
 {
@@ -52,6 +53,7 @@ std::vector<PedalType> everyPedal()
              Grito::type(),
              Faisca::type(),
              Quimera::type(),
+             Valvula::type(),
              Fado::type(),
              Brasa::type(),
              Ferrugem::type(),

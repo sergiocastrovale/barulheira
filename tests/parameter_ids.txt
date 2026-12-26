@@ -862,3 +862,8 @@ mare_eq
 mare_rate
 mare_depth
 mare_stereo
+valvula_on
+valvula_level
+valvula_high
+valvula_low
+valvula_drive

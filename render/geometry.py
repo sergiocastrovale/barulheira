@@ -61,10 +61,10 @@ KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointe
               "grip": 0.95, "flange": 1.08, "ribbed": 0.80, "peg": 0.76, "hat": 1.16, "beak": 1.35, "tyre": 1.75, "fluted": 1.15,
               "turned": 0.94, "selector": 1.18, "rimmed": 0.72, "magenta": 1.063, "teal": 1.063, "pearl": 1.063, "small_magenta": 0.816, "small_teal": 0.816, "small_pearl": 0.816, "saucer": 1.15, "stud": 0.58, "fin": 1.02, "ridge": 0.80,
               "brass_flange": 1.12, "brass_ribbed": 0.87, "frost": 1.00, "domed": 0.75, "machined": 0.86, "gilded": 0.86, "lobed": 1.67, "oxblood": 1.27, "lilac": 0.86,
-              "snow": 0.68, "smooth": 1.02, "drum": 1.20, "bar": 0.96, "trimmer": 0.36, "lemon": 0.62, "chalk": 0.62, "cherry": 0.80, "pebble": 0.73}
+              "snow": 0.68, "smooth": 1.02, "drum": 1.20, "bar": 0.96, "trimmer": 0.36, "lemon": 0.62, "chalk": 0.62, "cherry": 0.80, "pebble": 0.73, "canary": 0.92}
 KNOB_LIFT = 0.5                  # what the middle of the picture of a knob is above the panel
 TALL_KNOBS = {"grip", "flange", "ribbed", "peg", "hat", "beak", "tyre", "fluted", "rimmed",             # of pedals. Their pictures need more room
-              "brass_flange", "brass_ribbed", "frost", "domed", "machined", "gilded", "lobed", "oxblood", "lilac", "snow", "smooth", "drum", "bar", "lemon", "chalk", "cherry", "pebble"}
+              "brass_flange", "brass_ribbed", "frost", "domed", "machined", "gilded", "lobed", "oxblood", "lilac", "snow", "smooth", "drum", "bar", "lemon", "chalk", "cherry", "pebble", "canary"}
 
 
 def knob_angle(style, turn):

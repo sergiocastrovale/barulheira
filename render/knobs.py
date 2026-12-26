@@ -202,6 +202,23 @@ def make_pebble_knob(m, x, y, r, turn=0.5):
     return turned(root, "pebble", turn)
 
 
+def make_canary_knob(m, x, y, r, turn=0.5):
+    """Black and slim with a few ribs, a wide smooth foot, and a flat yellow cap with a thin black line from its middle to its edge."""
+    root, top, neck = scene.empty("Knob", (x, y, TOP)), 1.62, 0.70 * r
+    black = kit.paint((0.0100, 0.0100, 0.0108), 0.36, 0.0, 0.10, 0.42)
+    yellow = kit.paint((0.86, 0.76, 0.115), 0.38, 0.0, 0.10, 0.30)
+    foot = [(0.985 * r, 0.03), (r, 0.10), (r, 0.30), (0.970 * r, 0.40), (0.900 * r, 0.44), (0.790 * r, 0.46)]
+    walls = [(neck + 0.045 * r, 0.50), (neck, top - 0.12), (neck - 0.02, top - 0.07)]
+
+    def ribs(angle, i):
+        return 1.0 + 0.045 * max(0.0, math.cos(8 * (angle - math.pi / 2))) ** 24 if len(foot) <= i < len(foot) + 2 else 1.0
+
+    disc("Body", foot + walls + [(0.0, top - 0.07)], black, root, shape=ribs, segments=720)
+    disc("Cap", scene.rounded([(0.665 * r, top - 0.10), (0.655 * r, top), (0.0, top)], 0.03), yellow, root, segments=192)
+    block("Line", m["hole"], around(0, 0.325 * r, 0.062 * r, 0.63 * r), top - 0.02, top + 0.005, 0.004, 0.002, root)
+    return turned(root, "canary", turn)
+
+
 def make_trimmer(m, x, y, r, turn=0.5):
     """What one turns with a screwdriver: a brass screw in a round hole of the box. A white dot shows which end of the slot points."""
     root, brass = scene.empty("Knob", (x, y, TOP)), kit.paint((0.86, 0.62, 0.30), 0.30, 1.0)
@@ -226,4 +243,4 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
-         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}
+         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}
