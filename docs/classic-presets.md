@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**15 of 52 are built.**
+**16 of 52 are built.**
 
 ## How to read it
 
@@ -43,7 +43,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 25 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | Community | Built |
 | 26 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | Engineer | Built |
 | 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Can be built with substitutes |
-| 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Can be built with substitutes |
+| 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Built |
 | 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer, Press | Built |
 | 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Can be built with substitutes |
 | 31 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | None for the amps | Built |
@@ -61,7 +61,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Can be built with substitutes |
 | 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built with substitutes |
-| 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer | Can be built with substitutes |
+| 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Can be built now |
 | 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer | Can be built with substitutes |
 | 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Built |
 | 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer | Can be built with substitutes |
@@ -133,6 +133,15 @@ Jamie Heathfield, Lord of Marionettes, 1986. Proof: Engineer.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with one dynamic microphone near the middle of the cone, [Bisturi](pedals/bisturi.md) behind it, the doubler for the rhythm guitars. No distortion pedal, as the engineer says.
 - **Settings:** Ours. The equalizer of the amp stands in the V that players of this amp report. Nobody names the settings of the parametric one, so ours only helps the V: more at 100 Hz, a little more at 6 kHz, a little less at 1 kHz.
 - **What differs:** The parametric equalizer was an Aphex EQF-2, of which no circuit is public. Ours is after the Furman PQ-3 of the same years. It sat between preamp and power amp, ours stands behind the amp. The power amp was a Marshall with 100 W, ours is that of the Mesa.
+
+### 28. Not My Mutt
+
+Jamie Heathfield, Cargo, 1996. Proof: Artist.
+
+- **On the record:** Guitar → Marshall modified by Jose Arredondo.
+- **In the preset:** [Marechal Três-em-Um](amps/marechal_tres.md) with the extra tube and both channels joined, [4x12 V30](cabs/v30_4x12.md). No pedals. The doubler makes a left and a right side of it, for the two takes.
+- **Settings:** Ours. Known is only the amp, from the diary of the recording, and that Bass is turned down on such amps.
+- **What differs:** The amp of the record belonged to the producer. The parts of ours are from a drawing by a builder, not from that amp. The cabinet and the microphones of the record are not known.
 
 ### 29. Lord of Marionettes Solo
 
@@ -232,7 +241,6 @@ What was on the record. Microphones only where somebody names them.
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
 | 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | ADA MP-1 preamp |
-| 28 | Not My Mutt | Guitar → Marshall modified by Jose Arredondo. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi). Perhaps: Wizard Modern Classic; Talk box |
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
 | 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
@@ -243,7 +251,7 @@ What was on the record. Microphones only where somebody names them.
 | 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | MXR 117 Flanger and MXR 126 Flanger/Doubler; Echoplex EP-3, with its preamp |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
-| 46 | Greetings From the Swamp | Les Paul → Marshall 1959 modified by Frank Levi → 4x12 V30. Roland SRV-2000 as delay for the intro. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi) |
+| 46 | Greetings From the Swamp | Les Paul → Marshall 1959 modified by Frank Levi → 4x12 V30. Roland SRV-2000 as delay for the intro. |  | Nothing for sure |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
 | 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Another chorus (Boss CE-1, EHX Small Clone); Mesa/Boogie Quad and Studio preamps |
@@ -288,7 +296,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 | ADA MP-1 preamp | 19, 27 |  | Orlando JC-120 for clean, Marechal 800-2205 for distortion |
 | Diezel VH4 | 5, 42 |  | Helena 5150-3 or Bom Silva |
 | Mesa/Boogie Quad and Studio preamps | 1, 50 |  | Banco 2C+ |
-| Modified Marshall 1959 (Jose Arredondo, Frank Levi) | 28, 46 |  | Frito BE-100 |
 | CAE 3+ ("Bradshaw") preamp | 30 | 35 | Solnado 100 |
 | Carvin X-100B | 19 |  | Banco 2C+ |
 | Dumble Dumbleland Special | 49 |  | Feiticeiro 002 |
