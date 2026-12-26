@@ -8,6 +8,7 @@
 #include "FendaBaixista.h"
 #include "FendaDupla.h"
 #include "FendaPrincipe.h"
+#include "FendaTweed.h"
 #include "FendaVibrante.h"
 #include "FritoBE100.h"
 #include "Helena5150.h"
@@ -29,6 +30,6 @@ std::vector<AmpType> everyAmp()
     return { Marechal2203::type(), Marechal2205::type(), FendaDupla::type(), FendaVibrante::type(), FendaPrincipe::type(), Voz30::type(),
              SemIgual30::type(), Solnado100::type(), Ervilha5150::type(), Helena5150::type(), Banco2C::type(),
              BancoEstrelado::type(), Feiticeiro002::type(), FritoBE100::type(), BomSilva::type(), OrlandoJC120::type(),
-             Marechal1959::type(), FendaBaixista::type() };
+             Marechal1959::type(), FendaBaixista::type(), FendaTweed::type() };
 }
 }

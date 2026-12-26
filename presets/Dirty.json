@@ -102,6 +102,9 @@
           "values": { "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 45, "amp1_marechal_1959_loudness2": 50, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 60, "amp1_marechal_1959_treble": 55, "amp1_marechal_1959_presence": 25, "amp1_lowcut": 80, "gate_on": 1, "gate": -65, "output": 0 } },
         { "name": "Chicago After Hours", "genre": "1960 Chicago blues", "board": "amps",
           "amps": [{ "amp": "fenda_baixista", "cab": "p10r_4x10" }],
-          "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 60, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 60, "amp1_fenda_baixista_bass": 45, "amp1_fenda_baixista_middle": 70, "amp1_fenda_baixista_presence": 35, "gate_on": 1, "gate": -65, "output": 4.5 } }
+          "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 60, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 60, "amp1_fenda_baixista_bass": 45, "amp1_fenda_baixista_middle": 70, "amp1_fenda_baixista_presence": 35, "gate_on": 1, "gate": -65, "output": 4.5 } },
+        { "name": "Barn In A Gale", "genre": "1979 ragged folk rock", "board": "amps",
+          "amps": [{ "amp": "fenda_tweed", "cab": "p12r_1x12" }],
+          "values": { "amp1_fenda_tweed_input": 4, "amp1_fenda_tweed_instrument": 100, "amp1_fenda_tweed_microphone": 75, "amp1_fenda_tweed_tone": 80, "amp1_lowcut": 80, "gate_on": 1, "gate": -60, "output": 4 } }
     ]
 }

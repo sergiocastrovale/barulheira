@@ -677,3 +677,11 @@ amp2_fenda_baixista_bass
 amp2_fenda_baixista_middle
 amp2_fenda_baixista_presence
 amp2_fenda_baixista_input
+amp1_fenda_tweed_instrument
+amp1_fenda_tweed_microphone
+amp1_fenda_tweed_tone
+amp1_fenda_tweed_input
+amp2_fenda_tweed_instrument
+amp2_fenda_tweed_microphone
+amp2_fenda_tweed_tone
+amp2_fenda_tweed_input

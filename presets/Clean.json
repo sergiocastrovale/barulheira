@@ -117,6 +117,9 @@
           "values": { "remoinho_on": 1, "remoinho_volume": 85, "remoinho_intensity": 65, "remoinho_speed": 35, "amp1_fenda_dupla_volume": 40, "amp1_fenda_dupla_treble": 52, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 45, "neblina_on": 1, "neblina_decay": 45, "neblina_mix": 18, "gate_on": 1, "gate": -65, "output": 0 } },
         { "name": "Quiff And Slapback", "genre": "1956 rockabilly", "board": "amps,orbita",
           "amps": [{ "amp": "fenda_baixista", "cab": "p10r_4x10" }],
-          "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 44, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 70, "amp1_fenda_baixista_bass": 40, "amp1_fenda_baixista_middle": 50, "amp1_fenda_baixista_presence": 55, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 0, "orbita_rate": 60, "orbita_intensity": 5, "orbita_echo": 45, "orbita_reverb": 0, "orbita_level": 1, "output": 9.5 } }
+          "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 44, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 70, "amp1_fenda_baixista_bass": 40, "amp1_fenda_baixista_middle": 50, "amp1_fenda_baixista_presence": 55, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 0, "orbita_rate": 60, "orbita_intensity": 5, "orbita_echo": 45, "orbita_reverb": 0, "orbita_level": 1, "output": 9.5 } },
+        { "name": "Kitchen Session", "genre": "1957 country", "board": "amps,neblina",
+          "amps": [{ "amp": "fenda_tweed", "cab": "p12r_1x12" }],
+          "values": { "amp1_fenda_tweed_input": 1, "amp1_fenda_tweed_instrument": 42, "amp1_fenda_tweed_microphone": 0, "amp1_fenda_tweed_tone": 65, "amp1_lowcut": 80, "neblina_on": 1, "neblina_verb": 0, "neblina_decay": 22, "neblina_mix": 14, "output": 7.5 } }
     ]
 }

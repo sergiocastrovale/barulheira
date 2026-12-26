@@ -9,6 +9,7 @@
 #include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
 #include "amps/fenda_baixista/FendaBaixistaCircuit.h"
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
+#include "amps/fenda_tweed/FendaTweedCircuit.h"
 #include "amps/frito_be_100/FritoBE100Circuit.h"
 #include "amps/helena_5150_3/Helena5150Circuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
@@ -473,6 +474,24 @@ void fendaBaixistaCircuit (double)
                                                 { 0.3, 0.0, 0.0, 0.5, 0.5, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr } });
 }
 
+void fendaTweedCircuit (double)
+{
+    using C = FendaTweedCircuit;
+    using I = C::Input;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.0, 0.5, I::high1, nullptr });
+    restsAt ("FendaTweed", amp.getRest(), { 398.9, 343.6, 252.2 }, 43.9);
+    checkNear (amp.getRest().cathodes, 21.95, 0.5, "volts at the cathodes of the power tubes");
+    power<C> ("FendaTweed", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, I::high2, r }; }, 15.0, { 14.0, 24.0 }, 40.0);
+    circuitAgainstSpice<C> ("fenda_tweed", { { "clean",  { 0.0, 0.3, 0.5, I::high2, nullptr }, -41.0 },
+                                     { "crunch", { 0.6, 0.0, 0.6, I::high1, nullptr }, -36.0 },
+                                     { "both",   { 0.5, 0.6, 0.3, I::both, nullptr }, -35.5 },
+                                     { "quiet",  { 0.5, 0.0, 0.0, I::low1, nullptr }, -46.0 },
+                                     { "full",   { 1.0, 1.0, 1.0, I::both, nullptr }, -37.0 } }, 1);
+    calmWithEveryCabinet<C> ("FendaTweed", { { 0.6, 0.0, 1.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, I::both, nullptr }, { 1.0, 0.0, 1.0, I::high1, nullptr },
+                                             { 0.0, 1.0, 0.5, I::high2, nullptr }, { 0.3, 0.0, 0.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, I::high1, nullptr } });
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -718,7 +737,11 @@ const std::vector<AmpTest>& ampsToTest()
         { "FendaBaixista", fendaBaixistaCircuit,
           { "amp1_fenda_baixista", {}, { { "bright", 100.0f }, { "normal", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -72.0 }, { 1318.5, -56.0 }, { 2637.0, -39.0 } }, 15.0, 1, -60.0, 4.0 },
-          { { "bright", 70.0f }, { "normal", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } } };
+          { { "bright", 70.0f }, { "normal", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },
+        { "FendaTweed", fendaTweedCircuit,
+          { "amp1_fenda_tweed", {}, { { "instrument", 100.0f }, { "microphone", 100.0f }, { "tone", 100.0f }, { "input", 4.0f } },
+            { { 440.0, -73.0 }, { 1318.5, -55.0 }, { 2637.0, -43.0 } }, 15.0, 1, -60.0, 4.0 },
+          { { "instrument", 70.0f }, { "microphone", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } } };
     return tests;
 }
 
@@ -732,6 +755,7 @@ void directions (const AmpTest& t)
                         { "more treble", "presence", 3000, 300 } } },
         { "FendaBaixista", { { "more", "bright", 300, 0 }, { "more", "normal", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
+        { "FendaTweed",    { { "more", "instrument", 300, 0 }, { "more", "microphone", 300, 0, { { "input", 2.0f } } }, { "more treble", "tone", 3000, 300 } } },
         { "Marechal2205", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },
                         { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 },
                         { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },
@@ -793,7 +817,7 @@ void directions (const AmpTest& t)
         };
         const auto tilt = [&] (float position) { return level (position, d.hertz) - (d.against > 0.0 ? level (position, d.against) : 0.0); };
         const juce::String knob (d.id);
-        const auto steps = knob == "tone" ? 5.0f : t.name == "Feiticeiro002" && (knob == "high" || knob == "low") ? 6.0f : 0.0f;      // of a rotary switch
+        const auto steps = knob == "tone" && t.name == "SemIgual30" ? 5.0f : t.name == "Feiticeiro002" && (knob == "high" || knob == "low") ? 6.0f : 0.0f;      // of a rotary switch
         const auto top = steps > 0.0f ? steps : 90.0f, bottom = steps > 0.0f ? 0.0f : 10.0f;
         const auto change = tilt (top) - tilt (bottom);
         check (change > 2.0, juce::String (d.id) + " of " + t.name + " turned up gives " + d.what + ": " + juce::String (change, 1) + " dB");

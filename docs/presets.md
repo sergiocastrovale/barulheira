@@ -54,6 +54,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Rainy Manchester | 1984 indie | [Fenda Dupla](amps/fenda_dupla.md) | [Crista](pedals/crista.md), [Coro](pedals/coro.md) |
 | Breathe Out | 1973 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Remoinho](pedals/remoinho.md), [Neblina](pedals/neblina.md) |
 | Quiff And Slapback | 1956 rockabilly | [Fenda Baixista](amps/fenda_baixista.md) | [Órbita](pedals/orbita.md) |
+| Kitchen Session | 1957 country | [Fenda Tweed](amps/fenda_tweed.md) | [Neblina](pedals/neblina.md) |
 
 ## Dirty
 
@@ -93,6 +94,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Music Television | 1985 rock, wah left half open | [Marechal 800-2203](amps/marechal_800_2203.md) | [Birra](pedals/birra.md) |
 | Jumper Cable | 1969 blues rock | [Marechal 1959](amps/marechal_1959.md) |  |
 | Chicago After Hours | 1960 Chicago blues | [Fenda Baixista](amps/fenda_baixista.md) |  |
+| Barn In A Gale | 1979 ragged folk rock | [Fenda Tweed](amps/fenda_tweed.md) |  |
 
 ## Rhythm
 
@@ -127,6 +129,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Clavinet Hands | 1973 funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Miau](pedals/miau.md) |
 | Schoolboy Shorts | 1979 hard rock | [Marechal 1959](amps/marechal_1959.md) |  |
 | Tweed On Ten | 1978 heartland rock | [Fenda Baixista](amps/fenda_baixista.md) |  |
+| Three Knobs Is Plenty | 1972 roots rock | [Fenda Tweed](amps/fenda_tweed.md) |  |
 
 ## Heavy
 
