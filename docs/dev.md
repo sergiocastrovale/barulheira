@@ -69,6 +69,8 @@ scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 
 Speed is measured too, in the tests with "cost" in their name. They need a computer that is doing nothing else.
 
+Every week GitHub also runs some of the tests with sanitizers, which find memory used wrongly and threads that get in each other's way (`.github/workflows/sanitizers.yml`). Start it by hand after a change to what the threads share.
+
 ## Code
 
 | Folder | Content |

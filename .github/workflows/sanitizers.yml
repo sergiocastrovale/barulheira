@@ -1,0 +1,52 @@
+name: Sanitizers
+
+# Looks for memory that is used wrongly, and for threads that get in each other's way. It takes long, so not at every change.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Memory
+            flags: address,undefined
+            also: "|Nuvens 48000|Hands on (pedals|amps) 48000"
+          - name: Threads
+            flags: thread
+    env:
+      ASAN_OPTIONS: detect_leaks=0:quarantine_size_mb=32
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      TSAN_OPTIONS: halt_on_error=0:exitcode=66
+      # What changes sounds while it plays, and what has threads. The others would only take time.
+      GROUPS_TO_RUN: ^(Broken effects|Cabinet 48000|Amps 48000|Board 48000|Strip 48000|Studio 48000|Practice 48000|Drums 48000|Plugin|Scenes|MIDI|Takes|Presets|History|Sound files|Old projects${{ matrix.also }})$
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xvfb libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev libxrender-dev libxi-dev
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O1 -g1" \
+            -DCMAKE_CXX_FLAGS="-fsanitize=${{ matrix.flags }} -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=${{ matrix.flags }}"
+
+      # Some circuits need 4 GB each to compile.
+      - name: Build
+        run: cmake --build build --target BarulheiraTests -j 3
+
+      # The thread sanitizer cannot live with memory at random places.
+      - name: Test
+        run: setarch "$(uname -m)" -R xvfb-run -a ctest --test-dir build -R "$GROUPS_TO_RUN" -j 3 --timeout 3600 --output-on-failure
