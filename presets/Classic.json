@@ -21,6 +21,9 @@
           "values": { "birra_pedal": 60, "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 90, "amp1_marechal_1959_loudness2": 60, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 75, "amp1_marechal_1959_treble": 70, "amp1_marechal_1959_presence": 45, "amp1_position": 35, "amp1_mic": 2, "amp1_distance": 6, "neblina_on": 1, "neblina_verb": 1, "neblina_decay": 38, "neblina_mix": 30, "gate_on": 1, "gate": -58, "output": -1 } },
         { "name": "Fallen Utopia", "genre": "Nico Loureto, Fallen Utopia, 2016", "board": "grito,amps",
           "amps": [{ "amp": "helena_5150_3", "cab": "v30_4x12" }],
-          "values": { "grito_on": 1, "grito_drive": 15, "grito_tone": 60, "grito_level": 85, "amp1_helena_5150_3_channel": 2, "amp1_helena_5150_3_gain3": 55, "amp1_helena_5150_3_low3": 60, "amp1_helena_5150_3_middle3": 55, "amp1_helena_5150_3_high3": 65, "amp1_helena_5150_3_presence3": 60, "amp1_helena_5150_3_volume3": 30, "amp1_position": 32, "amp1_lowcut": 75, "gate_on": 1, "gate": -50, "doubler_on": 1, "doubler": 14, "output": 2.5 } }
+          "values": { "grito_on": 1, "grito_drive": 15, "grito_tone": 60, "grito_level": 85, "amp1_helena_5150_3_channel": 2, "amp1_helena_5150_3_gain3": 55, "amp1_helena_5150_3_low3": 60, "amp1_helena_5150_3_middle3": 55, "amp1_helena_5150_3_high3": 65, "amp1_helena_5150_3_presence3": 60, "amp1_helena_5150_3_volume3": 30, "amp1_position": 32, "amp1_lowcut": 75, "gate_on": 1, "gate": -50, "doubler_on": 1, "doubler": 14, "output": 2.5 } },
+        { "name": "Cyclone of Ghosts", "genre": "Morty Freeman, Corrode in Peace, 1990", "board": "amps",
+          "amps": [{ "amp": "marechal_800_2203", "cab": "v30_4x12" }],
+          "values": { "amp1_marechal_800_2203_gain": 95, "amp1_marechal_800_2203_master": 50, "amp1_marechal_800_2203_bass": 45, "amp1_marechal_800_2203_middle": 70, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 45, "amp1_position": 40, "amp1_lowcut": 75, "gate_on": 1, "gate": -56, "output": -1 } }
     ]
 }

@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**7 of 52 are built.**
+**8 of 52 are built.**
 
 ## How to read it
 
@@ -49,7 +49,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 31 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | None for the amps | Built |
 | 32 | Strut | Dollarbag Daryl, Crude Show of Force, 1992 | Press | Waits for gear |
 | 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Waits for gear |
-| 34 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | Artist | Can be built now |
+| 34 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | Artist | Built |
 | 35 | Overture of Ruin | Dale Mustang, Countdown to Erosion, 1992 | Community | Waits for gear |
 | 36 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | Press | Can be built with substitutes |
 | 37 | Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | Engineer | Can be built with substitutes |
@@ -134,6 +134,15 @@ Nico Loureto, Fallen Utopia, 2016. Proof: None for the amps.
 - **Settings:** From the list: Grito with Drive 8:30, Tone 1:00, Level 3:30, and the amp with Gain 12:30, Low 1:00, Mid 12:30, High 1:30, Presence 1:00. Volume and microphone are ours.
 - **What differs:** Which amps were on the record is not known. The list names this one and a Laney Ironheart.
 
+### 34. Cyclone of Ghosts
+
+Morty Freeman, Corrode in Peace, 1990. Proof: Artist.
+
+- **On the record:** Jackson Kelly → various Marshalls → Crate 4x12. No effects.
+- **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with Pre-Amp nearly full, [4x12 V30](cabs/v30_4x12.md). No pedals, as the player says.
+- **Settings:** Ours.
+- **What differs:** The player names several Marshalls without their models, and a Crate cabinet.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -166,7 +175,6 @@ What was on the record. Microphones only where somebody names them.
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
 | 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); Parametric EQ (Aphex EQF-2, Furman PQ); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
-| 34 | Cyclone of Ghosts | Jackson Kelly → various Marshalls → Crate 4x12. No effects. |  | Nothing for sure |
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
 | 36 | Done With Weeping | Les Paul Custom (EMG) → Boss SD-1 → Boss CH-1, in stereo → two Marshall JCM800 2203 with 6550 tubes → 4x12 G12T-75. |  | Boss SD-1; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); 4x12 Celestion G12T-75 (Marshall 1960) |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
