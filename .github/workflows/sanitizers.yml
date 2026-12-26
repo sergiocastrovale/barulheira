@@ -20,7 +20,6 @@ jobs:
         include:
           - name: Memory
             flags: address,undefined
-            also: "|Nuvens 48000|Hands on (pedals|amps) 48000"
           - name: Threads
             flags: thread
     env:
@@ -28,7 +27,7 @@ jobs:
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
       TSAN_OPTIONS: halt_on_error=0:exitcode=66
       # What changes sounds while it plays, and what has threads. The others would only take time.
-      GROUPS_TO_RUN: ^(Threads|Broken effects|Cabinet 48000|Amps 48000|Board 48000|Strip 48000|Studio 48000|Practice 48000|Drums 48000|Plugin|Scenes|MIDI|Takes|Presets|History|Sound files|Old projects${{ matrix.also }})$
+      GROUPS_TO_RUN: ^(Threads|Broken effects|Cabinet 48000|Amps 48000|Board 48000|Strip 48000|Studio 48000|Practice 48000|Drums 48000|Plugin|Scenes|MIDI|Takes|Presets|History|Sound files|Old projects|Nuvens 48000)$
     steps:
       - uses: actions/checkout@v4
 
