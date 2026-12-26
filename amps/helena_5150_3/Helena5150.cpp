@@ -59,7 +59,8 @@ AmpType Helena5150::type()
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture } },
                           at::knobSize };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Helena5150> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Helena5150> (state, slotAndID); },
+             "TIGHT MODERN HIGH GAIN, 100 W" };
 }
 
 dsp::Helena5150Circuit::Controls Helena5150::getControls() const

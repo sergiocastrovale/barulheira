@@ -19,7 +19,8 @@ PedalType Careta::type()
                  p.choice  ("version", "Transistors", { "Silicon", "Germanium" }, 0);
                  p.choice  ("source",  "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Careta> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Careta> (state); },
+             "SIXTIES FUZZ" };
 }
 
 CaretaCircuit::Controls Careta::getControls() const

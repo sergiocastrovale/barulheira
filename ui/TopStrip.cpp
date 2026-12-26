@@ -468,7 +468,8 @@ void TopStrip::resized()
     for (auto* dial : { &output, &doubler })
         dial->setBounds (area.removeFromRight (dialWidth));
 
-    presetBar.setBounds (getLocalBounds().withSizeKeepingCentre (460, area.getHeight()));
+    // In the middle, and wider if the window is: long names of presets need it.
+    presetBar.setBounds (getLocalBounds().withSizeKeepingCentre (juce::jlimit (460, 760, getWidth() - 720), area.getHeight()));
 }
 
 void TopStrip::paint (juce::Graphics& g)

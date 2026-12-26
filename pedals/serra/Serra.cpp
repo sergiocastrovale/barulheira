@@ -19,7 +19,8 @@ PedalType Serra::type()
                  p.percent ("high",  "Color Mix High", 50.0f);
                  p.percent ("dist",  "Distortion",     50.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Serra> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Serra> (state); },
+             "CHAINSAW DISTORTION" };
 }
 
 PedalLayout Serra::createLayout()

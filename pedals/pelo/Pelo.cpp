@@ -25,7 +25,8 @@ PedalType Pelo::type()
                  p.onOff    ("high_q",  "Mids High Q", false);
                  p.onOff    ("mids_on", "Mids On",     false);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Pelo> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Pelo> (state); },
+             "RUSSIAN-STYLE FUZZ" };
 }
 
 void Pelo::prepareEffect()

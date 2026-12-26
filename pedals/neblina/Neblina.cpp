@@ -23,7 +23,8 @@ PedalType Neblina::type()
                  p.choice  ("verb",     "Verb",      { "Plate", "Room", "Spring" }, 0);
                  p.choice  ("mod",      "Mod",       { "Off", "Light", "Deep" }, 1);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Neblina> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Neblina> (state); },
+             "PLATE + ROOM + SPRING REVERB" };
 }
 
 Reverb::Settings Neblina::settings() const

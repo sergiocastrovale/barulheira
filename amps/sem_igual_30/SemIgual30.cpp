@@ -45,7 +45,8 @@ AmpType SemIgual30::type()
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<SemIgual30> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<SemIgual30> (state, slotAndID); },
+             "BOUTIQUE CHIME, 30 W" };
 }
 
 dsp::SemIgual30Circuit::Controls SemIgual30::getControls() const

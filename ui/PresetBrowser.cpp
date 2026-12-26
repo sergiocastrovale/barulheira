@@ -238,13 +238,13 @@ void PresetBrowser::mouseDown (const juce::MouseEvent& e)
 //==============================================================================
 void PresetBrowser::resized()
 {
-    panel = getLocalBounds().withTrimmedTop (6).withSizeKeepingCentre (700, juce::jmin (560, getHeight() - 12)).withY (6);
+    panel = getLocalBounds().withTrimmedTop (6).withSizeKeepingCentre (juce::jlimit (700, 1100, getWidth() * 6 / 10), juce::jmin (juce::jmax (560, getHeight() - 138), getHeight() - 12)).withY (6);
 
     auto area = panel.reduced (14);
     search.setBounds (area.removeFromTop (36));
     area.removeFromTop (12);
 
-    auto left = area.removeFromLeft (180);
+    auto left = area.removeFromLeft (juce::jlimit (180, 260, panel.getWidth() / 4));
     auto buttons = area.removeFromBottom (28);
     left.removeFromBottom (38);
     area.removeFromBottom (10);

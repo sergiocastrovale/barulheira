@@ -46,7 +46,8 @@ AmpType Laranja120::type()
                                         { "input", at::highArea, at::highPicture, Kind::button, { { "input", Circuit::Input::high } }, at::highReach } } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Laranja120> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Laranja120> (state, slotAndID); },
+             "THICK, FUZZY AND WARM, 120 W" };
 }
 
 dsp::Laranja120Circuit::Controls Laranja120::getControls() const

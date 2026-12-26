@@ -11,9 +11,10 @@ constexpr int margin = 20, nameHeight = 40, controlsHeight = 104, listHeight = 3
 // The page of the amps: tabs, list, amp, and the row with Level and Pan, which keeps away from the chain below it.
 constexpr int tabsHeight = 40, tabWidth = 220, ampListHeight = 30, aboveHeight = ampListHeight + 14, dialHeight = 78, belowHeight = dialHeight + 24;
 constexpr double slideMs = 280.0;
-constexpr int cabWidth = 700;                               // of the column of a single cabinet
+constexpr int cabWidth = 700, widestCab = 980;              // of the column of a single cabinet
 constexpr float ampWidth = 928.0f, ampHeight = 320.0f;       // of the box, at most
-constexpr float cabHeight = 296.0f;                         // of the box
+constexpr float cabHeight = 296.0f, tallestCab = 400.0f;    // of the box
+constexpr int cabRoom = 66, micsHeight = 346;               // what stays free around it, and the height of the controls beside it
 constexpr int cabListWidth = 256, cabArrowSize = 32, micRowHeight = 42, cutsWidth = 124;
 
 const CabPicture& pictureOf (CabType::Picture p)
@@ -475,11 +476,12 @@ void RigView::refresh()
 /** On the page of the cabinets. */
 juce::Rectangle<int> RigView::column (int slot) const
 {
-    const auto page = getLocalBounds().reduced (margin, 0);
+    // Two of them stay close enough to be seen as a pair.
+    const auto page = getLocalBounds().withSizeKeepingCentre (juce::jmin (getWidth() - 2 * margin, 2 * widestCab), getHeight());
     const auto half = [&page, slot] (int width) { return slot == 0 ? page.withWidth (width) : page.withLeft (page.getRight() - width); };
     const auto both = isLoaded (0) && isLoaded (1);
 
-    return both ? half (page.getWidth() / 2) : isLoaded (slot) ? page.withSizeKeepingCentre (cabWidth, page.getHeight()) : juce::Rectangle<int>();
+    return both ? half (page.getWidth() / 2) : isLoaded (slot) ? page.withSizeKeepingCentre (juce::jlimit (cabWidth, widestCab, page.getWidth() * 6 / 10), page.getHeight()) : juce::Rectangle<int>();
 }
 
 juce::Rectangle<float> RigView::pictureBounds (int slot) const
@@ -498,12 +500,12 @@ juce::Rectangle<float> RigView::pictureBounds (int slot) const
 
     // The names of files need the width, and there is no microphone.
     if (hasFile (slot))
-        return area.withTrimmedLeft (10.0f).withTrimmedRight ((float) cutsWidth).withSizeKeepingCentre (area.getWidth() - (float) cutsWidth - 10.0f, cabHeight + 36.0f);
+        return area.withTrimmedLeft (10.0f).withTrimmedRight ((float) cutsWidth).withSizeKeepingCentre (area.getWidth() - (float) cutsWidth - 10.0f, area.getHeight() - (float) cabRoom + 36.0f);
 
     area = area.removeFromLeft (area.getWidth() * 0.5f);
     const auto* cab = findCabType (choiceOf (slot).cab);
     const auto& box = pictureOf (cab != nullptr ? cab->picture : CabType::Picture::fourByTwelve).box;
-    const auto scale = juce::jmin (cabHeight / box.getHeight(), (area.getWidth() - 14.0f) / box.getWidth());
+    const auto scale = juce::jmin (juce::jlimit (cabHeight, tallestCab, area.getHeight() - (float) cabRoom) / box.getHeight(), (area.getWidth() - 14.0f) / box.getWidth());
     return (box.withZeroOrigin() * scale).withCentre (area.getCentre());
 }
 
@@ -523,7 +525,9 @@ void RigView::arrange()
 
     for (auto* arrow : { &previous, &next })
     {
-        const auto x = arrow == &previous ? margin : getWidth() - margin - ArrowButton::size;
+        // At the sides of the window, but not far from the amp.
+        const auto reach = juce::jmin (getWidth() / 2 - margin, (int) ampWidth / 2 + 106), middle = getWidth() / 2;
+        const auto x = arrow == &previous ? middle - reach : middle + reach - ArrowButton::size;
         arrow->setBounds (x, ampRow.getCentreY() - ArrowButton::size / 2, ArrowButton::size, ArrowButton::size);
         arrow->setVisible (onAmps);
     }
@@ -576,6 +580,7 @@ void RigView::arrange()
         const auto right = [] (juce::Rectangle<int> row) { return row.withTrimmedLeft (row.getWidth() / 2); };
 
         auto controls = area.withTrimmedTop (nameHeight + 2).withTrimmedBottom (controlsHeight).withTrimmedLeft (area.getWidth() / 2).reduced (24, 0);
+        controls.removeFromTop (juce::jmax (0, (controls.getHeight() - micsHeight) / 2));
         slot.blend.setBounds (controls.removeFromTop (micRowHeight));
         slot.blend.setVisible (hasMics);
         controls.removeFromTop (8);
@@ -608,14 +613,13 @@ void RigView::arrange()
 
 void RigView::resized()
 {
-    backdrop = makeBackdrop (getWidth(), getHeight());
     arrange();
 }
 
 //==============================================================================
 void RigView::paint (juce::Graphics& g)
 {
-    g.drawImage (backdrop, getLocalBounds().toFloat());
+    drawBackdrop (g, backdrop, getLocalBounds());
 
     if (section == Section::amps)
         paintAmpPage (g);

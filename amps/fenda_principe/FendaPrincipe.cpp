@@ -37,7 +37,8 @@ AmpType FendaPrincipe::type()
                           juce::ImageCache::getFromMemory (FendaPrincipeAssets::switches_png, FendaPrincipeAssets::switches_pngSize),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaPrincipe> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaPrincipe> (state, slotAndID); },
+             "SMALL CLEAN AMP, 12 W" };
 }
 
 dsp::FendaPrincipeCircuit::Controls FendaPrincipe::getControls() const

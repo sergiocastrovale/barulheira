@@ -27,7 +27,8 @@ PedalType Aperto::type()
                  p.decibels ("mid",      "Mid",              -12.0f, 12.0f, 0.0f);
                  p.decibels ("treble",   "Treble",           -12.0f, 12.0f, 0.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Aperto> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Aperto> (state); },
+             "STACKED COMPRESSOR + CLEAN BOOST" };
 }
 
 std::array<float, dsp::ToneStack::numBands> Aperto::toneSettings() const

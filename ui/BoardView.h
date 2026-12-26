@@ -23,7 +23,7 @@ public:
 
     /** Moves the row by one pedal: -1 shows the one before, 1 the one after. */
     void step (int direction);
-    /** Scrolls to a pedal, in the middle if possible. */
+    /** Scrolls to a pedal, in the middle if possible. One that is not there yet: as soon as it is. */
     void show (const juce::String& pedalID);
 
     /** The arrows at the sides. Each is visible while there are more pedals on its side. */
@@ -61,6 +61,7 @@ private:
     juce::Image backdrop;
     std::vector<Item> items;                // in board order
     std::unique_ptr<juce::Button> left, right;
+    juce::String awaited;                       // a pedal to scroll to when it comes
     float scroll = 0.0f, grabbed = 0.0f;        // grabbed: where the row stood when the mouse took it
 };
 }

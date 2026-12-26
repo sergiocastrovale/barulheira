@@ -22,7 +22,8 @@ PedalType Bruto::type()
                  p.percent ("gain",     "Gain",     50.0f);
                  p.percent ("trim",     "Trim",     50.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Bruto> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Bruto> (state); },
+             "HIGH-GAIN DISTORTION" };
 }
 
 BrutoCircuit::Controls Bruto::getControls() const

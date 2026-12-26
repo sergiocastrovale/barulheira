@@ -147,6 +147,7 @@ set(sources
     studio/SoundFiles.cpp
     studio/Studio.cpp
     studio/Takes.cpp
+    ui/AddPanel.cpp
     ui/BoardView.cpp
     ui/BottomBar.cpp
     ui/ChainBar.cpp

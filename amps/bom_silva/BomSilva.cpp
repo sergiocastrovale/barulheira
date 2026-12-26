@@ -52,7 +52,8 @@ AmpType BomSilva::type()
                             { "lead", at::lead_lightArea, at::lead_lightPicture, Kind::light }, { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<BomSilva> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<BomSilva> (state, slotAndID); },
+             "CLEAN + SINGING LEAD, 80 W" };
 }
 
 dsp::BomSilvaCircuit::Controls BomSilva::getControls() const

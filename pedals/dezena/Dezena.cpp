@@ -33,7 +33,8 @@ PedalType Dezena::type()
                  p.decibels ("hz16000", "16 kHz", -range, range, 0.0f);
                  p.decibels ("gain",    "Gain",   -range, range, 0.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Dezena> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Dezena> (state); },
+             "TEN BAND EQUALIZER" };
 }
 
 DezenaCircuit::Controls Dezena::getControls() const

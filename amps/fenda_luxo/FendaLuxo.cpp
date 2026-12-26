@@ -49,7 +49,8 @@ AmpType FendaLuxo::type()
                             { "input", at::vibrato2Area, at::vibrato2Picture, Kind::button, { { "input", Circuit::vibrato2 } }, at::vibrato2Reach } },
                           at::knobSize };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaLuxo> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaLuxo> (state, slotAndID); },
+             "SWEET CLEAN WITH REVERB, 22 W" };
 }
 
 dsp::FendaLuxoCircuit::Controls FendaLuxo::getControls() const

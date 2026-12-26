@@ -29,7 +29,8 @@ PedalType Orbita::type()
                  p.choice  ("level",      "Output Level",      { "H", "M", "L" }, 0);
                  p.choice  ("sync",       "Sync",              { "Off", "On" }, 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Orbita> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Orbita> (state); },
+             "TAPE ECHO + SPRING REVERB" };
 }
 
 OrbitaCircuit::Controls Orbita::getControls() const

@@ -44,7 +44,8 @@ AmpType AmparoB15::type()
                                         { "input", at::instrumentArea, at::instrumentPicture, Kind::button, { { "input", Circuit::Input::instrument } }, at::instrumentReach } } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<AmparoB15> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<AmparoB15> (state, slotAndID); },
+             "WARM ROUND STUDIO BASS, 25 W" };
 }
 
 dsp::AmparoB15Circuit::Controls AmparoB15::getControls() const

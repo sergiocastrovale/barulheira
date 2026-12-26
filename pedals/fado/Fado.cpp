@@ -18,7 +18,8 @@ PedalType Fado::type()
                  p.percent ("tone",  "Tone",  50.0f);
                  p.percent ("gain",  "Gain",  45.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Fado> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Fado> (state); },
+             "FET OVERDRIVE" };
 }
 
 FadoCircuit::Controls Fado::getControls() const

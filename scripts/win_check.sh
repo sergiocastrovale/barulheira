@@ -51,7 +51,7 @@ run_reaper() {
     cat "$check/reaper.txt" "$check/window.txt"
     grep -q "^done" "$check/reaper.txt"
     grep -q "^$plugin\.vst3" "$list" || die "REAPER did not scan $plugin again"
-    (cd "$check" && "$tests" --compare in.wav new.wav && "$tests" --compare in.wav reopened.wav feitio,neblina,saudade,espiral,turbina,amps,enxame,dezena,pelo,bruto,ferrugem,fado,quimera,crista,abismo,aperto pelo_on=1 pelo_sustain=80 fado_on=1 crista_on=1 crista_clipping=1 saudade_on=1 neblina_on=1 neblina_mod=0)
+    (cd "$check" && "$tests" --compare in.wav new.wav amps && "$tests" --compare in.wav reopened.wav feitio,neblina,saudade,espiral,turbina,amps,enxame,dezena,pelo,bruto,ferrugem,fado,quimera,crista,abismo,aperto pelo_on=1 pelo_sustain=80 fado_on=1 crista_on=1 crista_clipping=1 saudade_on=1 neblina_on=1 neblina_mod=0)
 }
 
 run_pluginval & validator=$!

@@ -46,7 +46,8 @@ AmpType Solnado100::type()
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } },
                           at::knobSize };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Solnado100> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Solnado100> (state, slotAndID); },
+             "SATURATED LEAD, 100 W" };
 }
 
 dsp::Solnado100Circuit::Controls Solnado100::getControls() const

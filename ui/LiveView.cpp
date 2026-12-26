@@ -8,10 +8,7 @@ namespace
 {
 constexpr double inTuneCents = 2.0;
 
-// The window from top to bottom
-const juce::Rectangle<int> folderArea { 300, 36, 580, 40 }, nameArea { 190, 92, 800, 140 }, tunerArea { 190, 240, 800, 110 },
-                           sceneArea { 84, 366, 1012, 64 }, tileArea { 84, 446, 1012, 246 }, bottomArea { 84, 710, 1012, 68 };
-constexpr int meterWidth = 26, meterTop = 108, meterBottom = 688, sideMargin = 28;
+constexpr int meterWidth = 26, meterTop = 108, sideMargin = 28, sides = 84;
 constexpr float gap = 12.0f;
 
 float widthOf (const juce::Font& font, const juce::String& text)    { return juce::GlyphArrangement::getStringWidth (font, text); }
@@ -193,7 +190,7 @@ void LiveView::placeTiles()
     for (int rows = 1; rows <= juce::jmin (4, count); ++rows)
     {
         const auto across = (count + rows - 1) / rows;
-        const juce::Point<float> size { juce::jmin (440.0f, (area.getWidth() - gap * (float) (across - 1)) / (float) across),
+        const juce::Point<float> size { juce::jmin (560.0f, (area.getWidth() - gap * (float) (across - 1)) / (float) across),
                                         juce::jmin (200.0f, (area.getHeight() - gap * (float) (rows - 1)) / (float) rows) };
 
         // A name needs more width than height.
@@ -255,10 +252,22 @@ void LiveView::refresh()
 
 void LiveView::resized()
 {
-    previous.setBounds (juce::Rectangle<int> (84, 96, 90, 132));
-    next.setBounds (previous.getBounds().withX (getWidth() - 84 - 90));
-    inputMeter.setBounds (sideMargin, meterTop, meterWidth, meterBottom - meterTop);
-    outputMeter.setBounds (getWidth() - sideMargin - meterWidth, meterTop, meterWidth, meterBottom - meterTop);
+    // From top to bottom. What the height leaves makes the name and the tiles larger.
+    const auto spare = juce::jmax (0, getHeight() - 798), forName = juce::jmin (60, spare / 4);
+    const auto all = getLocalBounds();
+    const auto row = [&all] (int top, int height, int width) { return all.withSizeKeepingCentre (width, height).withY (top); };
+    folderArea = row (36, 40, getWidth() - 600);
+    nameArea = row (92, 140 + forName, getWidth() - 380);
+    tunerArea = row (nameArea.getBottom() + 8, 110, juce::jmin (1200, getWidth() - 380));
+    sceneArea = row (tunerArea.getBottom() + 16, 64, getWidth() - 2 * sides);
+    bottomArea = row (getHeight() - 88, 68, getWidth() - 2 * sides);
+    tileArea = sceneArea.withTop (sceneArea.getBottom() + 16).withBottom (bottomArea.getY() - 18);
+
+    previous.setBounds (juce::Rectangle<int> (90, 132).withCentre ({ sides + 45, nameArea.getCentreY() }));
+    next.setBounds (previous.getBounds().withX (getWidth() - sides - 90));
+    const auto meterHeight = getHeight() - 110 - meterTop;
+    inputMeter.setBounds (sideMargin, meterTop, meterWidth, meterHeight);
+    outputMeter.setBounds (getWidth() - sideMargin - meterWidth, meterTop, meterWidth, meterHeight);
 
     const auto height = 56, width = TempoBar::widthFor (height, plugin.isApp());
     tempo.setBounds (bottomArea.withSizeKeepingCentre (width, height));
@@ -277,7 +286,7 @@ void LiveView::paint (juce::Graphics& g)
     // While it counts, nothing is more important.
     const auto large = beatsLeft > 0 ? juce::String (beatsLeft) : shown.preset;
     g.setColour (beatsLeft > 0 ? colour::accent : colour::text);
-    g.setFont (fitted (large, (float) nameArea.getWidth(), 138.0f, 40.0f));
+    g.setFont (fitted (large, (float) nameArea.getWidth(), (float) nameArea.getHeight() - 2.0f, 40.0f));
     g.drawText (large, nameArea, juce::Justification::centred, true);
 
     paintTuner (g, tunerArea.toFloat());

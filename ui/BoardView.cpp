@@ -61,9 +61,14 @@ void BoardView::reveal (int index)
 
 void BoardView::show (const juce::String& pedalID)
 {
+    awaited = pedalID;
+
     for (size_t i = 0; i < items.size(); ++i)
         if (items[i].view->getPedalID() == pedalID)
+        {
+            awaited.clear();
             scroll = juce::jlimit (0.0f, maximumScroll(), slotX ((int) i) + 0.5f * (items[i].width() - (float) getWidth()));
+        }
 
     arrange (false);
 }
@@ -127,6 +132,9 @@ void BoardView::update()
     if (hadItems && added.size() == 1)
         reveal (added.front());
 
+    if (awaited.isNotEmpty())
+        show (std::exchange (awaited, {}));
+
     arrange (! hadItems);
     repaint();
 }
@@ -173,8 +181,6 @@ void BoardView::arrange (bool atOnce)
 
 void BoardView::resized()
 {
-    backdrop = makeBackdrop (getWidth(), getHeight());
-
     const auto size = ArrowButton::size;
     left->setBounds  (6, getHeight() / 2 - size / 2, size, size);
     right->setBounds (getWidth() - 6 - size, getHeight() / 2 - size / 2, size, size);
@@ -185,7 +191,7 @@ void BoardView::resized()
 
 void BoardView::paint (juce::Graphics& g)
 {
-    g.drawImage (backdrop, getLocalBounds().toFloat());
+    drawBackdrop (g, backdrop, getLocalBounds());
 
     if (items.empty())
     {

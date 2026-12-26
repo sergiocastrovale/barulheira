@@ -51,7 +51,8 @@ AmpType FritoBE100::type()
                             { "c45", at::c45Area, at::c45Picture }, { "saturation", at::saturationArea, at::saturationPicture } },
                           at::knobSize };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FritoBE100> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FritoBE100> (state, slotAndID); },
+             "MODDED BRITISH HIGH GAIN, 100 W" };
 }
 
 dsp::FritoBE100Circuit::Controls FritoBE100::getControls() const

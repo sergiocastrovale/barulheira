@@ -46,7 +46,8 @@ AmpType Altivo103::type()
                                         { "input", at::bothArea, at::bothPicture, Kind::button, { { "input", Circuit::Input::both } }, at::bothReach } } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Altivo103> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Altivo103> (state, slotAndID); },
+             "LOUD, FIRM AND CLEAN, 100 W" };
 }
 
 dsp::Altivo103Circuit::Controls Altivo103::getControls() const

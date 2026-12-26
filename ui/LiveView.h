@@ -70,6 +70,7 @@ private:
     MeterView inputMeter, outputMeter;
     std::vector<std::unique_ptr<Tile>> tiles;
     Name shown;
+    juce::Rectangle<int> folderArea, nameArea, tunerArea, sceneArea, tileArea, bottomArea;
     juce::String recorded, drumPart;                            // time of the recording that is being made, what the drummer plays
     bool silent = false;                                        // for tuning
     int beatsLeft = 0;                                          // beats until it starts

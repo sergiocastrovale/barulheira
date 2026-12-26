@@ -9,7 +9,7 @@ namespace
 {
 namespace property
 {
-const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, tunerReference { "tunerReference" }, live { "live" },
+const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, windowWidth { "windowWidth" }, windowHeight { "windowHeight" }, tunerReference { "tunerReference" }, live { "live" },
                        tempo { "tempo" }, beatsPerBar { "beatsPerBar" }, metronomeLevel { "metronomeLevel" }, studio { "studio" }, scenes { "scenes" }, echoes { "echoesRingOn" };
 }
 
@@ -600,8 +600,27 @@ juce::AudioProcessorEditor* Plugin::createEditor()
     return new Editor (*this);
 }
 
-float Plugin::getUiScale() const                    { return (float) params.state.getProperty (property::uiScale, 1.0f); }
-void Plugin::setUiScale (float scale)               { params.state.setProperty (property::uiScale, scale, nullptr); }
+
+std::optional<juce::Point<int>> Plugin::getWindowSize() const
+{
+    const auto& state = params.state;
+
+    if (state.hasProperty (property::windowWidth) && state.hasProperty (property::windowHeight))
+        return juce::Point<int> (state[property::windowWidth], state[property::windowHeight]);
+
+    // Up to version 1.2 the window had one shape, and only its scale was saved.
+    if (state.hasProperty (property::uiScale))
+        return (juce::Point<float> (1180.0f, 798.0f) * (float) state[property::uiScale]).roundToInt();
+
+    return {};
+}
+
+void Plugin::setWindowSize (juce::Point<int> size)
+{
+    params.state.setProperty (property::windowWidth, size.x, nullptr);
+    params.state.setProperty (property::windowHeight, size.y, nullptr);
+}
+
 bool Plugin::isLive() const                         { return params.state.getProperty (property::live, false); }
 void Plugin::setLive (bool live)                    { params.state.setProperty (property::live, live, nullptr); }
 double Plugin::getTunerReference() const            { return juce::jlimit (430.0, 450.0, (double) params.state.getProperty (property::tunerReference, 440.0)); }

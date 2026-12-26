@@ -47,7 +47,8 @@ AmpType Feiticeiro002::type()
                             { "microphone", at::microphoneArea, at::microphonePicture }, { "mid", at::midArea, at::midPicture },
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Feiticeiro002> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Feiticeiro002> (state, slotAndID); },
+             "BIG TOUCH-SENSITIVE CLEAN, 100 W" };
 }
 
 dsp::Feiticeiro002Circuit::Controls Feiticeiro002::getControls() const

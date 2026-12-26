@@ -59,7 +59,8 @@ AmpType AmparoSVT::type()
                                         { "input", at::bothArea, at::bothPicture, Kind::button, { { "input", Circuit::Input::both } }, at::bothReach } } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<AmparoSVT> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<AmparoSVT> (state, slotAndID); },
+             "HUGE CLEAN BASS WITH BITE, 300 W" };
 }
 
 dsp::AmparoSVTCircuit::Controls AmparoSVT::getControls() const

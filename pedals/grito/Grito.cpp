@@ -18,7 +18,8 @@ PedalType Grito::type()
                  p.percent ("tone",  "Tone",      50.0f);
                  p.percent ("level", "Level",     47.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Grito> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Grito> (state); },
+             "MID-HUMP OVERDRIVE" };
 }
 
 PedalLayout Grito::createLayout()

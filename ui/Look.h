@@ -12,6 +12,8 @@ const juce::Colour floor  { 0xff1a1b1e }, strip { 0xff202125 }, raised { 0xff2b2
 
 /** What pedals and amps stand on: a pool of light in the middle of the dark. */
 juce::Image makeBackdrop (int width, int height);
+/** Fills an area with it. Makes a new one only if the size has changed. */
+void drawBackdrop (juce::Graphics&, juce::Image& backdrop, juce::Rectangle<int> area);
 
 /** Fonts and flat controls. Everything photographic is in Controls.h. */
 class Look : public juce::LookAndFeel_V4
@@ -29,6 +31,7 @@ public:
     juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 50 ? 30.0f : height > 34 ? 21.0f : 15.0f); }
     void drawPopupMenuSectionHeader (juce::Graphics&, const juce::Rectangle<int>&, const juce::String&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool highlighted, bool down) override;
+    juce::Rectangle<int> getTooltipBounds (const juce::String&, juce::Point<int> position, juce::Rectangle<int> parentArea) override;
     void drawTooltip (juce::Graphics&, const juce::String&, int width, int height) override;
 };
 }

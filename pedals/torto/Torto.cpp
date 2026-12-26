@@ -18,7 +18,8 @@ PedalType Torto::type()
                  p.percent ("attack", "Attack",          80.0f);
                  p.choice  ("source", "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Torto> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Torto> (state); },
+             "HIGH-GAIN SIXTIES FUZZ" };
 }
 
 TortoCircuit::Controls Torto::getControls() const

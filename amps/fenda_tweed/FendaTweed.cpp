@@ -42,7 +42,8 @@ AmpType FendaTweed::type()
                                         { "input", at::bothArea, at::bothPicture, Kind::button, { { "input", Circuit::Input::both } }, at::bothReach } } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaTweed> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaTweed> (state, slotAndID); },
+             "SMALL TWEED GROWL, 15 W" };
 }
 
 dsp::FendaTweedCircuit::Controls FendaTweed::getControls() const

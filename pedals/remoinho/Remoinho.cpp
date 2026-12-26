@@ -20,7 +20,8 @@ PedalType Remoinho::type()
                  p.percent ("speed",     "Speed",     50.0f);
                  p.choice  ("source",    "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 3);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Remoinho> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Remoinho> (state); },
+             "PHOTOCELL PHASER + VIBRATO" };
 }
 
 RemoinhoCircuit::Controls Remoinho::getControls() const

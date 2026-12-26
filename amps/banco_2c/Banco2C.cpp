@@ -58,7 +58,8 @@ AmpType Banco2C::type()
                             { "lead_bright", at::lead_brightArea, at::lead_brightPicture }, { "equalizer", at::equalizerArea, at::equalizerPicture },
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Banco2C> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Banco2C> (state, slotAndID); },
+             "LEAD AMP WITH GRAPHIC EQ, 100 W" };
 }
 
 dsp::Banco2CCircuit::Controls Banco2C::getControls() const

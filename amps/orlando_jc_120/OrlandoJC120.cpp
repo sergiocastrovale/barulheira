@@ -59,7 +59,8 @@ AmpType OrlandoJC120::type()
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<OrlandoJC120> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<OrlandoJC120> (state, slotAndID); },
+             "STEREO CLEAN WITH CHORUS, 2 X 60 W" };
 }
 
 dsp::OrlandoJC120Circuit::Controls OrlandoJC120::getControls() const

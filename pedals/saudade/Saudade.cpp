@@ -21,7 +21,8 @@ PedalType Saudade::type()
                  p.onOff   ("mod",      "Modulation", false);
                  p.onOff   ("sync",     "Sync",       false);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Saudade> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Saudade> (state); },
+             "ANALOG ECHO + CHORUS" };
 }
 
 double Saudade::delayInTime() const

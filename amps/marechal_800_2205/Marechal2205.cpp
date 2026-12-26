@@ -45,7 +45,8 @@ AmpType Marechal2205::type()
                             { "boost", at::boostArea, at::boostPicture },
                             { "boost", at::channelArea, at::channelPicture, PedalLayout::Painted::Kind::light } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Marechal2205> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Marechal2205> (state, slotAndID); },
+             "TWO-CHANNEL ROCK, 50 W" };
 }
 
 dsp::Marechal2205Circuit::Controls Marechal2205::getControls() const

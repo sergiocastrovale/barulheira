@@ -39,7 +39,8 @@ AmpType FendaVibrante::type()
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "bright", at::brightArea, at::brightPicture } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaVibrante> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaVibrante> (state, slotAndID); },
+             "BLUES CLEAN WITH TREMOLO, 40 W" };
 }
 
 dsp::FendaVibranteCircuit::Controls FendaVibrante::getControls() const

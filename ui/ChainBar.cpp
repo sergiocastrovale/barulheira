@@ -12,7 +12,29 @@ constexpr float ampIconWidth = 50.0f, ampIconHeight = 42.0f;    // lower than a 
 constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
 constexpr float buttonSize = 18.0f;                     // the eye and the x
-constexpr float smallestPitch = 46.0f;                  // still wide enough for the names
+constexpr float endSpace = 22.0f;                       // from the end of the cable to the first icon, at least
+constexpr float normalGap = 32.0f, nameGap = 8.0f;      // between icons, and between their names
+constexpr float smallestScale = 0.7f;
+constexpr float cellPadding = 7.0f;                     // beside the name of an amp
+
+juce::Font nameFont (float scale)                       { return Look::label (juce::jmax (12.0f, 14.0f * scale)); }
+
+/** The name of an amp in two lines that are as short as possible. */
+juce::StringArray linesOf (const juce::String& name, const juce::Font& font)
+{
+    const auto widthOf = [&font] (const juce::String& text) { return juce::GlyphArrangement::getStringWidth (font, text); };
+    juce::StringArray best { name };
+    auto width = widthOf (name);
+
+    for (int i = name.indexOfChar (' '); i >= 0; i = name.indexOfChar (i + 1, ' '))
+        if (const auto wide = juce::jmax (widthOf (name.substring (0, i)), widthOf (name.substring (i + 1))); wide < width)
+        {
+            best = { name.substring (0, i), name.substring (i + 1) };
+            width = wide;
+        }
+
+    return best;
+}
 
 /** Which slot an ID stands for, or -1. */
 int slotOf (const juce::String& id)
@@ -131,7 +153,7 @@ void ChainBar::update()
         }
     }
 
-    scrollTo (scroll);
+    fit();
 
     for (size_t i = 0; i < icons.size(); ++i)
         if (icons[i].id == added)
@@ -156,16 +178,83 @@ void ChainBar::refresh()
         repaint();
 }
 
-/** The icons move closer together when there are many. The last one is the "+". */
-float ChainBar::pitch() const
+//==============================================================================
+float ChainBar::room() const
 {
-    // The icons and the + share the cable evenly.
-    return juce::jlimit (smallestPitch, 110.0f, ((float) getWidth() - 2.0f * firstCable) / (float) (icons.size() + 1));
+    return (float) getWidth() - 2.0f * (firstCable + endSpace);
 }
 
 float ChainBar::overflow() const
 {
-    return juce::jmax (0.0f, pitch() * (float) (icons.size() + 1) - ((float) getWidth() - 2.0f * firstCable));
+    return juce::jmax (0.0f, boxes.back().getEnd() - room());
+}
+
+float ChainBar::origin() const
+{
+    return overflow() > 0.0f ? firstCable + endSpace - scroll : 0.5f * ((float) getWidth() - boxes.back().getEnd());
+}
+
+void ChainBar::fit()
+{
+    for (scale = 1.0f;; scale = juce::jmax (smallestScale, scale - 0.05f))
+    {
+        const auto font = nameFont (scale);
+        const auto widthOf = [&font] (const juce::String& text) { return juce::GlyphArrangement::getStringWidth (font, text); };
+        std::array<float, 2> beyond {};         // how far the two widest names reach out on each side of their icons
+
+        for (auto& icon : icons)
+        {
+            if (icon.isAmp())
+            {
+                icon.nameWidth = 0.0f;
+                for (const auto& line : linesOf (icon.name, font))
+                    icon.nameWidth = juce::jmax (icon.nameWidth, widthOf (line));
+
+                icon.width = juce::jmax (ampIconWidth * scale, icon.nameWidth) + 2.0f * cellPadding;
+                continue;
+            }
+
+            const auto box = icon.layout.body();
+            icon.nameWidth = widthOf (icon.name);
+            icon.width = scale * iconHeight * box.getWidth() / box.getHeight();
+
+            if (const auto more = 0.5f * (icon.nameWidth - icon.width); more > beyond[0])
+                beyond = { more, beyond[0] };
+            else
+                beyond[1] = juce::jmax (beyond[1], more);
+        }
+
+        // The same space everywhere, and enough for any two names beside each other.
+        gap = juce::jmax (normalGap * scale, beyond[0] + beyond[1] + nameGap);
+        place();
+
+        if (boxes.back().getEnd() <= room() || scale <= smallestScale)
+            break;
+    }
+
+    scrollTo (scroll);
+}
+
+void ChainBar::place()
+{
+    boxes.clear();
+    auto x = 0.0f;
+
+    for (size_t i = 0; i < icons.size(); ++i)
+    {
+        x += i > 0 ? gapBetween (icons[i - 1], icons[i]) : 0.0f;
+        boxes.push_back ({ x, x + icons[i].width });
+        x += icons[i].width;
+    }
+
+    x += icons.empty() ? 0.0f : gap;
+    boxes.push_back ({ x, x + plusSize });
+}
+
+void ChainBar::resized()
+{
+    fit();
+    repaint();
 }
 
 void ChainBar::scrollTo (float wanted)
@@ -176,8 +265,9 @@ void ChainBar::scrollTo (float wanted)
 
 void ChainBar::reveal (int index)
 {
-    const auto centre = centreOf ((float) index), nearest = firstCable + 0.5f * pitch();
-    scrollTo (scroll + centre - juce::jlimit (nearest, (float) getWidth() - nearest, centre));
+    const auto box = boxOf (index);
+    const auto first = firstCable + endSpace, last = (float) getWidth() - first;
+    scrollTo (box.getStart() < first ? scroll + box.getStart() - first : box.getEnd() > last ? scroll + box.getEnd() - last : scroll);
 }
 
 /** Over IN or OUT, which nobody needs while the row goes on there. */
@@ -188,12 +278,6 @@ juce::Rectangle<float> ChainBar::arrowBounds (int direction) const
 
     const auto x = 0.5f * firstCable + 4.0f;
     return juce::Rectangle<float> (28.0f, 40.0f).withCentre ({ direction < 0 ? x : (float) getWidth() - x, 0.5f * (float) getHeight() - 8.0f });
-}
-
-/** Middle of an icon. Between two whole numbers: of a group. */
-float ChainBar::centreOf (float index) const
-{
-    return 0.5f * (float) getWidth() + pitch() * (index - 0.5f * (float) icons.size()) + 0.5f * overflow() - scroll;
 }
 
 juce::Rectangle<float> ChainBar::iconBounds (int index) const
@@ -207,12 +291,18 @@ juce::Rectangle<float> ChainBar::iconBounds (int index) const
         const auto& icon = icons[(size_t) index];
         const auto box = icon.layout.body();
         const auto height = icon.isAmp() ? ampIconHeight : iconHeight;
-        size = juce::Rectangle<float> (height * box.getWidth() / box.getHeight(), height) * iconScale();
-        size = size * juce::jmin (1.0f, (pitch() - 10.0f) / size.getWidth());       // a wide one is lower instead
+        size = juce::Rectangle<float> (height * box.getWidth() / box.getHeight(), height) * scale;
         middle -= 0.5f * (iconHeight - height);
     }
 
-    return size.withCentre ({ centreOf ((float) index), middle });
+    const auto box = boxOf (index);
+    return size.withCentre ({ 0.5f * (box.getStart() + box.getEnd()), middle });
+}
+
+juce::Rectangle<float> ChainBar::nameBounds (int index) const
+{
+    const auto icon = iconBounds (index);
+    return juce::Rectangle<float> (icons[(size_t) index].nameWidth + 4.0f, 0.0f).withCentre ({ icon.getCentreX(), 0.0f }).withTop (icon.getBottom() + 2.0f).withBottom (0.5f * (float) getHeight() + 39.0f);
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
@@ -231,13 +321,20 @@ juce::Rectangle<float> ChainBar::showBounds (int index) const
 
 juce::Rectangle<float> ChainBar::frameBounds() const
 {
-    juce::Rectangle<float> all;
-    for (size_t i = 0; i < icons.size(); ++i)
-        if (icons[i].isAmp())
-            all = all.isEmpty() ? iconBounds ((int) i) : all.getUnion (iconBounds ((int) i));
+    juce::Range<float> all;
+    auto top = 0.0f;
 
-    // The names are inside, and as wide as their icons are apart.
-    return all.isEmpty() ? all : all.expanded (juce::jmax (4.0f, 0.5f * (pitch() - ampIconWidth * iconScale()) - 1.0f), 6.0f).withBottom (0.5f * (float) getHeight() + 41.0f);
+    for (int i = 0; i < (int) icons.size(); ++i)
+    {
+        if (! icons[(size_t) i].isAmp())
+            continue;
+
+        all = all.isEmpty() ? boxOf (i) : all.getUnionWith (boxOf (i));
+        top = iconBounds (i).getY() - 6.0f;
+    }
+
+    // The names are inside.
+    return all.isEmpty() ? juce::Rectangle<float>() : juce::Rectangle<float>::leftTopRightBottom (all.getStart(), top, all.getEnd(), 0.5f * (float) getHeight() + 41.0f);
 }
 
 ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
@@ -273,11 +370,13 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     const auto paintName = [&]
     {
         g.setColour (icon.on ? colour::text : colour::dim);
-        g.setFont (Look::label (juce::jmax (12.0f, 14.0f * iconScale())));
-        // On one line, below the lowest of them.
-        const auto foot = icon.isAmp() ? area.getBottom() : 0.5f * (float) getHeight() - 8.0f + 0.5f * iconHeight * iconScale();
-        const auto below = juce::Rectangle<float> (pitch() - 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (foot + 2.0f).withBottom (0.5f * (float) getHeight() + 39.0f);
-        g.drawFittedText (icon.name, below.toNearestInt(), juce::Justification::centred, icon.isAmp() ? 2 : 1, 1.0f);
+        const auto font = nameFont (scale);
+        g.setFont (font);
+        const auto lines = icon.isAmp() ? linesOf (icon.name, font) : juce::StringArray (icon.name);
+        const auto below = juce::Rectangle<float> (icon.nameWidth + 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (area.getBottom() + 2.0f).withBottom (0.5f * (float) getHeight() + 39.0f);
+        auto text = below.withSizeKeepingCentre (below.getWidth(), 15.0f * (float) lines.size());
+        for (const auto& line : lines)
+            g.drawText (line, text.removeFromTop (15.0f), juce::Justification::centred, false);
     };
 
     const auto paintColour = icon.on ? icon.colour : icon.colour.withMultipliedSaturation (0.35f).darker (0.55f);
@@ -303,7 +402,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
 
     g.setColour (juce::Colours::black.withAlpha (0.75f));
     for (const auto& knob : icon.layout.knobs)
-        dot (at (knob.centre), 7.5f * iconScale());
+        dot (at (knob.centre), 7.5f * scale);
 
     for (const auto& fader : icon.layout.faders)
     {
@@ -314,7 +413,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
 
     g.setColour (juce::Colours::lightgrey.withAlpha (icon.on ? 0.95f : 0.5f));
     for (const auto& footswitch : icon.layout.footswitches)
-        dot (at (footswitch.centre), 7.0f * iconScale());
+        dot (at (footswitch.centre), 7.0f * scale);
 
     paintName();
 
@@ -346,7 +445,7 @@ void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<fl
 
     const auto isFirst = icon.id == AmpRig::slotID (0);
     g.setColour (icon.on ? colour::text : colour::dim);
-    g.setFont (Look::label (16.0f * iconScale()));
+    g.setFont (Look::label (16.0f * scale));
     const auto side = plugin.getAmps().getSide (isFirst ? 0 : 1);
     g.drawText (side < 0 ? "L" : side > 0 ? "R" : isFirst ? "1" : "2", cab, juce::Justification::centred);
 }
@@ -358,7 +457,7 @@ void ChainBar::paint (juce::Graphics& g)
     g.fillRect (0, 0, getWidth(), 1);
 
     const auto count = (int) icons.size();
-    const auto middle = iconBounds (0).getCentreY();
+    const auto middle = iconBounds (count).getCentreY();
 
     // The cable, from input to output.
     const auto start = firstCable, end = (float) getWidth() - firstCable;
@@ -491,7 +590,7 @@ void ChainBar::mouseDown (const juce::MouseEvent& e)
 {
     for (const auto direction : { -1, 1 })
         if (arrowBounds (direction).contains (e.position))
-            scrollTo (scroll + (float) direction * 5.0f * pitch());
+            scrollTo (scroll + (float) direction * 0.4f * room());
 
     mouseMove (e);
     pressed = hitAt (e.position);
@@ -514,10 +613,11 @@ void ChainBar::mouseDrag (const juce::MouseEvent& e)
             return;
 
         moving = icons[(size_t) pressed.index].place;
-        const auto isHeld = [this] (const Icon& icon) { return icon.place == moving; };
-        const auto first = (float) (std::find_if (icons.begin(), icons.end(), isHeld) - icons.begin());
-        const auto count = (float) std::count_if (icons.begin(), icons.end(), isHeld);
-        grip = centreOf (first + 0.5f * (count - 1.0f)) - (float) e.getMouseDownX();
+        juce::Range<float> held;
+        for (int i = 0; i < (int) icons.size(); ++i)
+            if (icons[(size_t) i].place == moving)
+                held = held.isEmpty() ? boxOf (i) : held.getUnionWith (boxOf (i));
+        grip = 0.5f * (held.getStart() + held.getEnd()) - (float) e.getMouseDownX();
     }
 
     // At an edge the row moves on, for as long as the mouse stays there.
@@ -538,26 +638,33 @@ void ChainBar::moveTo (float centre)
     for (auto& icon : icons)
         (icon.place == moving ? held : others).push_back (std::move (icon));
 
-    icons.resize (held.size() + others.size());         // centreOf() asks how many there are
+    auto width = 0.0f;
+    for (const auto& icon : held)
+        width += icon.width;
+
     size_t best = 0;
     auto closest = std::numeric_limits<float>::max();
+    auto start = origin();                              // where the next of the others would stand
 
     // Every gap that does not split a group.
     for (size_t i = 0; i <= others.size(); ++i)
     {
-        if (i > 0 && i < others.size() && others[i].place == others[i - 1].place)
-            continue;
+        const auto splits = i > 0 && i < others.size() && others[i].place == others[i - 1].place;
 
-        if (const auto distance = centre - centreOf ((float) i + 0.5f * (float) (held.size() - 1)); std::abs (distance) < closest)
+        if (const auto distance = centre - (start + 0.5f * width); ! splits && std::abs (distance) < closest)
         {
             closest = std::abs (distance);
             shift = distance;
             best = i;
         }
+
+        if (i < others.size())
+            start += others[i].width + (i + 1 < others.size() ? gapBetween (others[i], others[i + 1]) : gap);
     }
 
     others.insert (others.begin() + (std::ptrdiff_t) best, std::make_move_iterator (held.begin()), std::make_move_iterator (held.end()));
     icons = std::move (others);
+    place();
     repaint();
 }
 
@@ -586,7 +693,12 @@ void ChainBar::mouseUp (const juce::MouseEvent& e)
         return;
 
     if (was.index == (int) icons.size())
-        return showAddMenu();
+    {
+        if (onAdd)
+            onAdd();
+
+        return;
+    }
 
     const auto id = icons[(size_t) was.index].id;
 
@@ -610,44 +722,5 @@ void ChainBar::addPedal (const juce::String& id)
     added = id;
     turn (*plugin.params.getParameter (id + "_on"), 1.0f);
     plugin.setBoard (Board::withPedal (plugin.getBoard().getOrder(), id));
-}
-
-void ChainBar::showAddMenu()
-{
-    juce::PopupMenu menu;
-    menu.setLookAndFeel (&getLookAndFeel());
-    const auto order = plugin.getBoard().getOrder();
-
-    for (const auto& type : pedalTypes())
-    {
-        if (order.contains (type.id))
-            continue;
-
-        menu.addItem (type.name, [this, id = type.id] { addPedal (id); });
-    }
-
-    if (menu.getNumItems() > 0)
-        menu.addSeparator();
-
-    for (int slot = 0; slot < AmpRig::slots; ++slot)
-    {
-        if (plugin.getAmps().get()[(size_t) slot].amp.isNotEmpty())
-            continue;
-
-        // Which one it is can be chosen on its page.
-        menu.addItem ("Amp", [this, slot]
-        {
-            plugin.setAmp (slot, ampTypes().front().id);
-            if (onShow)
-                onShow (AmpRig::slotID (slot));
-        });
-        break;
-    }
-
-    if (menu.getNumItems() == 0)
-        menu.addItem ("Everything is already there", false, false, nullptr);
-
-    const auto spot = localAreaToGlobal (iconBounds ((int) icons.size()).toNearestInt());
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withTargetScreenArea (spot).withDeletionCheck (*this));
 }
 }

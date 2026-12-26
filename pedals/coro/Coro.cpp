@@ -17,7 +17,8 @@ PedalType Coro::type()
                  p.percent ("rate",  "Rate",  30.0f);
                  p.percent ("depth", "Depth", 60.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Coro> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Coro> (state); },
+             "ANALOG CHORUS" };
 }
 
 PedalLayout Coro::createLayout()

@@ -29,7 +29,8 @@ PedalType Microbio::type()
                  p.choice  ("version",   "Version",         { "Guitar", "Bass" }, 0);
                  p.choice  ("source",    "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Microbio> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Microbio> (state); },
+             "GUITAR SYNTHESIZER" };
 }
 
 MicrobioCircuit::Controls Microbio::getControls() const

@@ -22,7 +22,8 @@ PedalType Campainha::type()
                  p.choice  ("null",       "Carrier Null",    { "Exact", "A Little Off" }, 0);
                  p.choice  ("source",     "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Campainha> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Campainha> (state); },
+             "RING MODULATOR" };
 }
 
 CampainhaCircuit::Controls Campainha::getControls() const

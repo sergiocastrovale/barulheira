@@ -18,7 +18,8 @@ PedalType Abismo::type()
                  p.percent ("direct", "Direct",   65.0f);
                  p.percent ("oct1",   "Octave 1", 75.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Abismo> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Abismo> (state); },
+             "ONE + TWO OCTAVES DOWN" };
 }
 
 PedalLayout Abismo::createLayout()

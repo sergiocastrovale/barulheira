@@ -22,7 +22,8 @@ PedalType Alicerce::type()
                  p.percent ("level",    "Level",    50.0f);
                  p.choice  ("phantom",  "Power",    { "9 V", "Phantom" }, 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Alicerce> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Alicerce> (state); },
+             "BASS PREAMP + CABINET" };
 }
 
 AlicerceCircuit::Controls Alicerce::getControls() const

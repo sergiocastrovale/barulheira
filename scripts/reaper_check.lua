@@ -33,6 +33,19 @@ local function encode(data)
   return table.concat(out)
 end
 
+-- Replaces text in the state. Two lengths stand before it: that of the whole state, 8 bytes before JUCE's mark, and that
+-- of the text, right after the mark.
+local function replace(state, before, after)
+  local mark, place = state:find("VC2!", 1, true), state:find(before, 1, true)
+  if not mark or mark < 9 or not place then return state, false end
+  local more = #after - #before
+  state = state:sub(1, place - 1) .. after .. state:sub(place + #before)
+  for _, at in ipairs({ mark - 8, mark + 4 }) do
+    state = state:sub(1, at - 1) .. string.pack("<I4", string.unpack("<I4", state, at) + more) .. state:sub(at + 4)
+  end
+  return state, true
+end
+
 local function render(name)
   -- 32-bit float WAV, whole project, master mix.
   reaper.GetSetProjectInfo_String(0, "RENDER_FORMAT", "ZXZhdyAAAA==", true)
@@ -81,11 +94,11 @@ local function main()
 
   if not render("new") then return say("FAIL nothing was rendered") end
 
-  -- Swap the pedals inside the saved state. Both orders have the same length, so nothing else moves.
+  -- Put pedals on the board, inside the saved state. A new project has only the amp.
   local _, chunk = reaper.TrackFX_GetNamedConfigParm(track, fx, "vst_chunk")
-  local before, after = 'board="aperto,abismo,crista,quimera,fado,ferrugem,bruto,pelo,dezena,enxame,amps,turbina,espiral,saudade,neblina,feitio"', 'board="feitio,neblina,saudade,espiral,turbina,amps,enxame,dezena,pelo,bruto,ferrugem,fado,quimera,crista,abismo,aperto"'
-  local state, swapped = decode(chunk):gsub(before, after)
-  if swapped ~= 1 then return say("FAIL no board in the saved state") end
+  local after = 'board="feitio,neblina,saudade,espiral,turbina,amps,enxame,dezena,pelo,bruto,ferrugem,fado,quimera,crista,abismo,aperto"'
+  local state, swapped = replace(decode(chunk), 'board="amps"', after)
+  if not swapped then return say("FAIL no board in the saved state") end
   reaper.TrackFX_SetNamedConfigParm(track, fx, "vst_chunk", encode(state))
   if not (setByName(track, fx, "Pelo On", 1) and setByName(track, fx, "Pelo Sustain", 0.8)
           and setByName(track, fx, "Fado On", 1) and setByName(track, fx, "Crista On", 1)

@@ -3,48 +3,48 @@
 namespace barulheira
 {
 Editor::Editor (Plugin& p)
-    : AudioProcessorEditor (p), strip (p), sections (p), board (p), rig (p), chain (p), bottom (p), tuner (p), browser (p),
+    : AudioProcessorEditor (p), strip (p), sections (p), board (p), rig (p), chain (p), bottom (p), tuner (p), add (p), browser (p),
       studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), midi (p), prompt (p), plugin (p)
 {
     setOpaque (true);
 
-    content.setSize (baseWidth, baseHeight);
     addAndMakeVisible (content);
 
     for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &board, &chain, &bottom })
         content.addAndMakeVisible (part);
 
     content.addChildComponent (rig);
-    content.addChildComponent (tuner);
-    content.addChildComponent (browser);
     if (studio != nullptr)
         content.addChildComponent (*studio);
+    content.addChildComponent (tuner);
+    content.addChildComponent (browser);
+    content.addChildComponent (add);
     content.addChildComponent (live);
     content.addAndMakeVisible (liveSwitch);     // above both views
     content.addChildComponent (midi);
     content.addChildComponent (prompt);
 
-    auto area = content.getLocalBounds();
-    live.setBounds (area);
-    liveSwitch.setBounds (TopStrip::leftPart + 3, 6, 46, stripHeight - 12);
-    strip.setBounds (area.removeFromTop (stripHeight));
-    browser.setBounds (area);
-    midi.setBounds (area);
-    prompt.setBounds (content.getLocalBounds().withSizeKeepingCentre (660, 60).withY (stripHeight + 14));
-    sections.setBounds (area.removeFromTop (sectionsHeight));
-    bottom.setBounds (area.removeFromBottom (bottomHeight));
-    chain.setBounds (area.removeFromBottom (chainHeight));
-    board.setBounds (area);
-    rig.setBounds (area);
-    tuner.setBounds (area);
-    if (studio != nullptr)
-        studio->setBounds (area);
-
+    tooltips.setOpaque (false);                 // it has round corners
     setLookAndFeel (&look);     // after adding the parts, which only then hear about it
 
     sections.onChange = [this] (Section wanted) { setSection (wanted); };
     liveSwitch.onClick = [this] { setLive (liveSwitch.getToggleState()); };
     chain.onShow = [this] (const juce::String& id) { show (id); };
+    chain.onAdd = [this] { setAddOpen (! add.isVisible()); };
+    add.onPedal = [this] (const juce::String& id)
+    {
+        chain.addPedal (id);
+        show (id);
+    };
+    add.onAmp = [this] (const juce::String& id)
+    {
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
+            if (plugin.getAmps().get()[(size_t) slot].amp.isEmpty())
+            {
+                plugin.setAmp (slot, id);
+                return show (AmpRig::slotID (slot));
+            }
+    };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
     strip.presetBar.onBrowse = [this] { setBrowserOpen (! browser.isVisible()); };
@@ -64,14 +64,23 @@ Editor::Editor (Plugin& p)
     plugin.history.letGo();
     setWantsKeyboardFocus (juce::JUCEApplicationBase::isStandaloneApp());
 
-    setResizable (true, true);
-    getConstrainer()->setFixedAspectRatio ((double) baseWidth / baseHeight);
-    setResizeLimits (juce::roundToInt (baseWidth * minScale), juce::roundToInt (baseHeight * minScale),
-                     juce::roundToInt (baseWidth * maxScale), juce::roundToInt (baseHeight * maxScale));
+    setResizable (true, ! p.isApp());           // the window of the app has the corner, in the row below this
+    setResizeLimits (juce::roundToInt (baseWidth * minScale), juce::roundToInt (baseHeight * minScale), largestWidth, largestHeight);
 
-    const auto scale = juce::jlimit (minScale, maxScale, p.getUiScale());
+    auto size = p.getWindowSize().value_or (juce::Point<int> (baseWidth, baseHeight));
+
+    // A project may come from a computer with a larger screen. The host needs some room for its own title and buttons.
+    if (p.wrapperType == juce::AudioProcessor::wrapperType_VST3)
+    {
+        juce::Point<int> room;
+        for (const auto& display : juce::Desktop::getInstance().getDisplays().displays)
+            room = { juce::jmax (room.x, juce::roundToInt (display.userBounds.getWidth()) - 20), juce::jmax (room.y, juce::roundToInt (display.userBounds.getHeight()) - 80) };
+        if (room.x > 0 && room.y > 0)
+            size = { juce::jmin (size.x, room.x), juce::jmin (size.y, room.y) };
+    }
+
     ready = true;
-    setSize (juce::roundToInt (baseWidth * scale), juce::roundToInt (baseHeight * scale));
+    setSize (juce::jlimit (juce::roundToInt (baseWidth * minScale), largestWidth, size.x), juce::jlimit (juce::roundToInt (baseHeight * minScale), largestHeight, size.y));
     resized();  // setResizeLimits() may have chosen this very size already, and then setSize() does nothing
 
     changeListenerCallback (nullptr);
@@ -97,26 +106,68 @@ void Editor::resized()
     if (! ready)
         return;
 
-    const auto scale = (float) getWidth() / (float) baseWidth;
+    // As large as it fits. What is left then belongs to the content.
+    const auto scale = juce::jlimit (minScale, maxScale, juce::jmin ((float) getWidth() / (float) baseWidth, (float) getHeight() / (float) baseHeight));
+    const auto cover = [scale] (int size) { return (int) std::ceil ((float) size / scale - 0.01f); };
     content.setTransform (juce::AffineTransform::scale (scale));
-    plugin.setUiScale (scale);
+    content.setSize (cover (getWidth()), cover (getHeight()));
+    arrange();
+    plugin.setWindowSize ({ getWidth(), getHeight() });
+}
+
+void Editor::arrange()
+{
+    auto area = content.getLocalBounds();
+    live.setBounds (area);
+    liveSwitch.setBounds (TopStrip::leftPart + 3, 6, 46, stripHeight - 12);
+    strip.setBounds (area.removeFromTop (stripHeight));
+    browser.setBounds (area);
+    midi.setBounds (area);
+    prompt.setBounds (content.getLocalBounds().withSizeKeepingCentre (660, 60).withY (stripHeight + 14));
+    add.setBounds (area.withTrimmedBottom (bottomHeight + chainHeight).removeFromRight (AddPanel::width));
+    sections.setBounds (area.removeFromTop (sectionsHeight));
+    bottom.setBounds (area.removeFromBottom (bottomHeight));
+    chain.setBounds (area.removeFromBottom (chainHeight));
+    for (auto* page : std::initializer_list<juce::Component*> { &board, &rig, &tuner, studio.get() })
+        if (page != nullptr)
+            page->setBounds (area);
 }
 
 void Editor::setTunerOpen (bool open)
 {
+    if (open)
+        setAddOpen (false);
+
     tuner.setOpen (open);
     bottom.refresh (open);
 }
 
 void Editor::setBrowserOpen (bool open)
 {
+    if (open)
+        setAddOpen (false);
+
     browser.setOpen (open);
+}
+
+void Editor::setAddOpen (bool open)
+{
+    if (open)
+    {
+        setTunerOpen (false);
+        setBrowserOpen (false);
+    }
+
+    add.setOpen (open);
 }
 
 void Editor::setMidiOpen (bool open)
 {
     if (open)
+    {
         setBrowserOpen (false);
+        setAddOpen (false);
+    }
 
     midi.setOpen (open);
 }
@@ -153,6 +204,12 @@ bool Editor::keyPressed (const juce::KeyPress& key)
         return true;
     }
 
+    if (key.isKeyCode (juce::KeyPress::escapeKey) && add.isVisible())
+    {
+        setAddOpen (false);
+        return true;
+    }
+
     if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo && ! isPlay && ! isScene))
         return false;
 
@@ -174,6 +231,7 @@ void Editor::setLive (bool wanted)
     {
         setTunerOpen (false);
         setBrowserOpen (false);
+        setAddOpen (false);
     }
 
     liveSwitch.setToggleState (wanted, juce::dontSendNotification);
@@ -190,6 +248,7 @@ void Editor::setSection (Section wanted)
     if (tuner.isVisible())
         setTunerOpen (false);
 
+    setAddOpen (false);
     section = wanted;
     sections.setSection (section);
     if (section == Section::amps || section == Section::cabs)
@@ -229,6 +288,7 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
     chain.update();
     strip.presetBar.update();
     browser.update();
+    add.update();
 
     if (plugin.isLive() != live.isVisible())
         setLive (plugin.isLive());

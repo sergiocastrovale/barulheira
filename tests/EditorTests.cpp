@@ -91,6 +91,12 @@ void runTimers (int milliseconds)
         juce::Timer::callPendingTimersSynchronously();
 }
 
+/** A window of the usual shape. */
+void setScale (barulheira::Plugin& plugin, float scale)
+{
+    plugin.setWindowSize ((juce::Point<float> ((float) Editor::baseWidth, (float) Editor::baseHeight) * scale).roundToInt());
+}
+
 //==============================================================================
 void layout()
 {
@@ -99,12 +105,12 @@ void layout()
 
     for (const auto scale : { 0.5f, 0.75f, 1.0f, 1.5f })
     {
-        plugin.setUiScale (scale);
+        setScale (plugin, scale);
         Editor editor (plugin);
         const auto where = " at " + juce::String (juce::roundToInt (scale * 100.0f)) + "%";
         checkNear (editor.getWidth(), Editor::baseWidth * scale, 1.0, "window width" + where);
         checkNear (editor.getHeight(), Editor::baseHeight * scale, 1.0, "window height" + where);
-        checkNear (plugin.getUiScale(), scale, 0.01, "opening the window keeps its size" + where);
+        check (plugin.getWindowSize() == juce::Point<int> (editor.getWidth(), editor.getHeight()), "opening the window keeps its size" + where);
 
         const auto pedals = pedalsOf (editor);
         check (pedals.size() == barulheira::pedalTypes().size(), "every pedal is shown" + where);
@@ -349,24 +355,9 @@ void chainWithEverything()
     check (left > 66.0f && left < 100.0f, "the row starts beside IN");
     check (editor.chain.overflow() > 0.0f || (right > 66.0f && right < 100.0f), "and ends beside OUT, if everything fits");
 
-    for (int i = 0; i < count; ++i)
-        check (editor.chain.iconBounds (i + 1).getX() - editor.chain.iconBounds (i).getRight() > 9.0f, "icons have room");
-
-    // The name of a pedal has one line, that of an amp two.
-    const auto nameWidth = [] (const juce::String& name) { return juce::GlyphArrangement::getStringWidth (barulheira::Look::label (12.0f), name); };
-    juce::StringArray names;
-    for (const auto& type : barulheira::pedalTypes())
-        names.add (type.name);
-    for (const auto& type : barulheira::ampTypes())
-    {
-        if (nameWidth (type.name) < editor.chain.pitch() - 3.0f)
-            continue;
-
-        names.add (type.name.upToLastOccurrenceOf (" ", false, false));
-        names.add (type.name.fromLastOccurrenceOf (" ", false, false));
-    }
-    for (const auto& name : names)
-        check (nameWidth (name) < editor.chain.pitch() - 3.0f, "the name " + name + " fits under its icon");
+    // Every name has room of its own, below its icon.
+    for (int i = 0; i + 1 < count; ++i)
+        check (editor.chain.nameBounds (i).getRight() <= editor.chain.nameBounds (i + 1).getX() + 0.01f, "names do not touch, " + juce::String (i));
 
     check (editor.bottom.getY() == editor.chain.getBottom() && editor.bottom.getBottom() == Editor::baseHeight, "the bottom bar is below the row");
 
@@ -384,6 +375,50 @@ void chainWithEverything()
     check (stepped > before - editor.chain.overflow() && plugin.getBoard().getOrder().size() + 1 == count, "the arrow goes back a little and switches nothing");
     editor.chain.reveal (0);
     check (juce::approximatelyEqual (editor.chain.iconBounds (0).getX(), before), "and back at the start");
+}
+
+/** The same space between all of them, however wide they are. The amps count as one, with their frame. */
+void chainSpacing()
+{
+    barulheira::Plugin plugin (noPresets());
+    std::map<juce::String, float> gapOf;
+
+    for (const auto& [name, board] : { std::pair { "two slim ones", juce::StringArray { "turbina", "birra" } }, { "slim and wide", { "turbina", "pelo", "birra", "remoinho", "fado" } },
+                                       { "with amps", { "aperto", "turbina", "amps", "neblina", "birra" } }, { "all", barulheira::Board::withAmps (barulheira::Board::everyPedal()) } })
+    {
+        plugin.setAmps ({});
+        setPedals (plugin, board);
+        if (board.contains ("amps"))
+            for (int slot = 0; slot < AmpRig::slots; ++slot)
+                plugin.setAmp (slot, slot == 0 ? "marechal_800_2203" : "voz_30");
+        plugin.setBoard (board);
+        plugin.dispatchPendingMessages();
+
+        for (const auto width : { Editor::baseWidth, 2200, Editor::largestWidth })
+        {
+            Editor editor (plugin);
+            editor.setSize (width, 900);
+            const auto& chain = editor.chain;
+            const auto where = " in a row with " + juce::String (name) + " at " + juce::String (width);
+            const auto frame = chain.frameBounds();
+            const auto count = plugin.getBoard().getOrder().size() + (frame.isEmpty() ? 0 : 1);     // of icons
+            std::vector<juce::Rectangle<float>> boxes;
+            for (int i = 0; i <= count; ++i)
+            {
+                const auto icon = chain.iconBounds (i);
+                if (! frame.contains (icon.getCentre()))
+                    boxes.push_back (icon);
+                else if (boxes.empty() || boxes.back() != frame)
+                    boxes.push_back (frame);
+            }
+
+            for (size_t i = 1; i < boxes.size(); ++i)
+                checkNear (boxes[i].getX() - boxes[i - 1].getRight(), chain.getGap(), 0.01, "space " + juce::String ((int) i) + where);
+            check (chain.getGap() > 20.0f && chain.getGap() < 42.0f, "which is small: " + juce::String (chain.getGap()) + where);
+            if (width == Editor::largestWidth)
+                check (chain.overflow() <= 0.0f, "a large window has room for all" + where);
+        }
+    }
 }
 
 /** With fewer icons nothing scrolls. */
@@ -484,6 +519,219 @@ void leverSwitch()
     }
 
     check (lever->getTextFromValue (2.0).trim() == "Silicon", "the lever tells its position by name");
+}
+
+/** Every shape of the window is filled, and nothing covers anything. */
+void windowShapes()
+{
+    using barulheira::Section;
+    AppRig rig ({}, 48000.0, 512, {});
+    auto& plugin = rig.plugin;
+    plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
+    plugin.setAmp (0, "voz_30");
+    plugin.setAmp (1, "fenda_dupla");
+    plugin.dispatchPendingMessages();
+    Editor editor (plugin);
+    editor.setVisible (true);           // or nothing is found at a place
+    auto height = 0.0f;
+
+    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 1920, 1080 }, { 2560, 1440 }, { Editor::largestWidth, 1348 }, { Editor::largestWidth, Editor::largestHeight }, { Editor::largestWidth, 700 }, { 590, 1440 }, { 590, 399 } })
+    {
+        editor.setSize (w, h);
+        const auto where = " at " + juce::String (w) + " x " + juce::String (h);
+        const auto onScreen = [&editor] (juce::Component& c) { return editor.getLocalArea (&c, c.getLocalBounds()); };
+        const auto reaches = [] (int a, int b) { return std::abs (a - b) <= 2; };
+        check (plugin.getWindowSize() == juce::Point<int> (w, h), "the project knows its size" + where);
+
+        for (auto* row : std::initializer_list<juce::Component*> { &editor.strip, &editor.sections, &editor.board, &editor.chain, &editor.bottom })
+            check (reaches (onScreen (*row).getX(), 0) && reaches (onScreen (*row).getRight(), w), "a row has the whole width" + where);
+        check (reaches (onScreen (editor.bottom).getBottom(), h) && reaches (onScreen (editor.board).getBottom(), onScreen (editor.chain).getY()), "and all together the whole height" + where);
+
+        editor.setSection (Section::pedals);
+        editor.board.finishMoving();
+        const auto pedal = editor.getLocalArea (pedalsOf (editor).front(), pedalsOf (editor).front()->body()).getHeight();
+        height = juce::jmax (height, pedal);
+        check (pedal <= 1.51f * 28.0f / 36.0f * 534.0f, "pedals get no larger than one and a half times" + where);
+
+        const auto apart = [&] (juce::Component& page, const juce::String& name)
+        {
+            for (auto* a : page.getChildren())
+            {
+                if (! a->isVisible() || a->getComponentID() == "stage")
+                    continue;
+                check (page.getLocalBounds().contains (a->getBounds()), a->getTitle() + a->getName() + " is on the page " + name + where);
+                for (auto* b : page.getChildren())
+                    check (a == b || ! b->isVisible() || b->getComponentID() == "stage" || ! a->getBounds().intersects (b->getBounds()), a->getTitle() + a->getName() + " and " + b->getTitle() + b->getName() + " are apart " + name + where);
+            }
+        };
+        apart (editor.strip, "above");
+        apart (editor.bottom, "below");
+        editor.setSection (Section::amps);
+        apart (editor.rig, "of the amps");
+        editor.setSection (Section::cabs);
+        apart (editor.rig, "of the cabinets");
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
+            check (editor.rig.getLocalBounds().toFloat().contains (editor.rig.pictureBounds (slot)) && editor.rig.pictureBounds (slot).getBottom() < (float) editor.rig.getList (slot).getY(), "the cabinet has room" + where);
+        editor.setSection (Section::studio);
+        editor.refresh();
+        apart (*editor.studio, "of the Studio");
+        const auto isInFront = [&editor] (juce::Component& c)
+        {
+            auto* hit = editor.getComponentAt (editor.getLocalPoint (&c, c.getLocalBounds().getCentre()));
+            return hit == &c || c.isParentOf (hit);
+        };
+        editor.setBrowserOpen (true);
+        check (isInFront (editor.browser), "the presets open in front of the Studio" + where);
+        editor.setBrowserOpen (false);
+        editor.setTunerOpen (true);
+        check (isInFront (editor.tuner), "and so does the tuner" + where);
+        editor.setTunerOpen (false);
+        editor.setLive (true);
+        apart (editor.live, "for the stage");
+        editor.setLive (false);
+        editor.setBrowserOpen (true);
+        apart (editor.browser, "of the presets");
+        editor.setBrowserOpen (false);
+        editor.setMidiOpen (true);
+        apart (editor.midi, "for MIDI");
+        editor.setMidiOpen (false);
+    }
+
+    checkNear (height, 1.5 * 28.0 / 36.0 * 534.0, 1.0, "in a large window they are that large");
+
+    // Nobody gets a window beyond the limits.
+    plugin.setWindowSize ({ 9000, 20 });
+    Editor other (plugin);
+    check (other.getWidth() == Editor::largestWidth && other.getHeight() == 399, "limits of the size: " + other.getBounds().toString());
+}
+
+/** Everything that can be added, in a list at the side. */
+void addPanel()
+{
+    using barulheira::Section;
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "aperto", "bruto", "pelo", "dezena", "feitio" });
+    plugin.setAmps ({});
+    Editor editor (plugin);
+    editor.setVisible (true);           // or nothing is found at a place
+    auto& panel = editor.add;
+    const auto settle = [&] { runTimers (30); plugin.dispatchPendingMessages(); editor.refresh(); editor.board.finishMoving(); };
+    const auto plus = [&]
+    {
+        const auto last = plugin.getBoard().getOrder().size() + juce::jmax (0, AmpRig::count (plugin.getAmps().get()) - 1);
+        editor.chain.reveal (last);
+        const auto at = editor.chain.iconBounds (last).getCentre();
+        drag (editor.chain, editor.chain, editor.chain, at, at);
+    };
+    const auto find = [&panel] (const juce::String& id) -> barulheira::AddPanel::Item*
+    {
+        for (const auto& item : panel.getItems())
+            if (item->id == id)
+                return item.get();
+        return nullptr;
+    };
+
+    check (! panel.isVisible(), "closed at first");
+    plus();
+    check (panel.isVisible() && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.strip.getBottom(), "the + opens it at the right side");
+    check (panel.getItems().size() == barulheira::pedalTypes().size() - 5 + barulheira::ampTypes().size(), "it has all other pedals, and the amps");
+    check (find ("aperto") == nullptr && find ("fado") != nullptr && find ("fado")->description == "FET OVERDRIVE", "but none that is there already");
+    const auto at = [&editor] (juce::Component& c, juce::Point<int> place) { return editor.getComponentAt (editor.getLocalPoint (&c, place)); };
+    auto* onBoard = at (editor.board, { 100, 100 });
+    check (onBoard == &editor.board || editor.board.isParentOf (onBoard), "the board can still be used");
+    check (panel.isParentOf (at (panel, { 100, 150 })), "and the list is in front of it");
+    plus();
+    check (! panel.isVisible(), "a second click closes it");
+
+    // Pictures come when they can be seen, and the wheel goes further.
+    plus();
+    while (panel.makePictures (3)) {}
+    const auto& first = *panel.getItems().front();
+    const auto& last = *panel.getItems().back();
+    check (first.picture.isValid() && ! last.picture.isValid(), "only what is in view gets a picture");
+    juce::MouseWheelDetails wheel {};
+    wheel.deltaY = -1.0f;
+    auto& view = panel.getViewport();
+    const auto before = editor.board.getArrow (-1).isVisible();
+    view.mouseWheelMove (mouse (view, { 50.0f, 50.0f }, { 50.0f, 50.0f }), wheel);
+    check (view.getViewPositionY() > 50 && editor.board.getArrow (-1).isVisible() == before, "the wheel scrolls the list and not the board");
+    view.setViewPosition (0, 100000);
+    while (panel.makePictures (3)) {}
+    check (last.picture.isValid() && last.getBottom() == view.getViewArea().getBottom(), "down to the last one");
+    for (const auto& item : panel.getItems())
+        check (item->description.isNotEmpty() && item->getWidth() > 300, item->id + " says what it is");
+
+    // A pedal
+    editor.setSection (Section::cabs);
+    check (! panel.isVisible(), "another page closes it");
+    plus();
+    find ("saudade")->onClick();
+    settle();
+    check (! panel.isVisible() && plugin.getBoard().getOrder().contains ("saudade") && editor.board.isVisible(), "a click adds the pedal, closes the list and goes to the pedals");
+    const auto inView = [&editor] (const juce::String& id)
+    {
+        for (auto* pedal : pedalsOf (editor))
+            if (pedal->getPedalID() == id)
+            {
+                const auto box = editor.board.getLocalArea (pedal, pedal->body());
+                return box.getX() >= 0.0f && box.getRight() <= (float) editor.board.getWidth();
+            }
+        return false;
+    };
+    check (inView ("saudade") && ! inView ("aperto"), "and the row scrolls to it");
+    plus();
+    find ("birra")->onClick();
+    settle();
+    check (inView ("birra") && ! inView ("saudade"), "also to the other end");
+
+    // Amps
+    for (const auto* id : { "voz_30", "fenda_dupla" })
+    {
+        plus();
+        find (id)->onClick();
+        settle();
+        check (! panel.isVisible() && editor.rig.isVisible() && editor.rig.getAmp (editor.rig.getShownSlot())->getPedalID().endsWith (id), "an amp opens its page: " + juce::String (id));
+    }
+    plus();
+    check (find ("voz_30") == nullptr && find ("coro") != nullptr, "with two amps there is no room for more");
+    check (editor.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)) && ! panel.isVisible(), "Esc closes it");
+
+    setPedals (plugin, barulheira::Board::withAmps (barulheira::Board::everyPedal()));
+    settle();
+    plus();
+    check (panel.isVisible() && panel.getItems().empty(), "with everything on the board it is empty");
+}
+
+/** What the list says is what the pedal says. */
+void descriptions()
+{
+    for (const auto& type : barulheira::pedalTypes())
+    {
+        const auto panel = juce::JSON::parse (juce::File (TEST_FOLDER).getSiblingFile ("render").getChildFile ("pedals/" + type.id + ".json"));
+        const auto printed = panel["subtitle"].toString();
+        check (type.description.isNotEmpty(), type.id + " has a description");
+        check (printed.isEmpty() || printed == type.description, type.id + " says the same in the list: " + type.description + ", " + printed);
+    }
+
+    for (const auto& type : barulheira::ampTypes())
+        check (type.description.isNotEmpty(), type.id + " has a description");
+}
+
+/** Explanations have space around their text, and stay in the window. */
+void tooltips()
+{
+    barulheira::Look look;
+    const juce::Rectangle<int> window (0, 0, 1180, 798);
+    const auto textWidth = juce::GlyphArrangement::getStringWidth (barulheira::Look::label (18.0f), "Tuner");
+    const auto small = look.getTooltipBounds ("Tuner", { 300, 300 }, window);
+    check ((float) small.getWidth() >= textWidth + 28.0f && small.getHeight() >= 36, "space on all sides: " + small.toString());
+    const auto text = juce::String ("Tunes the guitar up or down by semitones, before the pedals. The tuner still hears your strings as they are. ") + "Adds a delay of about 5 to 25 ms, and none at 0.";
+
+    for (const auto& at : { juce::Point<int> (0, 0), { 1179, 0 }, { 0, 797 }, { 1179, 797 }, { 590, 400 } })
+    {
+        const auto box = look.getTooltipBounds (text, at, window);
+        check (window.contains (box) && ! box.contains (at) && box.getWidth() < 420 && box.getHeight() > 60, "a long one has several lines and does not lie below the mouse: " + box.toString());
+    }
 }
 
 void tunerWindow()
@@ -937,6 +1185,34 @@ void equalizerSliders()
     check (brightest() > dark + 60, "their light goes on with the pedal: " + juce::String (dark) + ", " + juce::String (brightest()));
 }
 
+/** The caps go from left to right, and can be taken wherever they are. */
+void sidewaysSliders()
+{
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "campainha" });
+    Editor editor (plugin);
+    auto* pedal = pedalsOf (editor).front();
+    auto count = 0;
+
+    for (auto* child : pedal->getChildren())
+        if (auto* fader = dynamic_cast<barulheira::Fader*> (child))
+        {
+            ++count;
+            std::vector<juce::Point<int>> caps;
+
+            for (const auto value : { 0.0, 50.0, 100.0 })
+            {
+                fader->setValue (value, juce::sendNotificationSync);
+                caps.push_back (fader->getPosition() + fader->capBounds().getCentre());
+                check (pedal->getComponentAt (caps.back()) == fader, fader->getTitle() + " can be taken at " + juce::String (value) + " %");
+            }
+
+            check (caps[1].x > caps[0].x + 40 && caps[2].x > caps[1].x + 40 && caps[0].y == caps[2].y, fader->getTitle() + " goes from left to right");
+        }
+
+    check (count == 3, "three sliders");
+}
+
 /** The last knob of Nuvens has four jobs, and the button beside the lamps chooses one. */
 void knobWithJobs()
 {
@@ -1272,34 +1548,6 @@ void menusOfAmps()
                 }
             }
         }
-}
-
-/** The caps go from left to right, and can be taken wherever they are. */
-void sidewaysSliders()
-{
-    barulheira::Plugin plugin (noPresets());
-    setPedals (plugin, { "campainha" });
-    Editor editor (plugin);
-    auto* pedal = pedalsOf (editor).front();
-    auto count = 0;
-
-    for (auto* child : pedal->getChildren())
-        if (auto* fader = dynamic_cast<barulheira::Fader*> (child))
-        {
-            ++count;
-            std::vector<juce::Point<int>> caps;
-
-            for (const auto value : { 0.0, 50.0, 100.0 })
-            {
-                fader->setValue (value, juce::sendNotificationSync);
-                caps.push_back (fader->getPosition() + fader->capBounds().getCentre());
-                check (pedal->getComponentAt (caps.back()) == fader, fader->getTitle() + " can be taken at " + juce::String (value) + " %");
-            }
-
-            check (caps[1].x > caps[0].x + 40 && caps[2].x > caps[1].x + 40 && caps[0].y == caps[2].y, fader->getTitle() + " goes from left to right");
-        }
-
-    check (count == 3, "three sliders");
 }
 
 /** The tempo at the right end of the bottom row. */
@@ -2100,6 +2348,11 @@ void editorChecks (double)
     changingTheBoard();
     chainWithEverything();
     chainThatFits();
+    chainSpacing();
+    windowShapes();
+    addPanel();
+    descriptions();
+    tooltips();
     ampsInTheRow();
     ampPages();
     ampFronts();
@@ -2218,7 +2471,7 @@ static bool saveAppScreenshots (const juce::File& folder)
 
     for (const auto scale : { 0.5f, 1.0f, 1.5f })
     {
-        plugin.setUiScale (scale);
+        setScale (plugin, scale);
         Editor editor (plugin);
         editor.setSection (barulheira::Section::studio);
         play (3.0);
@@ -2316,7 +2569,7 @@ static bool saveAppScreenshots (const juce::File& folder)
 int saveBoard (const juce::File& file, const juce::StringArray& pedals)
 {
     barulheira::Plugin plugin (noPresets());
-    plugin.setUiScale (1.0f);
+    setScale (plugin, 1.0f);
     setPedals (plugin, pedals);
     Editor editor (plugin);
     editor.refresh();
@@ -2326,6 +2579,7 @@ int saveBoard (const juce::File& file, const juce::StringArray& pedals)
 int savePictures (const juce::File& docs)
 {
     barulheira::Plugin plugin (noPresets());
+    setScale (plugin, 1.0f);
     auto ok = true;
     const auto save = [&ok] (juce::Component& c, const juce::File& file)
     {
@@ -2373,13 +2627,13 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
 
     for (const auto scale : { 0.5f, 1.0f, 1.5f })
     {
-        plugin.setUiScale (scale);
+        setScale (plugin, scale);
         play();
         Editor editor (plugin);
         ok = ok && savePng (editor, folder.getChildFile ("board_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"));
     }
 
-    plugin.setUiScale (1.0f);
+    setScale (plugin, 1.0f);
     {
         // All pedals, a part at a time.
         barulheira::Plugin every (noPresets());
@@ -2450,7 +2704,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     for (const auto scale : { 0.5f, 1.0f, 1.5f })
     {
         const auto name = [scale] (const char* page) { return juce::String (page) + "_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"; };
-        plugin.setUiScale (scale);
+        setScale (plugin, scale);
         Editor editor (plugin);
         editor.setSection (barulheira::Section::amps);
         ok = ok && savePng (editor, folder.getChildFile (name ("amps")));
@@ -2494,7 +2748,56 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         plugin.params.getParameter ("mono")->setValueNotifyingHost (1.0f);
         plugin.setAmp (1, {});
     }
-    plugin.setUiScale (1.0f);
+    setScale (plugin, 1.0f);
+
+    // Large windows
+    for (const auto& [name, size] : { std::pair { "wide", juce::Point<int> (Editor::largestWidth, 1348) }, { "tall", { 1180, 1300 } }, { "hd", { 1920, 1040 } } })
+    {
+        plugin.setWindowSize (size);
+        plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
+        plugin.setAmp (1, "fenda_dupla");
+        plugin.dispatchPendingMessages();
+        Editor editor (plugin);
+        const auto save = [&] (const char* page) { ok = savePng (editor, folder.getChildFile (juce::String (name) + "_" + page + ".png")) && ok; };
+        save ("board");
+        auto fewer = plugin.getBoard().getOrder();
+        for (const auto* id : { "crista", "turbina", "birra", "careta", "coro", "saudade" })
+            fewer.removeString (id);
+        const auto all = plugin.getBoard().getOrder();
+        plugin.setBoard (fewer);
+        plugin.dispatchPendingMessages();
+        editor.setAddOpen (true);
+        while (editor.add.makePictures (5)) {}
+        save ("add");
+        editor.add.getViewport().setViewPosition (0, 480);
+        while (editor.add.makePictures (5)) {}
+        save ("add_amps");
+        plugin.setBoard (all);
+        plugin.dispatchPendingMessages();
+        editor.setSection (barulheira::Section::amps);
+        save ("amps");
+        editor.setSection (barulheira::Section::cabs);
+        save ("cabs");
+        plugin.setAmp (1, {});
+        plugin.dispatchPendingMessages();
+        save ("cab");
+        editor.setSection (barulheira::Section::studio);
+        editor.refresh();
+        save ("studio");
+        editor.setTunerOpen (true);
+        save ("tuner");
+        editor.setTunerOpen (false);
+        editor.setBrowserOpen (true);
+        save ("presets");
+        editor.setBrowserOpen (false);
+        editor.setMidiOpen (true);
+        save ("midi");
+        editor.setMidiOpen (false);
+        editor.setLive (true);
+        save ("live");
+        editor.setLive (false);
+    }
+    setScale (plugin, 1.0f);
 
     // No pedals, one, and one that is off.
     for (const auto& [name, board, on] : { std::tuple ("board_with_0", juce::StringArray(), true), { "board_with_1", juce::StringArray { "pelo" }, true }, { "board_off", juce::StringArray { "pelo" }, false } })

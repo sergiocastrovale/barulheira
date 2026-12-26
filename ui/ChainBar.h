@@ -15,7 +15,8 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
     an x, which removes it, and an eye, which goes to the real thing. A pedal that is off has no eye, because it
     is nowhere else. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
-    With more icons than fit, the row scrolls: with the mouse wheel, the arrows at its ends, or an icon held at the edge.
+    The space between two icons is the same everywhere, however narrow or wide they are.
+    With more icons than fit, they get smaller, and then the row scrolls: with the mouse wheel, the arrows at its ends, or an icon held at the edge.
 */
 class ChainBar final : public juce::Component,
                        public juce::SettableTooltipClient
@@ -25,6 +26,8 @@ public:
 
     /** Told what the eye of an icon was clicked for. */
     std::function<void (const juce::String& id)> onShow;
+    /** Told that the + was clicked. */
+    std::function<void()> onAdd;
 
     /** Puts a pedal where it usually stands, switched on. */
     void addPedal (const juce::String& id);
@@ -34,6 +37,7 @@ public:
     void refresh();
 
     void paint (juce::Graphics&) override;
+    void resized() override;
     void mouseMove (const juce::MouseEvent&) override;
     void mouseExit (const juce::MouseEvent&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -41,14 +45,16 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
-    /** From the middle of one icon to the next. */
-    float pitch() const;
+    /** Between one icon, or the frame of the amps, and the next. */
+    float getGap() const                                        { return gap; }
     /** How much of the row is out of sight. */
     float overflow() const;
     /** Scrolls until this icon can be seen. index == number of icons: the + button. */
     void reveal (int index);
     /** Of full size. Smaller when many icons leave too little room. */
-    float iconScale() const                                     { return juce::jmin (1.0f, pitch() / 84.0f); }
+    float iconScale() const                                     { return scale; }
+    /** The name below an icon. An amp has two lines. */
+    juce::Rectangle<float> nameBounds (int index) const;
     juce::Rectangle<float> iconBounds (int index) const;        // index == number of icons: the + button
     juce::Rectangle<float> removeBounds (int index) const;
     juce::Rectangle<float> showBounds (int index) const;
@@ -63,6 +69,7 @@ private:
         juce::Colour colour;
         PedalLayout layout;
         bool on = false;
+        float width = 0.0f, nameWidth = 0.0f;   // width: in the row. An amp includes its name, and what the frame leaves free
 
         bool isAmp() const                  { return place == AmpRig::id; }
     };
@@ -80,16 +87,27 @@ private:
     void paintAmp (juce::Graphics&, const Icon&, juce::Rectangle<float>, juce::Colour paint) const;
     void paintButtons (juce::Graphics&, int index) const;
     bool hasEye (int index) const       { return icons[(size_t) index].on || icons[(size_t) index].isAmp(); }
-    void showAddMenu();
+    /** Finds the size of the icons, and the space between them. */
+    void fit();
+    /** Puts the icons side by side in their order. */
+    void place();
+    /** No space between the amps, which have their frame. */
+    float gapBetween (const Icon& a, const Icon& b) const       { return a.place == b.place ? 0.0f : gap; }
+    /** What there is for the icons. */
+    float room() const;
+    /** Where the row starts now, which can be out of sight. */
+    float origin() const;
+    juce::Range<float> boxOf (int index) const                  { return boxes[(size_t) index] + origin(); }
     void moveTo (float centre);
     void scrollTo (float);
     juce::Rectangle<float> arrowBounds (int direction) const;   // empty if nothing is hidden there
     void setOrder();
-    float centreOf (float index) const;
     Hit hitAt (juce::Point<float>) const;
 
     Plugin& plugin;
     std::vector<Icon> icons;
+    std::vector<juce::Range<float>> boxes = std::vector<juce::Range<float>> (1);     // of the icons and the +, from the start of the row
+    float scale = 1.0f, gap = 0.0f;
     std::array<int, AmpRig::slots + 1> shownSides {};       // where the amps play, and how they are connected
     Hit hovered, pressed;
     juce::String moving;                    // the place that is being dragged

@@ -29,7 +29,8 @@ PedalType Enxame::type()
                  p.onOff   ("sub_root",     "Sub from Oscillator", false);
                  p.onOff   ("vibrato",      "Vibrato",    false);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Enxame> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Enxame> (state); },
+             "LOCKED OSCILLATOR SWARM" };
 }
 
 EnxameCircuit::Controls Enxame::getControls() const

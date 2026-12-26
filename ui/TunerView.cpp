@@ -5,6 +5,7 @@ namespace barulheira
 namespace
 {
 constexpr double inTuneCents = 2.0;
+constexpr int blockHeight = 506;
 }
 
 TunerView::TunerView (Plugin& p) : plugin (p), pitch (p)
@@ -60,7 +61,7 @@ void TunerView::refresh()
 
 void TunerView::resized()
 {
-    auto row = getLocalBounds().removeFromBottom (64).withSizeKeepingCentre (240, 32);
+    auto row = getLocalBounds().withSizeKeepingCentre (getWidth(), blockHeight).removeFromBottom (64).withSizeKeepingCentre (240, 32);
     lower.setBounds (row.removeFromLeft (40));
     higher.setBounds (row.removeFromRight (40));
     close.setBounds (getLocalBounds().removeFromTop (56).removeFromRight (110).withSizeKeepingCentre (76, 32));
@@ -70,7 +71,8 @@ void TunerView::paint (juce::Graphics& g)
 {
     g.fillAll (colour::floor);
 
-    const auto area = getLocalBounds().toFloat();
+    // As a block in the middle of the height
+    const auto area = getLocalBounds().withSizeKeepingCentre (getWidth(), blockHeight).toFloat();
     const auto centre = area.getCentreX();
     const auto reference = plugin.getTunerReference();
     const auto hz = pitch.getHz();
@@ -87,11 +89,11 @@ void TunerView::paint (juce::Graphics& g)
     {
         g.setFont (Look::label (30.0f));
         const auto half = 0.5f * juce::GlyphArrangement::getStringWidth (Look::label (150.0f), note.name);
-        g.drawText (juce::String (note.octave), juce::Rectangle<float> (centre + half + 8.0f, 166.0f, 40.0f, 34.0f), juce::Justification::centredLeft);
+        g.drawText (juce::String (note.octave), juce::Rectangle<float> (centre + half + 8.0f, area.getY() + 166.0f, 40.0f, 34.0f), juce::Justification::centredLeft);
     }
 
     // Scale from 50 cents flat to 50 cents sharp.
-    const auto width = 640.0f, top = 262.0f;
+    const auto width = 640.0f, top = area.getY() + 262.0f;
 
     for (int cents = -50; cents <= 50; cents += 5)
     {
@@ -114,15 +116,15 @@ void TunerView::paint (juce::Graphics& g)
     g.drawText (! active ? juce::String ("Play one string")
                          : inTune ? juce::String ("In tune")
                                   : juce::String (std::abs (deviation), 1) + (deviation < 0.0 ? " cents flat, tune up" : " cents sharp, tune down"),
-                area.withTop (312.0f).withHeight (28.0f), juce::Justification::centred);
+                area.withTrimmedTop (312.0f).withHeight (28.0f), juce::Justification::centred);
 
     g.setColour (colour::dim);
     g.setFont (Look::label (17.0f));
 
     if (active)
-        g.drawText (juce::String (hz, 1) + " Hz", area.withTop (342.0f).withHeight (24.0f), juce::Justification::centred);
+        g.drawText (juce::String (hz, 1) + " Hz", area.withTrimmedTop (342.0f).withHeight (24.0f), juce::Justification::centred);
 
-    g.drawText ("Output is silent while the tuner is open", area.withTop (398.0f).withHeight (24.0f), juce::Justification::centred);
+    g.drawText ("Output is silent while the tuner is open", area.withTrimmedTop (398.0f).withHeight (24.0f), juce::Justification::centred);
     g.setColour (colour::text);
     g.drawText ("A = " + juce::String (juce::roundToInt (reference)) + " Hz", area.withTop (area.getBottom() - 64.0f), juce::Justification::centred);
 }

@@ -7,22 +7,34 @@ juce::Image makeBackdrop (int width, int height)
 {
     // A little noise hides the
     // steps between so few shades of dark grey.
-    juce::Image backdrop (juce::Image::RGB, juce::jmax (1, width), juce::jmax (1, height), false);
+    juce::Image backdrop (juce::Image::RGB, juce::jmax (1, width), juce::jmax (1, height), false, juce::SoftwareImageType());
     juce::Image::BitmapData pixels (backdrop, juce::Image::BitmapData::writeOnly);
     juce::Random random (1);
 
+    const auto red = colour::floor.getRed(), green = colour::floor.getGreen(), blue = colour::floor.getBlue();
+
     for (int y = 0; y < pixels.height; ++y)
     {
+        auto* line = reinterpret_cast<juce::PixelRGB*> (pixels.getLinePointer (y));
+
         for (int x = 0; x < pixels.width; ++x)
         {
             const auto dx = ((float) x / (float) pixels.width - 0.5f) / 0.55f, dy = ((float) y / (float) pixels.height - 0.35f) / 1.25f;
             const auto light = 11.0f * juce::jmax (0.0f, 1.0f - std::sqrt (dx * dx + dy * dy)) + random.nextFloat();
             const auto shade = [light] (juce::uint8 base) { return (juce::uint8) ((float) base + light); };
-            pixels.setPixelColour (x, y, { shade (colour::floor.getRed()), shade (colour::floor.getGreen()), shade (colour::floor.getBlue()) });
+            line[x].setARGB (255, shade (red), shade (green), shade (blue));
         }
     }
 
     return backdrop;
+}
+
+void drawBackdrop (juce::Graphics& g, juce::Image& backdrop, juce::Rectangle<int> area)
+{
+    if (backdrop.getWidth() != area.getWidth() || backdrop.getHeight() != area.getHeight())
+        backdrop = makeBackdrop (area.getWidth(), area.getHeight());
+
+    g.drawImage (backdrop, area.toFloat());
 }
 
 Look::Look()
@@ -129,11 +141,40 @@ void Look::drawButtonBackground (juce::Graphics& g, juce::Button& button, const 
     g.drawRoundedRectangle (area, 6.0f, 1.0f);
 }
 
+namespace
+{
+constexpr float tooltipPadX = 16.0f, tooltipPadY = 11.0f, tooltipWidth = 380.0f;       // the text gets this wide at most
+
+juce::TextLayout layoutTooltip (const juce::String& tip)
+{
+    juce::AttributedString text;
+    text.setJustification (juce::Justification::topLeft);
+    text.setLineSpacing (3.0f);
+    text.append (tip, Look::label (18.0f), colour::text);
+    juce::TextLayout layout;
+    layout.createLayoutWithBalancedLineLengths (text, tooltipWidth);
+    return layout;
+}
+}
+
+juce::Rectangle<int> Look::getTooltipBounds (const juce::String& tip, juce::Point<int> position, juce::Rectangle<int> parentArea)
+{
+    const auto text = layoutTooltip (tip);
+    const auto width = (int) std::ceil (text.getWidth() + 2.0f * tooltipPadX), height = (int) std::ceil (text.getHeight() + 2.0f * tooltipPadY);
+
+    // Beside the mouse, on the side with more room.
+    return juce::Rectangle<int> (position.x > parentArea.getCentreX() ? position.x - width - 12 : position.x + 20,
+                                 position.y > parentArea.getCentreY() ? position.y - height - 8 : position.y + 14, width, height)
+               .constrainedWithin (parentArea.reduced (4));
+}
+
 void Look::drawTooltip (juce::Graphics& g, const juce::String& tip, int width, int height)
 {
-    g.fillAll (colour::raised);
-    g.setColour (colour::text);
-    g.setFont (label (15.0f));
-    g.drawFittedText (tip, { 0, 0, width, height }, juce::Justification::centred, 3);
+    const auto area = juce::Rectangle<int> (width, height).toFloat();
+    g.setColour (colour::raised);
+    g.fillRoundedRectangle (area, 6.0f);
+    g.setColour (colour::dim.withAlpha (0.45f));
+    g.drawRoundedRectangle (area.reduced (0.5f), 6.0f, 1.0f);
+    layoutTooltip (tip).draw (g, area.reduced (tooltipPadX, tooltipPadY));
 }
 }

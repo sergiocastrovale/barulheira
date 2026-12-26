@@ -18,7 +18,8 @@ PedalType Ferrugem::type()
                  p.percent ("filter",     "Filter",     40.0f);     // the more, the darker, like the original
                  p.percent ("volume",     "Volume",     47.0f);     // as loud as the clean signal
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Ferrugem> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Ferrugem> (state); },
+             "SLOW-CHIP DISTORTION" };
 }
 
 PedalLayout Ferrugem::createLayout()

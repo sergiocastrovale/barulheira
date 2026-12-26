@@ -39,7 +39,8 @@ AmpType Voz30::type()
                             { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                             { PedalLayout::powerControl, at::standbyArea, at::standbyPicture, Kind::light } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Voz30> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Voz30> (state, slotAndID); },
+             "CHIME + BRIGHT CRUNCH, 30 W" };
 }
 
 dsp::Voz30Circuit::Controls Voz30::getControls() const

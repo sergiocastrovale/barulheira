@@ -40,7 +40,8 @@ AmpType FendaDupla::type()
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "bright", at::brightArea, at::brightPicture } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaDupla> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaDupla> (state, slotAndID); },
+             "LOUD SPARKLING CLEAN, 85 W" };
 }
 
 dsp::FendaDuplaCircuit::Controls FendaDupla::getControls() const

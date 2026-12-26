@@ -50,7 +50,8 @@ AmpType Ervilha5150::type()
                             { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } },
                           at::knobSize };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Ervilha5150> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Ervilha5150> (state, slotAndID); },
+             "HIGH-GAIN METAL, 120 W" };
 }
 
 dsp::Ervilha5150Circuit::Controls Ervilha5150::getControls() const

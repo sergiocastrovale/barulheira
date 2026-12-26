@@ -22,7 +22,8 @@ PedalType Miau::type()
                  p.choice  ("reach",  "Sweep Reaches",   { "Lower", "Typical", "Higher" }, 1);
                  p.choice  ("source", "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Miau> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Miau> (state); },
+             "ENVELOPE FILTER" };
 }
 
 MiauCircuit::Controls Miau::getControls() const

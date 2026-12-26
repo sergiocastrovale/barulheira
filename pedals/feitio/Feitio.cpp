@@ -29,7 +29,8 @@ PedalType Feitio::type()
                  p.onOff   ("wet_on",      "Wet On",      true);
                  p.onOff   ("loop_on",     "Loop On",     false);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Feitio> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Feitio> (state); },
+             "AMBIENCE + MICRO-LOOPER" };
 }
 
 double Feitio::clockRate (float knob)

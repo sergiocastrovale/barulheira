@@ -39,7 +39,7 @@ In Ableton Live, turn on "Use VST3 Plug-in System Folders" in Settings, Plug-Ins
 3. Choose your sound card. On Windows, first choose "ASIO" as the type if your sound card has a driver for it: the delay is much shorter. On Linux, "JACK" does the same.
 4. Tick the input with your guitar, and only that one. It then plays on both sides.
 5. Set the buffer to 128 samples or less. If it crackles, take the next larger one.
-6. Click "Input is off" at the bottom left. It is off at first, because a microphone near speakers would howl.
+6. The input goes on by itself as soon as you have chosen a sound card. "Input is on" at the top of the audio settings switches it off and on. Before the first choice it is off, because a microphone near speakers would howl.
 
 The row at the bottom shows the delay from string to speaker, as the sound card reports it. Below 10 ms is hard to notice. The app remembers its settings, and the sound you had when you closed it.
 
@@ -155,9 +155,13 @@ Every cabinet has [two microphones](docs/cabs/README.md#two-microphones) that ca
 
 ## How to use it
 
+### Size of the window
+
+Drag the corner at the bottom right, up to 3440 x 1440. The app can also be maximised. Pedals and amps grow up to one and a half times. Beyond that, lists, waveforms and the row of icons get the space, and more pedals are in view at once.
+
 ### Pedals on the board
 
-A new project has an amp and no pedals. The + in the row at the bottom adds one, switched on, where it usually stands in the signal. The large view shows only the pedals that are on. One that you switch off stays in the row, dark, with its place and its knobs: a click there brings it back. Drag the icons to change the order.
+A new project has an amp and no pedals. The + in the row at the bottom opens a list at the right side, with a picture and a few words for every pedal and amp that can be added. A click adds one, switched on, where it usually stands in the signal, and goes to it. The large view shows only the pedals that are on. One that you switch off stays in the row, dark, with its place and its knobs: a click there brings it back. Drag the icons to change the order.
 
 ### One or two amps
 

@@ -4,14 +4,10 @@ namespace barulheira
 {
 namespace
 {
-constexpr int margin = 20, listWidth = 272, rowHeight = 50, partWidth = 46, partHeight = 20, menuWidth = 28;
+constexpr int margin = 20, rowHeight = 50, partWidth = 46, partHeight = 20, menuWidth = 28;
 constexpr auto trackFiles = "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.opus;*.mp3";
 
-const juce::Rectangle<int> liveArea { margin, 12, 848, 172 }, headerArea { margin, 194, 848, 30 }, trackArea { margin, 230, 848, 120 },
-                           practiceArea { margin, 360, 848, 30 }, controlsArea { margin, 404, 848, 44 }, statusArea { margin, 458, 848, 30 };
-const juce::Rectangle<int> timeArea { margin + 162, 404, 170, 44 };
-
-const juce::String inputIsOffText = "The input is off. Switch it on in the bottom row to play and record.";
+const juce::String inputIsOffText = "The input is off. Switch it on in the audio settings to play and record.";
 
 juce::String timeText (double seconds, bool withTenths = false)
 {
@@ -619,6 +615,20 @@ void StudioView::filesDropped (const juce::StringArray& files, int, int)
 //==============================================================================
 void StudioView::resized()
 {
+    // Everything above the other in one column, and the list beside it. The two waveforms share what the height leaves.
+    const auto listWidth = juce::jlimit (272, 460, getWidth() * 23 / 100);
+    const auto spare = juce::jmax (0, getHeight() - 506);
+    auto column = getLocalBounds().withTrimmedLeft (margin).withTrimmedRight (2 * margin + listWidth).withTrimmedTop (12);
+    const auto next = [&column] (int height, int gap) { const auto row = column.removeFromTop (height); column.removeFromTop (gap); return row; };
+    const auto forLive = spare * 6 / 10;
+    const auto liveArea = next (172 + forLive, 10);
+    headerArea = next (30, 6);
+    trackArea = next (120 + spare - forLive, 10);
+    practiceArea = next (30, 14);
+    const auto controlsArea = next (44, 10);
+    statusArea = next (30, 0);
+    timeArea = controlsArea.withTrimmedLeft (162).withWidth (170);
+
     live.setBounds (liveArea);
     for (auto* part : std::initializer_list<juce::Component*> { &trackWave, &drumLane, &count })
         part->setBounds (trackArea);

@@ -38,7 +38,8 @@ AmpType Marechal2203::type()
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "low", at::lowArea, at::lowPicture, PedalLayout::Painted::Kind::jacks } } };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Marechal2203> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Marechal2203> (state, slotAndID); },
+             "EIGHTIES ROCK CRUNCH, 100 W" };
 }
 
 dsp::Marechal2203Circuit::Controls Marechal2203::getControls() const

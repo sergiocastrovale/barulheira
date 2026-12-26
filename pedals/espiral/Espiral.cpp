@@ -22,7 +22,8 @@ PedalType Espiral::type()
                  p.choice    ("stage", "Stage", { "4 Stages", "8 Stages", "10 Stages", "12 Stages", "Fall", "Rise", "Step" }, 0);
                  p.onOff     ("sync",  "Sync",  false);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Espiral> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Espiral> (state); },
+             "SEVEN-WAY PHASER" };
 }
 
 Phaser::Settings Espiral::settings() const

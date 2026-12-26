@@ -17,7 +17,8 @@ PedalType Turbina::type()
                  p.percent ("rate",  "Rate",         35.0f);
                  p.percent ("regen", "Regeneration", 50.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Turbina> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Turbina> (state); },
+             "MICRO FLANGER" };
 }
 
 PedalLayout Turbina::createLayout()

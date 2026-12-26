@@ -59,7 +59,8 @@ AmpType BancoEstrelado::type()
                             { "second", at::second_lightArea, at::second_lightPicture, Kind::light } },
                           at::knobSize };
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<BancoEstrelado> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<BancoEstrelado> (state, slotAndID); },
+             "WARM CLEAN + SMOOTH LEAD, 100 W" };
 }
 
 dsp::BancoEstreladoCircuit::Controls BancoEstrelado::getControls() const

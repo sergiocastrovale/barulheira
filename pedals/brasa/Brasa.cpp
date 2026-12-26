@@ -18,7 +18,8 @@ PedalType Brasa::type()
                  p.percent ("level", "Level",      75.0f);
                  p.percent ("dist",  "Distortion", 50.0f);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Brasa> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Brasa> (state); },
+             "BRIGHT DISTORTION" };
 }
 
 PedalLayout Brasa::createLayout()

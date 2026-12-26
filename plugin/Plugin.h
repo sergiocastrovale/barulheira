@@ -98,8 +98,9 @@ public:
     /** Where the last impulse response came from. All projects share it. */
     juce::File getCabFolder() const;
 
-    float getUiScale() const;
-    void setUiScale (float);
+    /** Of the editor. Not set in a new project. */
+    std::optional<juce::Point<int>> getWindowSize() const;
+    void setWindowSize (juce::Point<int>);
     bool isLive() const;                                        // which view is open
     void setLive (bool);
     double getTunerReference() const;                           // Hz of the A above middle C

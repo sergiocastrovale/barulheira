@@ -46,7 +46,8 @@ AmpType Marechal1959::type()
                  layout.knobSize = at::knobSize;
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Marechal1959> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<Marechal1959> (state, slotAndID); },
+             "CLASSIC ROCK ROAR, 100 W" };
 }
 
 dsp::Marechal1959Circuit::Controls Marechal1959::getControls() const

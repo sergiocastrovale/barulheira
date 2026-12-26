@@ -204,7 +204,7 @@ void MidiView::mouseDown (const juce::MouseEvent& e)
 
 void MidiView::resized()
 {
-    panel = getLocalBounds().withTrimmedTop (6).withSizeKeepingCentre (820, juce::jmin (560, getHeight() - 12)).withY (6);
+    panel = getLocalBounds().withTrimmedTop (6).withSizeKeepingCentre (juce::jlimit (820, 1100, getWidth() * 6 / 10), juce::jmin (juce::jmax (560, getHeight() - 138), getHeight() - 12)).withY (6);
     auto area = panel.reduced (18);
     auto top = area.removeFromTop (30);
     again.setBounds (top.removeFromRight (100));

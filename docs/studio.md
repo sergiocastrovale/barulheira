@@ -6,7 +6,7 @@ Recording, playing along to a song or to drums, and the metronome are in the app
 
 ## Record
 
-1. Switch the input on in the bottom row.
+1. Choose your sound card in the audio settings. That switches the input on.
 2. Open the Studio with the wave icon beside the cabinets.
 3. Choose what to record: `Dry`, `Chain` or `Both`.
 4. Press the red button and play. Press it again to stop.

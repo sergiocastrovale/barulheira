@@ -34,7 +34,8 @@ PedalType Nuvens::type()
                  p.choice  ("random",    "Random Position", { "Nothing", "A Little", "A Lot" }, 0);
                  p.choice  ("level",     "Level",         { "Guitar", "Synthesizer" }, 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Nuvens> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Nuvens> (state); },
+             "TEXTURE SYNTHESIZER" };
 }
 
 nuvens::Module::Controls Nuvens::getControls() const

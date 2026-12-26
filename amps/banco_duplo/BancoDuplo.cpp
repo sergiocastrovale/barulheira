@@ -57,7 +57,8 @@ AmpType BancoDuplo::type()
                  layout.choices = { { "style", "Channel style" }, { "rectifier", "Rectifier" } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<BancoDuplo> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<BancoDuplo> (state, slotAndID); },
+             "TIGHT MODERN HIGH GAIN, 100 W" };
 }
 
 dsp::BancoDuploCircuit::Controls BancoDuplo::getControls() const

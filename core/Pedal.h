@@ -27,6 +27,7 @@ struct PedalType
     bool on;                                // in a new project
     void (*addParameters) (ParameterList&);
     Maker<std::unique_ptr<Pedal> (*) (ParameterState&)> create;
+    juce::String description {};            // a few words in capitals, those below the name on the pedal if it has any
 };
 
 /** Every kind of pedal there is, in the order of a new project. See PedalRegistry.cpp. */

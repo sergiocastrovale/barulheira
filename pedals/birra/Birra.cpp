@@ -18,7 +18,8 @@ PedalType Birra::type()
                  p.choice  ("version", "Circuit", { "1967", "1991, With Buffer" }, 0);
                  p.choice  ("source",  "Plugged Into It", dsp::circuit::GuitarSource::getNames(), 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Birra> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Birra> (state); },
+             "WAH WITH A TREADLE" };
 }
 
 BirraCircuit::Controls Birra::getControls() const

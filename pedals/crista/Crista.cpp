@@ -19,7 +19,8 @@ PedalType Crista::type()
                  p.percent ("gain",     "Gain",     45.0f);
                  p.choice  ("clipping", "Clipping", { "LED", "Open", "Silicon" }, 0);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Crista> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Crista> (state); },
+             "THREE-WAY OVERDRIVE" };
 }
 
 CristaCircuit::Controls Crista::getControls() const

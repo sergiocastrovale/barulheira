@@ -87,6 +87,7 @@ private:
     std::vector<Take> takes;
     juce::TextEditor field;
     juce::String question, shownStatus, shownTime;
+    juce::Rectangle<int> headerArea, trackArea, practiceArea, statusArea, timeArea;
     std::function<void (const juce::String&)> whenAnswered;
     std::unique_ptr<juce::FileChooser> chooser;
     int revision = -1;

@@ -45,7 +45,8 @@ AmpType FendaBaixista::type()
                                         { "input", at::bothArea, at::bothPicture, Kind::button, { { "input", Circuit::Input::both } }, at::bothReach } } };
                  return layout;
              },
-             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaBaixista> (state, slotAndID); } };
+             [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaBaixista> (state, slotAndID); },
+             "FAT TWEED BITE, 40 W" };
 }
 
 dsp::FendaBaixistaCircuit::Controls FendaBaixista::getControls() const

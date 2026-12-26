@@ -51,6 +51,7 @@ struct AmpType
     void (*addParameters) (ParameterList&);
     PedalLayout (*createLayout)();
     Maker<std::unique_ptr<Amp> (*) (ParameterState&, const juce::String& slotAndID)> create;
+    juce::String description {};            // a few words in capitals
 };
 
 /** Every kind of amp there is. See AmpRegistry.cpp. */

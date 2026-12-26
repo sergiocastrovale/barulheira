@@ -18,7 +18,8 @@ PedalType Quimera::type()
                  p.percent ("treble", "Treble", 50.0f);
                  p.percent ("output", "Output", 11.0f);     // as loud as the clean signal
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Quimera> (state); } };
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Quimera> (state); },
+             "CLEAN + DRIVE" };
 }
 
 PedalLayout Quimera::createLayout()
