@@ -470,7 +470,14 @@ void Plugin::processChunk (juce::AudioBuffer<float>& chunk, const Transport& tra
     transposer.process (data, channels, length, juce::roundToInt (transpose.load()));
     const auto transposedAfter = transposer.getMix();
 
-    board.process (chunk, transport);
+    // Nobody hears the board while the DAW bypasses it or while the tuner is open. The app may be recording it meanwhile.
+    const auto isBypassed = bypass >= 0.5f && ! effectOn.isFading() && effectOn.current() <= 0.0f;
+    const auto isMuted = tuner.open && ! isApp() && ! audible.isFading() && audible.current() <= 0.0f;
+
+    if (isBypassed || isMuted)
+        board.skip();
+    else
+        board.process (chunk, transport);
 
     if (channels > 1)
         doubler.process (data[1], length, doublerOn > 0.5f, doublerMs);

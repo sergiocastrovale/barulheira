@@ -59,6 +59,8 @@ public:
 
     void prepare (double sampleRate, int maximumBlock, int channels);
     void process (juce::AudioBuffer<float>&, const Transport&);
+    /** Instead of process(), while nobody hears it. Changes of the amps still arrive. Needs a reset() afterwards. */
+    void skip();
     void reset();
 
     /** The same for every kind of amp, for mono and stereo, and for amps that are off. Only a second amp adds to it. */

@@ -301,6 +301,12 @@ void AmpRig::rewire()
     fade.setTargetValue (1.0f);
 }
 
+void AmpRig::skip()
+{
+    fade.setCurrentAndTargetValue (0.0f);
+    rewire();
+}
+
 /** Through an amp, its cabinet, its level and its pan. */
 void AmpRig::play (SlotState& state, juce::AudioBuffer<float>& audio, const Transport& transport)
 {
