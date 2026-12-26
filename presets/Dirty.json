@@ -105,6 +105,9 @@
           "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 60, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 60, "amp1_fenda_baixista_bass": 45, "amp1_fenda_baixista_middle": 70, "amp1_fenda_baixista_presence": 35, "gate_on": 1, "gate": -65, "output": 4.5 } },
         { "name": "Barn In A Gale", "genre": "1979 ragged folk rock", "board": "amps",
           "amps": [{ "amp": "fenda_tweed", "cab": "p12r_1x12" }],
-          "values": { "amp1_fenda_tweed_input": 4, "amp1_fenda_tweed_instrument": 100, "amp1_fenda_tweed_microphone": 75, "amp1_fenda_tweed_tone": 80, "amp1_lowcut": 80, "gate_on": 1, "gate": -60, "output": 4 } }
+          "values": { "amp1_fenda_tweed_input": 4, "amp1_fenda_tweed_instrument": 100, "amp1_fenda_tweed_microphone": 75, "amp1_fenda_tweed_tone": 80, "amp1_lowcut": 80, "gate_on": 1, "gate": -60, "output": 4 } },
+        { "name": "Last Bus Home", "genre": "1983 Texas blues", "board": "amps",
+          "amps": [{ "amp": "fenda_luxo", "cab": "oxford_2x12" }],
+          "values": { "amp1_fenda_luxo_volume": 72, "amp1_fenda_luxo_treble": 58, "amp1_fenda_luxo_bass": 22, "amp1_fenda_luxo_reverb": 22, "amp1_fenda_luxo_input": 2, "amp1_lowcut": 80, "gate_on": 1, "gate": -62, "output": 3 } }
     ]
 }

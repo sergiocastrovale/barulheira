@@ -10,13 +10,13 @@ MODELS = "\n".join((ECC83, ECC81, pentode("6L6GC", 1)))
 
 
 def build(models, source, volume, treble, bass, bright=False):
-    return "\n".join(("Fenda Vibrante", source, "Rjack in 0 1meg", preamp(volume, treble, bass, bright, 6.8e3, "0.1u", "0.033u", "1.64k", "12.5u", "4.7meg"),
+    return "\n".join(("Fenda Vibrante", source, "Rjack in 0 1meg", preamp(volume, treble, bass, bright, 6.8e3, "0.1u", "0.033u", "820", "25u", "4.7meg"),
                       LARGE.format(tail="27k", foot=47, plate="100k", bias=-55, stopper=1, screen=470, tubes="6L6GCX1", supply=SUPPLY, supply_ohms=250,
                                    supply_farads="40u", steady=STEADY, others=OTHERS),
                       output(4000, 19.5, 35.93e-3, 185, 0.502, 8, 1e-9, 8, SPEAKER_C12N), models))
 
 
-SUPPLY, STEADY, OTHERS = 473.85, 4.43e-3, 4.27e-3      # steady: driver of the springs and tremolo; others: tube behind the springs and other channel
+SUPPLY, STEADY, OTHERS = 473.85, 4.43e-3, 1.40e-3      # steady: driver of the springs and tremolo; others: first tube of the other channel
 
 CASES = {
     "clean": (0.10, dict(source=pluck(196.0, 0.05, 6), volume=0.3, treble=0.6, bass=0.4)),

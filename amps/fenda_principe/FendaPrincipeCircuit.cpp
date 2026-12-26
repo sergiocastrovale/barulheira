@@ -19,7 +19,7 @@ constexpr SpeakerLoad builtWith { 8.0, 7.19, 0.32e-3, 0.47e-3, 6.0, 94.6, 39.7, 
 }
 
 FendaPrincipeCircuit::FendaPrincipeCircuit()
-    : preamp ({ 6.8e3, 0.1e-6, 0.047e-6, 1.5e3, 25.0e-6, 0.0, 3.3e6, fenderReverb (0.002e-6, 1.5e3, 25.0e-6) }, mixTube),
+    : preamp ({ { 6.8e3, 0.1e-6, 0.047e-6, 0.0 }, false, 0.0, 3.3e6, fenderReverb (0.002e-6, 1.5e3, 25.0e-6) }, mixTube),
       inverter (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), PentodeGrids { &PentodeType::tube6V6GT(), 1.0 }, PentodeGrids { &PentodeType::tube6V6GT(), 1.0 }),
       output (PentodeType::tube6V6GT(), 1.0),
       supply ({ { { 450.0, 0.0, 20.0e-6 }, { 1.0e3, 0.0, 20.0e-6 }, { 18.0e3, 0.0, 20.0e-6 }, { 18.0e3, 0.0, 20.0e-6 } } }, 420.0)

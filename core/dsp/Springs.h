@@ -121,7 +121,8 @@ public:
     /** Knob from 0 to 1. */
     void setKnob (double);
 
-    Pair process (Pair send, Pair driverSupply, Pair recoverySupply);
+    /** cathode: what another tube moves the cathode of the second tube by, where both stand on the same resistor. */
+    Pair process (Pair send, Pair driverSupply, Pair recoverySupply, Pair cathode = Pair (0.0));
 
     /** What the tubes draw, in amperes. */
     Pair driverCurrent() const                      { return drivers; }
@@ -143,6 +144,6 @@ private:
     circuit::MultiSection<2, 2, 1, circuit::Triode> recovery;
     SpringTank tank;
     int knobTop = 0, knobBottom = 0, phase = 0;
-    Pair collected { 0.0 }, now { 0.0 }, step { 0.0 }, drivers { 0.0 }, recoveries { 0.0 }, restingDrivers { 0.0 }, restingRecoveries { 0.0 };
+    Pair collected { 0.0 }, cathodes { 0.0 }, now { 0.0 }, step { 0.0 }, drivers { 0.0 }, recoveries { 0.0 }, restingDrivers { 0.0 }, restingRecoveries { 0.0 };
 };
 }

@@ -35,16 +35,25 @@ RW m 0 470k
 SPEAKER_C12N = (8, 6.95, 0.47e-3, 1.1e-3, 8.2, 107.6, 36.2, 5.4)
 SPEAKER_C10R = (8, 7.19, 0.32e-3, 0.47e-3, 6.0, 94.6, 39.7, 9.3)
 
-# From the mix tube to the power tubes. The other channel is a resistor.
-LARGE = """RML m 0 220k
+# From the mix tube to the power tubes. Two tubes hear nothing, but share a cathode resistor with one that does, so they play along:
+# the second one of the other channel, and the one behind the springs, with Reverb at 0.
+LARGE = """X8 p8 0 k2 ECC83
+RP8 hd p8 100k
+C8n p8 o 0.047u
+RO o q 220k
+X9 p9 g9 k3 ECC83
+RG9 g9 0 220k
+RP9 hd p9 100k
+C9r p9 w9 3n
+RW9 w9 0 100k
+RML m 0 220k
 X3 p3 m k3 ECC83
-RK3 k3 0 1.64k
-CK3 k3 0 12.5u
+RK3 k3 0 820
+CK3 k3 0 25u
 RP3 hd p3 100k
 C6 p3 n 0.1u
 RI n 0 50k
 RN n q 220k
-RO q 0 258k
 C7 q g4 1n
 X4 p4 g4 k4 ECC81
 X5 p5 g5 k4 ECC81
@@ -66,8 +75,8 @@ RGu gu gup {stopper}
 RGl gl glo {stopper}
 RSu hb su {screen}
 RSl hb sl {screen}
-X6 au gup su 0 {tubes}
-X7 al glo sl 0 {tubes}
+X10 au gup su 0 {tubes}
+X11 al glo sl 0 {tubes}
 Vps ps 0 {supply}
 Dps ps pd DP
 RPS pd ht {supply_ohms}

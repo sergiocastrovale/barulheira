@@ -25,7 +25,7 @@ The blues amp: the same preamp as [Fenda Dupla](fenda_dupla.md), but half the po
 |---|---|
 | Maker and model | Fender, Vibroverb |
 | Circuit we follow | Factory drawing "Vibroverb Amp AA763" [1] |
-| Channel | Vibrato, the one with reverb and tremolo. The Normal channel is only there as a load |
+| Channel | Vibrato, the one with reverb and tremolo. The tubes of the Normal channel work, but have no jacks and knobs here |
 | Tubes | 7025 and 12AX7 (both ECC83), two 12AT7 (ECC81), two 6L6GC, GZ34 |
 | Cabinet it is meant for | Its own, open at the back: [1x15 Open C15N](../cabs/c15n_1x15.md) here |
 
@@ -74,13 +74,11 @@ Level in dB for very quiet notes, through the 1x15 with its microphone as preset
 
 | Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
 |---|---|---|---|---|---|---|---|---|
-| All at 50 % | -20.4 | 2.1 | 2.0 | -6.0 | -11.4 | -4.4 | 3.0 | -25.2 |
-| Bass 0 / 100 % | -32.8 / -13.6 | -9.5 / 6.2 | -7.4 / 3.1 | -11.0 / -6.7 | -11.9 / -12.2 | -4.0 / -4.6 | 3.2 / 3.0 | -25.2 / -25.3 |
-| Treble 0 / 100 % | -20.1 / -22.0 | 2.5 / 0.4 | 2.5 / -0.3 | -5.1 / -6.9 | -11.1 / -3.9 | -7.8 / 6.8 | -3.4 / 15.2 | -32.7 / -12.5 |
-| Bright | -20.4 | 2.1 | 2.1 | -5.8 | -10.5 | -1.7 | 8.9 | -15.4 |
-| Volume 100 % | -3.9 | 18.6 | 18.5 | 10.5 | 5.1 | 12.2 | 20.0 | -6.7 |
-
-A note of 0.2 V at the default settings peaks at -16.7 dBFS.
+| All at 50 % | -23.3 | 4.7 | 2.9 | -6.3 | -9.7 | -5.8 | 0.0 | -12.8 |
+| Bass 0 / 100 % | -35.7 / -16.5 | -6.9 / 8.5 | -6.5 / 4.0 | -11.3 / -7.0 | -10.3 / -10.5 | -5.3 / -5.9 | 0.2 / 0.0 | -12.8 / -12.8 |
+| Treble 0 / 100 % | -23.0 / -24.8 | 5.0 / 2.9 | 3.4 / 0.6 | -5.4 / -7.1 | -9.4 / -2.4 | -9.2 / 5.4 | -6.4 / 12.3 | -20.3 / -0.1 |
+| Bright | -23.3 | 4.7 | 3.0 | -6.0 | -8.8 | -3.0 | 6.1 | -3.3 |
+| Volume 100 % | -6.8 | 21.2 | 19.4 | 10.2 | 6.9 | 10.8 | 17.1 | 5.5 |
 
 ## 5. How our code models it
 
@@ -101,18 +99,18 @@ At rest the model has 460, 458, 445.7 and 407.4 V, against 460, 460, 450 and 410
 
 | Case | Note, peak voltage | Volume / Treble / Bass | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | 30 / 60 / 40 | -47.0 dB |
-| loud | 110 Hz, 0.2 V | 50 / 50 / 30 | -47.8 dB |
-| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 | -46.7 dB |
+| clean | 196 Hz, 50 mV | 30 / 60 / 40 | -46.7 dB |
+| loud | 110 Hz, 0.2 V | 50 / 50 / 30 | -42.1 dB |
+| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 | -37.0 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
 | Power at 1 kHz, below 12 % distortion | 35 to 60 W | 46 W |
-| Power at most | below 80 W | 66 W |
-| Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -75 / -59 / -51 dB | -83 / -64 / -56 dB |
+| Power at most | below 80 W | 67 W |
+| Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -75 / -59 / -51 dB | -83 / -66 / -56 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 9 % on Linux, 10 % on Windows, both with AVX2 |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 10 % on Linux with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
 
 ## 7. Caveats
@@ -121,7 +119,7 @@ At rest the model has 460, 458, 445.7 and 407.4 V, against 460, 460, 450 and 410
 - A GZ34 lets the voltage fall in its own way. Here it is a plain resistor, so the sag under loud notes is only roughly right.
 - The tremolo's lamp and light dependent resistor have no data sheet. Their values are estimates, and the second half of the tremolo tube has the resistor of the Twin.
 - The Vibroverbs that famous players used were often modified. This is the amp as it left the factory.
-- The Normal channel cannot be used.
+- The Normal channel cannot be played.
 - Tubes, transformers and pots differ from amp to amp.
 
 ## 8. Sources

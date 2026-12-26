@@ -26,7 +26,7 @@ The reference for loud and clean: bright, wide, with a dip in the middle. It sta
 |---|---|
 | Maker and model | Fender, Twin Reverb |
 | Circuit we follow | Factory drawing "Twin Reverb-Amp AB763" [1] |
-| Channel | Vibrato, the one with reverb and tremolo. The Normal channel is only there as a load |
+| Channel | Vibrato, the one with reverb and tremolo. The tubes of the Normal channel work, but have no jacks and knobs here |
 | Tubes | 7025 and 12AX7 (both ECC83), two 12AT7 (ECC81), four 6L6GC |
 | Cabinet it is meant for | Its own, open at the back: [2x12 Open Oxford](../cabs/oxford_2x12.md) here |
 
@@ -51,9 +51,9 @@ All values: schematic [1], unless noted. The drawing has no part numbers.
 | First tube | ECC83, 100 kΩ, 1.5 kΩ, 25 µF | | yes |
 | Tone controls | 250 pF, 100 kΩ, 0.1 µF, 47 nF | | yes |
 | Bright | 120 pF from the top to the wiper of Volume | | yes |
-| Second tube | ECC83, 100 kΩ, 820 Ω and 25 µF shared with the second tube of the Normal channel | | yes, as 1.64 kΩ and 12.5 µF for each |
+| Second tube | ECC83, 100 kΩ, 820 Ω and 25 µF shared with the second tube of the Normal channel | | yes, see below |
 | Mixing | 20 nF, 3.3 MΩ with 10 pF across, 470 kΩ, 220 kΩ | Lowers the level, so that the springs can keep up | yes |
-| Third tube | ECC83, 100 kΩ, 820 Ω and 25 µF shared with the tube behind the springs | | yes, in the same way |
+| Third tube | ECC83, 100 kΩ, 820 Ω and 25 µF shared with the tube behind the springs | | yes, see below |
 | Reverb | 500 pF, 1 MΩ, 12AT7 with both halves side by side, 2.2 kΩ and 25 µF, transformer, springs, ECC83, 3 nF, 100 kΩ pot | | yes, see the [index](README.md) |
 | Tremolo | ECC83 as oscillator, second half with a neon lamp, light dependent resistor, 50 kΩ pot | | yes, see the [index](README.md) |
 
@@ -77,6 +77,10 @@ All values: schematic [1], unless noted. The drawing has no part numbers.
 | Mains transformer, silicon diodes | | Voltage falls while the amp plays loud | as 100 Ω in front of the first capacitors |
 | Hum of the mains | | | no |
 
+### Tubes that share a cathode resistor
+
+The second tubes of both channels stand on one resistor of 820 Ω with 25 µF, and so do the tube behind the springs and the one where everything comes together. What one of them does moves the other a little, so the Reverb knob also changes the dry sound slightly. How we calculate it is in [Fenda Luxo](fenda_luxo.md).
+
 ## 4. Controls
 
 | Control | Pot | Default | Mapping | Origin |
@@ -99,21 +103,19 @@ Level in dB for very quiet notes, through the 2x12 with its microphone as preset
 
 | Setting | 50 Hz | 100 | 200 | 400 | 800 | 1600 | 3200 | 6400 |
 |---|---|---|---|---|---|---|---|---|
-| All at 50 % | -23.8 | -2.1 | 0.7 | -9.2 | -16.8 | -7.5 | -0.8 | -30.6 |
-| Bass 0 / 100 % | -46.6 / -16.6 | -23.1 / 1.9 | -15.7 / 2.0 | -16.5 / -9.6 | -14.9 / -18.1 | -6.4 / -7.7 | -0.4 / -0.8 | -30.6 / -30.7 |
-| Middle 0 / 100 % | -24.2 / -21.9 | -2.5 / -0.0 | 0.2 / 3.4 | -10.3 / -3.8 | -20.6 / -7.7 | -9.1 / -1.6 | -1.9 / 3.7 | -31.7 / -26.7 |
-| Treble 0 / 100 % | -23.5 / -25.4 | -1.7 / -4.2 | 1.4 / -3.0 | -7.2 / -7.5 | -15.2 / -2.3 | -15.2 / 7.6 | -14.8 / 14.3 | -47.4 / -15.3 |
-| Bright | -23.8 | -2.1 | 0.7 | -9.0 | -15.9 | -4.8 | 5.2 | -20.8 |
-| Volume 100 % | -7.3 | 14.4 | 17.1 | 7.2 | -0.3 | 9.1 | 16.3 | -12.1 |
-
-A note of 0.2 V at the default settings peaks at -17.5 dBFS.
+| All at 50 % | -26.7 | -0.0 | 1.5 | -9.5 | -15.1 | -8.9 | -3.8 | -18.1 |
+| Bass 0 / 100 % | -49.4 / -19.6 | -20.9 / 3.8 | -14.8 / 2.9 | -16.7 / -9.9 | -13.3 / -16.4 | -7.7 / -9.0 | -3.4 / -3.8 | -18.0 / -18.1 |
+| Middle 0 / 100 % | -27.1 / -24.7 | -0.4 / 2.1 | 1.0 / 4.3 | -10.6 / -4.1 | -18.8 / -6.1 | -10.5 / -2.9 | -4.9 / 0.7 | -19.1 / -14.1 |
+| Treble 0 / 100 % | -26.3 / -28.3 | 0.4 / -2.1 | 2.3 / -2.1 | -7.5 / -7.6 | -13.3 / -0.8 | -16.5 / 6.2 | -17.8 / 11.3 | -34.7 / -2.8 |
+| Bright | -26.7 | -0.0 | 1.6 | -9.3 | -14.2 | -6.1 | 2.3 | -8.6 |
+| Volume 100 % | -10.1 | 16.4 | 18.0 | 6.9 | 1.4 | 7.7 | 13.4 | 0.3 |
 
 ## 5. How our code models it
 
 | File | Role |
 |---|---|
-| `amps/shared/Blackfaces.*` | The values of this amp and of Fenda Vibrante |
-| `amps/shared/BlackfaceCircuit.*` | The circuit both share |
+| `amps/shared/Blackfaces.*` | The values of this amp, of Fenda Vibrante and of Fenda Luxo |
+| `amps/shared/BlackfaceCircuit.*` | The circuit they share |
 | `amps/shared/FenderPreamp.*` | Its preamp, which Fenda Príncipe has too |
 | `amps/shared/Tremolo.*`, `core/dsp/Springs.*` | Tremolo and reverb |
 | `amps/fenda_dupla/FendaDupla.cpp` | Knobs, layout |
@@ -141,19 +143,19 @@ At rest the model has 460, 457.6, 444.9 and 406.6 V, against 460, 458, 450 and 4
 
 | Case | Note, peak voltage | Volume / Treble / Middle / Bass | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | 30 / 60 / 50 / 40 | -43.5 dB |
-| loud | 110 Hz, 0.2 V | 50 / 50 / 70 / 30 | -44.0 dB |
-| bright | 440 Hz, 20 mV, Bright on | 40 / 100 / 0 / 0 | -34.0 dB |
-| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 / 100 | -37.3 dB |
+| clean | 196 Hz, 50 mV | 30 / 60 / 50 / 40 | -43.6 dB |
+| loud | 110 Hz, 0.2 V | 50 / 50 / 70 / 30 | -40.0 dB |
+| bright | 440 Hz, 20 mV, Bright on | 40 / 100 / 0 / 0 | -39.3 dB |
+| full | 82.4 Hz, 0.5 V, Bright on | 100 / 100 / 100 / 100 | -32.8 dB |
 
 | Check | Limit | Measured |
 |---|---|---|
 | Power at 1 kHz, below 12 % distortion | 80 to 120 W | 102 W |
 | Power at most | below 150 W | 136 W |
-| Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -85 / -65 / -50 dB | -93 / -71 / -56 dB |
+| Unwanted sound, Volume 70 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, 48 kHz | -85 / -65 / -50 dB | -92 / -71 / -56 dB |
 | Every knob does what its name says | 2 dB | passes |
 | Added latency at 48 kHz | below 0.5 ms | 4 samples, 0.08 ms |
-| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 8 % on Linux, 9 % on Windows, both with AVX2 |
+| CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 9 % on Linux with AVX2 |
 | Also | silence, clicks, stereo against mono, block sizes, damaged input, no memory allocation | passes |
 
 ## 7. Caveats
@@ -161,7 +163,7 @@ At rest the model has 460, 457.6, 444.9 and 406.6 V, against 460, 458, 450 and 4
 - Nobody has compared it with a real Twin Reverb, and nobody has judged it by ear yet.
 - It makes more power than the 85 W usually given: 102 W before 12 % distortion. Real transformers and supplies lose more than our estimates.
 - The tremolo's lamp and light dependent resistor have no data sheet. Their values are estimates, so the shape of the tremolo may differ.
-- The Normal channel cannot be used.
+- The Normal channel cannot be played.
 - Tubes, transformers and pots differ from amp to amp, and Fender changed the circuit over the years.
 
 ## 8. Sources

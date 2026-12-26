@@ -55,6 +55,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Breathe Out | 1973 progressive rock | [Fenda Dupla](amps/fenda_dupla.md) | [Remoinho](pedals/remoinho.md), [Neblina](pedals/neblina.md) |
 | Quiff And Slapback | 1956 rockabilly | [Fenda Baixista](amps/fenda_baixista.md) | [Órbita](pedals/orbita.md) |
 | Kitchen Session | 1957 country | [Fenda Tweed](amps/fenda_tweed.md) | [Neblina](pedals/neblina.md) |
+| Porch Light | 1965 country soul | [Fenda Luxo](amps/fenda_luxo.md) |  |
 
 ## Dirty
 
@@ -95,6 +96,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Jumper Cable | 1969 blues rock | [Marechal 1959](amps/marechal_1959.md) |  |
 | Chicago After Hours | 1960 Chicago blues | [Fenda Baixista](amps/fenda_baixista.md) |  |
 | Barn In A Gale | 1979 ragged folk rock | [Fenda Tweed](amps/fenda_tweed.md) |  |
+| Last Bus Home | 1983 Texas blues | [Fenda Luxo](amps/fenda_luxo.md) |  |
 
 ## Rhythm
 
@@ -130,6 +132,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Schoolboy Shorts | 1979 hard rock | [Marechal 1959](amps/marechal_1959.md) |  |
 | Tweed On Ten | 1978 heartland rock | [Fenda Baixista](amps/fenda_baixista.md) |  |
 | Three Knobs Is Plenty | 1972 roots rock | [Fenda Tweed](amps/fenda_tweed.md) |  |
+| The Dry Channel | 1994 indie rock | [Fenda Luxo](amps/fenda_luxo.md) |  |
 
 ## Heavy
 

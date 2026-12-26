@@ -120,6 +120,9 @@
           "values": { "amp1_fenda_baixista_input": 0, "amp1_fenda_baixista_bright": 44, "amp1_fenda_baixista_normal": 0, "amp1_fenda_baixista_treble": 70, "amp1_fenda_baixista_bass": 40, "amp1_fenda_baixista_middle": 50, "amp1_fenda_baixista_presence": 55, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 0, "orbita_rate": 60, "orbita_intensity": 5, "orbita_echo": 45, "orbita_reverb": 0, "orbita_level": 1, "output": 9.5 } },
         { "name": "Kitchen Session", "genre": "1957 country", "board": "amps,neblina",
           "amps": [{ "amp": "fenda_tweed", "cab": "p12r_1x12" }],
-          "values": { "amp1_fenda_tweed_input": 1, "amp1_fenda_tweed_instrument": 42, "amp1_fenda_tweed_microphone": 0, "amp1_fenda_tweed_tone": 65, "amp1_lowcut": 80, "neblina_on": 1, "neblina_verb": 0, "neblina_decay": 22, "neblina_mix": 14, "output": 7.5 } }
+          "values": { "amp1_fenda_tweed_input": 1, "amp1_fenda_tweed_instrument": 42, "amp1_fenda_tweed_microphone": 0, "amp1_fenda_tweed_tone": 65, "amp1_lowcut": 80, "neblina_on": 1, "neblina_verb": 0, "neblina_decay": 22, "neblina_mix": 14, "output": 7.5 } },
+        { "name": "Porch Light", "genre": "1965 country soul", "board": "amps",
+          "amps": [{ "amp": "fenda_luxo", "cab": "oxford_2x12" }],
+          "values": { "amp1_fenda_luxo_volume": 40, "amp1_fenda_luxo_treble": 62, "amp1_fenda_luxo_bass": 42, "amp1_fenda_luxo_reverb": 32, "amp1_fenda_luxo_speed": 42, "amp1_fenda_luxo_intensity": 45, "amp1_fenda_luxo_input": 2, "amp1_lowcut": 70, "output": 6 } }
     ]
 }

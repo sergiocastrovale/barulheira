@@ -210,10 +210,10 @@ void fendaDuplaCircuit (double)
     amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
     restsAt ("FendaDupla", amp.getRest(), { 460.0, 457.6, 444.9, 406.6 }, 24.7);
     power<C> ("FendaDupla", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.5, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 85.0, { 80.0, 120.0 }, 150.0);
-    circuitAgainstSpice<C> ("fenda_dupla", { { "clean",  { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -40.0 },
-                                       { "loud",   { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -42.0 },
-                                       { "bright", { { 0.4, 1.0, 0.0, 0.0, 0.0, true  }, 0.5, 0.0, nullptr }, -29.0 },
-                                       { "full",   { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -34.0 } }, 1);
+    circuitAgainstSpice<C> ("fenda_dupla", { { "clean",  { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -42.0 },
+                                       { "loud",   { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -38.5 },
+                                       { "bright", { { 0.4, 1.0, 0.0, 0.0, 0.0, true  }, 0.5, 0.0, nullptr }, -37.5 },
+                                       { "full",   { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -31.0 } }, 1);
 }
 
 void fendaVibranteCircuit (double)
@@ -223,9 +223,9 @@ void fendaVibranteCircuit (double)
     amp.prepare (C::wantedRate, { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, nullptr });
     restsAt ("FendaVibrante", amp.getRest(), { 460.0, 458.0, 445.7, 407.4 }, 18.0);
     power<C> ("FendaVibrante", [] (Load r) { return C::Controls { { 0.5, 0.5, 0.0, 0.5, 0.0, false }, 0.5, 0.0, r }; }, 40.0, { 35.0, 60.0 }, 80.0);
-    circuitAgainstSpice<C> ("fenda_vibrante", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -43.0 },
-                                         { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -32.0 },
-                                         { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -30.0 } }, 1);
+    circuitAgainstSpice<C> ("fenda_vibrante", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -45.0 },
+                                         { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -40.5 },
+                                         { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -35.5 } }, 1);
 }
 
 void fendaPrincipeCircuit (double)
@@ -492,6 +492,26 @@ void fendaTweedCircuit (double)
                                              { 0.0, 1.0, 0.5, I::high2, nullptr }, { 0.3, 0.0, 0.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, I::high1, nullptr } });
 }
 
+void fendaLuxoCircuit (double)
+{
+    using C = FendaLuxoCircuit;
+    constexpr FenderChannel::Knobs all { 1.0, 1.0, 0.0, 1.0, false };
+    const auto vibrato = [&] (double volume, double treble, double bass, int input = C::vibrato1, const FenderChannel::Knobs& normal = { 0.3, 0.5, 0.0, 0.5, false })
+    {
+        return C::Controls { { volume, treble, 0.0, bass, 0.0, true }, 0.5, 0.0, nullptr, normal, input };
+    };
+
+    C amp;
+    amp.prepare (C::wantedRate, vibrato (0.5, 0.5, 0.5));
+    restsAt ("FendaLuxo", amp.getRest(), { 432.8, 430.9, 340.4, 286.0 }, 35.6);
+    power<C> ("FendaLuxo", [&] (Load r) { auto c = vibrato (0.5, 0.5, 0.5); c.speaker = r; return c; }, 22.0, { 22.0, 45.0 }, 60.0);
+    circuitAgainstSpice<C> ("fenda_luxo", { { "clean",  vibrato (0.3, 0.6, 0.4), -42.5 },
+                                    { "crunch", vibrato (0.6, 0.6, 0.3), -43.5 },
+                                    { "normal", vibrato (0.0, 0.5, 0.5, C::normal1, { 0.55, 0.7, 0.0, 0.4, false }), -47.5 },
+                                    { "quiet",  vibrato (0.5, 0.0, 0.0, C::vibrato2), -40.0 },
+                                    { "full",   vibrato (1.0, 1.0, 1.0, C::vibrato1, all), -27.0 } }, 1);
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -628,7 +648,7 @@ double swells (const juce::String& id, double speed)
 void tremolos (double)
 {
     // Speeds as the same oscillators have them in SPICE.
-    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 } })
+    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_luxo", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 } })
     {
         const auto slowest = swells (id, 0.0), fastest = swells (id, 100.0);
         std::cout << id << ": tremolo from " << juce::String (slowest, 1) << " to " << juce::String (fastest, 1) << " Hz" << std::endl;
@@ -741,7 +761,11 @@ const std::vector<AmpTest>& ampsToTest()
         { "FendaTweed", fendaTweedCircuit,
           { "amp1_fenda_tweed", {}, { { "instrument", 100.0f }, { "microphone", 100.0f }, { "tone", 100.0f }, { "input", 4.0f } },
             { { 440.0, -73.0 }, { 1318.5, -55.0 }, { 2637.0, -43.0 } }, 15.0, 1, -60.0, 4.0 },
-          { { "instrument", 70.0f }, { "microphone", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } } };
+          { { "instrument", 70.0f }, { "microphone", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },
+        { "FendaLuxo", fendaLuxoCircuit,
+          { "amp1_fenda_luxo", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
+            { { 440.0, -75.0 }, { 1318.5, -55.0 }, { 2637.0, -36.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume", 70.0f }, { "normal_volume", 70.0f }, { "reverb", 0.0f } }, { { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f } } } };
     return tests;
 }
 
@@ -761,6 +785,8 @@ void directions (const AmpTest& t)
                         { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },
         { "FendaDupla",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
         { "FendaVibrante",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
+        { "FendaLuxo",      { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "more", "normal_volume", 300, 0, { { "input", 0.0f } } },
+                        { "more bass", "normal_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "input", 0.0f } } } } },
         { "FendaPrincipe",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
         { "SemIgual30",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },

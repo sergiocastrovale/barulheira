@@ -248,24 +248,25 @@ void SpringReverb::reset()
     driver.reset();
     recovery.reset();
     tank.reset();
-    collected = now = step = Pair (0.0);
+    collected = cathodes = now = step = Pair (0.0);
     drivers = restingDrivers;
     recoveries = restingRecoveries;
     phase = 0;
 }
 
-Pair SpringReverb::process (Pair send, Pair driverSupply, Pair recoverySupply)
+Pair SpringReverb::process (Pair send, Pair driverSupply, Pair recoverySupply, Pair cathode)
 {
     collected = collected + send;
+    cathodes = cathodes + cathode;
     now = now + step;
 
     if (++phase == slowdown)
     {
         phase = 0;
         const auto amperes = driver.process ({ collected * Pair (1.0 / slowdown), driverSupply })[0] * Pair (std::sqrt (coilRatio2) / coilOhms);
-        const auto after = recovery.process ({ tank.process (amperes), recoverySupply })[0];
+        const auto after = recovery.process ({ tank.process (amperes) - cathodes * Pair (1.0 / slowdown), recoverySupply })[0];
         step = (after - now) * Pair (1.0 / slowdown);
-        collected = Pair (0.0);
+        collected = cathodes = Pair (0.0);
         drivers = driver.portCurrent (1);
         recoveries = recovery.portCurrent (1);
     }

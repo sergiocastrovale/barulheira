@@ -271,7 +271,30 @@ def silver_weave(shape, rng):
     return np.clip(0.4 + 0.6 * tinsel + 0.3 * dull - 0.5 * gap * dash, 0, 1), np.clip(bright, 0.03, 1.15)
 
 
-WEAVES = {"black": black_weave, "silver": silver_weave}
+def aged_weave(shape, rng):
+    """The same kind of cloth when tinsel and threads have turned brown: a net of bright threads, and a dark comb in each of its cells."""
+    y, x = np.mgrid[0:shape[0], 0:shape[1]].astype(float)
+    y += 1.6 * smooth_noise(shape, (90, 340), rng) + 0.6 * smooth_noise(shape, (12, 50), rng)
+    x += 1.8 * smooth_noise(shape, (300, 60), rng)
+    tall, wide = 0.29 * DENSITY, 0.44 * DENSITY
+    row, column = np.floor(y / tall).astype(np.int64), np.floor(x / wide).astype(np.int64)
+    across, along = (y / tall) % 1.0, (x / wide) % 1.0
+    piece = rng.uniform(0.72, 1.15, 65536)
+    level = np.maximum(np.exp(-((across - 0.10) / 0.085) ** 2) * piece[(row * 7919 + column * 31) % 65536],
+                       0.80 * np.exp(-((along - 0.95) / 0.040) ** 2) * piece[(column * 6151 + (row // 2) * 17) % 65536])
+    glint = (rng.uniform(0, 1, 65536)[(row * 7919 + (x / 7).astype(np.int64) * 31) % 65536] > 0.965) * np.exp(-((across - 0.10) / 0.06) ** 2)
+    dash = np.clip(np.sin(np.pi * np.clip((along - 0.06) / 0.82, 0, 1)) * 2.6, 0, 1) * np.clip(1.25 * np.exp(-((across - 0.57) / 0.25) ** 4), 0, 1)
+    comb = 0.5 + 0.5 * np.sin(2 * np.pi * x / (wide / 11))
+    dark = dash * (0.62 + 0.38 * comb)
+    stain = 1.0 + 0.16 * smooth_noise(shape, (400, 700), rng)
+    ground, shade, thread = (np.array(c) for c in ((0.225, 0.137, 0.064), (0.020, 0.012, 0.007), (0.54, 0.43, 0.265)))
+    color = ground * (0.86 + 0.14 * comb)[..., None]
+    color = color + (shade - color) * dark[..., None]
+    color = color + (thread - color) * np.clip(level, 0, 1)[..., None]
+    return np.clip(0.45 + 0.55 * level - 0.4 * dark, 0, 1), np.clip(color * stain[..., None] + 0.45 * glint[..., None], 0.004, 1.0)
+
+
+WEAVES = {"black": black_weave, "silver": silver_weave, "aged": aged_weave}
 
 
 def cloth(kind, color, box, roughness=0.85):
@@ -781,14 +804,16 @@ def fender(spec, m, fonts):
     left, bottom, right, top = opening(spec)
     edge_y = top - spec["panel_height"]
     make_cabinet(spec, vinyl(spec["covering"], 8.5, 0.55, 0.10, 0.42))
-    make_metal_corners(spec, m)
-    cloth("silver", spec["cloth"], (left - 0.1, bottom - 0.1, right + 0.1, edge_y + 0.05), 0.55)
+    if "corner_size" in spec:
+        make_metal_corners(spec, m)
+    cloth(spec.get("weave", "silver"), spec["cloth"], (left - 0.1, bottom - 0.1, right + 0.1, edge_y + 0.05), 0.55)
     face = material("Panel", Base_Color=rgba(spec["panel"]), Roughness=0.36, Specular_IOR_Level=0.16)[0]
     block("Panel", face, (left - 0.05, edge_y, right + 0.05, top + 0.05), TOP - 0.10, TOP, 0.02, 0.02)
 
     y, r, print_ = spec["knob_y"], spec["knob_radius"], m["print"]
     l, b, rr, t, w = left + 0.10, edge_y + 0.09, right - 0.10, top - 0.13, 0.075
     marks = [line(l + w, b, rr - w, b, w), line(l + w, t, rr - w, t, w), line(l + w / 2, b - w / 2, l + w / 2, t + w / 2, w), line(rr - w / 2, b - w / 2, rr - w / 2, t + w / 2, w)]
+    marks += [line(x, b + w / 2, x, t - w / 2, w) for x in spec.get("dividers", [])]
     for k in spec["knobs"]:
         x = k["x"]
         # A drop from the line above points at the number.

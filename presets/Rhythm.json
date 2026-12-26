@@ -90,6 +90,9 @@
           "values": { "amp1_fenda_baixista_input": 4, "amp1_fenda_baixista_bright": 72, "amp1_fenda_baixista_normal": 60, "amp1_fenda_baixista_treble": 65, "amp1_fenda_baixista_bass": 25, "amp1_fenda_baixista_middle": 75, "amp1_fenda_baixista_presence": 30, "amp1_lowcut": 70, "gate_on": 1, "gate": -62, "output": 4 } },
         { "name": "Three Knobs Is Plenty", "genre": "1972 roots rock", "board": "amps",
           "amps": [{ "amp": "fenda_tweed", "cab": "p12r_1x12" }],
-          "values": { "amp1_fenda_tweed_input": 0, "amp1_fenda_tweed_instrument": 62, "amp1_fenda_tweed_microphone": 30, "amp1_fenda_tweed_tone": 60, "amp1_lowcut": 70, "gate_on": 1, "gate": -65, "output": 5 } }
+          "values": { "amp1_fenda_tweed_input": 0, "amp1_fenda_tweed_instrument": 62, "amp1_fenda_tweed_microphone": 30, "amp1_fenda_tweed_tone": 60, "amp1_lowcut": 70, "gate_on": 1, "gate": -65, "output": 5 } },
+        { "name": "The Dry Channel", "genre": "1994 indie rock", "board": "amps",
+          "amps": [{ "amp": "fenda_luxo", "cab": "oxford_2x12" }],
+          "values": { "amp1_fenda_luxo_normal_volume": 62, "amp1_fenda_luxo_normal_treble": 66, "amp1_fenda_luxo_normal_bass": 28, "amp1_fenda_luxo_input": 0, "amp1_lowcut": 80, "gate_on": 1, "gate": -62, "output": 4 } }
     ]
 }

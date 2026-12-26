@@ -9,6 +9,7 @@ One file per amp that is built:
 | [marechal_1959.md](marechal_1959.md) | Marechal 1959 | Marshall 1959SLP Super Lead "Plexi", 100 W | Very good for the circuit: Marshall's own drawing, compared with three others. Good for the voltages: measured in a real one. Medium for the transformer |
 | [fenda_baixista.md](fenda_baixista.md) | Fenda Baixista | Fender Bassman 5F6-A, 1958 | Very good for the circuit: Fender's own schematic and layout, which agree. Good for the voltages: they are printed on both. Medium for the transformers |
 | [fenda_tweed.md](fenda_tweed.md) | Fenda Tweed | Fender Deluxe 5E3, 1955 | Very good for the circuit: Fender's own schematic and layout, which agree. Medium for the voltages: the drawings have none, so they follow from the data sheets of tubes and transformers |
+| [fenda_luxo.md](fenda_luxo.md) | Fenda Luxo | Fender Deluxe Reverb AB763, 1964 | Very good for the circuit: Fender's own schematic with its voltages. Fender's layout drawing differs from it in five values, and we follow the schematic. Transformers from the data sheets of replacements |
 | [fenda_dupla.md](fenda_dupla.md) | Fenda Dupla | Fender Twin Reverb AB763, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
 | [fenda_vibrante.md](fenda_vibrante.md) | Fenda Vibrante | Fender Vibroverb AA763, 40 W | The same |
 | [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
@@ -49,7 +50,7 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Príncipe, Marechal 800-2205, Banco Estrelado, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Banco Estrelado, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -65,9 +66,9 @@ Kicking the amp to make the springs crash is not possible.
 
 ### Tremolo
 
-`amps/shared/Tremolo.*`. In all three Fender amps one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
+`amps/shared/Tremolo.*`. In all four Fender amps with reverb one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
 
-- **Fenda Dupla, Fenda Vibrante:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
+- **Fenda Dupla, Fenda Vibrante, Fenda Luxo:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
 - **Fenda Príncipe:** the swing moves the bias of the power tubes.
 
 The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Fenda Príncipe.

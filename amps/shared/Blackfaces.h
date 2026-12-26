@@ -19,4 +19,12 @@ struct FendaVibranteCircuit : BlackfaceCircuit
     FendaVibranteCircuit() : BlackfaceCircuit (parts()) {}
     static Parts parts();
 };
+
+/** Fender Deluxe Reverb, 22 watts, both channels, after the factory drawing of the AB763 circuit (docs/amps/fenda_luxo.md). */
+struct FendaLuxoCircuit : BlackfaceCircuit
+{
+    static constexpr double fullScaleOutput = circuit::fullScaleFor (22.0);
+    FendaLuxoCircuit() : BlackfaceCircuit (parts()) {}
+    static Parts parts();
+};
 }
