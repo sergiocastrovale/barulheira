@@ -99,6 +99,14 @@ struct TriodeType
         return type;
     }
 
+    /** 6SL7GT, fitted to the curves in General Electric's data sheet ET-T1450 of 1956, most of all to those below 2 mA. Its grid
+        current is that of the ECC83. */
+    static const TriodeType& tube6SL7()
+    {
+        static const TriodeType type { { 1.951e-3, 3.206, 0.8535, -12.0, 20.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 77.83, 8.025e-8 };
+        return type;
+    }
+
 private:
     static TriodeType tube5751 (double count)
     {

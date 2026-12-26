@@ -15,14 +15,15 @@ PENTODES = {      # gain, sharpness, exponent, mu of screen and anode, share, kn
 }
 
 
-def triode(name, gain, sharpness, exponent, mu, to_plate=2.3):
+def triode(name, gain, sharpness, exponent, mu, to_plate=2.3, to_cathode=1.6):
     """Pins: plate, grid, cathode."""
     grid = f"6.177e-4*{SOFT.format(c=9.901, v='V(g,k)')}^1.314+8.025e-8"
+    guard = "+1e-12" if exponent < 1 else ""         # its slope would be infinite at zero, where a tube that is far off ends up
     return f""".subckt {name} p g k
 Bg g k I={grid}
-Bp p k I={gain}*{SOFT.format(c=sharpness, v=f'V(g,k)+V(p,k)/{mu}')}^{exponent}-({grid})
+Bp p k I={gain}*({SOFT.format(c=sharpness, v=f'V(g,k)+V(p,k)/{mu}')}{guard})^{exponent}-({grid})
 Cgp g p {to_plate}p
-Cgk g k 1.6p
+Cgk g k {to_cathode}p
 .ends"""
 
 
@@ -48,6 +49,7 @@ ECC83 = triode("ECC83", 2.242e-3, 3.4, 1.26, 103.2)
 ECC81 = triode("ECC81", 2.1e-3, 0.7384, 1.605, 56.62)
 T5751 = triode("T5751", 2.17e-3, 2.329, 1.147, 76.94)
 T12AY7 = triode("T12AY7", 1.544e-3, 1.902, 1.112, 43.03, 2.0)
+T6SL7 = triode("T6SL7", 1.951e-3, 3.206, 0.8535, 77.83, 3.5, 3.2)
 
 
 def output(primary, henries, leakage, primary_ohms, secondary_ohms, secondary_nominal, farads, feedback, speaker, flip=False, windings=True):

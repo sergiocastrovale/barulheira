@@ -65,15 +65,14 @@ def wedge_box(spec, m):
     solid("Box", [list(column) for column in zip(*rows)], hammered(b, height), True)
 
 
-def make_beak_knob(m, x, y, r, turn=0.5):
-    """A chicken head of black bakelite: a bar as high as a wall behind, that comes down to a point in front, over a ball of a
-    foot. A white line runs along the point. r: from the middle to its tip."""
-    root = scene.empty("Knob", (x, y, TOP))
-    gloss = material("Bakelite", Base_Color=rgba((0.009, 0.009, 0.010)), Roughness=0.24, Specular_IOR_Level=0.5, Coat_Weight=0.3, Coat_Roughness=0.08)[0]
-    ball = [(0.60 * r * math.cos(math.radians(a)), 0.10 + 0.52 * r * math.sin(math.radians(a))) for a in range(0, 56, 5)]
-    disc("Foot", [(0.60 * r, 0.0)] + ball + [(0.34 * r, 0.60 * r), (0.335 * r, 0.76 * r), (0.30 * r, 0.80 * r), (0.0, 0.80 * r)], gloss, root, segments=192)
+def bakelite():
+    return material("Bakelite", Base_Color=rgba((0.009, 0.009, 0.010)), Roughness=0.24, Specular_IOR_Level=0.5, Coat_Weight=0.3, Coat_Roughness=0.08)[0]
 
-    tail, tall, bottom = -0.95 * r, 0.98 * r, 0.10
+
+def bar(root, m, gloss, r, tail, tall, wide, power=0.85, line=0.60):
+    """The bar of a pointer: as high as a wall behind, and down to a point in front, at r. A white line runs along the point, from the
+    share "line" of the way. tail: where it begins, tall: how high it is there, wide: half its width there."""
+    bottom = 0.10
 
     def top(t):
         if t < 0.42:
@@ -81,7 +80,7 @@ def make_beak_knob(m, x, y, r, turn=0.5):
         return bottom + 0.10 + (tall - 0.142 * r + 0.10 * r - bottom - 0.10) * math.sqrt(max(0.0, 1 - ((t - 0.42) / 0.585) ** 2))
 
     def half(t):
-        return r * (0.018 + 0.255 * (1 - t) ** 0.85)
+        return 0.018 * r + wide * (1 - t) ** power
 
     columns = []
     stations = [0.0, 0.004, 0.015, 0.03, 0.05] + [0.05 + 0.90 * k / 60 for k in range(1, 61)] + [0.965, 0.98, 0.99, 0.996, 1.0]
@@ -99,16 +98,32 @@ def make_beak_knob(m, x, y, r, turn=0.5):
         cap.from_pydata(column, [], [list(range(len(column)))])
         scene.add_object(name, cap, gloss, root)
 
-    line = []
+    stripe = []
     for k in range(41):
-        t = 0.60 + 0.405 * k / 40
-        t = min(t, 1.0)
+        t = min(line + (1.005 - line) * k / 40, 1.0)
         py, w = tail + (r - tail) * t, min(0.030 * r, half(t))
         z = top(t) + 0.006
-        line.append([(-w, py + 0.004 * k / 40, z), (w, py + 0.004 * k / 40, z)])
-    line.append([(-half(1.0), r + 0.006, bottom + 0.02), (half(1.0), r + 0.006, bottom + 0.02)])
-    stripe = solid("Line", line, m["white"], False)
-    stripe.parent = root
+        stripe.append([(-w, py + 0.004 * k / 40, z), (w, py + 0.004 * k / 40, z)])
+    stripe.append([(-half(1.0), r + 0.006, bottom + 0.02), (half(1.0), r + 0.006, bottom + 0.02)])
+    solid("Line", stripe, m["white"], False).parent = root
+
+
+def make_beak_knob(m, x, y, r, turn=0.5):
+    """A chicken head of black bakelite: a high bar over a ball of a foot. r: from the middle to its tip."""
+    root, gloss = scene.empty("Knob", (x, y, TOP)), bakelite()
+    ball = [(0.60 * r * math.cos(math.radians(a)), 0.10 + 0.52 * r * math.sin(math.radians(a))) for a in range(0, 56, 5)]
+    disc("Foot", [(0.60 * r, 0.0)] + ball + [(0.34 * r, 0.60 * r), (0.335 * r, 0.76 * r), (0.30 * r, 0.80 * r), (0.0, 0.80 * r)], gloss, root, segments=192)
+    bar(root, m, gloss, r, -0.95 * r, 0.98 * r, 0.255 * r)
+    root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
+    return root
+
+
+def make_fin_knob(m, x, y, r, turn=0.5):
+    """The same bar over a round, shiny shell that is as wide as the bar is long. Its square end stands out at the back. r: of the shell."""
+    root, gloss = scene.empty("Knob", (x, y, TOP)), bakelite()
+    shell = [(r * math.cos(math.radians(a)), 0.10 + 0.34 * r * math.sin(math.radians(a))) for a in range(0, 91, 5)]
+    disc("Shell", [(0.985 * r, 0.0), (r, 0.03)] + shell, gloss, root, segments=192)
+    bar(root, m, gloss, 1.04 * r, -1.10 * r, 0.92 * r, 0.30 * r, 0.62, 0.62)
     root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
     return root
 
@@ -124,4 +139,4 @@ def far_jacks(p, spec, m, fonts):
 
 SHAPES = {"wedge": wedge_box}
 PARTS = {"far_jacks": far_jacks}
-KNOBS = {"beak": make_beak_knob}
+KNOBS = {"beak": make_beak_knob, "fin": make_fin_knob}

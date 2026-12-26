@@ -1,9 +1,9 @@
 {
     "folder": "Bass",
     "presets": [
-        { "name": "Motown Thumb", "genre": "soul bass", "board": "aperto,amps",
-          "amps": [{ "amp": "fenda_dupla", "cab": "c15n_1x15" }],
-          "values": { "aperto_in": 48, "aperto_attrel1": 40, "aperto_dry": 20, "aperto_bass": 1.5, "aperto_treble": -3, "amp1_fenda_dupla_volume": 34, "amp1_fenda_dupla_treble": 35, "amp1_fenda_dupla_middle": 62, "amp1_fenda_dupla_bass": 55, "amp1_fenda_dupla_reverb": 0, "amp1_mic": 1, "amp1_position": 65, "amp1_highcut": 5000, "output": 4 } },
+        { "name": "Motown Thumb", "genre": "1965 soul bass, flat strings", "board": "aperto,amps",
+          "amps": [{ "amp": "amparo_b15", "cab": "b15_1x15" }],
+          "values": { "aperto_in": 44, "aperto_attrel1": 40, "aperto_dry": 30, "amp1_amparo_b15_input": 1, "amp1_amparo_b15_volume1": 34, "amp1_amparo_b15_treble1": 50, "amp1_amparo_b15_bass1": 100, "amp1_amparo_b15_volume2": 0, "amp1_mic": 0, "amp1_position": 55, "output": 5 } },
         { "name": "Slap Shine", "genre": "funk, slap bass", "board": "aperto,amps",
           "amps": [{ "amp": "feiticeiro_002", "cab": "evm12l_1x12" }],
           "values": { "aperto_in": 56, "aperto_attrel1": 45, "aperto_dry": 15, "aperto_bass": 3, "aperto_mid": -3, "aperto_treble": 4, "amp1_feiticeiro_002_volume": 66, "amp1_feiticeiro_002_level": 92, "amp1_feiticeiro_002_treble": 58, "amp1_feiticeiro_002_middle": 45, "amp1_feiticeiro_002_bass": 72, "amp1_feiticeiro_002_bright": 1, "amp1_feiticeiro_002_deep": 1, "amp1_feiticeiro_002_high": 5, "amp1_feiticeiro_002_reverb_return": 0, "amp1_mic": 2, "amp1_position": 25, "gate_on": 1, "gate": -66, "output": 1 } },
@@ -40,6 +40,12 @@
           "values": { "miau_on": 1, "miau_mode": 0, "miau_peak": 85, "miau_gain": 60, "miau_range": 0, "miau_drive": 1, "gate_on": 0 } },
         { "name": "Fat Tweed Bass", "genre": "1959 rhythm and blues", "board": "amps",
           "amps": [{ "amp": "fenda_baixista", "cab": "p10r_4x10" }],
-          "values": { "amp1_fenda_baixista_input": 2, "amp1_fenda_baixista_bright": 0, "amp1_fenda_baixista_normal": 38, "amp1_fenda_baixista_treble": 45, "amp1_fenda_baixista_bass": 60, "amp1_fenda_baixista_middle": 60, "amp1_fenda_baixista_presence": 10, "output": 8 } }
+          "values": { "amp1_fenda_baixista_input": 2, "amp1_fenda_baixista_bright": 0, "amp1_fenda_baixista_normal": 38, "amp1_fenda_baixista_treble": 45, "amp1_fenda_baixista_bass": 60, "amp1_fenda_baixista_middle": 60, "amp1_fenda_baixista_presence": 10, "output": 8 } },
+        { "name": "Dock Of The Bass", "genre": "1967 Memphis soul bass", "board": "amps",
+          "amps": [{ "amp": "amparo_b15", "cab": "b15_1x15" }],
+          "values": { "amp1_amparo_b15_input": 1, "amp1_amparo_b15_volume1": 42, "amp1_amparo_b15_treble1": 62, "amp1_amparo_b15_bass1": 55, "amp1_amparo_b15_volume2": 0, "amp1_mic": 0, "amp1_position": 40, "output": 10 } },
+        { "name": "Flip Top Growl", "genre": "1969 rock bass, amp turned up", "board": "amps",
+          "amps": [{ "amp": "amparo_b15", "cab": "b15_1x15" }],
+          "values": { "amp1_amparo_b15_input": 2, "amp1_amparo_b15_volume2": 68, "amp1_amparo_b15_treble2": 66, "amp1_amparo_b15_bass2": 45, "amp1_amparo_b15_volume1": 0, "amp1_mic": 0, "amp1_position": 35, "gate_on": 1, "gate": -62, "output": 4 } }
     ]
 }

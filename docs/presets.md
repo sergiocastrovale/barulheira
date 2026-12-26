@@ -277,7 +277,7 @@ For bass guitar.
 
 | Preset | For | Amps | Pedals |
 |---|---|---|---|
-| Motown Thumb | soul bass | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md) |
+| Motown Thumb | 1965 soul bass, flat strings | [Amparo B-15](amps/amparo_b15.md) | [Aperto](pedals/aperto.md) |
 | Slap Shine | funk, slap bass | [Feiticeiro 002](amps/feiticeiro_002.md) | [Aperto](pedals/aperto.md) |
 | Pick And Growl | rock bass | [Marechal 800-2205](amps/marechal_800_2205.md) | [Aperto](pedals/aperto.md), [Fado](pedals/fado.md) |
 | Fuzz Bass Blend | indie, stoner bass | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Pelo](pedals/pelo.md) |
@@ -291,6 +291,8 @@ For bass guitar.
 | Twelve Foot Pedals | 1977 progressive rock | [Feiticeiro 002](amps/feiticeiro_002.md) | [Micróbio](pedals/microbio.md) |
 | Star Shaped Bass | 1976 space funk | [Feiticeiro 002](amps/feiticeiro_002.md) | [Miau](pedals/miau.md) |
 | Fat Tweed Bass | 1959 rhythm and blues | [Fenda Baixista](amps/fenda_baixista.md) |  |
+| Dock Of The Bass | 1967 Memphis soul bass | [Amparo B-15](amps/amparo_b15.md) |  |
+| Flip Top Growl | 1969 rock bass, amp turned up | [Amparo B-15](amps/amparo_b15.md) |  |
 
 ## Pedals Only
 

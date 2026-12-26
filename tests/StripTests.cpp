@@ -559,7 +559,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 264 && factory.front().path() == "Default", "Default and 263 factory presets");
+        check (factory.size() == 266 && factory.front().path() == "Default", "Default and 265 factory presets");
         juce::StringArray names, folders;
 
         for (const auto& entry : factory)
@@ -633,7 +633,7 @@ void presetChecks (double)
         const auto sound = elsewhere.getChildFile ("My Cab.wav");
         juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav").copyFileTo (sound);
         check (plugin.loadCabFile (1, sound).wasOk() && presets.save ("With File", false).wasOk(), "saves a preset with a file");
-        check (folder.getChildFile ("With File.barulheira").getSize() < 40000, "without the sound of the file");
+        check (folder.getChildFile ("With File.barulheira").getSize() < sound.getSize(), "without the sound of the file");
         load ("Default");
         check (load ("With File").wasOk() && plugin.getAmps().get()[1].getPath() == sound.getFullPathName(), "finds the file again");
         load ("Default");

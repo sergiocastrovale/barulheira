@@ -765,3 +765,17 @@ amp2_laranja_120_treble
 amp2_laranja_120_drive
 amp2_laranja_120_gain
 amp2_laranja_120_input
+amp1_amparo_b15_volume1
+amp1_amparo_b15_treble1
+amp1_amparo_b15_bass1
+amp1_amparo_b15_volume2
+amp1_amparo_b15_treble2
+amp1_amparo_b15_bass2
+amp1_amparo_b15_input
+amp2_amparo_b15_volume1
+amp2_amparo_b15_treble1
+amp2_amparo_b15_bass1
+amp2_amparo_b15_volume2
+amp2_amparo_b15_treble2
+amp2_amparo_b15_bass2
+amp2_amparo_b15_input

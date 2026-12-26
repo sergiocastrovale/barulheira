@@ -3,6 +3,7 @@
 #include "CircuitTesting.h"
 
 #include "amps/altivo_103/Altivo103Circuit.h"
+#include "amps/amparo_b15/AmparoB15Circuit.h"
 #include "amps/banco_2c/Banco2CCircuit.h"
 #include "amps/banco_duplo/BancoDuploCircuit.h"
 #include "amps/banco_estrelado/BancoEstreladoCircuit.h"
@@ -36,7 +37,7 @@ juce::String at (double rate)       { return " at " + juce::String (rate); }
 struct Operation { double grid, screen, anode; };
 struct Expected { double milliamps, tolerance, screenMilliamps, screenTolerance, slope, slopeTolerance; };
 
-void triode (const juce::String& name, const circuit::TriodeType& type, double grid, double anode, double milliamps, double slope, double mu)
+void triode (const juce::String& name, const circuit::TriodeType& type, double grid, double anode, double milliamps, double slope, double mu, double muTolerance = 0.1)
 {
     const std::array<Pair, 2> v { Pair (grid), Pair (anode) };
     circuit::Slopes<2> s;
@@ -44,7 +45,7 @@ void triode (const juce::String& name, const circuit::TriodeType& type, double g
     const auto gm = s.slope[1][0].largest();
     checkNear (1000.0 * s.current[1].largest(), milliamps, 0.33 * milliamps, name + " plate current in mA");
     checkNear (1000.0 * gm, slope, 0.2 * slope, name + " transconductance in mA/V");
-    checkNear (gm / s.slope[1][1].largest(), mu, 0.1 * mu, name + " amplification factor");
+    checkNear (gm / s.slope[1][1].largest(), mu, muTolerance * mu, name + " amplification factor");
 }
 
 void pentode (const juce::String& name, const circuit::PentodeType& type, Operation o, Expected e)
@@ -73,6 +74,7 @@ void tubes (double)
     triode ("ECC83", TriodeType::ecc83(), -2.0, 250.0, 1.2, 1.6, 100.0);
     triode ("ECC81", TriodeType::ecc81(), -2.0, 250.0, 10.0, 5.5, 60.0);
     triode ("12AY7", TriodeType::tube12AY7(), -4.0, 250.0, 3.0, 1.75, 44.0);
+    triode ("6SL7GT", TriodeType::tube6SL7(), -2.0, 250.0, 2.3, 1.6, 70.0, 0.12);          // its curves say 78 for less than 1 mA, where amps use it
     pentode ("EL34",   PentodeType::el34(),      { -13.5, 265.0, 250.0 }, { 100.0, 12.0, 14.9, 5.0, 11.0, 2.0 });
     pentode ("6L6GC",  PentodeType::tube6L6GC(), { -14.0, 250.0, 250.0 }, { 72.0, 8.0, 5.0, 2.0, 6.0, 0.8 });
     pentode ("5881",   PentodeType::tube5881(),  { -14.0, 250.0, 250.0 }, { 75.0, 5.0, 4.3, 1.5, 6.1, 0.6 });
@@ -568,6 +570,25 @@ void laranja120Circuit (double)
                                              { 0.5, 0.0, 1.0, 1.0, 2, I::high, nullptr }, { 0.5, 0.5, 0.5, 0.3, 1, I::high, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0, I::high, nullptr } });
 }
 
+void amparoB15Circuit (double)
+{
+    using C = AmparoB15Circuit;
+    using I = C::Input;
+    using Two = std::array<C::Channel, 2>;
+    constexpr C::Channel off { 0.0, 0.5, 0.5 }, half { 0.5, 0.5, 0.5 }, all { 1.0, 1.0, 1.0 };
+    C amp;
+    amp.prepare (C::wantedRate, { Two { half, half }, I::bass, nullptr });
+    restsAt ("AmparoB15", amp.getRest(), { 440.0, 425.0, 358.0, 369.0 }, 65.5);                 // the first is on the drawing
+    checkNear (amp.getRest().cathodes, 32.8, 0.5, "volts at the cathodes of the power tubes");
+    power<C> ("AmparoB15", [&] (Load r) { return C::Controls { Two { half, half }, I::bass, r }; }, 25.0, { 25.0, 45.0 }, 60.0);
+    circuitAgainstSpice<C> ("amparo_b15", { { "clean",      { Two { C::Channel { 0.3, 0.5, 0.5 }, off }, I::bass, nullptr }, -51.5 },
+                                            { "guitar",     { Two { C::Channel { 0.6, 0.8, 0.3 }, C::Channel { 0.0, 0.0, 1.0 } }, I::guitar, nullptr }, -49.5 },
+                                            { "instrument", { Two { C::Channel { 0.5, 1.0, 0.0 }, C::Channel { 0.7, 0.3, 0.8 } }, I::instrument, nullptr }, -54.0 },
+                                            { "full",       { Two { all, all }, I::bass, nullptr }, -27.5 } }, 1);
+    calmWithEveryCabinet<C> ("AmparoB15", { { Two { C::Channel { 1.0, 1.0, 0.0 }, off }, I::bass, nullptr }, { Two { all, all }, I::bass, nullptr }, { Two { C::Channel { 1.0, 0.0, 1.0 }, all }, I::guitar, nullptr },
+                                            { Two { off, C::Channel { 1.0, 1.0, 0.5 } }, I::instrument, nullptr }, { Two { C::Channel { 0.3, 0.5, 0.5 }, off }, I::bass, nullptr }, { Two { C::Channel { 0.0, 0.0, 0.0 }, off }, I::bass, nullptr } });
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -834,7 +855,11 @@ const std::vector<AmpTest>& ampsToTest()
         { "Laranja120", laranja120Circuit,
           { "amp1_laranja_120", {}, { { "bass", 100.0f }, { "treble", 100.0f }, { "drive", 100.0f }, { "gain", 100.0f } },
             { { 440.0, -72.0 }, { 1318.5, -39.0 }, { 2637.0, -23.0 } }, 25.0, 1, -60.0, 4.0 },
-          { { "gain", 70.0f } }, { { "input", 0.0f }, { "fac", 0.0f }, { "fac", 5.0f }, { "fac", 3.0f } } } };
+          { { "gain", 70.0f } }, { { "input", 0.0f }, { "fac", 0.0f }, { "fac", 5.0f }, { "fac", 3.0f } } },
+        { "AmparoB15", amparoB15Circuit,
+          { "amp1_amparo_b15", {}, { { "volume1", 100.0f }, { "treble1", 100.0f }, { "bass1", 100.0f } },
+            { { 440.0, -110.0 }, { 1318.5, -98.0 }, { 2637.0, -74.0 } }, 25.0, 1, -60.0, 4.0 },
+          { { "volume1", 70.0f }, { "volume2", 70.0f } }, { { "input", 0.0f }, { "input", 2.0f }, { "input", 0.0f, { { "input", 2.0f } } } } } };
     return tests;
 }
 
@@ -862,6 +887,8 @@ void directions (const AmpTest& t)
                         { "more", "volume2", 300, 0, { { "first", 0.0f } } }, { "more bass", "tone", 100, 3000, { { "first", 0.0f } } } } },
         { "Altivo103",      { { "more", "normal", 300, 0, { { "input", 0.0f } } }, { "more", "brill", 300, 0, { { "input", 2.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 },
                         { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "AmparoB15",      { { "more", "volume1", 300, 0 }, { "more bass", "bass1", 100, 700 }, { "more treble", "treble1", 3000, 300 }, { "more", "volume2", 300, 0, { { "input", 2.0f } } },
+                        { "more bass", "bass2", 100, 700, { { "input", 2.0f } } }, { "more treble", "treble2", 3000, 300, { { "input", 2.0f } } } } },
         { "Laranja120",     { { "more", "gain", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "more treble", "drive", 3000, 300 }, { "less bass", "fac", 700, 100 } } },
         { "BancoDuplo",     { { "more", "red_gain", 300, 0 }, { "more", "red_master", 300, 0 }, { "more bass", "red_bass", 100, 700 }, { "more middle", "red_mid", 700, 100 }, { "more treble", "red_treble", 3000, 300 },
                         { "more treble", "red_presence", 3000, 300 }, { "more", "orange_gain", 300, 0, { { "red", 0.0f } } }, { "more", "orange_master", 300, 0, { { "red", 0.0f } } },

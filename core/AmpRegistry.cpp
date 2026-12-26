@@ -1,6 +1,7 @@
 #include "Amp.h"
 
 #include "Altivo103.h"
+#include "AmparoB15.h"
 #include "Banco2C.h"
 #include "BancoDuplo.h"
 #include "BancoEstrelado.h"
@@ -35,6 +36,6 @@ std::vector<AmpType> everyAmp()
              SemIgual30::type(), Solnado100::type(), Ervilha5150::type(), Helena5150::type(), Banco2C::type(),
              BancoEstrelado::type(), Feiticeiro002::type(), FritoBE100::type(), BomSilva::type(), OrlandoJC120::type(),
              Marechal1959::type(), FendaBaixista::type(), FendaTweed::type(), FendaLuxo::type(), BancoDuplo::type(), Altivo103::type(),
-             Laranja120::type() };
+             Laranja120::type(), AmparoB15::type() };
 }
 }

@@ -240,12 +240,14 @@ HOLES = {"hex": hex_holes, "diamond": diamond_holes, "round": round_holes}
 
 
 def mesh(p, spec, m, fonts):
-    """Sheet metal with holes, and the dark inside of the amp behind it. bars: [x1, y1, x2, y2, width], where it has no holes."""
+    """Sheet metal with holes, and the dark inside of the amp behind it. bars: [x1, y1, x2, y2, width], where it has no holes. fine: how
+    much smaller the holes are."""
     left, bottom, right, top = p["box"]
     shape = (round((top - bottom) * DENSITY), round((right - left) * DENSITY))
     y, x = grid(shape)
     y, x = bottom + (y + 0.5) / DENSITY, left + (x + 0.5) / DENSITY
-    metal = HOLES[p["holes"]](y, x)
+    fine = p.get("fine", 1.0)
+    metal = HOLES[p["holes"]](y * fine, x * fine) / fine
     for x1, y1, x2, y2, width in p.get("bars", []):
         dx, dy = x2 - x1, y2 - y1
         t = np.clip(((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy), 0, 1)
@@ -273,21 +275,22 @@ def mesh(p, spec, m, fonts):
     tree.links.new(split.outputs[1], relief.inputs["Height"])
     tree.links.new(relief.outputs["Normal"], shader.inputs["Normal"])
     flat("Mesh", mat, [[(left, bottom), (right, bottom), (right, top), (left, top)]], p.get("z", 0.0))
-    flat("Inside", m["hole"], [[(left, bottom), (right, bottom), (right, top), (left, top)]], -1.45)
+    flat("Inside", m["hole"], [[(left, bottom), (right, bottom), (right, top), (left, top)]], -1.45 + p.get("deeper", 0.0))
 
 
 def tubes(p, spec, m, fonts):
     """Tubes and transformers that stand behind the mesh: [x, bottom, top, radius, kind], glass, steel or box."""
+    z = TOP - 0.95 + p.get("deeper", 0.0)
     glass = material("Glass", Base_Color=rgba((0.16, 0.16, 0.17)), Metallic=0.9, Roughness=0.16)[0]
     steel = paint((0.12, 0.12, 0.13), 0.35, 1.0)
     warm = glow((1.0, 0.30, 0.06), 0.55)
     for x, low, high, radius, kind in p["at"]:
         if kind == "box":
-            block("Transformer", steel, (x - radius, low, x + radius, high), TOP - 1.4, TOP - 0.45, 0.08, 0.06)
+            block("Transformer", steel, (x - radius, low, x + radius, high), z - 0.45, z + 0.50, 0.08, 0.06)
             continue
-        tube("Tube", glass if kind == "glass" else steel, [(x, low, TOP - 0.95), (x, high, TOP - 0.95)], radius)
+        tube("Tube", glass if kind == "glass" else steel, [(x, low, z), (x, high, z)], radius)
         if kind == "glass":
-            tube("Heater", warm, [(x, low + 0.25, TOP - 0.95 + radius), (x, low + 0.55 * (high - low), TOP - 0.95 + radius)], 0.028)
+            tube("Heater", warm, [(x, low + 0.25, z + radius), (x, low + 0.55 * (high - low), z + radius)], 0.028)
 
 
 # ---------------------------------------------------------------- panels, boards and trims
@@ -453,10 +456,11 @@ def oval(p, spec, m, fonts):
 
 
 def screw(x, y, z, r, mat, m, cross=True, turn=25.0):
+    """cross: with two slots, or "slot" for one."""
     root = scene.empty("Screw", (x, y, TOP + z))
     disc("Head", [(r, 0.0)] + [(r * math.cos(math.radians(a)), 0.02 + 0.30 * r * math.sin(math.radians(a))) for a in range(0, 91, 15)], mat, root)
     if cross:
-        for k in (0, 90):
+        for k in (0,) if cross == "slot" else (0, 90):
             slot = block("Slot", m["hole"], around(0, 0, 1.15 * r, 0.20 * r), 0.02, 0.026 + 0.30 * r, 0.005, 0.002, root)
             slot.rotation_euler.z = math.radians(turn + k)
     return root
@@ -791,6 +795,27 @@ def make_key(m, x, y, on, color, width, height):
     return root
 
 
+def make_sign(m, s, on, fonts):
+    """A clear sheet with a name cut into it. Lamps below shine into its lower edge, and the light comes out where it is cut."""
+    left, bottom, right, top = s["box"]
+    z, thick, color = TOP + s["z"], 0.10, s["color"]
+    root = scene.empty("Sign", (0, 0, 0))
+    clear = material("Clear", Base_Color=rgba([0.35 + 0.3 * c for c in color]), Roughness=0.05, Alpha=0.03, Specular_IOR_Level=0.5)[0]
+    cut = glow(color, s.get("strength", 1.0)) if on else paint([0.30 + 0.12 * c for c in color], 0.25)
+    rim = glow([0.45 * c for c in color], 0.4) if on else paint([0.12 + 0.10 * c for c in color], 0.2)
+    loft("Sheet", clear, edge(s["box"], [0.03] * 4, z - thick, z, 0.015), parent=root)
+    for x1, y1, x2, y2 in ((left, top, right, top), (left, bottom, left, top), (right, bottom, right, top)):
+        tube("Edge", rim if x1 == x2 else cut, [(x1, y1, z - 0.03), (x2, y2, z - 0.03)], 0.022 if x1 == x2 else 0.034, parent=root)
+    name = script(s["text"], fonts[s["font"]], s["size"], s["at"][0], s["at"][1], cut, z + 0.012, 0.006, s.get("grow", 0.0), s.get("spacing", 1.0), parent=root)
+    name.scale.x = s.get("stretch", 1.0)
+    for x1, y1, x2, y2, width in s.get("lines", []):
+        tube("Cut", cut, [(x1, y1, z + 0.010), (x2, y2, z + 0.010)], width / 2, parent=root)
+    for x, y in s.get("screws", []):
+        head = screw(x, y, s["z"], 0.13, m["nickel"], m)
+        head.parent = root
+    return root
+
+
 def make_hanging_plug(m, x, y, s):
     """An angled plug whose cable hangs down over the front of the amp."""
     root = scene.empty("Plug", (x, y, TOP))
@@ -828,6 +853,8 @@ def make_switch(m, s, on, fonts):
         root = heads.make_rocker(m, x, y, on, s.get("lamp", False))
         root.scale = (s.get("size", 1.0),) * 3
         return [root]
+    if kind == "sign":
+        return [make_sign(m, s, on, fonts)]
     if kind == "slide":
         return [heads.make_slide_switch(m, x, y, bool(on) != bool(s.get("flip")))]
     return None
@@ -861,7 +888,8 @@ def make_dial(spec, k, m, fonts):
 def build(spec, m, fonts):
     grain = spec.get("grain", (8.5, 0.55, 0.10, 0.42))
     m["covering"] = {"suede": lambda: heads.suede(spec["covering"]), "tweed": lambda: tweed.tweed(spec), "bark": lambda: bark(spec["covering"], *spec["grain"])}.get(spec.get("cover"), lambda: heads.vinyl(spec["covering"], *grain))()
-    heads.make_cabinet(spec, m["covering"])
+    if spec.get("box", True):                           # one without a box is only its chassis
+        heads.make_cabinet(spec, m["covering"])
     if "corners" in spec:
         make_corners(spec, m)
     for p in spec["front"]:
@@ -877,7 +905,7 @@ def furnish(spec, m, fonts):
         make_dial(spec, k, m, fonts)
     for j in spec.get("jacks", []):
         if j.get("hex"):
-            classics.make_hex_jack(m, j["x"], j["y"], j.get("r", 0.49), j.get("turn", 30.0), classics.worn(m) if j.get("worn") else m["dull"])
+            classics.make_hex_jack(m, j["x"], j["y"], j.get("r", 0.49), j.get("turn", 30.0), classics.worn(m) if j.get("worn") else m[j.get("washer", "dull")])
         elif j.get("black"):
             heads.make_black_jack(m, j["x"], j["y"], j.get("r", 0.45))
         else:
