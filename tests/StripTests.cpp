@@ -559,7 +559,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 280 && factory.front().path() == "Default", "Default and 279 factory presets");
+        check (factory.size() == 281 && factory.front().path() == "Default", "Default and 280 factory presets");
         juce::StringArray names, folders;
 
         for (const auto& entry : factory)

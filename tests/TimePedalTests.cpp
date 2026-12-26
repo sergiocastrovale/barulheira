@@ -1,7 +1,8 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Beira (digital delay), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
+#include "BeiraCircuit.h"
 #include "Espiral.h"
 #include "Feitio.h"
 #include "EnxameCircuit.h"
@@ -15,6 +16,7 @@
 namespace
 {
 using barulheira::Ambience;
+using barulheira::BeiraCircuit;
 using barulheira::EnxameCircuit;
 using barulheira::Espiral;
 using barulheira::Feitio;
@@ -627,6 +629,198 @@ void saudadeCircuit (double)
     within (received (1.0, 3200.0) - longest, -6.0, -2.0, "longest delay, 3.2 kHz against 700 Hz, sheet: -3 dB");
     within (received (0.0, 2500.0) - shortest, 1.0, 4.0, "shortest delay, 2.5 kHz against 700 Hz, sheet: +3 dB");
     check (received (0.0, 4500.0) - shortest < -8.0, "shortest delay rolls off above 3.5 kHz");
+}
+
+//==============================================================================
+const Subject beira { "beira",
+                      { { "attenuator", 2.0f }, { "level", 25.0f }, { "delay", 5.0f }, { "feedback", 40.0f }, { "balance", 50.0f }, { "intensity", 0.0f } },
+                      { { "attenuator", 2.0f }, { "level", 40.0f }, { "delay", 2.0f }, { "feedback", 65.0f }, { "balance", 80.0f }, { "intensity", 0.0f } }, {}, 5.0 };
+
+/** Only the echoes, without modulation. */
+BeiraCircuit::Controls onlyEchoes (std::function<void (BeiraCircuit::Controls&)> change = {})
+{
+    BeiraCircuit::Controls c { 0.5, 0.0, 0.0, 0.5, 1.0, 0.05, 0, 0, 0, 0, false, false, false, false };
+    if (change)
+        change (c);
+    return c;
+}
+
+/** Level of a tone behind the circuit, in dB against volts. The first half second does not count. */
+double beiraLevel (const BeiraCircuit::Controls& c, double hz, double volts, bool right = false)
+{
+    BeiraCircuit circuit;
+    circuit.prepare (192000.0, c);
+    auto real = 0.0, imaginary = 0.0;
+    const auto settled = 96000, count = 38400;          // whole periods of every multiple of 5 Hz
+
+    for (int i = 0; i < settled + count; ++i)
+    {
+        const auto angle = juce::MathConstants<double>::twoPi * hz * i / 192000.0;
+        std::array<double, Pair::size> sides;
+        circuit.process (Pair (volts * std::sin (angle))).store (sides.data());
+        if (i >= settled)
+        {
+            real += sides[right ? 1 : 0] * std::cos (angle);
+            imaginary += sides[right ? 1 : 0] * std::sin (angle);
+        }
+    }
+
+    return toDb (2.0 * std::hypot (real, imaginary) / count / volts);
+}
+
+void beiraChecks (double rate)
+{
+    separateSides (beira, rate);
+    delay (beira, rate);
+    quietSwitches (beira, rate);
+    turningKnobs (beira, rate);
+    silence ("beira", rate, beira.loudest);
+    robustness ("beira", rate, with (beira.loudest, { { "feedback", 100.0f }, { "intensity", 100.0f }, { "waveform", 2.0f } }));
+    blockSizeIndependence ("beira", rate, with (beira.typical, { { "intensity", 60.0f } }), 1.0e-6);
+
+    const Settings wet { { "attenuator", 2.0f }, { "level", 25.0f }, { "balance", 100.0f }, { "feedback", 0.0f } };
+
+    // Whole milliseconds, up to 1023.
+    for (const auto& [knob, milliseconds] : { std::pair (0.2f, 2.0), { 10.0f, 102.0 }, { 50.0f, 512.0 }, { 100.0f, 1023.0 } })
+    {
+        Rig rig ("beira", rate, 2, 512, with (wet, { { "delay", knob } }));
+        auto audio = quiet (rate, 1.4);
+        addBurst (audio, rate, 0.1, 700.0, 0.02, 0.1f);
+        rig.run (audio);
+        checkNear (1000.0 * (centre (audio, rate, 0.0, 1.4) - 0.11) - 1000.0 * rig.plugin.getLatencySamples() / rate, milliseconds, 0.5, "delay of beira in ms at " + juce::String (knob) + "%" + at (rate));
+    }
+
+    // Sync: the closest note of the song that the memory can hold. Without a tempo, the knob counts.
+    for (const auto& [knob, tempo, milliseconds] : { std::tuple (34.0f, 120.0, 375.0), { 50.0f, 125.0, 480.0 }, { 100.0f, 70.0, 857.14 }, { 0.0f, 120.0, 15.625 }, { 50.0f, 0.0, 512.0 } })
+    {
+        Rig rig ("beira", rate, 2, 512, with (wet, { { "delay", knob }, { "sync", 1.0f } }));
+        Song song;
+        song.tempo = tempo;
+        auto audio = quiet (rate, 1.4);
+        addBurst (audio, rate, 0.2, 700.0, 0.02, 0.1f);
+        runInSong (rig, song, audio);
+        checkNear (1000.0 * (centre (audio, rate, 0.1, 1.4) - 0.21) - 1000.0 * rig.plugin.getLatencySamples() / rate, milliseconds, 0.5,
+                   "delay of beira in ms at " + juce::String (knob) + "% and " + juce::String (tempo) + " BPM" + at (rate));
+    }
+
+    // Repeats die away at half feedback, and go on without end, but inside the supply, at 10.
+    const auto tail = [rate] (float feedback)
+    {
+        Rig rig ("beira", rate, 1, 512, { { "attenuator", 2.0f }, { "level", 25.0f }, { "delay", 5.0f }, { "balance", 100.0f }, { "feedback", feedback } });
+        auto audio = quiet (rate, 6.0, 1);
+        addBurst (audio, rate, 0.1, 440.0, 0.05, 0.1f);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 1.0f, "beira stays inside its supply at feedback " + juce::String (feedback) + at (rate));
+        return energyDb (audio, rate, 5.0, 6.0);
+    };
+    check (tail (50.0f) < -100.0, "repeats of beira die away at half feedback" + at (rate));
+    within (tail (100.0f), -20.0, 0.0, "beira oscillates at full feedback, level in dB" + at (rate));
+
+    // Hold: what was played goes round, without a new one and without getting softer.
+    {
+        Rig rig ("beira", rate, 1, 512, with (wet, { { "delay", 50.0f } }));
+        auto audio = quiet (rate, 6.4, 1);
+        addBurst (audio, rate, 0.2, 440.0, 0.05, 0.1f);
+        addBurst (audio, rate, 2.5, 440.0, 0.05, 0.1f);
+        const auto stop = (int) (rate * 1.0) / 512 * 512;
+        rig.run (audio, 0, stop);
+        rig.apply ({ { "hold", 1.0f } });
+        rig.run (audio, stop);
+        const auto first = energyDb (audio, rate, 2.0, 3.023);
+        check (first > -60.0, "beira holds what was played, " + juce::String (first, 1) + " dB" + at (rate));
+        checkNear (energyDb (audio, rate, 5.069, 6.092), first, 0.2, "level of what beira holds, three rounds later" + at (rate));
+    }
+
+    // Stereo: the echoes of the right side are turned around, so they are gone from the sum. The guitar itself is not.
+    {
+        Rig rig ("beira", rate, 2, 512, { { "attenuator", 2.0f }, { "level", 25.0f }, { "delay", 20.0f }, { "balance", 60.0f }, { "feedback", 0.0f }, { "stereo", 1.0f } });
+        auto audio = quiet (rate, 0.8);
+        addBurst (audio, rate, 0.1, 700.0, 0.05, 0.1f);
+        rig.run (audio);
+        const auto echo = energyDb (audio, rate, 0.25, 0.7), direct = energyDb (audio, rate, 0.05, 0.2);
+        audio.addFrom (0, 0, audio, 1, 0, audio.getNumSamples());
+        check (energyDb (audio, rate, 0.25, 0.7) < echo - 60.0, "echoes of beira cancel in the sum of both sides" + at (rate));
+        checkNear (energyDb (audio, rate, 0.05, 0.2), direct + toDb (2.0), 0.1, "and the guitar does not" + at (rate));
+    }
+
+    // Modulation: from the service manual, the clock goes from 64 kHz up to 78 and down to 40 at full intensity.
+    // The delay follows the triangle, so the pitch jumps between two values.
+    Rig rig ("beira", rate, 1, 512, with (wet, { { "delay", 10.0f }, { "intensity", 20.0f }, { "frequency", 20.0f } }));
+    auto audio = sine (rate, 1, 5.0, 500.0, -24.0);
+    rig.run (audio);
+    std::vector<double> seen;
+    for (auto t = 1.0; t < 4.7; t += 0.05)
+        seen.push_back (pitch (audio, rate, t, t + 0.15));
+    std::sort (seen.begin(), seen.end());
+    // 102 ms, moved by 20 % of 78 %, up and down once per period.
+    const auto slope = 2.0 * 0.102 * 0.2 * (64.0 / 40.0 - 64.0 / 78.0) * BeiraCircuit::oscillatorHertz (0.2);
+    checkNear (1200.0 * std::log2 (seen[seen.size() * 9 / 10] / 500.0), 1200.0 * std::log2 (1.0 + slope), 4.0, "modulation of beira upwards in cents" + at (rate));
+    checkNear (1200.0 * std::log2 (seen[seen.size() / 10] / 500.0), 1200.0 * std::log2 (1.0 - slope), 4.0, "modulation of beira downwards in cents" + at (rate));
+}
+
+void beiraCircuit (double)
+{
+    circuitAgainstSpice<BeiraCircuit> ("beira", { { "guitar", { 0.3, 0.6, 0.0, 0.0, 0.5, 0.060, 0, 0, 0, 2, false, false, false, false }, -55.0 },
+                                                  { "wet",    { 0.5, 0.7, 0.0, 0.0, 1.0, 0.030, 2, 2, 0, 1, true,  false, false, false }, -44.0 },
+                                                  { "narrow", { 0.4, 0.9, 0.0, 0.0, 0.8, 0.025, 3, 3, 0, 0, false, false, false, false }, -42.0 },
+                                                  { "hot",    { 0.9, 0.3, 0.0, 0.0, 0.6, 0.040, 1, 1, 0, 2, false, false, false, false }, -60.0 } }, 1);
+
+    // What Korg published. Effect: 20 Hz to 17 kHz, +0.5 and -3 dB. Direct: 20 Hz to 20 kHz, +-0.5 dB.
+    const auto middle = beiraLevel (onlyEchoes(), 1000.0, 0.001);
+    for (const auto hz : { 25.0, 50.0, 100.0, 500.0, 2000.0, 5000.0, 10000.0, 15000.0 })
+        within (beiraLevel (onlyEchoes(), hz, 0.001) - middle, -3.0, 0.5, "echoes of beira at " + juce::String (hz) + " Hz in dB, sheet: +0.5 -3 dB");
+    // Ours is 1 dB under the sheet at its very end.
+    within (beiraLevel (onlyEchoes(), 17000.0, 0.001) - middle, -4.5, 0.5, "echoes of beira at 17 kHz in dB");
+    check (beiraLevel (onlyEchoes(), 24000.0, 0.001) - middle < -40.0, "nothing left of 24 kHz in the echoes of beira");
+
+    const auto dry = [] (BeiraCircuit::Controls& c) { c.balance = 0.0; };
+    const auto straight = beiraLevel (onlyEchoes (dry), 1000.0, 0.001);
+    for (const auto hz : { 100.0, 10000.0, 20000.0 })
+        within (beiraLevel (onlyEchoes (dry), hz, 0.001) - straight, -0.5, 0.5, "direct sound of beira at " + juce::String (hz) + " Hz in dB, sheet: 0.5 dB");
+    // With the input at -30 dB, two capacitors of 4.7 uF stand in front of only 3.3 kilohms.
+    within (beiraLevel (onlyEchoes (dry), 20.0, 0.001) - straight, -3.6, -3.2, "direct sound of beira at 20 Hz in dB, from the drawing");
+
+    // Low cut 125, 250 and 500 Hz: 3 dB per octave. High cut 8, 4 and 2 kHz: 6 dB per octave.
+    for (int i = 1; i <= 3; ++i)
+    {
+        const auto low = [i] (BeiraCircuit::Controls& c) { c.low = i; };
+        const auto high = [i] (BeiraCircuit::Controls& c) { c.high = i; };
+        const std::array corners { 0.0, 125.0, 250.0, 500.0 }, tops { 0.0, 8000.0, 4000.0, 2000.0 };
+        const auto turnLow = corners[(size_t) i], turnHigh = tops[(size_t) i];
+        within (beiraLevel (onlyEchoes (low), turnLow, 0.001) - beiraLevel (onlyEchoes(), turnLow, 0.001), -4.5, -2.0, "low filter of beira at its corner " + juce::String (turnLow) + " Hz, in dB");
+        within (beiraLevel (onlyEchoes (high), turnHigh, 0.001) - beiraLevel (onlyEchoes(), turnHigh, 0.001), -4.5, -2.5, "high filter of beira at its corner " + juce::String (turnHigh) + " Hz, in dB");
+        within (beiraLevel (onlyEchoes (high), 16000.0, 0.001) - beiraLevel (onlyEchoes (high), 8000.0, 0.001) - beiraLevel (onlyEchoes(), 16000.0, 0.001) + beiraLevel (onlyEchoes(), 8000.0, 0.001), -6.5, -3.5,
+                "slope of the high filter of beira, position " + juce::String (i) + ", in dB per octave");
+    }
+
+    // Input for full level: -13 dBm with Level at 5. +4 dBm comes out for -30 dBm: the attenuator of the input goes by it.
+    const auto dbm = [] (double level) { return 0.7746 * std::sqrt (2.0) * std::pow (10.0, level / 20.0); };
+    BeiraCircuit loud;
+    loud.prepare (192000.0, onlyEchoes());
+    for (int i = 0; i < 19200; ++i)
+        loud.process (Pair (dbm (-13.0) * std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / 192000.0)));
+    const auto headroom = toDb (loud.takeLevel());
+    std::cout << "beira: at the clipping level of the sheet the converters are at " << headroom << " dB" << std::endl;
+    within (headroom, -3.0, 3.0, "level of beira at the converters where the sheet says that it clips, in dB");
+
+    // The service manual sets the feedback so that it just oscillates at 10 with both filters at their narrowest.
+    for (const auto& [feedback, least, most] : { std::tuple (1.0, -30.0, 30.0), { 0.9, -200.0, -40.0 } })
+    {
+        BeiraCircuit ringing;
+        ringing.prepare (192000.0, onlyEchoes ([amount = feedback] (auto& c) { c.feedback = amount; c.low = c.high = 3; }));
+        auto last = 0.0;
+        for (int i = 0; i < 192000 * 6; ++i)
+        {
+            const auto out = abs (ringing.process (Pair (i < 9600 ? 0.05 * std::sin (juce::MathConstants<double>::twoPi * 1000.0 * i / 192000.0) : 0.0))).largest();
+            if (i > 192000 * 5)
+                last = juce::jmax (last, out);
+        }
+        within (toDb (last), least, most, "beira at feedback " + juce::String (feedback) + " with narrow filters after five seconds, in dB");
+    }
+
+    // -MIX: only the echoes are turned around.
+    const auto both = [] (BeiraCircuit::Controls& c) { c.stereo = true; c.balance = 0.5; c.seconds = 0.010; };
+    check (beiraLevel (onlyEchoes (both), 100.0, 0.001) - beiraLevel (onlyEchoes (both), 100.0, 0.001, true) > 12.0, "beira: in step at 100 Hz and 10 ms on the left, against each other on the right");
 }
 
 //==============================================================================
@@ -1269,6 +1463,7 @@ std::vector<TestGroup> timePedalTests()
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
              { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
+             { "Beira", rates, beiraChecks }, { "Beira circuit", {}, beiraCircuit },
              { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
@@ -1277,6 +1472,7 @@ std::vector<TestGroup> timePedalTests()
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
              { "Orbita cost", {}, [] (double) { cost (orbita); } },
+             { "Beira cost", {}, [] (double) { cost ("beira", { { "", with (beira.typical, { { "intensity", 50.0f } }) } }, beira.costLimit); } },
              { "Nuvens cost", {}, [] (double) { cost ("nuvens", { { " with many grains", with (echoing, { { "density", 100.0f }, { "texture", 100.0f }, { "pitch", 90.0f } }) },
                                                                   { " stretching", with (echoing, { { "mode", 1.0f } }) }, { " spectral", with (echoing, { { "mode", 3.0f } }) } }, 4.0); } },
              { "Neblina cost", {}, [] (double) { cost ("neblina", { { " plate", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f } }) },

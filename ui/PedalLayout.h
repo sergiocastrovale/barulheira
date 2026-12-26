@@ -22,7 +22,7 @@ struct PedalLayout
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
     enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, chicken, cream, round, metal, midget, knurled, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
                            magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud, fin, ridge,
-                           brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer };
+                           brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer, lemon, chalk };
 
     struct Knob
     {
@@ -103,6 +103,15 @@ struct PedalLayout
         std::function<float()> position;    // 0 at the left, 1 at the right, polled by the editor
     };
 
+    /** A window with a number of glowing segments. The enclosure shows it dark. */
+    struct Readout
+    {
+        juce::Rectangle<float> window;
+        int digits;
+        juce::Colour colour;
+        std::function<int()> number;        // polled by the editor. Shown with zeros in front
+    };
+
     /** A choice that the real unit does not have on its front, like between two versions of it. It is in the menu of the pedal. */
     struct Choice
     {
@@ -140,6 +149,7 @@ struct PedalLayout
     std::vector<Choice> choices {};
     std::optional<Treadle> treadle {};
     std::vector<Needle> needles {};
+    std::vector<Readout> readouts {};
 
     /** Black, with a light in the cap that is on while the pedal is, oval and ivory, or a black block. */
     enum class FaderStyle { plain, lit, ivory, block } faderStyle = FaderStyle::plain;

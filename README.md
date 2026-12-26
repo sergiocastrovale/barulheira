@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[30 pedals](#pedals), [25 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[279 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[31 pedals](#pedals), [25 amps](#amps) and [17 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[280 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -93,6 +93,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |
+| **[Beira](docs/pedals/beira.md)** | Korg SDD-3000 | Digital delay as clear as the guitar, with modulation, hold and stereo |
 | **[Nuvens](docs/pedals/nuvens.md)** | Mutable Instruments Clouds | Granular: turns what you play into clouds, freezes it, stretches it and smears it |
 | **[Neblina](docs/pedals/neblina.md)** | Strymon blueSky V2 | Plate, room and spring reverb with shimmer |
 | **[Feitio](docs/pedals/feitio.md)** | Chase Bliss MOOD MKII | Ambience and micro-looper on one shared clock |
@@ -173,7 +174,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 279 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 280 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 
@@ -209,7 +210,7 @@ How to build and test Barulheira, how the code is organised, and how to add a pe
 
 Barulheira is an independent project. It is not made, endorsed or checked by any of the companies named here, and none of the pedals and amps was measured against a real unit. Names of real products only say what something is based on.
 
-Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR, Micro Flanger and Ten Band EQ are trademarks of Dunlop Manufacturing. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman, BE-OD and BE-100, Dumble and Steel String Singer, Bogner and Shiva, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
+Boss, Blues Driver, Roland and Jazz Chorus are trademarks of Roland Corporation. Plumes and Data Corrupter are trademarks of EarthQuaker Devices LLC. Sovtek, Big Muff, Memory Toy, Memory Man and Electro-Harmonix are trademarks of New Sensor Corporation. MXR, Micro Flanger and Ten Band EQ are trademarks of Dunlop Manufacturing. Korg is a trademark of Korg Inc. Strymon and blueSky are trademarks of Strymon, Chase Bliss and MOOD of Chase Bliss Audio. Origin Effects and Cali76 are trademarks of Origin Effects, UREI and 1176 of Universal Audio. Marshall and JCM800 are trademarks of Marshall Amplification, Fender, Twin Reverb, Vibroverb and Princeton Reverb of Fender Musical Instruments, Vox and AC30 of Vox Amplification, Matchless of Matchless Amplifiers, Jensen of Jensen Loudspeakers, Celestion, Vintage 30, Greenback, Creamback and Celestion Blue of Celestion. Klon and Centaur, ProCo and RAT, Friedman, BE-OD and BE-100, Dumble and Steel String Singer, Bogner and Shiva, Soldano, Peavey, EVH and 5150, Mesa/Boogie and Lone Star, and Electro-Voice are trademarks of their owners.
 
 ## Licence
 

@@ -164,6 +164,8 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::drum:       return { UiAssets::knob_drum_png, UiAssets::knob_drum_pngSize };
             case PedalLayout::KnobStyle::bar:        return { UiAssets::knob_bar_png, UiAssets::knob_bar_pngSize };
             case PedalLayout::KnobStyle::trimmer:    return { UiAssets::knob_trimmer_png, UiAssets::knob_trimmer_pngSize };
+            case PedalLayout::KnobStyle::lemon:      return { UiAssets::knob_lemon_png, UiAssets::knob_lemon_pngSize };
+            case PedalLayout::KnobStyle::chalk:      return { UiAssets::knob_chalk_png, UiAssets::knob_chalk_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
@@ -519,5 +521,57 @@ void Needle::paint (juce::Graphics& g)
     };
     draw (juce::Colours::black.withAlpha (0.5f), 1.6f * thickness);
     draw (juce::Colour (0xfff2efe6), 0.0f);
+}
+
+//==============================================================================
+Readout::Readout (const PedalLayout::Readout& readout, float scale) : window (readout.window * scale), digits (readout.digits), colour (readout.colour)
+{
+    setBounds (window.getSmallestIntegerContainer());
+    setInterceptsMouseClicks (false, false);
+}
+
+void Readout::show (std::optional<int> newNumber)
+{
+    if (std::exchange (number, newNumber) != newNumber)
+        repaint();
+}
+
+void Readout::paint (juce::Graphics& g)
+{
+    // The segments from the top clockwise, the one in the middle last.
+    constexpr std::array<int, 10> lit { 0b0111111, 0b0000110, 0b1011011, 0b1001111, 0b1100110, 0b1101101, 0b1111101, 0b0000111, 0b1111111, 0b1101111 };
+    const auto area = inside (*this, window);
+    const auto tall = 0.62f * area.getHeight(), wide = 0.50f * tall, thick = 0.135f * tall, pitch = area.getWidth() / ((float) digits + 0.35f);
+
+    for (auto digit = 0, rest = number.value_or (0); digit < digits; ++digit, rest /= 10)
+    {
+        const juce::Point<float> middle (area.getRight() - pitch * ((float) digit + 0.675f), area.getCentreY());
+        const auto shown = number ? lit[(size_t) (rest % 10)] : 0;
+
+        for (int segment = 0; segment < 7; ++segment)
+        {
+            const auto upright = segment != 0 && segment != 3 && segment != 6;
+            const auto length = upright ? 0.5f * tall : wide;
+            const juce::Point<float> at (upright ? (segment < 3 ? 0.5f : -0.5f) * wide : 0.0f,
+                                         upright ? (segment == 1 || segment == 5 ? -0.25f : 0.25f) * tall : segment == 0 ? -0.5f * tall : segment == 3 ? 0.5f * tall : 0.0f);
+            const auto half = 0.5f * length - 0.035f * tall, tip = 0.5f * thick;
+
+            juce::Path bar;
+            bar.startNewSubPath (-half, 0.0f);
+            for (const auto& [x, y] : { std::pair (tip - half, -tip), { half - tip, -tip }, { half, 0.0f }, { half - tip, tip }, { tip - half, tip } })
+                bar.lineTo (x, y);
+            bar.closeSubPath();
+            bar.applyTransform (juce::AffineTransform::rotation (upright ? juce::MathConstants<float>::halfPi : 0.0f).translated (at).sheared (-0.13f, 0.0f).translated (middle));
+
+            const auto on = ((shown >> segment) & 1) != 0;
+            if (on)
+            {
+                g.setColour (colour.withAlpha (0.16f));
+                g.strokePath (bar, juce::PathStrokeType (1.1f * thick, juce::PathStrokeType::curved));
+            }
+            g.setColour (on ? colour : colour.withAlpha (0.055f));
+            g.fillPath (bar);
+        }
+    }
 }
 }

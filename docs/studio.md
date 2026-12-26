@@ -91,7 +91,7 @@ At the right end of the bottom row: the tempo, `TAP` and the metronome.
 - Click `TAP` in time with the music. The tempo is the average of the last four gaps. After a pause of 2 seconds it starts again.
 - A right-click on the metronome chooses the beats in a bar and how loud it is. The first beat is higher.
 
-[Espiral](pedals/espiral.md) and [Saudade](pedals/saudade.md) follow the tempo when their SYNC is on. In a DAW, they follow the song, and the bottom row shows its tempo. Presets do not change the tempo.
+[Espiral](pedals/espiral.md), [Saudade](pedals/saudade.md) and [Beira](pedals/beira.md) follow the tempo when their SYNC is on. In a DAW, they follow the song, and the bottom row shows its tempo. Presets do not change the tempo.
 
 ## How it works
 

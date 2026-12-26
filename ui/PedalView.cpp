@@ -55,6 +55,12 @@ PedalView::PedalView (ParameterState& params, const juce::String& prefix, const 
         addAndMakeVisible (*needles.back().needle);
     }
 
+    for (const auto& spec : layout.readouts)
+    {
+        readouts.push_back ({ std::make_unique<Readout> (spec, scale), spec.number });
+        addAndMakeVisible (*readouts.back().readout);
+    }
+
     for (const auto& spec : layout.toggles)
     {
         if (dynamic_cast<juce::AudioParameterChoice*> (&parameterOf (params, spec.control)) != nullptr)
@@ -279,6 +285,9 @@ void PedalView::refresh()
 
     for (auto& item : needles)
         item.needle->setPosition (on > 0.5f ? item.position() : 0.0f);
+
+    for (auto& item : readouts)
+        item.readout->show (on > 0.5f ? std::optional (item.number()) : std::nullopt);
 
     for (auto* fader : faders)
         fader->setLit (on > 0.5f);

@@ -83,6 +83,12 @@ private:
         std::function<float()> position;
     };
 
+    struct ReadoutItem
+    {
+        std::unique_ptr<Readout> readout;
+        std::function<int()> number;
+    };
+
     juce::RangedAudioParameter& parameterOf (ParameterState&, const juce::String& control) const;
     void addLight (juce::Point<float> centre, std::function<float()> brightness);
     void add (ParameterState&, std::unique_ptr<juce::Slider>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
@@ -111,6 +117,7 @@ private:
     std::vector<ChoiceItem> choices;
     std::vector<LedItem> leds;
     std::vector<NeedleItem> needles;
+    std::vector<ReadoutItem> readouts;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PedalView)
 };

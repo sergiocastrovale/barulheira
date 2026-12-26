@@ -169,6 +169,18 @@ def make_bar_knob(m, x, y, r, turn=0.5):
     return turned(root, "bar", turn)
 
 
+def make_coin_knob(m, x, y, r, turn=0.5, color=(0.85, 0.62, 0.010), style="lemon"):
+    """Black rubber with fine ribs, a flat coloured disc on top with a black line, and a white mark on the edge in front of it."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.34
+    black = kit.paint((0.0085, 0.0085, 0.0090), 0.42, 0.0, 0.0, 0.42)
+    wall = [(r, 0.04), (r, 0.10), (0.975 * r, 0.55), (0.930 * r, top - 0.10), (0.900 * r, top - 0.03)]
+    disc("Body", wall + [(0.86 * r, top), (0.82 * r, top)], black, root, shape=lambda a, i: 1.0 - 0.050 * (0.5 + 0.5 * math.cos(30 * a)) ** 1.6 if i < 4 else 1.0, segments=960)
+    disc("Cap", scene.rounded([(0.80 * r, top - 0.03), (0.80 * r, top + 0.030), (0.0, top + 0.030)], 0.015), kit.paint(color, 0.46, 0.0, 0.0, 0.30), root, segments=192)
+    block("Line", m["hole"], around(0, 0.43 * r, 0.075 * r, 0.72 * r), top - 0.02, top + 0.036, 0.005, 0.002, root)
+    block("Mark", m["white"], around(0, 0.88 * r, 0.090 * r, 0.17 * r), top - 0.12, top + 0.036, 0.010, 0.004, root)
+    return turned(root, style, turn)
+
+
 def make_trimmer(m, x, y, r, turn=0.5):
     """What one turns with a screwdriver: a brass screw in a round hole of the box. A white dot shows which end of the slot points."""
     root, brass = scene.empty("Knob", (x, y, TOP)), kit.paint((0.86, 0.62, 0.30), 0.30, 1.0)
@@ -192,4 +204,5 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
-         "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer}
+         "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
+         "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

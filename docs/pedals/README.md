@@ -31,6 +31,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
+| [beira.md](beira.md) | Beira | Korg SDD-3000 | Very good: Korg's service manual with every part, and Korg's published figures, which ours meets. Two resistors are hard to read on the scan and were calculated |
 | [nuvens.md](nuvens.md) | Nuvens | Mutable Instruments Clouds | Excellent: it runs the program of the real module, which its author published, bit for bit. Around it the author's drawing and the data sheet of the converter |
 | [neblina.md](neblina.md) | Neblina | Strymon blueSky V2 | Low by nature. Digital and closed: the manual gives behaviour, not numbers. The algorithm is ours |
 | [feitio.md](feitio.md) | Feitio | Chase Bliss MOOD MKII | Medium. Digital and closed, but clock steps, loop lengths and speeds are published. The algorithm is ours |
@@ -47,7 +48,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Noventa, Remoinho, Coro, Turbina and Saudade, and are not repeated in full in their files.
+These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Enxame, Noventa, Remoinho, Coro, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
@@ -60,7 +61,7 @@ These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Quimera, Fado,
 | Germanium diode (1S-188FM) | IS 0.3 µA, N 1.5: 0.23 V at 0.1 mA, 0.31 V at 1 mA | ours, fitted to levels that Boss measured in an OC-2 | `core/dsp/Section.h` |
 | Germanium diode (Klon) | IS 0.425 µA, N 1.3, 7 Ω in series: 0.18 V at 0.1 mA, 0.27 V at 1 mA, 0.35 V at 5 mA | derived from one measured point, shape ours | `pedals/quimera/QuimeraCircuit.h` |
 | Temperature | 27 °C (thermal voltage 25.852 mV) | ours | `core/dsp/Junction.h` |
-| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena has ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
+| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena and Beira have ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
 
 The audio taper in numbers: 0 / 4.4 / 15 / 40 / 100 % of the resistance at 0 / 25 / 50 / 75 / 100 % of the turn.
 

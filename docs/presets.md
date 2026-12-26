@@ -277,7 +277,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 
 | Preset | For | Amps | Pedals |
 |---|---|---|---|
-| The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | First Chapter | Devon Townsgate, Telepath, 2019 | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Scarlet | Rupert Fripley, Scarlet, 1974 | [Altivo 103](amps/altivo_103.md) | [Birra](pedals/birra.md), [Torto](pedals/torto.md), [Órbita](pedals/orbita.md) |
 | Homemade Towns | Plinius, Homemade Towns, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
@@ -286,8 +286,9 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Grito](pedals/grito.md) |
 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Sensible Stare | Frode Thorndal, Zilch, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
-| Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | [Solnado 100](amps/solnado_100.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Grito](pedals/grito.md), [Aperto](pedals/aperto.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
+| Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | [Solnado 100](amps/solnado_100.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Grito](pedals/grito.md), [Aperto](pedals/aperto.md), [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Careta](pedals/careta.md), [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
+| Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Beira](pedals/beira.md) |
 
 ## Bass
 

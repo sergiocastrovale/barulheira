@@ -3,6 +3,7 @@
 #include "Abismo.h"
 #include "Alicerce.h"
 #include "Aperto.h"
+#include "Beira.h"
 #include "Birra.h"
 #include "Brasa.h"
 #include "Bruto.h"
@@ -65,6 +66,7 @@ std::vector<PedalType> everyPedal()
              Espiral::type(),
              Saudade::type(),
              Orbita::type(),
+             Beira::type(),
              Nuvens::type(),
              Neblina::type(),
              Feitio::type() };

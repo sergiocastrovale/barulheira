@@ -65,7 +65,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 
 /** How many controls a pedal has, lights included. */
 const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
-                                               { "dezena", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
+                                               { "dezena", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "beira", 34 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
 
 /** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
@@ -122,7 +122,10 @@ void layout()
             for (auto* child : pedal->getChildren())
             {
                 ++controls[pedal->getPedalID()];
-                check (child->getWidth() > 20 && pedal->body().contains (child->getBounds().toFloat().getCentre()), "control is on the box" + where);
+                auto clicked = false, inside = false;
+                child->getInterceptsMouseClicks (clicked, inside);
+                // Nobody has to hit a lamp.
+                check (child->getWidth() > (clicked ? 20 : 8) && pedal->body().contains (child->getBounds().toFloat().getCentre()), "control is on the box" + where);
             }
 
             const auto box = editor.getLocalArea (pedal, pedal->body());
@@ -499,6 +502,34 @@ void scrolling()
     setPedals (plugin, { "bruto", "crista", "fado", "turbina", "pelo" });
     plugin.dispatchPendingMessages();
     checkNear (rightGap (4), start, 1.5, "a pedal that was added is in view");
+}
+
+/** The number on the digital delay is that of its knob, and there is none while it is off. */
+void numberDisplay()
+{
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "beira" });
+    Editor editor (plugin);
+    auto* pedal = pedalsOf (editor).front();
+    const auto shown = [pedal]
+    {
+        pedal->refresh();
+        for (auto* child : pedal->getChildren())
+            if (auto* readout = dynamic_cast<barulheira::Readout*> (child))
+                return readout->shown().value_or (-1);
+        return -2;
+    };
+
+    auto &power = *plugin.params.getParameter ("beira_on"), &knob = *plugin.params.getParameter ("beira_delay");
+    power.setValueNotifyingHost (1.0f);
+    for (const auto text : { "341", "1", "1023" })
+    {
+        knob.setValueNotifyingHost (knob.getValueForText (text));
+        check (juce::String (shown()) == text, "the delay shows " + juce::String (text) + ": " + juce::String (shown()));
+    }
+
+    power.setValueNotifyingHost (0.0f);
+    check (shown() == -1, "the display is dark while the delay is off");
 }
 
 /** The three-way lever goes where it is clicked. This one lies on its side. */
@@ -2394,6 +2425,7 @@ void editorChecks (double)
     sidewaysSliders();
     knobWithJobs();
     scrolling();
+    numberDisplay();
     leverSwitch();
     tunerWindow();
     sections();

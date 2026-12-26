@@ -141,7 +141,20 @@ def make_dip(m, s, on):
     return root
 
 
-SWITCHES = {"hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+def make_cube(m, s, down):
+    """A square black button that stands high. size: of its side. eye: it has a small lamp in the middle, which is lit while it is down."""
+    root, size = scene.empty("Button", (s["x"], s["y"], TOP + s.get("z", 0.0))), s["size"]
+    black, high = kit.paint((0.0095, 0.0095, 0.0100), 0.33, 0.0, 0.12, 0.42), 0.30 if down else 0.46
+    block("Hole", m["hole"], around(0, 0, size + 0.08, size + 0.08), 0.0, 0.005, 0.06, 0.002, root)
+    block("Button", black, around(0, 0, size, size), 0.0, high, 0.10, 0.07, root)
+    if s.get("eye"):
+        lit = kit.glow(s.get("color", (1.0, 0.030, 0.012)), 1.1) if down else kit.paint((0.060, 0.003, 0.003), 0.15, 0.0, 0.6)
+        disc("Eye", [(0.17 * size, high + 0.004), (0.0, high + 0.004)], m["hole"], root)
+        disc("Lamp", [(0.125 * size, high + 0.008), (0.0, high + 0.012)], lit, root)
+    return root
+
+
+SWITCHES = {"cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing
@@ -169,4 +182,11 @@ def lump(p, spec, m, fonts):
     block("Lump", kit.paint(p["color"], p.get("roughness", 0.38), 0.0, p.get("coat", 0.1)), p["box"], TOP + p.get("bottom", 0.0), TOP + p["top"], p.get("corner", 0.04), p.get("soft", 0.03))
 
 
-PARTS = {f.__name__: f for f in (far_nuts, side_nut, lump)}
+def readout(p, spec, m, fonts):
+    """A dark window for a number, which the plugin draws. Its place goes into the layout under the name in "id"."""
+    left, low, right, high = p["box"]
+    block("Rim", kit.paint((0.0060, 0.0060, 0.0065), 0.30, 0.0, 0.3), (left, low, right, high), TOP - 0.05, TOP + 0.05, 0.06, 0.04)
+    block("Window", kit.paint(p.get("color", (0.0105, 0.0095, 0.0050)), 0.42, specular=0.12), (left + 0.10, low + 0.10, right - 0.10, high - 0.10), TOP, TOP + 0.053, 0.03, 0.001)
+
+
+PARTS = {f.__name__: f for f in (far_nuts, side_nut, lump, readout)}

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Pair.h"
+#include "SampleAndHold.h"
 
 #include <vector>
 
@@ -32,53 +32,25 @@ public:
     void reset()
     {
         std::fill (buckets.begin(), buckets.end(), Pair (0.0));
-        recent.fill (Pair (0.0));
-        held = Pair (0.0);
-        phase = 0.0;
+        clocked.reset();
     }
 
     /** Runs for one step of the circuit. ticks: how many samples the chip takes in that time, usually a fraction. */
     forcedinline Pair process (Pair input, double ticks)
     {
-        recent = { recent[1], recent[2], recent[3], input };
-
-        // The average of the output during the step. A sample of it would alias more.
-        auto average = Pair (0.0);
-        auto now = 0.0;
-
-        for (auto left = ticks; phase + left >= 1.0;)
+        return clocked.process (input, ticks, [this] (Pair sample)
         {
-            const auto until = (1.0 - phase) / ticks;
-            average = average + held * Pair (until);
-            now += until;
-            left -= 1.0 - phase;
-            phase = 0.0;
-            tick (juce::jmin (1.0, now));
-        }
-
-        phase += ticks * (1.0 - now);
-        return average + held * Pair (1.0 - now);
+            buckets[position & mask] = sample;
+            const auto oldest = position + buckets.size() - length;
+            ++position;
+            return buckets[oldest & mask] * arriving[0] + buckets[(oldest - 1) & mask] * arriving[1] + buckets[(oldest - 2) & mask] * arriving[2];
+        });
     }
 
 private:
-    /** Takes a sample of the input, a fraction of a step after the last but one value. */
-    void tick (double at)
-    {
-        const Pair u (at), half (0.5);
-        const auto& [a, b, c, d] = recent;
-        const auto sample = b + half * u * (c - a + u * (Pair (2.0) * a - Pair (5.0) * b + Pair (4.0) * c - d + u * (Pair (3.0) * (b - c) + d - a)));
-
-        buckets[position & mask] = sample;
-        const auto oldest = position + buckets.size() - length;
-        held = buckets[oldest & mask] * arriving[0] + buckets[(oldest - 1) & mask] * arriving[1] + buckets[(oldest - 2) & mask] * arriving[2];
-        ++position;
-    }
-
     std::vector<Pair> buckets;
     size_t mask, length, position = 0;
     std::array<Pair, 3> arriving;
-    std::array<Pair, 4> recent { Pair (0.0), Pair (0.0), Pair (0.0), Pair (0.0) };
-    Pair held { 0.0 };
-    double phase = 0.0;         // of the clock, 0...1
+    SampleAndHold clocked;
 };
 }

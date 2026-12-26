@@ -594,11 +594,14 @@ def handle(p, spec, m, fonts):
 
 
 def rail(p, spec, m, fonts):
-    """A chrome bar in front of the panel, with both ends bent into it. ends: heights of its lower and its upper end."""
-    (low, high), x, out, bend = p["ends"], p["x"], p["out"], p.get("bend", 0.45)
+    """A chrome bar in front of the panel, with both ends bent into it. ends: heights of its lower and its upper end. One with a y instead
+    of an x lies across, and these are its left and its right end."""
+    (low, high), x, out, bend = p["ends"], p.get("x", 0.0), p["out"], p.get("bend", 0.45)
     turn = [math.radians(a) for a in range(0, 91, 9)]
     points = [(x, low, -0.1)] + [(x, low + bend * (1 - math.cos(a)), out - bend + bend * math.sin(a)) for a in turn]
     points += [(x, high - bend * (1 - math.cos(a)), out - bend + bend * math.sin(a)) for a in reversed(turn)] + [(x, high, -0.1)]
+    if "y" in p:
+        points = [(along, p["y"], z) for _, along, z in points]
     tube("Rail", m["chrome"], [(x, y, TOP + z) for x, y, z in points], p["radius"])
 
 

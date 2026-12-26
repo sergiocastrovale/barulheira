@@ -219,4 +219,22 @@ private:
     const float length, swing, thickness;
     float position = 0.0f;
 };
+
+/** A number of glowing segments behind a window. */
+class Readout final : public juce::Component
+{
+public:
+    Readout (const PedalLayout::Readout&, float scale);
+
+    /** Nothing: all of it is dark. */
+    void show (std::optional<int> number);
+    std::optional<int> shown() const                { return number; }
+    void paint (juce::Graphics&) override;
+
+private:
+    const juce::Rectangle<float> window;            // in the pedal
+    const int digits;
+    const juce::Colour colour;
+    std::optional<int> number;
+};
 }

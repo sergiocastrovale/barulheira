@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**11 of 52 are built.**
+**12 of 52 are built.**
 
 ## How to read it
 
@@ -63,7 +63,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built with substitutes |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer | Can be built with substitutes |
 | 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer | Can be built with substitutes |
-| 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Can be built with substitutes |
+| 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Built |
 | 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer | Can be built with substitutes |
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer | Can be built with substitutes |
 | 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Waits for gear |
@@ -76,9 +76,9 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 Jon Petruchio, Roused, 1994. Proof: Artist.
 
 - **On the record:** Guitar → Mark IIC+ and Dual Rectifier, both on tape: two tracks left and two right of each. Rectifier cabinets. Delay and chorus from a TC 2290, reverb from a Lexicon PCM 70.
-- **In the preset:** [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) side by side, both in the middle, each with [4x12 V30](cabs/v30_4x12.md). The doubler makes a left and a right side of both, for the two takes of each amp. [Saudade](pedals/saudade.md) and [Neblina](pedals/neblina.md) are in the row, switched off: step on them for solos.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) side by side, both in the middle, each with [4x12 V30](cabs/v30_4x12.md). The doubler makes a left and a right side of both, for the two takes of each amp. [Beira](pedals/beira.md) and [Neblina](pedals/neblina.md) are in the row, switched off: step on them for solos.
 - **Settings:** Banco 2C+ as the player gives it: Bass almost off, Treble 7, Volume 1 between 7 and 8, Middle below half, Presence between 3 and 4, equalizer in a V. The rest is ours.
-- **What differs:** Delay and chorus came from a TC 2290, the reverb from a Lexicon PCM 70.
+- **What differs:** The delay was a TC 2290, ours is after another digital one of those years. Its chorus is missing. The reverb came from a Lexicon PCM 70.
 
 ### 4. First Chapter
 
@@ -157,9 +157,9 @@ Frode Thorndal, Zilch, 2002. Proof: Artist, in general.
 Ritchie Sambuca, Hang On to Hope, 1992. Proof: None.
 
 - **On the record:** Not known. The list names a Soldano SLO-100 and a Twin Reverb in stereo, with a Tube Screamer, a Dyna Comp and a Boss DD-2.
-- **In the preset:** [Aperto](pedals/aperto.md), then [Solnado 100](amps/solnado_100.md) with [4x12 V30](cabs/v30_4x12.md) on the left and [Fenda Dupla](amps/fenda_dupla.md) with [2x12 Oxford](cabs/oxford_2x12.md) on the right, [Saudade](pedals/saudade.md) at 360 ms. [Grito](pedals/grito.md) and [Neblina](pedals/neblina.md) are in the row, switched off, for solos.
+- **In the preset:** [Aperto](pedals/aperto.md), then [Solnado 100](amps/solnado_100.md) with [4x12 V30](cabs/v30_4x12.md) on the left and [Fenda Dupla](amps/fenda_dupla.md) with [2x12 Oxford](cabs/oxford_2x12.md) on the right, [Beira](pedals/beira.md) at 360 ms. [Grito](pedals/grito.md) and [Neblina](pedals/neblina.md) are in the row, switched off, for solos.
 - **Settings:** Ours. The delay time is from the list.
-- **What differs:** No source confirms any of this gear. It is the rig of the list, with an analog delay for a digital one.
+- **What differs:** No source confirms any of this gear. It is the rig of the list, with another digital delay than its Boss DD-2.
 
 ### 44. Out Along the Lighthouse
 
@@ -170,23 +170,32 @@ Jimmy Hendry, Electric Fairyland, 1968. Proof: Engineer.
 - **Settings:** Ours. The microphones are what the engineer names, and so are compression and reverb while recording.
 - **What differs:** An Octavia is on other songs, perhaps. We have none.
 
+### 48. Where the Roads Lose Their Name
+
+The Ledge, The Jericho Tree, 1987. Proof: Artist.
+
+- **On the record:** Stratocaster → compressor → Korg SDD-3000 → Vox AC30 Top Boost. On other songs a Deluxe Memory Man, a Mesa/Boogie and a JC-120.
+- **In the preset:** [Aperto](pedals/aperto.md) with little compression, [Beira](pedals/beira.md) in front of the amp, loud enough to push it a little, then [Voz 30](amps/voz_30.md) on its Top Boost channel with [2x12 Celestion Blue](cabs/blue_2x12.md).
+- **Settings:** The delay is a dotted eighth at 126 BPM, 357 ms, with one clear repeat, as fans count it. The rest is ours.
+- **What differs:** Fans hear two delays on the record, ours has one. The guitar was a Stratocaster, so use single coils near the bridge.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
 
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
-| 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
-| 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Parametric EQ (Aphex EQF-2, Furman PQ) |
-| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Third amp at the same time |
-| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
+| 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps |
+| 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Parametric EQ (Aphex EQF-2, Furman PQ) |
+| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Third amp at the same time |
+| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Colorsound Power Boost; Rotating speaker (Leslie 147) |
-| 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
+| 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50 |
 | 10 | The Curtain Drops | PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds. | Two SM57 side by side, one straight on the speaker, one at about 55° (habit of the producer) | Engl (model not named) |
 | 11 | Gym Class | Guitar → Fractal Axe-Fx II with a tone match of a Port City Pearl 100 W head and a Port City OS Wave 2x12, on every sound. |  | Port City Pearl; 2x12 Port City OS Wave |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). Perhaps: 1x15 Altec and 2x15 JBL |
-| 14 | Iron Exhaustion | Charvel → harmonizer (title track) → Hartley Thompson and Jim Kelly amps, Fender for clean → Yamaha 4x12. Yamaha E-1010 and ADA delays. | Neumann U87, halfway between centre and edge, 30 cm away | Hartley Thompson (transistors); Jim Kelly; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); 4x12 Yamaha. Perhaps: Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
-| 15 | Fifteen Men of Thane | DeLap headless guitar → Yamaha DG1000 preamp → two Rocktron Intellifex → Yamaha DG80 amps. Roland VG-8 for the chords of the title track. | Neumann U87 (habit of the player) | Yamaha DG1000 and DG80; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
+| 14 | Iron Exhaustion | Charvel → harmonizer (title track) → Hartley Thompson and Jim Kelly amps, Fender for clean → Yamaha 4x12. Yamaha E-1010 and ADA delays. | Neumann U87, halfway between centre and edge, 30 cm away | Hartley Thompson (transistors); Jim Kelly; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); 4x12 Yamaha |
+| 15 | Fifteen Men of Thane | DeLap headless guitar → Yamaha DG1000 preamp → two Rocktron Intellifex → Yamaha DG80 amps. Roland VG-8 for the chords of the title track. | Neumann U87 (habit of the player) | Yamaha DG1000 and DG80 |
 | 16 | Ripples | Suhr guitar → Cornford amp, mostly without a pedal for distortion. The record came out on the label of Cornford. |  | Nothing for sure. Perhaps: Cornford MK50H |
 | 17 | Habit Collision | Guitar → Suhr Koko Boost → Suhr Badger 30, mixed with a Fender Super-Sonic 22 that has an Analog Man Sun Face or a Wampler Euphoria in front. |  | Suhr Badger 30; Fender Super-Sonic 22; Suhr Koko Boost |
 | 18 | Dusk and Dawn | ES-175, mostly the sound of the guitar itself in front of a microphone, with some amp or direct signal. |  | Nothing for sure. Perhaps: Polytone Mini-Brute (transistors) |
@@ -204,15 +213,14 @@ What was on the record. Microphones only where somebody names them.
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
 | 36 | Done With Weeping | Les Paul Custom (EMG) → Boss SD-1 → Boss CH-1, in stereo → two Marshall JCM800 2203 with 6550 tubes → 4x12 G12T-75. |  | Boss SD-1; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); 4x12 Celestion G12T-75 (Marshall 1960) |
-| 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H; Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
+| 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H |
 | 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box. Perhaps: Boss SD-1; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
-| 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S); Marshall JCM2000 DSL100 |
-| 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
+| 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Marshall JCM2000 DSL100 |
+| 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
 | 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | MXR 117 Flanger and MXR 126 Flanger/Doubler; Echoplex EP-3, with its preamp |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
-| 46 | Greetings From the Swamp | Les Paul → Marshall 1959 modified by Frank Levi → 4x12 V30. Roland SRV-2000 as delay for the intro. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi); Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
+| 46 | Greetings From the Swamp | Les Paul → Marshall 1959 modified by Frank Levi → 4x12 V30. Roland SRV-2000 as delay for the intro. |  | Modified Marshall 1959 (Jose Arredondo, Frank Levi) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
-| 48 | Where the Roads Lose Their Name | Stratocaster → compressor → Korg SDD-3000 → Vox AC30 Top Boost. On other songs a Deluxe Memory Man, a Mesa/Boogie and a JC-120. |  | Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
 | 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Second chorus (Boss CE-1 and CH-1, EHX Small Clone); Mesa/Boogie Quad and Studio preamps; 4x12 Celestion G12T-75 (Marshall 1960) |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W; Boss DS-2; Second chorus (Boss CE-1 and CH-1, EHX Small Clone); EHX English Muff'n; Moog MF-101, MF-103 and MF-105; Rotating speaker (Leslie 147) |
@@ -226,7 +234,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
-| Clean digital delay (Korg SDD-3000, TC 2290, Boss DD-3, AMS DMX 15-80S) | 2, 5, 6, 15, 37, 41, 46, 48 | 1, 3, 4, 9, 14, 40, 42 | Saudade (analog, up to 550 ms) or Órbita (tape), both darker |
 | Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) | 14, 19, 20, 41 | 3, 39, 42 | none. The transposer moves the whole signal, without a mix or a treadle |
 | Parametric EQ (Aphex EQF-2, Furman PQ) | 26, 27, 29, 32 | 3 | Dezena, but its bands are fixed |
 | Second chorus (Boss CE-1 and CH-1, EHX Small Clone) | 6, 36, 50, 51 |  | Coro (Boss CE-2) |
