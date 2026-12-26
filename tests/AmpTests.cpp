@@ -184,6 +184,47 @@ void automatedMicrophone (double rate)
     check (maxStep (moved, (int) (0.19 * rate), (int) (0.26 * rate)) < 1.5 * juce::jmax (maxStep (there, 0, there.getNumSamples()), maxStep (live, 0, live.getNumSamples())), "without a click" + at (rate));
 }
 
+/** Against the plain sum, in blocks of any length. */
+void convolver (double)
+{
+    for (const auto& [length, block] : { std::pair (1, 32), { 63, 64 }, { 64, 64 }, { 65, 64 }, { 3000, 128 }, { 3000, 4096 }, { 40000, 32 } })
+    {
+        const auto sound = noise (2, 6000, 0.5f), response = noise (1, length, 0.1f);
+        const std::vector<float> impulse (response.getReadPointer (0), response.getReadPointer (0) + length);
+        Convolver convolver (impulse, 2, block);
+        auto worst = 0.0;
+
+        for (const auto again : { false, true })
+        {
+            if (again)
+                convolver.reset();
+
+            Buffer audio;
+            audio.makeCopyOf (sound);
+            juce::Random random (length);
+
+            for (int start = 0; start < audio.getNumSamples();)
+            {
+                const auto count = juce::jmin (1 + random.nextInt (2 * block), audio.getNumSamples() - start);
+                float* const channels[] { audio.getWritePointer (0, start), audio.getWritePointer (1, start) };
+                convolver.process (channels, 2, count);
+                start += count;
+            }
+
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < audio.getNumSamples(); i += 7)
+                {
+                    auto sum = 0.0;
+                    for (int k = 0; k <= juce::jmin (i, length - 1); ++k)
+                        sum += (double) impulse[(size_t) k] * sound.getSample (ch, i - k);
+                    worst = juce::jmax (worst, std::abs (sum - audio.getSample (ch, i)));
+                }
+        }
+
+        check (worst < 3.0e-6 * std::sqrt ((double) length) + 1.0e-6, "an impulse response of " + juce::String (length) + " samples is right, also after a reset: " + juce::String (toDb (worst), 1) + " dB off");
+    }
+}
+
 void cabinetChecks (double rate)
 {
     automatedMicrophone (rate);
@@ -751,7 +792,7 @@ void ampsCost (double)
 std::vector<TestGroup> ampTests()
 {
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
-    std::vector<TestGroup> groups { { "Cabinet", rates, cabinetChecks }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
+    std::vector<TestGroup> groups { { "Cabinet", rates, cabinetChecks }, { "Convolver", {}, convolver }, { "Amps", rates, slotChecks }, { "Amp changes", {}, changes }, { "Amps cost", {}, ampsCost } };
 
     for (const auto& type : barulheira::ampTypes())
     {

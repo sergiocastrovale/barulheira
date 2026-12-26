@@ -131,7 +131,7 @@ const std::vector<float>& Cabinet::listen (const CabType& type, const Mic& mic, 
     return take.impulse;
 }
 
-juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s)
+std::vector<float> Cabinet::makeImpulse (const Settings& s)
 {
     std::vector<float> impulse { 1.0f };
     auto gain = 1.0;
@@ -172,18 +172,13 @@ juce::AudioBuffer<float> Cabinet::makeImpulse (const Settings& s)
         }
     }
 
-    juce::AudioBuffer<float> result (1, (int) impulse.size());
-    result.copyFrom (0, 0, impulse.data(), (int) impulse.size(), (float) gain);
-    return result;
+    juce::FloatVectorOperations::multiply (impulse.data(), (float) gain, (int) impulse.size());
+    return impulse;
 }
 
-/** In this order it is ready at once. JUCE could also change the impulse response of one that is in use, but takes its time for that. */
-std::unique_ptr<juce::dsp::Convolution> Cabinet::makeConvolution (const Settings& s)
+std::unique_ptr<dsp::Convolver> Cabinet::makeConvolver (const Settings& s)
 {
-    auto result = std::make_unique<juce::dsp::Convolution> (*queue);
-    result->loadImpulseResponse (makeImpulse (s), spec.sampleRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
-    result->prepare (spec);
-    return result;
+    return std::make_unique<dsp::Convolver> (makeImpulse (s), (int) spec.numChannels, (int) spec.maximumBlockSize);
 }
 
 void Cabinet::prepare (double sampleRate, int maximumBlock, int channels)
@@ -191,7 +186,7 @@ void Cabinet::prepare (double sampleRate, int maximumBlock, int channels)
     spec = { sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels };
     made = getSettings();
     waiting = false;
-    convolution = makeConvolution (made);
+    convolver = makeConvolver (made);
     for (auto* unused : { &before, &next, &finished })
         unused->reset();
 
@@ -210,11 +205,11 @@ void Cabinet::refresh()
     if (spec.sampleRate <= 0.0)
         return;
 
-    std::unique_ptr<juce::dsp::Convolution> unused, wanted;
+    std::unique_ptr<dsp::Convolver> unused, wanted;
 
     if (const auto settings = getSettings(); ! (settings == made))
     {
-        wanted = makeConvolution (settings);
+        wanted = makeConvolver (settings);
         made = settings;
     }
 
@@ -244,8 +239,8 @@ void Cabinet::change()
 
     if (waiting && before == nullptr)
     {
-        std::swap (before, convolution);
-        std::swap (convolution, next);
+        std::swap (before, convolver);
+        std::swap (convolver, next);
         waiting = false;
         fade.setCurrentAndTargetValue (0.0f);
         fade.setTargetValue (1.0f);
@@ -254,8 +249,8 @@ void Cabinet::change()
 
 void Cabinet::reset()
 {
-    if (convolution != nullptr)
-        convolution->reset();
+    if (convolver != nullptr)
+        convolver->reset();
 
     fade.setCurrentAndTargetValue (1.0f);
     low.reset();
@@ -267,18 +262,16 @@ void Cabinet::reset()
 void Cabinet::process (juce::AudioBuffer<float>& audio)
 {
     change();
-    juce::dsp::AudioBlock<float> all (audio);
+    const auto length = audio.getNumSamples(), channels = audio.getNumChannels();
 
     if (fade.isSmoothing())
     {
-        const auto length = audio.getNumSamples(), channels = audio.getNumChannels();
         jassert (length <= old.getNumSamples());
         for (int ch = 0; ch < channels; ++ch)
             old.copyFrom (ch, 0, audio, ch, 0, length);
 
-        auto part = juce::dsp::AudioBlock<float> (old).getSubsetChannelBlock (0, (size_t) channels).getSubBlock (0, (size_t) length);
-        before->process (juce::dsp::ProcessContextReplacing<float> (part));
-        convolution->process (juce::dsp::ProcessContextReplacing<float> (all));
+        before->process (old.getArrayOfWritePointers(), channels, length);
+        convolver->process (audio.getArrayOfWritePointers(), channels, length);
 
         for (int i = 0; i < length; ++i)
         {
@@ -289,11 +282,13 @@ void Cabinet::process (juce::AudioBuffer<float>& audio)
     }
     else
     {
-        convolution->process (juce::dsp::ProcessContextReplacing<float> (all));
+        convolver->process (audio.getArrayOfWritePointers(), channels, length);
     }
 
     lowHertz.setTargetValue (lowCut);
     highHertz.setTargetValue (highCut);
+
+    juce::dsp::AudioBlock<float> all (audio);
 
     for (size_t start = 0; start < all.getNumSamples(); start += 32)
     {

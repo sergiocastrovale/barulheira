@@ -2,6 +2,7 @@
 
 #include "Parameters.h"
 #include "dsp/CabinetModel.h"
+#include "dsp/Convolver.h"
 #include "dsp/SpeakerLoad.h"
 
 #include <juce_dsp/juce_dsp.h>
@@ -107,8 +108,8 @@ private:
     };
 
     Settings getSettings() const;
-    juce::AudioBuffer<float> makeImpulse (const Settings&);
-    std::unique_ptr<juce::dsp::Convolution> makeConvolution (const Settings&);
+    std::vector<float> makeImpulse (const Settings&);
+    std::unique_ptr<dsp::Convolver> makeConvolver (const Settings&);
     void change();
     const std::vector<float>& listen (const CabType&, const Mic&, Take&) const;
 
@@ -122,14 +123,13 @@ private:
 
     juce::dsp::ProcessSpec spec {};
     Settings made;
-    juce::SharedResourcePointer<juce::dsp::ConvolutionMessageQueue> queue;      // has a thread, and one is enough for all cabinets
 
     juce::SpinLock handOver;                    // the audio thread only ever tries it
-    std::unique_ptr<juce::dsp::Convolution> next, finished;
+    std::unique_ptr<dsp::Convolver> next, finished;
     std::atomic<bool> waiting { false };
 
     // The audio thread's own
-    std::unique_ptr<juce::dsp::Convolution> convolution, before;        // before: fades out
+    std::unique_ptr<dsp::Convolver> convolver, before;                  // before: fades out
     juce::SmoothedValue<float> fade;
     juce::AudioBuffer<float> old;
 
