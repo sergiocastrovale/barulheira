@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Vector
 
 import boxes
+import classics
 import geometry as geo
 import heads
 import scene
@@ -565,8 +566,8 @@ def make_hanging_plug(m, x, y, s):
 def make_switch(m, s, on, fonts):
     """on: whether it is on, or which of three positions it has."""
     kind, x, y = s["kind"], s["x"], s["y"]
-    if kind in boxes.SWITCHES:
-        made = boxes.SWITCHES[kind](m, s, on)
+    if kind in boxes.SWITCHES or kind in classics.SWITCHES:
+        made = (boxes.SWITCHES.get(kind) or classics.SWITCHES[kind])(m, s, on)
         return made if isinstance(made, list) else [made]
     color = s.get("color", (1.0, 0.018, 0.010))
     if kind == "toggle":
@@ -636,7 +637,9 @@ def furnish(spec, m, fonts):
             write(k["label"], fonts[spec.get("label_font", "narrow")], k.get("label_size", spec["label_size"]), k["x"], k.get("y", spec.get("knob_y")) + k.get("label_dy", spec["label_dy"]), m["print"], 1.02, z=TOP + 0.013)
         make_dial(spec, k, m, fonts)
     for j in spec.get("jacks", []):
-        if j.get("black"):
+        if j.get("hex"):
+            classics.make_hex_jack(m, j["x"], j["y"], j.get("r", 0.49), j.get("turn", 30.0))
+        elif j.get("black"):
             heads.make_black_jack(m, j["x"], j["y"], j.get("r", 0.45))
         else:
             heads.make_nickel_jack(m, j["x"], j["y"], j.get("r", 0.36))

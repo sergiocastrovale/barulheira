@@ -102,6 +102,9 @@
           "values": { "miau_on": 1, "miau_mode": 1, "miau_peak": 75, "miau_gain": 58, "miau_range": 0, "miau_drive": 1, "amp1_fenda_dupla_volume": 48, "amp1_fenda_dupla_treble": 55, "amp1_fenda_dupla_middle": 60, "amp1_fenda_dupla_bass": 40, "neblina_on": 1, "neblina_mix": 15, "neblina_decay": 30, "gate_on": 0, "output": 4 } },
         { "name": "Doorbell Solo", "genre": "1970 heavy metal", "board": "careta,campainha,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "careta_on": 1, "careta_volume": 60, "careta_fuzz": 80, "campainha_on": 1, "campainha_volume": 48, "campainha_pitch": 8, "campainha_modulation": 50, "campainha_range": 1, "gate_on": 0, "amp1_marechal_800_2203_gain": 68, "output": 4 } }
+          "values": { "careta_on": 1, "careta_volume": 60, "careta_fuzz": 80, "campainha_on": 1, "campainha_volume": 48, "campainha_pitch": 8, "campainha_modulation": 50, "campainha_range": 1, "gate_on": 0, "amp1_marechal_800_2203_gain": 68, "output": 4 } },
+        { "name": "Brown Stripes", "genre": "1978 hard rock", "board": "noventa,amps,orbita",
+          "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
+          "values": { "noventa_on": 1, "noventa_speed": 18, "amp1_marechal_1959_input": 0, "amp1_marechal_1959_loudness1": 100, "amp1_marechal_1959_loudness2": 0, "amp1_marechal_1959_bass": 70, "amp1_marechal_1959_middle": 80, "amp1_marechal_1959_treble": 70, "amp1_marechal_1959_presence": 60, "orbita_on": 1, "orbita_instrument": 45, "orbita_mode": 0, "orbita_rate": 40, "orbita_intensity": 18, "orbita_echo": 30, "orbita_reverb": 28, "orbita_level": 1, "gate_on": 1, "gate": -56, "output": 2.5 } }
     ]
 }

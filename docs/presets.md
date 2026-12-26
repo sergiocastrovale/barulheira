@@ -87,9 +87,10 @@ Names must be there only once. A name cannot change after a release, because pro
 | Split Personality | indie rock | [Voz 30](amps/voz_30.md) and [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Desert Highway | desert rock | [Sem Igual 30](amps/sem_igual_30.md) | [Ferrugem](pedals/ferrugem.md) |
 | Smells Like Rain | grunge | [Fenda Dupla](amps/fenda_dupla.md) | [Brasa](pedals/brasa.md) |
-| Band of Travellers | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md) |
+| Band of Travellers | 1970 psychedelic blues rock | [Marechal 1959](amps/marechal_1959.md) | [Careta](pedals/careta.md) |
 | First Airship | 1969 hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Torto](pedals/torto.md) |
 | Music Television | 1985 rock, wah left half open | [Marechal 800-2203](amps/marechal_800_2203.md) | [Birra](pedals/birra.md) |
+| Jumper Cable | 1969 blues rock | [Marechal 1959](amps/marechal_1959.md) |  |
 
 ## Rhythm
 
@@ -122,6 +123,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Low Rider Groove | stoner rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Ferrugem](pedals/ferrugem.md) |
 | Half Step Down | hard rock | [Marechal 800-2203](amps/marechal_800_2203.md) | Transpose -1 |
 | Clavinet Hands | 1973 funk | [Fenda Dupla](amps/fenda_dupla.md) | [Aperto](pedals/aperto.md), [Miau](pedals/miau.md) |
+| Schoolboy Shorts | 1979 hard rock | [Marechal 1959](amps/marechal_1959.md) |  |
 
 ## Heavy
 
@@ -199,6 +201,7 @@ Names must be there only once. A name cannot change after a release, because pro
 | Automatic Rifle | 1970 psychedelic blues rock | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Remoinho](pedals/remoinho.md) |
 | Prophet In Seven | 1977 jam band | [Fenda Dupla](amps/fenda_dupla.md) | [Miau](pedals/miau.md), [Neblina](pedals/neblina.md) |
 | Doorbell Solo | 1970 heavy metal | [Marechal 800-2203](amps/marechal_800_2203.md) | [Careta](pedals/careta.md), [Campainha](pedals/campainha.md) |
+| Brown Stripes | 1978 hard rock | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Órbita](pedals/orbita.md) |
 
 ## Ambient
 

@@ -89,13 +89,16 @@
           "amps": [{ "amp": "fenda_dupla", "cab": "oxford_2x12" }],
           "values": { "brasa_on": 1, "brasa_tone": 38, "brasa_level": 70, "brasa_dist": 72, "amp1_fenda_dupla_volume": 38, "amp1_fenda_dupla_treble": 45, "amp1_fenda_dupla_middle": 65, "amp1_fenda_dupla_bass": 42, "amp1_lowcut": 80, "gate_on": 1, "gate": -58, "output": 5 } },
         { "name": "Band of Travellers", "genre": "1970 psychedelic blues rock", "board": "careta,amps",
-          "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
-          "values": { "careta_on": 1, "careta_volume": 88, "careta_fuzz": 100, "amp1_marechal_800_2203_gain": 18, "amp1_marechal_800_2203_master": 56, "amp1_marechal_800_2203_bass": 55, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 45, "amp1_marechal_800_2203_presence": 30, "gate_on": 1, "gate": -60, "output": 7 } },
+          "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
+          "values": { "careta_on": 1, "careta_volume": 88, "careta_fuzz": 100, "amp1_marechal_1959_input": 2, "amp1_marechal_1959_loudness1": 0, "amp1_marechal_1959_loudness2": 25, "amp1_marechal_1959_bass": 50, "amp1_marechal_1959_middle": 60, "amp1_marechal_1959_treble": 70, "amp1_marechal_1959_presence": 50, "gate_on": 1, "gate": -60, "output": 2 } },
         { "name": "First Airship", "genre": "1969 hard rock", "board": "torto,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "g12m_4x12" }],
           "values": { "torto_on": 1, "torto_level": 80, "torto_attack": 75, "amp1_marechal_800_2203_gain": 20, "amp1_marechal_800_2203_master": 52, "amp1_marechal_800_2203_bass": 60, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 50, "gate_on": 1, "gate": -60, "output": 2 } },
         { "name": "Music Television", "genre": "1985 rock, wah left half open", "board": "birra,amps",
           "amps": [{ "amp": "marechal_800_2203", "cab": "v30_4x12" }],
-          "values": { "birra_on": 1, "birra_pedal": 40, "amp1_marechal_800_2203_gain": 62, "amp1_marechal_800_2203_master": 45, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 55, "gate_on": 1, "gate": -60, "output": 0 } }
+          "values": { "birra_on": 1, "birra_pedal": 40, "amp1_marechal_800_2203_gain": 62, "amp1_marechal_800_2203_master": 45, "amp1_marechal_800_2203_bass": 50, "amp1_marechal_800_2203_middle": 60, "amp1_marechal_800_2203_treble": 60, "amp1_marechal_800_2203_presence": 55, "gate_on": 1, "gate": -60, "output": 0 } },
+        { "name": "Jumper Cable", "genre": "1969 blues rock", "board": "amps",
+          "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
+          "values": { "amp1_marechal_1959_input": 4, "amp1_marechal_1959_loudness1": 45, "amp1_marechal_1959_loudness2": 50, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 60, "amp1_marechal_1959_treble": 55, "amp1_marechal_1959_presence": 25, "amp1_lowcut": 80, "gate_on": 1, "gate": -65, "output": 0 } }
     ]
 }

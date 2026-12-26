@@ -16,6 +16,7 @@
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/shared/Blackfaces.h"
 #include "amps/voz_30/Voz30Circuit.h"
+#include "amps/marechal_1959/Marechal1959Circuit.h"
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "dsp/Springs.h"
 
@@ -129,6 +130,46 @@ void restsAt (const juce::String& name, const Rest& rest, std::vector<double> vo
 }
 
 using Load = const circuit::SpeakerLoad*;
+
+/** Strong feedback that comes a step late can make a circuit oscillate far above what one hears, and no speaker is like the
+    other. So every cabinet gets a short loud note, and soon after it nothing may move quickly any more. */
+template <typename Circuit>
+void calmWithEveryCabinet (const juce::String& name, const std::vector<typename Circuit::Controls>& settings)
+{
+    for (const auto rate : { 176400.0, 192000.0 })
+    {
+        Circuit amp;
+        amp.prepare (rate, settings.front());
+        auto worst = 0.0;
+        juce::String where;
+
+        for (const auto& cab : barulheira::cabTypes())
+            for (size_t s = 0; s < settings.size(); ++s)
+            {
+                auto controls = settings[s];
+                controls.speaker = &cab.load;
+                amp.setControls (controls);
+                amp.reset (controls);
+                std::array<double, 3> last {};
+
+                for (int i = 0; i < (int) (0.06 * rate); ++i)
+                {
+                    std::array<double, 2> volts;
+                    amp.process (Pair (i < 0.01 * rate ? 0.3 * std::sin (juce::MathConstants<double>::twoPi * 440.0 * i / rate) : 0.0)).store (volts.data());
+                    last = { volts[0], last[0], last[1] };
+
+                    if (const auto bend = std::abs (last[0] - 2.0 * last[1] + last[2]); i > 0.055 * rate && ! (bend <= worst))
+                    {
+                        worst = bend;
+                        where = cab.name + ", setting " + juce::String (s);
+                    }
+                }
+            }
+
+        std::cout << name << " after a note: moves by " << juce::String (1000.0 * worst, 3) << " mV per step at most, " << where << at (rate) << std::endl;
+        check (worst < 0.05, name + " does not oscillate with any cabinet: " + juce::String (worst, 3) + " V, " + where + at (rate));
+    }
+}
 
 void marechal2203Circuit (double)
 {
@@ -393,6 +434,23 @@ void orlandoJC120Circuit (double)
     check (longest - shortest < 1.0e-4, "the chorus rests when nobody plays");
 }
 
+void marechal1959Circuit (double)
+{
+    using C = Marechal1959Circuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, C::high1, nullptr });
+    restsAt ("Marechal1959", amp.getRest(), { 480.0, 475.0, 320.0, 276.0, 250.0 }, 41.4);      // measured in a real one: 276 V at V2
+    power<C> ("Marechal1959", [] (Load r) { return C::Controls { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, C::high2, r }; }, 100.0, { 90.0, 150.0 }, 220.0);
+    circuitAgainstSpice<C> ("marechal_1959", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, C::high2, nullptr }, -49.0 },
+                                      { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, C::high1, nullptr }, -31.0 },
+                                      { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, C::both, nullptr }, -29.0 },
+                                      { "quiet",  { 0.6, 0.0, 0.2, 0.0, 1.0, 0.0, C::low1, nullptr }, -32.0 },
+                                      { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, C::both, nullptr }, -33.0 } }, 1);
+    calmWithEveryCabinet<C> ("Marechal1959", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, C::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, C::both, nullptr },
+                                               { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, C::high1, nullptr }, { 0.0, 1.0, 0.5, 0.5, 1.0, 0.0, C::high2, nullptr },
+                                               { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, C::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, C::high1, nullptr } });
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
@@ -630,7 +688,11 @@ const std::vector<AmpTest>& ampsToTest()
         { "OrlandoJC120", orlandoJC120Circuit,
           { "amp1_orlando_jc_120", { { "effect", 1.0f } }, { { "normal_volume", 100.0f }, { "normal_treble", 100.0f }, { "normal_middle", 100.0f }, { "normal_bass", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "distortion", 100.0f }, { "reverb", 100.0f }, { "speed", 100.0f }, { "depth", 100.0f }, { "effect", 1.0f } },
             { { 440.0, -77.0 }, { 1318.5, -58.0 }, { 2637.0, -49.0 } }, 25.0, 1, -31.0, 2.0 },      // the coupling capacitors of the second speaker differ a little
-          { { "effect", 1.0f }, { "volume", 60.0f }, { "distortion", 50.0f }, { "reverb", 0.0f } }, { { "effect_channel", 0.0f }, { "bright", 1.0f }, { "normal_bright", 1.0f, { { "effect_channel", 0.0f } } }, { "low", 1.0f }, { "effect", 2.0f } } } };
+          { { "effect", 1.0f }, { "volume", 60.0f }, { "distortion", 50.0f }, { "reverb", 0.0f } }, { { "effect_channel", 0.0f }, { "bright", 1.0f }, { "normal_bright", 1.0f, { { "effect_channel", 0.0f } } }, { "low", 1.0f }, { "effect", 2.0f } } },
+        { "Marechal1959", marechal1959Circuit,
+          { "amp1_marechal_1959", {}, { { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
+            { { 440.0, -51.0 }, { 1318.5, -37.0 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 4.0 },
+          { { "loudness1", 70.0f }, { "loudness2", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } } };   // with the cable the first grid sees another resistance, so a real amp thumps too
     return tests;
 }
 
@@ -640,6 +702,8 @@ void directions (const AmpTest& t)
     struct Direction { const char *what, *id; double hertz, against; Settings around {}; };     // turned up, the first pitch gains on the second, or by itself
     static const std::map<juce::String, std::vector<Direction>> all {
         { "Marechal2203", { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "Marechal1959", { { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
+                        { "more treble", "presence", 3000, 300 } } },
         { "Marechal2205", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },
                         { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 },
                         { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },

@@ -887,7 +887,7 @@ def build(spec, out, parts, step=1, style=None):
     (scene.make_lights if "shape" in spec else lambda: make_lights(spec))()
 
     # Every picture shows one state of all switches. In the first they are off, in the second on. In the third are the last
-    # position of those with three, and those that would cover others in the second.
+    # position of those with three. Those that would cover others tell with "pass" in which one they are.
     states = {k: [ob for s in spec["switches"] for root in put(s, k if s.get("positions") == 3 else k == s.get("pass", 1)) for ob in scene.tree_of(root)]
               for k in range(geo.pictures_of(spec))}
     controls = {ob for root in knobs for ob in scene.tree_of(root)}
@@ -899,7 +899,7 @@ def build(spec, out, parts, step=1, style=None):
             ob.visible_camera = False
             # What points somewhere throws no shadow, because it turns.
             ob.hide_render = ob.name.startswith(("Beak", "Line", "Mark", "Side"))
-        for k, name in zip(states, ("enclosure.png", "switched.png", "switched_2.png")):
+        for k, name in zip(states, geo.VIEWS):
             for shown, objects in states.items():
                 for ob in objects:
                     ob.hide_render = shown != k

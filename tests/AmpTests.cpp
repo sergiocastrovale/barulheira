@@ -473,13 +473,12 @@ void changes (double)
     check (juce::approximatelyEqual (now ("amp1_marechal_800_2203_gain"), 12.0f) && juce::approximatelyEqual (now ("amp2_level"), -7.0f) && now ("mono") < 0.5f, "with their knobs, side by side");
     check (juce::approximatelyEqual (now ("amp1_pan"), -100.0f) && juce::approximatelyEqual (now ("amp2_pan"), 100.0f), "left and right");
 
-    // Amps had other names before version 1.0 was released. Projects and presets from then open with everything in its place.
+    // The first sixteen amps had other names before version 1.0 was released. Projects and presets from then open with everything in its place.
     const std::vector<std::pair<juce::String, juce::String>> renamed {
         { "trovoada", "marechal_800_2203" }, { "protesto", "marechal_800_2205" }, { "vidro", "fenda_dupla" }, { "maresia", "fenda_vibrante" },
         { "quintal", "fenda_principe" }, { "sino", "voz_30" }, { "palito", "sem_igual_30" }, { "lava", "solnado_100" },
         { "bloco", "ervilha_5150" }, { "motim", "helena_5150_3" }, { "marco", "banco_2c" }, { "estrela", "banco_estrelado" },
         { "cordel", "feiticeiro_002" }, { "olhar", "frito_be_100" }, { "baile", "bom_silva" }, { "gelo", "orlando_jc_120" } };
-    check (renamed.size() == barulheira::ampTypes().size(), "every amp had another name");
 
     for (const auto& [before, name] : renamed)
     {

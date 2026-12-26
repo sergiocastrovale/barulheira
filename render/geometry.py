@@ -50,7 +50,10 @@ def tilt_of(spec):
 
 def pictures_of(spec):
     """How many pictures of its front show all states of the switches of a head."""
-    return 3 if any(s.get("positions") == 3 or s.get("pass") == 2 for s in spec["switches"]) else 2
+    return 1 + max(2 if s.get("positions") == 3 else s.get("pass", 1) for s in spec["switches"]) if spec["switches"] else 2
+
+
+VIEWS = ("enclosure.png", "switched.png", "switched_2.png", "switched_3.png")
 
 
 # Radius of the knobs of heads, as they are rendered. An amp may show them larger or smaller.

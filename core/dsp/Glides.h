@@ -5,8 +5,9 @@
 namespace barulheira::dsp::circuit
 {
 /** The parts of a circuit that switches and relays change. Each glides to its new value within 10 ms, so that nothing clicks.
-    They move by ratios, so no value may be 0. */
-template <size_t count>
+    They move by ratios, so no value may be 0. Or in even steps, for contacts given by their conductance: then a grid that
+    changes from one resistor to another is never left without both. */
+template <size_t count, bool evenly = false>
 class Glides
 {
 public:
@@ -22,7 +23,7 @@ public:
 
         left = steps;
         for (size_t i = 0; i < count; ++i)
-            factors[i] = std::pow (wanted[i] / now[i], 1.0 / steps);
+            factors[i] = evenly ? (wanted[i] - now[i]) / steps : std::pow (wanted[i] / now[i], 1.0 / steps);
     }
 
     void jump()
@@ -40,7 +41,7 @@ public:
         wait = interval - 1;
         --left;
         for (size_t i = 0; i < count; ++i)
-            now[i] = left > 0 ? now[i] * factors[i] : wanted[i];
+            now[i] = left == 0 ? wanted[i] : evenly ? now[i] + factors[i] : now[i] * factors[i];
 
         return true;
     }

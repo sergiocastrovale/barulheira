@@ -89,7 +89,7 @@ void turnEveryKnob (int rounds)
             Rig rig ({}, 48000.0, 2, 128, {});
             shake (rig);
             for (size_t slot = 0; slot < 2; ++slot)
-                rig.plugin.setAmp ((int) slot, barulheira::ampTypes()[i + slot].id);
+                rig.plugin.setAmp ((int) slot, barulheira::ampTypes()[(i + slot) % barulheira::ampTypes().size()].id);
             rig.plugin.prepareToPlay (48000.0, 128);
             auto audio = noise (2, 2048, 0.1f);
             rig.run (audio);

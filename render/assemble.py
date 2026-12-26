@@ -209,12 +209,12 @@ def with_glow(picture, dark, color):
     return Image.merge("RGBA", (*ImageChops.screen(picture.convert("RGB"), glow).split(), picture.getchannel("A")))
 
 
-LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb", "window"}
+LAMPS = {"jewel", "light", "led", "gem", "pull", "bulb", "window", "square"}
 
 
 def switched(spec, folder):
     """All switches in a row, on. The plugin draws them over the amp, where everything is off."""
-    views = [Image.open(folder / name).convert("RGBA") for name in ("enclosure.png", "switched.png", "switched_2.png")[:geo.pictures_of(spec)]]
+    views = [Image.open(folder / name).convert("RGBA") for name in geo.VIEWS[:geo.pictures_of(spec)]]
     pictures = switch_pictures(spec)
     row = Image.new("RGBA", (max(left + (box[2] - box[0] + 8) * (2 if s.get("positions") == 3 else 1) - 8 for s, box, left in pictures), max(box[3] - box[1] for _, box, _ in pictures)))
     for s, box, left in pictures:
@@ -225,7 +225,7 @@ def switched(spec, folder):
                 picture = with_glow(picture, views[0].crop(box), tuple(glow[i] if isinstance(glow[0], list) else glow))
             # It fades into the panel around it.
             soft = Image.new("L", picture.size, 0)
-            soft.paste(255, (5, 5, picture.width - 5, picture.height + (9 if s["kind"] == "plug" else -5)))
+            soft.paste(255, (5, 5, picture.width - 5, picture.height + (9 if s["kind"] in ("plug", "patch") else -5)))
             picture.putalpha(ImageChops.multiply(soft.filter(ImageFilter.GaussianBlur(2)), picture.getchannel("A")))
             row.paste(picture, (left + i * (picture.width + 8), 0))
     return row
