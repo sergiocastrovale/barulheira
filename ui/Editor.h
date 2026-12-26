@@ -64,7 +64,7 @@ public:
     PresetBrowser browser;
     std::unique_ptr<StudioView> studio;                 // only in the app
     LiveView live;
-    LiveSwitch liveSwitch;
+    ViewSwitch viewSwitch;
     MidiView midi;
     MidiPrompt prompt;
 

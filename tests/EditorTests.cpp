@@ -634,8 +634,8 @@ void addPanel()
     check (! panel.isVisible(), "closed at first");
     plus();
     check (panel.isVisible() && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.strip.getBottom(), "the + opens it at the right side");
-    check (panel.getItems().size() == barulheira::pedalTypes().size() - 5 + barulheira::ampTypes().size(), "it has all other pedals, and the amps");
-    check (find ("aperto") == nullptr && find ("fado") != nullptr && find ("fado")->description == "FET OVERDRIVE", "but none that is there already");
+    check (panel.getItems().size() == barulheira::pedalTypes().size() + barulheira::ampTypes().size(), "it has all pedals and amps");
+    check (find ("aperto")->isInUse() && ! find ("fado")->isInUse() && find ("fado")->description == "FET OVERDRIVE", "those on the board stand out");
     const auto at = [&editor] (juce::Component& c, juce::Point<int> place) { return editor.getComponentAt (editor.getLocalPoint (&c, place)); };
     auto* onBoard = at (editor.board, { 100, 100 });
     check (onBoard == &editor.board || editor.board.isParentOf (onBoard), "the board can still be used");
@@ -684,6 +684,16 @@ void addPanel()
     settle();
     check (inView ("birra") && ! inView ("saudade"), "also to the other end");
 
+    // One that is there already, and off
+    const auto order = plugin.getBoard().getOrder();
+    plugin.params.getParameter ("saudade_on")->setValueNotifyingHost (0.0f);
+    settle();
+    plus();
+    check (find ("saudade")->isInUse(), "a pedal on the board that is off stands out too");
+    find ("saudade")->onClick();
+    settle();
+    check (! panel.isVisible() && plugin.getBoard().getOrder() == order && *plugin.params.getRawParameterValue ("saudade_on") > 0.5f && inView ("saudade"), "a click switches it on and goes to it");
+
     // Amps
     for (const auto* id : { "voz_30", "fenda_dupla" })
     {
@@ -691,15 +701,32 @@ void addPanel()
         find (id)->onClick();
         settle();
         check (! panel.isVisible() && editor.rig.isVisible() && editor.rig.getAmp (editor.rig.getShownSlot())->getPedalID().endsWith (id), "an amp opens its page: " + juce::String (id));
+
+        if (juce::String (id) == "voz_30")
+        {
+            plus();
+            check (find ("voz_30")->isInUse() && ! find ("fenda_dupla")->isInUse() && ! find ("coro")->isInUse(), "the amp that is loaded stands out");
+            plugin.setAmps ({});
+            settle();
+            check (panel.isVisible() && ! find ("voz_30")->isInUse(), "until it is gone");
+            plugin.setAmp (0, id);
+            settle();
+            check (find ("voz_30")->isInUse(), "or back");
+            editor.setAddOpen (false);
+        }
     }
     plus();
-    check (find ("voz_30") == nullptr && find ("coro") != nullptr, "with two amps there is no room for more");
+    check (find ("voz_30")->isInUse() && find ("fenda_dupla")->isInUse() && find ("marechal_1959") == nullptr && find ("coro") != nullptr, "with two amps there is no room for more");
+    find ("voz_30")->onClick();
+    settle();
+    check (! panel.isVisible() && editor.rig.isVisible() && editor.rig.getShownSlot() == 0 && plugin.getAmps().get()[1].amp == "fenda_dupla", "a click goes to the one that is loaded");
+    plus();
     check (editor.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)) && ! panel.isVisible(), "Esc closes it");
 
     setPedals (plugin, barulheira::Board::withAmps (barulheira::Board::everyPedal()));
     settle();
     plus();
-    check (panel.isVisible() && panel.getItems().empty(), "with everything on the board it is empty");
+    check (panel.isVisible() && std::all_of (panel.getItems().begin(), panel.getItems().end(), [] (const auto& item) { return item->isInUse(); }), "with everything on the board all of it stands out");
 }
 
 /** What the list says is what the pedal says. */
@@ -1605,20 +1632,23 @@ void liveView()
     {
         Editor editor (plugin);
         auto& live = editor.live;
-        const auto place = editor.liveSwitch.getBounds();
-        juce::Component* last = nullptr;
-        visitAll (editor.strip, [&last] (juce::Component& c) { if (c.getTitle() == "Transpose") last = &c; });
-        check (last != nullptr && editor.getLocalArea (last, last->getLocalBounds()).getRight() <= place.getX() && place.getX() - editor.getLocalArea (last, last->getLocalBounds()).getRight() < 20
-                   && place.getHeight() > place.getWidth(), "the switch is upright, right beside the dials" + where);
+        auto& views = editor.viewSwitch;
+        const auto place = views.getBounds();
+        juce::Component* doubler = nullptr;
+        visitAll (editor.strip, [&doubler] (juce::Component& c) { if (c.getTitle() == "Doubler") doubler = &c; });
+        const auto gap = doubler != nullptr ? editor.getLocalArea (doubler, doubler->getLocalBounds()).getX() - place.getRight() : -1;
+        check (gap >= 0 && gap < 20, "the two views are right before the doubler" + where);
+        check (views.live.getBottom() == views.studio.getY() && views.live.getX() == views.studio.getX(), "one above the other" + where);
+        check (views.studio.getToggleState() && ! views.live.getToggleState(), "Studio is lit at first" + where);
         visitAll (editor.strip, [&] (juce::Component& c) { if (c.getNumChildComponents() == 0 && &c != &editor.strip) check (! editor.getLocalArea (&c, c.getLocalBounds()).intersects (place), "and covers nothing" + where); });
 
-        const auto flip = [&editor] { editor.liveSwitch.setToggleState (! editor.liveSwitch.getToggleState(), juce::dontSendNotification); editor.liveSwitch.onClick(); };
         editor.setSection (barulheira::Section::amps);
         editor.setTunerOpen (true);
-        flip();
+        views.live.onClick();
+        views.live.onClick();            // a second click changes nothing
         check (live.isVisible() && live.getBounds() == juce::Rectangle<int> (Editor::baseWidth, Editor::baseHeight) && plugin.isLive(), "it opens the live view" + where);
         check (! editor.strip.isVisible() && ! editor.rig.isVisible() && ! editor.chain.isVisible() && ! editor.bottom.isVisible() && ! editor.tuner.isVisible(), "and nothing else is there" + where);
-        check (editor.liveSwitch.isVisible() && editor.liveSwitch.getBounds() == place, "but the switch is in the same place" + where);
+        check (views.isVisible() && views.getBounds() == place && views.live.getToggleState() && ! views.studio.getToggleState(), "but the two buttons are in the same place, with Live lit" + where);
         check (plugin.tuner.listening && ! plugin.tuner.open, "the tuner works without silence" + where);
         check (live.tempo.tap.isVisible() == plugin.isApp() && live.tempo.metronome.isVisible() == plugin.isApp(), "TAP and metronome are for the app" + where);
 
@@ -1661,7 +1691,7 @@ void liveView()
         plugin.dispatchPendingMessages();
         check (live.isVisible(), "and the view stays" + where);
 
-        flip();
+        views.studio.onClick();
         check (! live.isVisible() && editor.strip.isVisible() && editor.rig.isVisible() && editor.chain.isVisible() && ! plugin.isLive() && ! plugin.tuner.listening, "back to the page from before" + where);
 
         // Projects know it.
@@ -2769,9 +2799,12 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         editor.setAddOpen (true);
         while (editor.add.makePictures (5)) {}
         save ("add");
-        editor.add.getViewport().setViewPosition (0, 480);
+        plugin.setAmp (1, {});               // with two there is no room for more
+        plugin.dispatchPendingMessages();
+        editor.add.getViewport().setViewPosition (0, 2300);
         while (editor.add.makePictures (5)) {}
         save ("add_amps");
+        plugin.setAmp (1, "fenda_dupla");
         plugin.setBoard (all);
         plugin.dispatchPendingMessages();
         editor.setSection (barulheira::Section::amps);

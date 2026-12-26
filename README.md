@@ -161,7 +161,7 @@ Drag the corner at the bottom right, up to 3440 x 1440. The app can also be maxi
 
 ### Pedals on the board
 
-A new project has an amp and no pedals. The + in the row at the bottom opens a list at the right side, with a picture and a few words for every pedal and amp that can be added. A click adds one, switched on, where it usually stands in the signal, and goes to it. The large view shows only the pedals that are on. One that you switch off stays in the row, dark, with its place and its knobs: a click there brings it back. Drag the icons to change the order.
+A new project has an amp and no pedals. The + in the row at the bottom opens a list at the right side, with a few words and a picture for every pedal and amp. Those in use have a coloured background. A click adds one, switched on, where it usually stands in the signal, and goes to it. For a pedal that is on the board already, it only switches it on and goes to it. With two amps there is no room for another, so the list has only those. The large view shows only the pedals that are on. One that you switch off stays in the row, dark, with its place and its knobs: a click there brings it back. Drag the icons to change the order.
 
 ### One or two amps
 
@@ -183,7 +183,7 @@ In the live view, the buttons 1 to 4 hold four sounds of one preset, such as cle
 
 ### Live view and foot switches
 
-The switch LIVE, beside TRANSPOSE, turns the window into a view for the stage: a large name of the preset, the scenes, a tuner that does not silence the guitar, and a tile to switch each pedal and amp.
+The buttons Live and Studio, left of DOUBLER, choose the view. Live turns the window into a view for the stage: a large name of the preset, the scenes, a tuner that does not silence the guitar, and a tile to switch each pedal and amp.
 
 ![The live view](docs/live.png)
 

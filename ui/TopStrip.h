@@ -112,8 +112,8 @@ class TopStrip final : public juce::Component
 {
 public:
     static constexpr int margin = 20, meterWidth = 10, dialWidth = 86;
-    /** Where the dials on the left end. */
-    static constexpr int leftPart = margin + 2 * meterWidth + 3 * dialWidth;
+    /** How far the dials on the right reach in. */
+    static constexpr int rightPart = margin + 2 * meterWidth + 2 * dialWidth;
 
     explicit TopStrip (Plugin&);
 

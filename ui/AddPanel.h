@@ -6,7 +6,8 @@
 
 namespace barulheira
 {
-/** Everything that can still be added, at the right side of the window: a picture of each pedal and amp, its name, and what it is.
+/** All pedals and amps, at the right side of the window: the name of each, what it is, and a picture. What is in use stands out.
+    With two amps there is no room for another, and the list has only those.
     It leaves the rest of the window usable. A click adds one. */
 class AddPanel final : public juce::Component,
                        private juce::Timer
@@ -21,7 +22,7 @@ public:
     std::function<void (const juce::String& id)> onPedal, onAmp;
 
     void setOpen (bool);
-    /** Looks again at what is missing on the board, if it is open. */
+    /** Looks again at what is in use, if it is open. */
     void update();
 
     /** One pedal or amp. Its description is below its name. */
@@ -35,6 +36,13 @@ public:
         const juce::Colour colour;
         const bool isAmp;
         juce::Image picture;                    // empty until somebody could see it
+
+        /** Whether it is on the board, or loaded as an amp. */
+        void setInUse (bool);
+        bool isInUse() const                    { return inUse; }
+
+    private:
+        bool inUse = false;
     };
 
     const std::vector<std::unique_ptr<Item>>& getItems() const  { return items; }
@@ -58,6 +66,8 @@ private:
 
     void timerCallback() override               { makePictures (1); }
     void arrange();
+    void showInUse();
+    bool isInUse (const juce::String& id, bool isAmp) const;
     juce::Image makePicture (const Item&) const;
 
     Plugin& plugin;

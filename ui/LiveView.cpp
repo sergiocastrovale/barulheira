@@ -22,32 +22,58 @@ juce::Font fitted (const juce::String& text, float width, float largest, float s
 }
 
 //==============================================================================
-LiveSwitch::LiveSwitch() : WithMenu (juce::String ("Live view"))
+ViewSwitch::ViewSwitch()
 {
-    setTarget (*this, "live");
-    setClickingTogglesState (true);
-    setMouseCursor (juce::MouseCursor::PointingHandCursor);
-    setTooltip ("Up: a view for playing, with everything large. Down: all controls");
+    live.setTitle ("Live view");
+    live.setTooltip ("A view for playing, with everything large");
+    studio.setTitle ("Studio view");
+    studio.setTooltip ("The view with all controls");
+
+    for (auto* button : { &live, &studio })
+    {
+        setTarget (*button, "live");
+        button->setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        button->onClick = [this, button] { if (onChange) onChange (button == &live); };
+        addAndMakeVisible (button);
+    }
+
+    setLive (false);
 }
 
-void LiveSwitch::paintButton (juce::Graphics& g, bool highlighted, bool)
+void ViewSwitch::setLive (bool isLive)
 {
-    auto area = getLocalBounds().toFloat();
-    const auto on = getToggleState();
+    live.setToggleState (isLive, juce::dontSendNotification);
+    studio.setToggleState (! isLive, juce::dontSendNotification);
+}
 
-    g.setColour (on || highlighted ? colour::text : colour::dim);
-    g.setFont (Look::label (15.0f));
-    g.drawText ("LIVE", area.removeFromTop (18.0f), juce::Justification::centred, false);
+void ViewSwitch::resized()
+{
+    auto area = getLocalBounds();
+    live.setBounds (area.removeFromTop (getHeight() / 2));
+    studio.setBounds (area);
+}
 
-    const auto slot = area.reduced (0.0f, 5.0f).withSizeKeepingCentre (26.0f, area.getHeight() - 10.0f);
-    g.setColour (on ? colour::accent.withAlpha (0.35f) : colour::floor);
-    g.fillRoundedRectangle (slot, 13.0f);
-    g.setColour (highlighted ? colour::dim : on ? colour::accent : colour::line.brighter (0.25f));
-    g.drawRoundedRectangle (slot.reduced (0.5f), 12.5f, 1.2f);
+/** One frame around both, as in the last row of the window. */
+void ViewSwitch::paint (juce::Graphics& g)
+{
+    const auto area = getLocalBounds().toFloat();
+    g.setColour (colour::floor);
+    g.fillRoundedRectangle (area, 6.0f);
+    g.setColour (colour::line);
+    g.drawRoundedRectangle (area.reduced (0.5f), 6.0f, 1.0f);
+}
 
-    const auto cap = juce::Rectangle<float> (20.0f, 20.0f).withCentre ({ slot.getCentreX(), on ? slot.getY() + 13.0f : slot.getBottom() - 13.0f });
-    g.setColour (on ? colour::accent : colour::dim);
-    g.fillEllipse (cap);
+void ViewSwitch::Choice::paintButton (juce::Graphics& g, bool highlighted, bool down)
+{
+    if (getToggleState() || highlighted || down)
+    {
+        g.setColour (colour::raised.brighter (down ? 0.15f : 0.0f));
+        g.fillRoundedRectangle (getLocalBounds().toFloat().reduced (2.0f), 5.0f);
+    }
+
+    g.setColour (getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim);
+    g.setFont (Look::label (17.0f));
+    g.drawText (getName(), getLocalBounds(), juce::Justification::centred, false);
 }
 
 //==============================================================================

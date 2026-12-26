@@ -7,12 +7,28 @@
 
 namespace barulheira
 {
-/** The lever that goes from the normal view to the live view and back. It has the same place in both. */
-class LiveSwitch final : public WithMenu<juce::Button>
+/** Two buttons, one above the other: the live view, and the normal one with all controls. They have the same place in both. */
+class ViewSwitch final : public juce::Component
 {
 public:
-    LiveSwitch();
-    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    static constexpr int width = 64, height = 68;
+
+    ViewSwitch();
+
+    /** Told which one was clicked. */
+    std::function<void (bool live)> onChange;
+
+    void setLive (bool);
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+    struct Choice final : public WithMenu<juce::Button>
+    {
+        explicit Choice (const juce::String& name) : WithMenu (name) {}
+        void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    };
+
+    Choice live { "Live" }, studio { "Studio" };
 };
 
 /** The whole window for the stage: which preset and scene, what is on, whether the guitar is in tune, how loud it is. No knobs. */

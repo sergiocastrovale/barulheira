@@ -19,21 +19,37 @@ AddPanel::Item::Item (const juce::String& i, const juce::String& name, const juc
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
+void AddPanel::Item::setInUse (bool wanted)
+{
+    if (std::exchange (inUse, wanted) == wanted)
+        return;
+
+    setTitle (getName() + ", " + description.toLowerCase() + (inUse ? ", in use" : ""));
+    repaint();
+}
+
 void AddPanel::Item::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
     auto area = getLocalBounds().toFloat().reduced (0.0f, 2.0f);
 
+    if (inUse)
+    {
+        g.setColour (colour::accent.withAlpha (0.2f));
+        g.fillRoundedRectangle (area, 7.0f);
+    }
+
     if (highlighted || down)
     {
-        g.setColour (colour::line.brighter (down ? 0.15f : 0.0f));
+        g.setColour (colour::line.brighter (down ? 0.15f : 0.0f).withAlpha (inUse ? 0.5f : 1.0f));
         g.fillRoundedRectangle (area, 7.0f);
     }
 
     area.reduce (8.0f, 0.0f);
-    const auto place = area.removeFromLeft (pictureWidth).withSizeKeepingCentre (pictureWidth, pictureHeight);
+    const auto place = area.removeFromRight (pictureWidth).withSizeKeepingCentre (pictureWidth, pictureHeight);
 
     if (picture.isValid())
     {
+        g.setOpacity (1.0f);                // not that of the background
         g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
         g.drawImage (picture, place, juce::RectanglePlacement::centred);
     }
@@ -43,7 +59,7 @@ void AddPanel::Item::paintButton (juce::Graphics& g, bool highlighted, bool down
         g.fillRoundedRectangle (place.withSizeKeepingCentre (isAmp ? pictureWidth : 0.55f * pictureHeight, isAmp ? 0.34f * pictureWidth : pictureHeight), 4.0f);
     }
 
-    area.removeFromLeft (14.0f);
+    area.removeFromRight (14.0f);
     const auto font = Look::label (15.0f);
     const auto lines = juce::GlyphArrangement::getStringWidth (font, description) > area.getWidth() ? 2.0f : 1.0f;
     auto words = area.withSizeKeepingCentre (area.getWidth(), 24.0f + 17.0f * lines);
@@ -100,21 +116,19 @@ void AddPanel::update()
     if (! isVisible())
         return;
 
-    const auto order = plugin.getBoard().getOrder();
     const auto& amps = plugin.getAmps().get();
     const auto hasRoom = std::any_of (amps.begin(), amps.end(), [] (const auto& choice) { return choice.amp.isEmpty(); });
     std::vector<std::unique_ptr<Item>> now;
 
     for (const auto& type : pedalTypes())
-        if (! order.contains (type.id))
-            now.push_back (std::make_unique<Item> (type.id, type.name, type.description, type.colour, false));
+        now.push_back (std::make_unique<Item> (type.id, type.name, type.description, type.colour, false));
 
-    if (hasRoom)
-        for (const auto& type : ampTypes())
+    for (const auto& type : ampTypes())
+        if (hasRoom || isInUse (type.id, true))
             now.push_back (std::make_unique<Item> (type.id, type.name, type.description, type.colour, true));
 
     if (std::equal (now.begin(), now.end(), items.begin(), items.end(), [] (const auto& a, const auto& b) { return a->id == b->id; }))
-        return;
+        return showInUse();
 
     items = std::move (now);
 
@@ -132,8 +146,22 @@ void AddPanel::update()
         list.addAndMakeVisible (*item);
     }
 
+    showInUse();
     arrange();
     repaint();
+}
+
+bool AddPanel::isInUse (const juce::String& id, bool isAmp) const
+{
+    const auto& amps = plugin.getAmps().get();
+    return isAmp ? std::any_of (amps.begin(), amps.end(), [&id] (const auto& choice) { return choice.amp == id; })
+                 : plugin.getBoard().getOrder().contains (id);
+}
+
+void AddPanel::showInUse()
+{
+    for (auto& item : items)
+        item->setInUse (isInUse (item->id, item->isAmp));
 }
 
 /** One below the other, pedals first. */
@@ -177,13 +205,6 @@ void AddPanel::paint (juce::Graphics& g)
     g.setColour (colour::text);
     g.setFont (Look::label (19.0f));
     g.drawText ("Add a pedal or an amp", getLocalBounds().removeFromTop (headerHeight).withTrimmedLeft (18), juce::Justification::centredLeft, false);
-
-    if (items.empty())
-    {
-        g.setColour (colour::dim);
-        g.setFont (Look::label (17.0f));
-        g.drawText ("Everything is already there", viewport.getBounds().removeFromTop (80), juce::Justification::centred, false);
-    }
 }
 
 //==============================================================================

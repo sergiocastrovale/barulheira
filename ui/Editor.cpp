@@ -20,7 +20,7 @@ Editor::Editor (Plugin& p)
     content.addChildComponent (browser);
     content.addChildComponent (add);
     content.addChildComponent (live);
-    content.addAndMakeVisible (liveSwitch);     // above both views
+    content.addAndMakeVisible (viewSwitch);     // above both views
     content.addChildComponent (midi);
     content.addChildComponent (prompt);
 
@@ -28,7 +28,7 @@ Editor::Editor (Plugin& p)
     setLookAndFeel (&look);     // after adding the parts, which only then hear about it
 
     sections.onChange = [this] (Section wanted) { setSection (wanted); };
-    liveSwitch.onClick = [this] { setLive (liveSwitch.getToggleState()); };
+    viewSwitch.onChange = [this] (bool wanted) { setLive (wanted); };
     chain.onShow = [this] (const juce::String& id) { show (id); };
     chain.onAdd = [this] { setAddOpen (! add.isVisible()); };
     add.onPedal = [this] (const juce::String& id)
@@ -44,6 +44,11 @@ Editor::Editor (Plugin& p)
                 plugin.setAmp (slot, id);
                 return show (AmpRig::slotID (slot));
             }
+
+        // No room, and then the list has only those that are loaded.
+        for (int slot = 0; slot < AmpRig::slots; ++slot)
+            if (plugin.getAmps().get()[(size_t) slot].amp == id)
+                return show (AmpRig::slotID (slot));
     };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
@@ -119,7 +124,7 @@ void Editor::arrange()
 {
     auto area = content.getLocalBounds();
     live.setBounds (area);
-    liveSwitch.setBounds (TopStrip::leftPart + 3, 6, 46, stripHeight - 12);
+    viewSwitch.setBounds (area.getRight() - TopStrip::rightPart - 8 - ViewSwitch::width, (stripHeight - ViewSwitch::height) / 2, ViewSwitch::width, ViewSwitch::height);
     strip.setBounds (area.removeFromTop (stripHeight));
     browser.setBounds (area);
     midi.setBounds (area);
@@ -234,7 +239,7 @@ void Editor::setLive (bool wanted)
         setAddOpen (false);
     }
 
-    liveSwitch.setToggleState (wanted, juce::dontSendNotification);
+    viewSwitch.setLive (wanted);
     live.setOpen (wanted);
     showPages();
     refresh();

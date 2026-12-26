@@ -9,8 +9,8 @@ For playing with a band. Scenes and the live view are in the app and in the plug
 A preset can hold four sounds, such as clean, rhythm, lead and ambient. The buttons `1` to `4` are in the live view only. In the app, the keys 1 to 4 work there too.
 
 1. Set up the first sound.
-2. Switch LIVE on and click `2`. It starts as a copy of the first one.
-3. Switch pedals with their tiles. For knobs, switch LIVE off again: you stay in scene 2, and the first one stays as it was.
+2. Click Live, left of DOUBLER, and then `2`. It starts as a copy of the first one.
+3. Switch pedals with their tiles. For knobs, click Studio: you stay in scene 2, and the first one stays as it was.
 4. Click "Save" in the normal view. One preset keeps all four.
 
 | In every scene the same | In each scene its own |
@@ -64,7 +64,7 @@ In a DAW, use its own MIDI mapping. It sees every control of the plugin, and sce
 
 ## Live view
 
-The switch LIVE beside TRANSPOSE turns the whole window into a view for the stage: the name of the preset, a tuner that does not silence the guitar, the scenes, one tile for each pedal and amp, and the levels. A lit tile is on. Click it to switch it. The large arrows go to the previous and next preset. While the drummer plays a song, its part and bar are there too. The switch stays in the same place, so the way back is where you came from.
+The buttons Live and Studio are left of DOUBLER. Live turns the whole window into a view for the stage: the name of the preset, a tuner that does not silence the guitar, the scenes, one tile for each pedal and amp, and the levels. A lit tile is on. Click it to switch it. The large arrows go to the previous and next preset. While the drummer plays a song, its part and bar are there too. Studio goes back to all controls. Both buttons stay in the same place.
 
 ## How it works
 

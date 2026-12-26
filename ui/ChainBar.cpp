@@ -719,8 +719,13 @@ void ChainBar::mouseUp (const juce::MouseEvent& e)
 
 void ChainBar::addPedal (const juce::String& id)
 {
-    added = id;
     turn (*plugin.params.getParameter (id + "_on"), 1.0f);
+
+    for (size_t i = 0; i < icons.size(); ++i)
+        if (icons[i].id == id)
+            return reveal ((int) i);
+
+    added = id;
     plugin.setBoard (Board::withPedal (plugin.getBoard().getOrder(), id));
 }
 }

@@ -29,7 +29,7 @@ public:
     /** Told that the + was clicked. */
     std::function<void()> onAdd;
 
-    /** Puts a pedal where it usually stands, switched on. */
+    /** Puts a pedal where it usually stands, switched on. One that is there already stays in its place. */
     void addPedal (const juce::String& id);
 
     void update();
