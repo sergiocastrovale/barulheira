@@ -125,8 +125,42 @@ void recordedChecks (double rate)
             check (recordings.empty() || seen.contains (cab.id) || recordings.front().decibels == common.decibels, cab.name + " is compared with its recordings");
 }
 
+/** Impulse responses from files keep their tone at any sample rate. */
+void files (double rate)
+{
+    for (const auto fileRate : { 44100.0, 48000.0, 88200.0, 96000.0 })
+    {
+        // Where the click falls between two samples makes a difference to bad ways of changing the rate. A click right at the
+        // start is the hardest case, because a good way also needs what would come before it.
+        for (const auto place : { 0, 3, 40, 71, 110 })
+        {
+            auto file = std::make_shared<barulheira::CabFile>();
+            file->path = juce::String (place);
+            file->sampleRate = fileRate;
+            file->samples.assign (2000, 0.0f);
+            file->samples[(size_t) place] = 1.0f;
+            file->gain = loudnessCorrection (file->samples, fileRate);
+
+            barulheira::Plugin plugin (noPresets());
+            barulheira::Cabinet cabinet (plugin.params, "amp1");
+            cabinet.set (barulheira::CabFile::cabID, file);
+            cabinet.prepare (rate, 8192, 1);
+            Buffer click (1, 8192);
+            click.clear();
+            click.setSample (0, 0, 1.0f);
+            cabinet.process (click);
+            const std::vector<float> response (click.getReadPointer (0), click.getReadPointer (0) + click.getNumSamples());
+            const auto what = " of a file with " + juce::String (fileRate) + " and a click at " + juce::String (place) + at (rate);
+
+            for (const auto hertz : { 200.0, 3000.0, 8000.0, 12000.0, 16000.0 })
+                checkNear (responseDb (response, rate, hertz), toDb (file->gain), place < 10 ? 1.5 : 0.2, juce::String (hertz) + " Hz" + what);
+        }
+    }
+}
+
 void cabinetChecks (double rate)
 {
+    files (rate);
     twoMics (rate);
     recordedChecks (rate);
 

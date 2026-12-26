@@ -105,7 +105,7 @@ private:
     };
 
     Settings getSettings() const;
-    juce::AudioBuffer<float> makeImpulse (const Settings&, double& impulseRate);
+    juce::AudioBuffer<float> makeImpulse (const Settings&);
     const std::vector<float>& listen (const CabType&, const Mic&, Take&) const;
 
     const std::array<MicParameters, 2> mics;
@@ -120,7 +120,6 @@ private:
 
     juce::SpinLock handOver;                    // the audio thread only ever tries it
     juce::AudioBuffer<float> next;
-    double nextRate = 0.0;
     std::atomic<bool> waiting { false };
 
     juce::dsp::StateVariableTPTFilter<float> low, high;
