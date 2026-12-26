@@ -420,20 +420,22 @@ Pair Marechal2205Circuit::process (Pair in)
     for (size_t i = 0; i < grids.size(); ++i)
         grids[i] = resting.grids[i] + (now.grids[i] - resting.grids[i]) * Pair (doors[i].level);
 
+    // What the tubes behind the doors do follows from what they hear, not from what is in front of the doors. Otherwise a
+    // half open door lets the grid push itself up.
     if (doors[0].stillAwake > 0)
     {
         const auto after = normal.process ({ grids[0], v[early], now.sum });
         now.normalOut = after[0];
-        now.cathodes[0] = v2.cathode (now.grids[0], after[1]);
-        now.plates[0] = v2.plate (now.grids[0], after[2]);
+        now.cathodes[0] = v2.cathode (grids[0], after[1]);
+        now.plates[0] = v2.plate (grids[0], after[2]);
     }
 
     if (doors[1].stillAwake > 0)
     {
         const auto after = gain.process ({ grids[1], v[early], now.v3Cathode, now.v3Plate });
         now.v3Grid = after[0];
-        now.cathodes[1] = v1b.cathode (now.grids[1], after[1]);
-        now.plates[1] = v1b.plate (now.grids[1], after[2]);
+        now.cathodes[1] = v1b.cathode (grids[1], after[1]);
+        now.plates[1] = v1b.plate (grids[1], after[2]);
     }
 
     const auto afterV3 = tone.process ({ now.v3Grid, v[early], now.normalOut, now.wet, now.v4Cathode, now.v4Plate });
