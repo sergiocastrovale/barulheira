@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[39 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[40 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[285 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -85,6 +85,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
 | **[Serra](docs/pedals/serra.md)** | Boss HM-2 (made in Japan) | The Swedish death metal chainsaw, with two very strong tone knobs |
 | **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
+| **[Estopa](docs/pedals/estopa.md)** | Boss FBM-1 Fender '59 Bassman | A whole tweed Bassman in a pedal, with both its inputs |
 | **[Alicerce](docs/pedals/alicerce.md)** | Tech 21 SansAmp Bass Driver DI, the first version | A bass amp with its cabinet in one small box: deep, hollow in the mids, bright on top |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
 | **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ (M108S) | Equalizer with ten bands, level before and after |

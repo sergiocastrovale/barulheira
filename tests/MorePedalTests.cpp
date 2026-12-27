@@ -5,6 +5,7 @@
 #include "CataventoCircuit.h"
 #include "ConjuntoCircuit.h"
 #include "ImpulsoCircuit.h"
+#include "EstopaCircuit.h"
 #include "JoiaCircuit.h"
 #include "LabaredaCircuit.h"
 
@@ -13,6 +14,7 @@ namespace
 using barulheira::CataventoCircuit;
 using barulheira::ConjuntoCircuit;
 using barulheira::ImpulsoCircuit;
+using barulheira::EstopaCircuit;
 using barulheira::JoiaCircuit;
 using barulheira::LabaredaCircuit;
 
@@ -246,6 +248,49 @@ void joiaCircuit (double)
                                       { "quiet", { 0.3, G::guitar }, -55.0 }, { "loud", { 0.35, G::pedal }, -50.0 } });
 }
 
+//==============================================================================
+// Without the loudspeaker of a cabinet, which takes the upper harmonics away, more of them fold back than from the amp.
+const Subject estopa { "estopa", {}, { { "level", 100.0f }, { "gain", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "bass", 100.0f }, { "treble", 100.0f }, { "input", 0.0f } },
+                       { { 440.0, -52.0 }, { 1318.5, -33.0 }, { 2637.0, -24.0 } }, 15.0, 1, -60.0, 4.0 };
+
+void estopaChecks (double rate)
+{
+    checksFor (estopa, rate);
+    const Listener ears { estopa, rate };
+    const auto level = [&] (Settings settings, double hz) { return ears.level (settings, hz, -60.0) + 60.0; };
+
+    ears.between (level ({ { "input", 0.0f } }, 5000.0) - level ({ { "input", 0.0f } }, 300.0) - level ({}, 5000.0) + level ({}, 300.0), 2.0, 12.0, "Bright In is brighter by");
+    ears.between (level ({ { "level", 100.0f } }, 1000.0) - level ({}, 1000.0), 16.0, 17.0, "Level adds in its upper half");
+    ears.between (level ({ { "gain", 80.0f } }, 1000.0) - level ({}, 1000.0), 5.0, 20.0, "Gain adds");
+}
+
+/** The amp has its own references for ngspice. This is about the pedal being that amp. */
+void estopaCircuit (double)
+{
+    using Pair = barulheira::dsp::circuit::Pair;
+
+    for (const auto input : { EstopaCircuit::bright, EstopaCircuit::normal })
+    {
+        const EstopaCircuit::Controls controls { 0.6, 0.7, 0.3, 0.4, 0.5, 0.8, input };
+        EstopaCircuit pedal;
+        barulheira::dsp::FendaBaixistaCircuit amp;
+        pedal.prepare (EstopaCircuit::wantedRate, controls);
+        amp.prepare (EstopaCircuit::wantedRate, EstopaCircuit::forAmp (controls));
+        auto worst = 0.0, loudest = 0.0;
+
+        for (int i = 0; i < 40000; ++i)
+        {
+            const Pair volts (0.2 * std::sin (juce::MathConstants<double>::twoPi * 196.0 * i / EstopaCircuit::wantedRate));
+            const auto expected = amp.process (volts).largest() * EstopaCircuit::shareAt (0.6);
+            worst = juce::jmax (worst, std::abs (pedal.process (volts).largest() - expected));
+            loudest = juce::jmax (loudest, std::abs (expected));
+        }
+
+        std::cout << "estopa: up to " << loudest << " V, off by " << worst << " V" << std::endl;
+        check (loudest > 0.05 && worst < 1.0e-9, "estopa is the Bassman with a level knob");
+    }
+}
+
 }
 
 std::vector<TestGroup> morePedalTests()
@@ -256,5 +301,6 @@ std::vector<TestGroup> morePedalTests()
              { "Labareda", rates, labaredaChecks }, { "Labareda circuit", {}, labaredaCircuit }, { "Labareda cost", {}, [] (double) { cost (labareda); } },
              { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } },
              { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } },
-             { "Joia", rates, joiaChecks }, { "Joia circuit", {}, joiaCircuit }, { "Joia cost", {}, [] (double) { cost (joia); } } };
+             { "Joia", rates, joiaChecks }, { "Joia circuit", {}, joiaCircuit }, { "Joia cost", {}, [] (double) { cost (joia); } },
+             { "Estopa", rates, estopaChecks }, { "Estopa circuit", {}, estopaCircuit }, { "Estopa cost", {}, [] (double) { cost (estopa); } } };
 }

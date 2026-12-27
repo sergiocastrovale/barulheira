@@ -475,7 +475,7 @@ def arrow(x, y, long, width=0.145, head=0.36):
 
 def make_lid(m, s, down):
     """The upper half of a small pedal. It turns on two screws, and the whole of it is the switch. Built flat, and its
-    plane gives it the slope. "emblem": raised letters on the rubber. "print", "shapes" and "arrows" [x of the tip, y, length]: its print."""
+    plane gives it the slope. "emblem": raised letters on the rubber. "print", "shapes" and "arrows" [x of the tip, y, length]: its print. "plates": on which it may lie."""
     import parts as kit
 
     before = set(bpy.data.objects)
@@ -491,9 +491,11 @@ def make_lid(m, s, down):
     x1, y1, x2, y2 = e["frame"]
     for box in ((x1, y1, x2, y1 + 0.09), (x1, y2 - 0.09, x2, y2), (x1, y1, x1 + 0.09, y2), (x2 - 0.09, y1, x2, y2)):
         block("Emblem", black, box, TOP + 0.10, TOP + 0.20, 0.02, 0.02)
-    kit.prints({"words": s["print"], "shapes": s.get("shapes", [])}, None, m, fonts_of(m))
+    for p in s.get("plates", []):
+        block("Plate", kit.paint(p["color"], p.get("roughness", 0.3), p.get("metal", 0.0)), p["box"], TOP - 0.01, TOP + p["z"], 0.10, 0.015)
+    kit.prints({"z": s.get("print_z", 0.004), "words": s["print"], "shapes": s.get("shapes", [])}, None, m, fonts_of(m))
     if s.get("arrows"):
-        flat("Arrows", m["print"], [arrow(*a) for a in s["arrows"]], 0.006)
+        flat("Arrows", m["print"], [arrow(*a) for a in s["arrows"]], s.get("print_z", 0.004) + 0.002)
     made = [ob for ob in bpy.data.objects if ob not in before and ob.parent is None]
     if down:
         tip = Matrix.Translation((0, s["hinge"], TOP - 0.5)) @ Matrix.Rotation(math.radians(1.1), 4, "X") @ Matrix.Translation((0, -s["hinge"], 0.5 - TOP))

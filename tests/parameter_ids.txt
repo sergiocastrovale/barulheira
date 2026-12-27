@@ -892,3 +892,11 @@ conjunto_depth
 conjunto_rate
 conjunto_output
 conjunto_source
+estopa_on
+estopa_level
+estopa_gain
+estopa_middle
+estopa_presence
+estopa_bass
+estopa_treble
+estopa_input

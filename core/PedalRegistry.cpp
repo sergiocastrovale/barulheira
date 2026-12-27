@@ -17,6 +17,7 @@
 #include "Dezena.h"
 #include "Enxame.h"
 #include "Espiral.h"
+#include "Estopa.h"
 #include "Fado.h"
 #include "Faisca.h"
 #include "Feitio.h"
@@ -66,6 +67,7 @@ std::vector<PedalType> everyPedal()
              Ferrugem::type(),
              Serra::type(),
              Bruto::type(),
+             Estopa::type(),
              Alicerce::type(),
              Pelo::type(),
              Dezena::type(),

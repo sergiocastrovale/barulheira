@@ -45,6 +45,26 @@ def make_domed_knob(m, x, y, r, turn=0.5):
     return turned(root, "domed", turn)
 
 
+def make_hoop_knob(m, x, y, r, turn=0.5):
+    """The lower one of two knobs on the same axis: a black ring with ribs, a flat top and a short white mark."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 0.56
+    satin = kit.paint((0.0125, 0.0120, 0.0135), 0.34, 0.0, 0.18, 0.42)
+    wall = [(0.98 * r, 0.04), (r, 0.10), (0.985 * r, top - 0.10), (0.965 * r, top - 0.03)]
+    disc("Body", wall + [(0.93 * r, top), (0.60 * r, top + 0.01), (0.0, top + 0.01)], satin, root, shape=lambda a, i: 1.0 - 0.045 * (0.5 + 0.5 * math.cos(44 * a)) if i < 3 else 1.0, segments=704)
+    stripe(m["white"], [(0.72 * r, top + 0.012), (0.93 * r, top + 0.006)], 0.115 * r, root)
+    return turned(root, "hoop", turn)
+
+
+def make_pin_knob(m, x, y, r, turn=0.5):
+    """The upper one: slim and high, with ribs and a white line from its middle to its edge."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.62
+    satin = kit.paint((0.0125, 0.0120, 0.0135), 0.30, 0.0, 0.18, 0.42)
+    body = [(0.96 * r, 0.57), (r, 0.62), (0.97 * r, top - 0.12)] + scene.rounded([(0.95 * r, top - 0.08), (0.93 * r, top), (0.0, top + 0.03)], 0.06)
+    disc("Body", body, satin, root, shape=lambda a, i: 1.0 - 0.06 * (0.5 + 0.5 * math.cos(24 * a)) if i < 3 else 1.0, segments=480)
+    stripe(m["white"], [(0.12 * r, top + 0.034), (0.80 * r, top + 0.016)], 0.20 * r, root)
+    return turned(root, "pin", turn)
+
+
 def aluminium(style, color):
     """A thick disc of solid metal: a scored face, a polished edge, and a black line from halfway out to the rim."""
     def make(m, x, y, r, turn=0.5):
@@ -232,6 +252,6 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
-         "ivory": make_ivory_knob,
+         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

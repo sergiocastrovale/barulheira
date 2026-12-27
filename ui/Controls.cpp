@@ -171,6 +171,8 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::ivory:      return { UiAssets::knob_ivory_png, UiAssets::knob_ivory_pngSize };
             case PedalLayout::KnobStyle::wheel:      return { UiAssets::knob_wheel_png, UiAssets::knob_wheel_pngSize };
             case PedalLayout::KnobStyle::ferrule:    return { UiAssets::knob_ferrule_png, UiAssets::knob_ferrule_pngSize };
+            case PedalLayout::KnobStyle::hoop:       return { UiAssets::knob_hoop_png, UiAssets::knob_hoop_pngSize };
+            case PedalLayout::KnobStyle::pin:        return { UiAssets::knob_pin_png, UiAssets::knob_pin_pngSize };
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
