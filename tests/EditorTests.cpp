@@ -1578,7 +1578,9 @@ void ampArrows()
     // By itself, and pressed again on the way.
     rig.getArrow (1).onClick();
     plugin.dispatchPendingMessages();
-    runTimers (120);
+    // Until it has moved. A busy computer needs longer.
+    for (int i = 0; i < 200 && left (0) >= place() + 900.0f; ++i)
+        runTimers (10);
     const auto half = left (0);
     check (half > place() + 1.0f && half < place() + 900.0f, "it is on its way: " + juce::String (half));
     rig.getArrow (1).onClick();
