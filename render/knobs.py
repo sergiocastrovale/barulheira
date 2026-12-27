@@ -5,6 +5,7 @@ import math
 import geometry as geo
 import parts as kit
 import scene
+from classics import make_chicken_knob
 from boxes import BRIGHT, Nodes, make_flange_knob, make_ribbed_knob, stripe
 from heads import around, block, disc, edge, loft, spun
 from scene import TOP, material, rgba
@@ -202,6 +203,12 @@ def make_pebble_knob(m, x, y, r, turn=0.5):
     return turned(root, "pebble", turn)
 
 
+def make_ivory_knob(m, x, y, r, turn=0.5):
+    """A tall chicken head of cream plastic with a black line."""
+    cream = kit.paint((0.80, 0.745, 0.58), 0.22, 0.0, 0.4, 0.45)
+    return turned(make_chicken_knob(m, x, y, r, 0.5, cream, "hole", 2.35, 0.055), "ivory", turn)
+
+
 def make_trimmer(m, x, y, r, turn=0.5):
     """What one turns with a screwdriver: a brass screw in a round hole of the box. A white dot shows which end of the slot points."""
     root, brass = scene.empty("Knob", (x, y, TOP)), kit.paint((0.86, 0.62, 0.30), 0.30, 1.0)
@@ -225,5 +232,6 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
+         "ivory": make_ivory_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

@@ -117,16 +117,19 @@ def make_fuse_holder(m, s, on):
     return root
 
 
-def make_chicken_knob(m, x, y, r, turn=0.5):
+def make_chicken_knob(m, x, y, r, turn=0.5, body="black", line="white", tall=1.0, blunt=0.0):
     """The real chicken head: a wedge with a wide end that stands high, and falls to a thin tip with a white line. It goes
-    across a glossy dome. r: from the middle to its tip."""
-    root = scene.empty("Knob", (x, y, TOP))
-    disc("Foot", [(0.53 * r, 0.0), (0.53 * r, 0.05)] + [(0.53 * r * math.cos(math.radians(a)), 0.05 + 0.40 * math.sin(math.radians(a))) for a in range(6, 91, 6)], m["black"], root)
+    across a glossy dome. r: from the middle to its tip. body, line: materials. tall: how much higher it is than the usual one.
+    blunt: half the width of its tip, at least."""
+    root, body, line = scene.empty("Knob", (x, y, TOP)), m.get(body, body), m.get(line, line)
+    root.scale.z = tall
+    disc("Foot", [(0.53 * r, 0.0), (0.53 * r, 0.05)] + [(0.53 * r * math.cos(math.radians(a)), 0.05 + 0.40 * math.sin(math.radians(a))) for a in range(6, 91, 6)], body, root)
     #          along, half its width, lower and upper side
     stations = [(-0.87, 0.150, 0.34, 0.60), (-0.865, 0.200, 0.26, 0.70), (-0.83, 0.216, 0.22, 0.76), (-0.60, 0.200, 0.16, 0.80), (-0.25, 0.172, 0.12, 0.79), (0.10, 0.138, 0.10, 0.72),
                 (0.42, 0.092, 0.10, 0.58), (0.72, 0.048, 0.10, 0.42), (0.97, 0.018, 0.10, 0.27), (1.0, 0.006, 0.13, 0.22)]
 
     def section(half, low, high):
+        half = max(half, blunt)
         soft = min(0.05, 0.45 * half * r)
         half *= r
         right = [(half, low), (0.94 * half, high - soft), (0.94 * half - 0.3 * soft, high - 0.3 * soft), (0.94 * half - soft, high)]
@@ -137,9 +140,9 @@ def make_chicken_knob(m, x, y, r, turn=0.5):
         ob.rotation_euler.x = math.radians(90)
         return ob
 
-    along("Beak", m["black"], list(reversed(stations)))
+    along("Beak", body, list(reversed(stations)))
     top = lambda at: next(h1 + (at - a1) / (a2 - a1) * (h2 - h1) for (a1, _, _, h1), (a2, _, _, h2) in zip(stations, stations[1:]) if a1 <= at <= a2)
-    along("Line", m["white"], [(at, 0.016, top(at) - 0.05, top(at) + 0.012) for at in (0.98, 0.97, 0.72, 0.42, 0.40)])
+    along("Line", line, [(at, 0.016, top(at) - 0.05, top(at) + 0.012) for at in (0.98, 0.97, 0.72, 0.42, 0.40) if at > 5.0 * blunt or at > 0.9])
     root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
     return root
 

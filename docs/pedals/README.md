@@ -5,6 +5,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | File | Pedal | Real pedal it follows | Quality of the evidence |
 |---|---|---|---|
 | [aperto.md](aperto.md) | Aperto | Origin Effects Cali76 Stacked Edition, plus our own boost and EQ | Medium. No schematic is public. Controls and behaviour from the manual, times from the 1176 it is based on, distortion fitted to measured 1176 units; ratio, threshold and gain ranges are ours |
+| [impulso.md](impulso.md) | Impulso | Seymour Duncan Pickup Booster | Very good for the parts: a trace of a real unit by somebody who opened both versions, and its range matches the print on the box. Medium for the switch: which capacitor belongs to which number is ours |
 | [birra.md](birra.md) | Birra | Vox V846 wah, or a Cry Baby | Very good: factory drawing of 1967, and the peaks that others measured on an old one, which ours meets within 1 % |
 | [miau.md](miau.md) | Miau | Musitronics Mu-Tron III | Very good for the circuit: the maker's drawing, and three others that agree. Meets the maker's figures for gain and sensitivity. Medium for the photocells: data sheet curves secondhand, and one resistor that the maker chose for each pedal is ours |
 | [careta.md](careta.md) | Careta | Dallas Arbiter Fuzz Face | Very good for the circuit: three sources agree. Good for the germanium transistors: from the data sheet, gain and leakage are ours. No two real ones sound alike |
@@ -51,7 +52,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

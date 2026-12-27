@@ -862,3 +862,7 @@ mare_eq
 mare_rate
 mare_depth
 mare_stereo
+impulso_on
+impulso_gain
+impulso_resonance
+impulso_source
