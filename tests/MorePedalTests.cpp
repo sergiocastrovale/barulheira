@@ -2,6 +2,7 @@
 
 #include "CircuitTesting.h"
 
+#include "AbracoCircuit.h"
 #include "CataventoCircuit.h"
 #include "ConjuntoCircuit.h"
 #include "ImpulsoCircuit.h"
@@ -12,6 +13,7 @@
 
 namespace
 {
+using barulheira::AbracoCircuit;
 using barulheira::CataventoCircuit;
 using barulheira::ConjuntoCircuit;
 using barulheira::ImpulsoCircuit;
@@ -411,6 +413,33 @@ void lembrancaCircuit (double)
     near (worst, 0.0, 1.0e-4, "loop, difference after four rounds");
 }
 
+//==============================================================================
+const Subject abraco { "abraco", { { "source", 3.0f } }, { { "volume", 100.0f }, { "blend", 100.0f }, { "sustain", 0.0f }, { "source", 3.0f } },
+                       { { 440.0, -110.0 }, { 1318.5, -110.0 }, { 2637.0, -110.0 } }, 12.0, 1, -100.0, 8.0 };
+
+void abracoChecks (double rate)
+{
+    checksFor (abraco, rate);
+    const Listener ears { abraco, rate };
+    const auto level = [&] (Settings settings, double hz, double peakDb) { return ears.level (settings, hz, peakDb) - peakDb; };
+    const Settings squeezed { { "blend", 100.0f } }, clean { { "blend", 0.0f } };
+
+    ears.between (level ({ { "blend", 0.0f }, { "volume", 100.0f } }, 1000.0, -30.0), 14.0, 15.5, "the clean guitar gets at most");
+    ears.between (level (clean, 1000.0, -50.0) - level (clean, 1000.0, -14.0), -0.2, 0.2, "the clean guitar is not compressed, difference");
+    ears.between (level (squeezed, 1000.0, -50.0) - level (squeezed, 1000.0, -14.0), 8.0, 35.0, "compressed by");
+    ears.between (level (with (squeezed, { { "sustain", 0.0f } }), 1000.0, -60.0) - level (with (squeezed, { { "sustain", 1.0f } }), 1000.0, -60.0), 15.0, 24.0, "Sustain High lifts quiet notes above Low by");
+    ears.between (level (with (squeezed, { { "high_cut", 0.0f } }), 6000.0, -50.0) - level (squeezed, 6000.0, -50.0), 1.0, 2.5, "without High Cut 6 kHz gets");
+    ears.between (level ({ { "pad", 1.0f }, { "blend", 0.0f } }, 1000.0, -50.0) - level (clean, 1000.0, -50.0), -6.0, -3.5, "the pad takes");
+}
+
+void abracoCircuit (double)
+{
+    using C = AbracoCircuit;
+    using G = C::Source;
+    circuitAgainstSpice<C> ("abraco", { { "low", { 0.5, 1.0, C::low, 0, true, false, G::guitar }, -50.0 }, { "middle", { 0.5, 1.0, C::middle, 0, true, false, G::guitar }, -50.0 },
+                                        { "high", { 0.6, 1.0, C::high, 0, true, false, G::guitar }, -50.0 }, { "quiet", { 0.5, 1.0, C::high, 0, true, false, G::guitar }, -50.0 },
+                                        { "mixed", { 0.7, 0.5, C::middle, 3, false, false, G::guitar }, -50.0 }, { "pad", { 0.5, 1.0, C::high, 1, true, true, G::pedal }, -42.0 } }, 1);
+}
 }
 
 std::vector<TestGroup> morePedalTests()
@@ -423,5 +452,6 @@ std::vector<TestGroup> morePedalTests()
              { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } },
              { "Joia", rates, joiaChecks }, { "Joia circuit", {}, joiaCircuit }, { "Joia cost", {}, [] (double) { cost (joia); } },
              { "Estopa", rates, estopaChecks }, { "Estopa circuit", {}, estopaCircuit }, { "Estopa cost", {}, [] (double) { cost (estopa); } },
-             { "Lembranca", rates, lembrancaChecks }, { "Lembranca circuit", {}, lembrancaCircuit }, { "Lembranca cost", {}, [] (double) { cost (lembranca); } } };
+             { "Lembranca", rates, lembrancaChecks }, { "Lembranca circuit", {}, lembrancaCircuit }, { "Lembranca cost", {}, [] (double) { cost (lembranca); } },
+             { "Abraco", rates, abracoChecks }, { "Abraco circuit", {}, abracoCircuit }, { "Abraco cost", {}, [] (double) { cost (abraco); } } };
 }

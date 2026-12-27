@@ -5,6 +5,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | File | Pedal | Real pedal it follows | Quality of the evidence |
 |---|---|---|---|
 | [aperto.md](aperto.md) | Aperto | Origin Effects Cali76 Stacked Edition, plus our own boost and EQ | Medium. No schematic is public. Controls and behaviour from the manual, times from the 1176 it is based on, distortion fitted to measured 1176 units; ratio, threshold and gain ranges are ours |
+| [abraco.md](abraco.md) | Abraço | Xotic SP Compressor | Medium. The circuit of the MXR Dyna Comp, which is known completely, with the controls from Xotic's manual |
 | [impulso.md](impulso.md) | Impulso | Seymour Duncan Pickup Booster | Very good for the parts: a trace of a real unit by somebody who opened both versions, and its range matches the print on the box. Medium for the switch: which capacitor belongs to which number is ours |
 | [birra.md](birra.md) | Birra | Vox V846 wah, or a Cry Baby | Very good: factory drawing of 1967, and the peaks that others measured on an old one, which ours meets within 1 % |
 | [joia.md](joia.md) | Joia | GEM Wah-Wah (JEN) | Medium. The drawing of the Vox V846 with the values read off a traced Italian wah |
@@ -58,7 +59,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Abraço, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

@@ -907,3 +907,11 @@ lembranca_level
 lembranca_type
 lembranca_notes
 lembranca_sync
+abraco_on
+abraco_volume
+abraco_blend
+abraco_sustain
+abraco_speed
+abraco_high_cut
+abraco_pad
+abraco_source

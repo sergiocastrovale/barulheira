@@ -1,6 +1,7 @@
 #include "Pedal.h"
 
 #include "Abismo.h"
+#include "Abraco.h"
 #include "Alicerce.h"
 #include "Aperto.h"
 #include "Beira.h"
@@ -50,6 +51,7 @@ std::vector<PedalType> everyPedal();
 std::vector<PedalType> everyPedal()
 {
     return { Aperto::type(),
+             Abraco::type(),
              Impulso::type(),
              Birra::type(),
              Joia::type(),
