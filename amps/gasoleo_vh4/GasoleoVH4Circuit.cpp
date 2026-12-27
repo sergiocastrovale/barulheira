@@ -457,7 +457,7 @@ void GasoleoVH4Circuit::moveChannels()
     if (glide < 1.0 && untilGlide-- <= 0)
     {
         untilGlide = glideInterval - 1;
-        setTone (juce::jmin (1.0, glide + glideInterval * levelStep));
+        setTone (juce::jmin (1.0, glide + glideInterval * levelStep / 3.0));       // slower than the sound, else the next grid thumps
         tone.refresh();
     }
 

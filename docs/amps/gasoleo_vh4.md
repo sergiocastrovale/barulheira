@@ -11,16 +11,16 @@ Four channels, each with five knobs of its own: clean, crunch, and two with very
 - **Place:** after overdrives and fuzz, before delay and reverb.
 - **Channel:** the four red buttons, CH 1 to CH 4.
 - **1:** clean, for pickups with low output up to 70 %. **2:** from edge of breakup to crunch. **3:** the well-known one, for heavy rhythm. **4:** one more tube, for leads.
-- **Volume:** how loud a channel is. Match the four, then switch by automation. The Volume on the right is the master of all.
+- **Volume:** how loud a channel is. Match the four, then switch by automation. Channels 2 to 4 lose much more behind this knob than channel 1, so they need 70 to 85 % to be as loud. The Volume on the right is the master of all.
 - **Presence and Deep:** treble and bass of the power amp, for all channels.
 - **Bright:** for channels 1 and 2 only. It does less the further Gain is up.
 - Low Cut of the cabinet at 70 to 90 Hz keeps low tunings clear.
 
 | To get | Channel | Gain | Tone | Volume | Factory preset |
 |---|---|---|---|---|---|
-| Heavy rhythm | 3 | 45 % | Treble 50, Middle 45, Bass 50 % | 30 % | |
-| Lead | 4 | 45 % | Treble 50, Middle 60, Bass 45 % | 30 % | |
-| Crunch | 2 | 60 % | Treble 50, Middle 60, Bass 45 % | 35 % | |
+| Heavy rhythm | 3 | 45 % | Treble 50, Middle 45, Bass 50 % | 80 % | Frenzy |
+| Lead | 4 | 45 % | Treble 50, Middle 60, Bass 45 % | 80 % | |
+| Crunch | 2 | 60 % | Treble 50, Middle 60, Bass 45 % | 75 % | |
 | Clean | 1 | 45 % | Treble 50, Middle 50, Bass 45 % | 45 % | |
 
 ## 1. Exact model
@@ -62,7 +62,7 @@ All values: drawing [1], unless noted.
 | V1b, R18, R17, C15 | ECC83, 120 kΩ, 3.3 kΩ, 1 µF | Its extra tube | yes |
 | C16, R19, R20 | 2.2 nF, 470 kΩ, 220 kΩ | The way out | yes |
 | R21, R22, V2a, R24, R23, C17, C18 | 47 kΩ, 3.3 MΩ, ECC83, 120 kΩ, 680 Ω, 1 µF, 4.7 nF | Second tube of channels 3 and 4 | yes |
-| Relays |  | Channels | yes, fading within 10 ms |
+| Relays |  | Channels | yes, fading within 10 ms, the resistors behind them within 30 |
 
 ### Behind them
 
@@ -93,17 +93,17 @@ All values: drawing [1], unless noted.
 | Control | Pot | Default | Mapping | Origin |
 |---|---|---|---|---|
 | Gain 1 to 4 | 250 kΩ | 50, 50, 45, 45 % | 15 % at half | drawing; the taper is ours |
-| Volume 1 to 4 | 470 kΩ | 45, 35, 30, 30 % | 15 % at half | drawing; the taper is ours |
+| Volume 1 to 4 | 470 kΩ | 45, 75, 80, 80 % | 15 % at half | drawing; the taper is ours |
 | Treble 1 to 4 | 220 kΩ linear | 50 % | divider | drawing |
 | Middle 1 to 4 | 22 kΩ linear | 50, 50, 45, 60 % | resistance | drawing |
 | Bass 1 to 4 | 1 MΩ | 45, 50, 50, 45 % | 15 % of the resistance at half | drawing; the taper is ours |
-| Volume (master) | 1 MΩ | 45 % | 15 % at half | drawing; the taper is ours |
+| Volume (master) | 1 MΩ | 65 % | 15 % at half | drawing; the taper is ours |
 | Presence, Deep | 22 kΩ linear | 40 % | resistance | drawing |
 | Bright 1, Bright 2 | switches | off | | drawing |
 | Channel | four buttons with lights | 3 | | drawing |
 | Power | switch | on | takes the amp and its cabinet out | ours |
 
-Defaults are ours. Painted, but without a function: Volume parallel Loop, Standby, Send 2, Store, Mute and Channel Insert.
+Defaults are ours. With them the four channels are about equally loud. Painted, but without a function: Volume parallel Loop, Standby, Send 2, Store, Mute and Channel Insert.
 
 Level in dB for very quiet notes, through the usual cabinet with its microphone as preset. Every other knob at 50 %, Presence and Deep at 0 %.
 
@@ -174,7 +174,7 @@ Knobs that are not named are at 50 %.
 | Power at 1 kHz, below 12 % distortion | 85 to 150 W | 142 W |
 | Power at most | below 230 W | 169 W |
 | Unwanted sound, channel 4 with every knob at 100 %, -12 dBFS at 440 / 1318.5 / 2637 Hz, every rate, without a cabinet | -34.5 / -28 / -25.5 dB | -35.6 / -29.2 / -26.5 dB at worst, at 44.1 kHz |
-| Click when the channel is switched | -44 dB | -48.1 dB to channel 1, below -120 dB to the others, without a cabinet |
+| Click when the channel is switched | -44 dB | -47.5 dB to channel 1, below -120 dB to the others, without a cabinet |
 | CPU, stereo at 48 kHz, without a cabinet | 25 % of one core | 15 % on Linux with AVX2 |
 | Silence after a loud note, 24 random settings, every cabinet | below -90 dB | passes |
 | Also | silence, stereo against mono, block sizes, damaged input, no memory allocation, every knob does what its name says | passes |
