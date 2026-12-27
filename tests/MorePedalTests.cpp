@@ -2,11 +2,13 @@
 
 #include "CircuitTesting.h"
 
+#include "CataventoCircuit.h"
 #include "ImpulsoCircuit.h"
 #include "LabaredaCircuit.h"
 
 namespace
 {
+using barulheira::CataventoCircuit;
 using barulheira::ImpulsoCircuit;
 using barulheira::LabaredaCircuit;
 
@@ -77,6 +79,43 @@ void labaredaCircuit (double)
     circuitAgainstSpice<C> ("labareda", { { "one", { 0.5, 0.5, 0.5, C::one }, -45.0 }, { "two", { 0.5, 0.5, 0.5, C::two }, -45.0 }, { "full", { 1.0, 0.8, 1.0, C::two }, -40.0 },
                                           { "clean", { 0.8, 1.0, 0.0, C::one }, -40.0 }, { "loud", { 1.0, 0.0, 1.0, C::one }, -40.0 } });
 }
+
+//==============================================================================
+const Subject catavento { "catavento",
+                          { { "fuzz_level", 60.0f }, { "wah_level", 60.0f }, { "blend", 80.0f }, { "pedal", 60.0f } },
+                          { { "fuzz_level", 100.0f }, { "wah_level", 100.0f }, { "blend", 100.0f }, { "pedal", 100.0f } },
+                          { { 440.0, -80.0 }, { 1318.5, -70.0 }, { 2637.0, -60.0 } }, 14.0, 1, -80.0 };
+
+void cataventoChecks (double rate)
+{
+    checksFor (catavento, rate);
+    const Listener ears { catavento, rate };
+    const auto level = [&] (double hz, bool fuzz, bool wah, float pedal, float blend = 100.0f)
+    {
+        return ears.level ({ { "fuzz", fuzz ? 1.0f : 0.0f }, { "wah", wah ? 1.0f : 0.0f }, { "pedal", pedal }, { "blend", blend }, { "fuzz_level", 100.0f }, { "wah_level", 100.0f }, { "source", 3.0f } }, hz, -70.0) + 70.0;
+    };
+
+    // The peak of the wah goes from 400 Hz to 2 kHz.
+    ears.between (level (400.0, false, true, 0.0f), 16.0, 22.0, "with the heel down 400 Hz gets");
+    ears.between (level (2000.0, false, true, 0.0f), -18.0, -11.0, "with the heel down 2 kHz gets");
+    ears.between (level (2000.0, false, true, 100.0f), 14.0, 18.0, "with the toe down 2 kHz gets");
+    ears.between (level (400.0, false, true, 100.0f), -6.0, -1.0, "with the toe down 400 Hz gets");
+
+    ears.between (level (1000.0, false, false, 100.0f), -1.5, 0.0, "without fuzz and wah the volume pedal gives");
+    ears.between (level (1000.0, false, false, 50.0f), -10.0, -6.0, "half way down it gives");
+    ears.between (level (1000.0, false, false, 0.0f), -200.0, -80.0, "with the heel down it gives");
+
+    ears.between (level (300.0, true, false, 100.0f), 34.0, 40.0, "the fuzz gives a quiet note");
+    ears.between (level (300.0, true, false, 100.0f, 0.0f), -3.0, 1.0, "with the blend at 0 it gives");
+}
+
+void cataventoCircuit (double)
+{
+    using C = CataventoCircuit;
+    circuitAgainstSpice<C> ("catavento", { { "fuzz", { 0.5, 0.0, 1.0, 1.0, true, false, C::Source::guitar }, -50.0 }, { "blend", { 0.7, 0.0, 0.4, 0.6, true, false, C::Source::volume8 }, -50.0 },
+                                           { "heel", { 0.0, 1.0, 0.0, 0.05, false, true, C::Source::guitar }, -50.0 }, { "toe", { 0.0, 0.8, 0.0, 0.95, false, true, C::Source::pedal }, -50.0 },
+                                           { "both", { 1.0, 1.0, 1.0, 0.5, true, true, C::Source::guitar }, -45.0 } });
+}
 }
 
 std::vector<TestGroup> morePedalTests()
@@ -84,5 +123,6 @@ std::vector<TestGroup> morePedalTests()
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
     return { { "Impulso", rates, impulsoChecks }, { "Impulso circuit", {}, impulsoCircuit }, { "Impulso cost", {}, [] (double) { cost (impulso); } },
-             { "Labareda", rates, labaredaChecks }, { "Labareda circuit", {}, labaredaCircuit }, { "Labareda cost", {}, [] (double) { cost (labareda); } } };
+             { "Labareda", rates, labaredaChecks }, { "Labareda circuit", {}, labaredaCircuit }, { "Labareda cost", {}, [] (double) { cost (labareda); } },
+             { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } } };
 }

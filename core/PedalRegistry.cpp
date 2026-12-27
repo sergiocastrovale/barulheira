@@ -10,6 +10,7 @@
 #include "Bruto.h"
 #include "Campainha.h"
 #include "Careta.h"
+#include "Catavento.h"
 #include "Coro.h"
 #include "Crista.h"
 #include "Dezena.h"
@@ -47,6 +48,7 @@ std::vector<PedalType> everyPedal()
     return { Aperto::type(),
              Impulso::type(),
              Birra::type(),
+             Catavento::type(),
              Miau::type(),
              Careta::type(),
              Torto::type(),

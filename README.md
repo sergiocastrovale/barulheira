@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[36 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[37 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[285 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -69,6 +69,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Aperto](docs/pedals/aperto.md)** | Origin Effects Cali76 Stacked Edition | Two FET-style compressors in a row and a clean boost on separate footswitches, with a three-band EQ |
 | **[Impulso](docs/pedals/impulso.md)** | Seymour Duncan Pickup Booster | Clean boost of up to 25 dB. A switch makes a single coil sound more like a humbucker |
 | **[Birra](docs/pedals/birra.md)** | Vox V846 wah, or a Cry Baby | The wah: a peak in the mids that a treadle moves, by mouse or with an expression pedal |
+| **[Catavento](docs/pedals/catavento.md)** | Fender Fuzz-Wah | Fuzz, wah and volume pedal in one treadle, each with its own switch |
 | **[Miau](docs/pedals/miau.md)** | Musitronics Mu-Tron III | Envelope filter: a wah that follows how hard you pluck, up or down |
 | **[Careta](docs/pedals/careta.md)** | Dallas Arbiter Fuzz Face | The fuzz of the 1960s, with silicon or germanium, and with the guitar as a part of it |
 | **[Torto](docs/pedals/torto.md)** | Sola Sound Tone Bender Professional MkII | The fuzz of the first Led Zeppelin records: more gain than Careta, less bass |

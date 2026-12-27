@@ -23,7 +23,7 @@ struct PedalLayout
     enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, chicken, cream, round, metal, midget, knurled, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
                            magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud, fin, ridge,
                            brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer, lemon, chalk, cherry, pebble,
-                           ivory };
+                           ivory, wheel };
 
     struct Knob
     {
@@ -125,6 +125,7 @@ struct PedalLayout
         juce::String control, button;           // the switch under the toe, if there is one
         juce::Rectangle<float> area, toe;       // what changes in the picture when it moves, and where to click for the switch
         juce::Image colours, opacity;           // every position of the area beside each other, on black, from heel to toe
+        std::vector<std::pair<juce::String, juce::Rectangle<float>>> buttons {};        // more switches that stand on it
     };
 
     /** A light that no switch belongs to, like a meter. */

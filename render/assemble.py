@@ -127,6 +127,8 @@ def write_layout(spec, name, path):
             lines.append(rectangle("treadleArea", geo.treadle_area(spec)))
             if "toe" in spec["treadle"]:
                 lines.append(rectangle("toe", geo.pixels_of(spec, spec["treadle"]["toe"], round, round)))
+            for b in spec["treadle"].get("buttons", []):
+                lines.append(rectangle(b["id"] + "Switch", geo.pixels_of(spec, b["area"], round, round)))
         for p in (p for p in spec.get("front", []) if p["part"] == "meter"):
             left, low, right, high = p["box"]
             axis, tip = (geo.amp_to_canvas(spec, (left + right) / 2, low + p["pivot"] + r, 0.15) for r in (0.0, p["reach"]))

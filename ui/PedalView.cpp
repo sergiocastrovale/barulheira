@@ -103,12 +103,16 @@ void PedalView::addTreadle (ParameterState& params, const PedalLayout::Treadle& 
     add (params, std::move (slider), spec.control);
     s.onValueChange();
 
-    if (spec.button.isEmpty())
-        return;
+    auto buttons = spec.buttons;
+    if (spec.button.isNotEmpty())
+        buttons.push_back ({ spec.button, spec.toe });
 
-    auto toe = std::make_unique<ToeSwitch>();
-    toe->setBounds ((spec.toe * scale).toNearestInt());
-    add (params, std::move (toe), spec.button);
+    for (const auto& [control, place] : buttons)
+    {
+        auto button = std::make_unique<ToeSwitch>();
+        button->setBounds ((place * scale).toNearestInt());
+        add (params, std::move (button), control);
+    }
 }
 
 juce::RangedAudioParameter& PedalView::parameterOf (ParameterState& params, const juce::String& control) const

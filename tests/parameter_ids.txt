@@ -866,6 +866,14 @@ impulso_on
 impulso_gain
 impulso_resonance
 impulso_source
+catavento_on
+catavento_fuzz
+catavento_wah
+catavento_pedal
+catavento_fuzz_level
+catavento_wah_level
+catavento_blend
+catavento_source
 labareda_on
 labareda_level
 labareda_tone

@@ -886,6 +886,7 @@ def build(spec, out, parts, step=1, style=None):
     style: which knob, where a front has more than one kind."""
     import boxes
     import parts as kit
+    import casting
     import treadle
     import vibe
 
@@ -894,7 +895,7 @@ def build(spec, out, parts, step=1, style=None):
     if "shape" in spec:
         knobs = boxes.build(spec, m, fonts)
         if "treadle" in spec:
-            pedal = (vibe.foot_plate if spec["treadle"].get("kind") == "plate" else treadle.treadle)(spec, m, fonts)
+            pedal = {"plate": vibe.foot_plate, "casting": casting.foot}.get(spec["treadle"].get("kind"), treadle.treadle)(spec, m, fonts)
             treadle.turn(spec, pedal, 0.5)
     elif spec["style"] == "parts":
         knobs = kit.build(spec, m, fonts)
@@ -965,7 +966,10 @@ def build(spec, out, parts, step=1, style=None):
         pixels = geo.knob_frame(style, radius)
         bpy.context.scene.render.dither_intensity = 0.0         # its noise would double the size of the files
         for frame in range(0, geo.KNOB_FRAMES, step):
-            knob.rotation_euler.z = math.radians(geo.knob_angle(style, frame / (geo.KNOB_FRAMES - 1)))
+            if style == "wheel":
+                knob.rotation_euler.x = math.radians(geo.WHEEL_SWEEP * frame / (geo.KNOB_FRAMES - 1))
+            else:
+                knob.rotation_euler.z = math.radians(geo.knob_angle(style, frame / (geo.KNOB_FRAMES - 1)))
             scene.aim_camera((x, y, TOP + geo.KNOB_LIFT), (pixels, pixels), tilt)
             os.makedirs(os.path.join(out, style), exist_ok=True)
             scene.render(os.path.join(out, style, f"knob_{frame:03d}.png"))
