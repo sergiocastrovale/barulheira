@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**19 of 52 are built.**
+**20 of 52 are built.**
 
 ## How to read it
 
@@ -36,7 +36,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 18 | Dusk and Dawn | Joel Passi, Maestro, 1973 | Community | Waits for gear |
 | 19 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | Press | Waits for gear |
 | 20 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | Artist and Press | Built |
-| 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Can be built with substitutes |
+| 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Built |
 | 22 | Quick Start | Craig Howell, Soul Searching, 1993 | Artist | Waits for gear |
 | 23 | The Tall Swell | Scot Enderby, Contraband, 1992 | Artist | Waits for gear |
 | 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Built |
@@ -58,7 +58,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 40 | Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | None | Built |
 | 41 | Switch On Honey | Max Bellamo, Source of Balance, 2001 | Press | Waits for gear |
 | 42 | Frenzy | Max Bellamo, Exoneration, 2003 | Engineer | Waits for gear |
-| 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Can be built with substitutes |
+| 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Can be built now |
 | 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built with substitutes |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Built |
@@ -124,6 +124,15 @@ Joey Satrino, Skating With the Martian, 1987. Proof: Artist and Press.
 - **In the preset:** [Birra](pedals/birra.md) is there but off, [Válvula](pedals/valvula.md), [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 G12T-75](cabs/t75_4x12.md) with a dynamic microphone, then [Sósia](pedals/sosia.md) a fifth of a semitone lower, mixed with the guitar.
 - **Settings:** Published, and set so: Válvula with Out Level 7, Hi 8, Lo 4, Tube Drive 6. The amp with Presence 6, Bass 3, Middle 8, Treble 6, Volume 7. Sósia with a ratio of 0.989, feedback 6, Low 5, High 5. How loud the lowered guitar was is not known.
 - **What differs:** Other songs of the record use other pedals. The main riff of one song was recorded with a shotgun microphone, the solos with an SM57 right at the grille.
+
+### 21. Bluffs of Calais
+
+Erik Jonson, Oh Via Sonicom, 1990. Proof: Press.
+
+- **On the record:** ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80.
+- **In the preset:** [Válvula](pedals/valvula.md), [Vaivém](pedals/vaivem.md) at 330 ms, [Marechal 1959](amps/marechal_1959.md) with both channels joined, [2x12 Classic Lead 80](cabs/lead80_2x12.md), a plate from [Neblina](pedals/neblina.md).
+- **Settings:** The amp as published: Presence 0, Bass 4, Middle 2.5, Treble 0, both volumes 10. The time of the echo is from the list. The rest is ours.
+- **What differs:** The cabinet had four Celestion G12-80. Ours has two Classic Lead 80, a later Celestion with 80 W.
 
 ### 24. Sprint With the Demon
 
@@ -262,19 +271,18 @@ What was on the record. Microphones only where somebody names them.
 | 17 | Habit Collision | Guitar → Suhr Koko Boost → Suhr Badger 30, mixed with a Fender Super-Sonic 22 that has an Analog Man Sun Face or a Wampler Euphoria in front. |  | Suhr Badger 30; Fender Super-Sonic 22; Suhr Koko Boost |
 | 18 | Dusk and Dawn | ES-175, mostly the sound of the guitar itself in front of a microphone, with some amp or direct signal. |  | Nothing for sure. Perhaps: Polytone Mini-Brute (transistors) |
 | 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Marshall JCM900; Carvin X-100B; ADA MP-1 preamp |
-| 21 | Bluffs of Calais | ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80. |  | Echoplex EP-3, with its preamp; 4x12 Celestion G12-80 |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
 | 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | ADA MP-1 preamp |
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
-| 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
+| 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H |
 | 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box |
 | 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Marshall JCM2000 DSL100 |
 | 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory |
-| 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | MXR 117 Flanger and MXR 126 Flanger/Doubler; Echoplex EP-3, with its preamp |
+| 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | Nothing for sure |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
@@ -293,9 +301,7 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 | Another chorus (Boss CE-1, EHX Small Clone) | 6, 50, 51 |  | Coro (Boss CE-2), Maré (Boss CH-1) |
 | MXR Distortion+ | 6, 37, 52 |  | Brasa with little distortion |
 | Rotating speaker (Leslie 147) | 8, 45, 51 |  | Remoinho or Noventa |
-| Echoplex EP-3, with its preamp | 21, 43 |  | Órbita |
 | Mu-Tron Bi-Phase | 24, 52 |  | Espiral |
-| MXR 117 Flanger and MXR 126 Flanger/Doubler | 32, 43 |  | Turbina (MXR Micro Flanger) |
 | Talk box | 39 | 28 | Miau or Birra |
 | Z.Vex Fuzz Factory | 41 | 42 | Enxame or Careta |
 | Boss DS-2 | 51 |  | Brasa (DS-1) |
