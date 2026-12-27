@@ -979,3 +979,8 @@ vaivem_record
 vaivem_volume
 vaivem_delay
 vaivem_sync
+ciclone_on
+ciclone_manual
+ciclone_width
+ciclone_speed
+ciclone_regen

@@ -36,6 +36,7 @@
 #include "Sosia.h"
 #include "Torto.h"
 #include "Turbina.h"
+#include "Ciclone.h"
 #include "Valvula.h"
 
 namespace barulheira
@@ -73,6 +74,7 @@ std::vector<PedalType> everyPedal()
              Coro::type(),
              Mare::type(),
              Turbina::type(),
+             Ciclone::type(),
              Espiral::type(),
              Saudade::type(),
              Orbita::type(),

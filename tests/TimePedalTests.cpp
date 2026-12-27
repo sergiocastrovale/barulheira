@@ -14,6 +14,7 @@
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
 #include "TurbinaCircuit.h"
+#include "CicloneCircuit.h"
 
 namespace
 {
@@ -30,6 +31,7 @@ using barulheira::Phaser;
 using barulheira::Reverb;
 using barulheira::SaudadeCircuit;
 using barulheira::TurbinaCircuit;
+using barulheira::CicloneCircuit;
 using barulheira::dsp::circuit::Pair;
 
 const Subject turbina { "turbina", { { "rate", 35.0f }, { "regen", 50.0f } }, { { "rate", 35.0f }, { "regen", 100.0f } }, {}, 4.0 };
@@ -142,42 +144,50 @@ void turbinaChecks (double rate)
     blockSizeIndependence ("turbina", rate, turbina.typical, 1.0e-6);
 }
 
+double leftOf (Pair pair)
+{
+    std::array<double, Pair::size> sides;
+    pair.store (sides.data());
+    return sides[0];
+}
+
+/** Shortest and longest delay in seconds and sweeps per second, once everything has settled. */
+template <typename Circuit>
+std::array<double, 3> sweepOf (const typename Circuit::Controls& c, double seconds)
+{
+    constexpr auto rate = 192000.0;
+    constexpr auto every = 32;
+    Circuit circuit;
+    circuit.prepare (rate, c);
+    std::vector<double> delays;
+
+    for (int i = 0; i < (int) (rate * seconds); ++i)
+    {
+        circuit.process (Pair (0.0));
+        if (i % every == 0 && i >= 3 * (int) rate)
+            delays.push_back (circuit.getDelay());
+    }
+
+    const auto [low, high] = std::minmax_element (delays.begin(), delays.end());
+    const auto middle = std::sqrt (*low * *high);
+    std::vector<size_t> rising;
+    for (size_t i = 1; i < delays.size() && *high > 1.01 * *low; ++i)
+        if (delays[i - 1] < middle && delays[i] >= middle)
+            rising.push_back (i);
+
+    return { *low, *high, rising.size() > 1 ? (double) (rising.size() - 1) * rate / every / (double) (rising.back() - rising.front()) : 0.0 };
+}
+
 void turbinaCircuit (double)
 {
     // What the manual says: 0.2 to 5.5 Hz, and up to 4 ms. The shortest delay follows from the clock that somebody measured.
     for (const auto& [knob, shortest, longest, hertz] : { std::tuple { 0.0, 0.389, 4.02, 0.18 }, { 0.5, 0.393, 3.85, 0.47 }, { 1.0, 0.622, 1.71, 5.67 } })
     {
-        TurbinaCircuit circuit;
-        circuit.prepare (192000.0, { knob, 0.5 });
-        auto low = 1.0, high = 0.0, first = 0.0, last = 0.0, before = circuit.getDelay();
-        auto turns = 0;
-        auto falling = false;
-
-        for (int i = 0; i < 192000 * (knob < 1.0 ? 24 : 6); ++i)
-        {
-            circuit.process (Pair (0.0));
-
-            if (i % 32 != 0)
-                continue;
-
-            const auto now = circuit.getDelay();
-            low = juce::jmin (low, now);
-            high = juce::jmax (high, now);
-
-            if (std::exchange (falling, now < before) && now > before)
-            {
-                last = i / 192000.0;
-                if (turns++ == 0)
-                    first = last;
-            }
-
-            before = now;
-        }
-
+        const auto [low, high, turns] = sweepOf<TurbinaCircuit> ({ knob, 0.5 }, knob < 1.0 ? 24.0 : 6.0);
         const auto name = "turbina at rate " + juce::String (knob) + ": ";
         checkNear (low * 1000.0, shortest, 0.04 * shortest, name + "shortest delay in ms, against SPICE");
         checkNear (high * 1000.0, longest, 0.04 * longest, name + "longest delay in ms, against SPICE");
-        checkNear ((turns - 1) / (last - first), hertz, 0.04 * hertz, name + "sweeps per second, against SPICE");
+        checkNear (turns, hertz, 0.04 * hertz, name + "sweeps per second, against SPICE");
     }
 
     // The clock stands still, which ngspice can follow.
@@ -185,6 +195,60 @@ void turbinaCircuit (double)
     circuitAgainstSpice<TurbinaCircuit> ("turbina", { { "guitar", { 0.5, 0.6 }, -42.0 }, { "full", { 0.5, 1.0 }, -48.0 }, { "hot", { 0.5, 0.5 }, -41.0 },
                                                       { "quiet", { 0.5, 0.8 }, -30.0 }, { "bass", { 0.5, 0.0 }, -58.0 } }, 1,
                                          [&] (TurbinaCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+}
+
+//==============================================================================
+const Subject ciclone { "ciclone", { { "manual", 35.0f }, { "width", 55.0f }, { "speed", 25.0f }, { "regen", 60.0f } },
+                        { { "manual", 0.0f }, { "width", 70.0f }, { "speed", 25.0f }, { "regen", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
+
+void cicloneChecks (double rate)
+{
+    separateSides (ciclone, rate);
+    delay (ciclone, rate);
+    quietSwitches (ciclone, rate);
+    turningKnobs (ciclone, rate);
+    silence ("ciclone", rate, ciclone.loudest);
+    robustness ("ciclone", rate, ciclone.loudest);
+    blockSizeIndependence ("ciclone", rate, ciclone.typical, 1.0e-6);
+}
+
+void cicloneCircuit (double)
+{
+    // tests/spice/ciclone_sweep.py. Without Width the delay stands still.
+    for (const auto& [manual, width, speed, shortest, longest, hertz] : { std::tuple { 0.0, 0.0, 0.5, 13.65, 13.65, 0.0 }, { 0.5, 0.0, 0.5, 0.892, 0.892, 0.0 }, { 1.0, 0.0, 0.5, 0.498, 0.498, 0.0 },
+                                                                          { 0.4, 0.4, 0.4, 0.709, 1.801, 0.374 }, { 0.0, 0.5, 0.0, 0.911, 9.167, 0.088 }, { 0.0, 1.0, 0.0, 0.497, 6.149, 0.088 },
+                                                                          { 0.0, 1.0, 0.5, 0.502, 3.568, 0.550 }, { 0.0, 1.0, 1.0, 0.687, 1.019, 8.388 } })
+    {
+        const auto [low, high, turns] = sweepOf<CicloneCircuit> ({ manual, width, speed, 0.5 }, speed > 0.9 ? 6.0 : speed > 0.1 ? 20.0 : 40.0);
+        const auto name = "ciclone at manual " + juce::String (manual) + ", width " + juce::String (width) + ", speed " + juce::String (speed) + ": ";
+        checkNear (low * 1000.0, shortest, 0.04 * shortest, name + "shortest delay in ms, against SPICE");
+        checkNear (high * 1000.0, longest, 0.04 * longest, name + "longest delay in ms, against SPICE");
+        checkNear (turns, hertz, 0.03 * hertz + 0.001, name + "sweeps per second, against SPICE");
+    }
+
+    // The clock stands still, which ngspice can follow.
+    const std::map<juce::String, double> delays { { "guitar", 0.0015 }, { "full", 0.0007 }, { "hot", 0.0035 }, { "quiet", 0.0006 }, { "bass", 0.010 } };
+    circuitAgainstSpice<CicloneCircuit> ("ciclone", { { "guitar", { 0.5, 0.5, 0.5, 0.6 }, -40.0 }, { "full", { 0.5, 0.5, 0.5, 1.0 }, -36.0 }, { "hot", { 0.5, 0.5, 0.5, 0.5 }, -40.0 },
+                                                      { "quiet", { 0.5, 0.5, 0.5, 0.8 }, -28.0 }, { "bass", { 0.5, 0.5, 0.5, 0.0 }, -55.0 } }, 1,
+                                         [&] (CicloneCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+
+    // As much regeneration as there is, and still it does not howl, wherever the sweep is.
+    for (const auto delay : { 0.0005, 0.002, 0.006, 0.0136 })
+    {
+        CicloneCircuit circuit;
+        circuit.holdDelay (delay);
+        circuit.prepare (192000.0, { 0.5, 0.0, 0.5, 1.0 });
+        auto early = 0.0, late = 0.0;
+
+        for (int i = 0; i < 2 * 192000; ++i)
+        {
+            const auto out = std::abs (leftOf (circuit.process (Pair (i < 20 ? 0.001 : 0.0))));
+            early = i < 48000 ? juce::jmax (early, out) : early;
+            late = i > 336000 ? juce::jmax (late, out) : late;
+        }
+
+        check (late < 0.05 * early, "ciclone does not howl at " + juce::String (delay * 1000.0) + " ms, " + juce::String (toDb (late / early), 1) + " dB after two seconds");
+    }
 }
 
 //==============================================================================
@@ -987,13 +1051,6 @@ OrbitaCircuit::Controls measuring (std::function<void (OrbitaCircuit::Controls&)
     return c;
 }
 
-double leftOf (Pair pair)
-{
-    std::array<double, Pair::size> sides;
-    pair.store (sides.data());
-    return sides[0];
-}
-
 /** dBm at the output between two times, for a tone of so many dBm at the instrument jack that ends at stop. */
 double orbitaLevel (const OrbitaCircuit::Controls& c, double hz, double dbm, double from, double to, double stop = 100.0)
 {
@@ -1748,6 +1805,7 @@ std::vector<TestGroup> timePedalTests()
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
     return { { "Turbina", rates, turbinaChecks }, { "Turbina circuit", {}, turbinaCircuit },
+             { "Ciclone", rates, cicloneChecks }, { "Ciclone circuit", {}, cicloneCircuit },
              { "Espiral", rates, espiralChecks }, { "Espiral numbers", {}, espiralNumbers },
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
@@ -1758,6 +1816,7 @@ std::vector<TestGroup> timePedalTests()
              { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
+             { "Ciclone cost", {}, [] (double) { cost (ciclone); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
                                                                     { " rise", with (espiral.loudest, { { "stage", 5.0f } }) } }, 3.0); } },
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
