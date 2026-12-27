@@ -1086,3 +1086,17 @@ amp2_angulo_530_output
 amp2_angulo_530_power_presence
 amp2_angulo_530_bright
 amp2_angulo_530_sound
+amp1_medida_3_gain
+amp1_medida_3_bass
+amp1_medida_3_middle
+amp1_medida_3_treble
+amp1_medida_3_master
+amp1_medida_3_power_presence
+amp1_medida_3_bright
+amp2_medida_3_gain
+amp2_medida_3_bass
+amp2_medida_3_middle
+amp2_medida_3_treble
+amp2_medida_3_master
+amp2_medida_3_power_presence
+amp2_medida_3_bright
