@@ -35,13 +35,17 @@
 #include "Noventa.h"
 #include "Nuvens.h"
 #include "Orbita.h"
+#include "Vaivem.h"
 #include "Pelo.h"
 #include "Quimera.h"
 #include "Remoinho.h"
 #include "Saudade.h"
 #include "Serra.h"
+#include "Sosia.h"
 #include "Torto.h"
 #include "Turbina.h"
+#include "Ciclone.h"
+#include "Valvula.h"
 
 namespace barulheira
 {
@@ -64,6 +68,7 @@ std::vector<PedalType> everyPedal()
              Grito::type(),
              Faisca::type(),
              Quimera::type(),
+             Valvula::type(),
              Fado::type(),
              Brasa::type(),
              Labareda::type(),
@@ -84,11 +89,14 @@ std::vector<PedalType> everyPedal()
              Conjunto::type(),
              Mare::type(),
              Turbina::type(),
+             Ciclone::type(),
              Espiral::type(),
              Saudade::type(),
              Orbita::type(),
+             Vaivem::type(),
              Beira::type(),
              Lembranca::type(),
+             Sosia::type(),
              Nuvens::type(),
              Neblina::type(),
              Feitio::type() };

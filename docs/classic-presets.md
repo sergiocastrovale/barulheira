@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**17 of 52 are built.**
+**24 of 52 are built.**
 
 ## How to read it
 
@@ -16,16 +16,16 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 
 | No. | Preset | After | Proof | State |
 |---|---|---|---|---|
-| 1 | Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | Press | Can be built with substitutes |
+| 1 | Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | Press | Built |
 | 2 | The Looking Glass | Jon Petruchio, Roused, 1994 | Artist | Built |
-| 3 | Ninth Tide | Devon Townsgate, Sea Engine, 1997 | Not found | Can be built with substitutes |
+| 3 | Ninth Tide | Devon Townsgate, Sea Engine, 1997 | Not found | Can be built now |
 | 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Built |
 | 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Waits for gear |
 | 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Can be built with substitutes |
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
 | 8 | Glow On, Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Can be built with substitutes |
 | 9 | Sedated | Stellan Wilton, Dread of an Empty World, 2007 | Community | Waits for gear |
-| 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Can be built with substitutes |
+| 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Built |
 | 11 | Gym Class | Tobin Abbasi, The Thrill of Movement, 2014 | Artist | Waits for gear |
 | 12 | Homemade Towns | Plinius, Homemade Towns, 2016 | Community | Built |
 | 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Can be built with substitutes |
@@ -35,14 +35,14 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 17 | Habit Collision | Gethin Gowan, Habit Collision, 2013 | Artist | Waits for gear |
 | 18 | Dusk and Dawn | Joel Passi, Maestro, 1973 | Community | Waits for gear |
 | 19 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | Press | Waits for gear |
-| 20 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | Artist | Can be built with substitutes |
-| 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Can be built with substitutes |
+| 20 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | Artist and Press | Built |
+| 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Built |
 | 22 | Quick Start | Craig Howell, Soul Searching, 1993 | Artist | Waits for gear |
 | 23 | The Tall Swell | Scot Enderby, Contraband, 1992 | Artist | Waits for gear |
 | 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Built |
 | 25 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | Community | Built |
 | 26 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | Engineer | Built |
-| 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Can be built with substitutes |
+| 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Built |
 | 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Built |
 | 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer, Press | Built |
 | 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Can be built with substitutes |
@@ -57,8 +57,8 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 39 | Living on a Wish | Ritchie Sambuca, Slick If Damp, 1986 | Artist | Can be built with substitutes |
 | 40 | Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | None | Built |
 | 41 | Switch On Honey | Max Bellamo, Source of Balance, 2001 | Press | Waits for gear |
-| 42 | Frenzy | Max Bellamo, Exoneration, 2003 | Engineer | Waits for gear |
-| 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Can be built with substitutes |
+| 42 | Frenzy | Max Bellamo, Exoneration, 2003 | Engineer | Built |
+| 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Built |
 | 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built with substitutes |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Built |
@@ -70,6 +70,15 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist | Can be built with substitutes |
 
 ## Built
+
+### 1. Drag Me Down
+
+Jon Petruchio, Pictures and Phrases, 1992. Proof: Press.
+
+- **On the record:** Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds.
+- **In the preset:** [Banco Quádruplo](amps/banco_quadruplo.md) on Lead 1, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. [Orlando JC-120](amps/orlando_jc_120.md) is in the row, switched off: for clean parts make a second [scene](live.md) in which it is on and the other one off. [Beira](pedals/beira.md) and [Neblina](pedals/neblina.md) are there too, switched off, for solos.
+- **Settings:** No setting of the record is known. The knobs of channel 1 are those that the manual of the preamp recommends, with a little less Lead Drive: Volume 6.7, Treble 6, Bass 3, Middle 5, Master 5, Lead Master 3, Output 3. The rest is ours: both Shift switches, and an equalizer with more bass than the V in the manual.
+- **What differs:** The cabinet and the microphones of the record are not known.
 
 ### 2. The Looking Glass
 
@@ -98,6 +107,15 @@ Rupert Fripley, Scarlet, 1974. Proof: Artist.
 - **Settings:** Ours. The knobs of the amp are near those of the list.
 - **What differs:** The fuzz on the record has no name in any source. Órbita stands for a Watkins Copicat.
 
+### 10. The Curtain Drops
+
+Mikkel Oakfield, Darkwater Gardens, 2001. Proof: Artist.
+
+- **On the record:** PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds.
+- **In the preset:** [Ângulo 530](amps/angulo_530.md) on High Lead, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones, the doubler for the two rhythm guitars.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of a new Engl amp of the studio and does not name the model. The E530 is our choice, because its drawing is complete. A 5150 may have been used too. The clean guitars of the record came from a Fender Twin and are not part of this preset. The second microphone stood at an angle, ours sits further out instead.
+
 ### 12. Homemade Towns
 
 Plinius, Homemade Towns, 2016. Proof: Community.
@@ -106,6 +124,24 @@ Plinius, Homemade Towns, 2016. Proof: Community.
 - **In the preset:** [Helena 5150-3](amps/helena_5150_3.md) on channel 2, the blue one of the EVH, [4x12 V30](cabs/v30_4x12.md) with some ribbon microphone, [Órbita](pedals/orbita.md) at about 440 ms and [Neblina](pedals/neblina.md) as a plate.
 - **Settings:** Ours. The delay time is from the list.
 - **What differs:** The amp model is what fans report.
+
+### 20. Skating With the Martian
+
+Joey Satrino, Skating With the Martian, 1987. Proof: Artist and Press.
+
+- **On the record:** Kramer Pacer → wah → Chandler Tube Driver → Marshall 1959 100 W → 4x12 G12T-75. Eventide H949. On other songs a DS-1, an SD-1, a JC-120 and a Rockman.
+- **In the preset:** [Birra](pedals/birra.md) is there but off, [Válvula](pedals/valvula.md), [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 G12T-75](cabs/t75_4x12.md) with a dynamic microphone, then [Sósia](pedals/sosia.md) a fifth of a semitone lower, mixed with the guitar.
+- **Settings:** Published, and set so: Válvula with Out Level 7, Hi 8, Lo 4, Tube Drive 6. The amp with Presence 6, Bass 3, Middle 8, Treble 6, Volume 7. Sósia with a ratio of 0.989, feedback 6, Low 5, High 5. How loud the lowered guitar was is not known.
+- **What differs:** Other songs of the record use other pedals. The main riff of one song was recorded with a shotgun microphone, the solos with an SM57 right at the grille.
+
+### 21. Bluffs of Calais
+
+Erik Jonson, Oh Via Sonicom, 1990. Proof: Press.
+
+- **On the record:** ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80.
+- **In the preset:** [Válvula](pedals/valvula.md), [Vaivém](pedals/vaivem.md) at 330 ms, [Marechal 1959](amps/marechal_1959.md) with both channels joined, [2x12 Classic Lead 80](cabs/lead80_2x12.md), a plate from [Neblina](pedals/neblina.md).
+- **Settings:** The amp as published: Presence 0, Bass 4, Middle 2.5, Treble 0, both volumes 10. The time of the echo is from the list. The rest is ours.
+- **What differs:** The cabinet had four Celestion G12-80. Ours has two Classic Lead 80, a later Celestion with 80 W.
 
 ### 24. Sprint With the Demon
 
@@ -133,6 +169,15 @@ Jamie Heathfield, Lord of Marionettes, 1986. Proof: Engineer.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with one dynamic microphone near the middle of the cone, [Bisturi](pedals/bisturi.md) behind it, the doubler for the rhythm guitars. No distortion pedal, as the engineer says.
 - **Settings:** Ours. The equalizer of the amp stands in the V that players of this amp report. Nobody names the settings of the parametric one, so ours only helps the V: more at 100 Hz, a little more at 6 kHz, a little less at 1 kHz.
 - **What differs:** The parametric equalizer was an Aphex EQF-2, of which no circuit is public. Ours is after the Furman PQ-3 of the same years. It sat between preamp and power amp, ours stands behind the amp. The power amp was a Marshall with 100 W, ours is that of the Mesa.
+
+### 27. Grim But Real
+
+Jamie Heathfield, The Dark Record, 1991. Proof: Engineer.
+
+- **On the record:** Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) and [Ida MP-1](amps/ida_mp1.md) at the same time, each with a [4x12 V30](cabs/v30_4x12.md), then [Bisturi](pedals/bisturi.md) for the two equalizers, the doubler for the rhythm guitars.
+- **Settings:** Mark IIC++ and its equalizer as published by the engineer. The two Aphex equalizers are put together in one. The MP-1 has ADA's own program 1, no source tells its settings.
+- **What differs:** The modified JCM800 and the Mark IV of the same recording are missing, and so is the Aphex CX-1. The power amp of the Mark IIC++ is its own, not a Strategy 400. How loud each amp was in the mix is not known.
 
 ### 28. Not My Mutt
 
@@ -197,6 +242,24 @@ Ritchie Sambuca, Hang On to Hope, 1992. Proof: None.
 - **Settings:** Ours. The delay time is from the list.
 - **What differs:** No source confirms any of this gear. It is the rig of the list, with another digital delay than its Boss DD-2.
 
+### 42. Frenzy
+
+Max Bellamo, Exoneration, 2003. Proof: Engineer.
+
+- **On the record:** Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall.
+- **In the preset:** [Gasóleo VH4](amps/gasoleo_vh4.md) on channel 3, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting, or says which of the four channels it was.
+- **What differs:** The speakers of the Soldano cabinet are not named. A custom Marshall was used on the record too. The year of the amp is not known, and its values changed over the years.
+
+### 43. Not Speaking of Romance
+
+Eddy van Dalen, Van Dalen, 1978. Proof: Press.
+
+- **On the record:** Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M.
+- **In the preset:** [Noventa](pedals/noventa.md), [Ciclone](pedals/ciclone.md), [Vaivém](pedals/vaivem.md) with a short, soft echo, [Marechal 1959](amps/marechal_1959.md) with every knob at 10, [4x12 Greenback](cabs/g12m_4x12.md) with a bright and a dark dynamic microphone, a plate from [Neblina](pedals/neblina.md). Ciclone is switched off: step on it for single phrases.
+- **Settings:** Amp, phaser and flanger as published: everything at 10, Speed 3, then Manual 4, Width 4, Speed 4 and Regen 10. Those of the pedals belong to a song of 1980, the closest ones there are. The 110 ms of the echo are from the list. The rest is ours.
+- **What differs:** The amp ran at 90 V instead of 120 V, which makes it softer and less loud. Ours has the full voltage. The guitar was tuned down by a semitone: Transpose at -1.
+
 ### 44. Out Along the Lighthouse
 
 Jimmy Hendry, Electric Fairyland, 1968. Proof: Engineer.
@@ -230,39 +293,32 @@ What was on the record. Microphones only where somebody names them.
 
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
-| 1 | Drag Me Down | Guitar → Mesa/Boogie Quad Preamp → Mesa 2:90 power amp → 4x12. Roland JC-120 for clean sounds. |  | Mesa/Boogie Quad and Studio preamps |
-| 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
-| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Diezel VH4; Marshall Super Bass, modified; Sunn Beta Lead (transistors); Third amp at the same time |
+| 3 | Ninth Tide | Not known. The player names Mesa/Boogie, Peavey 5150, Budda and Marshall as amps of those years. |  | Nothing for sure |
+| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Marshall Super Bass, modified; Sunn Beta Lead (transistors); Third amp at the same time |
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Another chorus (Boss CE-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Colorsound Power Boost; Rotating speaker (Leslie 147) |
 | 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50 |
-| 10 | The Curtain Drops | PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds. | Two SM57 side by side, one straight on the speaker, one at about 55° (habit of the producer) | Engl (model not named) |
 | 11 | Gym Class | Guitar → Fractal Axe-Fx II with a tone match of a Port City Pearl 100 W head and a Port City OS Wave 2x12, on every sound. |  | Port City Pearl; 2x12 Port City OS Wave |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). Perhaps: 1x15 Altec and 2x15 JBL |
-| 14 | Iron Exhaustion | Charvel → harmonizer (title track) → Hartley Thompson and Jim Kelly amps, Fender for clean → Yamaha 4x12. Yamaha E-1010 and ADA delays. | Neumann U87, halfway between centre and edge, 30 cm away | Hartley Thompson (transistors); Jim Kelly; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); 4x12 Yamaha |
+| 14 | Iron Exhaustion | Charvel → harmonizer (title track) → Hartley Thompson and Jim Kelly amps, Fender for clean → Yamaha 4x12. Yamaha E-1010 and ADA delays. | Neumann U87, halfway between centre and edge, 30 cm away | Hartley Thompson (transistors); Jim Kelly; 4x12 Yamaha |
 | 15 | Fifteen Men of Thane | DeLap headless guitar → Yamaha DG1000 preamp → two Rocktron Intellifex → Yamaha DG80 amps. Roland VG-8 for the chords of the title track. | Neumann U87 (habit of the player) | Yamaha DG1000 and DG80 |
 | 16 | Ripples | Suhr guitar → Cornford amp, mostly without a pedal for distortion. The record came out on the label of Cornford. |  | Nothing for sure. Perhaps: Cornford MK50H |
 | 17 | Habit Collision | Guitar → Suhr Koko Boost → Suhr Badger 30, mixed with a Fender Super-Sonic 22 that has an Analog Man Sun Face or a Wampler Euphoria in front. |  | Suhr Badger 30; Fender Super-Sonic 22; Suhr Koko Boost |
 | 18 | Dusk and Dawn | ES-175, mostly the sound of the guitar itself in front of a microphone, with some amp or direct signal. |  | Nothing for sure. Perhaps: Polytone Mini-Brute (transistors) |
-| 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Marshall JCM900; Carvin X-100B; ADA MP-1 preamp |
-| 20 | Skating With the Martian | Kramer Pacer → wah → Chandler Tube Driver → Marshall 1959 100 W → 4x12 G12T-75. Eventide H949. On other songs a DS-1, an SD-1, a JC-120 and a Rockman. | SM57 at the grille, for the solos | Tube Driver (Chandler, BK Butler); Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
-| 21 | Bluffs of Calais | ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80. |  | Tube Driver (Chandler, BK Butler); Echoplex EP-3, with its preamp; 4x12 Celestion G12-80 |
+| 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Marshall JCM900; Carvin X-100B |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
-| 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | ADA MP-1 preamp |
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
-| 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); MXR 117 Flanger and MXR 126 Flanger/Doubler; 4x12 Randall |
+| 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
 | 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H |
-| 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box. Perhaps: Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
-| 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy); Marshall JCM2000 DSL100 |
-| 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory; Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) |
-| 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | MXR 117 Flanger and MXR 126 Flanger/Doubler; Echoplex EP-3, with its preamp |
+| 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box |
+| 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Marshall JCM2000 DSL100 |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
-| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Another chorus (Boss CE-1, EHX Small Clone); Mesa/Boogie Quad and Studio preamps |
+| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Another chorus (Boss CE-1, EHX Small Clone) |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W; Boss DS-2; Another chorus (Boss CE-1, EHX Small Clone); EHX English Muff'n; Moog MF-101, MF-103 and MF-105; Rotating speaker (Leslie 147) |
 | 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+; Mu-Tron Bi-Phase |
 
@@ -274,14 +330,10 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
-| Pitch shifter and harmonizer (Eventide H949 and H3000, DigiTech Whammy) | 14, 19, 20, 41 | 3, 39, 42 | none. The transposer moves the whole signal, without a mix or a treadle |
 | Another chorus (Boss CE-1, EHX Small Clone) | 6, 50, 51 |  | Coro (Boss CE-2), Maré (Boss CH-1) |
 | MXR Distortion+ | 6, 37, 52 |  | Brasa with little distortion |
 | Rotating speaker (Leslie 147) | 8, 45, 51 |  | Remoinho or Noventa |
-| Echoplex EP-3, with its preamp | 21, 43 |  | Órbita |
 | Mu-Tron Bi-Phase | 24, 52 |  | Espiral |
-| MXR 117 Flanger and MXR 126 Flanger/Doubler | 32, 43 |  | Turbina (MXR Micro Flanger) |
-| Tube Driver (Chandler, BK Butler) | 20, 21 |  | Grito or Fado |
 | Talk box | 39 | 28 | Miau or Birra |
 | Z.Vex Fuzz Factory | 41 | 42 | Enxame or Careta |
 | Boss DS-2 | 51 |  | Brasa (DS-1) |
@@ -301,13 +353,9 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
-| ADA MP-1 preamp | 19, 27 |  | Orlando JC-120 for clean, Marechal 800-2205 for distortion |
-| Diezel VH4 | 5, 42 |  | Helena 5150-3 or Bom Silva |
-| Mesa/Boogie Quad and Studio preamps | 1, 50 |  | Banco 2C+ |
 | CAE 3+ ("Bradshaw") preamp | 30 | 35 | Solnado 100 |
 | Carvin X-100B | 19 |  | Banco 2C+ |
 | Dumble Dumbleland Special | 49 |  | Feiticeiro 002 |
-| Engl (model not named) | 10 |  | Ervilha 5150 |
 | Fender Dual Showman "red knob", modified | 22 |  | Fenda Dupla with Grito |
 | Fender Dual Showman, 1960s | 13 |  | Fenda Dupla (Twin Reverb) |
 | Fender Super-Sonic 22 | 17 |  | Fenda Luxo with a fuzz |

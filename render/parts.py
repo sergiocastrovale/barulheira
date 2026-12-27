@@ -251,7 +251,16 @@ def round_holes(y, x):
     return best
 
 
-HOLES = {"hex": hex_holes, "diamond": diamond_holes, "round": round_holes}
+def fin_holes(y, x):
+    """Holes like the fin of a shark, in rows that are shifted by half: a round back and a hollow front."""
+    wide, tall = 2.10, 1.22
+    row = np.round(y / tall)
+    y = y - row * tall
+    x = (x - 0.5 * wide * (row % 2) + 0.5 * wide) % wide - 0.5 * wide
+    return np.maximum(np.hypot(0.80 * x + 0.12, y + 0.10) - 0.50, 0.66 - np.hypot(0.80 * x + 0.46, y + 0.44))
+
+
+HOLES = {"hex": hex_holes, "diamond": diamond_holes, "round": round_holes, "fin": fin_holes}
 
 
 def mesh(p, spec, m, fonts):
@@ -870,6 +879,8 @@ def make_switch(m, s, on, fonts):
     if kind == "toggle":
         up = -1 if s.get("flip") else 1
         return [make_toggle(m, x, y, (1 - int(on)) if s.get("positions") == 3 else (up if on else -up), s.get("size", 1.0), m[s["nut"]] if "nut" in s else None)]
+    if kind == "knob":                                  # one that does nothing here
+        return [make_knob(m, s["style"], x, y, s["r"], fonts, s.get("turn", 0.5))]
     if kind == "rotary":
         return [make_silver_knob(m, x, y, s["r"], (0.28, 0.5, 0.72)[int(on)])]
     if kind == "led":

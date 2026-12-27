@@ -233,7 +233,7 @@ public:
 
 private:
     const juce::Rectangle<float> window;            // in the pedal
-    const int digits;
+    const int digits, decimals;
     const juce::Colour colour;
     std::optional<int> number;
 };

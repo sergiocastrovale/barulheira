@@ -277,13 +277,18 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 
 | Preset | For | Amps | Pedals |
 |---|---|---|---|
+| Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | [Banco Quádruplo](amps/banco_quadruplo.md) and [Orlando JC-120](amps/orlando_jc_120.md) | [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | First Chapter | Devon Townsgate, Telepath, 2019 | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Scarlet | Rupert Fripley, Scarlet, 1974 | [Altivo 103](amps/altivo_103.md) | [Birra](pedals/birra.md), [Torto](pedals/torto.md), [Órbita](pedals/orbita.md) |
+| The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | [Ângulo 530](amps/angulo_530.md) |  |
 | Homemade Towns | Plinius, Homemade Towns, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
+| Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Válvula](pedals/valvula.md), [Sósia](pedals/sosia.md) |
+| Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | [Marechal 1959](amps/marechal_1959.md) | [Válvula](pedals/valvula.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |
 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1959](amps/marechal_1959.md) | [Órbita](pedals/orbita.md) |
 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Neblina](pedals/neblina.md) |
 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Bisturi](pedals/bisturi.md) |
+| Grim But Real | Jamie Heathfield, The Dark Record, 1991 | [Banco 2C+](amps/banco_2c.md) and [Ida MP-1](amps/ida_mp1.md) | [Bisturi](pedals/bisturi.md) |
 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | [Marechal Três-em-Um](amps/marechal_tres.md) |  |
 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Birra](pedals/birra.md), [Grito](pedals/grito.md), [Bisturi](pedals/bisturi.md), [Neblina](pedals/neblina.md) |
 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Grito](pedals/grito.md) |
@@ -291,6 +296,8 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Faísca](pedals/faisca.md), [Maré](pedals/mare.md) |
 | Sensible Stare | Frode Thorndal, Zilch, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
 | Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | [Solnado 100](amps/solnado_100.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Grito](pedals/grito.md), [Aperto](pedals/aperto.md), [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
+| Frenzy | Max Bellamo, Exoneration, 2003 | [Gasóleo VH4](amps/gasoleo_vh4.md) |  |
+| Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Ciclone](pedals/ciclone.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |
 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Careta](pedals/careta.md), [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | [Marechal Três-em-Um](amps/marechal_tres.md) | [Beira](pedals/beira.md) |
 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Beira](pedals/beira.md) |

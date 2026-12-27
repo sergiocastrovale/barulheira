@@ -227,6 +227,31 @@ def make_ivory_knob(m, x, y, r, turn=0.5):
     """A tall chicken head of cream plastic with a black line."""
     cream = kit.paint((0.80, 0.745, 0.58), 0.22, 0.0, 0.4, 0.45)
     return turned(make_chicken_knob(m, x, y, r, 0.5, cream, "hole", 2.35, 0.055), "ivory", turn)
+def make_canary_knob(m, x, y, r, turn=0.5):
+    """Black and slim with a few ribs, a wide smooth foot, and a flat yellow cap with a thin black line from its middle to its edge."""
+    root, top, neck = scene.empty("Knob", (x, y, TOP)), 1.62, 0.70 * r
+    black = kit.paint((0.0100, 0.0100, 0.0108), 0.36, 0.0, 0.10, 0.42)
+    yellow = kit.paint((0.86, 0.76, 0.115), 0.38, 0.0, 0.10, 0.30)
+    foot = [(0.985 * r, 0.03), (r, 0.10), (r, 0.30), (0.970 * r, 0.40), (0.900 * r, 0.44), (0.790 * r, 0.46)]
+    walls = [(neck + 0.045 * r, 0.50), (neck, top - 0.12), (neck - 0.02, top - 0.07)]
+
+    def ribs(angle, i):
+        return 1.0 + 0.045 * max(0.0, math.cos(8 * (angle - math.pi / 2))) ** 24 if len(foot) <= i < len(foot) + 2 else 1.0
+
+    disc("Body", foot + walls + [(0.0, top - 0.07)], black, root, shape=ribs, segments=720)
+    disc("Cap", scene.rounded([(0.665 * r, top - 0.10), (0.655 * r, top), (0.0, top)], 0.03), yellow, root, segments=192)
+    block("Line", m["hole"], around(0, 0.325 * r, 0.062 * r, 0.63 * r), top - 0.02, top + 0.005, 0.004, 0.002, root)
+    return turned(root, "canary", turn)
+
+
+def make_onyx_knob(m, x, y, r, turn=0.5):
+    """Turned aluminium, anodised black: a flat face with a sheen like a record, a polished edge, and a thin white line at its rim."""
+    root, still, top = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 1.05
+    side = kit.paint((0.016, 0.016, 0.018), 0.30, 0.35, 0.0, 0.5)
+    disc("Wall", [(0.94 * r, 0.04), (0.985 * r, 0.09), (0.985 * r, top - 0.09), (0.940 * r, top - 0.015), (0.925 * r, top)], side, root, shape=lambda a, i: 1.0 - 0.014 * (0.5 + 0.5 * math.cos(72 * a)) if i in (1, 2) else 1.0, segments=864)
+    disc("Face", [(0.930 * r, top - 0.004), (0.0, top - 0.004)], spun("Onyx", (0.050, 0.051, 0.056), BRIGHT, still, 0.34), root, segments=192)
+    block("Line", m["white"], around(0, 0.690 * r, 0.070 * r, 0.40 * r), top - 0.04, top + 0.003, 0.004, 0.002, root)
+    return turned(root, "onyx", turn)
 
 
 def make_trimmer(m, x, y, r, turn=0.5):
@@ -254,4 +279,4 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
-         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}
+         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}
