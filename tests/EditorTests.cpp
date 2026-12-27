@@ -2715,19 +2715,24 @@ int savePictures (const juce::File& docs)
     barulheira::Plugin plugin (noPresets());
     setScale (plugin, 1.0f);
     auto ok = true;
-    const auto save = [&ok] (juce::Component& c, const juce::File& file)
+    const auto save = [&ok] (juce::Component& c, const juce::File& file, float scale)
     {
         file.getParentDirectory().createDirectory();
         file.deleteFile();
         juce::FileOutputStream stream (file);
-        ok = stream.openedOk() && juce::PNGImageFormat().writeImageToStream (c.createComponentSnapshot (c.getLocalBounds(), true, 1.5f), stream) && ok;
+        ok = stream.openedOk() && juce::PNGImageFormat().writeImageToStream (c.createComponentSnapshot (c.getLocalBounds(), true, scale), stream) && ok;
+    };
+    const auto saveBoth = [&] (PedalView& view, const juce::String& kind, const juce::String& id)
+    {
+        save (view, docs.getChildFile (kind + "/images/" + id + ".png"), 1.5f);
+        save (view, docs.getChildFile ("img/" + id + ".png"), view.artworkScale());
     };
 
     setPedals (plugin, barulheira::Board::everyPedal());
     Editor editor (plugin);
     editor.refresh();
     for (auto* pedal : pedalsOf (editor))
-        save (*pedal, docs.getChildFile ("pedals/images/" + pedal->getPedalID() + ".png"));
+        saveBoth (*pedal, "pedals", pedal->getPedalID());
 
     for (const auto& type : barulheira::ampTypes())
     {
@@ -2737,7 +2742,7 @@ int savePictures (const juce::File& docs)
         auto* amp = other.rig.getAmp (0);
         ok = ok && amp != nullptr;
         if (amp != nullptr)
-            save (*amp, docs.getChildFile ("amps/images/" + type.id + ".png"));
+            saveBoth (*amp, "amps", type.id);
     }
 
     return ok ? 0 : 1;

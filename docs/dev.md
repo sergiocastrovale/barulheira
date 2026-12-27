@@ -63,6 +63,8 @@ scripts/win_build.sh     # build, test, install
 scripts/win_check.sh     # pluginval and REAPER, against the installed plugin
 ```
 
+All scripts and their options are in [scripts.md](scripts.md).
+
 ### Test
 
 `ctest --test-dir build -j 8` measures the plugin: gain and frequency curves, timing, aliasing, clicks, delay, stability, tuner accuracy, presets, saved state, and the circuits against SPICE.
@@ -116,7 +118,7 @@ Every week GitHub also runs some of the tests with sanitizers, which find memory
 3. Add `pedals/<name>/` with a class derived from `Pedal`, and list it in `core/PedalRegistry.cpp`. Copy `pedals/aperto` as a start. The last entry of its `PedalType` is the description for the list behind the +: the `subtitle` of the JSON, or a few words in capitals if the pedal has none. For a clone, describe the schematic with `Netlist` and derive from `CircuitPedal`, which needs little more than that: see `pedals/crista`.
 4. Add `tests/<Name>Tests.cpp`, and the new parameter IDs to `tests/parameter_ids.txt`. `tests/Testing.h` has the checks every pedal must pass.
 5. Write `docs/pedals/<name>.md`: how to use it, the exact model, every value and where it comes from. Add it to the table in `docs/pedals/README.md`, and to the one in the README.
-6. Make the [pictures](pictures.md): `python3 scripts/docs_pictures.py`. The test "Pictures" fails until this is done.
+6. Make the [pictures](pictures.md): `python3 scripts/docs_pictures.py <name>`. The test "Pictures" fails until this is done.
 
 ### Update the docs of gear
 

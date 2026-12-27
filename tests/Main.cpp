@@ -4,7 +4,8 @@
 //     GROUP [RATE]             one group, or one group at one sample rate
 //     --screenshot DIR         save the window at several sizes, with different boards
 //     --board PNG PEDAL...     save the window with these pedals on the board, to look at a new one
-//     --pictures DOCS          save a picture of every pedal and amp alone, in DOCS/pedals/images and DOCS/amps/images
+//     --pictures DOCS          save a picture of every pedal and amp alone, in DOCS/pedals/images and DOCS/amps/images,
+//                              and at the full size of its artwork in DOCS/img
 //     --compare IN OUT [BOARD ID=VALUE...]
 //                              check a DAW render of IN, made with a new instance, or with this board and
 //                              these parameters (see scripts/win_check.sh)

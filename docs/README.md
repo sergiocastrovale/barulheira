@@ -10,6 +10,7 @@
 | [presets.md](presets.md) | Every factory preset, and how to write one | 292 presets in 10 folders |
 | [classic-presets.md](classic-presets.md) | The rigs of 52 famous records that the folder "Classic" copies, and the gear we still miss | In progress |
 | [dev.md](dev.md) | How to build and test, how the code is organised, how to add a pedal, preset, groove, amp or cabinet | |
+| [scripts.md](scripts.md) | What every script does and how to call it | |
 | [pictures.md](pictures.md) | How to make the pictures of pedals and amps again, after each new one | |
 | [neural-dsp.md](neural-dsp.md) | Which hardware the Neural DSP plugins are based on. Research only | December 2026 |
 

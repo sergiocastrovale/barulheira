@@ -4,3 +4,4 @@ __pycache__/
 *.blend
 *.blend1
 .claude/scheduled_tasks.lock
+CLAUDE.local.md

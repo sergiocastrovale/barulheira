@@ -1,11 +1,17 @@
-"""Pictures of the pedals and amps for the documentation. See docs/pictures.md.
+"""Pictures of the pedals and amps for the documentation. See docs/scripts.md.
 
-    python3 scripts/docs_pictures.py [TEST PROGRAM]     makes all of them again
+    python3 scripts/docs_pictures.py                    builds the test program, then makes all pictures again
+    python3 scripts/docs_pictures.py fado               only those of one: its ID, our name or the real model
     python3 scripts/docs_pictures.py --check            only says what is missing
+
+    --build FOLDER      the build folder, "build" if not given. It is set up if it does not exist
+    --program FILE      a test program that is already built. Nothing is built then
 
 The test program draws them as the plugin does. Here they lose their empty border and become WebP,
 which needs a tenth of the space of PNG. Making them needs Pillow, the check does not.
 """
+import argparse
+import os
 import re
 import subprocess
 import sys
@@ -15,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
+FULL = DOCS / "img"            # every pedal and amp at the full size of its artwork
 ROWS = {"pedals": 4, "amps": 5}                                     # of the pictures with all of them
 SIZE = {"pedals": 'height="360"', "amps": 'width="720"'}            # in the file of each
 GREY = (125, 133, 144, 255)     # can be read on white and on black
@@ -50,7 +57,7 @@ def missing_pictures(kind):
     """What this script makes."""
     if f"(docs/all_{kind}.webp)" not in (ROOT / "README.md").read_text(encoding="utf-8"):
         yield f"README.md does not show docs/all_{kind}.webp"
-    for file in [DOCS / f"all_{kind}.webp"] + [DOCS / kind / "images" / (name + ".webp") for name in built(kind)]:
+    for file in [DOCS / f"all_{kind}.webp"] + [DOCS / kind / "images" / (name + ".webp") for name in built(kind)] + [FULL / (name + ".webp") for name in built(kind)]:
         if not file.exists():
             yield f"{file.relative_to(ROOT)} does not exist"
     for name in built(kind):
@@ -69,18 +76,36 @@ def show(kind, name):
         print(f"added the picture to docs/{kind}/{name}.md")
 
 
-def newest_program():
+def find(wanted):
+    """Kind and ID of the one pedal or amp that is meant."""
+    rows = {}
+    for kind in ROWS:
+        for line in (DOCS / kind / "README.md").read_text(encoding="utf-8").splitlines():
+            if row := re.match(r"\| \[(\w+)\.md\]\([^)]*\) \| ([^|]+?) \| ([^|]+?) \|", line):
+                rows[kind, row[1]] = [text.casefold() for text in row.groups()]
+    wanted = wanted.casefold()
+    found = [key for key, row in rows.items() if wanted in row[:2]] or [key for key, row in rows.items() if any(wanted in text for text in row)]
+    if len(found) != 1:
+        sys.exit(f'"{wanted}" fits {", ".join(name for _, name in found) or "no pedal or amp in the tables of docs/pedals/README.md and docs/amps/README.md"}.')
+    return found[0]
+
+
+def build(folder):
+    """The test program, built from the source as it is now."""
+    if not (folder / "CMakeCache.txt").exists():
+        subprocess.run(["cmake", "-S", ROOT, "-B", folder, "-DCMAKE_BUILD_TYPE=Release"], check=True)
+    subprocess.run(["cmake", "--build", folder, "--config", "Release", "--target", "BarulheiraTests", "--parallel", str(os.cpu_count())], check=True)
     found = [file for pattern in ("BarulheiraTests", "BarulheiraTests.exe")
-             for file in ROOT.glob(f"build*/tests/BarulheiraTests_artefacts/**/{pattern}") if file.is_file()]
+             for file in folder.glob(f"tests/BarulheiraTests_artefacts/**/{pattern}") if file.is_file()]
     if not found:
-        sys.exit("No test program in build*/. Build the target BarulheiraTests first, or give its path.")
+        sys.exit(f"No test program in {folder}.")
     return max(found, key=lambda file: file.stat().st_mtime)
 
 
-def convert(png, folder):
+def convert(png, folder, quality=85):
     from PIL import Image
     image = Image.open(png).convert("RGBA")
-    image.crop(image.getbbox()).save(folder / (png.stem + ".webp"), "WEBP", quality=85, method=4)
+    image.crop(image.getbbox()).save(folder / (png.stem + ".webp"), "WEBP", quality=quality, method=4)
 
 
 def rows_of(widths, count):
@@ -125,37 +150,57 @@ def together(kind, count):
     print(f"{len(images)} {kind} in {file}, {sheet.width} x {sheet.height}, {file.stat().st_size // 1024} kB")
 
 
-def make(program):
+def make(program, only=None):
+    """only: kind and ID of a single one. Without it, all are made and pictures of gear that is gone are deleted."""
     print(f"drawn by {program}")
     with tempfile.TemporaryDirectory() as made:
+        made = Path(made)
         subprocess.run([program, "--pictures", made], check=True)
-        drawn = {kind: sorted(Path(made, kind, "images").glob("*.png")) for kind in ROWS}
-        for kind, pictures in drawn.items():
-            if [png.stem for png in pictures] != built(kind):
-                different = sorted({png.stem for png in pictures} ^ set(built(kind)))
-                sys.exit(f"The test program is older or newer than {kind}/: {', '.join(different)}. Build it again. Nothing was changed.")
-        for kind, pictures in drawn.items():
-            folder = DOCS / kind / "images"
+        everything = {name for kind in ROWS for name in built(kind)}
+        drawn = {folder: {png.stem for png in (made / folder).glob("*.png")} for folder in ("pedals/images", "amps/images", "img")}
+        for folder, wanted in (("pedals/images", set(built("pedals"))), ("amps/images", set(built("amps"))), ("img", everything)):
+            if drawn[folder] != wanted:
+                sys.exit(f"The test program is older or newer than the source: {', '.join(sorted(drawn[folder] ^ wanted))}. Build it again. Nothing was changed.")
+
+        chosen = [only] if only else [(kind, name) for kind in ROWS for name in built(kind)]
+        jobs = [(made / kind / "images" / (name + ".png"), DOCS / kind / "images", 85) for kind, name in chosen]
+        jobs += [(made / "img" / (name + ".png"), FULL, 90) for _, name in chosen]
+        for folder in {folder for _, folder, _ in jobs}:
             folder.mkdir(exist_ok=True)
-            with ThreadPoolExecutor() as pool:
-                list(pool.map(lambda png: convert(png, folder), pictures))
-            for old in folder.glob("*.webp"):
-                if old.stem not in built(kind):
-                    old.unlink()
-            for name in built(kind):
-                show(kind, name)
+        with ThreadPoolExecutor() as pool:
+            list(pool.map(lambda job: convert(*job), jobs))
+        if not only:
+            for folder, names in [(DOCS / kind / "images", built(kind)) for kind in ROWS] + [(FULL, everything)]:
+                for old in folder.glob("*.webp"):
+                    if old.stem not in names:
+                        old.unlink()
+        for kind, name in chosen:
+            show(kind, name)
+        for kind in sorted({kind for kind, _ in chosen}):
             together(kind, ROWS[kind])
+        print(f"{len(chosen)} of {len(everything)} pedals and amps drawn again, in full size in {FULL}")
 
 
-if __name__ == "__main__":
-    check_only = sys.argv[1:] == ["--check"]
+def main():
+    parser = argparse.ArgumentParser(description="Makes the pictures of pedals and amps in docs/ again.")
+    parser.add_argument("model", nargs="?", help="only this pedal or amp: its ID, our name or the real model")
+    parser.add_argument("--check", action="store_true", help="only say what is missing")
+    parser.add_argument("--build", type=Path, default=ROOT / "build", metavar="FOLDER", help="build folder, set up if it does not exist")
+    parser.add_argument("--program", type=Path, metavar="FILE", help="a test program that is already built")
+    args = parser.parse_args()
+
     missing = [line for kind in ROWS for line in missing_docs(kind)]
-    if not check_only and not missing:
-        make(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else newest_program())
-    if check_only or not missing:
+    if not args.check and not missing:
+        only = find(args.model) if args.model else None
+        make(args.program.resolve() if args.program else build(args.build.resolve()), only)
+    if args.check or not missing:
         missing += [line for kind in ROWS for line in missing_pictures(kind)]
     for line in missing:
         print("FAIL ", line)
     if missing:
         sys.exit("Write what is missing, then run scripts/docs_pictures.py. See docs/pictures.md.")
     print("Every pedal and amp has its picture.")
+
+
+if __name__ == "__main__":
+    main()

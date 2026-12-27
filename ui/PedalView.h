@@ -21,6 +21,9 @@ public:
 
     const juce::String& getPedalID() const      { return id; }
 
+    /** How much larger than this view its artwork is. Drawn at this scale, no detail is lost. */
+    float artworkScale() const                  { return (float) enclosure.getWidth() / (float) getWidth(); }
+
     /** Updates the lights, and the switches that show more than one parameter. */
     void refresh();
 
