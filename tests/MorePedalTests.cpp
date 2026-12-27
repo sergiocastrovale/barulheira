@@ -5,6 +5,7 @@
 #include "CataventoCircuit.h"
 #include "ConjuntoCircuit.h"
 #include "ImpulsoCircuit.h"
+#include "JoiaCircuit.h"
 #include "LabaredaCircuit.h"
 
 namespace
@@ -12,6 +13,7 @@ namespace
 using barulheira::CataventoCircuit;
 using barulheira::ConjuntoCircuit;
 using barulheira::ImpulsoCircuit;
+using barulheira::JoiaCircuit;
 using barulheira::LabaredaCircuit;
 
 //==============================================================================
@@ -220,6 +222,30 @@ void conjuntoCircuit (double)
     checkNear (quick[2], 13.4, 0.7, "conjunto: sweeps per second of the vibrato at its fastest");
 }
 
+//==============================================================================
+const Subject joia { "joia", { { "pedal", 60.0f } }, { { "pedal", 100.0f } }, { { 440.0, -80.0 }, { 1318.5, -70.0 }, { 2637.0, -60.0 } }, 10.0 };
+
+void joiaChecks (double rate)
+{
+    checksFor (joia, rate);
+    const Listener ears { joia, rate };
+    const auto level = [&] (double hz, float pedal) { return ears.level ({ { "pedal", pedal }, { "source", 3.0f } }, hz, -70.0) + 70.0; };
+
+    // The peak goes from 570 Hz to 3 kHz, further up than that of Birra.
+    ears.between (level (570.0, 0.0f), 15.5, 17.5, "with the heel down 570 Hz gets");
+    ears.between (level (570.0, 0.0f) - level (3000.0, 0.0f), 20.0, 40.0, "with the heel down 3 kHz gets less by");
+    ears.between (level (3000.0, 100.0f), 16.5, 19.0, "with the toe down 3 kHz gets");
+    ears.between (level (3000.0, 100.0f) - level (570.0, 100.0f), 12.0, 40.0, "with the toe down 570 Hz gets less by");
+}
+
+void joiaCircuit (double)
+{
+    using C = JoiaCircuit;
+    using G = C::Source;
+    circuitAgainstSpice<C> ("joia", { { "heel", { 0.0, G::guitar }, -55.0 }, { "middle", { 0.5, G::guitar }, -50.0 }, { "toe", { 1.0, G::volume6 }, -60.0 },
+                                      { "quiet", { 0.3, G::guitar }, -55.0 }, { "loud", { 0.35, G::pedal }, -50.0 } });
+}
+
 }
 
 std::vector<TestGroup> morePedalTests()
@@ -229,5 +255,6 @@ std::vector<TestGroup> morePedalTests()
     return { { "Impulso", rates, impulsoChecks }, { "Impulso circuit", {}, impulsoCircuit }, { "Impulso cost", {}, [] (double) { cost (impulso); } },
              { "Labareda", rates, labaredaChecks }, { "Labareda circuit", {}, labaredaCircuit }, { "Labareda cost", {}, [] (double) { cost (labareda); } },
              { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } },
-             { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } } };
+             { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } },
+             { "Joia", rates, joiaChecks }, { "Joia circuit", {}, joiaCircuit }, { "Joia cost", {}, [] (double) { cost (joia); } } };
 }

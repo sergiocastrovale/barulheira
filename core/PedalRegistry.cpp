@@ -23,6 +23,7 @@
 #include "Ferrugem.h"
 #include "Grito.h"
 #include "Impulso.h"
+#include "Joia.h"
 #include "Labareda.h"
 #include "Mare.h"
 #include "Miau.h"
@@ -49,6 +50,7 @@ std::vector<PedalType> everyPedal()
     return { Aperto::type(),
              Impulso::type(),
              Birra::type(),
+             Joia::type(),
              Catavento::type(),
              Miau::type(),
              Careta::type(),

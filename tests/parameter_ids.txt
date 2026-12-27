@@ -879,6 +879,9 @@ labareda_level
 labareda_tone
 labareda_dist
 labareda_turbo
+joia_on
+joia_pedal
+joia_source
 conjunto_on
 conjunto_effect
 conjunto_vibrato

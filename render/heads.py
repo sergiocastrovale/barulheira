@@ -886,6 +886,7 @@ def build(spec, out, parts, step=1, style=None):
     style: which knob, where a front has more than one kind."""
     import boxes
     import parts as kit
+    import bevelled
     import casting
     import treadle
     import vibe
@@ -895,7 +896,7 @@ def build(spec, out, parts, step=1, style=None):
     if "shape" in spec:
         knobs = boxes.build(spec, m, fonts)
         if "treadle" in spec:
-            pedal = {"plate": vibe.foot_plate, "casting": casting.foot}.get(spec["treadle"].get("kind"), treadle.treadle)(spec, m, fonts)
+            pedal = {"plate": vibe.foot_plate, "casting": casting.foot, "bevelled": bevelled.foot}.get(spec["treadle"].get("kind"), treadle.treadle)(spec, m, fonts)
             treadle.turn(spec, pedal, 0.5)
     elif spec["style"] == "parts":
         knobs = kit.build(spec, m, fonts)
