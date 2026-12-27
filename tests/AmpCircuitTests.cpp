@@ -18,6 +18,7 @@
 #include "amps/frito_be_100/FritoBE100Circuit.h"
 #include "amps/gasoleo_vh4/GasoleoVH4Circuit.h"
 #include "amps/helena_5150_3/Helena5150Circuit.h"
+#include "amps/ida_mp1/IdaMP1Circuit.h"
 #include "amps/laranja_120/Laranja120Circuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
 #include "amps/marechal_tres/MarechalTresCircuit.h"
@@ -348,6 +349,21 @@ void banco2CCircuit (double)
                                         { "crunch", { 0.9, 0.7, 0.3, 0.5, 0.8, 0.5, 0.5, 0.7, smile, false, false, true, true, true, false, true, nullptr }, -31.5 },
                                         { "lead", { 0.7, 0.7, 0.2, 0.4, 0.5, 0.7, 0.5, 0.5, smile, true, false, true, false, false, true, true, nullptr }, -25.5 },
                                         { "full", { 1.0, 0.8, 0.4, 0.6, 1.0, 1.0, 1.0, 0.9, flat, true, true, true, true, true, true, true, nullptr }, -25.5 } }, 1);
+}
+
+void idaMP1Circuit (double)
+{
+    using C = IdaMP1Circuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.6, 0.0, 0.0, 0.0, 0.0, 0.4, false, 0.5, nullptr });
+    restsAt ("IdaMP1", amp.getRest(), { 456.0, 453.0, 440.0 }, 23.4);
+    power<C> ("IdaMP1", [] (Load r) { return C::Controls { 0.2, 0.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.7, true, 0.5, r }; }, 90.0, { 70.0, 135.0 }, 220.0);
+    circuitAgainstSpice<C> ("ida_mp1", { { "clean", { 0.5, 0.3, 0.7, 6.0, 0.0, 4.0, 0.0, 0.5, true, 0.5, nullptr }, -35.0 },
+                                         { "crunch", { 0.5, 0.4, 0.6, 0.0, -8.0, 0.0, 6.0, 0.5, false, 0.5, nullptr }, -30.0 },
+                                         { "lead", { 0.8, 0.7, 0.6, 8.0, -6.0, 4.0, 4.0, 0.5, false, 0.7, nullptr }, -33.0 },
+                                         { "full", { 1.0, 1.0, 1.0, 16.0, 12.0, -10.0, 12.0, 0.8, false, 0.9, nullptr }, -19.0 } }, 1);
+    calmWithEveryCabinet<C> ("IdaMP1", { { 1.0, 1.0, 1.0, 16.0, 12.0, 16.0, 12.0, 1.0, false, 1.0, nullptr }, { 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, true, 0.0, nullptr },
+                                         { 0.5, 0.4, 0.5, 0.0, 0.0, 0.0, 0.0, 0.4, false, 1.0, nullptr }, { 0.5, 0.4, 0.5, 0.0, 0.0, 0.0, 0.0, 0.4, true, 0.5, nullptr } });
 }
 
 void bancoQuadruploCircuit (double)
@@ -892,6 +908,10 @@ const std::vector<AmpTest>& ampsToTest()
                              { "presence", 100.0f }, { "eq80", 100.0f }, { "eq240", 100.0f }, { "eq750", 100.0f }, { "eq2200", 100.0f }, { "eq6600", 100.0f } },
             { { 440.0, -34.5 }, { 1318.5, -32.0 }, { 2637.0, -28.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "lead_drive", 70.0f }, { "lead_master", 50.0f }, { "master", 50.0f } }, { { "lead", 0.0f, {}, -56.0 }, { "bright", 1.0f }, { "treble_shift", 1.0f }, { "bass_shift", 1.0f }, { "deep", 1.0f }, { "lead_bright", 1.0f }, { "equalizer", 0.0f } } },
+        { "IdaMP1", idaMP1Circuit,
+          { "amp1_ida_mp1", {}, { { "od1", 100.0f }, { "od2", 100.0f }, { "master", 100.0f }, { "bass", 100.0f }, { "mid", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "output", 100.0f }, { "power_presence", 100.0f } },
+            { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -42.0 } }, 25.0, 1, -60.0, 11.0 },
+          { { "od1", 60.0f } }, { { "voicing", 1.0f, {}, -70.0 } } },
         { "BancoQuadruplo", bancoQuadruploCircuit,
           { "amp1_banco_quadruplo", {}, { { "volume1", 100.0f }, { "treble1", 100.0f }, { "bass1", 100.0f }, { "middle1", 100.0f }, { "master1", 100.0f }, { "lead_drive1", 100.0f }, { "lead_master1", 100.0f }, { "eq80_1", 100.0f }, { "eq240_1", 100.0f }, { "eq750_1", 100.0f }, { "eq2200_1", 100.0f }, { "eq6600_1", 100.0f }, { "volume2", 100.0f }, { "treble2", 100.0f }, { "bass2", 100.0f }, { "middle2", 100.0f }, { "master2", 100.0f }, { "lead_drive2", 70.0f }, { "lead_master2", 100.0f }, { "eq80_2", 100.0f }, { "eq240_2", 100.0f }, { "eq750_2", 100.0f }, { "eq2200_2", 100.0f }, { "eq6600_2", 100.0f }, { "output", 100.0f }, { "presence", 100.0f }, { "mode", 3.0f } },
             { { 440.0, -44.0 }, { 1318.5, -42.0 }, { 2637.0, -41.0 } }, 30.0, 1, -60.0, 15.0 },
@@ -1026,6 +1046,8 @@ void directions (const AmpTest& t)
         { "Banco2C",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more", "middle", 300, 0, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } }, { "more", "master", 300, 0 },
                         { "more", "lead_drive", 300, 0 }, { "more", "lead_master", 300, 0 }, { "more treble", "presence", 3000, 300 }, { "more at 80 Hz", "eq80", 80, 750, { { "lead", 0.0f } } },
                         { "more at 240 Hz", "eq240", 240, 2200, { { "lead", 0.0f } } }, { "more at 750 Hz", "eq750", 750, 80, { { "lead", 0.0f } } }, { "more at 2200 Hz", "eq2200", 2200, 240, { { "lead", 0.0f } } }, { "more at 6600 Hz", "eq6600", 6600, 240, { { "lead", 0.0f } } } } },
+        { "IdaMP1", { { "more", "od1", 300, 0, { { "voicing", 1.0f } } }, { "more", "od2", 300, 0, { { "voicing", 1.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "mid", 600, 100 },
+                      { "more treble", "treble", 2400, 300 }, { "more treble", "presence", 5000, 300 }, { "more", "output", 300, 0 }, { "more treble", "power_presence", 3000, 300 } } },
         { "BancoQuadruplo", { { "more", "volume1", 300, 0, { { "mode", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "mode", 0.0f } } }, { "more", "middle1", 300, 0, { { "mode", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "mode", 0.0f } } }, { "more", "master1", 300, 0, { { "mode", 0.0f } } },
                         { "more", "lead_drive1", 300, 0, { { "mode", 2.0f } } }, { "more", "lead_master1", 300, 0, { { "mode", 2.0f } } }, { "more at 80 Hz", "eq80_1", 80, 750, { { "mode", 0.0f }, { "equalizer1", 0.0f } } }, { "more at 750 Hz", "eq750_1", 750, 80, { { "mode", 0.0f }, { "equalizer1", 0.0f } } }, { "more at 6600 Hz", "eq6600_1", 6600, 240, { { "mode", 0.0f }, { "equalizer1", 0.0f } } },
                         { "more", "volume2", 300, 0, { { "mode", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "mode", 1.0f } } }, { "more treble", "treble2", 3000, 300, { { "mode", 1.0f } } }, { "more", "master2", 300, 0, { { "mode", 1.0f } } }, { "more", "lead_drive2", 300, 0, { { "mode", 3.0f } } }, { "more", "lead_master2", 300, 0, { { "mode", 3.0f } } },
