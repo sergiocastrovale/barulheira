@@ -281,6 +281,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | The Looking Glass | Jon Petruchio, Roused, 1994 | [Banco 2C+](amps/banco_2c.md) and [Banco Duplo](amps/banco_duplo.md) | [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | First Chapter | Devon Townsgate, Telepath, 2019 | [Banco Duplo](amps/banco_duplo.md) | [Grito](pedals/grito.md), [Saudade](pedals/saudade.md), [Neblina](pedals/neblina.md) |
 | Scarlet | Rupert Fripley, Scarlet, 1974 | [Altivo 103](amps/altivo_103.md) | [Birra](pedals/birra.md), [Torto](pedals/torto.md), [Órbita](pedals/orbita.md) |
+| The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | [Ângulo 530](amps/angulo_530.md) |  |
 | Homemade Towns | Plinius, Homemade Towns, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Válvula](pedals/valvula.md), [Sósia](pedals/sosia.md) |
 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | [Marechal 1959](amps/marechal_1959.md) | [Válvula](pedals/valvula.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |

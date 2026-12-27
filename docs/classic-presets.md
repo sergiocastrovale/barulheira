@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**23 of 52 are built.**
+**24 of 52 are built.**
 
 ## How to read it
 
@@ -25,7 +25,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
 | 8 | Glow On, Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Can be built with substitutes |
 | 9 | Sedated | Stellan Wilton, Dread of an Empty World, 2007 | Community | Waits for gear |
-| 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Can be built with substitutes |
+| 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Built |
 | 11 | Gym Class | Tobin Abbasi, The Thrill of Movement, 2014 | Artist | Waits for gear |
 | 12 | Homemade Towns | Plinius, Homemade Towns, 2016 | Community | Built |
 | 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Can be built with substitutes |
@@ -106,6 +106,15 @@ Rupert Fripley, Scarlet, 1974. Proof: Artist.
 - **In the preset:** [Torto](pedals/torto.md), [Altivo 103](amps/altivo_103.md) with both channels joined, [4x12 Fane F70](cabs/f70_4x12.md), a short echo from [Órbita](pedals/orbita.md). [Birra](pedals/birra.md) is in the row, switched off and parked in the middle.
 - **Settings:** Ours. The knobs of the amp are near those of the list.
 - **What differs:** The fuzz on the record has no name in any source. Órbita stands for a Watkins Copicat.
+
+### 10. The Curtain Drops
+
+Mikkel Oakfield, Darkwater Gardens, 2001. Proof: Artist.
+
+- **On the record:** PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds.
+- **In the preset:** [Ângulo 530](amps/angulo_530.md) on High Lead, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones, the doubler for the two rhythm guitars.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of a new Engl amp of the studio and does not name the model. The E530 is our choice, because its drawing is complete. A 5150 may have been used too. The clean guitars of the record came from a Fender Twin and are not part of this preset. The second microphone stood at an angle, ours sits further out instead.
 
 ### 12. Homemade Towns
 
@@ -289,7 +298,6 @@ What was on the record. Microphones only where somebody names them.
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Another chorus (Boss CE-1, EHX Small Clone); MXR Distortion+; Marshall 4140 Club and Country; 2x12 McKenzie |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Colorsound Power Boost; Rotating speaker (Leslie 147) |
 | 9 | Sedated | Much Line 6 POD and plugins, with some analog gear. A Bad Cat on the stage. |  | Nothing for sure. Perhaps: Bad Cat Lynx or BC-50 |
-| 10 | The Curtain Drops | PRS → a new Engl that belonged to the studio. A Peavey 5150 may have been there too. Fender Twin for clean sounds. | Two SM57 side by side, one straight on the speaker, one at about 55° (habit of the producer) | Engl (model not named) |
 | 11 | Gym Class | Guitar → Fractal Axe-Fx II with a tone match of a Port City Pearl 100 W head and a Port City OS Wave 2x12, on every sound. |  | Port City Pearl; 2x12 Port City OS Wave |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). Perhaps: 1x15 Altec and 2x15 JBL |
 | 14 | Iron Exhaustion | Charvel → harmonizer (title track) → Hartley Thompson and Jim Kelly amps, Fender for clean → Yamaha 4x12. Yamaha E-1010 and ADA delays. | Neumann U87, halfway between centre and edge, 30 cm away | Hartley Thompson (transistors); Jim Kelly; 4x12 Yamaha |
@@ -348,7 +356,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 | CAE 3+ ("Bradshaw") preamp | 30 | 35 | Solnado 100 |
 | Carvin X-100B | 19 |  | Banco 2C+ |
 | Dumble Dumbleland Special | 49 |  | Feiticeiro 002 |
-| Engl (model not named) | 10 |  | Ervilha 5150 |
 | Fender Dual Showman "red knob", modified | 22 |  | Fenda Dupla with Grito |
 | Fender Dual Showman, 1960s | 13 |  | Fenda Dupla (Twin Reverb) |
 | Fender Super-Sonic 22 | 17 |  | Fenda Luxo with a fuzz |
