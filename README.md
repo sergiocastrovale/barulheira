@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[38 pedals](#pedals), [27 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[38 pedals](#pedals), [28 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[289 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -130,6 +130,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 (1996) | Thick, singing high gain, and a channel for crunch and clean |
 | **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150, the first one (1992) | Dense, percussive metal rhythm |
 | **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III, 100 watts (2007) | Three complete channels, from clean to very high gain |
+| **[Gasóleo VH4](docs/amps/gasoleo_vh4.md)** | Diezel VH4, 100 watts | Four complete channels. Dense, even high gain for low tunings, and a clean one |
 | **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ (1984) | Fluid leads and tight metal, with a five-band equalizer |
 | **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier, two channels (1993) | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
 | **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star, 100 watts (2004) | Big American clean, a warm drive channel, spring reverb |

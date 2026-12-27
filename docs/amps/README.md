@@ -23,6 +23,7 @@ One file per amp that is built:
 | [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100 as of 1996, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Good for the voltages: on the annotated drawing, and owners measured the same. Medium for the transformer |
 | [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, the first version from 1992 on, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
 | [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, the first version of 2007, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
+| [gasoleo_vh4.md](gasoleo_vh4.md) | Gasóleo VH4 | Diezel VH4, year unknown, 100 W, four channels | Fair for the circuit: traced by a builder and corrected later, and the maker says that the values changed over the years. Good for the voltages. Medium for the transformer |
 | [banco_2c.md](banco_2c.md) | Banco 2C+ | Mesa/Boogie Mark IIC+ of 1984, 100 W, with equalizer, without reverb | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
 | [banco_duplo.md](banco_duplo.md) | Banco Duplo | Mesa/Boogie Dual Rectifier Solo Head, two channels, 1993 | Very good for the circuit: the maker's drawing of May 1993 with its voltages, checked against the maker's papers of two later amps. The value of the Gain pots is disputed. The Spongy switch is left out, because nobody published its voltage |
 | [banco_estrelado.md](banco_estrelado.md) | Banco Estrelado | Mesa/Boogie Lone Star, the first version of 2004, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
@@ -84,7 +85,7 @@ The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Fenda Pr�
 
 ### Channels that rest
 
-Where channels have tubes of their own (Marechal 800-2205, Sem Igual 30, Helena 5150-3), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Solnado 100, Banco 2C+ and Ervilha 5150 always calculate all their tubes, because there the channels share tubes or hear each other.
+Where channels have tubes of their own (Marechal 800-2205, Sem Igual 30, Helena 5150-3, Gasóleo VH4), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Solnado 100, Banco 2C+ and Ervilha 5150 always calculate all their tubes, because there the channels share tubes or hear each other.
 
 ### High gain and the inside rate
 

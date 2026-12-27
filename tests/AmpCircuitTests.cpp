@@ -16,6 +16,7 @@
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
 #include "amps/frito_be_100/FritoBE100Circuit.h"
+#include "amps/gasoleo_vh4/GasoleoVH4Circuit.h"
 #include "amps/helena_5150_3/Helena5150Circuit.h"
 #include "amps/laranja_120/Laranja120Circuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
@@ -318,6 +319,21 @@ void helena5150Circuit (double)
                                         { "crunch", { { half, C::Channel { 0.7, 0.4, 0.7, 0.6, 0.8, 0.8 }, half }, 1, nullptr }, -32.5 },
                                         { "lead", { { half, half, C::Channel { 0.5, 0.5, 0.5, 0.5, 0.4, 0.5 } }, 2, nullptr }, -21.5 },
                                         { "full", { { half, half, C::Channel { 1.0, 0.6, 0.8, 0.7, 1.0, 0.9 } }, 2, nullptr }, -17.0 } }, 1);
+}
+
+void gasoleoVH4Circuit (double)
+{
+    using C = GasoleoVH4Circuit;
+    static constexpr C::Channel half { 0.5, 0.5, 0.5, 0.5, 0.5 };
+    C amp;
+    amp.prepare (C::wantedRate, { { half, half, half, half }, {}, 0, 0.5, 0.5, 0.5, nullptr });
+    restsAt ("GasoleoVH4", amp.getRest(), { 463.0, 460.0, 380.0, 367.0 }, 29.0);
+    power<C> ("GasoleoVH4", [] (Load r) { return C::Controls { { C::Channel { 0.4, 0.5, 0.5, 0.5, 0.5 }, half, half, half }, {}, 0, 1.0, 0.5, 0.5, r }; }, 100.0, { 85.0, 150.0 }, 230.0);
+    circuitAgainstSpice<C> ("gasoleo_vh4", { { "one", { { C::Channel { 0.6, 0.5, 0.6, 0.5, 0.5 }, half, half, half }, { true, false }, 0, 0.6, 0.5, 0.5, nullptr }, -31.3 },
+                                        { "two", { { half, C::Channel { 0.6, 0.6, 0.5, 0.6, 0.4 }, half, half }, {}, 1, 0.5, 0.7, 0.5, nullptr }, -27.4 },
+                                        { "three", { { half, half, half, half }, {}, 2, 0.5, 0.5, 0.8, nullptr }, -27.8 },
+                                        { "four", { { half, half, half, C::Channel { 0.5, 0.5, 0.5, 0.7, 0.5 } }, {}, 3, 0.4, 0.5, 0.5, nullptr }, -16.2 },
+                                        { "full", { { half, half, C::Channel { 1.0, 1.0, 0.7, 0.8, 0.6 }, half }, {}, 2, 1.0, 0.9, 0.7, nullptr }, -19.2 } }, 1);
 }
 
 void banco2CCircuit (double)
@@ -867,6 +883,10 @@ const std::vector<AmpTest>& ampsToTest()
                              { "middle3", 100.0f }, { "high3", 100.0f }, { "volume3", 100.0f }, { "presence3", 100.0f }, { "channel", 2.0f } },
             { { 440.0, -39.5 }, { 1318.5, -32.5 }, { 2637.0, -30.5 } }, 25.0, 1, -60.0, 11.0 },
           { { "channel", 2.0f }, { "gain3", 60.0f }, { "volume3", 40.0f } }, { { "channel", 0.0f, {}, -55.0 }, { "channel", 2.0f } } },
+        { "GasoleoVH4", gasoleoVH4Circuit,
+          { "amp1_gasoleo_vh4", {}, { { "gain1", 100.0f }, { "volume1", 100.0f }, { "treble1", 100.0f }, { "middle1", 100.0f }, { "bass1", 100.0f }, { "gain2", 100.0f }, { "volume2", 100.0f }, { "treble2", 100.0f }, { "middle2", 100.0f }, { "bass2", 100.0f }, { "gain3", 100.0f }, { "volume3", 100.0f }, { "treble3", 100.0f }, { "middle3", 100.0f }, { "bass3", 100.0f }, { "gain4", 100.0f }, { "volume4", 100.0f }, { "treble4", 100.0f }, { "middle4", 100.0f }, { "bass4", 100.0f }, { "master", 100.0f }, { "presence", 100.0f }, { "deep", 100.0f }, { "channel", 3.0f } },
+            { { 440.0, -34.5 }, { 1318.5, -28.0 }, { 2637.0, -25.5 } }, 25.0, 1, -60.0, 11.0 },
+          { { "channel", 3.0f }, { "gain4", 60.0f }, { "volume4", 40.0f } }, { { "channel", 0.0f, {}, -44.0 }, { "channel", 1.0f, {}, -44.0 }, { "channel", 3.0f, {}, -44.0 }, { "bright1", 1.0f, { { "channel", 0.0f } } }, { "bright2", 1.0f, { { "channel", 1.0f } } } } },
         { "Banco2C", banco2CCircuit,
           { "amp1_banco_2c", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "master", 100.0f }, { "lead_drive", 70.0f }, { "lead_master", 100.0f },
                              { "presence", 100.0f }, { "eq80", 100.0f }, { "eq240", 100.0f }, { "eq750", 100.0f }, { "eq2200", 100.0f }, { "eq6600", 100.0f } },
@@ -995,6 +1015,14 @@ void directions (const AmpTest& t)
                         { "more", "volume3", 300, 0, { { "channel", 2.0f } } }, { "more bass", "low3", 100, 700, { { "channel", 2.0f } } },
                         { "more middle", "middle3", 700, 100, { { "channel", 2.0f } } }, { "more treble", "high3", 3000, 300, { { "channel", 2.0f } } },
                         { "more treble", "presence3", 3000, 300, { { "channel", 2.0f } } } } },
+        { "GasoleoVH4",    { { "more", "gain1", 300, 0, { { "channel", 0.0f } } }, { "more", "volume1", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "channel", 0.0f } } },
+                        { "more middle", "middle1", 700, 100, { { "channel", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "channel", 0.0f } } }, { "more", "gain2", 300, 0, { { "channel", 1.0f } } },
+                        { "more", "volume2", 300, 0, { { "channel", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "channel", 1.0f } } }, { "more middle", "middle2", 700, 100, { { "channel", 1.0f } } },
+                        { "more treble", "treble2", 3000, 300, { { "channel", 1.0f } } }, { "more", "gain3", 300, 0, { { "channel", 2.0f } } }, { "more", "volume3", 300, 0, { { "channel", 2.0f } } },
+                        { "more bass", "bass3", 100, 700, { { "channel", 2.0f } } }, { "more middle", "middle3", 700, 100, { { "channel", 2.0f } } }, { "more treble", "treble3", 3000, 300, { { "channel", 2.0f } } },
+                        { "more", "gain4", 300, 0, { { "channel", 3.0f } } }, { "more", "volume4", 300, 0, { { "channel", 3.0f } } }, { "more bass", "bass4", 100, 700, { { "channel", 3.0f } } },
+                        { "more middle", "middle4", 700, 100, { { "channel", 3.0f } } }, { "more treble", "treble4", 3000, 300, { { "channel", 3.0f } } }, { "more", "master", 300, 0 },
+                        { "more treble", "presence", 3000, 300 }, { "more bass", "deep", 100, 700 } } },
         { "Banco2C",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more", "middle", 300, 0, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } }, { "more", "master", 300, 0 },
                         { "more", "lead_drive", 300, 0 }, { "more", "lead_master", 300, 0 }, { "more treble", "presence", 3000, 300 }, { "more at 80 Hz", "eq80", 80, 750, { { "lead", 0.0f } } },
                         { "more at 240 Hz", "eq240", 240, 2200, { { "lead", 0.0f } } }, { "more at 750 Hz", "eq750", 750, 80, { { "lead", 0.0f } } }, { "more at 2200 Hz", "eq2200", 2200, 240, { { "lead", 0.0f } } }, { "more at 6600 Hz", "eq6600", 6600, 240, { { "lead", 0.0f } } } } },
