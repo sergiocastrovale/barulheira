@@ -294,6 +294,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Faísca](pedals/faisca.md), [Maré](pedals/mare.md) |
 | Sensible Stare | Frode Thorndal, Zilch, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
 | Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | [Solnado 100](amps/solnado_100.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Grito](pedals/grito.md), [Aperto](pedals/aperto.md), [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
+| Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Ciclone](pedals/ciclone.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |
 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Careta](pedals/careta.md), [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | [Marechal Três-em-Um](amps/marechal_tres.md) | [Beira](pedals/beira.md) |
 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Beira](pedals/beira.md) |

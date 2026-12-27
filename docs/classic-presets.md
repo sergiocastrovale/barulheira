@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**20 of 52 are built.**
+**21 of 52 are built.**
 
 ## How to read it
 
@@ -58,7 +58,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 40 | Hang On to Hope | Ritchie Sambuca, Hang On to Hope, 1992 | None | Built |
 | 41 | Switch On Honey | Max Bellamo, Source of Balance, 2001 | Press | Waits for gear |
 | 42 | Frenzy | Max Bellamo, Exoneration, 2003 | Engineer | Waits for gear |
-| 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Can be built now |
+| 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Built |
 | 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built with substitutes |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Built |
@@ -224,6 +224,15 @@ Ritchie Sambuca, Hang On to Hope, 1992. Proof: None.
 - **Settings:** Ours. The delay time is from the list.
 - **What differs:** No source confirms any of this gear. It is the rig of the list, with another digital delay than its Boss DD-2.
 
+### 43. Not Speaking of Romance
+
+Eddy van Dalen, Van Dalen, 1978. Proof: Press.
+
+- **On the record:** Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M.
+- **In the preset:** [Noventa](pedals/noventa.md), [Ciclone](pedals/ciclone.md), [Vaivém](pedals/vaivem.md) with a short, soft echo, [Marechal 1959](amps/marechal_1959.md) with every knob at 10, [4x12 Greenback](cabs/g12m_4x12.md) with a bright and a dark dynamic microphone, a plate from [Neblina](pedals/neblina.md). Ciclone is switched off: step on it for single phrases.
+- **Settings:** Amp, phaser and flanger as published: everything at 10, Speed 3, then Manual 4, Width 4, Speed 4 and Regen 10. Those of the pedals belong to a song of 1980, the closest ones there are. The 110 ms of the echo are from the list. The rest is ours.
+- **What differs:** The amp ran at 90 V instead of 120 V, which makes it softer and less loud. Ours has the full voltage. The guitar was tuned down by a semitone: Transpose at -1.
+
 ### 44. Out Along the Lighthouse
 
 Jimmy Hendry, Electric Fairyland, 1968. Proof: Engineer.
@@ -282,7 +291,6 @@ What was on the record. Microphones only where somebody names them.
 | 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box |
 | 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Marshall JCM2000 DSL100 |
 | 42 | Frenzy | Guitar, a 1962 Gibson SG on this song → Diezel VH4 → Soldano cabinet. Also a custom Marshall. |  | Diezel VH4. Perhaps: Z.Vex Fuzz Factory |
-| 43 | Not Speaking of Romance | Guitar → Phase 90 → MXR Flanger → Echoplex EP-3 → 1968 Marshall 1959 at 90 V → 4x12 G12M. | Two SM57, one bright, one dark (Community) | Nothing for sure |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Second 1176 in series, straight into the desk; Supro Coronado, modified; Rotating speaker (Leslie 147) |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Schaffer-Vega wireless (boost and compander) |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL; Dumble Dumbleland Special; 4x12 Electro-Voice; Roland Dimension D |
