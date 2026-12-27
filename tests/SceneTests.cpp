@@ -343,6 +343,7 @@ void echoes (double rate)
         { "saudade", { { "blend", 60.0f }, { "delay", 50.0f }, { "feedback", 45.0f } }, 12.0 },
         { "orbita",  { { "instrument", 30.0f }, { "level", 1.0f }, { "mode", 7.0f }, { "echo", 80.0f }, { "intensity", 35.0f }, { "reverb", 60.0f } }, 18.0 },
         { "beira",   { { "delay", 30.0f }, { "balance", 60.0f }, { "feedback", 35.0f } }, 18.0 },
+        { "lembranca", { { "delay", 45.0f }, { "feedback", 40.0f } }, 18.0 },
         { "nuvens",  { { "mode", 2.0f }, { "position", 30.0f }, { "blend", 70.0f }, { "feedback", 30.0f } }, 18.0 },
         { "neblina", { { "mix", 70.0f }, { "decay", 45.0f } }, 12.0 },
         { "feitio",  { { "mix", 60.0f }, { "wet_mode", 1.0f }, { "time", 40.0f } }, 18.0 } };
@@ -359,6 +360,7 @@ void echoes (double rate)
     for (const auto& [pedal, settings, before] : std::vector<std::tuple<juce::String, Settings, Settings>> {
              { "saudade", { { "blend", 60.0f }, { "delay", 40.0f }, { "feedback", 100.0f } }, {} }, { "orbita", { { "echo", 80.0f }, { "intensity", 100.0f } }, {} },
              { "beira", { { "delay", 30.0f }, { "balance", 60.0f }, { "feedback", 100.0f } }, {} }, { "beira", { { "delay", 30.0f }, { "balance", 60.0f } }, { { "hold", 1.0f } } },
+             { "lembranca", { { "delay", 45.0f }, { "feedback", 100.0f } }, {} }, { "lembranca", { { "delay", 45.0f } }, { { "type", 9.0f } } },
              { "nuvens", { { "position", 10.0f }, { "density", 90.0f }, { "blend", 80.0f } }, { { "freeze", 1.0f } } },
              { "feitio", { { "mix", 60.0f }, { "wet_mode", 1.0f }, { "time", 20.0f } }, { { "freeze", 1.0f } } },
              { "feitio", { { "mix", 60.0f }, { "wet_on", 0.0f } }, { { "loop_on", 1.0f } } } })

@@ -900,3 +900,10 @@ estopa_presence
 estopa_bass
 estopa_treble
 estopa_input
+lembranca_on
+lembranca_delay
+lembranca_feedback
+lembranca_level
+lembranca_type
+lembranca_notes
+lembranca_sync

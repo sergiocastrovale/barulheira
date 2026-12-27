@@ -393,7 +393,8 @@ void cost (double)
         reportCost (start, "board that nobody hears because of the " + juce::String (hidden), 1.5);
     }
 
-    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f } }, 0.4);
+    // About a hundredth of a percent for each pedal, because every one looks whether it is still off.
+    processingCost ({}, "pedals off", { { "mono", 0.0f }, { "aperto_on", 0.0f }, { "amp1_on", 0.0f } }, 0.012 * (double) barulheira::pedalTypes().size());
 }
 }
 

@@ -26,6 +26,7 @@
 #include "Impulso.h"
 #include "Joia.h"
 #include "Labareda.h"
+#include "Lembranca.h"
 #include "Mare.h"
 #include "Miau.h"
 #include "Microbio.h"
@@ -85,6 +86,7 @@ std::vector<PedalType> everyPedal()
              Saudade::type(),
              Orbita::type(),
              Beira::type(),
+             Lembranca::type(),
              Nuvens::type(),
              Neblina::type(),
              Feitio::type() };

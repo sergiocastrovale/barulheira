@@ -7,6 +7,7 @@
 #include "ImpulsoCircuit.h"
 #include "EstopaCircuit.h"
 #include "JoiaCircuit.h"
+#include "LembrancaCircuit.h"
 #include "LabaredaCircuit.h"
 
 namespace
@@ -16,6 +17,7 @@ using barulheira::ConjuntoCircuit;
 using barulheira::ImpulsoCircuit;
 using barulheira::EstopaCircuit;
 using barulheira::JoiaCircuit;
+using barulheira::LembrancaCircuit;
 using barulheira::LabaredaCircuit;
 
 //==============================================================================
@@ -291,6 +293,124 @@ void estopaCircuit (double)
     }
 }
 
+//==============================================================================
+const Subject lembranca { "lembranca", { { "delay", 20.0f }, { "feedback", 20.0f } }, { { "delay", 20.0f }, { "feedback", 80.0f }, { "level", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
+
+void lembrancaChecks (double rate)
+{
+    checksFor (lembranca, rate);
+
+    // Every type, with all it can add up to.
+    for (int type = 0; type < 10; ++type)
+        silence ("lembranca", rate, with (lembranca.typical, { { "type", (float) type }, { "feedback", 0.0f }, { "notes", 2.0f } }));
+    robustness ("lembranca", rate, with (lembranca.loudest, { { "type", 6.0f }, { "feedback", 100.0f }, { "notes", 2.0f } }));
+    robustness ("lembranca", rate, with (lembranca.loudest, { { "type", 8.0f }, { "feedback", 100.0f } }));
+}
+
+/** What comes back of a burst of 5 ms: the loudest of each side within 12 ms before and after a time. */
+struct Echoes
+{
+    using C = LembrancaCircuit;
+    static constexpr double rate = 48000.0;
+
+    Echoes (C::Controls c, double hz = 1000.0, double noiseUntil = 0.0)
+    {
+        C unit;
+        unit.prepare (rate, c);
+        for (int i = 0; i < (int) (2.5 * rate); ++i)
+        {
+            const auto t = i / rate;
+            const auto burst = t < 0.005 ? 0.5 * std::sin (juce::MathConstants<double>::twoPi * hz * t) : 0.0, playing = t > 0.02 && t < noiseUntil ? 0.3 * std::sin (500.0 * t) : 0.0;
+            std::array<double, 2> out;
+            unit.process (barulheira::dsp::circuit::Pair (burst + playing)).store (out.data());
+            for (size_t s = 0; s < 2; ++s)
+                sides[s].push_back (out[s] - burst - playing);
+        }
+    }
+
+    double at (double seconds, size_t side = 0) const
+    {
+        auto loudest = 0.0;
+        for (auto i = juce::jmax (0, (int) ((seconds - 0.007) * rate)); i < (int) ((seconds + 0.012) * rate); ++i)
+            loudest = juce::jmax (loudest, std::abs (sides[side][(size_t) i]));
+        return loudest / 0.5;
+    }
+
+    std::array<std::vector<double>, 2> sides;
+};
+
+void lembrancaCircuit (double)
+{
+    using C = LembrancaCircuit;
+    const auto near = [] (double value, double wanted, double within, const juce::String& what)
+    {
+        std::cout << "lembranca " << what << ": " << value << std::endl;
+        check (std::abs (value - wanted) <= within, "lembranca " + what + ": " + juce::String (value, 3));
+    };
+    const auto half = std::sqrt (0.5);          // knob for echoes as loud as the guitar
+    const C::Controls plain { 0.4, 0.5, half, C::digital, C::quarter, false };
+    const auto of = [&] (int type, int notes = C::quarter) { auto c = plain; c.type = type; c.notes = notes; return c; };
+
+    const Echoes digital (plain);
+    near (digital.at (0.4), 1.0, 0.01, "2290, first echo");
+    near (digital.at (0.8), 0.51, 0.01, "2290, second echo");
+    near (digital.at (0.3), 0.0, 1.0e-6, "2290, nothing before");
+    near (Echoes (plain, 10000.0).at (0.8), 0.51, 0.02, "2290, second echo at 10 kHz");
+
+    const Echoes dotted (of (C::digital, C::dottedEighth)), both (of (C::digital, C::both));
+    near (dotted.at (0.3), 1.0, 0.01, "dotted eighth");
+    near (dotted.at (0.4), 0.0, 1.0e-6, "dotted eighth, no quarter");
+    near (both.at (0.3), 1.0, 0.01, "both, dotted eighth");
+    near (both.at (0.4), 1.0, 0.01, "both, quarter");
+
+    const Echoes pong (of (C::pingPong));
+    near (pong.at (0.4, 0), 1.0, 0.01, "ping-pong, first on the left");
+    near (pong.at (0.4, 1), 0.0, 1.0e-6, "ping-pong, first not on the right");
+    near (pong.at (0.8, 1), 0.51, 0.01, "ping-pong, second on the right");
+    near (pong.at (0.8, 0), 0.0, 1.0e-6, "ping-pong, second not on the left");
+    auto oneCable = of (C::pingPong);
+    oneCable.mono = true;
+    near (Echoes (oneCable).at (0.8, 0), 0.51, 0.01, "ping-pong in mono, second");
+
+    // Each of these gets darker, every time again.
+    for (const auto& [type, name] : { std::pair { C::analog, "analog" }, { C::tape, "tape" }, { C::slap, "slap" }, { C::lofi, "lo-fi" } })
+    {
+        const Echoes low (of (type), 500.0), high (of (type), 5000.0);
+        near (high.at (0.4) / low.at (0.4), type == C::slap ? 0.84 : type == C::tape ? 0.75 : 0.52, 0.07, juce::String (name) + ", treble left in the first echo");
+        check (high.at (0.8) / low.at (0.8) < high.at (0.4) / low.at (0.4), juce::String (name) + ": the second echo is darker");
+    }
+
+    // While something plays, the echoes of Dynamic stay back.
+    const auto still = Echoes (of (C::dynamic)).at (0.4), busy = Echoes (of (C::dynamic), 1000.0, 0.39).at (0.41);
+    near (still, 0.9, 0.12, "dynamic, echo in silence");
+    check (busy < 0.45, "lembranca dynamic: echoes stay back while you play, " + juce::String (busy, 3));
+
+    // A note at 0.1 of a piece of 0.4 s comes back at 0.7: its end, minus 0.1, in the next piece.
+    const Echoes backwards ([&] { auto c = of (C::reverse); c.feedback = 0.0; return c; }());
+    near (backwards.at (0.795), 1.0, 0.1, "reverse, the start of a piece comes last");
+
+    // The loop goes round unchanged, whatever Feedback says.
+    C looper;
+    auto c = plain;
+    c.feedback = 0.0;
+    looper.prepare (48000.0, c);
+    std::vector<double> rounds;
+    for (int i = 0; i < 48000 * 3; ++i)
+    {
+        if (i == 19200)
+        {
+            c.type = C::loop;
+            looper.setControls (c);
+        }
+        const auto in = i < 19200 ? 0.3 * std::sin (0.05 * i) * (1.0 + std::sin (0.0003 * i)) : 0.0;
+        rounds.push_back (looper.process (barulheira::dsp::circuit::Pair (in)).largest());
+    }
+    auto worst = 0.0;
+    for (size_t i = 19200 + 2000; i < 19200 + 18000; ++i)
+        worst = juce::jmax (worst, std::abs (rounds[i + 5 * 19200] - rounds[i + 19200]));
+    near (worst, 0.0, 1.0e-4, "loop, difference after four rounds");
+}
+
 }
 
 std::vector<TestGroup> morePedalTests()
@@ -302,5 +422,6 @@ std::vector<TestGroup> morePedalTests()
              { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } },
              { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } },
              { "Joia", rates, joiaChecks }, { "Joia circuit", {}, joiaCircuit }, { "Joia cost", {}, [] (double) { cost (joia); } },
-             { "Estopa", rates, estopaChecks }, { "Estopa circuit", {}, estopaCircuit }, { "Estopa cost", {}, [] (double) { cost (estopa); } } };
+             { "Estopa", rates, estopaChecks }, { "Estopa circuit", {}, estopaCircuit }, { "Estopa cost", {}, [] (double) { cost (estopa); } },
+             { "Lembranca", rates, lembrancaChecks }, { "Lembranca circuit", {}, lembrancaCircuit }, { "Lembranca cost", {}, [] (double) { cost (lembranca); } } };
 }
