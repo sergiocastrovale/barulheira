@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**24 of 52 are built.**
+**25 of 52 are built.**
 
 ## How to read it
 
@@ -45,7 +45,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Built |
 | 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Built |
 | 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer, Press | Built |
-| 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Can be built with substitutes |
+| 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Built |
 | 31 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | None for the amps | Built |
 | 32 | Strut | Dollarbag Daryl, Crude Show of Force, 1992 | Press | Waits for gear |
 | 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Waits for gear |
@@ -197,6 +197,15 @@ Kurt Hamnett, Lord of Marionettes, 1986. Proof: Engineer, Press.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** Like the rhythm sound: another parametric equalizer in another place, and another power amp.
 
+### 30. Dustman Solo
+
+Kurt Hamnett, The Dark Record, 1991. Proof: Artist.
+
+- **On the record:** Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk.
+- **In the preset:** [Birra](pedals/birra.md) left half open → [Medida 3+](amps/medida_3.md) for lows and middle, beside it a quiet [Marechal 1959](amps/marechal_1959.md) for the highs, each into [4x12 V30](cabs/v30_4x12.md), a little [Neblina](pedals/neblina.md).
+- **Settings:** Ours. The source names the gear and what each amp was for, but no settings.
+- **What differs:** The Medida 3+ follows a drawing of a later version of the preamp, by a hobbyist, which nobody has confirmed. The model of the Marshalls is not known, the 1959 is our choice. The wah has to be moved by hand or MIDI, in the preset it stands still. The EQ of the desk is unknown and left out.
+
 ### 31. Fallen Utopia
 
 Nico Loureto, Fallen Utopia, 2016. Proof: None for the amps.
@@ -308,10 +317,9 @@ What was on the record. Microphones only where somebody names them.
 | 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Marshall JCM900; Carvin X-100B |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
-| 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
 | 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
-| 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps; CAE 3+ ("Bradshaw") preamp |
+| 35 | Overture of Ruin | Jackson King V → Bogner Triple Giant or Fish preamp, or CAE 3+SE → VHT power amp → 4x12 V30. |  | Nothing for sure. Perhaps: Bogner Fish and Triple Giant preamps |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H |
 | 39 | Living on a Wish | Talk box. Two guitar sounds and an acoustic guitar. On the record before, a 50 W Marshall with a yellow Boss overdrive. |  | Talk box |
 | 41 | Switch On Honey | Manson guitar with Fuzz Factory → Whammy → DL4 → two Marshall DSL100 → Marshall 4x12. |  | Z.Vex Fuzz Factory; Marshall JCM2000 DSL100 |
@@ -353,7 +361,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
-| CAE 3+ ("Bradshaw") preamp | 30 | 35 | Solnado 100 |
 | Carvin X-100B | 19 |  | Banco 2C+ |
 | Dumble Dumbleland Special | 49 |  | Feiticeiro 002 |
 | Fender Dual Showman "red knob", modified | 22 |  | Fenda Dupla with Grito |
