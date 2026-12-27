@@ -1,3 +1,8 @@
+// The module rounds after every multiplication. Clang would join it with the addition behind it on processors like Apple Silicon.
+#if defined(__clang__)
+ #pragma STDC FP_CONTRACT OFF
+#endif
+
 #include "firmware/Program.h"
 
 #include "NuvensModule.h"

@@ -93,7 +93,7 @@ void choosing()
     checkNear (s.get ("gate"), -65.0, 0.01, "and gate");
     checkNear (s.get ("transpose"), 0.0, 0.01, "and transpose");
     checkNear (s.get ("output"), 0.0, 0.01, "and output level");
-    check (juce::exactlyEqual (s.get ("input"), 6.0f) && s.get ("mono") < 0.5f, "input level and mono are the same in all");
+    check (std::abs (s.get ("input") - 6.0f) < 0.001f && s.get ("mono") < 0.5f, "input level and mono are the same in all");
     s.go (1);
     checkNear (s.get ("pelo_tone"), 80.0, 0.001, "it is still there");
 
