@@ -112,9 +112,9 @@ The preamp is cut behind the first op amp, in front of the third tube and behind
 
 | Case | Note, peak voltage | Settings: Overdrive 1, 2, Master, then Bass, Mid, Treble, Presence | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 50 mV | Clean: 5, 3, 7, then 6, 0, 4, 0 dB | -36.9 dB |
-| crunch | 196 Hz, 50 mV | Dist: 5, 4, 6, then 0, -8, 0, 6 dB | -32.4 dB |
-| lead | 110 Hz, 0.1 V | Dist: 8, 7, 6, then 8, -6, 4, 4 dB | -35.7 dB |
+| clean | 196 Hz, 50 mV | Clean: 5, 3, 7, then 6, 0, 4, 0 dB | -36.0 dB |
+| crunch | 196 Hz, 50 mV | Dist: 5, 4, 6, then 0, -8, 0, 6 dB | -28.5 dB |
+| lead | 110 Hz, 0.1 V | Dist: 8, 7, 6, then 8, -6, 4, 4 dB | -33.9 dB |
 | full | 110 Hz, 0.2 V | Dist: 10, 10, 10, then 16, 12, -10, 12 dB | -20.5 dB |
 
 | Check | Limit | Measured |

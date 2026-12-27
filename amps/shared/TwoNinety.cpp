@@ -11,7 +11,7 @@ constexpr double feedbackWinding = 8.0;                             // ohms
 constexpr double opened = 1.0e9;
 
 constexpr NextGrid v1 { 0.0, 50.0 }, v3 { 0.5, 25.0 };
-constexpr StrongFeedback fromSpeaker { { -0.2 }, 0.3 };
+constexpr StrongFeedback fromSpeaker { { -0.4 }, 0.3 };
 
 /** 2000 ohms, as for Mesa's other transformers for four 6L6GC. Everything else is that of a Hammond 1750U, scaled. The capacitance is an estimate. */
 constexpr OutputTransformer transformer { 2000.0, 10.41, 9.37e-3, 37.5, 0.320, 16.0, 2.0e-9 };

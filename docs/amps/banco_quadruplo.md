@@ -174,10 +174,10 @@ A note of 0.2 V at the default knobs peaks at -16.3 dBFS in Rhythm 1, -15.9 in R
 
 | Case | Note, peak voltage | Settings | Difference to SPICE |
 |---|---|---|---|
-| rhythm1 | 196 Hz, 50 mV | Bright, Bass Shift: Volume 60, Treble 60, Bass 30, Master 60, Output 40 | -36.9 dB |
-| lead1 | 196 Hz, 50 mV | Bright, Treble Shift, Deep: Volume 67, Treble 60, Bass 30, Drive 60, Lead Master 40, Output 40, EQ 80 60 25 60 75 | -30.7 dB |
-| rhythm2 | 110 Hz, 0.1 V | Treble Shift, Deep: Volume 90, Treble 80, Middle 40, Master 60, Output 40, Presence 70, the same EQ | -20.1 dB |
-| lead2 | 110 Hz, 0.2 V | All switches: Volume 100, Treble 80, Middle 60, Master 100, Drive 80, Lead Master 80, Output 80, Presence 90, EQ flat | -31.1 dB |
+| rhythm1 | 196 Hz, 50 mV | Bright, Bass Shift: Volume 60, Treble 60, Bass 30, Master 60, Output 40 | -32.3 dB |
+| lead1 | 196 Hz, 50 mV | Bright, Treble Shift, Deep: Volume 67, Treble 60, Bass 30, Drive 60, Lead Master 40, Output 40, EQ 80 60 25 60 75 | -29.9 dB |
+| rhythm2 | 110 Hz, 0.1 V | Treble Shift, Deep: Volume 90, Treble 80, Middle 40, Master 60, Output 40, Presence 70, the same EQ | -20.2 dB |
+| lead2 | 110 Hz, 0.2 V | All switches: Volume 100, Treble 80, Middle 60, Master 100, Drive 80, Lead Master 80, Output 80, Presence 90, EQ flat | -30.5 dB |
 
 Knobs that are not named are at 50 %.
 

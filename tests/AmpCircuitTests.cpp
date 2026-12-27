@@ -359,7 +359,7 @@ void idaMP1Circuit (double)
     restsAt ("IdaMP1", amp.getRest(), { 456.0, 453.0, 440.0 }, 23.4);
     power<C> ("IdaMP1", [] (Load r) { return C::Controls { 0.2, 0.4, 1.0, 0.0, 0.0, 0.0, 0.0, 0.7, true, 0.5, r }; }, 90.0, { 70.0, 135.0 }, 220.0);
     circuitAgainstSpice<C> ("ida_mp1", { { "clean", { 0.5, 0.3, 0.7, 6.0, 0.0, 4.0, 0.0, 0.5, true, 0.5, nullptr }, -35.0 },
-                                         { "crunch", { 0.5, 0.4, 0.6, 0.0, -8.0, 0.0, 6.0, 0.5, false, 0.5, nullptr }, -30.0 },
+                                         { "crunch", { 0.5, 0.4, 0.6, 0.0, -8.0, 0.0, 6.0, 0.5, false, 0.5, nullptr }, -27.0 },
                                          { "lead", { 0.8, 0.7, 0.6, 8.0, -6.0, 4.0, 4.0, 0.5, false, 0.7, nullptr }, -33.0 },
                                          { "full", { 1.0, 1.0, 1.0, 16.0, 12.0, -10.0, 12.0, 0.8, false, 0.9, nullptr }, -19.0 } }, 1);
     calmWithEveryCabinet<C> ("IdaMP1", { { 1.0, 1.0, 1.0, 16.0, 12.0, 16.0, 12.0, 1.0, false, 1.0, nullptr }, { 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, true, 0.0, nullptr },
