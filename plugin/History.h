@@ -52,6 +52,15 @@ public:
     void switchSide();
     void copyToOtherSide();
 
+    /** Remembers the sound of now, to go back to it later. Another preset, project or side takes its place. */
+    void mark();
+    void unmark()                               { marked.reset(); }
+    /** Whether backToMark() would do anything. */
+    bool hasChangedSinceMark() const;
+    /** Back to the pedals, amps and cabinets of the mark, with all that belongs to the amps, and what was switched on. The
+        knobs of pedals stay. This is one step. */
+    void backToMark();
+
 private:
     /** Everything besides the parameters. */
     struct Setup
@@ -91,6 +100,7 @@ private:
     void audioProcessorParameterChangeGestureEnd (juce::AudioProcessor*, int parameter) override    { held.erase (parameter); }
 
     Sound look() const;
+    bool isMarked (int parameter) const;        // whether backToMark() moves it
     juce::RangedAudioParameter& parameter (int index) const;
     juce::String describe (const Step&) const;
     void add (Step);
@@ -105,6 +115,7 @@ private:
     size_t position = 0;                        // so many of them are done, the rest are undone
     juce::uint32 lastTurn = 0;                  // when the last step moved its only control. 0: do not add to it
     int side = 0;
+    std::optional<Sound> marked;
     std::optional<Sound> other;                 // the sound of the side that is not heard. Without it both are the same
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (History)

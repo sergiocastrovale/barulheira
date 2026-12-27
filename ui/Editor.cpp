@@ -16,6 +16,7 @@ Editor::Editor (Plugin& p)
     content.addChildComponent (rig);
     if (studio != nullptr)
         content.addChildComponent (*studio);
+    content.addAndMakeVisible (addButton);
     content.addChildComponent (tuner);
     content.addChildComponent (browser);
     content.addChildComponent (add);
@@ -30,25 +31,27 @@ Editor::Editor (Plugin& p)
     sections.onChange = [this] (Section wanted) { setSection (wanted); };
     viewSwitch.onChange = [this] (bool wanted) { setLive (wanted); };
     chain.onShow = [this] (const juce::String& id) { show (id); };
-    chain.onAdd = [this] { setAddOpen (! add.isVisible()); };
+    addButton.onClick = [this] { setAddOpen (true); };
+    add.onClose = [this] { setAddOpen (false); };
     add.onPedal = [this] (const juce::String& id)
     {
-        chain.addPedal (id);
-        show (id);
+        if (plugin.getBoard().getOrder().contains (id))
+            chain.removePedal (id);
+        else
+            chain.addPedal (id);
     };
-    add.onAmp = [this] (const juce::String& id)
+    add.onAmp = [this] (int slot, const juce::String& id)
     {
-        for (int slot = 0; slot < AmpRig::slots; ++slot)
-            if (plugin.getAmps().get()[(size_t) slot].amp.isEmpty())
-            {
-                plugin.setAmp (slot, id);
-                return show (AmpRig::slotID (slot));
-            }
+        const auto& current = plugin.getAmps().get()[(size_t) slot].amp;
+        const auto leaves = current == id;
 
-        // No room, and then the list has only those that are loaded.
-        for (int slot = 0; slot < AmpRig::slots; ++slot)
-            if (plugin.getAmps().get()[(size_t) slot].amp == id)
-                return show (AmpRig::slotID (slot));
+        if (current.isEmpty())
+            turn (*plugin.params.getParameter (AmpRig::slotID (slot) + "_on"), 1.0f);
+
+        plugin.setAmp (slot, leaves ? juce::String() : id);
+        // The page behind has the tab of what was chosen last.
+        rig.update();
+        rig.showSlot (leaves && ! plugin.getAmps().isEmpty() ? 1 - slot : slot);
     };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
@@ -88,6 +91,7 @@ Editor::Editor (Plugin& p)
     setSize (juce::jlimit (juce::roundToInt (baseWidth * minScale), largestWidth, size.x), juce::jlimit (juce::roundToInt (baseHeight * minScale), largestHeight, size.y));
     resized();  // setResizeLimits() may have chosen this very size already, and then setSize() does nothing
 
+    showAddButton();
     changeListenerCallback (nullptr);
     refresh();
     plugin.addChangeListener (this);
@@ -129,10 +133,11 @@ void Editor::arrange()
     browser.setBounds (area);
     midi.setBounds (area);
     prompt.setBounds (content.getLocalBounds().withSizeKeepingCentre (660, 60).withY (stripHeight + 14));
-    add.setBounds (area.withTrimmedBottom (bottomHeight + chainHeight).removeFromRight (AddPanel::width));
+    add.setBounds (area.withTrimmedBottom (bottomHeight + chainHeight));
     sections.setBounds (area.removeFromTop (sectionsHeight));
     bottom.setBounds (area.removeFromBottom (bottomHeight));
     chain.setBounds (area.removeFromBottom (chainHeight));
+    addButton.setBounds (juce::Rectangle<int> (AddButton::width, AddButton::height).withCentre ({ content.getWidth() / 2, chain.getY() }));
     for (auto* page : std::initializer_list<juce::Component*> { &board, &rig, &tuner, studio.get() })
         if (page != nullptr)
             page->setBounds (area);
@@ -145,6 +150,7 @@ void Editor::setTunerOpen (bool open)
 
     tuner.setOpen (open);
     bottom.refresh (open);
+    showAddButton();
 }
 
 void Editor::setBrowserOpen (bool open)
@@ -163,7 +169,12 @@ void Editor::setAddOpen (bool open)
         setBrowserOpen (false);
     }
 
-    add.setOpen (open);
+    if (open)
+        add.open (section == Section::amps || section == Section::cabs ? AddPanel::Kind::amps : AddPanel::Kind::pedals);
+    else
+        add.close();
+
+    showAddButton();
 }
 
 void Editor::setMidiOpen (bool open)
@@ -271,6 +282,13 @@ void Editor::showPages()
     rig.setVisible (all && (section == Section::amps || section == Section::cabs));
     if (studio != nullptr)
         studio->setVisible (all && section == Section::studio);
+    showAddButton();
+}
+
+void Editor::showAddButton()
+{
+    addButton.setButtonText (section == Section::pedals ? "Add a pedal" : "Add an amp");
+    addButton.setVisible (section != Section::studio && ! live.isVisible() && ! tuner.isVisible() && ! add.isVisible());
 }
 
 void Editor::show (const juce::String& id)
@@ -319,6 +337,7 @@ void Editor::refresh()
     board.refresh();
     rig.refresh();
     chain.refresh();
+    add.refresh();
     tuner.refresh();
 }
 }

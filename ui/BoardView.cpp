@@ -200,7 +200,7 @@ void BoardView::paint (juce::Graphics& g)
         const auto& pedals = plugin.getBoard().getPedals();
         const auto order = plugin.getBoard().getOrder();
         const auto any = std::any_of (pedals.begin(), pedals.end(), [&order] (const auto& pedal) { return order.contains (pedal->getID()); });
-        g.drawText (any ? "All pedals are off. Click one below to switch it on." : "No pedals yet. Add one with + below.",
+        g.drawText (any ? "All pedals are off. Click one below to switch it on." : "No pedals yet. Add one with the button below.",
                     getLocalBounds(), juce::Justification::centred);
     }
 }

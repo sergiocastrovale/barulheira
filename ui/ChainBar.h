@@ -11,7 +11,7 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
 
 /** The whole signal path as a row of icons, the same on every page, and the only place to change the order.
 
-    A click on an icon switches it, dragging moves it, + adds something. The icon under the mouse also has
+    A click on an icon switches it, and dragging moves it. The icon under the mouse also has
     an x, which removes it, and an eye, which goes to the real thing. A pedal that is off has no eye, because it
     is nowhere else. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
@@ -26,11 +26,11 @@ public:
 
     /** Told what the eye of an icon was clicked for. */
     std::function<void (const juce::String& id)> onShow;
-    /** Told that the + was clicked. */
-    std::function<void()> onAdd;
 
     /** Puts a pedal where it usually stands, switched on. One that is there already stays in its place. */
     void addPedal (const juce::String& id);
+    /** Its knobs stay as they are, for the next time. */
+    void removePedal (const juce::String& id);
 
     void update();
     /** Repaints if something was switched. */
@@ -49,13 +49,13 @@ public:
     float getGap() const                                        { return gap; }
     /** How much of the row is out of sight. */
     float overflow() const;
-    /** Scrolls until this icon can be seen. index == number of icons: the + button. */
+    /** Scrolls until this icon can be seen. */
     void reveal (int index);
     /** Of full size. Smaller when many icons leave too little room. */
     float iconScale() const                                     { return scale; }
     /** The name below an icon. An amp has two lines. */
     juce::Rectangle<float> nameBounds (int index) const;
-    juce::Rectangle<float> iconBounds (int index) const;        // index == number of icons: the + button
+    juce::Rectangle<float> iconBounds (int index) const;
     juce::Rectangle<float> removeBounds (int index) const;
     juce::Rectangle<float> showBounds (int index) const;
     /** Around all icons of the amps. Empty without any. */
@@ -89,6 +89,7 @@ private:
     bool hasEye (int index) const       { return icons[(size_t) index].on || icons[(size_t) index].isAmp(); }
     /** Finds the size of the icons, and the space between them. */
     void fit();
+    float length() const                { return boxes.empty() ? 0.0f : boxes.back().getEnd(); }
     /** Puts the icons side by side in their order. */
     void place();
     /** No space between the amps, which have their frame. */
@@ -97,6 +98,8 @@ private:
     float room() const;
     /** Where the row starts now, which can be out of sight. */
     float origin() const;
+    /** Where the cable is. */
+    float middle() const                                        { return (float) getHeight() - 52.0f; }
     juce::Range<float> boxOf (int index) const                  { return boxes[(size_t) index] + origin(); }
     void moveTo (float centre);
     void scrollTo (float);
@@ -106,7 +109,7 @@ private:
 
     Plugin& plugin;
     std::vector<Icon> icons;
-    std::vector<juce::Range<float>> boxes = std::vector<juce::Range<float>> (1);     // of the icons and the +, from the start of the row
+    std::vector<juce::Range<float>> boxes;  // of the icons, from the start of the row
     float scale = 1.0f, gap = 0.0f;
     std::array<int, AmpRig::slots + 1> shownSides {};       // where the amps play, and how they are connected
     Hit hovered, pressed;

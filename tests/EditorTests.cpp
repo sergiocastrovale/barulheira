@@ -338,7 +338,7 @@ void changingTheBoard()
     setPedals (plugin, { "amps", "saudade" });
     editor.refresh();
     editor.chain.addPedal ("fado");
-    check (order() == "fado,amps,saudade" && shown() == "fado,saudade", "+ puts a pedal in its place, switched on: " + order());
+    check (order() == "fado,amps,saudade" && shown() == "fado,saudade", "a new pedal goes to its place, switched on: " + order());
     editor.refresh();
     plugin.history.undo();
     check (order() == "amps,saudade" && *plugin.params.getRawParameterValue ("fado_on") < 0.5f, "one undo takes it away again");
@@ -353,8 +353,8 @@ void chainWithEverything()
     plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
 
     Editor editor (plugin);
-    const auto count = plugin.getBoard().getOrder().size() + 1;
-    const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (count).getRight();
+    const auto count = plugin.getBoard().getOrder().size() + 1, last = count - 1;
+    const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (last).getRight();
     check (left > 66.0f && left < 100.0f, "the row starts beside IN");
     check (editor.chain.overflow() > 0.0f || (right > 66.0f && right < 100.0f), "and ends beside OUT, if everything fits");
 
@@ -366,12 +366,12 @@ void chainWithEverything()
 
     // More than fits: the row scrolls, and what is out of sight cannot be hit.
     const auto width = (float) editor.chain.getWidth(), before = editor.chain.iconBounds (0).getX();
-    check (editor.chain.overflow() > 0.0f && editor.chain.iconBounds (count).getX() > width - 66.0f, "the end of a long row is out of sight");
+    check (editor.chain.overflow() > 0.0f && editor.chain.iconBounds (last).getX() > width - 66.0f, "the end of a long row is out of sight");
     juce::MouseWheelDetails wheel {};
     wheel.deltaY = -10.0f;
     editor.chain.mouseWheelMove (mouse (editor.chain, {}, {}), wheel);
     check (juce::approximatelyEqual (editor.chain.iconBounds (0).getX(), before - editor.chain.overflow()), "the wheel goes to the end of the row");
-    check (editor.chain.iconBounds (count).getRight() < width - 62.0f, "where the + is");
+    check (editor.chain.iconBounds (last).getRight() < width - 62.0f, "where the last one can be seen");
     const juce::Point<float> arrow { 35.0f, editor.chain.iconBounds (0).getCentreY() };
     drag (editor.chain, editor.chain, editor.chain, arrow, arrow);
     const auto stepped = editor.chain.iconBounds (0).getX();
@@ -406,7 +406,7 @@ void chainSpacing()
             const auto frame = chain.frameBounds();
             const auto count = plugin.getBoard().getOrder().size() + (frame.isEmpty() ? 0 : 1);     // of icons
             std::vector<juce::Rectangle<float>> boxes;
-            for (int i = 0; i <= count; ++i)
+            for (int i = 0; i < count; ++i)
             {
                 const auto icon = chain.iconBounds (i);
                 if (! frame.contains (icon.getCentre()))
@@ -566,7 +566,7 @@ void windowShapes()
     editor.setVisible (true);           // or nothing is found at a place
     auto height = 0.0f;
 
-    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 1920, 1080 }, { 2560, 1440 }, { Editor::largestWidth, 1348 }, { Editor::largestWidth, Editor::largestHeight }, { Editor::largestWidth, 700 }, { 590, 1440 }, { 590, 399 } })
+    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 1920, 1080 }, { 2560, 1440 }, { Editor::largestWidth, 1348 }, { Editor::largestWidth, Editor::largestHeight }, { Editor::largestWidth, 700 }, { 590, 1440 }, { 590, 406 } })
     {
         editor.setSize (w, h);
         const auto where = " at " + juce::String (w) + " x " + juce::String (h);
@@ -599,8 +599,31 @@ void windowShapes()
         apart (editor.bottom, "below");
         editor.setSection (Section::amps);
         apart (editor.rig, "of the amps");
+        // The button above the row stands half on the page and half on the row.
+        const auto button = onScreen (editor.addButton);
+        check (editor.addButton.isVisible() && reaches (button.getCentreX(), w / 2) && reaches (button.getCentreY(), onScreen (editor.chain).getY()), "the button is in the middle of the edge" + where);
+        for (auto* part : editor.rig.getChildren())
+            check (! part->isVisible() || part->getComponentID() == "stage" || ! onScreen (*part).intersects (button), "and covers nothing of the amps" + where);
+        for (int i = 0; i < plugin.getBoard().getOrder().size() + 1; ++i)
+            check (! editor.getLocalArea (&editor.chain, editor.chain.removeBounds (i)).intersects (button.toFloat()), "and nothing of the row, " + juce::String (i) + where);
+        editor.setAddOpen (true);
+        apart (editor.add, "to choose amps from");
+        editor.setAddOpen (false);
         editor.setSection (Section::cabs);
         apart (editor.rig, "of the cabinets");
+        for (auto* part : editor.rig.getChildren())
+            check (! part->isVisible() || ! onScreen (*part).intersects (button), "the button covers nothing of the cabinets" + where);
+        editor.setSection (Section::pedals);
+        editor.setAddOpen (true);
+        apart (editor.add, "to choose pedals from");
+        check (reaches (onScreen (editor.add).getX(), 0) && reaches (onScreen (editor.add).getRight(), w), "over the whole width" + where);
+        for (int slot = -1; slot < AmpRig::slots; ++slot)
+        {
+            const auto& grid = slot < 0 ? editor.add.getPedals() : editor.add.getAmps (slot);
+            for (size_t i = 1; i < grid.items.size(); ++i)
+                check (! grid.items[i]->getBounds().intersects (grid.items[i - 1]->getBounds()) && grid.content.getLocalBounds().contains (grid.items[i]->getBounds()) && grid.content.getWidth() <= grid.viewport.getMaximumVisibleWidth(), "blocks have room" + where);
+        }
+        editor.setAddOpen (false);
         for (int slot = 0; slot < AmpRig::slots; ++slot)
             check (editor.rig.getLocalBounds().toFloat().contains (editor.rig.pictureBounds (slot)) && editor.rig.pictureBounds (slot).getBottom() < (float) editor.rig.getList (slot).getY(), "the cabinet has room" + where);
         editor.setSection (Section::studio);
@@ -633,131 +656,178 @@ void windowShapes()
     // Nobody gets a window beyond the limits.
     plugin.setWindowSize ({ 9000, 20 });
     Editor other (plugin);
-    check (other.getWidth() == Editor::largestWidth && other.getHeight() == 399, "limits of the size: " + other.getBounds().toString());
+    check (other.getWidth() == Editor::largestWidth && other.getHeight() == 406, "limits of the size: " + other.getBounds().toString());
 }
 
-/** Everything that can be added, in a list at the side. */
+/** All pedals and all amps to choose from. The panel stays open for more than one. */
 void addPanel()
 {
     using barulheira::Section;
+    using Kind = barulheira::AddPanel::Kind;
     barulheira::Plugin plugin (noPresets());
     setPedals (plugin, { "aperto", "bruto", "pelo", "dezena", "feitio" });
     plugin.setAmps ({});
     Editor editor (plugin);
     editor.setVisible (true);           // or nothing is found at a place
     auto& panel = editor.add;
+    auto& button = editor.addButton;
     const auto settle = [&] { runTimers (30); plugin.dispatchPendingMessages(); editor.refresh(); editor.board.finishMoving(); };
-    const auto plus = [&]
+    const auto find = [] (barulheira::AddPanel::Grid& grid, const juce::String& id) -> barulheira::AddPanel::Item&
     {
-        const auto last = plugin.getBoard().getOrder().size() + juce::jmax (0, AmpRig::count (plugin.getAmps().get()) - 1);
-        editor.chain.reveal (last);
-        const auto at = editor.chain.iconBounds (last).getCentre();
-        drag (editor.chain, editor.chain, editor.chain, at, at);
+        return **std::find_if (grid.items.begin(), grid.items.end(), [&id] (const auto& item) { return item->id == id; });
     };
-    const auto find = [&panel] (const juce::String& id) -> barulheira::AddPanel::Item*
+    const auto pedal = [&] (const juce::String& id) -> barulheira::AddPanel::Item& { return find (panel.getPedals(), id); };
+    const auto amp = [&] (int slot, const juce::String& id) -> barulheira::AddPanel::Item& { return find (panel.getAmps (slot), id); };
+    const auto click = [&] (juce::Button& b) { b.onClick(); settle(); };
+    const auto order = [&plugin] { return plugin.getBoard().getOrder(); };
+    const auto loaded = [&plugin] (int slot) { return plugin.getAmps().get()[(size_t) slot].amp; };
+    const auto value = [&plugin] (const juce::String& id) { return plugin.params.getRawParameterValue (id)->load(); };
+    const auto set = [&plugin] (const juce::String& id, float v) { auto* p = plugin.params.getParameter (id); barulheira::turn (*p, p->convertTo0to1 (v)); };
+    const auto columnsOf = [] (barulheira::AddPanel::Grid& grid)
     {
-        for (const auto& item : panel.getItems())
-            if (item->id == id)
-                return item.get();
-        return nullptr;
+        return std::count_if (grid.items.begin(), grid.items.end(), [&grid] (const auto& item) { return item->getY() == grid.items.front()->getY(); });
     };
 
-    check (! panel.isVisible(), "closed at first");
-    plus();
-    check (panel.isVisible() && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.strip.getBottom(), "the + opens it at the right side");
-    check (panel.getItems().size() == barulheira::pedalTypes().size() + barulheira::ampTypes().size(), "it has all pedals and amps");
-    check (find ("aperto")->isInUse() && ! find ("fado")->isInUse() && find ("fado")->description == "FET OVERDRIVE", "those on the board stand out");
-    const auto at = [&editor] (juce::Component& c, juce::Point<int> place) { return editor.getComponentAt (editor.getLocalPoint (&c, place)); };
-    auto* onBoard = at (editor.board, { 100, 100 });
-    check (onBoard == &editor.board || editor.board.isParentOf (onBoard), "the board can still be used");
-    check (panel.isParentOf (at (panel, { 100, 150 })), "and the list is in front of it");
-    plus();
-    check (! panel.isVisible(), "a second click closes it");
+    // Opening and closing
+    check (! panel.isVisible() && button.isVisible() && button.getButtonText() == "Add a pedal", "closed at first");
+    click (button);
+    check (panel.isVisible() && ! button.isVisible() && panel.getKind() == Kind::pedals, "the button opens it, and is not needed while it is open");
+    check (panel.getX() == 0 && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.strip.getBottom(), "it has the whole width");
+    check (panel.getPedals().viewport.isVisible() && ! panel.getAmps (0).viewport.isVisible() && ! panel.getPan (0).isVisible(), "only pedals");
+    check (panel.getPedals().items.size() == barulheira::pedalTypes().size() && columnsOf (panel.getPedals()) == 5, "all of them, five in a row");
+    check (pedal ("aperto").isInUse() && ! pedal ("fado").isInUse() && pedal ("fado").description == "FET OVERDRIVE", "those on the board stand out");
+    click (panel.getClose());
+    check (! panel.isVisible() && button.isVisible(), "the x closes it");
+    click (button);
+    check (editor.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)) && ! panel.isVisible() && button.isVisible(), "and so does Esc");
+    editor.setTunerOpen (true);
+    check (! button.isVisible(), "no button over the tuner");
+    editor.setTunerOpen (false);
+    for (const auto& [section, text] : { std::pair { Section::amps, "Add an amp" }, { Section::cabs, "Add an amp" }, { Section::studio, "" }, { Section::pedals, "Add a pedal" } })
+    {
+        editor.setSection (section);
+        check (button.isVisible() == (section != Section::studio) && (section == Section::studio || button.getButtonText() == text), "the button says what it adds: " + juce::String (text));
+    }
 
     // Pictures come when they can be seen, and the wheel goes further.
-    plus();
+    click (button);
     while (panel.makePictures (3)) {}
-    const auto& first = *panel.getItems().front();
-    const auto& last = *panel.getItems().back();
+    auto& view = panel.getPedals().viewport;
+    const auto &first = *panel.getPedals().items.front(), &last = *panel.getPedals().items.back();
     check (first.picture.isValid() && ! last.picture.isValid(), "only what is in view gets a picture");
     juce::MouseWheelDetails wheel {};
     wheel.deltaY = -1.0f;
-    auto& view = panel.getViewport();
-    const auto before = editor.board.getArrow (-1).isVisible();
     view.mouseWheelMove (mouse (view, { 50.0f, 50.0f }, { 50.0f, 50.0f }), wheel);
-    check (view.getViewPositionY() > 50 && editor.board.getArrow (-1).isVisible() == before, "the wheel scrolls the list and not the board");
+    check (view.getViewPositionY() > 50, "the wheel scrolls");
     view.setViewPosition (0, 100000);
     while (panel.makePictures (3)) {}
-    check (last.picture.isValid() && last.getBottom() == view.getViewArea().getBottom(), "down to the last one");
-    for (const auto& item : panel.getItems())
-        check (item->description.isNotEmpty() && item->getWidth() > 300, item->id + " says what it is");
+    check (last.picture.isValid() && view.getViewArea().contains (last.getBounds()), "down to the last one");
 
-    // A pedal
-    editor.setSection (Section::cabs);
-    check (! panel.isVisible(), "another page closes it");
-    plus();
-    find ("saudade")->onClick();
-    settle();
-    check (! panel.isVisible() && plugin.getBoard().getOrder().contains ("saudade") && editor.board.isVisible(), "a click adds the pedal, closes the list and goes to the pedals");
-    const auto inView = [&editor] (const juce::String& id)
+    // Several pedals, one after the other
+    const auto before = order();
+    const auto scrolled = view.getViewPositionY();
+    check (! panel.getReset().isEnabled(), "nothing to reset yet");
+    set ("saudade_on", 0.0f);
+    for (const auto* id : { "saudade", "birra", "fado" })
     {
-        for (auto* pedal : pedalsOf (editor))
-            if (pedal->getPedalID() == id)
-            {
-                const auto box = editor.board.getLocalArea (pedal, pedal->body());
-                return box.getX() >= 0.0f && box.getRight() <= (float) editor.board.getWidth();
-            }
-        return false;
-    };
-    check (inView ("saudade") && ! inView ("aperto"), "and the row scrolls to it");
-    plus();
-    find ("birra")->onClick();
+        click (pedal (id));
+        check (panel.isVisible() && editor.board.isVisible() && view.getViewPositionY() == scrolled && order().contains (id) && value (juce::String (id) + "_on") > 0.5f && pedal (id).isInUse(), "a click adds a pedal, switched on, and everything stays where it is: " + juce::String (id));
+    }
+    check (order().indexOf ("birra") < order().indexOf ("fado") && order().indexOf ("fado") < order().indexOf ("saudade"), "each in its usual place");
+    set ("fado_gain", 81.0f);
+    const auto gain = value ("fado_gain");
+    set ("birra_on", 0.0f);
     settle();
-    check (inView ("birra") && ! inView ("saudade"), "also to the other end");
+    check (pedal ("birra").isInUse(), "one that is off stands out too");
+    click (pedal ("birra"));
+    click (pedal ("fado"));
+    click (pedal ("bruto"));
+    check (panel.isVisible() && ! order().contains ("birra") && ! order().contains ("fado") && ! order().contains ("bruto") && ! pedal ("fado").isInUse(), "a second click takes it away");
+    check (panel.getReset().isEnabled(), "now there is something to reset");
+    click (panel.getReset());
+    check (panel.isVisible() && order() == before && pedal ("bruto").isInUse() && ! pedal ("saudade").isInUse() && ! panel.getReset().isEnabled(), "Reset goes back to what was there: " + order().joinIntoString (","));
+    check (juce::approximatelyEqual (value ("fado_gain"), gain), "but leaves the knobs of pedals alone");
+    plugin.history.undo();
+    settle();
+    check (order().contains ("saudade") && ! order().contains ("bruto"), "one undo brings all of it back");
+    click (panel.getReset());
+    check (order() == before, "and it can be reset again");
 
-    // One that is there already, and off
-    const auto order = plugin.getBoard().getOrder();
-    plugin.params.getParameter ("saudade_on")->setValueNotifyingHost (0.0f);
+    // Of a pedal that was off, and with other scenes
+    editor.setAddOpen (false);
+    plugin.scenes.go (1);
+    set ("bruto_on", 0.0f);
+    plugin.scenes.go (0);
+    set ("pelo_on", 0.0f);
     settle();
-    plus();
-    check (find ("saudade")->isInUse(), "a pedal on the board that is off stands out too");
-    find ("saudade")->onClick();
+    editor.setAddOpen (true);
+    for (const auto* id : { "bruto", "bruto", "pelo", "pelo" })
+        click (pedal (id));
+    check (value ("pelo_on") > 0.5f, "a pedal that comes back is on");
+    click (panel.getReset());
+    check (value ("pelo_on") < 0.5f, "Reset switches off what was off");
+    plugin.scenes.go (1);
+    check (value ("bruto_on") < 0.5f, "also in the other scenes");
+    plugin.scenes.go (0);
     settle();
-    check (! panel.isVisible() && plugin.getBoard().getOrder() == order && *plugin.params.getRawParameterValue ("saudade_on") > 0.5f && inView ("saudade"), "a click switches it on and goes to it");
 
     // Amps
-    for (const auto* id : { "voz_30", "fenda_dupla" })
-    {
-        plus();
-        find (id)->onClick();
-        settle();
-        check (! panel.isVisible() && editor.rig.isVisible() && editor.rig.getAmp (editor.rig.getShownSlot())->getPedalID().endsWith (id), "an amp opens its page: " + juce::String (id));
-
-        if (juce::String (id) == "voz_30")
-        {
-            plus();
-            check (find ("voz_30")->isInUse() && ! find ("fenda_dupla")->isInUse() && ! find ("coro")->isInUse(), "the amp that is loaded stands out");
-            plugin.setAmps ({});
-            settle();
-            check (panel.isVisible() && ! find ("voz_30")->isInUse(), "until it is gone");
-            plugin.setAmp (0, id);
-            settle();
-            check (find ("voz_30")->isInUse(), "or back");
-            editor.setAddOpen (false);
-        }
-    }
-    plus();
-    check (find ("voz_30")->isInUse() && find ("fenda_dupla")->isInUse() && find ("marechal_1959") == nullptr && find ("coro") != nullptr, "with two amps there is no room for more");
-    find ("voz_30")->onClick();
+    editor.setSection (Section::amps);
+    check (! panel.isVisible(), "another page closes it");
+    click (button);
+    check (panel.getKind() == Kind::amps && ! panel.getPedals().viewport.isVisible() && panel.getAmps (0).viewport.isVisible() && panel.getAmps (1).viewport.isVisible(), "here it has the amps, twice");
+    check (panel.getAmps (0).viewport.getRight() <= panel.getWidth() / 2 && panel.getAmps (1).viewport.getX() >= panel.getWidth() / 2 && columnsOf (panel.getAmps (0)) == 2 && columnsOf (panel.getAmps (1)) == 2, "side by side");
+    const auto pans = [&panel] { return panel.getPan (0).isVisible() && panel.getPan (1).isVisible(); };
+    click (amp (0, "voz_30"));
+    check (panel.isVisible() && editor.rig.isVisible() && loaded (0) == "voz_30" && loaded (1).isEmpty() && amp (0, "voz_30").isInUse() && ! amp (1, "voz_30").isInUse(), "a click chooses the left one");
+    check (! panel.getPan (0).isVisible() && ! panel.getPan (1).isVisible(), "one amp needs no Pan");
+    click (amp (0, "fenda_dupla"));
+    check (loaded (0) == "fenda_dupla" && ! amp (0, "voz_30").isInUse() && amp (0, "fenda_dupla").isInUse(), "another one takes its place");
+    click (amp (1, "marechal_1959"));
+    check (loaded (0) == "fenda_dupla" && loaded (1) == "marechal_1959" && pans() && panel.getPan (0).isEnabled(), "the right one leaves the left one alone, and now both have Pan");
+    check (value ("amp1_pan") < -99.0f && value ("amp2_pan") > 99.0f && editor.rig.getShownSlot() == 1, "left and right");
+    panel.getPan (0).setValue (-30.0, juce::sendNotificationSync);
+    checkNear (value ("amp1_pan"), -30.0, 0.5, "the dial moves the amp");
+    set ("mono", 1.0f);
     settle();
-    check (! panel.isVisible() && editor.rig.isVisible() && editor.rig.getShownSlot() == 0 && plugin.getAmps().get()[1].amp == "fenda_dupla", "a click goes to the one that is loaded");
-    plus();
-    check (editor.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)) && ! panel.isVisible(), "Esc closes it");
-
-    setPedals (plugin, barulheira::Board::withAmps (barulheira::Board::everyPedal()));
+    check (pans() && ! panel.getPan (0).isEnabled(), "in mono Pan does nothing");
+    set ("mono", 0.0f);
     settle();
-    plus();
-    check (panel.isVisible() && std::all_of (panel.getItems().begin(), panel.getItems().end(), [] (const auto& item) { return item->isInUse(); }), "with everything on the board all of it stands out");
+    click (amp (1, "fenda_dupla"));
+    check (loaded (0) == "fenda_dupla" && loaded (1) == "fenda_dupla" && amp (0, "fenda_dupla").isInUse() && amp (1, "fenda_dupla").isInUse(), "both sides can have the same");
+    click (amp (0, "fenda_dupla"));
+    check (panel.isVisible() && loaded (0).isEmpty() && loaded (1) == "fenda_dupla" && ! panel.getPan (1).isVisible() && editor.rig.getShownSlot() == 1, "a click on the chosen one empties its side");
+    checkNear (value ("amp2_pan"), 0.0, 0.01, "and the other plays in the middle");
+    click (amp (1, "fenda_dupla"));
+    check (plugin.getAmps().isEmpty() && ! order().contains (AmpRig::id), "no amp at all is fine");
+    click (panel.getReset());
+    check (plugin.getAmps().isEmpty() && order() == before, "as it was when it opened");
+
+    // Everything that belongs to the amps comes back.
+    click (amp (0, "voz_30"));
+    click (amp (1, "marechal_1959"));
+    set ("amp1_pan", -40.0f);
+    set ("amp2_level", -6.0f);
+    plugin.setCab (1, {});
+    settle();
+    editor.setAddOpen (false);
+    editor.setAddOpen (true);
+    const auto choices = plugin.getAmps().get();
+    click (amp (1, "voz_30"));                  // a copy of the left one, with its level and cabinet
+    click (amp (0, "voz_30"));
+    click (panel.getReset());
+    check (plugin.getAmps().get() == choices && pans() && value ("mono") < 0.5f, "Reset brings back both amps with their cabinets, in stereo");
+    checkNear (value ("amp1_pan"), -40.0, 0.5, "their Pan");
+    checkNear (value ("amp2_level"), -6.0, 0.05, "and their knobs");
+
+    // Side B is another sound.
+    click (amp (0, "fenda_dupla"));
+    plugin.history.switchSide();
+    settle();
+    check (! panel.getReset().isEnabled(), "the other sound to compare starts anew");
+    click (amp (0, "solnado_100"));
+    click (panel.getReset());
+    check (plugin.history.getSide() == 1 && loaded (0) == "fenda_dupla", "and Reset stays there");
 }
 
 /** What the list says is what the pedal says. */
@@ -820,7 +890,7 @@ void sections()
     editor.board.step (1);
     editor.board.finishMoving();
     const auto firstX = pedalsOf (editor).front()->getX();
-    const auto row = [&editor] { return editor.createComponentSnapshot (editor.getLocalArea (&editor.chain, editor.chain.getLocalBounds())); };
+    const auto row = [&editor] { return editor.chain.createComponentSnapshot (editor.chain.getLocalBounds()); };
     const auto before = row();
     const auto same = [] (const juce::Image& a, const juce::Image& b)
     {
@@ -2732,7 +2802,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
 
     {
         Editor editor (plugin);
-        const auto spot = editor.chain.iconBounds (9).getCentre();
+        const auto spot = editor.chain.iconBounds (0).getCentre();
         editor.chain.mouseMove (mouse (editor.chain, spot, spot));
         ok = ok && savePng (editor, folder.getChildFile ("row.png"));
     }
@@ -2813,7 +2883,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     setScale (plugin, 1.0f);
 
     // Large windows
-    for (const auto& [name, size] : { std::pair { "wide", juce::Point<int> (Editor::largestWidth, 1348) }, { "tall", { 1180, 1300 } }, { "hd", { 1920, 1040 } } })
+    for (const auto& [name, size] : { std::pair { "wide", juce::Point<int> (Editor::largestWidth, 1348) }, { "tall", { 1180, 1300 } }, { "base", { Editor::baseWidth, Editor::baseHeight } }, { "hd", { 1920, 1040 } } })
     {
         plugin.setWindowSize (size);
         plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
@@ -2831,12 +2901,10 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         editor.setAddOpen (true);
         while (editor.add.makePictures (5)) {}
         save ("add");
-        plugin.setAmp (1, {});               // with two there is no room for more
-        plugin.dispatchPendingMessages();
-        editor.add.getViewport().setViewPosition (0, 2300);
+        editor.setSection (barulheira::Section::amps);
+        editor.setAddOpen (true);
         while (editor.add.makePictures (5)) {}
         save ("add_amps");
-        plugin.setAmp (1, "fenda_dupla");
         plugin.setBoard (all);
         plugin.dispatchPendingMessages();
         editor.setSection (barulheira::Section::amps);

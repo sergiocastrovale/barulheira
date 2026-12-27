@@ -46,6 +46,8 @@ void History::update()
         held.clear();
         touched.clear();
         known = look();
+        if (marked)
+            marked = known;
         return;
     }
 
@@ -66,6 +68,9 @@ void History::update()
 
     touched.clear();
     known = std::move (now);
+
+    if (marked && (marked->setup.preset != known.setup.preset || marked->setup.side != known.setup.side))
+        marked = known;
 }
 
 void History::follow()
@@ -211,5 +216,60 @@ void History::switchSide()
 void History::copyToOtherSide()
 {
     other = look();
+}
+
+//==============================================================================
+void History::mark()
+{
+    update();
+    marked = look();
+}
+
+bool History::isMarked (int index) const
+{
+    const auto id = parameter (index).getParameterID();
+
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+        if (id.startsWith (AmpRig::slotID (slot) + "_"))
+            return true;
+
+    return id == "mono" || (id.endsWith ("_on") && plugin.getBoard().find (id.dropLastCharacters (3)) != nullptr);
+}
+
+bool History::hasChangedSinceMark() const
+{
+    if (! marked)
+        return false;
+
+    const auto now = look();
+
+    if (! now.setup.hasSameParts (marked->setup) || ! (now.setup.scenes == marked->setup.scenes))
+        return true;
+
+    for (int i = 0; i < (int) now.values.size(); ++i)
+        if (! juce::exactlyEqual (now.values[(size_t) i], marked->values[(size_t) i]) && isMarked (i))
+            return true;
+
+    return false;
+}
+
+void History::backToMark()
+{
+    update();
+
+    if (! held.empty() || ! marked)
+        return;
+
+    const auto goal = *marked;
+    plugin.scenes.go (goal.setup.scenes.current);
+    const auto now = look();
+
+    for (int i = 0; i < (int) goal.values.size(); ++i)
+        if (const auto value = goal.values[(size_t) i]; ! juce::exactlyEqual (value, now.values[(size_t) i]) && isMarked (i))
+            turn (parameter (i), value);
+
+    enter (now.setup, goal.setup);
+    update();
+    plugin.sendChangeMessage();
 }
 }
