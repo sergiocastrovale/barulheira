@@ -32,6 +32,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [noventa.md](noventa.md) | Noventa | MXR Phase 90 of 1974, or the later one with feedback | Very good: three drawings that agree, and measurements that others published of a real one: its sweep, its transistors and its harmonics |
 | [remoinho.md](remoinho.md) | Remoinho | Shin-ei Uni-Vibe of 1970, with its foot pedal | Very good: four drawings that agree, and lamp and cells fitted to what others measured on a real one |
 | [coro.md](coro.md) | Coro | Boss CE-2 Chorus from Japan | Very good: drawing by Boss, data sheets of both chips, and the clock of a real one, which ours meets within 4 % |
+| [conjunto.md](conjunto.md) | Conjunto | Boss CE-1 Chorus Ensemble | Very good. Roland's service notes, whose waveforms ours meets within 12 % |
 | [mare.md](mare.md) | Maré | Boss CH-1 Super Chorus of 1989, the analog one | Very good for the circuit: service notes by Boss with drawing and board, and data sheets of the chips. Good for the clock: the same parts as in the CE-2, simulated. Nobody published measurements of a real one |
 | [turbina.md](turbina.md) | Turbina | MXR M152 Micro Flanger, 1981-82 | Very good for the circuit: MXR's factory drawing. Medium for the sweep range, which depends on timing the drawing does not give |
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
@@ -54,7 +55,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

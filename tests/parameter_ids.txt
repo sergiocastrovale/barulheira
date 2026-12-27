@@ -879,3 +879,13 @@ labareda_level
 labareda_tone
 labareda_dist
 labareda_turbo
+conjunto_on
+conjunto_effect
+conjunto_vibrato
+conjunto_high
+conjunto_level
+conjunto_intensity
+conjunto_depth
+conjunto_rate
+conjunto_output
+conjunto_source

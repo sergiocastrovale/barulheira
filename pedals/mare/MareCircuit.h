@@ -235,16 +235,6 @@ private:
         n.resistor (emitter, ground, 10.0e3);
     }
 
-    /** The left side of one pair and the right side of another. */
-    static dsp::circuit::Pair crossed (dsp::circuit::Pair left, dsp::circuit::Pair right)
-    {
-        std::array<double, 2> l, r;
-        left.store (l.data());
-        right.store (r.data());
-        l[1] = r[1];
-        return dsp::circuit::Pair::load (l.data());
-    }
-
     void set (const Controls& c)
     {
         using dsp::circuit::audioTaper;

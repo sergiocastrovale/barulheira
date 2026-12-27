@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[37 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[38 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[285 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -94,6 +94,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Noventa](docs/pedals/noventa.md)** | MXR Phase 90 of 1974, or the later one with feedback | The phaser with one knob: slow swirl on solos, wobble like a rotating speaker on chords |
 | **[Remoinho](docs/pedals/remoinho.md)** | Shin-ei Uni-Vibe of 1970, with its foot pedal | The throb of 1969: a lamp that breathes, and four photocells that turn the phase |
 | **[Coro](docs/pedals/coro.md)** | Boss CE-2 Chorus from Japan | The chorus of the 1980s: one guitar sounds like two |
+| **[Conjunto](docs/pedals/conjunto.md)** | Boss CE-1 Chorus Ensemble | Chorus and vibrato of the first Boss pedal, wide and warm. Plain left, effect right in stereo |
 | **[Maré](docs/pedals/mare.md)** | Boss CH-1 Super Chorus of 1989 | Clear chorus with its own highs, and a second output: effect on one side, guitar on the other |
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger of about 1981 | Analog flanger with two knobs |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |

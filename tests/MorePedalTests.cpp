@@ -3,12 +3,14 @@
 #include "CircuitTesting.h"
 
 #include "CataventoCircuit.h"
+#include "ConjuntoCircuit.h"
 #include "ImpulsoCircuit.h"
 #include "LabaredaCircuit.h"
 
 namespace
 {
 using barulheira::CataventoCircuit;
+using barulheira::ConjuntoCircuit;
 using barulheira::ImpulsoCircuit;
 using barulheira::LabaredaCircuit;
 
@@ -116,6 +118,108 @@ void cataventoCircuit (double)
                                            { "heel", { 0.0, 1.0, 0.0, 0.05, false, true, C::Source::guitar }, -50.0 }, { "toe", { 0.0, 0.8, 0.0, 0.95, false, true, C::Source::pedal }, -50.0 },
                                            { "both", { 1.0, 1.0, 1.0, 0.5, true, true, C::Source::guitar }, -45.0 } });
 }
+
+//==============================================================================
+const Subject conjunto { "conjunto",
+                         { { "level", 80.0f }, { "intensity", 40.0f } },
+                         { { "level", 100.0f }, { "intensity", 40.0f } }, {}, 10.0 };
+
+void conjuntoChecks (double rate)
+{
+    checksFor (conjunto, rate);
+    const Listener ears { conjunto, rate };
+
+    // In "normal" there is only the preamp, which has nearly the same level at all frequencies.
+    ears.between (ears.level ({ { "effect", 0.0f } }, 5000.0) - ears.level ({ { "effect", 0.0f } }, 400.0), -1.5, 1.5, "without the effect it is flat");
+    ears.between (ears.level ({ { "effect", 0.0f }, { "high", 1.0f } }, 400.0, -70.0) - ears.level ({ { "effect", 0.0f } }, 400.0, -70.0), 10.0, 30.0, "the high input is louder by");
+}
+
+/** What the clock does in that time: shortest and longest delay in ms, and how often per second it swings. */
+std::array<double, 3> conjuntoSweep (const ConjuntoCircuit::Controls& controls, double seconds)
+{
+    ConjuntoCircuit circuit;
+    circuit.prepare (192000.0, controls);
+    auto low = 1.0, high = 0.0, first = 0.0, last = 0.0, before = 1.0;
+    auto turns = 0;
+
+    for (int i = 0; i < (int) ((seconds + 1.0) * 192000.0); ++i)
+    {
+        circuit.process (barulheira::dsp::circuit::Pair (0.0));
+        const auto now = circuit.getDelay(), swing = circuit.getSwing();
+
+        if (i > 192000)         // the vibrato needs a moment to begin
+        {
+            low = juce::jmin (low, now);
+            high = juce::jmax (high, now);
+            if (before < 0.0 && swing >= 0.0)
+                (turns++ == 0 ? first : last) = i / 192000.0;
+        }
+
+        before = swing;
+    }
+
+    return { 1000.0 * low, 1000.0 * high, turns > 1 ? (turns - 1) / (last - first) : 0.0 };
+}
+
+void conjuntoCircuit (double)
+{
+    using C = ConjuntoCircuit;
+    using Pair = barulheira::dsp::circuit::Pair;
+    const auto guitar = C::Source::guitar, pedal = C::Source::pedal;
+
+    // The clock stands still, which ngspice can follow.
+    const std::map<juce::String, double> delays { { "middle", 0.0030 }, { "mic", 0.0020 }, { "loud", 0.0040 }, { "normal", 0.0030 } };
+    circuitAgainstSpice<C> ("conjunto", { { "middle", { 0.5, 0.0, 0.0, 0.0, false, true, false, false, guitar }, -50.0 }, { "mic", { 0.6, 0.0, 0.0, 0.0, true, true, false, false, guitar }, -50.0 },
+                                          { "loud", { 1.0, 0.0, 0.0, 0.0, false, true, false, false, pedal }, -40.0 }, { "normal", { 0.7, 0.0, 0.0, 0.0, false, false, false, false, guitar }, -50.0 } }, 1,
+                            [&] (C& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+
+    // With a plug in the second output, that one only has the effect.
+    C apart;
+    apart.holdDelay (0.0025);
+    apart.prepare (192000.0, { 0.5, 0.0, 0.0, 0.0, false, true, false, true, guitar });
+    againstSpice ("conjunto_stereo", 1, -45.0, [&] (double* volts)
+    {
+        std::array<double, 2> out;
+        apart.process (Pair (*volts)).store (out.data());
+        *volts = out[1];
+    });
+
+    // The voltage that moves the clock, with either oscillator.
+    for (const auto wobbles : { false, true })
+    {
+        C moving;
+        moving.prepare (192000.0, { 0.5, 0.6, 0.8, 0.7, false, true, wobbles, false, guitar });
+        againstSpice (wobbles ? "conjunto_vibrato" : "conjunto_chorus", 1, -25.0, [&] (double* volts)
+        {
+            moving.process (Pair (0.0));
+            *volts = moving.getControl();
+        });
+    }
+
+    // Everything between the harmonics is folded back, by the chip itself or by us.
+    C held;
+    held.holdDelay (0.0030);
+    held.prepare (192000.0, { 0.8, 0.0, 0.0, 0.0, false, true, false, false, pedal });
+    const auto levels = harmonicsOf (held, 451, 0.25, 1);
+    std::cout << "aliasing of conjunto: " << levels.back() - levels.front() << " dB" << std::endl;
+    check (levels.back() - levels.front() < -70.0, "conjunto: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+
+    const auto show = [] (const juce::String& what, const std::array<double, 3>& s) { std::cout << "conjunto: " << what << " " << s[0] << " to " << s[1] << " ms, " << s[2] << " Hz" << std::endl; };
+    const auto slow = conjuntoSweep ({ 0.5, 0.0, 0.0, 0.0, false, true, false, false, guitar }, 6.0), fast = conjuntoSweep ({ 0.5, 1.0, 0.0, 0.0, false, true, false, false, guitar }, 2.0);
+    const auto lazy = conjuntoSweep ({ 0.5, 0.0, 1.0, 0.0, false, true, true, false, guitar }, 2.0), quick = conjuntoSweep ({ 0.5, 0.0, 1.0, 1.0, false, true, true, false, guitar }, 2.0);
+    show ("chorus at its slowest", slow);
+    show ("chorus at its fastest", fast);
+    show ("vibrato at its slowest", lazy);
+    show ("vibrato at its fastest", quick);
+
+    // The service notes: 3 ms with the oscillator in the middle, and 16 to 5 us for a step of the clock.
+    checkNear (0.5 * (slow[0] + slow[1]), 3.0, 0.3, "conjunto: ms in the middle of the chorus");
+    checkNear (slow[2], 0.49, 0.05, "conjunto: sweeps per second of the chorus at its slowest");
+    checkNear (fast[2], 3.5, 0.2, "conjunto: sweeps per second of the chorus at its fastest");
+    checkNear (lazy[2], 3.7, 0.3, "conjunto: sweeps per second of the vibrato at its slowest");
+    checkNear (quick[2], 13.4, 0.7, "conjunto: sweeps per second of the vibrato at its fastest");
+}
+
 }
 
 std::vector<TestGroup> morePedalTests()
@@ -124,5 +228,6 @@ std::vector<TestGroup> morePedalTests()
 
     return { { "Impulso", rates, impulsoChecks }, { "Impulso circuit", {}, impulsoCircuit }, { "Impulso cost", {}, [] (double) { cost (impulso); } },
              { "Labareda", rates, labaredaChecks }, { "Labareda circuit", {}, labaredaCircuit }, { "Labareda cost", {}, [] (double) { cost (labareda); } },
-             { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } } };
+             { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } },
+             { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } } };
 }

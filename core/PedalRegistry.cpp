@@ -11,6 +11,7 @@
 #include "Campainha.h"
 #include "Careta.h"
 #include "Catavento.h"
+#include "Conjunto.h"
 #include "Coro.h"
 #include "Crista.h"
 #include "Dezena.h"
@@ -73,6 +74,7 @@ std::vector<PedalType> everyPedal()
              Noventa::type(),
              Remoinho::type(),
              Coro::type(),
+             Conjunto::type(),
              Mare::type(),
              Turbina::type(),
              Espiral::type(),

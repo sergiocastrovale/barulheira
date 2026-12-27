@@ -541,6 +541,7 @@ def build(spec, m, fonts):
 
 
 import casting
+import console
 import dome                                             # these need what is defined above
 import echo
 import envelope
@@ -558,7 +559,7 @@ SHAPES |= dome.SHAPES | wedge.SHAPES | treadle.SHAPES | vibe.SHAPES | echo.SHAPE
 PARTS |= dome.PARTS | echo.PARTS | envelope.PARTS | module.PARTS | ringmod.PARTS | synth.PARTS | wedge.PARTS | vibe.PARTS
 SWITCHES |= dome.SWITCHES | vibe.SWITCHES | echo.SWITCHES | envelope.SWITCHES | module.SWITCHES | ringmod.SWITCHES
 KNOBS |= wedge.KNOBS | echo.KNOBS | envelope.KNOBS | module.KNOBS
-SHAPES |= hardware.SHAPES | casting.SHAPES
-PARTS |= hardware.PARTS | ornaments.PARTS
-SWITCHES |= hardware.SWITCHES
+SHAPES |= hardware.SHAPES | casting.SHAPES | console.SHAPES
+PARTS |= hardware.PARTS | ornaments.PARTS | console.PARTS
+SWITCHES |= hardware.SWITCHES | console.SWITCHES
 KNOBS |= knobs.KNOBS | casting.KNOBS

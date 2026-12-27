@@ -145,8 +145,9 @@ def orbit(p, spec, m, fonts):
 
 # ---------------------------------------------------------------- knobs
 
-def make_turned_knob(m, x, y, r, turn=0.5, name="Turned"):
-    """A silver skirt like a flat cone, a black ring with fine ribs, and a cap of turned aluminium with a black line."""
+def make_turned_knob(m, x, y, r, turn=0.5, name="Turned", dark=False):
+    """A silver skirt like a flat cone, a black ring with fine ribs, and a cap of turned aluminium with a black line. dark: the cap is
+    black, its line white and at its edge."""
     root, still = mounted(m, x, y, 0.4)
     ring, cap, foot, top = 0.80 * r, 0.665 * r, 0.27 * r, 1.12 * r
     silver = paint((0.92, 0.93, 0.95), 0.40, 0.92)
@@ -157,9 +158,9 @@ def make_turned_knob(m, x, y, r, turn=0.5, name="Turned"):
         return 1.0 - 0.022 * (0.5 + 0.5 * math.cos(96 * angle)) if i < 3 else 1.0
 
     disc("Body", body + [(cap + 0.01, top - 0.02), (0.0, top - 0.02)], m["black"], root, shape=ribs, segments=1152)
-    disc("Cap", scene.rounded([(cap, top - 0.03), (cap, top + 0.012), (0.0, top + 0.012)], 0.010), spun("Cap", (0.99, 0.98, 0.95), [0.30 + 0.95 * ray for ray in RAYS], still, 0.40), root, segments=192)
+    disc("Cap", scene.rounded([(cap, top - 0.03), (cap, top + 0.012), (0.0, top + 0.012)], 0.010), spun("Cap", (0.045, 0.043, 0.042) if dark else (0.99, 0.98, 0.95), [0.30 + 0.95 * ray for ray in RAYS], still, 0.40), root, segments=192)
     black = paint((0.008, 0.008, 0.009), 0.5)
-    block("Line", black, (-0.040 * r, 0.24 * r, 0.040 * r, 0.62 * r), top - 0.01, top + 0.018, 0.015, 0.003, root)
+    block("Line", m["white"] if dark else black, (-0.055 * r, 0.34 * r, 0.055 * r, 0.70 * r) if dark else (-0.040 * r, 0.24 * r, 0.040 * r, 0.62 * r), top - 0.01, top + 0.018, 0.015, 0.003, root)
     point = scene.empty("Mark", (0, 0, 0))
     point.parent = root
     slope = (foot - 0.12) / (0.985 * r - ring)
@@ -199,4 +200,4 @@ def make_block_slider(m, s, position):
 SHAPES = {"cabinet": cabinet}
 PARTS = {f.__name__: f for f in (words, dials, selector, hatch, jacks, meter, orbit)}
 SWITCHES = {"lever": make_tipped_lever, "block": make_block_slider}
-KNOBS = {"turned": make_turned_knob, "selector": make_turned_knob}
+KNOBS = {"turned": make_turned_knob, "selector": make_turned_knob, "ferrule": lambda m, x, y, r, turn=0.5: make_turned_knob(m, x, y, r, turn, dark=True)}

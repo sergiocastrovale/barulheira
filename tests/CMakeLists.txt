@@ -36,7 +36,7 @@ barulheira_add_test("Feitio" 44100 48000 96000 192000)
 # Those of ClassicPedalTests.cpp.
 set(classic_pedals "Grito" "Faisca" "Brasa" "Serra" "Careta" "Torto" "Birra" "Miau" "Noventa" "Remoinho" "Coro" "Mare" "Alicerce" "Microbio" "Campainha")
 # Those of MorePedalTests.cpp.
-set(more_pedals "Impulso" "Labareda" "Catavento")
+set(more_pedals "Impulso" "Labareda" "Catavento" "Conjunto")
 foreach(pedal ${classic_pedals} ${more_pedals})
     barulheira_add_test("${pedal}" 44100 48000 96000 192000)
     add_test(NAME "${pedal} circuit" COMMAND BarulheiraTests "${pedal} circuit")
