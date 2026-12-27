@@ -1,6 +1,7 @@
 #pragma once
 
 #include "QuadChannel.h"
+#include "TwoNinety.h"
 #include "core/dsp/Springs.h"
 
 namespace barulheira::dsp
@@ -29,7 +30,7 @@ public:
     };
 
     static constexpr double wantedRate = 192000.0;
-    static constexpr double fullScaleOutput = circuit::fullScaleFor (90.0);
+    static constexpr double fullScaleOutput = TwoNinety::fullScaleOutput;
 
     BancoQuadruploCircuit();
 
@@ -41,15 +42,14 @@ public:
     /** Volts from the guitar in, volts at the speaker out. */
     circuit::Pair process (circuit::Pair);
 
-    /** For tests: the three supply voltages of the power amp, and the current of one power tube's anode in amperes, all at rest. */
-    struct Rest { std::array<double, 3> supply; double amperesPerTube; };
-    Rest getRest() const;
+    /** For tests. */
+    TwoNinety::Rest getRest() const         { return power.getRest(); }
 
     template <typename Function>
     void forAll (Function&& f)
     {
         channels[0].forAll (f); channels[1].forAll (f);
-        f (join); f (mix); f (last); f (entry); f (inverter.section); f (output.section); reverb.forAll (f);
+        f (join); f (mix); f (last); reverb.forAll (f); power.forAll (f);
     }
 
 private:
@@ -61,26 +61,18 @@ private:
     static bool leadIn (int mode)           { return mode >= lead1; }
 
     void drawMixer();
-    void drawPower();
     void turn();
     void refresh();
-    void setTolerance (double signal, double power);
-    circuit::Supply<3>::Volts getDraws() const;
-
-    static constexpr size_t anodes = 0, screens = 1, late = 2;                  // A, B, C of the power amp
+    void setTolerance (double);
 
     std::array<QuadChannel, 2> channels { QuadChannel (QuadChannel::first), QuadChannel (QuadChannel::second) };
     circuit::MultiSection<2, 4, 1, TriodeGrid> join;                            // in front of V14b
     circuit::MultiSection<4, 4, 3, Triode, Triode, TriodeGrid> mix;              // V14b and the follower V14a
     circuit::MultiSection<3, 4, 3, Triode, TriodeGrid> last;                     // V22a, Output
-    circuit::MultiSection<4, 5, 3, Triode, TriodeGrid> entry;                    // V1a of the power amp
     SpringReverb reverb;
-    circuit::LongTail<8> inverter;                                              // V3 of the power amp
-    circuit::OutputStage output;
-    circuit::Supply<3> supply;
+    TwoNinety power;
 
-    int channelOhms = 0, otherOhms = 0, wetOhms = 0, deepSwitch = 0, outputOhms = 0, presence = 0;
-    const circuit::SpeakerLoad* speaker = nullptr;
+    int channelOhms = 0, otherOhms = 0, wetOhms = 0, deepSwitch = 0, outputOhms = 0;
 
     Controls wanted {};
     size_t channel = 0;
@@ -91,9 +83,8 @@ private:
     struct Tube { Pair cathode, plate; };
     struct Memory
     {
-        Tube v14, v22, v1, v3;
-        Pair tail, wet, feedback;
-        circuit::StrongFeedback::State speaker;
+        Tube v14, v22;
+        Pair wet;
     };
     Memory now {}, resting {};
 };
