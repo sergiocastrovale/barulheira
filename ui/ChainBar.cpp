@@ -338,7 +338,7 @@ ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
         if (removeBounds (hovered.index).contains (position))
             return { hovered.index, Spot::remove };
 
-        if (hasEye (hovered.index) && showBounds (hovered.index).contains (position))
+        if (showBounds (hovered.index).contains (position))
             return { hovered.index, Spot::show };
     }
 
@@ -520,9 +520,6 @@ void ChainBar::paintButtons (juce::Graphics& g, int index) const
     const auto arm = cross.reduced (5.5f);
     g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 1.6f);
     g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 1.6f);
-
-    if (! hasEye (index))
-        return;
 
     disc (eye, hovered.spot == Spot::show ? colour::accent.darker (0.3f) : colour::raised.brighter (0.2f));
     drawIcon (g, barulheira::Icon::eye, eye.reduced (3.0f));

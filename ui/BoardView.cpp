@@ -78,17 +78,8 @@ juce::StringArray BoardView::findShown() const
     juce::StringArray shown;
 
     for (const auto& id : plugin.getBoard().getOrder())
-    {
-        const auto* pedal = plugin.getBoard().find (id);
-
-        if (pedal == nullptr)       // the amps, which have their own page
-            continue;
-
-        const auto isHeld = [&id] (const Item& item) { return item.view->getPedalID() == id && item.view->isMouseButtonDown (true); };
-
-        if (*plugin.params.getRawParameterValue (pedal->parameterID ("on")) > 0.5f || std::any_of (items.begin(), items.end(), isHeld))
+        if (plugin.getBoard().find (id) != nullptr)     // not the amps, which have their own page
             shown.add (id);
-    }
 
     return shown;
 }
@@ -197,11 +188,7 @@ void BoardView::paint (juce::Graphics& g)
     {
         g.setColour (colour::dim);
         g.setFont (Look::label (22.0f));
-        const auto& pedals = plugin.getBoard().getPedals();
-        const auto order = plugin.getBoard().getOrder();
-        const auto any = std::any_of (pedals.begin(), pedals.end(), [&order] (const auto& pedal) { return order.contains (pedal->getID()); });
-        g.drawText (any ? "All pedals are off. Click one below to switch it on." : "No pedals yet. Add one with the button below.",
-                    getLocalBounds(), juce::Justification::centred);
+        g.drawText ("No pedals yet. Add one with the button below.", getLocalBounds(), juce::Justification::centred);
     }
 }
 

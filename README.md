@@ -167,7 +167,7 @@ Drag the corner at the bottom right, up to 3440 x 1440. The app can also be maxi
 
 ### Pedals on the board
 
-A new project has an amp and no pedals. **Add a pedal**, above the row at the bottom, opens all of them as blocks, each with a picture and a few words. Those on the board are marked. A click adds one, switched on, where it usually stands in the signal, and another click takes it away again. It stays open, so you can choose several. **Reset** goes back to what was there when it opened, and the x or Esc closes it. The large view shows only the pedals that are on. One that you switch off stays in the row, dark, with its place and its knobs: a click there brings it back. Drag the icons to change the order.
+A new project has an amp and no pedals. **Add a pedal**, above the row at the bottom, opens all of them as blocks, each with a picture and a few words. Those on the board are marked. A click adds one, switched on, where it usually stands in the signal, and another click takes it away again. It stays open, so you can choose several. **Reset** goes back to what was there when it opened, and the x or Esc closes it. A pedal that you switch off, with its footswitch or a click on its icon, stays where it is with its knobs. Its light goes out and its icon gets dark. Drag the icons to change the order.
 
 ### One or two amps
 

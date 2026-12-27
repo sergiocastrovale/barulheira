@@ -308,24 +308,23 @@ void changingTheBoard()
     click (icon (0));
     check (*plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "clicking an icon switches the pedal off");
     editor.refresh();
-    check (order() == "aperto,pelo" && shown() == "pelo", "then only the row still has it: " + shown());
+    check (order() == "aperto,pelo" && shown() == "aperto,pelo", "and it stays where it is: " + shown());
     click (editor.chain.showBounds (0).getCentre());
-    check (editor.chain.getTooltip().startsWith ("Click to switch") || editor.chain.getTooltip().isEmpty(), "and its icon has no eye: " + editor.chain.getTooltip());
-    plugin.params.getParameter ("aperto_on")->setValueNotifyingHost (0.0f);
+    check (editor.chain.getTooltip().startsWith ("Show") && *plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "its eye goes to it without switching it on: " + editor.chain.getTooltip());
     click (icon (0));
     check (*plugin.params.getRawParameterValue ("aperto_on") > 0.5f, "and on again");
     editor.refresh();
-    check (shown() == "aperto,pelo", "where it was");
+    check (shown() == "aperto,pelo", "in the same place");
 
     // The same from anywhere: a footswitch, a scene, the DAW.
     for (const auto* id : { "pelo_on", "aperto_on" })
         plugin.params.getParameter (id)->setValueNotifyingHost (0.0f);
     editor.refresh();
-    check (order() == "aperto,pelo" && shown().isEmpty(), "with all of them off the board is empty");
+    check (order() == "aperto,pelo" && shown() == "aperto,pelo", "with all of them off they are still there");
     for (const auto* id : { "pelo_on", "aperto_on" })
         plugin.params.getParameter (id)->setValueNotifyingHost (1.0f);
     editor.refresh();
-    check (shown() == "aperto,pelo", "and they come back in their order");
+    check (shown() == "aperto,pelo", "and so they are when they are on again");
 
     click (editor.chain.removeBounds (0).getCentre());
     check (order() == "pelo" && shown() == "pelo", "x removes a pedal");

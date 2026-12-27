@@ -12,8 +12,7 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
 /** The whole signal path as a row of icons, the same on every page, and the only place to change the order.
 
     A click on an icon switches it, and dragging moves it. The icon under the mouse also has
-    an x, which removes it, and an eye, which goes to the real thing. A pedal that is off has no eye, because it
-    is nowhere else. The amps stand together in a frame and
+    an x, which removes it, and an eye, which goes to the real thing. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
     The space between two icons is the same everywhere, however narrow or wide they are.
     With more icons than fit, they get smaller, and then the row scrolls: with the mouse wheel, the arrows at its ends, or an icon held at the edge.
@@ -86,7 +85,6 @@ private:
     void paintIcon (juce::Graphics&, const Icon&, juce::Rectangle<float>, bool hovered) const;
     void paintAmp (juce::Graphics&, const Icon&, juce::Rectangle<float>, juce::Colour paint) const;
     void paintButtons (juce::Graphics&, int index) const;
-    bool hasEye (int index) const       { return icons[(size_t) index].on || icons[(size_t) index].isAmp(); }
     /** Finds the size of the icons, and the space between them. */
     void fit();
     float length() const                { return boxes.empty() ? 0.0f : boxes.back().getEnd(); }
