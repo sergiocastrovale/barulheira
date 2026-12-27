@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[38 pedals](#pedals), [31 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[293 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[38 pedals](#pedals), [30 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[292 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -137,7 +137,6 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Banco Quádruplo](docs/amps/banco_quadruplo.md)** | Mesa/Boogie Quad Preamp with a 2:90 power amp | Four sounds in a rack, from clean to very high gain, two graphic equalizers, spring reverb |
 | **[Ida MP-1](docs/amps/ida_mp1.md)** | ADA MP-1 with a Mesa/Boogie 2:90 power amp | Rack preamp of the eighties: tight, much gain, an equalizer that reaches far |
 | **[Ângulo 530](docs/amps/angulo_530.md)** | Engl E530 with a Mesa/Boogie 2:90 power amp | German high gain in a rack: dense and even, with a clean and a crunch sound of their own |
-| **[Medida 3+](docs/amps/medida_3.md)** | Lead sound of the Custom Audio Electronics 3+ SE with a Mesa/Boogie 2:90 power amp | Singing American lead, thick and soft on top |
 | **[Feiticeiro 002](docs/amps/feiticeiro_002.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
 | **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
@@ -188,7 +187,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 293 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 292 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

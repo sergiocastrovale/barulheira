@@ -291,7 +291,6 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | [Banco 2C+](amps/banco_2c.md) and [Ida MP-1](amps/ida_mp1.md) | [Bisturi](pedals/bisturi.md) |
 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | [Marechal Três-em-Um](amps/marechal_tres.md) |  |
 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Birra](pedals/birra.md), [Grito](pedals/grito.md), [Bisturi](pedals/bisturi.md), [Neblina](pedals/neblina.md) |
-| Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | [Medida 3+](amps/medida_3.md) and [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Neblina](pedals/neblina.md) |
 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Grito](pedals/grito.md) |
 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Faísca](pedals/faisca.md), [Maré](pedals/mare.md) |

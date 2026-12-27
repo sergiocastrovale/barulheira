@@ -6,7 +6,6 @@
 #include "amps/amparo_b15/AmparoB15Circuit.h"
 #include "amps/amparo_svt/AmparoSVTCircuit.h"
 #include "amps/angulo_530/Angulo530Circuit.h"
-#include "amps/medida_3/Medida3Circuit.h"
 #include "amps/banco_2c/Banco2CCircuit.h"
 #include "amps/banco_duplo/BancoDuploCircuit.h"
 #include "amps/banco_quadruplo/BancoQuadruploCircuit.h"
@@ -383,20 +382,6 @@ void angulo530Circuit (double)
                                             { "high_lead", { usual, { 0.8, 0.6, 0.5, 0.7, 0.7 }, 0.8, 0.8, 0.9, C::highLead, false, nullptr }, -32.0 } }, 1);
     calmWithEveryCabinet<C> ("Angulo530", { { full, usual, 0.5, 1.0, 0.0, C::clean, true, nullptr }, { usual, usual, 0.5, 0.4, 0.0, C::crunch, false, nullptr },
                                             { usual, usual, 0.5, 0.4, 0.0, C::highLead, false, nullptr }, { usual, usual, 0.5, 0.4, 1.0, C::lowLead, false, nullptr } });
-}
-
-void medida3Circuit (double)
-{
-    using C = Medida3Circuit;
-    C amp;
-    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, nullptr });
-    restsAt ("Medida3", amp.getRest(), { 456.0, 453.0, 440.0 }, 23.4);
-    power<C> ("Medida3", [] (Load r) { return C::Controls { 0.12, 0.5, 0.5, 0.5, 1.0, 0.5, false, r }; }, 90.0, { 70.0, 135.0 }, 220.0);
-    circuitAgainstSpice<C> ("medida_3", { { "low", { 0.3, 0.4, 0.5, 0.6, 0.4, 0.5, false, nullptr }, -25.0 },
-                                          { "lead", { 0.6, 0.5, 0.7, 0.6, 0.4, 0.5, true, nullptr }, -24.0 },
-                                          { "full", { 1.0, 0.7, 0.4, 0.8, 0.7, 0.9, true, nullptr }, -20.0 } }, 1);
-    calmWithEveryCabinet<C> ("Medida3", { { 1.0, 0.5, 0.5, 0.6, 1.0, 0.0, true, nullptr }, { 0.5, 0.5, 0.5, 0.6, 0.3, 0.0, false, nullptr },
-                                          { 0.5, 0.5, 0.5, 0.6, 0.3, 1.0, false, nullptr }, { 1.0, 0.5, 0.5, 0.6, 1.0, 1.0, false, nullptr } });
 }
 
 void bancoQuadruploCircuit (double)
@@ -949,10 +934,6 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_angulo_530", {}, { { "clean_gain", 100.0f }, { "clean_bass", 100.0f }, { "clean_middle", 100.0f }, { "clean_treble", 100.0f }, { "clean_volume", 100.0f }, { "lead_gain", 100.0f }, { "lead_bass", 100.0f }, { "lead_middle", 100.0f }, { "lead_treble", 100.0f }, { "post_treble", 100.0f }, { "lead_volume", 100.0f }, { "output", 100.0f }, { "power_presence", 100.0f }, { "sound", 3.0f } },
             { { 440.0, -36.0 }, { 1318.5, -32.5 }, { 2637.0, -29.5 } }, 25.0, 1, -60.0, 11.0 },
           { { "lead_gain", 60.0f } }, { { "sound", 0.0f, {}, -40.0 }, { "sound", 1.0f, {}, -40.0 }, { "sound", 2.0f, {}, -40.0 }, { "bright", 1.0f, { { "sound", 0.0f } } } } },
-        { "Medida3", medida3Circuit,
-          { "amp1_medida_3", {}, { { "gain", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "master", 100.0f }, { "power_presence", 100.0f } },
-            { { 440.0, -20.0 }, { 1318.5, -20.0 }, { 2637.0, -20.0 } }, 25.0, 1, -60.0, 11.0 },
-          { { "gain", 60.0f } }, { { "bright", 1.0f, {} } } },
         { "BancoQuadruplo", bancoQuadruploCircuit,
           { "amp1_banco_quadruplo", {}, { { "volume1", 100.0f }, { "treble1", 100.0f }, { "bass1", 100.0f }, { "middle1", 100.0f }, { "master1", 100.0f }, { "lead_drive1", 100.0f }, { "lead_master1", 100.0f }, { "eq80_1", 100.0f }, { "eq240_1", 100.0f }, { "eq750_1", 100.0f }, { "eq2200_1", 100.0f }, { "eq6600_1", 100.0f }, { "volume2", 100.0f }, { "treble2", 100.0f }, { "bass2", 100.0f }, { "middle2", 100.0f }, { "master2", 100.0f }, { "lead_drive2", 70.0f }, { "lead_master2", 100.0f }, { "eq80_2", 100.0f }, { "eq240_2", 100.0f }, { "eq750_2", 100.0f }, { "eq2200_2", 100.0f }, { "eq6600_2", 100.0f }, { "output", 100.0f }, { "presence", 100.0f }, { "mode", 3.0f } },
             { { 440.0, -44.0 }, { 1318.5, -42.0 }, { 2637.0, -41.0 } }, 30.0, 1, -60.0, 15.0 },
@@ -1093,8 +1074,6 @@ void directions (const AmpTest& t)
                          { "more", "clean_volume", 300, 0, { { "sound", 0.0f } } }, { "more", "lead_gain", 300, 0, { { "sound", 2.0f } } }, { "more bass", "lead_bass", 100, 700, { { "sound", 2.0f } } }, { "more", "lead_middle", 500, 0, { { "sound", 2.0f } } },
                          { "more treble", "lead_treble", 3000, 300, { { "sound", 2.0f } } }, { "more treble", "post_treble", 3000, 300, { { "sound", 2.0f } } }, { "more", "lead_volume", 300, 0, { { "sound", 2.0f } } }, { "more", "output", 300, 0 },
                          { "more treble", "power_presence", 3000, 300, { { "sound", 0.0f } } } } },
-        { "Medida3", { { "more", "gain", 300, 0, { { "master", 10.0f } } }, { "more bass", "bass", 100, 700, { { "gain", 10.0f } } }, { "more", "middle", 500, 0, { { "gain", 10.0f }, { "treble", 20.0f } } },
-                       { "more treble", "treble", 3000, 300, { { "gain", 10.0f } } }, { "more", "master", 300, 0, { { "gain", 10.0f } } }, { "more treble", "power_presence", 3000, 300, { { "gain", 10.0f } } } } },
         { "BancoQuadruplo", { { "more", "volume1", 300, 0, { { "mode", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "mode", 0.0f } } }, { "more", "middle1", 300, 0, { { "mode", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "mode", 0.0f } } }, { "more", "master1", 300, 0, { { "mode", 0.0f } } },
                         { "more", "lead_drive1", 300, 0, { { "mode", 2.0f } } }, { "more", "lead_master1", 300, 0, { { "mode", 2.0f } } }, { "more at 80 Hz", "eq80_1", 80, 750, { { "mode", 0.0f }, { "equalizer1", 0.0f } } }, { "more at 750 Hz", "eq750_1", 750, 80, { { "mode", 0.0f }, { "equalizer1", 0.0f } } }, { "more at 6600 Hz", "eq6600_1", 6600, 240, { { "mode", 0.0f }, { "equalizer1", 0.0f } } },
                         { "more", "volume2", 300, 0, { { "mode", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "mode", 1.0f } } }, { "more treble", "treble2", 3000, 300, { { "mode", 1.0f } } }, { "more", "master2", 300, 0, { { "mode", 1.0f } } }, { "more", "lead_drive2", 300, 0, { { "mode", 3.0f } } }, { "more", "lead_master2", 300, 0, { { "mode", 3.0f } } },
