@@ -2,7 +2,7 @@
 
 Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**22 of 52 are built.**
+**23 of 52 are built.**
 
 ## How to read it
 
@@ -42,7 +42,7 @@ Full rigs of 52 famous records, from the pedals to the microphone. The presets i
 | 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Built |
 | 25 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | Community | Built |
 | 26 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | Engineer | Built |
-| 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Can be built with substitutes |
+| 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Built |
 | 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Built |
 | 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer, Press | Built |
 | 30 | Dustman Solo | Kurt Hamnett, The Dark Record, 1991 | Artist | Can be built with substitutes |
@@ -160,6 +160,15 @@ Jamie Heathfield, Lord of Marionettes, 1986. Proof: Engineer.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with one dynamic microphone near the middle of the cone, [Bisturi](pedals/bisturi.md) behind it, the doubler for the rhythm guitars. No distortion pedal, as the engineer says.
 - **Settings:** Ours. The equalizer of the amp stands in the V that players of this amp report. Nobody names the settings of the parametric one, so ours only helps the V: more at 100 Hz, a little more at 6 kHz, a little less at 1 kHz.
 - **What differs:** The parametric equalizer was an Aphex EQF-2, of which no circuit is public. Ours is after the Furman PQ-3 of the same years. It sat between preamp and power amp, ours stands behind the amp. The power amp was a Marshall with 100 W, ours is that of the Mesa.
+
+### 27. Grim But Real
+
+Jamie Heathfield, The Dark Record, 1991. Proof: Engineer.
+
+- **On the record:** Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) and [Ida MP-1](amps/ida_mp1.md) at the same time, each with a [4x12 V30](cabs/v30_4x12.md), then [Bisturi](pedals/bisturi.md) for the two equalizers, the doubler for the rhythm guitars.
+- **Settings:** Mark IIC++ and its equalizer as published by the engineer. The two Aphex equalizers are put together in one. The MP-1 has ADA's own program 1, no source tells its settings.
+- **What differs:** The modified JCM800 and the Mark IV of the same recording are missing, and so is the Aphex CX-1. The power amp of the Mark IIC++ is its own, not a Strategy 400. How loud each amp was in the mix is not known.
 
 ### 28. Not My Mutt
 
@@ -288,10 +297,9 @@ What was on the record. Microphones only where somebody names them.
 | 16 | Ripples | Suhr guitar → Cornford amp, mostly without a pedal for distortion. The record came out on the label of Cornford. |  | Nothing for sure. Perhaps: Cornford MK50H |
 | 17 | Habit Collision | Guitar → Suhr Koko Boost → Suhr Badger 30, mixed with a Fender Super-Sonic 22 that has an Analog Man Sun Face or a Wampler Euphoria in front. |  | Suhr Badger 30; Fender Super-Sonic 22; Suhr Koko Boost |
 | 18 | Dusk and Dawn | ES-175, mostly the sound of the guitar itself in front of a microphone, with some amp or direct signal. |  | Nothing for sure. Perhaps: Polytone Mini-Brute (transistors) |
-| 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Marshall JCM900; Carvin X-100B; ADA MP-1 preamp |
+| 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Marshall JCM900; Carvin X-100B |
 | 22 | Quick Start | Guitar → Tube Screamer → modified Fender Dual Showman with red knobs. The player says that most of the albums were made so. |  | Fender Dual Showman "red knob", modified |
 | 23 | The Tall Swell | Guitar → Lee Jackson preamp → Mesa/Boogie 290 power amp → Celestion speakers. | Neumann U87 in the early years, SM57 later | Lee Jackson preamp |
-| 27 | Grim But Real | Explorer → Mark IIC++ → two Aphex EQF-2 → Aphex CX-1 → Strategy 400 → 4x12 V30. Also a modified Marshall JCM800, a Mark IV and an ADA MP-1. |  | ADA MP-1 preamp |
 | 30 | Dustman Solo | Guitar → wah → "Bradshaw preamp for the lows and mids, and a couple of Marshalls for the nice clean highs", with EQ at the desk. | One, moved until it was right. Model not named | CAE 3+ ("Bradshaw") preamp |
 | 32 | Strut | Dean ML → Furman parametric EQ → blue MXR 6-band EQ → Rocktron Hush II-B → Randall Century 200 → Randall 4x12. MXR 126 Flanger/Doubler to thicken. |  | Randall Century 200 (transistors); 4x12 Randall |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Dallas Rangemaster; Laney Supergroup LA100BL |
@@ -337,7 +345,6 @@ Ordered by the number of rigs. "Perhaps" means that no good source puts it on th
 
 | Gear | Rigs | Perhaps | Closest we have |
 |---|---|---|---|
-| ADA MP-1 preamp | 19, 27 |  | Orlando JC-120 for clean, Marechal 800-2205 for distortion |
 | CAE 3+ ("Bradshaw") preamp | 30 | 35 | Solnado 100 |
 | Carvin X-100B | 19 |  | Banco 2C+ |
 | Dumble Dumbleland Special | 49 |  | Feiticeiro 002 |

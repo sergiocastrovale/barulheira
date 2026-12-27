@@ -287,6 +287,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1959](amps/marechal_1959.md) | [Órbita](pedals/orbita.md) |
 | The Midday Run | Jon McLoughlan, The Inner Rising Blaze, 1971 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Neblina](pedals/neblina.md) |
 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Bisturi](pedals/bisturi.md) |
+| Grim But Real | Jamie Heathfield, The Dark Record, 1991 | [Banco 2C+](amps/banco_2c.md) and [Ida MP-1](amps/ida_mp1.md) | [Bisturi](pedals/bisturi.md) |
 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | [Marechal Três-em-Um](amps/marechal_tres.md) |  |
 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Birra](pedals/birra.md), [Grito](pedals/grito.md), [Bisturi](pedals/bisturi.md), [Neblina](pedals/neblina.md) |
 | Fallen Utopia | Nico Loureto, Fallen Utopia, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Grito](pedals/grito.md) |
