@@ -181,4 +181,14 @@ void fastExp (std::array<double, N>& values)
     for (size_t i = 0; i < N; i += Pair::size)
         fastExp (Pair::load (values.data() + i)).store (values.data() + i);
 }
+
+/** The first channel of one and the second of the other. */
+inline Pair crossed (Pair left, Pair right)
+{
+    std::array<double, Pair::size> l, r;
+    left.store (l.data());
+    right.store (r.data());
+    l[1] = r[1];
+    return Pair::load (l.data());
+}
 }

@@ -1,31 +1,37 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Beira (digital delay), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Beira (digital delay), Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
 #include "BeiraCircuit.h"
+#include "PitchChanger.h"
 #include "Espiral.h"
 #include "Feitio.h"
 #include "EnxameCircuit.h"
 #include "NoteLength.h"
 #include "NuvensModule.h"
 #include "OrbitaCircuit.h"
+#include "VaivemCircuit.h"
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
 #include "TurbinaCircuit.h"
+#include "CicloneCircuit.h"
 
 namespace
 {
 using barulheira::Ambience;
 using barulheira::BeiraCircuit;
+using barulheira::PitchChanger;
 using barulheira::EnxameCircuit;
 using barulheira::Espiral;
 using barulheira::Feitio;
 using barulheira::MicroLooper;
 using barulheira::OrbitaCircuit;
+using barulheira::VaivemCircuit;
 using barulheira::Phaser;
 using barulheira::Reverb;
 using barulheira::SaudadeCircuit;
 using barulheira::TurbinaCircuit;
+using barulheira::CicloneCircuit;
 using barulheira::dsp::circuit::Pair;
 
 const Subject turbina { "turbina", { { "rate", 35.0f }, { "regen", 50.0f } }, { { "rate", 35.0f }, { "regen", 100.0f } }, {}, 4.0 };
@@ -138,42 +144,50 @@ void turbinaChecks (double rate)
     blockSizeIndependence ("turbina", rate, turbina.typical, 1.0e-6);
 }
 
+double leftOf (Pair pair)
+{
+    std::array<double, Pair::size> sides;
+    pair.store (sides.data());
+    return sides[0];
+}
+
+/** Shortest and longest delay in seconds and sweeps per second, once everything has settled. */
+template <typename Circuit>
+std::array<double, 3> sweepOf (const typename Circuit::Controls& c, double seconds)
+{
+    constexpr auto rate = 192000.0;
+    constexpr auto every = 32;
+    Circuit circuit;
+    circuit.prepare (rate, c);
+    std::vector<double> delays;
+
+    for (int i = 0; i < (int) (rate * seconds); ++i)
+    {
+        circuit.process (Pair (0.0));
+        if (i % every == 0 && i >= 3 * (int) rate)
+            delays.push_back (circuit.getDelay());
+    }
+
+    const auto [low, high] = std::minmax_element (delays.begin(), delays.end());
+    const auto middle = std::sqrt (*low * *high);
+    std::vector<size_t> rising;
+    for (size_t i = 1; i < delays.size() && *high > 1.01 * *low; ++i)
+        if (delays[i - 1] < middle && delays[i] >= middle)
+            rising.push_back (i);
+
+    return { *low, *high, rising.size() > 1 ? (double) (rising.size() - 1) * rate / every / (double) (rising.back() - rising.front()) : 0.0 };
+}
+
 void turbinaCircuit (double)
 {
     // What the manual says: 0.2 to 5.5 Hz, and up to 4 ms. The shortest delay follows from the clock that somebody measured.
     for (const auto& [knob, shortest, longest, hertz] : { std::tuple { 0.0, 0.389, 4.02, 0.18 }, { 0.5, 0.393, 3.85, 0.47 }, { 1.0, 0.622, 1.71, 5.67 } })
     {
-        TurbinaCircuit circuit;
-        circuit.prepare (192000.0, { knob, 0.5 });
-        auto low = 1.0, high = 0.0, first = 0.0, last = 0.0, before = circuit.getDelay();
-        auto turns = 0;
-        auto falling = false;
-
-        for (int i = 0; i < 192000 * (knob < 1.0 ? 24 : 6); ++i)
-        {
-            circuit.process (Pair (0.0));
-
-            if (i % 32 != 0)
-                continue;
-
-            const auto now = circuit.getDelay();
-            low = juce::jmin (low, now);
-            high = juce::jmax (high, now);
-
-            if (std::exchange (falling, now < before) && now > before)
-            {
-                last = i / 192000.0;
-                if (turns++ == 0)
-                    first = last;
-            }
-
-            before = now;
-        }
-
+        const auto [low, high, turns] = sweepOf<TurbinaCircuit> ({ knob, 0.5 }, knob < 1.0 ? 24.0 : 6.0);
         const auto name = "turbina at rate " + juce::String (knob) + ": ";
         checkNear (low * 1000.0, shortest, 0.04 * shortest, name + "shortest delay in ms, against SPICE");
         checkNear (high * 1000.0, longest, 0.04 * longest, name + "longest delay in ms, against SPICE");
-        checkNear ((turns - 1) / (last - first), hertz, 0.04 * hertz, name + "sweeps per second, against SPICE");
+        checkNear (turns, hertz, 0.04 * hertz, name + "sweeps per second, against SPICE");
     }
 
     // The clock stands still, which ngspice can follow.
@@ -181,6 +195,60 @@ void turbinaCircuit (double)
     circuitAgainstSpice<TurbinaCircuit> ("turbina", { { "guitar", { 0.5, 0.6 }, -42.0 }, { "full", { 0.5, 1.0 }, -48.0 }, { "hot", { 0.5, 0.5 }, -41.0 },
                                                       { "quiet", { 0.5, 0.8 }, -30.0 }, { "bass", { 0.5, 0.0 }, -58.0 } }, 1,
                                          [&] (TurbinaCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+}
+
+//==============================================================================
+const Subject ciclone { "ciclone", { { "manual", 35.0f }, { "width", 55.0f }, { "speed", 25.0f }, { "regen", 60.0f } },
+                        { { "manual", 0.0f }, { "width", 70.0f }, { "speed", 25.0f }, { "regen", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
+
+void cicloneChecks (double rate)
+{
+    separateSides (ciclone, rate);
+    delay (ciclone, rate);
+    quietSwitches (ciclone, rate);
+    turningKnobs (ciclone, rate);
+    silence ("ciclone", rate, ciclone.loudest);
+    robustness ("ciclone", rate, ciclone.loudest);
+    blockSizeIndependence ("ciclone", rate, ciclone.typical, 1.0e-6);
+}
+
+void cicloneCircuit (double)
+{
+    // tests/spice/ciclone_sweep.py. Without Width the delay stands still.
+    for (const auto& [manual, width, speed, shortest, longest, hertz] : { std::tuple { 0.0, 0.0, 0.5, 13.65, 13.65, 0.0 }, { 0.5, 0.0, 0.5, 0.892, 0.892, 0.0 }, { 1.0, 0.0, 0.5, 0.498, 0.498, 0.0 },
+                                                                          { 0.4, 0.4, 0.4, 0.709, 1.801, 0.374 }, { 0.0, 0.5, 0.0, 0.911, 9.167, 0.088 }, { 0.0, 1.0, 0.0, 0.497, 6.149, 0.088 },
+                                                                          { 0.0, 1.0, 0.5, 0.502, 3.568, 0.550 }, { 0.0, 1.0, 1.0, 0.687, 1.019, 8.388 } })
+    {
+        const auto [low, high, turns] = sweepOf<CicloneCircuit> ({ manual, width, speed, 0.5 }, speed > 0.9 ? 6.0 : speed > 0.1 ? 20.0 : 40.0);
+        const auto name = "ciclone at manual " + juce::String (manual) + ", width " + juce::String (width) + ", speed " + juce::String (speed) + ": ";
+        checkNear (low * 1000.0, shortest, 0.04 * shortest, name + "shortest delay in ms, against SPICE");
+        checkNear (high * 1000.0, longest, 0.04 * longest, name + "longest delay in ms, against SPICE");
+        checkNear (turns, hertz, 0.03 * hertz + 0.001, name + "sweeps per second, against SPICE");
+    }
+
+    // The clock stands still, which ngspice can follow.
+    const std::map<juce::String, double> delays { { "guitar", 0.0015 }, { "full", 0.0007 }, { "hot", 0.0035 }, { "quiet", 0.0006 }, { "bass", 0.010 } };
+    circuitAgainstSpice<CicloneCircuit> ("ciclone", { { "guitar", { 0.5, 0.5, 0.5, 0.6 }, -40.0 }, { "full", { 0.5, 0.5, 0.5, 1.0 }, -36.0 }, { "hot", { 0.5, 0.5, 0.5, 0.5 }, -40.0 },
+                                                      { "quiet", { 0.5, 0.5, 0.5, 0.8 }, -28.0 }, { "bass", { 0.5, 0.5, 0.5, 0.0 }, -55.0 } }, 1,
+                                         [&] (CicloneCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+
+    // As much regeneration as there is, and still it does not howl, wherever the sweep is.
+    for (const auto delay : { 0.0005, 0.002, 0.006, 0.0136 })
+    {
+        CicloneCircuit circuit;
+        circuit.holdDelay (delay);
+        circuit.prepare (192000.0, { 0.5, 0.0, 0.5, 1.0 });
+        auto early = 0.0, late = 0.0;
+
+        for (int i = 0; i < 2 * 192000; ++i)
+        {
+            const auto out = std::abs (leftOf (circuit.process (Pair (i < 20 ? 0.001 : 0.0))));
+            early = i < 48000 ? juce::jmax (early, out) : early;
+            late = i > 336000 ? juce::jmax (late, out) : late;
+        }
+
+        check (late < 0.05 * early, "ciclone does not howl at " + juce::String (delay * 1000.0) + " ms, " + juce::String (toDb (late / early), 1) + " dB after two seconds");
+    }
 }
 
 //==============================================================================
@@ -824,6 +892,150 @@ void beiraCircuit (double)
 }
 
 //==============================================================================
+const Subject sosia { "sosia",
+                      { { "pitch", 0.0f }, { "function", 0.0f }, { "main_12", 1.0f }, { "only_25", 1.0f }, { "main_feedback", 40.0f }, { "delay_feedback", 20.0f }, { "mix", 50.0f } },
+                      { { "pitch", 0.0f }, { "function", 0.0f }, { "main_12", 1.0f }, { "only_25", 1.0f }, { "main_feedback", 50.0f }, { "delay_feedback", 25.0f }, { "mix", 90.0f }, { "input", 60.0f }, { "low", 45.0f }, { "high", 60.0f } }, {}, 3.0 };
+
+/** Only what the main output gives, as function 0...7, see PitchChanger. */
+Settings sosiaDoing (int function, float manual, const Settings& others = {})
+{
+    return with ({ { "mix", 100.0f }, { "pitch", function > 3 ? 1.0f : 0.0f }, { "function", (float) (function % 4) }, { "manual", manual } }, others);
+}
+
+/** The strongest tone, and how much of everything else there is, in dB. */
+std::pair<double, double> strongest (const Buffer& audio, double rate)
+{
+    const auto length = 1 << (int) std::log2 (audio.getNumSamples() - 0.5 * rate), from = audio.getNumSamples() - length;
+    juce::dsp::FFT fft ((int) std::log2 (length));
+    std::vector<float> data ((size_t) (2 * length));
+    std::copy_n (audio.getReadPointer (0, from), length, data.begin());
+    juce::dsp::WindowingFunction<float> ((size_t) length, juce::dsp::WindowingFunction<float>::blackmanHarris, false).multiplyWithWindowingTable (data.data(), (size_t) length);
+    fft.performFrequencyOnlyForwardTransform (data.data());
+
+    const auto top = (int) (std::max_element (data.begin(), data.begin() + length / 2) - data.begin());
+    const double a = std::log (data[(size_t) top - 1]), b = std::log (data[(size_t) top]), c = std::log (data[(size_t) top + 1]);
+    const auto near = juce::jmax (5, (int) (4.0 * length / rate));
+    auto inside = 0.0, outside = 0.0;
+
+    for (int i = (int) (15.0 * length / rate); i < length / 2; ++i)
+        (std::abs (i - top) <= near ? inside : outside) += (double) data[(size_t) i] * data[(size_t) i];
+
+    return { (top + 0.5 * (a - c) / (a - 2.0 * b + c)) * rate / length, 10.0 * std::log10 (outside / inside + 1.0e-20) };
+}
+
+void sosiaChecks (double rate)
+{
+    separateSides (sosia, rate);
+    delay (sosia, rate);
+    quietSwitches (sosia, rate);
+    turningKnobs (sosia, rate);
+    silence ("sosia", rate, sosia.loudest);
+
+    for (int function = 0; function < 8; ++function)
+    {
+        const auto settings = sosiaDoing (function, 80.0f, { { "main_50", 1.0f }, { "main_feedback", 100.0f }, { "delay_feedback", 100.0f }, { "low", 100.0f }, { "high", 100.0f }, { "input", 100.0f }, { "stereo", 1.0f } });
+        if (function % 3 == 0)
+            robustness ("sosia", rate, settings);
+        blockSizeIndependence ("sosia", rate, with (settings, { { "main_feedback", 40.0f }, { "delay_feedback", 0.0f }, { "input", 50.0f }, { "soft", function % 2 == 0 ? 1.0f : 0.0f } }), 1.0e-6);
+
+        // Whatever goes round: it stays within the converters, apart from what the interpolation adds between two samples.
+        Rig rig ("sosia", rate, 1, 512, settings);
+        auto audio = sine (rate, 1, 2.0, 220.0, -6.0);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 1.4f, "sosia stays within its converters with full feedback, function " + juce::String (function) + at (rate));
+    }
+
+    // The buttons for the delay add up, separately for both outputs.
+    for (const auto& [settings, left, right] : { std::tuple { Settings { { "main_6", 1.0f }, { "only_12", 1.0f }, { "only_100", 1.0f } }, 6.25, 112.5 },
+                                                 { Settings { { "main_25", 1.0f }, { "main_50", 1.0f }, { "main_200", 1.0f } }, 275.0, 0.0 } })
+    {
+        Rig rig ("sosia", rate, 2, 512, sosiaDoing (0, 0.0f, with (settings, { { "stereo", 1.0f } })));
+        Buffer audio (2, (int) (0.5 * rate));
+        audio.clear();
+        const auto first = (int) (0.05 * rate);
+        audio.setSample (0, first, 0.25f);
+        audio.setSample (1, first, 0.25f);
+        rig.run (audio);
+
+        for (const auto& [ch, expected] : { std::pair (0, left), std::pair (1, right) })
+        {
+            const auto* x = audio.getReadPointer (ch);
+            const auto place = std::max_element (x, x + audio.getNumSamples(), [] (float a, float b) { return std::abs (a) < std::abs (b); }) - x;
+            checkNear (1000.0 * (double) (place - first) / rate, expected, 0.2, "delay of sosia in ms, output " + juce::String (ch + 1) + at (rate));
+        }
+    }
+
+    // How much it moves a tone, and how clean that is with the extra board.
+    const auto tone = [rate] (const Settings& settings, double hz, double seconds = 2.0)
+    {
+        Rig rig ("sosia", rate, 1, 512, settings);
+        auto audio = sine (rate, 1, seconds, hz, -12.0);
+        rig.run (audio);
+        return strongest (audio, rate);
+    };
+
+    for (const auto hz : { 196.3, 1046.5 })
+        for (const auto& [function, manual] : { std::pair (4, 33.3f), { 4, 52.8f }, { 4, 66.0f }, { 4, 86.2f }, { 4, 100.0f }, { 6, 50.0f }, { 7, 40.0f }, { 7, 100.0f } })
+        {
+            const auto wanted = PitchChanger::ratioOf (function, 0.01 * manual);
+            const auto [found, rest] = tone (sosiaDoing (function, manual), hz);
+            const auto what = "sosia times " + juce::String (wanted, 3) + ", " + juce::String (hz) + " Hz" + at (rate);
+            std::cout << what << ": " << juce::String (found / hz, 4) << ", rest " << juce::String (rest, 1) << " dB" << std::endl;
+            checkNear (1200.0 * std::log2 (found / hz / wanted), 0.0, 6.0, "cents of " + what);
+            check (rest < -38.0, "clean jumps: " + what + ": " + juce::String (rest, 1) + " dB");
+        }
+
+    // Without it one hears the jumps.
+    check (tone (sosiaDoing (4, 86.2f, { { "deglitch", 0.0f } }), 196.3).second > -25.0, "sosia glitches without the extra board" + at (rate));
+
+    // A single tone read backwards has the same pitch where it does not jump, 25 ms at a time are too short for that, 400 ms are not.
+    checkNear (tone (sosiaDoing (3, 66.67f), 1000.0).first, 1000.0, 6.0, "sosia backwards, in Hz" + at (rate));
+
+    // What is in the memory stays there without losing anything.
+    Rig rig ("sosia", rate, 1, 512, sosiaDoing (0, 0.0f));
+    auto audio = sine (rate, 1, 4.0, 300.0, -12.0);
+    const auto held = (int) rate / 512 * 512;
+    rig.run (audio, 0, held);
+    rig.apply ({ { "repeat", 1.0f } });
+    audio.clear (held, audio.getNumSamples() - held);
+    rig.run (audio, held);
+    checkNear (toDb (audio.getRMSLevel (0, (int) (3.1 * rate), (int) (0.8 * rate)) / audio.getRMSLevel (0, (int) (0.4 * rate), (int) (0.4 * rate))), 0.0, 0.2, "level of what sosia repeats, in dB" + at (rate));
+}
+
+/** The figures in the manual of the original. */
+void sosiaNumbers (double)
+{
+    check (juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::normal, 0.0), 0.25) && juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::normal, 1.0), 2.0), "normal goes from 0.25 to 2");
+    check (juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::flat, 0.0), 1.0) && juce::exactlyEqual (PitchChanger::ratioOf (PitchChanger::sharp, 0.0), 1.0), "the fine functions begin at 1");
+    check (juce::exactlyEqual (PitchChanger::segmentSeconds (0), 0.4) && juce::exactlyEqual (PitchChanger::segmentSeconds (32), 0.2) && juce::exactlyEqual (PitchChanger::segmentSeconds (48), 0.1)
+               && juce::exactlyEqual (PitchChanger::segmentSeconds (56), 0.05) && juce::exactlyEqual (PitchChanger::segmentSeconds (24), 0.4), "segments of extend and reverse");
+
+    const auto rate = 48000.0;
+    const auto level = [rate] (const Settings& changes, double hz, double from)
+    {
+        Rig rig ("sosia", rate, 1, 512, sosiaDoing (0, 0.0f, changes));
+        auto audio = sine (rate, 1, 0.8, hz, -30.0);
+        audio.clear ((int) (0.1 * rate), audio.getNumSamples() - (int) (0.1 * rate));
+        rig.run (audio);
+        return toDb (audio.getRMSLevel (0, (int) ((from + 0.03) * rate), (int) (0.05 * rate)));
+    };
+
+    for (const auto& [hz, expected] : { std::pair (20.0, -0.5), { 1000.0, 0.0 }, { 10000.0, 0.0 }, { 15000.0, 0.0 } })
+        checkNear (level ({}, hz, 0.0) - level ({}, 500.0, 0.0), expected, 1.0, "sosia at " + juce::String (hz) + " Hz in dB, sheet: +-1 dB");
+
+    // The curves of LOW and HIGH, seen in the first repeat.
+    for (const auto& [low, high, hz, expected] : { std::tuple { 50.0f, 50.0f, 1000.0, 0.0 }, { 100.0f, 50.0f, 100.0, 8.6 }, { 0.0f, 50.0f, 100.0, -12.0 }, { 50.0f, 100.0f, 5000.0, 4.0 }, { 50.0f, 0.0f, 10000.0, -9.8 } })
+        checkNear (level ({ { "main_200", 1.0f }, { "main_feedback", 100.0f }, { "low", low }, { "high", high } }, hz, 0.4) - level ({ { "main_200", 1.0f }, { "main_feedback", 100.0f }, { "low", low }, { "high", high } }, hz, 0.2),
+                   expected, 1.0, "feedback of sosia at " + juce::String (hz) + " Hz, low " + juce::String (low) + ", high " + juce::String (high));
+
+    // Distortion at 6 dB below the lamp for the limit, sheet: 0.15 %.
+    Rig rig ("sosia", rate, 1, 512, sosiaDoing (0, 0.0f));
+    auto audio = sine (rate, 1, 2.0, 1000.0, -6.0);
+    rig.run (audio);
+    check (strongest (audio, rate).second < toDb (0.0015), "distortion of sosia, sheet: 0.15 %");
+}
+
+//==============================================================================
 // Both at the same speed of the tape: its motor takes seconds to change it.
 const Subject orbita { "orbita",
                        { { "instrument", 50.0f }, { "mode", 3.0f }, { "intensity", 30.0f }, { "echo", 60.0f } },
@@ -837,13 +1049,6 @@ OrbitaCircuit::Controls measuring (std::function<void (OrbitaCircuit::Controls&)
     if (change)
         change (c);
     return c;
-}
-
-double leftOf (Pair pair)
-{
-    std::array<double, Pair::size> sides;
-    pair.store (sides.data());
-    return sides[0];
 }
 
 /** dBm at the output between two times, for a tone of so many dBm at the instrument jack that ends at stop. */
@@ -976,6 +1181,147 @@ void orbitaCircuit (double)
     std::cout << "aliasing of orbita: " << levels.back() - levels.front() << " dB" << std::endl;
     // Mostly one tone around 70 Hz, from the cells of the tape. Its pitch and level change with the speed.
     check (levels.back() - levels.front() < -75.0, "orbita: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+}
+
+//==============================================================================
+const Subject vaivem { "vaivem",
+                       { { "sustain", 30.0f }, { "volume", 40.0f } },
+                       { { "sustain", 40.0f }, { "volume", 60.0f }, { "record", 100.0f } },
+                       {}, 20.0, 1, -100.0, 6.0 };
+
+/** Volts out per volt in between two times, in dB, for a tone that ends at stop. */
+double vaivemGain (const VaivemCircuit::Controls& c, double hz, double volts, double from, double to, double stop = 100.0)
+{
+    constexpr auto rate = 192000.0;
+    VaivemCircuit circuit;
+    circuit.holdSpeed();
+    circuit.prepare (rate, c);
+    std::complex<double> sum;
+    auto count = 0;
+
+    for (int i = 0; i < (int) (to * rate); ++i)
+    {
+        const auto phase = juce::MathConstants<double>::twoPi * hz * i / rate;
+        const auto out = leftOf (circuit.process (Pair (i < stop * rate ? volts * std::sin (phase) : 0.0)));
+
+        if (i >= from * rate)
+        {
+            sum += out * std::polar (1.0, -phase);
+            ++count;
+        }
+    }
+
+    return toDb (std::abs (sum) / count * 2.0 / volts);
+}
+
+void vaivemChecks (double rate)
+{
+    checksFor (vaivem, rate);
+
+    const auto echoAt = [rate] (const Settings& settings, double tempo)
+    {
+        Rig rig ("vaivem", rate, 2, 512, with ({ { "sustain", 0.0f }, { "volume", 100.0f } }, settings));
+        Song song;
+        song.tempo = tempo;
+        const auto start = tempo > 0.0 ? 2.5 : 0.5;         // the head has to slide there first
+        auto audio = quiet (rate, start + 0.9);
+        addBurst (audio, rate, start, 700.0, 0.02, 0.05f);
+        runInSong (rig, song, audio);
+        return 1000.0 * (centre (audio, rate, start + 0.045, start + 0.9) - start - 0.01) - 1000.0 * rig.plugin.getLatencySamples() / rate;
+    };
+
+    // The speed is never quite steady, so not to the millisecond.
+    for (const auto& [knob, milliseconds] : { std::tuple (0.0f, 60.0), { 50.0f, 330.0 }, { 100.0f, 600.0 } })
+        checkNear (echoAt ({ { "delay", knob } }, 0.0), milliseconds, 0.01 * milliseconds + 1.0, "echo of vaivem in ms, slider at " + juce::String (knob) + at (rate));
+
+    // In time with the song: the closest note that the slider can reach.
+    for (const auto& [knob, tempo, milliseconds] : { std::tuple (50.0f, 120.0, 375.0), { 100.0f, 90.0, 500.0 }, { 50.0f, 0.0, 330.0 } })
+        checkNear (echoAt ({ { "delay", knob }, { "sync", 1.0f } }, tempo), milliseconds, 0.01 * milliseconds + 1.0, "echo of vaivem in time, in ms at slider " + juce::String (knob) + " and " + juce::String (tempo) + " BPM" + at (rate));
+
+    // Echo Sustain: "Somewhere above 5 a run-away effect will start", says the lid. 5 is the middle.
+    const auto tail = [rate] (float sustain)
+    {
+        Rig rig ("vaivem", rate, 1, 512, { { "delay", 0.0f }, { "volume", 100.0f }, { "sustain", sustain } });
+        auto audio = quiet (rate, 8.0, 1);
+        addBurst (audio, rate, 0.1, 440.0, 0.05, 0.1f);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 4.0f, "vaivem stays inside its supply at sustain " + juce::String (sustain) + at (rate));
+        return energyDb (audio, rate, 7.0, 8.0);
+    };
+    check (tail (40.0f) < -90.0, "echoes of vaivem die away below 5" + at (rate));
+    within (tail (75.0f), -35.0, 6.0, "vaivem runs away above 5, level in dB" + at (rate));
+}
+
+void vaivemCircuit (double)
+{
+    constexpr auto rate = 192000.0;
+
+    // The slider at its shortest, and the tape without drift.
+    circuitAgainstSpice<VaivemCircuit> ("vaivem", { { "one",    { 0.0, 0.9, 1.0, 0.0 }, -70.0 }, { "repeats", { 0.4, 0.9, 0.6, 0.0 }, -50.0 }, { "direct", { 0.0, 0.9, 0.0, 0.0 }, -80.0 },
+                                                    { "loud",   { 0.2, 1.0, 0.7, 0.0 }, -65.0 }, { "quiet",  { 0.0, 0.9, 0.9, 0.0 }, -62.0 } }, 1,
+                                        [] (VaivemCircuit& c, const juce::String&) { c.holdSpeed(); });
+
+    // The preamp alone: about as loud as it came, and duller.
+    const VaivemCircuit::Controls direct { 0.0, 0.95, 0.0, 0.0 }, echo { 0.0, 0.95, 1.0, 0.0 };
+    const auto middle = vaivemGain (direct, 1000.0, 0.01, 0.2, 0.3), high = vaivemGain (direct, 5000.0, 0.01, 0.2, 0.3);
+    const auto echoes = vaivemGain (echo, 1000.0, 0.1095, 0.41, 0.45, 0.40);
+    std::cout << "vaivem: direct " << middle << " dB, at 5 kHz " << high << " dB, echoes " << echoes << " dB" << std::endl;
+    checkNear (middle, -0.3, 0.5, "vaivem: dB of the preamp at 1 kHz");
+    checkNear (high, -3.9, 0.7, "vaivem: dB of the preamp at 5 kHz");
+    checkNear (echoes, 16.0, 1.5, "vaivem: dB of the echo at 1 kHz");
+
+    // A head that slides towards the place where the tape is read runs after the tape, and writes a higher note, which is heard once it gets there.
+    VaivemCircuit moving;
+    moving.holdSpeed();
+    moving.prepare (rate, { 0.0, 0.95, 1.0, 1.0 });
+    const auto pitch = [&] (double seconds)
+    {
+        auto crossings = 0;
+        auto before = 0.0;
+        for (int i = 0; i < (int) (seconds * rate); ++i)
+        {
+            const auto out = leftOf (moving.process (Pair (0.05 * std::sin (juce::MathConstants<double>::twoPi * 500.0 * i / rate))));
+            crossings += before < 0.0 && out >= 0.0;
+            before = out;
+        }
+        return crossings / seconds;
+    };
+    pitch (1.0);
+    checkNear (pitch (0.2), 500.0, 6.0, "vaivem: Hz while the slider rests");
+    moving.setControls ({ 0.0, 0.95, 1.0, 0.0 });
+    auto highest = 0.0;
+    for (int i = 0; i < 20; ++i)
+        highest = juce::jmax (highest, pitch (0.04));
+    std::cout << "vaivem: up to " << highest << " Hz while the slider moves" << std::endl;
+    check (highest > 600.0, "vaivem: the pitch bends up when the slider goes to shorter echoes, Hz " + juce::String (highest));
+    pitch (0.5);
+    checkNear (pitch (0.2), 500.0, 6.0, "vaivem: Hz after the slider has moved");
+
+    // The motor never runs quite steadily.
+    VaivemCircuit machine;
+    machine.prepare (rate, echo);
+    auto low = 1.0, fast = 0.0;
+    for (int i = 0; i < (int) (10.0 * rate); ++i)
+    {
+        machine.process (Pair (0.0));
+        low = juce::jmin (low, machine.getSpeed());
+        fast = juce::jmax (fast, machine.getSpeed());
+    }
+    const auto drift = 100.0 * (fast - low) / (fast + low);
+    std::cout << "vaivem: speed off by " << drift << " %" << std::endl;
+    check (drift > 0.2 && drift < 0.9, "vaivem: speed of the tape off by " + juce::String (drift, 2) + " %");
+
+    // Everything between the harmonics of the echo is folded back. The louder tone clips the recording amplifier hard.
+    for (const auto& [volts, limit] : { std::pair (0.1, -75.0), { 0.25, -55.0 } })
+    {
+        VaivemCircuit held;
+        held.holdSpeed();
+        held.prepare (rate, echo);
+        harmonicsOf (held, 451, volts, 1);
+        const auto levels = harmonicsOf (held, 451, volts, 1);
+        std::cout << "aliasing of vaivem at " << volts << " V: " << levels.back() - levels.front() << " dB" << std::endl;
+        check (levels.back() - levels.front() < limit, "vaivem: aliasing " + juce::String (levels.back() - levels.front(), 1) + " dB");
+    }
 }
 
 //==============================================================================
@@ -1459,20 +1805,26 @@ std::vector<TestGroup> timePedalTests()
     const std::vector<double> rates { 44100.0, 48000.0, 96000.0, 192000.0 };
 
     return { { "Turbina", rates, turbinaChecks }, { "Turbina circuit", {}, turbinaCircuit },
+             { "Ciclone", rates, cicloneChecks }, { "Ciclone circuit", {}, cicloneCircuit },
              { "Espiral", rates, espiralChecks }, { "Espiral numbers", {}, espiralNumbers },
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
              { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
+             { "Vaivem", rates, vaivemChecks }, { "Vaivem circuit", {}, vaivemCircuit },
              { "Beira", rates, beiraChecks }, { "Beira circuit", {}, beiraCircuit },
+             { "Sosia", rates, sosiaChecks }, { "Sosia numbers", {}, sosiaNumbers },
              { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
+             { "Ciclone cost", {}, [] (double) { cost (ciclone); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
                                                                     { " rise", with (espiral.loudest, { { "stage", 5.0f } }) } }, 3.0); } },
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },
              { "Saudade cost", {}, [] (double) { cost ("saudade", { { "", with (saudade.typical, { { "mod", 1.0f } }) } }, 5.0); } },
              { "Orbita cost", {}, [] (double) { cost (orbita); } },
+             { "Vaivem cost", {}, [] (double) { cost (vaivem); } },
              { "Beira cost", {}, [] (double) { cost ("beira", { { "", with (beira.typical, { { "intensity", 50.0f } }) } }, beira.costLimit); } },
+             { "Sosia cost", {}, [] (double) { cost ("sosia", { { "", sosiaDoing (7, 40.0f) }, { " with two readers", sosiaDoing (4, 86.0f, { { "soft", 1.0f } }) }, { " an octave up", sosiaDoing (4, 100.0f) } }, sosia.costLimit); } },
              { "Nuvens cost", {}, [] (double) { cost ("nuvens", { { " with many grains", with (echoing, { { "density", 100.0f }, { "texture", 100.0f }, { "pitch", 90.0f } }) },
                                                                   { " stretching", with (echoing, { { "mode", 1.0f } }) }, { " spectral", with (echoing, { { "mode", 3.0f } }) } }, 4.0); } },
              { "Neblina cost", {}, [] (double) { cost ("neblina", { { " plate", with (neblina, { { "shimmer", 50.0f }, { "mod", 2.0f } }) },

@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[34 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[285 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[46 pedals](#pedals), [30 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[292 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -67,7 +67,11 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | Pedal | Emulates | What it does |
 |---|---|---|
 | **[Aperto](docs/pedals/aperto.md)** | Origin Effects Cali76 Stacked Edition | Two FET-style compressors in a row and a clean boost on separate footswitches, with a three-band EQ |
+| **[Abraço](docs/pedals/abraco.md)** | Xotic SP Compressor | Small compressor that mixes in the clean guitar. Also a 15 dB boost |
+| **[Impulso](docs/pedals/impulso.md)** | Seymour Duncan Pickup Booster | Clean boost of up to 25 dB. A switch makes a single coil sound more like a humbucker |
 | **[Birra](docs/pedals/birra.md)** | Vox V846 wah, or a Cry Baby | The wah: a peak in the mids that a treadle moves, by mouse or with an expression pedal |
+| **[Joia](docs/pedals/joia.md)** | GEM Wah-Wah (JEN) | Italian wah around 1970. Its peak lies higher than that of other wahs, so it cries more sharply |
+| **[Catavento](docs/pedals/catavento.md)** | Fender Fuzz-Wah | Fuzz, wah and volume pedal in one treadle, each with its own switch |
 | **[Miau](docs/pedals/miau.md)** | Musitronics Mu-Tron III | Envelope filter: a wah that follows how hard you pluck, up or down |
 | **[Careta](docs/pedals/careta.md)** | Dallas Arbiter Fuzz Face | The fuzz of the 1960s, with silicon or germanium, and with the guitar as a part of it |
 | **[Torto](docs/pedals/torto.md)** | Sola Sound Tone Bender Professional MkII | The fuzz of the first Led Zeppelin records: more gain than Careta, less bass |
@@ -75,12 +79,15 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Crista](docs/pedals/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
 | **[Grito](docs/pedals/grito.md)** | Ibanez TS808 Tube Screamer | Overdrive with a hump in the mids, made to push an amp |
 | **[Faísca](docs/pedals/faisca.md)** | Boss SD-1 Super Overdrive | Overdrive that clips both halves of the wave differently, with more gain than Grito |
+| **[Válvula](docs/pedals/valvula.md)** | Chandler Tube Driver | Overdrive with a 12AX7 that runs on a low voltage: smooth, full, and loud if you want |
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
 | **[Fado](docs/pedals/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |
 | **[Brasa](docs/pedals/brasa.md)** | Boss DS-1 | Hard, bright distortion with a hole in the mids |
+| **[Labareda](docs/pedals/labareda.md)** | Boss DS-2 | Two distortions in one: a flat, crunchy one, and one with a hump in the mids that sings |
 | **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
 | **[Serra](docs/pedals/serra.md)** | Boss HM-2 (made in Japan) | The Swedish death metal chainsaw, with two very strong tone knobs |
 | **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
+| **[Estopa](docs/pedals/estopa.md)** | Boss FBM-1 Fender '59 Bassman | A whole tweed Bassman in a pedal, with both its inputs |
 | **[Alicerce](docs/pedals/alicerce.md)** | Tech 21 SansAmp Bass Driver DI, the first version | A bass amp with its cabinet in one small box: deep, hollow in the mids, bright on top |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
 | **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ (M108S) | Equalizer with ten bands, level before and after |
@@ -91,12 +98,17 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Noventa](docs/pedals/noventa.md)** | MXR Phase 90 of 1974, or the later one with feedback | The phaser with one knob: slow swirl on solos, wobble like a rotating speaker on chords |
 | **[Remoinho](docs/pedals/remoinho.md)** | Shin-ei Uni-Vibe of 1970, with its foot pedal | The throb of 1969: a lamp that breathes, and four photocells that turn the phase |
 | **[Coro](docs/pedals/coro.md)** | Boss CE-2 Chorus from Japan | The chorus of the 1980s: one guitar sounds like two |
+| **[Conjunto](docs/pedals/conjunto.md)** | Boss CE-1 Chorus Ensemble | Chorus and vibrato of the first Boss pedal, wide and warm. Plain left, effect right in stereo |
 | **[Maré](docs/pedals/mare.md)** | Boss CH-1 Super Chorus of 1989 | Clear chorus with its own highs, and a second output: effect on one side, guitar on the other |
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger of about 1981 | Analog flanger with two knobs |
+| **[Ciclone](docs/pedals/ciclone.md)** | MXR 117 Flanger | The big flanger with four knobs |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |
+| **[Vaivém](docs/pedals/vaivem.md)** | Maestro Echoplex EP-3 | Tape echo with a sliding head, and its preamp |
 | **[Beira](docs/pedals/beira.md)** | Korg SDD-3000 | Digital delay as clear as the guitar, with modulation, hold and stereo |
+| **[Lembrança](docs/pedals/lembranca.md)** | TC Electronic Flashback Delay | Delay with ten faces, from crisp and tape to backwards and a loop, up to 7 seconds |
+| **[Sósia](docs/pedals/sosia.md)** | Eventide H949 | Pitch changer: detuning, harmonies, delay, flanging, reverse |
 | **[Nuvens](docs/pedals/nuvens.md)** | Mutable Instruments Clouds | Granular: turns what you play into clouds, freezes it, stretches it and smears it |
 | **[Neblina](docs/pedals/neblina.md)** | Strymon blueSky V2 | Plate, room and spring reverb with shimmer |
 | **[Feitio](docs/pedals/feitio.md)** | Chase Bliss MOOD MKII | Ambience and micro-looper on one shared clock |
@@ -126,9 +138,13 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 (1996) | Thick, singing high gain, and a channel for crunch and clean |
 | **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150, the first one (1992) | Dense, percussive metal rhythm |
 | **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III, 100 watts (2007) | Three complete channels, from clean to very high gain |
+| **[Gasóleo VH4](docs/amps/gasoleo_vh4.md)** | Diezel VH4, 100 watts | Four complete channels. Dense, even high gain for low tunings, and a clean one |
 | **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ (1984) | Fluid leads and tight metal, with a five-band equalizer |
 | **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier, two channels (1993) | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
 | **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star, 100 watts (2004) | Big American clean, a warm drive channel, spring reverb |
+| **[Banco Quádruplo](docs/amps/banco_quadruplo.md)** | Mesa/Boogie Quad Preamp with a 2:90 power amp | Four sounds in a rack, from clean to very high gain, two graphic equalizers, spring reverb |
+| **[Ida MP-1](docs/amps/ida_mp1.md)** | ADA MP-1 with a Mesa/Boogie 2:90 power amp | Rack preamp of the eighties: tight, much gain, an equalizer that reaches far |
+| **[Ângulo 530](docs/amps/angulo_530.md)** | Engl E530 with a Mesa/Boogie 2:90 power amp | German high gain in a rack: dense and even, with a clean and a crunch sound of their own |
 | **[Feiticeiro 002](docs/amps/feiticeiro_002.md)** | Dumble Steel String Singer #002 | Very clean and firm, with two filters and spring reverb |
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
 | **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
@@ -179,7 +195,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 285 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 292 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

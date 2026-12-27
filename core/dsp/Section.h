@@ -988,7 +988,7 @@ public:
         {
             const auto memory = this->x;
             const auto points = this->at;
-            const auto out = this->step (this->equations, { in })[0];
+            const auto out = whole (in);
 
             if (this->iterations <= hard)
             {
@@ -1010,7 +1010,7 @@ public:
         for (int k = 1; k <= parts; ++k)
         {
             before = this->x;
-            out = this->step (small, { last + (in - last) * Pair ((double) k / parts) })[0];
+            out = part (last + (in - last) * Pair ((double) k / parts));
             sum = sum + out;
             most = juce::jmax (most, this->iterations);
         }
@@ -1029,6 +1029,10 @@ public:
     }
 
 private:
+    // Not both inside process(): Microsoft's compiler does badly with a function that large.
+    BARULHEIRA_OWN_FUNCTION Pair whole (Pair in)        { return this->step (this->equations, { in })[0]; }
+    BARULHEIRA_OWN_FUNCTION Pair part (Pair in)         { return this->step (small, { in })[0]; }
+
     /** The memory of a capacitor is its voltage, times a number that grows with the rate, plus its current. The step before
         tells the two apart. For an inductor it is the other way round. An amplifier only keeps its voltage. */
     void resize (double times)

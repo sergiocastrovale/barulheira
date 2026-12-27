@@ -886,6 +886,8 @@ def build(spec, out, parts, step=1, style=None):
     style: which knob, where a front has more than one kind."""
     import boxes
     import parts as kit
+    import bevelled
+    import casting
     import treadle
     import vibe
 
@@ -894,7 +896,7 @@ def build(spec, out, parts, step=1, style=None):
     if "shape" in spec:
         knobs = boxes.build(spec, m, fonts)
         if "treadle" in spec:
-            pedal = (vibe.foot_plate if spec["treadle"].get("kind") == "plate" else treadle.treadle)(spec, m, fonts)
+            pedal = {"plate": vibe.foot_plate, "casting": casting.foot, "bevelled": bevelled.foot}.get(spec["treadle"].get("kind"), treadle.treadle)(spec, m, fonts)
             treadle.turn(spec, pedal, 0.5)
     elif spec["style"] == "parts":
         knobs = kit.build(spec, m, fonts)
@@ -949,7 +951,8 @@ def build(spec, out, parts, step=1, style=None):
     if "knob" in parts:
         style = style or spec["knob_style"]
         fitting = [(knob, geo.knob_of(spec, k)[1]) for knob, k in zip(knobs, spec["knobs"]) if geo.knob_of(spec, k)[0] == style]
-        knob, radius = fitting[len(fitting) // 2]
+        # The one that has the size of the shared picture, if there is one.
+        knob, radius = next((f for f in fitting if f[1] == geo.KNOB_RADII[style]), fitting[len(fitting) // 2])
         everything = [ob for ob in bpy.data.objects if ob.type in {"MESH", "FONT", "CURVE"} and not ob.name.startswith(("Front", "Top", "Left strip", "Right strip"))]
         for shown, objects in states.items():
             for ob in objects:
@@ -965,7 +968,10 @@ def build(spec, out, parts, step=1, style=None):
         pixels = geo.knob_frame(style, radius)
         bpy.context.scene.render.dither_intensity = 0.0         # its noise would double the size of the files
         for frame in range(0, geo.KNOB_FRAMES, step):
-            knob.rotation_euler.z = math.radians(geo.knob_angle(style, frame / (geo.KNOB_FRAMES - 1)))
+            if style == "wheel":
+                knob.rotation_euler.x = math.radians(geo.WHEEL_SWEEP * frame / (geo.KNOB_FRAMES - 1))
+            else:
+                knob.rotation_euler.z = math.radians(geo.knob_angle(style, frame / (geo.KNOB_FRAMES - 1)))
             scene.aim_camera((x, y, TOP + geo.KNOB_LIFT), (pixels, pixels), tilt)
             os.makedirs(os.path.join(out, style), exist_ok=True)
             scene.render(os.path.join(out, style, f"knob_{frame:03d}.png"))

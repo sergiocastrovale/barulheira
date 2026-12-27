@@ -64,8 +64,8 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 },
-                                               { "dezena", 13 }, { "bisturi", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "beira", 34 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "valvula", 6 }, { "quimera", 5 }, { "fado", 5 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelo", 13 }, { "impulso", 4 }, { "labareda", 6 }, { "catavento", 7 }, { "conjunto", 10 }, { "joia", 2 }, { "estopa", 8 }, { "lembranca", 7 }, { "abraco", 5 },
+                                               { "dezena", 13 }, { "bisturi", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "ciclone", 5 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "vaivem", 6 }, { "beira", 34 }, { "sosia", 45 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
 
 /** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
@@ -221,11 +221,14 @@ void controlsMoveParameters()
         }
     });
 
-    // What is not a switch has a knob, a slider or a lever.
+    // One of several buttons is named after the parameter and the choice it stands for.
+    const auto hasButtons = [&titles] (const juce::String& name) { return std::any_of (titles.begin(), titles.end(), [start = name + " "] (const juce::String& title) { return title.startsWith (start); }); };
+
+    // What is not a switch has a knob, a slider, a lever or buttons.
     for (const auto& type : barulheira::pedalTypes())
         for (auto* p : plugin.getParameters())
             if (auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (p); parameter != nullptr && parameter->getParameterID().startsWith (type.id + "_") && dynamic_cast<juce::AudioParameterBool*> (p) == nullptr)
-                check (titles.contains (parameter->getName (64)) || isInMenu (plugin, parameter->getParameterID()), parameter->getName (64) + " has a control");
+                check (titles.contains (parameter->getName (64)) || hasButtons (parameter->getName (64)) || isInMenu (plugin, parameter->getParameterID()), parameter->getName (64) + " has a control");
 }
 
 /** The treadle of a wah, and the switch under its toe. */
@@ -417,8 +420,8 @@ void chainSpacing()
             for (size_t i = 1; i < boxes.size(); ++i)
                 checkNear (boxes[i].getX() - boxes[i - 1].getRight(), chain.getGap(), 0.01, "space " + juce::String ((int) i) + where);
             check (chain.getGap() > 20.0f && chain.getGap() < 42.0f, "which is small: " + juce::String (chain.getGap()) + where);
-            if (width == Editor::largestWidth)
-                check (chain.overflow() <= 0.0f, "a large window has room for all" + where);
+            if (width == Editor::largestWidth && juce::String (name) != "all")      // that many have to scroll
+                check (chain.overflow() <= 0.0f, "a large window has room for them" + where);
         }
     }
 }

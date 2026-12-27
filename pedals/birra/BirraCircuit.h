@@ -1,7 +1,6 @@
 #pragma once
 
-#include "dsp/GuitarSource.h"
-#include "dsp/Section.h"
+#include "dsp/WahFilter.h"
 
 namespace barulheira
 {
@@ -25,11 +24,11 @@ public:
 
         {
             auto& n = first.section.net;
-            first.build (n, first.guitar.add (n, n.input()), 470.0, 100.0e3, 4.0e-6, 0.51, 45.0);
+            first.build (n, first.guitar.add (n, n.input()), { .emitter = 470.0, .bias = 100.0e3, .smoothing = 4.0e-6, .coil = 0.51, .coilOhms = 45.0 });
         }
         {
             auto& n = second.section.net;
-            second.build (n, n.input(), 390.0, 82.0e3, 4.7e-6, 0.5, 15.0);
+            second.build (n, n.input(), { .emitter = 390.0, .bias = 82.0e3, .smoothing = 4.7e-6, .coil = 0.5, .coilOhms = 15.0 });
         }
         {
             auto& n = buffer.net;
@@ -93,53 +92,6 @@ private:
         n.port (base, collector, collector, emitter);
     }
 
-    template <size_t memories>
-    struct Filter
-    {
-        explicit Filter (const Bjt& q) : section (q, q) {}
-
-        void build (dsp::circuit::Netlist& n, int in, double r4, double r8, double c3, double henries, double coilOhms)
-        {
-            constexpr auto ground = dsp::circuit::Netlist::ground;
-            const auto vcc = n.supply (9.0);
-            const auto a = n.node(), b1 = n.node(), tank = n.node(), coil = n.node(), bias = n.node(), c1 = n.node(), e1 = n.node();
-            const auto out = n.node(), wiper = n.node(), b2 = n.node(), c2 = n.node(), e2 = n.node();
-            n.resistor (in, a, 68.0e3);
-            n.capacitor (a, b1, 10.0e-9);
-            n.resistor (b1, tank, 1.5e3);
-            n.resistor (tank, bias, 33.0e3);
-            n.resistor (tank, coil, coilOhms);
-            n.inductor (coil, bias, henries);
-            n.resistor (bias, ground, r8);
-            n.capacitor (bias, ground, c3);
-            transistor (n, b1, c1, e1);                 // Q1
-            n.resistor (e1, ground, r4);
-            n.resistor (vcc, c1, 22.0e3);
-            n.resistor (c1, bias, 470.0e3);
-            n.capacitor (c1, out, 220.0e-9);
-            top = n.resistor (out, wiper, 50.0e3);
-            bottom = n.resistor (wiper, ground, 50.0e3);
-            n.capacitor (wiper, b2, 220.0e-9);
-            n.resistor (c1, b2, 470.0e3);
-            transistor (n, b2, c2, e2);                 // Q2
-            n.resistor (vcc, c2, 1.0e3);
-            n.resistor (e2, ground, 10.0e3);
-            n.capacitor (e2, tank, 10.0e-9);
-            n.resistor (out, ground, 1.0e6);            // the input of what comes next
-            n.output (out);
-        }
-
-        void set (double share)
-        {
-            section.setOhms (top, 100.0e3 * (1.0 - share));
-            section.setOhms (bottom, 100.0e3 * share);
-        }
-
-        dsp::circuit::GuitarSource guitar;
-        dsp::circuit::Section<memories, Bjt, Bjt> section;
-        int top = 0, bottom = 0;
-    };
-
     void set (const Controls& c)
     {
         version = c.version;
@@ -157,8 +109,8 @@ private:
 
     static constexpr double bc109 = 420.0, mpsa18 = 900.0, mpsa13 = 100.0;      // their gains
 
-    Filter<8> first { Bjt { 5.0e-14, bc109, 5.0, 80.0 } };
-    Filter<6> second { Bjt { 8.0e-14, mpsa18, 5.0, 80.0 } };
+    dsp::circuit::WahFilter<8> first { Bjt { 5.0e-14, bc109, 5.0, 80.0 } };
+    dsp::circuit::WahFilter<6> second { Bjt { 8.0e-14, mpsa18, 5.0, 80.0 } };
     dsp::circuit::GuitarSource guitar;
     dsp::circuit::Section<5, Bjt, Bjt> buffer { Bjt { 5.0e-14, mpsa13, 5.0, 80.0 }, Bjt { 5.0e-14, mpsa13, 5.0, 80.0 } };
     Version version = early;

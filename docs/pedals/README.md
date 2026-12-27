@@ -5,7 +5,11 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | File | Pedal | Real pedal it follows | Quality of the evidence |
 |---|---|---|---|
 | [aperto.md](aperto.md) | Aperto | Origin Effects Cali76 Stacked Edition, plus our own boost and EQ | Medium. No schematic is public. Controls and behaviour from the manual, times from the 1176 it is based on, distortion fitted to measured 1176 units; ratio, threshold and gain ranges are ours |
+| [abraco.md](abraco.md) | Abraço | Xotic SP Compressor | Medium. The circuit of the MXR Dyna Comp, which is known completely, with the controls from Xotic's manual |
+| [impulso.md](impulso.md) | Impulso | Seymour Duncan Pickup Booster | Very good for the parts: a trace of a real unit by somebody who opened both versions, and its range matches the print on the box. Medium for the switch: which capacitor belongs to which number is ours |
 | [birra.md](birra.md) | Birra | Vox V846 wah, or a Cry Baby | Very good: factory drawing of 1967, and the peaks that others measured on an old one, which ours meets within 1 % |
+| [joia.md](joia.md) | Joia | GEM Wah-Wah (JEN) | Medium. The drawing of the Vox V846 with the values read off a traced Italian wah |
+| [catavento.md](catavento.md) | Catavento | Fender Fuzz-Wah | Good: factory drawing and parts list. Ours: the tapers of the pots, how far the treadle turns them, and the type of the diodes |
 | [miau.md](miau.md) | Miau | Musitronics Mu-Tron III | Very good for the circuit: the maker's drawing, and three others that agree. Meets the maker's figures for gain and sensitivity. Medium for the photocells: data sheet curves secondhand, and one resistor that the maker chose for each pedal is ours |
 | [careta.md](careta.md) | Careta | Dallas Arbiter Fuzz Face | Very good for the circuit: three sources agree. Good for the germanium transistors: from the data sheet, gain and leakage are ours. No two real ones sound alike |
 | [torto.md](torto.md) | Torto | Sola Sound Tone Bender Professional MkII | Very good for the circuit: values of old units, two drawings, and voltages measured on a real one that ours meets within 0.2 V. Medium for the highs: how slow its transistors are is partly ours |
@@ -13,12 +17,15 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [crista.md](crista.md) | Crista | EarthQuaker Devices Plumes | Good. Hobbyist trace, published by two board makers whose drawings probably share one origin. One resistor and one pot taper corrected by people who own the original |
 | [grito.md](grito.md) | Grito | Ibanez TS808 Tube Screamer | Very good for the parts: two independent drawings agree on every value. Medium for the op amp's limits, which are typical values of its data sheet |
 | [faisca.md](faisca.md) | Faísca | Boss SD-1 Super Overdrive | Very good for the parts: drawing by Boss, and a second layout that agrees on every value. Medium for the op amp's limits, which are typical values |
+| [valvula.md](valvula.md) | Válvula | Chandler Tube Driver, designed by B. K. Butler | Good for the circuit: a traced drawing, and a kit with all parts and measured voltages. They disagree on one resistor of the tone control. Medium for the tube, which was measured at higher voltages |
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
 | [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
+| [labareda.md](labareda.md) | Labareda | Boss DS-2 | Very good for the parts: factory drawing. Ours: the curves of the pots and the models of the transistors |
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
 | [serra.md](serra.md) | Serra | Boss HM-2 (made in Japan) | Very good: factory drawing, checked against two others, differences noted. The filters and their range match what others calculated and measured. The taper of the Distortion knob is ours |
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
+| [estopa.md](estopa.md) | Estopa | Boss FBM-1 Fender '59 Bassman | None for the pedal itself, which is a computer. The amp in it is ours after Fender's own drawing |
 | [alicerce.md](alicerce.md) | Alicerce | Tech 21 SansAmp Bass Driver DI, the first version | Good: traced from two opened units, and two other copies agree on almost everything |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
 | [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ M108S, with the circuit of the M-108 of 1977 | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
@@ -29,12 +36,17 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [noventa.md](noventa.md) | Noventa | MXR Phase 90 of 1974, or the later one with feedback | Very good: three drawings that agree, and measurements that others published of a real one: its sweep, its transistors and its harmonics |
 | [remoinho.md](remoinho.md) | Remoinho | Shin-ei Uni-Vibe of 1970, with its foot pedal | Very good: four drawings that agree, and lamp and cells fitted to what others measured on a real one |
 | [coro.md](coro.md) | Coro | Boss CE-2 Chorus from Japan | Very good: drawing by Boss, data sheets of both chips, and the clock of a real one, which ours meets within 4 % |
+| [conjunto.md](conjunto.md) | Conjunto | Boss CE-1 Chorus Ensemble | Very good. Roland's service notes, whose waveforms ours meets within 12 % |
 | [mare.md](mare.md) | Maré | Boss CH-1 Super Chorus of 1989, the analog one | Very good for the circuit: service notes by Boss with drawing and board, and data sheets of the chips. Good for the clock: the same parts as in the CE-2, simulated. Nobody published measurements of a real one |
 | [turbina.md](turbina.md) | Turbina | MXR M152 Micro Flanger, 1981-82 | Very good for the circuit: MXR's factory drawing. Medium for the sweep range, which depends on timing the drawing does not give |
+| [ciclone.md](ciclone.md) | Ciclone | MXR 117 Flanger | Good: the complete drawing of a remake with values and voltages. No drawing by MXR, and the clock is quoted without a source |
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
+| [vaivem.md](vaivem.md) | Vaivém | Maestro Echoplex EP-3 | Very good for the electronics: the drawing of the service manual with its voltages. Tape and heads are calculated |
 | [beira.md](beira.md) | Beira | Korg SDD-3000 | Very good: Korg's service manual with every part, and Korg's published figures, which ours meets. Two resistors are hard to read on the scan and were calculated |
+| [lembranca.md](lembranca.md) | Lembrança | TC Electronic Flashback Delay | Little. A program in a chip. Controls and ranges from the manual, the sound of each type is ours after its description there |
+| [sosia.md](sosia.md) | Sósia | Eventide H949 | Good for behaviour: Eventide's owner's manual with ranges and curves. No schematic; how the de-glitch board decides is ours |
 | [nuvens.md](nuvens.md) | Nuvens | Mutable Instruments Clouds | Excellent: it runs the program of the real module, which its author published, bit for bit. Around it the author's drawing and the data sheet of the converter |
 | [neblina.md](neblina.md) | Neblina | Strymon blueSky V2 | Low by nature. Digital and closed: the manual gives behaviour, not numbers. The algorithm is ours |
 | [feitio.md](feitio.md) | Feitio | Chase Bliss MOOD MKII | Medium. Digital and closed, but clock steps, loop lengths and speeds are published. The algorithm is ours |
@@ -51,7 +63,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Abraço, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Válvula, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

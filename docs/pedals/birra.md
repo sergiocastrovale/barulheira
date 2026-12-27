@@ -122,7 +122,8 @@ There is no volume. Measured with a real guitar recording, the pedal is up to 1.
 
 | File | Role |
 |---|---|
-| `pedals/birra/BirraCircuit.h` | Both circuits, part by part |
+| `pedals/birra/BirraCircuit.h` | Both versions, and the buffer |
+| `core/dsp/WahFilter.h` | The filter, part by part, shared with [Joia](joia.md) |
 | `core/dsp/GuitarSource.h` | The guitar behind the input |
 | `pedals/birra/Birra.cpp` | Treadle, choices, defaults, layout |
 | `ui/Controls.h`, `Treadle` and `TreadleArt` | The treadle, which is rendered in 13 positions |

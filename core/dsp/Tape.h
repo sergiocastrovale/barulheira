@@ -27,7 +27,7 @@ public:
         double full;                                // amperes of a peak that would magnetise the tape fully if it stayed straight
         double shortLoss, longLoss;                 // metres: the two lengths of wave, divided by 2 pi, where treble starts to get lost
         double volts;                               // of a playback head, when the magnetism turns from none to full in one second
-        std::array<double, heads> places;           // metres behind the recording head
+        std::array<double, heads> places;           // metres behind the recording head. If that slides: the farthest one first
     };
 
     explicit Tape (const Type& t) : type (t) {}
@@ -60,6 +60,14 @@ public:
                 slope = slope + read (type.places[h] / metresPerCell - fraction - lastStep - step) * Pair (loudness[h]);
 
         return slope * Pair (type.volts * metresPerSecond / metresPerCell);
+    }
+
+    /** The same for a machine with one playback head and a recording head that slides: that far away now, and coming closer that fast.
+        While it runs after the tape it writes shorter waves, which are higher notes once they are played. */
+    Pair play (double metresPerSecond, double metres, double closer)
+    {
+        step = (metresPerSecond - closer) / (rate * metresPerCell);
+        return read (metres / metresPerCell - fraction - lastStep - step) * Pair (type.volts * metresPerSecond / metresPerCell);
     }
 
     /** Amperes through the recording head at the end of this step. */

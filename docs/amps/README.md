@@ -23,9 +23,13 @@ One file per amp that is built:
 | [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100 as of 1996, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Good for the voltages: on the annotated drawing, and owners measured the same. Medium for the transformer |
 | [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, the first version from 1992 on, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
 | [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, the first version of 2007, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
+| [gasoleo_vh4.md](gasoleo_vh4.md) | Gasóleo VH4 | Diezel VH4, year unknown, 100 W, four channels | Fair for the circuit: traced by a builder and corrected later, and the maker says that the values changed over the years. Good for the voltages. Medium for the transformer |
 | [banco_2c.md](banco_2c.md) | Banco 2C+ | Mesa/Boogie Mark IIC+ of 1984, 100 W, with equalizer, without reverb | Good for the circuit: Mesa's own drawing, small print, read together with that of the Mark III. Medium for the transformer |
 | [banco_duplo.md](banco_duplo.md) | Banco Duplo | Mesa/Boogie Dual Rectifier Solo Head, two channels, 1993 | Very good for the circuit: the maker's drawing of May 1993 with its voltages, checked against the maker's papers of two later amps. The value of the Gain pots is disputed. The Spongy switch is left out, because nobody published its voltage |
 | [banco_estrelado.md](banco_estrelado.md) | Banco Estrelado | Mesa/Boogie Lone Star, the first version of 2004, 100 W, two channels | Very good for the circuit and the voltages: Mesa's own drawing. Low for the springs, which it does not name |
+| [banco_quadruplo.md](banco_quadruplo.md) | Banco Quádruplo | Mesa/Boogie Quad Preamp into one side of a Mesa/Boogie 2:90, 90 W, two channels with two sounds each | Good for the circuit: Mesa's own drawings, small print, read together with that of the Studio Preamp. Low for the springs, and Deep is a guess |
+| [ida_mp1.md](ida_mp1.md) | Ida MP-1 | ADA MP-1 of 1987 into one side of a Mesa/Boogie 2:90, 90 W, two voicings | Good for the circuit: ADA's own drawings, and its alignment sheet fits them. Low for how far the electronic knobs reach down. Two parts are left out: the voicing without tubes and the chorus |
+| [angulo_530.md](angulo_530.md) | Ângulo 530 | Engl E530, year unknown, into one side of a Mesa/Boogie 2:90, 90 W, four sounds | Good for the circuit: Engl's own drawing with every value. Medium for the voltage of the supply, which it does not name |
 | [feiticeiro_002.md](feiticeiro_002.md) | Feiticeiro 002 | Dumble Steel String Singer #002, 100 W | Good for the circuit and the voltages: a builder's drawing and his measured layout. They disagree about one capacitor. Medium for the transformer |
 | [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100 "v2" of 2011, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
 | [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, without Boost, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
@@ -58,7 +62,7 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Banco Estrelado, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Banco Estrelado, Banco Quádruplo, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -83,7 +87,7 @@ The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Fenda Pr�
 
 ### Channels that rest
 
-Where channels have tubes of their own (Marechal 800-2205, Sem Igual 30, Helena 5150-3), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Solnado 100, Banco 2C+ and Ervilha 5150 always calculate all their tubes, because there the channels share tubes or hear each other.
+Where channels have tubes of their own (Marechal 800-2205, Sem Igual 30, Helena 5150-3, Gasóleo VH4), only the one you hear is calculated. The tubes of the others go to their resting state and still draw their current from the supply, as in the real amp. Solnado 100, Banco 2C+ and Ervilha 5150 always calculate all their tubes, because there the channels share tubes or hear each other.
 
 ### High gain and the inside rate
 
