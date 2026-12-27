@@ -21,6 +21,7 @@
 #include "Ferrugem.h"
 #include "Grito.h"
 #include "Impulso.h"
+#include "Labareda.h"
 #include "Mare.h"
 #include "Miau.h"
 #include "Microbio.h"
@@ -56,6 +57,7 @@ std::vector<PedalType> everyPedal()
              Quimera::type(),
              Fado::type(),
              Brasa::type(),
+             Labareda::type(),
              Ferrugem::type(),
              Serra::type(),
              Bruto::type(),

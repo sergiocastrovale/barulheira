@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[35 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[36 pedals](#pedals), [26 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[285 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -79,6 +79,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
 | **[Fado](docs/pedals/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |
 | **[Brasa](docs/pedals/brasa.md)** | Boss DS-1 | Hard, bright distortion with a hole in the mids |
+| **[Labareda](docs/pedals/labareda.md)** | Boss DS-2 | Two distortions in one: a flat, crunchy one, and one with a hump in the mids that sings |
 | **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
 | **[Serra](docs/pedals/serra.md)** | Boss HM-2 (made in Japan) | The Swedish death metal chainsaw, with two very strong tone knobs |
 | **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |

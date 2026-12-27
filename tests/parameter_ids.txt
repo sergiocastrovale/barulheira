@@ -866,3 +866,8 @@ impulso_on
 impulso_gain
 impulso_resonance
 impulso_source
+labareda_on
+labareda_level
+labareda_tone
+labareda_dist
+labareda_turbo

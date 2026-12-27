@@ -17,6 +17,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
 | [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
+| [labareda.md](labareda.md) | Labareda | Boss DS-2 | Very good for the parts: factory drawing. Ours: the curves of the pots and the models of the transistors |
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
 | [serra.md](serra.md) | Serra | Boss HM-2 (made in Japan) | Very good: factory drawing, checked against two others, differences noted. The filters and their range match what others calculated and measured. The taper of the Distortion knob is ours |
 | [bruto.md](bruto.md) | Bruto | Friedman BE-OD | Good for resistors and capacitors. Medium for the clipping diodes and the internal trimmer, where the sources differ |
@@ -52,7 +53,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
+These apply to Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
