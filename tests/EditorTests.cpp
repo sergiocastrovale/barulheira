@@ -884,6 +884,23 @@ void addPanel()
     click (panel.getReset());
     check (order() == before, "and it can be reset again");
 
+    // All pedals at once
+    check (panel.getRemoveAll().getRight() <= panel.getReset().getX() && panel.getSort().getRight() <= panel.getRemoveAll().getX(), "Remove all has its place before Reset");
+    click (panel.getRemoveAll());
+    check (panel.isVisible() && order().isEmpty() && ! pedal ("bruto").isInUse() && ! panel.getRemoveAll().isEnabled(), "Remove all empties the board");
+    plugin.history.undo();
+    settle();
+    check (order() == before && panel.getRemoveAll().isEnabled(), "one undo brings all pedals back");
+    click (panel.getRemoveAll());
+    click (panel.getReset());
+    check (order() == before, "and so does Reset");
+    plugin.setAmp (0, "voz_30");
+    settle();
+    click (panel.getRemoveAll());
+    check (order() == juce::StringArray (AmpRig::id) && loaded (0) == "voz_30" && ! panel.getRemoveAll().isEnabled(), "the amp stays");
+    click (panel.getReset());
+    check (order() == before && plugin.getAmps().isEmpty(), "as before the amp");
+
     // Of a pedal that was off, and with other scenes
     editor.setAddOpen (false);
     plugin.scenes.go (1);
@@ -956,6 +973,18 @@ void addPanel()
     check (plugin.getAmps().get() == choices && pans() && value ("mono") < 0.5f, "Reset brings back both amps with their cabinets, in stereo");
     checkNear (value ("amp1_pan"), -40.0, 0.5, "their Pan");
     checkNear (value ("amp2_level"), -6.0, 0.05, "and their knobs");
+
+    // All amps at once
+    const auto withAmps = order();
+    const auto isBack = [&] { return plugin.getAmps().get() == choices && order() == withAmps && std::abs (value ("amp1_pan") + 40.0f) < 0.5f && value ("mono") < 0.5f; };
+    click (panel.getRemoveAll());
+    check (panel.isVisible() && plugin.getAmps().isEmpty() && order() == before && ! panel.getRemoveAll().isEnabled(), "Remove all takes out all amps and leaves the pedals");
+    plugin.history.undo();
+    settle();
+    check (isBack(), "one undo brings all amps back");
+    click (panel.getRemoveAll());
+    click (panel.getReset());
+    check (isBack(), "and so does Reset");
 
     // Side B is another sound.
     click (amp (0, "fenda_dupla"));

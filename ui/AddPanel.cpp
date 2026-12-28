@@ -299,9 +299,12 @@ AddPanel::AddPanel (Plugin& p) : plugin (p)
         addAndMakeVisible (*menu);
     }
 
-    for (auto* button : std::initializer_list<juce::Button*> { &filter, &sort, &reset, &cross })
+    for (auto* button : std::initializer_list<juce::Button*> { &filter, &sort, &removeAll, &reset, &cross })
         button->setWantsKeyboardFocus (false);
 
+    removeAll.setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    removeAll.onClick = [this] { takeAllOut(); };
+    addAndMakeVisible (removeAll);
     reset.setTooltip ("Back to what was here when this opened");
     reset.setMouseCursor (juce::MouseCursor::PointingHandCursor);
     reset.onClick = [this] { plugin.history.backToMark(); };
@@ -319,6 +322,7 @@ void AddPanel::open (Kind wanted)
 
     kind = wanted;
     setTitle (kind == Kind::pedals ? "Pedals" : "Amps");
+    removeAll.setTooltip (kind == Kind::pedals ? "Takes all pedals out" : "Takes all amps out");
     plugin.history.mark();
 
     for (auto& grid : grids)
@@ -363,6 +367,7 @@ void AddPanel::update()
         repaint (titleBounds (slot));
     }
 
+    removeAll.setEnabled (isAnyInUse());
     refresh();
 }
 
@@ -393,6 +398,32 @@ void AddPanel::refresh()
 bool AddPanel::isInUse (const juce::String& id, int slot) const
 {
     return slot >= 0 ? plugin.getAmps().get()[(size_t) slot].amp == id : plugin.getBoard().getOrder().contains (id);
+}
+
+bool AddPanel::isAnyInUse() const
+{
+    if (kind == Kind::amps)
+        return ! plugin.getAmps().isEmpty();
+
+    auto order = plugin.getBoard().getOrder();
+    order.removeString (AmpRig::id);
+    return ! order.isEmpty();
+}
+
+/** All in one go, so that it is one step to undo. */
+void AddPanel::takeAllOut()
+{
+    if (kind == Kind::pedals)
+    {
+        // The amps stay, and so does their place.
+        const auto hasAmps = plugin.getBoard().getOrder().contains (AmpRig::id);
+        plugin.setBoard (hasAmps ? juce::StringArray (AmpRig::id) : juce::StringArray());
+        return;
+    }
+
+    // Backwards, so that the page behind ends at the first slot
+    for (int slot = AmpRig::slots; --slot >= 0;)
+        getRemove (slot).onClick();
 }
 
 //==============================================================================
@@ -593,6 +624,8 @@ void AddPanel::resized()
     cross.setBounds (header.removeFromRight (30).withSizeKeepingCentre (30, 30));
     header.removeFromRight (8);
     reset.setBounds (header.removeFromRight (widthOf (reset)).withSizeKeepingCentre (widthOf (reset), 28));
+    header.removeFromRight (8);
+    removeAll.setBounds (header.removeFromRight (widthOf (removeAll)).withSizeKeepingCentre (widthOf (removeAll), 28));
     header.removeFromLeft (inset);
     search.setBounds (header.removeFromLeft (220).withSizeKeepingCentre (220, 28));
     header.removeFromLeft (8);

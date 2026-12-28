@@ -49,7 +49,7 @@ private:
 /** All pedals or all amps as blocks, over the whole width: a picture of each, its name, and what it is. What is in use stands out.
     A click takes one or gives it back, and the panel stays open for the next. The amps are there twice, once for each slot.
     Typing searches, the arrow keys go through the list, and Enter does the same as a click.
-    Reset goes back to what was there when it opened. */
+    "Remove all" takes out all pedals or all amps. Reset goes back to what was there when it opened. */
 class AddPanel final : public juce::Component,
                        private juce::KeyListener,
                        private juce::Timer
@@ -119,6 +119,8 @@ public:
     juce::Button& getRemove (int slot)                          { return removes[(size_t) slot]; }
     /** "Amp 1", and the name of the amp behind it if there is one. */
     juce::String titleOf (int slot) const;
+    /** Takes out all pedals, or the amps of all slots. */
+    juce::Button& getRemoveAll()                                { return removeAll; }
     juce::Button& getReset()                                    { return reset; }
     juce::Button& getClose()                                    { return cross; }
     Dropdown& getFilter()                                       { return filter; }
@@ -145,6 +147,9 @@ private:
     void timerCallback() override                               { makePictures (1); }
     bool isShown (const Grid& grid) const                       { return (grid.slot < 0) == (kind == Kind::pedals); }
     bool isInUse (const juce::String& id, int slot) const;
+    /** Whether there is a pedal on the board, or an amp in a slot. */
+    bool isAnyInUse() const;
+    void takeAllOut();
     void arrange (Grid&);
     /** Looks for what fits the search and the filter, sorts it, and points at the first. */
     void list();
@@ -169,7 +174,7 @@ private:
     size_t pointedGrid = 0;                     // and which one of it
     int pointedItem = 0;
     std::array<juce::TextButton, AmpRig::slots> removes;
-    juce::TextButton reset { "Reset" };
+    juce::TextButton removeAll { "Remove all" }, reset { "Reset" };
     CrossButton cross;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AddPanel)
