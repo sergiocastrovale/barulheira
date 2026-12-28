@@ -25,7 +25,7 @@ AmpType FendaTweed::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::FendaTweedCircuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (FendaTweedAssets::enclosure_png, FendaTweedAssets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (FendaTweedAssets::getNamedResource, "enclosure.png"),
                                       { { "tone", at::tone }, { "instrument", at::instrument }, { "microphone", at::microphone } },
                                       {},
                                       {},
@@ -33,7 +33,7 @@ AmpType FendaTweed::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::chicken,
-                                      juce::ImageCache::getFromMemory (FendaTweedAssets::switches_png, FendaTweedAssets::switches_pngSize),
+                                      Artwork (FendaTweedAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
                                         { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::low1Reach },

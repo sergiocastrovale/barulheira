@@ -69,7 +69,7 @@ AmpType BancoQuadruplo::type()
                  namespace at = banco_quadruplo_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (BancoQuadruploAssets::enclosure_png, BancoQuadruploAssets::enclosure_pngSize),
+                 return { Artwork (BancoQuadruploAssets::getNamedResource, "enclosure.png"),
                           { { "volume1", at::volume1 }, { "treble1", at::treble1 }, { "bass1", at::bass1 }, { "middle1", at::middle1 }, { "master1", at::master1 },
                             { "lead_drive1", at::lead_drive1 }, { "lead_master1", at::lead_master1 }, { "volume2", at::volume2 }, { "treble2", at::treble2 }, { "bass2", at::bass2 },
                             { "middle2", at::middle2 }, { "master2", at::master2 }, { "lead_drive2", at::lead_drive2 }, { "lead_master2", at::lead_master2 }, { "reverb", at::reverb, {}, {}, 0, at::reverbSize },
@@ -82,7 +82,7 @@ AmpType BancoQuadruplo::type()
                             { "eq6600_1", at::eq6600_1, at::faderTravel }, { "eq80_2", at::eq80_2, at::faderTravel }, { "eq240_2", at::eq240_2, at::faderTravel }, { "eq750_2", at::eq750_2, at::faderTravel },
                             { "eq2200_2", at::eq2200_2, at::faderTravel }, { "eq6600_2", at::eq6600_2, at::faderTravel } },
                           PedalLayout::KnobStyle::dial,
-                          juce::ImageCache::getFromMemory (BancoQuadruploAssets::switches_png, BancoQuadruploAssets::switches_pngSize),
+                          Artwork (BancoQuadruploAssets::getNamedResource, "switches.png"),
                           { { "bright1", at::bright1Area, at::bright1Picture }, { "treble_shift1", at::treble_shift1Area, at::treble_shift1Picture }, { "bass_shift1", at::bass_shift1Area, at::bass_shift1Picture },
                             { "deep1", at::deep1Area, at::deep1Picture }, { "lead_bright1", at::lead_bright1Area, at::lead_bright1Picture }, { "equalizer1", at::equalizer1Area, at::equalizer1Picture },
                             { "bright2", at::bright2Area, at::bright2Picture }, { "treble_shift2", at::treble_shift2Area, at::treble_shift2Picture }, { "bass_shift2", at::bass_shift2Area, at::bass_shift2Picture },

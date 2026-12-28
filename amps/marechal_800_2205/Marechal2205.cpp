@@ -31,7 +31,7 @@ AmpType Marechal2205::type()
              {
                  namespace at = marechal_800_2205_layout;
 
-                 return { juce::ImageCache::getFromMemory (Marechal2205Assets::enclosure_png, Marechal2205Assets::enclosure_pngSize),
+                 return { Artwork (Marechal2205Assets::getNamedResource, "enclosure.png"),
                           { { "gain", at::gain }, { "boost_volume", at::boost_volume }, { "boost_bass", at::boost_bass }, { "boost_middle", at::boost_middle }, { "boost_treble", at::boost_treble }, { "reverb", at::reverb },
                             { "volume", at::volume }, { "bass", at::bass }, { "treble", at::treble }, { "master", at::master }, { "presence", at::presence } },
                           {},
@@ -40,7 +40,7 @@ AmpType Marechal2205::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::silver,
-                          juce::ImageCache::getFromMemory (Marechal2205Assets::switches_png, Marechal2205Assets::switches_pngSize),
+                          Artwork (Marechal2205Assets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "boost", at::boostArea, at::boostPicture },
                             { "boost", at::channelArea, at::channelPicture, PedalLayout::Painted::Kind::light } } };

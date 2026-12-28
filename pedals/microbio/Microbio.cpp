@@ -44,8 +44,8 @@ PedalLayout Microbio::createLayout()
 {
     namespace at = microbio_layout;
 
-    PedalLayout layout { .enclosure = juce::ImageCache::getFromMemory (MicrobioAssets::enclosure_png, MicrobioAssets::enclosure_pngSize),
-                         .pictures = juce::ImageCache::getFromMemory (MicrobioAssets::switches_png, MicrobioAssets::switches_pngSize),
+    PedalLayout layout { .enclosure = Artwork (MicrobioAssets::getNamedResource, "enclosure.png"),
+                         .pictures = Artwork (MicrobioAssets::getNamedResource, "switches.png"),
                          .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                                       { "on", at::powerArea, at::powerPicture, PedalLayout::Painted::Kind::light } },
                          .choices = { { "version", "Version" }, { "trimmer", "Trimmer of the preamp, for" }, { "source", "Plugged into it" } },

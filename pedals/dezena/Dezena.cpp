@@ -53,8 +53,8 @@ PedalLayout Dezena::createLayout()
 {
     namespace at = dezena_layout;
 
-    PedalLayout layout { .enclosure = juce::ImageCache::getFromMemory (DezenaAssets::enclosure_png, DezenaAssets::enclosure_pngSize),
-                         .pictures = juce::ImageCache::getFromMemory (DezenaAssets::switches_png, DezenaAssets::switches_pngSize),
+    PedalLayout layout { .enclosure = Artwork (DezenaAssets::getNamedResource, "enclosure.png"),
+                         .pictures = Artwork (DezenaAssets::getNamedResource, "switches.png"),
                          .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
                          .faderStyle = PedalLayout::FaderStyle::lit };
 

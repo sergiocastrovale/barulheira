@@ -265,7 +265,7 @@ void savedState()
     }
 
     first.plugin.setBoard (reversed);
-    first.plugin.setWindowSize ({ 1900, 1000 });
+    first.plugin.setWindowSize (barulheira::WindowSize::large);
     first.plugin.setTunerReference (443.0);
     first.plugin.tuner.open = true;
     juce::MemoryBlock saved;
@@ -281,7 +281,7 @@ void savedState()
 
     check (second.getBoard().getOrder() == reversed, "restored the board");
     check (second.getLatencySamples() == first.plugin.getLatencySamples(), "restored the delay");
-    check (second.getWindowSize() == juce::Point<int> (1900, 1000), "restored window size");
+    check (second.getWindowSize() == barulheira::WindowSize::large, "restored window size");
     checkNear (second.getTunerReference(), 443.0, 0.001, "restored tuner reference");
     check (! second.tuner.open, "a project never opens with the tuner on, it would be silent");
 
@@ -307,8 +307,7 @@ void savedState()
     check (old->getBoard().getOrder() == reversed, "a project with Hairy gets Pelo");
     checkNear (*old->params.getRawParameterValue ("pelo_tone"), 12.0, 0.001, "and its knobs");
     check (load ("<Barulheira board=''/>")->getBoard().getOrder().isEmpty(), "an empty board stays empty");
-    check (load ("<Barulheira uiScale='1.5' board=''/>")->getWindowSize() == juce::Point<int> (1770, 1197), "a project from before the window could have any shape keeps its size");
-    check (! load ("<Barulheira/>")->getWindowSize().has_value(), "without one the editor decides");
+    check (load ("<Barulheira windowSize='Tiny'/>")->getWindowSize() == barulheira::WindowSize::medium && load ("<Barulheira/>")->getWindowSize() == barulheira::WindowSize::medium, "medium without a size that we know");
     check (load ("<Barulheira/>")->getBoard().getOrder().isEmpty(), "a project without a board gets an empty one");
 }
 

@@ -47,6 +47,10 @@ private:
     std::vector<float> buffer = std::vector<float> (1 << 16);
 };
 
+/** Of the window. There are pictures of all gear for each of them, see ui/Artwork.h. */
+enum class WindowSize { small, medium, large, huge };
+inline constexpr std::array<const char*, 4> windowSizeNames { "Small", "Medium", "Large", "Huge" };
+
 //==============================================================================
 /** The plugin: input level, gate, transposer, pedalboard with amps, doubler, output level, limiter. The app adds what a DAW has already:
     a tempo with a metronome, and the Studio. */
@@ -98,9 +102,9 @@ public:
     /** Where the last impulse response came from. All projects share it. */
     juce::File getCabFolder() const;
 
-    /** Of the editor. Not set in a new project. */
-    std::optional<juce::Point<int>> getWindowSize() const;
-    void setWindowSize (juce::Point<int>);
+    /** Of the editor. */
+    WindowSize getWindowSize() const;
+    void setWindowSize (WindowSize);
     bool isLive() const;                                        // which view is open
     void setLive (bool);
     double getTunerReference() const;                           // Hz of the A above middle C

@@ -29,7 +29,7 @@ AmpType SemIgual30::type()
                  namespace at = sem_igual_30_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (SemIgual30Assets::enclosure_png, SemIgual30Assets::enclosure_pngSize),
+                 return { Artwork (SemIgual30Assets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "bass", at::bass }, { "treble", at::treble }, { "volume2", at::volume2 },
                             { "tone", at::tone }, { "cut", at::cut }, { "master", at::master } },
                           {},
@@ -38,7 +38,7 @@ AmpType SemIgual30::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::cream,
-                          juce::ImageCache::getFromMemory (SemIgual30Assets::switches_png, SemIgual30Assets::switches_pngSize),
+                          Artwork (SemIgual30Assets::getNamedResource, "switches.png"),
                           { { "first", at::firstArea, at::firstPicture, Kind::button, { { "first", 1 } }, at::firstReach },
                             { "first", at::secondArea, at::secondPicture, Kind::button, { { "first", 0 } }, at::secondReach },
                             { "half", at::halfArea, at::halfPicture },

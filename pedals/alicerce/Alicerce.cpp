@@ -35,10 +35,10 @@ PedalLayout Alicerce::createLayout()
 {
     namespace at = alicerce_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (AlicerceAssets::enclosure_png, AlicerceAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (AlicerceAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "presence", at::presence }, { "drive", at::drive }, { "blend", at::blend }, { "bass", at::bass }, { "treble", at::treble }, { "level", at::level } },
              .knobStyle = PedalLayout::KnobStyle::fluted,
-             .pictures = juce::ImageCache::getFromMemory (AlicerceAssets::switches_png, AlicerceAssets::switches_pngSize),
+             .pictures = Artwork (AlicerceAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light },
                           { "phantom", at::phantomArea, at::phantomPicture } } };

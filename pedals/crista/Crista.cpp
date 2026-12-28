@@ -33,10 +33,10 @@ PedalLayout Crista::createLayout()
     namespace at = crista_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CristaAssets::enclosure_png, CristaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CristaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "tone", at::tone }, { "gain", at::gain } },
              .knobStyle = PedalLayout::KnobStyle::flange,
-             .pictures = juce::ImageCache::getFromMemory (CristaAssets::switches_png, CristaAssets::switches_pngSize),
+             .pictures = Artwork (CristaAssets::getNamedResource, "switches.png"),
              .painted = { { "clipping", at::clippingArea, at::clippingPicture, Kind::rotary },
                           { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light } },

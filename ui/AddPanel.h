@@ -81,6 +81,7 @@ public:
         const juce::Colour colour;
         const bool isAmp;
         juce::Image picture;                    // empty until somebody could see it
+        float pictureDetail = 0.0f;             // its pixels for each one of the layout
 
         /** Whether it is on the board, or the amp of this slot. */
         void setInUse (bool);
@@ -138,7 +139,8 @@ private:
     };
 
     /** Shared by all windows, because each one takes a moment. */
-    struct Pictures { std::map<juce::String, juce::Image> all; };
+    /** By the ID, and the pixels for a thousand units of the layout. */
+    struct Pictures { std::map<std::pair<juce::String, int>, juce::Image> all; };
 
     void timerCallback() override                               { makePictures (1); }
     bool isShown (const Grid& grid) const                       { return (grid.slot < 0) == (kind == Kind::pedals); }
@@ -153,7 +155,8 @@ private:
     int headerHeight() const;
     /** Above the amps of a slot. */
     juce::Rectangle<int> titleBounds (int slot) const;
-    juce::Image makePicture (const Item&) const;
+    /** detail: pixels of the screen for each one of the layout. */
+    juce::Image makePicture (const Item&, float detail) const;
 
     Plugin& plugin;
     juce::SharedResourcePointer<Pictures> pictures;

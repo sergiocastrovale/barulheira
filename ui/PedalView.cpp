@@ -3,12 +3,9 @@
 namespace barulheira
 {
 PedalView::PedalView (ParameterState& params, const juce::String& prefix, const PedalLayout& layout, const juce::String& power, float size)
-    : id (prefix), powerID (power), scale (size), on (*params.getRawParameterValue (power)), enclosure (layout.enclosure), box (layout.body() * size)
+    : id (prefix), powerID (power), scale (size), on (*params.getRawParameterValue (power)), enclosure (layout.enclosure), pictures (layout.pictures), box (layout.body() * size)
 {
     setSize (juce::roundToInt ((float) enclosure.getWidth() * 0.5f * scale), juce::roundToInt ((float) enclosure.getHeight() * 0.5f * scale));
-
-    if (! layout.painted.empty())
-        pictures.emplace (layout.pictures);
 
     for (const auto& spec : layout.painted)
         addPainted (params, spec);
@@ -94,11 +91,8 @@ void PedalView::addTreadle (ParameterState& params, const PedalLayout::Treadle& 
     s.setBounds (bounds);
     s.onValueChange = [this, &s]
     {
-        if (auto picture = treadle->at (s.valueToProportionOfLength (s.getValue())))
-        {
-            enclosure = std::move (*picture);
+        if (treadle->setPosition (s.valueToProportionOfLength (s.getValue())))
             repaint();
-        }
     };
     add (params, std::move (slider), spec.control);
     s.onValueChange();
@@ -122,17 +116,14 @@ juce::RangedAudioParameter& PedalView::parameterOf (ParameterState& params, cons
     return *parameter;
 }
 
-/** Exactly over the same place in the enclosure, which is drawn a little larger or smaller than the scale says, to end at a pixel. */
 void PedalView::addPainted (ParameterState& params, const PedalLayout::Painted& spec)
 {
-    const auto x = 2.0f * (float) getWidth() / (float) enclosure.getWidth(), y = 2.0f * (float) getHeight() / (float) enclosure.getHeight();
-    const auto scaled = [x, y] (juce::Rectangle<float> r) { return juce::Rectangle<float> (r.getX() * x, r.getY() * y, r.getWidth() * x, r.getHeight() * y); };
-    const auto place = scaled (spec.area), reach = spec.reach.isEmpty() ? place : scaled (spec.reach);
-    const juce::Rectangle<int> source (spec.picture, 0, juce::roundToInt (2.0f * spec.area.getWidth()), juce::roundToInt (2.0f * spec.area.getHeight()));
+    const PaintedPlace place { (spec.area * 2.0f).toNearestInt(), spec.picture, 0.5f * scale };
+    const auto reach = spec.reach.isEmpty() ? place.inView() : spec.reach * scale;
 
     if (spec.kind == PedalLayout::Painted::Kind::light)
     {
-        leds.push_back ({ std::make_unique<Led> (*pictures, source, place), {} });
+        leds.push_back ({ std::make_unique<Led> (pictures, place), {} });
         if (spec.brightness)
             leds.back().brightness = spec.brightness;
         else
@@ -143,12 +134,12 @@ void PedalView::addPainted (ParameterState& params, const PedalLayout::Painted& 
     }
 
     if (spec.kind == PedalLayout::Painted::Kind::next)
-        return addNext (params, std::make_unique<PaintedSwitch> (*pictures, source, place, reach, spec.kind), spec.control);
+        return addNext (params, std::make_unique<PaintedSwitch> (pictures, place, reach, spec.kind), spec.control);
 
     if (spec.values.empty() && dynamic_cast<juce::AudioParameterChoice*> (&parameterOf (params, spec.control)) != nullptr)
-        return add (params, std::make_unique<Selector> (*pictures, source, place, spec.kind == PedalLayout::Painted::Kind::rotary), spec.control);
+        return add (params, std::make_unique<Selector> (pictures, place, spec.kind == PedalLayout::Painted::Kind::rotary), spec.control);
 
-    auto button = std::make_unique<PaintedSwitch> (*pictures, source, place, reach, spec.kind);
+    auto button = std::make_unique<PaintedSwitch> (pictures, place, reach, spec.kind);
 
     if (spec.values.empty())
         add (params, std::move (button), spec.control);
@@ -305,7 +296,13 @@ void PedalView::refresh()
 
 void PedalView::paint (juce::Graphics& g)
 {
-    enclosure.draw (g, { enclosure.getWidth(), enclosure.getHeight() }, getLocalBounds());
+    if (treadle)
+    {
+        const auto set = enclosure.choose (0.5 * scale * g.getInternalContext().getPhysicalPixelScaleFactor());
+        return Artwork::drawAt (g, treadle->getPicture (set), {}, enclosure.getSets()[set].factor, 0.5f * scale);
+    }
+
+    enclosure.drawPart (g, { enclosure.getWidth(), enclosure.getHeight() }, 0, 0.5f * scale);
 }
 
 bool PedalView::hitTest (int x, int y)

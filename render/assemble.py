@@ -3,6 +3,8 @@
     python3 render/assemble.py aperto RENDER_DIR            install artwork into the repo
                                                             (shared sprites only if they were rendered)
     python3 render/assemble.py aperto RENDER_DIR --mockup   only write RENDER_DIR/mockup.png
+
+The artwork also gets its pictures for each size of the window, see sizes.py.
 """
 
 import argparse
@@ -16,21 +18,10 @@ from PIL import Image, ImageChops, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "render"))
 import geometry as geo  # noqa: E402
+import sizes  # noqa: E402
+from sizes import save, switch_pictures  # noqa: E402
 
 GLOW = (255, 120, 30)
-
-# Renders have noise, and noise does not compress. With only every third value a file is a third smaller, and no colour
-# is off by more than 1 of 255.
-THIRDS = [(v + 1) // 3 * 3 for v in range(256)]
-
-
-def save(picture, path):
-    """Writes artwork of the plugin, as small as it gets without anybody seeing it."""
-    alpha = picture.getchannel("A")
-    seen = alpha.point(lambda v: 255 if v else 0)
-    rounded = picture.point(THIRDS * 3 + list(range(256)))
-    Image.composite(rounded, Image.new("RGBA", picture.size), seen).save(path, optimize=True)
-
 
 def led_with_glow(path):
     """Adds the light an LED throws on the paint around it."""
@@ -212,17 +203,6 @@ def mockup(spec, folder):
 
 # ---------------------------------------------------------------- amp heads of a certain make, see heads.py
 
-def switch_pictures(spec):
-    """Every switch with its area in rendered pixels, and where its picture starts in the row of all pictures.
-    A switch with three positions has two pictures side by side."""
-    found, left = [], 0
-    for s in spec["switches"]:
-        box = geo.pixels_of(spec, s["area"], math.floor, math.ceil, s.get("plane"))
-        found.append((s, box, left))
-        left += (box[2] - box[0] + 8) * (2 if s.get("positions") == 3 else 1)
-    return found
-
-
 def with_glow(picture, dark, color):
     """Adds the light that a lamp throws around it. dark: the same place while it is off."""
     change = ImageChops.subtract(picture.convert("RGB"), dark.convert("RGB")).split()
@@ -343,7 +323,7 @@ def head(spec, name, folder, only_mockup):
 def write_cab_pictures():
     lines = []
     for path in sorted((ROOT / "render" / "cabs").glob("*.json")):
-        spec = json.loads(path.read_text())
+        spec = json.loads(path.read_text(encoding="utf-8"))
         width, height = geo.amp_canvas(spec)
         m, (x, y) = geo.AMP_MARGIN, geo.amp_to_canvas(spec, *spec["speakers"][0], 0)
         lines.append(f"inline const CabPicture cab{path.stem} {{ {{ {m}.0f, {m}.0f, {width - 2 * m}.0f, {height - 2 * m}.0f }}, {{ {x:.1f}f, {y:.1f}f }}, {spec['speaker_radius'] * geo.PX_PER_CM:.1f}f }};")
@@ -370,7 +350,7 @@ def cab(name, folder):
     write_cab_pictures()
 
 
-def main():
+def assemble():
     parser = argparse.ArgumentParser()
     parser.add_argument("pedal")
     parser.add_argument("renders", type=Path)
@@ -378,10 +358,10 @@ def main():
     args = parser.parse_args()
     amp = ROOT / "render" / "amps" / f"{args.pedal}.json"
     if amp.exists():
-        return head(json.loads(amp.read_text()), args.pedal, args.renders, args.mockup)
+        return head(json.loads(amp.read_text(encoding="utf-8")), args.pedal, args.renders, args.mockup)
     if (ROOT / "render" / "cabs" / f"{args.pedal}.json").exists():
         return cab(args.pedal, args.renders)
-    spec = json.loads((ROOT / "render" / "pedals" / f"{args.pedal}.json").read_text())
+    spec = json.loads((ROOT / "render" / "pedals" / f"{args.pedal}.json").read_text(encoding="utf-8"))
     if "shape" in spec:
         return head(spec, args.pedal, args.renders, args.mockup)
 
@@ -408,4 +388,12 @@ def main():
     write_layout(spec, args.pedal, plugin / f"{spec['name']}Layout.h")
 
 
-main()
+def main():
+    assemble()
+    if "--mockup" not in sys.argv:
+        print(sizes.update(), "pictures made for the sizes of the window")
+
+
+# The other processes of sizes.py load this file too.
+if __name__ == "__main__":
+    main()

@@ -29,10 +29,10 @@ PedalLayout Mare::createLayout()
     using Kind = PedalLayout::Painted::Kind;
     namespace at = mare_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (MareAssets::enclosure_png, MareAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (MareAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "eq", at::eq }, { "rate", at::rate }, { "depth", at::depth } },
              .knobStyle = PedalLayout::KnobStyle::pebble,
-             .pictures = juce::ImageCache::getFromMemory (MareAssets::switches_png, MareAssets::switches_pngSize),
+             .pictures = Artwork (MareAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light },
                           { "stereo", at::stereoArea, at::stereoPicture, Kind::button } } };

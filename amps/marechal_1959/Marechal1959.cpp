@@ -28,7 +28,7 @@ AmpType Marechal1959::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::Marechal1959Circuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (Marechal1959Assets::enclosure_png, Marechal1959Assets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (Marechal1959Assets::getNamedResource, "enclosure.png"),
                                       { { "presence", at::presence }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble }, { "loudness1", at::loudness1 }, { "loudness2", at::loudness2 } },
                                       {},
                                       {},
@@ -36,7 +36,7 @@ AmpType Marechal1959::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::gold,
-                                      juce::ImageCache::getFromMemory (Marechal1959Assets::switches_png, Marechal1959Assets::switches_pngSize),
+                                      Artwork (Marechal1959Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
                                         { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::low1Reach },

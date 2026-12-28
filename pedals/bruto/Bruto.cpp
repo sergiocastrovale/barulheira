@@ -36,11 +36,11 @@ PedalLayout Bruto::createLayout()
     namespace at = bruto_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (BrutoAssets::enclosure_png, BrutoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (BrutoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "volume", at::volume }, { "bass", at::bass }, { "treble", at::treble }, { "presence", at::presence },
                         { "tight", at::tight }, { "gain", at::gain }, { "trim", at::trim, PedalLayout::KnobStyle::trimmer } },
              .knobStyle = PedalLayout::KnobStyle::bar,
-             .pictures = juce::ImageCache::getFromMemory (BrutoAssets::switches_png, BrutoAssets::switches_pngSize),
+             .pictures = Artwork (BrutoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

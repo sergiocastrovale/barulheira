@@ -1,6 +1,6 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include "Artwork.h"
 
 #include <functional>
 #include <optional>
@@ -125,7 +125,7 @@ struct PedalLayout
     {
         juce::String control, button;           // the switch under the toe, if there is one
         juce::Rectangle<float> area, toe;       // what changes in the picture when it moves, and where to click for the switch
-        juce::Image colours, opacity;           // every position of the area beside each other, on black, from heel to toe
+        Artwork colours, opacity;               // every position of the area beside each other, on black, from heel to toe
         std::vector<std::pair<juce::String, juce::Rectangle<float>>> buttons {};        // more switches that stand on it
     };
 
@@ -136,7 +136,7 @@ struct PedalLayout
         std::function<float()> brightness;  // as for a footswitch
     };
 
-    juce::Image enclosure;                  // rendered at twice this size. Its width depends on the size of the pedal
+    Artwork enclosure;                      // rendered at twice this size. Its width depends on the size of the pedal
     std::vector<Knob> knobs {};
     std::vector<Footswitch> footswitches {};
     std::vector<Toggle> toggles {};
@@ -146,7 +146,7 @@ struct PedalLayout
     juce::Rectangle<float> box {};
     std::vector<Fader> faders {};
     KnobStyle knobStyle = KnobStyle::pedal;
-    juce::Image pictures {};                // of everything below, switched on, in a row
+    Artwork pictures {};                    // of everything below, switched on, in a row
     std::vector<Painted> painted {};
     float knobSize = 1.0f;                  // of the knobs, compared to their pictures
     std::vector<Choice> choices {};

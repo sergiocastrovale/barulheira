@@ -12,7 +12,24 @@ constexpr int toolsHeight = 50, titlesHeight = 42, inset = 14, gap = 10, scrollB
 constexpr int panSize = 38, panTextWidth = 54;
 constexpr int pedalWidth = 200, pedalHeight = 220, ampWidth = 240, ampHeight = 156;     // of a block. The width is the least
 constexpr float wordsHeight = 46.0f;                    // the name, and a line below it
-constexpr float pictureDetail = 2.0f;                   // pixels for each one of the layout, for large windows and fine screens
+
+juce::Image halved (const juce::Image& source)
+{
+    juce::Image result (juce::Image::ARGB, source.getWidth() / 2, source.getHeight() / 2, false, juce::SoftwareImageType());
+    const juce::Image::BitmapData in (source, juce::Image::BitmapData::readOnly);
+    juce::Image::BitmapData out (result, juce::Image::BitmapData::writeOnly);
+
+    // Colours are multiplied by their opacity, so the average of the bytes is right at soft edges too.
+    for (int y = 0; y < out.height; ++y)
+        for (int x = 0; x < out.width; ++x)
+            for (int c = 0; c < 4; ++c)
+            {
+                const auto at = [&] (int dx, int dy) { return (int) in.getPixelPointer (2 * x + dx, 2 * y + dy)[c]; };
+                out.getPixelPointer (x, y)[c] = (juce::uint8) ((at (0, 0) + at (1, 0) + at (0, 1) + at (1, 1) + 2) / 4);
+            }
+
+    return result;
+}
 
 juce::Point<float> pictureSize (bool isAmp)             { return isAmp ? juce::Point<float> (260.0f, 90.0f) : juce::Point<float> (180.0f, 150.0f); }
 }
@@ -153,8 +170,10 @@ void AddPanel::Item::paintButton (juce::Graphics& g, bool highlighted, bool down
     if (picture.isValid())
     {
         g.setOpacity (1.0f);                // not that of the background
-        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-        g.drawImage (picture, place, juce::RectanglePlacement::centred);
+        g.setImageResamplingQuality (juce::Graphics::lowResamplingQuality);         // copies it: it was made for these pixels
+        const auto size = juce::Point<int> (picture.getWidth(), picture.getHeight()).toFloat() / pictureDetail;
+        const auto corner = toWholePixel (*this, place.getCentre() - size * 0.5f);
+        g.drawImageTransformed (picture, juce::AffineTransform::scale (1.0f / pictureDetail).translated (corner));
     }
     else
     {
@@ -633,6 +652,9 @@ void AddPanel::paint (juce::Graphics& g)
 //==============================================================================
 bool AddPanel::makePictures (int count)
 {
+    // One pixel of a picture is one of the screen.
+    const auto detail = pixelsPerUnit (*this);
+
     for (auto& grid : grids)
     {
         if (! isShown (grid))
@@ -640,20 +662,21 @@ bool AddPanel::makePictures (int count)
 
         for (auto& item : grid.items)
         {
-            if (item->picture.isValid() || ! item->isVisible() || ! item->getBounds().intersects (grid.viewport.getViewArea()))
+            if ((item->picture.isValid() && juce::approximatelyEqual (item->pictureDetail, detail)) || ! item->isVisible() || ! item->getBounds().intersects (grid.viewport.getViewArea()))
                 continue;
 
-            auto& known = pictures->all[item->id];
+            auto& known = pictures->all[{ item->id, juce::roundToInt (1000.0f * detail) }];
 
             if (known.isNull())
             {
                 if (--count < 0)
                     return true;
 
-                known = makePicture (*item);
+                known = makePicture (*item, detail);
             }
 
             item->picture = known;
+            item->pictureDetail = detail;
             item->repaint();
         }
     }
@@ -662,7 +685,7 @@ bool AddPanel::makePictures (int count)
 }
 
 /** The real thing with its knobs, only smaller. */
-juce::Image AddPanel::makePicture (const Item& item) const
+juce::Image AddPanel::makePicture (const Item& item, float detail) const
 {
     std::unique_ptr<PedalView> view;
 
@@ -673,7 +696,8 @@ juce::Image AddPanel::makePicture (const Item& item) const
 
     const auto box = view->body();
     const auto most = pictureSize (item.isAmp);
-    const auto size = pictureDetail * juce::jmin (most.x / box.getWidth(), most.y / box.getHeight());
-    return view->createComponentSnapshot (box.toNearestInt(), true, size, juce::SoftwareImageType());
+    // Twice as large, and then each pixel is the average of four: that is as fine as it gets.
+    const auto size = 2.0f * detail * juce::jmin (most.x / box.getWidth(), most.y / box.getHeight());
+    return halved (view->createComponentSnapshot (box.toNearestInt(), true, size, juce::SoftwareImageType()));
 }
 }

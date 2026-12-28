@@ -164,11 +164,11 @@ PedalLayout Feitio::createLayout()
     namespace at = feitio_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (FeitioAssets::enclosure_png, FeitioAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (FeitioAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "time",       at::time },       { "mix",   at::mix },   { "length",      at::length },
                         { "wet_modify", at::wet_modify }, { "clock", at::clock }, { "loop_modify", at::loop_modify } },
              .knobStyle = PedalLayout::KnobStyle::lilac,
-             .pictures = juce::ImageCache::getFromMemory (FeitioAssets::switches_png, FeitioAssets::switches_pngSize),
+             .pictures = Artwork (FeitioAssets::getNamedResource, "switches.png"),
              .painted = { { "wet_mode",  at::wet_modeArea,  at::wet_modePicture,  Kind::rotary },
                           { "routing",   at::routingArea,   at::routingPicture,   Kind::rotary },
                           { "loop_mode", at::loop_modeArea, at::loop_modePicture, Kind::rotary },

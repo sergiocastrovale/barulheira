@@ -27,10 +27,10 @@ PedalLayout Abismo::createLayout()
     namespace at = abismo_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (AbismoAssets::enclosure_png, AbismoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (AbismoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "oct2", at::oct2 }, { "direct", at::direct, PedalLayout::KnobStyle::ribbed }, { "oct1", at::oct1 } },
              .knobStyle = PedalLayout::KnobStyle::flange,
-             .pictures = juce::ImageCache::getFromMemory (AbismoAssets::switches_png, AbismoAssets::switches_pngSize),
+             .pictures = Artwork (AbismoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

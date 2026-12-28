@@ -33,11 +33,11 @@ PedalLayout Estopa::createLayout()
     namespace at = estopa_layout;
 
     // Two pairs of knobs share a place. The inner one comes last, so that it lies on top.
-    return { .enclosure = juce::ImageCache::getFromMemory (EstopaAssets::enclosure_png, EstopaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (EstopaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "presence", at::presence }, { "middle", at::middle, Style::pin }, { "bass", at::bass, Style::domed }, { "treble", at::treble, Style::domed },
                         { "level", at::level }, { "gain", at::gain, Style::pin } },
              .knobStyle = Style::hoop,
-             .pictures = juce::ImageCache::getFromMemory (EstopaAssets::switches_png, EstopaAssets::switches_pngSize),
+             .pictures = Artwork (EstopaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light } },
              .choices = { { "input", "Cable in" } } };

@@ -23,6 +23,8 @@ python3 scripts/docs_pictures.py <name>      without a name: all of them
 - Gear is not finished until this is done. Look at the new pictures, and commit them with the gear.
 - `--check` finds missing pictures, but not outdated ones. So run the script after every change to the looks.
 
+The window has four fixed sizes, and every picture has a copy for each: `python3 render/sizes.py`. `render/assemble.py` does it by itself. After changing artwork in any other way, run it and commit the copies too.
+
 ## Looks of pedals
 
 - All pedals look like the real ones, after photos, so that they are recognised at a glance: parody names, own lettering, no traced logos. There is no generic panel left.

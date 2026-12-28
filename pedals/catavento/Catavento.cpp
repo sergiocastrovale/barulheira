@@ -36,13 +36,13 @@ PedalLayout Catavento::createLayout()
     namespace at = catavento_layout;
     using Style = PedalLayout::KnobStyle;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CataventoAssets::enclosure_png, CataventoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CataventoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "fuzz_level", at::fuzz_level }, { "wah_level", at::wah_level }, { "blend", at::blend } },
              .knobStyle = Style::wheel,
              .choices = { { "source", "Plugged into it" } },
              .treadle = PedalLayout::Treadle { "pedal", "on", at::treadleArea, at::toe,
-                                               juce::ImageCache::getFromMemory (CataventoAssets::treadle_jpg, CataventoAssets::treadle_jpgSize),
-                                               juce::ImageCache::getFromMemory (CataventoAssets::treadle_alpha_png, CataventoAssets::treadle_alpha_pngSize),
+                                               Artwork (CataventoAssets::getNamedResource, "treadle.jpg"),
+                                               Artwork (CataventoAssets::getNamedResource, "treadle_alpha.png"),
                                                { { "wah", at::wahSwitch }, { "fuzz", at::fuzzSwitch } } } };
 }
 }

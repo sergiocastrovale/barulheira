@@ -9,7 +9,7 @@ namespace
 {
 namespace property
 {
-const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, uiScale { "uiScale" }, windowWidth { "windowWidth" }, windowHeight { "windowHeight" }, tunerReference { "tunerReference" }, live { "live" },
+const juce::Identifier version { "version" }, board { "board" }, preset { "preset" }, windowSize { "windowSize" }, tunerReference { "tunerReference" }, live { "live" },
                        tempo { "tempo" }, beatsPerBar { "beatsPerBar" }, metronomeLevel { "metronomeLevel" }, studio { "studio" }, scenes { "scenes" }, echoes { "echoesRingOn" };
 }
 
@@ -616,25 +616,20 @@ juce::AudioProcessorEditor* Plugin::createEditor()
     return new Editor (*this);
 }
 
-
-std::optional<juce::Point<int>> Plugin::getWindowSize() const
+WindowSize Plugin::getWindowSize() const
 {
-    const auto& state = params.state;
+    const auto name = params.state.getProperty (property::windowSize).toString();
 
-    if (state.hasProperty (property::windowWidth) && state.hasProperty (property::windowHeight))
-        return juce::Point<int> (state[property::windowWidth], state[property::windowHeight]);
+    for (size_t i = 0; i < windowSizeNames.size(); ++i)
+        if (name == windowSizeNames[i])
+            return (WindowSize) i;
 
-    // Up to version 1.2 the window had one shape, and only its scale was saved.
-    if (state.hasProperty (property::uiScale))
-        return (juce::Point<float> (1180.0f, 798.0f) * (float) state[property::uiScale]).roundToInt();
-
-    return {};
+    return WindowSize::medium;
 }
 
-void Plugin::setWindowSize (juce::Point<int> size)
+void Plugin::setWindowSize (WindowSize size)
 {
-    params.state.setProperty (property::windowWidth, size.x, nullptr);
-    params.state.setProperty (property::windowHeight, size.y, nullptr);
+    params.state.setProperty (property::windowSize, windowSizeNames[(size_t) size], nullptr);
 }
 
 bool Plugin::isLive() const                         { return params.state.getProperty (property::live, false); }

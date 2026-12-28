@@ -31,7 +31,7 @@ AmpType FendaLuxo::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::FendaLuxoCircuit;
 
-                 return { juce::ImageCache::getFromMemory (FendaLuxoAssets::enclosure_png, FendaLuxoAssets::enclosure_pngSize),
+                 return { Artwork (FendaLuxoAssets::getNamedResource, "enclosure.png"),
                           { { "normal_volume", at::normal_volume }, { "normal_treble", at::normal_treble }, { "normal_bass", at::normal_bass },
                             { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass },
                             { "reverb", at::reverb }, { "speed", at::speed }, { "intensity", at::intensity } },
@@ -41,7 +41,7 @@ AmpType FendaLuxo::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::skirt,
-                          juce::ImageCache::getFromMemory (FendaLuxoAssets::switches_png, FendaLuxoAssets::switches_pngSize),
+                          Artwork (FendaLuxoAssets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "input", at::normal1Area, at::normal1Picture, Kind::button, { { "input", Circuit::normal1 } }, at::normal1Reach },
                             { "input", at::normal2Area, at::normal2Picture, Kind::button, { { "input", Circuit::normal2 } }, at::normal2Reach },

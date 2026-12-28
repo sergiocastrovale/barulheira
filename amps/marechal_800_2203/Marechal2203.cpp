@@ -26,7 +26,7 @@ AmpType Marechal2203::type()
              {
                  namespace at = marechal_800_2203_layout;
 
-                 return { juce::ImageCache::getFromMemory (Marechal2203Assets::enclosure_png, Marechal2203Assets::enclosure_pngSize),
+                 return { Artwork (Marechal2203Assets::getNamedResource, "enclosure.png"),
                           { { "presence", at::presence }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble }, { "master", at::master }, { "gain", at::gain } },
                           {},
                           {},
@@ -34,7 +34,7 @@ AmpType Marechal2203::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::gold,
-                          juce::ImageCache::getFromMemory (Marechal2203Assets::switches_png, Marechal2203Assets::switches_pngSize),
+                          Artwork (Marechal2203Assets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "low", at::lowArea, at::lowPicture, PedalLayout::Painted::Kind::jacks } } };
              },

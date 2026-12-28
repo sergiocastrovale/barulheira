@@ -52,10 +52,10 @@ PedalLayout Espiral::createLayout()
     namespace at = espiral_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (EspiralAssets::enclosure_png, EspiralAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (EspiralAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "rate", at::rate }, { "depth", at::depth }, { "res", at::res }, { .control = "stage", .centre = at::stage, .turn = at::stageTurn } },
              .knobStyle = PedalLayout::KnobStyle::domed,
-             .pictures = juce::ImageCache::getFromMemory (EspiralAssets::switches_png, EspiralAssets::switches_pngSize),
+             .pictures = Artwork (EspiralAssets::getNamedResource, "switches.png"),
              .painted = { { "sync", at::syncArea, at::syncPicture },
                           { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light } } };

@@ -30,10 +30,10 @@ PedalLayout Joia::createLayout()
 {
     namespace at = joia_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (JoiaAssets::enclosure_png, JoiaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (JoiaAssets::getNamedResource, "enclosure.png"),
              .choices = { { "source", "Plugged into it" } },
              .treadle = PedalLayout::Treadle { "pedal", "on", at::treadleArea, at::toe,
-                                               juce::ImageCache::getFromMemory (JoiaAssets::treadle_jpg, JoiaAssets::treadle_jpgSize),
-                                               juce::ImageCache::getFromMemory (JoiaAssets::treadle_alpha_png, JoiaAssets::treadle_alpha_pngSize) } };
+                                               Artwork (JoiaAssets::getNamedResource, "treadle.jpg"),
+                                               Artwork (JoiaAssets::getNamedResource, "treadle_alpha.png") } };
 }
 }

@@ -26,10 +26,10 @@ PedalLayout Brasa::createLayout()
 {
     namespace at = brasa_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (BrasaAssets::enclosure_png, BrasaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (BrasaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "tone", at::tone }, { "level", at::level, PedalLayout::KnobStyle::ribbed }, { "dist", at::dist } },
              .knobStyle = PedalLayout::KnobStyle::flange,
-             .pictures = juce::ImageCache::getFromMemory (BrasaAssets::switches_png, BrasaAssets::switches_pngSize),
+             .pictures = Artwork (BrasaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } } };
 }

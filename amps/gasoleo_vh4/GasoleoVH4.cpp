@@ -49,7 +49,7 @@ AmpType GasoleoVH4::type()
                  namespace at = gasoleo_vh4_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (GasoleoVH4Assets::enclosure_png, GasoleoVH4Assets::enclosure_pngSize),
+                 return { Artwork (GasoleoVH4Assets::getNamedResource, "enclosure.png"),
                           { { "gain1", at::gain1 }, { "volume1", at::volume1 }, { "treble1", at::treble1 }, { "middle1", at::middle1 }, { "bass1", at::bass1 },
                             { "gain2", at::gain2 }, { "volume2", at::volume2 }, { "treble2", at::treble2 }, { "middle2", at::middle2 }, { "bass2", at::bass2 },
                             { "gain3", at::gain3 }, { "volume3", at::volume3 }, { "treble3", at::treble3 }, { "middle3", at::middle3 }, { "bass3", at::bass3 },
@@ -61,7 +61,7 @@ AmpType GasoleoVH4::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::pointer,
-                          juce::ImageCache::getFromMemory (GasoleoVH4Assets::switches_png, GasoleoVH4Assets::switches_pngSize),
+                          Artwork (GasoleoVH4Assets::getNamedResource, "switches.png"),
                           { { "channel", at::channel1Area, at::channel1Picture, Kind::button, { { "channel", 0 } } },
                             { "channel", at::channel2Area, at::channel2Picture, Kind::button, { { "channel", 1 } } },
                             { "channel", at::channel3Area, at::channel3Picture, Kind::button, { { "channel", 2 } } },

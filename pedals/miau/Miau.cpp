@@ -38,10 +38,10 @@ PedalLayout Miau::createLayout()
     namespace at = miau_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (MiauAssets::enclosure_png, MiauAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (MiauAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "peak", at::peak }, { "gain", at::gain } },
              .knobStyle = PedalLayout::KnobStyle::rimmed,
-             .pictures = juce::ImageCache::getFromMemory (MiauAssets::switches_png, MiauAssets::switches_pngSize),
+             .pictures = Artwork (MiauAssets::getNamedResource, "switches.png"),
              .painted = { { "mode", at::modeArea, at::modePicture, Kind::rotary },
                           { "range", at::rangeArea, at::rangePicture },
                           { "drive", at::driveArea, at::drivePicture },

@@ -88,6 +88,8 @@ find_package(Python3 COMPONENTS Interpreter)
 # Every pedal and amp has its file, its place in the tables and its picture. See docs/pictures.md.
 if(Python3_FOUND)
     add_test(NAME "Pictures" COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/scripts/docs_pictures.py" --check)
+    # Every picture has its copies for the sizes of the window, and they are not older than itself.
+    add_test(NAME "Picture sizes" COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/render/sizes.py" --check)
 endif()
 
 # No code outside the fast circuits may need a new processor.

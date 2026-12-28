@@ -257,7 +257,7 @@ private:
     juce::AudioDeviceSelectorComponent selector;
 };
 
-/** The editor and the corner of the window. The editor decides about the size. */
+/** The editor, which decides about the size of the window. */
 class Content final : public juce::Component,
                       private juce::ComponentListener,
                       private juce::ChangeListener
@@ -281,38 +281,12 @@ public:
         processor.editorBeingDeleted (editor.get());
     }
 
-    /** Makes it smaller if it does not fit on a small screen. */
-    void shrinkTo (juce::Rectangle<int> area)
-    {
-        const auto fits = juce::Rectangle<int> (juce::jmin (editor->getWidth(), area.getWidth()), juce::jmin (editor->getHeight(), area.getHeight()));
-        if (fits != editor->getLocalBounds())
-            editor->setBoundsConstrained (fits);
-    }
-
     void resized() override
     {
         const juce::ScopedValueSetter<bool> scope (isPlacing, true);
-        editor->setBoundsConstrained (getLocalBounds());
-
-        if (corner != nullptr)
-            corner->setBounds (getLocalBounds().removeFromBottom (18).removeFromRight (18));
+        editor->setBounds (getLocalBounds());           // more than one of its sizes when the window is maximised
     }
 
-    /** For changing the size of the window with the mouse. */
-    void addCorner (juce::Component& window, juce::ComponentBoundsConstrainer& limits)
-    {
-        corner = std::make_unique<juce::ResizableCornerComponent> (&window, &limits);
-        addAndMakeVisible (*corner);
-        resized();
-    }
-
-    void setCornerVisible (bool visible)
-    {
-        if (corner != nullptr)
-            corner->setVisible (visible);
-    }
-
-    juce::ComponentBoundsConstrainer* getConstrainer() const    { return editor->getConstrainer(); }
     Editor& getEditor()                                         { return dynamic_cast<Editor&> (*editor); }
     const SoundCard& getCard() const                            { return card; }
 
@@ -330,7 +304,6 @@ private:
     juce::AudioProcessor& processor;
     SoundCard card;                                             // the settings in the editor need it
     std::unique_ptr<juce::AudioProcessorEditor> editor;
-    std::unique_ptr<juce::ResizableCornerComponent> corner;
     bool isPlacing = false;
 };
 
@@ -338,13 +311,16 @@ class Window final : public juce::DocumentWindow
 {
 public:
     Window (const juce::String& name, juce::PropertySet& s, std::unique_ptr<juce::StandalonePluginHolder> h)
-        : DocumentWindow (name, colour::floor, allButtons), settings (s), holder (std::move (h)), content (*holder), midi (holder->deviceManager, dynamic_cast<Plugin&> (*holder->processor).midi), limits (*this)
+        : DocumentWindow (name, colour::floor, allButtons), settings (s), holder (std::move (h)), content (*holder), midi (holder->deviceManager, dynamic_cast<Plugin&> (*holder->processor).midi)
     {
         setUsingNativeTitleBar (true);
         setContentNonOwned (&content, true);
-        setConstrainer (&limits);
-        setResizable (true, false);
-        content.addCorner (*this, limits);
+        setResizable (false, false);
+        content.getEditor().onWindowSize = [this]
+        {
+            setFullScreen (false);
+            juce::MessageManager::callAsync ([window = juce::Component::SafePointer<Window> (this)] { if (window != nullptr) window->keepOnScreen(); });
+        };
 
         const auto& displays = juce::Desktop::getInstance().getDisplays();
         const juce::Point<int> last { settings.getIntValue ("windowX", -1), settings.getIntValue ("windowY", -1) };
@@ -352,7 +328,6 @@ public:
         if (const auto* display = known != nullptr ? known : displays.getPrimaryDisplay())
         {
             const auto area = display->userBounds.toNearestInt().reduced (0, 20);
-            content.shrinkTo (area);
             if (known != nullptr)
                 setBounds (getBounds().withPosition (last).constrainedWithin (area));
             else
@@ -371,14 +346,7 @@ public:
             settings.setValue ("windowX", getX());
             settings.setValue ("windowY", getY());
         }
-        setConstrainer (nullptr);
         clearContentComponent();
-    }
-
-    void resized() override
-    {
-        DocumentWindow::resized();
-        content.setCornerVisible (! isFullScreen());
     }
 
     void closeButtonPressed() override      { juce::JUCEApplication::getInstance()->systemRequestedQuit(); }
@@ -387,31 +355,24 @@ public:
     Content& getContent()                           { return content; }
 
 private:
-    /** The limits of the editor, plus what is around it. */
-    struct Limits final : juce::BorderedComponentBoundsConstrainer
+    /** A larger size may reach over the edge. */
+    void keepOnScreen()
     {
-        explicit Limits (Window& w) : window (w) {}
-
-        juce::ComponentBoundsConstrainer* getWrappedConstrainer() const override    { return window.content.getConstrainer(); }
-
-        juce::BorderSize<int> getAdditionalBorder() const override
+        if (const auto* display = juce::Desktop::getInstance().getDisplays().getDisplayForRect (getBounds()); display != nullptr && ! isFullScreen())
         {
-            juce::BorderSize<int> frame;
-            if (auto* peer = window.getPeer())
-                if (const auto size = peer->getFrameSizeIfPresent())
-                    frame = *size;
+            auto area = display->userBounds.toNearestInt();
+            if (auto* peer = getPeer())
+                if (const auto frame = peer->getFrameSizeIfPresent())
+                    area = frame->subtractedFrom (area);
 
-            return frame.addedTo (window.getContentComponentBorder());
+            setBounds (getBounds().constrainedWithin (area));
         }
-
-        Window& window;
-    };
+    }
 
     juce::PropertySet& settings;
     std::unique_ptr<juce::StandalonePluginHolder> holder;
     Content content;
     MidiDevices midi;
-    Limits limits;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Window)
 };

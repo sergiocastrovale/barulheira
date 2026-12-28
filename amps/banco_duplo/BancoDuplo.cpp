@@ -38,7 +38,7 @@ AmpType BancoDuplo::type()
                  namespace at = banco_duplo_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (BancoDuploAssets::enclosure_png, BancoDuploAssets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (BancoDuploAssets::getNamedResource, "enclosure.png"),
                                       { { "orange_master", at::orange_master }, { "orange_presence", at::orange_presence }, { "orange_bass", at::orange_bass },
                                         { "orange_mid", at::orange_mid }, { "orange_treble", at::orange_treble }, { "orange_gain", at::orange_gain },
                                         { "red_master", at::red_master }, { "red_presence", at::red_presence }, { "red_bass", at::red_bass },
@@ -49,7 +49,7 @@ AmpType BancoDuplo::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::knurled,
-                                      juce::ImageCache::getFromMemory (BancoDuploAssets::switches_png, BancoDuploAssets::switches_pngSize),
+                                      Artwork (BancoDuploAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "clean", at::cleanArea, at::cleanPicture, Kind::button, {}, at::cleanReach },
                                         { "red", at::orangeArea, at::orangePicture, Kind::button, { { "red", 0 } }, at::orangeReach },

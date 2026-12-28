@@ -11,7 +11,6 @@ NameBar::NameBar()
 
 void NameBar::resized()
 {
-    // The corner that changes the size of the window is at the right of it.
     github.setBounds (getLocalBounds().withTrimmedRight (20).removeFromRight (getHeight()));
 }
 

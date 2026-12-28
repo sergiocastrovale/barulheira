@@ -32,7 +32,7 @@ AmpType Solnado100::type()
                  namespace at = solnado_100_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (Solnado100Assets::enclosure_png, Solnado100Assets::enclosure_pngSize),
+                 return { Artwork (Solnado100Assets::getNamedResource, "enclosure.png"),
                           { { "normal", at::normal }, { "overdrive", at::overdrive }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble },
                             { "normal_master", at::normal_master }, { "overdrive_master", at::overdrive_master }, { "presence", at::presence } },
                           {},
@@ -41,7 +41,7 @@ AmpType Solnado100::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::silver,
-                          juce::ImageCache::getFromMemory (Solnado100Assets::switches_png, Solnado100Assets::switches_pngSize),
+                          Artwork (Solnado100Assets::getNamedResource, "switches.png"),
                           { { "lead", at::leadArea, at::leadPicture }, { "bright", at::brightArea, at::brightPicture }, { "crunch", at::crunchArea, at::crunchPicture },
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } },
                           at::knobSize };

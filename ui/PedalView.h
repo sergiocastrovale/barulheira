@@ -22,7 +22,7 @@ public:
     const juce::String& getPedalID() const      { return id; }
 
     /** How much larger than this view its artwork is. Drawn at this scale, no detail is lost. */
-    float artworkScale() const                  { return (float) enclosure.getWidth() / (float) getWidth(); }
+    float artworkScale() const                  { return 2.0f / scale; }
 
     /** Updates the lights, and the switches that show more than one parameter. */
     void refresh();
@@ -109,8 +109,8 @@ private:
     const float scale;
     const std::atomic<float>& on;
     juce::SharedResourcePointer<SharedArtwork> art;
-    MipImage enclosure;
-    std::optional<MipImage> pictures;           // of the switches of an amp
+    const Artwork enclosure;
+    const Artwork pictures;                           // of the switches of an amp
     juce::Rectangle<float> box;
     std::vector<KnobItem> knobs;                // and faders
     std::vector<JobItem> jobs;

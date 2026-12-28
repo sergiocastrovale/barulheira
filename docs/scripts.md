@@ -12,6 +12,7 @@ What every script does and how to call it. Run them from the folder of the repos
 | [fit_cabs.py](#fit_cabspy) | Corrects the cabinets by recordings | numpy, the recordings |
 | [make_kit.py](#make_kitpy) | Makes the drum kit | ffmpeg, numpy, scipy |
 | [render/blender.sh, render/assemble.py](#artwork) | Artwork of pedals, amps and cabinets | Blender 5.2, Pillow |
+| [render/sizes.py](#sizespy) | The same artwork for each size of the window | Pillow |
 
 The Python scripts need Python 3.
 
@@ -119,3 +120,16 @@ python3 render/assemble.py NAME FOLDER                          puts the artwork
 ```
 
 `NAME` is a file in `render/pedals`, `render/amps` or `render/cabs`, without `.json`. Set `BLENDER` to use another Blender than the one that is found. [dev.md](dev.md#add-a-pedal) has all steps for new gear. Run `docs_pictures.py` afterwards.
+
+### sizes.py
+
+```
+python3 render/sizes.py                 makes what is missing or outdated
+python3 render/sizes.py grito           only of one pedal, amp or cabinet
+python3 render/sizes.py --all           makes everything again, in about a quarter of a minute
+python3 render/sizes.py --check         makes nothing, only says what is missing or outdated
+```
+
+The window has four sizes, and each picture has a copy for each of them: `enclosure_75.png`, `_100`, `_125` and `_150` beside `enclosure.png`. The plugin copies them to the screen pixel for pixel. That is much sharper than shrinking one large picture while drawing. Blender is not needed.
+
+`assemble.py` calls it at the end, so new artwork has its copies. Run it by hand only after changing a picture in another way. The test "Picture sizes" fails until that is done. The sizes are in `render/geometry.py` (`SETS`), `ui/Artwork.cpp`, `ui/Editor.h` (`scales`) and `CMakeLists.txt`.

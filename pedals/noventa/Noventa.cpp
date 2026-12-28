@@ -25,10 +25,10 @@ PedalLayout Noventa::createLayout()
 {
     namespace at = noventa_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (NoventaAssets::enclosure_png, NoventaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (NoventaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "speed", at::speed } },
              .knobStyle = PedalLayout::KnobStyle::tyre,
-             .pictures = juce::ImageCache::getFromMemory (NoventaAssets::switches_png, NoventaAssets::switches_pngSize),
+             .pictures = Artwork (NoventaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
              .choices = { { "version", "Circuit" } } };
 }

@@ -36,7 +36,7 @@ AmpType AmparoSVT::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::AmparoSVTCircuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (AmparoSVTAssets::enclosure_png, AmparoSVTAssets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (AmparoSVTAssets::getNamedResource, "enclosure.png"),
                                       { { "volume1", at::volume1 }, { "treble1", at::treble1 }, { "middle", at::middle }, { "bass1", at::bass1 },
                                         { "volume2", at::volume2 }, { "treble2", at::treble2 }, { "bass2", at::bass2 } },
                                       {},
@@ -45,7 +45,7 @@ AmpType AmparoSVT::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::ridge,
-                                      juce::ImageCache::getFromMemory (AmparoSVTAssets::switches_png, AmparoSVTAssets::switches_pngSize),
+                                      Artwork (AmparoSVTAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "ultra_high1", at::ultra_high1Area, at::ultra_high1Picture, Kind::button, {}, at::ultra_high1Reach },
                                         { "frequency", at::frequencyArea, at::frequencyPicture, Kind::button, {}, at::frequencyReach },

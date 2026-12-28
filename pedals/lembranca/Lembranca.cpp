@@ -58,10 +58,10 @@ PedalLayout Lembranca::createLayout()
     using Kind = PedalLayout::Painted::Kind;
     namespace at = lembranca_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (LembrancaAssets::enclosure_png, LembrancaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (LembrancaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "delay", at::delay }, { "feedback", at::feedback }, { "level", at::level }, { .control = "type", .centre = at::type, .turn = at::typeTurn } },
              .knobStyle = PedalLayout::KnobStyle::bar,
-             .pictures = juce::ImageCache::getFromMemory (LembrancaAssets::switches_png, LembrancaAssets::switches_pngSize),
+             .pictures = Artwork (LembrancaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light },
                           { "notes", at::notesArea, at::notesPicture } },
