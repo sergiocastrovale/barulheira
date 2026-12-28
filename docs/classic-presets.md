@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**24 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**25 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -25,7 +25,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 8 | Glow On, Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Waits for gear |
 | 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Built |
 | 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Waits for gear |
-| 19 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | Press | Can be built now |
+| 19 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | Press | Built |
 | 20 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | Artist and Press | Built |
 | 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Built |
 | 24 | Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | Press | Built |
@@ -96,6 +96,15 @@ Mikkel Oakfield, Darkwater Gardens, 2001. Proof: Artist.
 - **In the preset:** [Ângulo 530](amps/angulo_530.md) on High Lead, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones, the doubler for the two rhythm guitars.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The source speaks of a new Engl amp of the studio and does not name the model. The E530 is our choice, because its drawing is complete. A 5150 may have been used too. The clean guitars of the record came from a Fender Twin and are not part of this preset. The second microphone stood at an angle, ours sits further out instead.
+
+### 19. For the Sake of Heaven
+
+Stevie Vale, Ardor and Combat, 1990. Proof: Press.
+
+- **On the record:** Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L.
+- **In the preset:** [Brasa](pedals/brasa.md), [Ida MP-1](amps/ida_mp1.md) with [4x12 G12T-75](cabs/t75_4x12.md), [Sósia](pedals/sosia.md) a little flat for a thicker sound, [Beira](pedals/beira.md) at 375 ms and a plate from [Neblina](pedals/neblina.md).
+- **Settings:** The amp has ADA's own program 1 with less Presence. The 9 cents, the 375 ms and the 25 % of effect are from the list. The rest is ours.
+- **What differs:** The source names three amps, a Marshall JCM900, a Carvin X-100B and the ADA, and not which one plays here. The cabinet is not known. The Eventide was the H3000, which made two voices, one flat and one sharp. Ours is after the older H949 and makes one. The reverb was a Lexicon 480L.
 
 ### 20. Skating With the Martian
 
@@ -278,7 +287,6 @@ What was on the record. Microphones only where somebody names them.
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Marshall 4140 Club and Country; MXR Distortion+; 2x12 McKenzie. |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Rotating speaker (Leslie 147); Colorsound Power Boost. |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
-| 19 | For the Sake of Heaven | Guitar → Boss DS-1 → Marshall JCM900, Carvin X-100B or ADA MP-1. Eventide H3000 and Lexicon 480L. |  | Nothing. Not part of ours, or different: the source names three amps and not which one was used where. The ADA MP-1 is the one we have. |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Laney Supergroup LA100BL; Dallas Rangemaster. Not part of ours, or different: the modification of the Rangemaster is not known. |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
