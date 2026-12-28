@@ -256,9 +256,9 @@ Zeke Wilder, Done With Weeping, 1991. Proof: Press.
 Randall Roads, Snowstorm of Oz, 1980. Proof: Engineer, Press.
 
 - **On the record:** Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix.
-- **In the preset:** [Demais](pedals/demais.md), [Dezena](pedals/dezena.md), [Marechal 1959](amps/marechal_1959.md), [1x12 EVM12L](cabs/evm12l_1x12.md) with two dynamic microphones near the edge, the doubler for the guitars played on top of each other.
+- **In the preset:** [Demais](pedals/demais.md), [Dezena](pedals/dezena.md), [Marechal 1959](amps/marechal_1959.md), [4x12 417-8H](cabs/a417_4x12.md) with two dynamic microphones near the edge, the doubler for the guitars played on top of each other.
 - **Settings:** Everything in front of the cabinet as published: Output 10 and Distortion 4, the ten sliders, then Presence 5, Bass 2, Middle 6, Treble 7 and Volume I 6. The microphones are ours.
-- **What differs:** The speakers were Altec 417-8H in two closed cabinets of four. We have none of them, and took the speaker that comes closest: large, clean and loud. The guitar was played three times, the doubler makes two. The microphones far away in the room are left out.
+- **What differs:** There were two cabinets, ours is one. The guitar was played three times, the doubler makes two. The microphones far away in the room are left out.
 
 ### 38. Sensible Stare
 
@@ -384,7 +384,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
 | 1x15 Altec and 2x15 JBL | 49 | – | 1x15 C15N |
-| 4x12 Altec 417-8H | 37 | – | 1x12 EVM12L |
 | 4x12 Celestion G12-80 | 21 | – | 2x12 Classic Lead 80 |
 
 ## Add one

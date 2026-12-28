@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[50 pedals](#pedals), [37 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[50 pedals](#pedals), [37 amps](#amps) and [19 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[301 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -183,6 +183,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[1x12 Open Creamback](docs/cabs/creamback_1x12.md)** | Celestion G12M-65 Creamback |
 | **[1x12 EVM12L](docs/cabs/evm12l_1x12.md)** | Electro-Voice EVM12L |
 | **[2x12 Open Classic Lead](docs/cabs/lead80_2x12.md)** | Celestion Classic Lead 80 |
+| **[4x12 417-8H](docs/cabs/a417_4x12.md)** | Altec Lansing 417-8H |
 
 Every cabinet has [two microphones](docs/cabs/README.md#two-microphones) that can be moved and blended. Your own impulse responses can be loaded too, and arrows go through the files of a folder, all equally loud. The arrows also go through the cabinets.
 

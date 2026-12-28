@@ -22,6 +22,7 @@ One file per cabinet that is built:
 | [creamback_1x12.md](creamback_1x12.md) | 1x12, open back | Celestion G12M-65 Creamback | The same, with a Mesa/Boogie Badlander 50 |
 | [evm12l_1x12.md](evm12l_1x12.md) | 1x12, closed | Electro-Voice EVM12L | Good for the speaker: Electro-Voice's curve and values. Medium for the box, whose port we leave out |
 | [lead80_2x12.md](lead80_2x12.md) | 2x12, open back | Celestion Classic Lead 80 | Good for the tone: Celestion's curve, corrected by recordings in an Eminence 2x12. Low for the box and the load |
+| [a417_4x12.md](a417_4x12.md) | 4x12 417-8H, closed | Altec Lansing 417-8H | Good for the speaker: Altec's curve. Medium for the box, calculated from the size of a Marshall 1960B. Low for the load, derived from sister models. No recordings |
 
 ## How a cabinet is calculated
 
