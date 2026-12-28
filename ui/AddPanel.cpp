@@ -199,20 +199,6 @@ void AddPanel::Item::paintButton (juce::Graphics& g, bool highlighted, bool down
     }
 }
 
-void AddPanel::Cross::paintButton (juce::Graphics& g, bool highlighted, bool down)
-{
-    if (highlighted || down)
-    {
-        g.setColour (colour::line.brighter (down ? 0.15f : 0.0f));
-        g.fillRoundedRectangle (getLocalBounds().toFloat(), 6.0f);
-    }
-
-    const auto arm = getLocalBounds().toFloat().withSizeKeepingCentre (12.0f, 12.0f);
-    g.setColour (highlighted ? colour::accent : colour::text);
-    g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 2.0f);
-    g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 2.0f);
-}
-
 //==============================================================================
 AddPanel::AddPanel (Plugin& p) : plugin (p)
 {
@@ -302,7 +288,6 @@ AddPanel::AddPanel (Plugin& p) : plugin (p)
     reset.setMouseCursor (juce::MouseCursor::PointingHandCursor);
     reset.onClick = [this] { plugin.history.backToMark(); };
     addAndMakeVisible (reset);
-    cross.setMouseCursor (juce::MouseCursor::PointingHandCursor);
     cross.onClick = [this] { if (onClose) onClose(); };
     addAndMakeVisible (cross);
 }

@@ -1,4 +1,5 @@
 #include "RigView.h"
+#include "Buttons.h"
 #include "CabPictures.h"
 #include "ChainBar.h"
 #include "UiAssets.h"
@@ -116,33 +117,8 @@ public:
 };
 
 /** Tells what is in a slot and brings it to the front. */
-class RigView::Tab final : public juce::Button
+class RigView::Tab final : public TabButton
 {
-public:
-    Tab() : juce::Button (juce::String())                       { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
-
-    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
-    {
-        const auto area = getLocalBounds().toFloat();
-        const auto front = getToggleState();
-
-        if (front || highlighted || down)
-        {
-            juce::Path shape;
-            shape.addRoundedRectangle (area.getX(), area.getY(), area.getWidth(), area.getHeight(), 7.0f, 7.0f, true, true, false, false);
-            g.setColour (colour::raised.withAlpha (front ? 1.0f : 0.55f));
-            g.fillPath (shape);
-        }
-        if (front)
-        {
-            g.setColour (colour::accent);
-            g.fillRect (area.withTop (area.getBottom() - 2.0f));
-        }
-
-        g.setColour (front || highlighted ? colour::text : colour::dim);
-        g.setFont (Look::label (18.0f));
-        g.drawFittedText (getButtonText(), getLocalBounds().reduced (12, 0), juce::Justification::centred, 1, 0.8f);
-    }
 };
 
 /** One of the two microphones of a slot. */
