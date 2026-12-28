@@ -7,7 +7,7 @@ import parts as kit
 import scene
 from classics import make_chicken_knob
 from boxes import BRIGHT, Nodes, make_flange_knob, make_ribbed_knob, stripe
-from heads import around, block, disc, edge, loft, spun
+from heads import RAYS, Lettering, around, block, disc, edge, loft, spun, write
 from scene import TOP, material, rgba
 
 GOLD = (0.93, 0.66, 0.33)
@@ -281,6 +281,38 @@ def make_nib_knob(m, x, y, r, turn=0.5):
     return turned(root, "nib", turn)
 
 
+def make_notched_knob(m, x, y, r, turn=0.5):
+    """A slim black peg over a wide flat foot, with a groove across its rounded top that ends in a pale mark. r: of the foot."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.75
+    black = kit.paint((0.0110, 0.0110, 0.0115), 0.24, 0.0, 0.25, 0.48)
+    disc("Foot", [(0.985 * r, 0.03), (r, 0.07), (r, 0.20), (0.965 * r, 0.26), (0.84 * r, 0.28)], black, root, segments=192)
+    disc("Peg", [(0.84 * r, 0.26), (0.80 * r, top - 0.30), (0.77 * r, top - 0.14), (0.69 * r, top - 0.04), (0.55 * r, top), (0.0, top + 0.02)], black, root, segments=192)
+    block("Groove", m["hole"], around(0, 0.10 * r, 0.075 * r, 1.12 * r), top - 0.02, top + 0.026, 0.004, 0.002, root)
+    stripe(kit.paint((0.70, 0.70, 0.68), 0.45), [(0.38 * r, top + 0.032), (0.56 * r, top + 0.014), (0.70 * r, top - 0.03), (0.775 * r, top - 0.13)], 0.10 * r, root)
+    return turned(root, "notched", turn)
+
+
+def make_engraved_knob(m, x, y, r, turn=0.5):
+    """A wide flat aluminium skirt with engraved numbers, a high milled black rim and a spun cap. The number at the lower left counts,
+    where the front has a dot. r: of the skirt."""
+    root, still, top = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 0.95
+    black = kit.paint((0.0125, 0.0125, 0.0130), 0.34, 0.0, 0.15, 0.45)
+    disc("Skirt", [(0.985 * r, 0.03), (r, 0.06), (r, 0.10), (0.985 * r, 0.125), (0.60 * r, 0.165), (0.0, 0.165)], spun("Skirt", (0.74, 0.74, 0.76), RAYS, still), root, segments=192)
+    disc("Rim", [(0.60 * r, 0.15), (0.60 * r, top - 0.08), (0.585 * r, top - 0.02), (0.555 * r, top), (0.50 * r, top)], black, root, shape=lambda a, i: 1.0 - 0.030 * (0.5 + 0.5 * math.cos(60 * a)) if i < 3 else 1.0, segments=960)
+    disc("Cap", [(0.505 * r, top - 0.02), (0.50 * r, top + 0.012), (0.0, top + 0.012)], spun("Cap", (0.80, 0.80, 0.81), RAYS, still), root, segments=192)
+    for n in range(11):
+        a = math.radians(14.0 + geo.KNOB_SWEEP * n / 10)
+        digit = write(str(n), engraved_font(), 0.27 * r, 0, 0, black, 0.9, z=0)
+        digit.parent = root
+        digit.location = (-0.80 * r * math.sin(a), 0.80 * r * math.cos(a), 0.152)
+        digit.rotation_euler.z = a
+    return turned(root, "engraved", turn)
+
+
+def engraved_font():
+    return Lettering()["plain"]
+
+
 def recoloured(make, style, **colours):
     def knob(m, x, y, r, turn=0.5):
         return turned(make(m, x, y, r, 0.5, **colours), style, turn)
@@ -293,6 +325,6 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
-         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob,
+         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

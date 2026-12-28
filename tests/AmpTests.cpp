@@ -802,7 +802,7 @@ std::vector<TestGroup> ampTests()
 
     // The other pedals have oscillators, are no circuits, or take minutes to settle.
     for (const auto* id : { "abismo", "alicerce", "birra", "bisturi", "brasa", "bruto", "careta", "crista", "dezena", "enxame", "fado", "faisca", "grito", "quimera", "torto", "valvula",
-                             "impulso", "catavento", "joia", "estopa", "abraco", "demais", "pelucia" })
+                             "impulso", "catavento", "joia", "estopa", "abraco", "demais", "pelucia", "couteiro" })
         groups.push_back ({ juce::String (id) + " at rest", {}, [id] (double) { restChecks (id, true); } });
 
     return groups;

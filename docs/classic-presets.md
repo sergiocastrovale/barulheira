@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**27 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**28 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -33,7 +33,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 27 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | Engineer | Built |
 | 28 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | Artist | Built |
 | 29 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | Engineer, Press | Built |
-| 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Waits for gear |
+| 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Built |
 | 34 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | Artist | Built |
 | 36 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | Press | Built |
 | 37 | Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | Engineer, Press | Built |
@@ -168,6 +168,15 @@ Kurt Hamnett, Lord of Marionettes, 1986. Proof: Engineer, Press.
 - **In the preset:** [Grito](pedals/grito.md) in front of [Banco 2C+](amps/banco_2c.md) with less of the V than in the rhythm sound, [4x12 V30](cabs/v30_4x12.md), [Bisturi](pedals/bisturi.md) with a little more at 1.2 kHz, a plate from [Neblina](pedals/neblina.md). [Birra](pedals/birra.md) is in the row, switched off, for the second half of the solo.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** Like the rhythm sound: another parametric equalizer in another place, and another power amp.
+
+### 33. Steel Fellow
+
+Tonio Yommi, Suspicious, 1970. Proof: Press.
+
+- **On the record:** SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song.
+- **In the preset:** [Couteiro](pedals/couteiro.md), [Lenha Supergrupo](amps/lenha_supergrupo.md) at its bass input, [4x12 Greenback](cabs/g12m_4x12.md) with a dynamic and a ribbon microphone, the doubler for the second rhythm guitar.
+- **Settings:** All knobs of the amp as published: Presence 10, Bass 0, Middle 10, Treble 10, Volume 10, at the bass input. Boost and the microphones are ours: nobody names either.
+- **What differs:** The treble booster was modified by a technician, and nobody knows how: ours is the original one. The guitar had P-90 pickups, while Couteiro counts with those of a Stratocaster. Some of the speakers were Goodmans.
 
 ### 34. Cyclone of Ghosts
 
@@ -305,7 +314,6 @@ What was on the record. Microphones only where somebody names them.
 | 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Marshall 4140 Club and Country; 2x12 McKenzie. |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Rotating speaker (Leslie 147); Colorsound Power Boost. |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
-| 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Laney Supergroup LA100BL; Dallas Rangemaster. Not part of ours, or different: the modification of the Rangemaster is not known. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
 
 ## Gear we miss
@@ -317,7 +325,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
 | Colorsound Power Boost | 8 | Good, traced, with voltages | Fado or Quimera |
-| Dallas Rangemaster | 33 | Good, one transistor | Dezena as a treble boost |
 | Rotating speaker (Leslie 147) | 8 | Amp: factory. The rotors need measurements from papers | Remoinho or Noventa |
 
 ### Amps
@@ -325,7 +332,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
 | Fender Dual Showman, 1960s | 13 | Factory | Fenda Dupla (Twin Reverb) |
-| Laney Supergroup LA100BL | 33 | Fair, drawn from an amp of 1969 | Marechal 1959 |
 | Marshall 1987 50 W | 24 | Not looked for yet | Marechal 1959 |
 | Marshall 4140 Club and Country | 6 | Factory | Marechal 1959, or Fenda Dupla for clean |
 | Marshall Major 200 W | 51 | Factory | Marechal 1959 with little volume |

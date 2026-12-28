@@ -304,6 +304,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | [Banco Quádruplo](amps/banco_quadruplo.md) | [Brasa](pedals/brasa.md), [Conjunto](pedals/conjunto.md) |
 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | [Marechal 800-2203](amps/marechal_800_2203.md) | [Demais](pedals/demais.md), [Pelúcia](pedals/pelucia.md) |
+| Steel Fellow | Tonio Yommi, Suspicious, 1970 | [Lenha Supergrupo](amps/lenha_supergrupo.md) | [Couteiro](pedals/couteiro.md) |
 
 ## Bass
 

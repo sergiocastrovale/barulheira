@@ -170,6 +170,8 @@ const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::canary:     return { UiAssets::knob_canary_png, UiAssets::knob_canary_pngSize };
             case PedalLayout::KnobStyle::onyx:       return { UiAssets::knob_onyx_png, UiAssets::knob_onyx_pngSize };
             case PedalLayout::KnobStyle::nib:        return { UiAssets::knob_nib_png, UiAssets::knob_nib_pngSize };
+            case PedalLayout::KnobStyle::notched:    return { UiAssets::knob_notched_png, UiAssets::knob_notched_pngSize };
+            case PedalLayout::KnobStyle::engraved:   return { UiAssets::knob_engraved_png, UiAssets::knob_engraved_pngSize };
             case PedalLayout::KnobStyle::cherry:     return { UiAssets::knob_cherry_png, UiAssets::knob_cherry_pngSize };
             case PedalLayout::KnobStyle::ivory:      return { UiAssets::knob_ivory_png, UiAssets::knob_ivory_pngSize };
             case PedalLayout::KnobStyle::wheel:      return { UiAssets::knob_wheel_png, UiAssets::knob_wheel_pngSize };

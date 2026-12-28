@@ -2,11 +2,13 @@
 
 #include "CircuitTesting.h"
 
+#include "CouteiroCircuit.h"
 #include "DemaisCircuit.h"
 #include "PeluciaCircuit.h"
 
 namespace
 {
+using barulheira::CouteiroCircuit;
 using barulheira::DemaisCircuit;
 using barulheira::PeluciaCircuit;
 
@@ -64,6 +66,33 @@ void peluciaCircuit (double)
     circuitAgainstSpice<PeluciaCircuit> ("pelucia", { { "guitar", { 0.6, 0.5, 0.6 }, -57.0 }, { "full", { 1.0, 1.0, 1.0 }, -46.0 }, { "clean", { 0.8, 0.0, 0.1 }, -60.0 },
                                                       { "quiet", { 0.7, 0.7, 0.8 }, -57.0 }, { "bass", { 0.7, 0.3, 0.5 }, -61.0 } });
 }
+
+//==============================================================================
+const Subject couteiro { "couteiro",
+                         { { "boost", 60.0f } },
+                         { { "boost", 100.0f } },
+                         { { 440.0, -120.0 }, { 1318.5, -105.0 }, { 2637.0, -95.0 } }, 8.0, 1, -70.0 };
+
+void couteiroChecks (double rate)
+{
+    checksFor (couteiro, rate);
+    const Listener ears { couteiro, rate };
+    const auto gain = [&] (float source, double hz) { return ears.level ({ { "boost", 100.0f }, { "source", source } }, hz, -90.0) + 90.0; };
+
+    // The small capacitor in front: 6 dB less for every octave down. Then the load of the guitar takes from the top.
+    ears.between (gain (3.0f, 2500.0) - gain (3.0f, 160.0), 18.0, 25.0, "highs over lows behind another pedal");
+    ears.between (gain (3.0f, 8000.0), 33.0, 40.0, "gain at 8 kHz behind another pedal");
+    ears.between (gain (3.0f, 6000.0) - gain (0.0f, 6000.0), 8.0, 25.0, "what a guitar loses at 6 kHz");
+    ears.between (gain (0.0f, 1000.0) - gain (2.0f, 1000.0), 15.0, 26.0, "the volume of the guitar at 6");
+    ears.between (ears.range ("boost", 1000.0), 60.0, 300.0, "Boost closes, range");
+}
+
+void couteiroCircuit (double)
+{
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<CouteiroCircuit> ("couteiro", { { "guitar", { 1.0, G::guitar }, -74.0 }, { "hard", { 1.0, G::guitar }, -77.0 }, { "half", { 0.5, G::guitar }, -73.0 },
+                                                        { "clean", { 1.0, G::volume6 }, -75.0 }, { "quiet", { 0.9, G::guitar }, -71.0 }, { "pedal", { 0.8, G::pedal }, -76.0 } });
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -73,6 +102,7 @@ std::vector<TestGroup> rigPedalTests()
     return { // Each one also goes into rig_pedals in CMakeLists.txt.
              { "Demais", rates, demaisChecks }, { "Demais circuit", {}, demaisCircuit }, { "Demais cost", {}, [] (double) { cost (demais); } },
              { "Pelucia", rates, peluciaChecks }, { "Pelucia circuit", {}, peluciaCircuit }, { "Pelucia cost", {}, [] (double) { cost (pelucia); } },
+             { "Couteiro", rates, couteiroChecks }, { "Couteiro circuit", {}, couteiroCircuit }, { "Couteiro cost", {}, [] (double) { cost (couteiro); } },
              // next
     };
 }

@@ -19,6 +19,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [faisca.md](faisca.md) | Faísca | Boss SD-1 Super Overdrive | Very good for the parts: drawing by Boss, and a second layout that agrees on every value. Medium for the op amp's limits, which are typical values |
 | [valvula.md](valvula.md) | Válvula | Chandler Tube Driver, designed by B. K. Butler | Good for the circuit: a traced drawing, and a kit with all parts and measured voltages. They disagree on one resistor of the tone control. Medium for the tube, which was measured at higher voltages |
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
+| [couteiro.md](couteiro.md) | Couteiro | Dallas Rangemaster Treble Booster | Good for the circuit: two drawings that agree, and the values can be read on photos of an original. Medium for the transistor, whose gain and leakage are estimates |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
 | [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
 | [demais.md](demais.md) | Demais | MXR Distortion+ | Good for the parts: a trace of old units, whose values two other drawings share. Medium for the limits of the 741 and the curve of the diodes, which are typical values |
@@ -65,7 +66,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Abraço, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Válvula, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Pelúcia, Saudade and Beira, and are not repeated in full in their files.
+These apply to Abraço, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Válvula, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Pelúcia, Couteiro, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

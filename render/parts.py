@@ -218,7 +218,20 @@ def dash_weave(shape, rng):
     return 0.3 + 0.7 * dash * (0.6 + 0.4 * stitch), bright
 
 
-heads.WEAVES.update(dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
+def knot_weave(shape, rng):
+    """Black cloth with upright rows of small pale knots, a little untidy."""
+    y, x = grid(shape)
+    y += 1.5 * smooth_noise(shape, (90, 300), rng) + 0.8 * smooth_noise(shape, (14, 40), rng)
+    x += 1.6 * smooth_noise(shape, (300, 90), rng) + 0.8 * smooth_noise(shape, (10, 30), rng)
+    tall, wide = 0.112 * DENSITY, 0.172 * DENSITY
+    row, column, v, u = cells(y, x, tall, wide)
+    knot = np.clip(6 * (0.27 - np.abs(u - 0.5)), 0, 1) * np.clip(6 * (0.40 - np.abs(v - 0.5)), 0, 1)
+    slant = 0.5 + 0.5 * np.cos(2 * np.pi * (2.2 * (u - 0.5) + 1.3 * (v - 0.5)))
+    bright = 0.050 + knot * (0.26 + 0.74 * slant) * shades(row, column, rng, 0.55, 1.20)
+    return 0.3 + 0.7 * knot * (0.5 + 0.5 * slant), bright
+
+
+heads.WEAVES.update(knots=knot_weave, dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
 
 
 def hex_holes(y, x):

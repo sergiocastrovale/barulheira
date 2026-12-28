@@ -656,6 +656,13 @@ amp1_marechal_1959_middle
 amp1_marechal_1959_treble
 amp1_marechal_1959_presence
 amp1_marechal_1959_input
+amp1_lenha_supergrupo_gain_one
+amp1_lenha_supergrupo_gain_two
+amp1_lenha_supergrupo_bass
+amp1_lenha_supergrupo_middle
+amp1_lenha_supergrupo_treble
+amp1_lenha_supergrupo_presence
+amp1_lenha_supergrupo_input
 amp1_marechal_tres_gain
 amp1_marechal_tres_loudness1
 amp1_marechal_tres_loudness2
@@ -673,6 +680,13 @@ amp2_marechal_1959_middle
 amp2_marechal_1959_treble
 amp2_marechal_1959_presence
 amp2_marechal_1959_input
+amp2_lenha_supergrupo_gain_one
+amp2_lenha_supergrupo_gain_two
+amp2_lenha_supergrupo_bass
+amp2_lenha_supergrupo_middle
+amp2_lenha_supergrupo_treble
+amp2_lenha_supergrupo_presence
+amp2_lenha_supergrupo_input
 amp2_marechal_tres_gain
 amp2_marechal_tres_loudness1
 amp2_marechal_tres_loudness2
@@ -859,6 +873,9 @@ pelucia_on
 pelucia_volume
 pelucia_tone
 pelucia_sustain
+couteiro_on
+couteiro_boost
+couteiro_source
 faisca_on
 faisca_drive
 faisca_tone

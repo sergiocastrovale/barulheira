@@ -201,7 +201,20 @@ def make_side_plug(m, s, on):
     return root
 
 
-SWITCHES = {"tile": make_tile, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+def make_upright(m, s, down):
+    """A slide switch that stands: a ribbed black button in a slot, up or down, between two round screws. size: of the slot."""
+    root = scene.empty("Upright", (s["x"], s["y"], TOP + s.get("z", 0.0)))
+    w, h = s["size"]
+    black = scene.material("Upright", Base_Color=scene.rgba((0.012, 0.012, 0.013)), Roughness=0.34, Specular_IOR_Level=0.5)[0]
+    block("Slot", m["hole"], around(0, 0, w, h), 0.0, 0.008, 0.02, 0.003, root)
+    at, long = (-0.25 if down else 0.25) * h, 0.46 * h
+    block("Button", black, around(0, at, w - 0.06, long), 0.0, 0.62, 0.02, 0.03, root)
+    for i in range(6):
+        block("Rib", black, around(0, at + (i - 2.5) * long / 6.6, w - 0.10, 0.045), 0.60, 0.67, 0.008, 0.012, root)
+    return root
+
+
+SWITCHES = {"upright": make_upright, "tile": make_tile, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing

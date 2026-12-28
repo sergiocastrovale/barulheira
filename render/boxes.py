@@ -195,7 +195,7 @@ def profiled(name, mat, half, line, base, corner, soft, crease=0.12):
 def kit_finish(b, m):
     import parts as kit
 
-    return kit.finish(b, m)
+    return vibe.hammered(b["color"]) if b["finish"] == "hammered" else kit.finish(b, m)
 
 
 def profile_box(spec, m):

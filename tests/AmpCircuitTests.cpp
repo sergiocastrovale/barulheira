@@ -21,6 +21,7 @@
 #include "amps/helena_5150_3/Helena5150Circuit.h"
 #include "amps/ida_mp1/IdaMP1Circuit.h"
 #include "amps/laranja_120/Laranja120Circuit.h"
+#include "amps/lenha_supergrupo/LenhaSupergrupoCircuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
 #include "amps/marechal_tres/MarechalTresCircuit.h"
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
@@ -96,11 +97,11 @@ void tubes (double)
 /** What the amp delivers to a resistor of 16 ohms, which is how its power is measured. Up to there the preamp and the
     crossing from one power tube to the other may distort by 12%, and beyond that the output tubes clip. */
 template <typename Circuit, typename Controls>
-void power (const juce::String& name, Controls&& controlsFor, double rated, juce::Range<double> clean, double most)
+void power (const juce::String& name, Controls&& controlsFor, double rated, juce::Range<double> clean, double most, int cycles = 60)
 {
     constexpr circuit::SpeakerLoad resistor { 16.0, 16.0, 1.0e-6, 1.0e-6, 1.0e-3, 100.0, 1.0e-3, 1.0 };
     constexpr auto rate = Circuit::wantedRate;
-    constexpr int cycle = 192, cycles = 60;         // 1 kHz
+    constexpr int cycle = 192;                      // 1 kHz
     const typename Circuit::Controls controls = controlsFor (&resistor);
     auto best = 0.0, highest = 0.0;
 
@@ -127,7 +128,7 @@ void power (const juce::String& name, Controls&& controlsFor, double rated, juce
             }
         }
 
-        constexpr auto n = cycle * cycles / 2.0;
+        const auto n = cycle * cycles / 2.0;
         const auto watts = total / n / 16.0, tone = 2.0 * (s * s + c * c) / n / n / 16.0;
         highest = juce::jmax (highest, watts);
         if (std::sqrt (juce::jmax (0.0, watts - tone) / tone) < 0.12)
@@ -537,6 +538,25 @@ void marechal1959Circuit (double)
                                                { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::high2, nullptr },
                                                { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
                                                { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
+}
+
+void lenhaSupergrupoCircuit (double)
+{
+    using C = LenhaSupergrupoCircuit;
+    using I = C::Input;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr });
+    restsAt ("LenhaSupergrupo", amp.getRest(), { 590.0, 583.0, 551.0, 407.0, 382.0 }, 29.8);     // measured in a real one: 590 V
+    power<C> ("LenhaSupergrupo", [] (Load r) { return C::Controls { 0.0, 0.7, 0.5, 0.5, 0.5, 0.5, I::high2, r }; }, 100.0, { 90.0, 200.0 }, 270.0, 240);        // choke and capacitors swing for a while
+    circuitAgainstSpice<C> ("lenha_supergrupo", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -40.0 },
+                                         { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::low1, nullptr }, -39.0 },
+                                         { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -31.0 },
+                                         { "record", { 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, I::high2, nullptr }, -32.0 },
+                                         { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -28.0 } }, 1);
+    calmWithEveryCabinet<C> ("LenhaSupergrupo", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
+                                                  { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, I::high2, nullptr },
+                                                  { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
+                                                  { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
 }
 
 void marechalTresCircuit (double)
@@ -966,6 +986,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_marechal_1959", {}, { { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -51.0 }, { 1318.5, -37.0 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 4.0 },
           { { "loudness1", 70.0f }, { "loudness2", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },   // with the cable the first grid sees another resistance, so a real amp thumps too
+        { "LenhaSupergrupo", lenhaSupergrupoCircuit,
+          { "amp1_lenha_supergrupo", {}, { { "gain_one", 100.0f }, { "gain_two", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
+            { { 440.0, -72.0 }, { 1318.5, -54.0 }, { 2637.0, -45.0 } }, 25.0, 1, -60.0, 4.0 },
+          { { "gain_one", 60.0f }, { "gain_two", 50.0f }, { "input", 4.0f } }, { { "input", 0.0f, {}, -18.0 }, { "input", 1.0f, {}, -18.0 }, { "input", 3.0f, {}, -50.0 }, { "input", 4.0f, {}, -18.0 } } },
         { "MarechalTres", marechalTresCircuit,
           { "amp1_marechal_tres", {}, { { "gain", 100.0f }, { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "master", 100.0f }, { "boost", 1.0f }, { "jump", 1.0f } },
             { { 440.0, -45.0 }, { 1318.5, -35.0 }, { 2637.0, -25.0 } }, 25.0, 1, -60.0, 9.0 },
@@ -1013,6 +1037,8 @@ void directions (const AmpTest& t)
     struct Direction { const char *what, *id; double hertz, against; Settings around {}; };     // turned up, the first pitch gains on the second, or by itself
     static const std::map<juce::String, std::vector<Direction>> all {
         { "Marechal2203", { { "more", "gain", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "LenhaSupergrupo", { { "more", "gain_one", 300, 0 }, { "more", "gain_two", 300, 0, { { "input", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
+                        { "more treble", "presence", 3000, 300 } } },
         { "Marechal1959", { { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
         { "MarechalTres", { { "more", "gain", 300, 0 }, { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "jump", 1.0f }, { "loudness1", 0.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 },

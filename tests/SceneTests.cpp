@@ -241,7 +241,11 @@ void saving()
     // An older version plays the first scene, whichever was heard while saving.
     const auto xml = juce::parseXML (file);
     check (juce::exactlyEqual (xml->getChildByAttribute ("id", "pelo_tone")->getDoubleAttribute ("value"), 10.0), "outside of scenes is the first one");
-    check (xml->getChildByName ("Scene") != nullptr && file.getSize() < 60000, "scenes only keep what is different");
+    check (xml->getChildByName ("Scene") != nullptr, "scenes are saved");
+    auto withoutScenes = *xml;
+    withoutScenes.deleteAllChildElementsWithTagName ("Scene");
+    const auto all = xml->toString().length(), rest = withoutScenes.toString().length();
+    check (all - rest < rest / 20, "scenes only keep what is different: " + juce::String (all - rest) + " of " + juce::String (all) + " letters");
 
     s.turn ("pelo_tone", 80.0f);
     check (s.plugin.presets.isModified(), "a change in a scene is one of the preset");

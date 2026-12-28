@@ -10,6 +10,8 @@ namespace barulheira::dsp
     Every jack leads to the grid of its channel through a resistor. The first jack of a channel reaches it through both of
     them, side by side. The second one goes through its own, and the other then leads to ground, so it takes half. An empty
     channel is grounded by its jacks. A short cable from the second jack of channel 1 to the first of channel 2 plays both.
+
+    Laney wired them in another way: both jacks are loud, and nothing but 1 MOhm holds an empty channel.
 */
 class FourJacks
 {
@@ -36,6 +38,19 @@ public:
                    { open, pair, pair, open, open, open },
                    { open, pair, single, single, open, open },
                    { single, open, open, open, single, pair } } };
+    }
+
+    /** As Laney did it. */
+    void drawBothLoud (circuit::Netlist& n, int in, int grid1, int grid2, double resistor)
+    {
+        draw (n, in, grid1, grid2, resistor);
+        constexpr double open = 1.0e9;
+        const auto single = resistor, pair = 0.5 * resistor, held = resistor + 1.0e6, empty = pair + 1.0e6;
+        ohms = { { { single, held, open, empty, open, open },
+                   { pair, open, open, empty, open, open },
+                   { open, empty, single, held, open, open },
+                   { open, empty, pair, open, open, open },
+                   { single, open, open, held, single, single } } };
     }
 
     void prepare (double rate)              { glides.prepare (rate); }

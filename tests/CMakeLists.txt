@@ -41,22 +41,22 @@ set(classic_pedals "Grito" "Faisca" "Brasa" "Serra" "Careta" "Torto" "Birra" "Mi
 # Those of MorePedalTests.cpp.
 set(more_pedals "Impulso" "Labareda" "Catavento" "Conjunto" "Joia" "Estopa" "Lembranca" "Abraco")
 # Those of RigPedalTests.cpp.
-set(rig_pedals "Demais" "Pelucia")
+set(rig_pedals "Demais" "Pelucia" "Couteiro")
 foreach(pedal ${classic_pedals} ${more_pedals} ${rig_pedals})
     barulheira_add_test("${pedal}" 44100 48000 96000 192000)
     add_test(NAME "${pedal} circuit" COMMAND BarulheiraTests "${pedal} circuit")
 endforeach()
-foreach(amp "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "GasoleoVH4" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Marechal1959" "MarechalTres" "FendaBaixista" "FendaTweed" "FendaLuxo" "BancoDuplo" "BancoQuadruplo" "IdaMP1" "Angulo530" "Altivo103" "Laranja120" "AmparoB15" "AmparoSVT")
+foreach(amp "Marechal2203" "Marechal2205" "FendaDupla" "FendaVibrante" "FendaPrincipe" "Voz30" "SemIgual30" "Solnado100" "Ervilha5150" "Helena5150" "GasoleoVH4" "Banco2C" "BancoEstrelado" "Feiticeiro002" "FritoBE100" "BomSilva" "OrlandoJC120" "Marechal1959" "LenhaSupergrupo" "MarechalTres" "FendaBaixista" "FendaTweed" "FendaLuxo" "BancoDuplo" "BancoQuadruplo" "IdaMP1" "Angulo530" "Altivo103" "Laranja120" "AmparoB15" "AmparoSVT")
     barulheira_add_test("${amp}" 44100 48000 96000 192000)
     add_test(NAME "${amp} circuit" COMMAND BarulheiraTests "${amp} circuit")
 endforeach()
-foreach(amp marechal_800_2203 marechal_800_2205 fenda_dupla fenda_vibrante fenda_principe voz_30 sem_igual_30 solnado_100 ervilha_5150 helena_5150_3 gasoleo_vh4 banco_2c banco_estrelado feiticeiro_002 frito_be_100 bom_silva orlando_jc_120 marechal_1959 marechal_tres fenda_baixista fenda_tweed fenda_luxo banco_duplo banco_quadruplo ida_mp1 angulo_530 altivo_103 laranja_120 amparo_b15 amparo_svt)
+foreach(amp marechal_800_2203 marechal_800_2205 fenda_dupla fenda_vibrante fenda_principe voz_30 sem_igual_30 solnado_100 ervilha_5150 helena_5150_3 gasoleo_vh4 banco_2c banco_estrelado feiticeiro_002 frito_be_100 bom_silva orlando_jc_120 marechal_1959 lenha_supergrupo marechal_tres fenda_baixista fenda_tweed fenda_luxo banco_duplo banco_quadruplo ida_mp1 angulo_530 altivo_103 laranja_120 amparo_b15 amparo_svt)
     add_test(NAME "${amp} at rest" COMMAND BarulheiraTests "${amp} at rest")
     add_test(NAME "${amp} silence" COMMAND BarulheiraTests "${amp} silence")
 endforeach()
 # Those of the last line are in MorePedalTests.cpp.
 foreach(pedal abismo alicerce birra bisturi brasa bruto careta crista dezena enxame fado faisca grito quimera torto valvula
-              impulso catavento joia estopa abraco demais pelucia)
+              impulso catavento joia estopa abraco demais pelucia couteiro)
     add_test(NAME "${pedal} at rest" COMMAND BarulheiraTests "${pedal} at rest")
 endforeach()
 barulheira_add_test("Cabinet" 44100 48000 96000 192000)
