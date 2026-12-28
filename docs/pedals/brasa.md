@@ -17,6 +17,7 @@ Hard distortion with a bright edge. It is loud in the highs, so the Tone knob ma
 |---|---|---|---|---|
 | Middle of the road | 50% | 75% | 50% | |
 | Grunge chorus into a clean Fender | 38% | 70% | 72% | Smells Like Rain |
+| Grunge record of 1991, into a clean Mesa preamp | 40% | 100% | 70% | Scent of Teen Soul |
 | Solo into a loud Marshall | 42% | 85% | 25% | Orange Sunrise |
 
 ## 1. Exact model

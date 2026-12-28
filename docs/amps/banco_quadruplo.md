@@ -21,6 +21,7 @@ Two Mesa amps of the eighties in one rack: channel 1 is close to a Mark IIC, cha
 | The maker's channel 1, Bright and Deep on | Lead 1 | 67, 60, 30, 50 % | 60, 30, 50 % | Lead: 75, 60, 25, 60, 75 % | |
 | The maker's channel 2, Deep on | Rhythm 2 | 80, 75, 45, 40 % | 45, 30, 40 % | Rhythm: the same | |
 | Clean with sparkle, Bright on | Rhythm 1 | 45, 60, 30, 50 % | Master 60 % | off | |
+| Under a distortion pedal, 1991, Bright on | Rhythm 1 | 60, 60, 30, 80 % | Master 50 % | Rhythm: 76, 28, 50, 88, 78 % | Scent of Teen Soul |
 
 ## 1. Exact model
 

@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**20 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**21 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -43,10 +43,10 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built now |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Built |
-| 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer | Can be built now |
+| 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer, Press | Can be built now |
 | 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Built |
-| 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer | Can be built now |
-| 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer | Can be built now |
+| 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer, Press | Can be built now |
+| 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
 | 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Waits for gear |
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist | Waits for gear |
 
@@ -232,6 +232,15 @@ The Ledge, The Jericho Tree, 1987. Proof: Artist.
 - **Settings:** The delay is a dotted eighth at 126 BPM, 357 ms, with one clear repeat, as fans count it. The rest is ours.
 - **What differs:** Fans hear two delays on the record, ours has one. The guitar was a Stratocaster, so use single coils near the bridge.
 
+### 50. Scent of Teen Soul
+
+Curt Cobalt, Whatever, 1991. Proof: Engineer, Press.
+
+- **On the record:** Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff.
+- **In the preset:** [Brasa](pedals/brasa.md), [Conjunto](pedals/conjunto.md), [Banco Quádruplo](amps/banco_quadruplo.md) on Rhythm 1, [4x12 G12T-75](cabs/t75_4x12.md) with a dynamic and a condenser microphone, the doubler for the two rhythm guitars. Conjunto is switched off: step on it for the quiet parts.
+- **Settings:** Brasa, the tone controls and the equalizer as published for this song: Tone 4, Level 10, Distortion 7, then Volume 6, Master 5, Treble 6, Bass 3, Middle 8 and Bright on, with 80 Hz at +3, 240 at -2, 2.2 kHz at +5 and 6.6 kHz at +3 dB. The rest is ours. The source does not say if the preamp was on its lead sound.
+- **What differs:** The preamp was a Mesa/Boogie Studio, a sister of ours with one channel. The power amp was a Crown with transistors: ours has tubes and is kept low, so that they stay clean. The chorus was a Small Clone, ours is after the Boss CE-1. The engineer tried several microphones and kept the best one, and nobody says which.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -248,7 +257,6 @@ What was on the record. Microphones only where somebody names them.
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Nothing. Not part of ours, or different: Supro and Leslie are on other songs. |
 | 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Nothing. Not part of ours, or different: Schaffer-Vega wireless, only on solos. |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL. Not part of ours, or different: Dumble Dumbleland Special with 4x12 Electro-Voice, and the Roland Dimension D of the mix. |
-| 50 | Scent of Teen Soul | Mustang → DS-1 → Small Clone → Mesa/Boogie Studio preamp → Crown power amp → 4x12 G12T-75. On other songs a Bassman, an AC30, a RAT and a Big Muff. | SM57, AKG C414, Neumann U87, sometimes an MD 421, then the best one | Nothing. Not part of ours, or different: the chorus was a Small Clone, ours is after the Boss CE-1. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
 | 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+. Not part of ours, or different: Mu-Tron Bi-Phase, whose drawing is incomplete. |
 
