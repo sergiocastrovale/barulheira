@@ -313,6 +313,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Darn Sure Blue | Bobby Gale, Darn Sure I Feel Blue, 1991 | [Fenda Baixista](amps/fenda_baixista.md) |  |
 | Hoodoo Kid | Stewie Ray Vance, Hold Back the Rain, 1984 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | [Orlando JC-120](amps/orlando_jc_120.md) |  |
+| La Granja | Billy Ribbons, Dos Compadres, 1973 | [Marechal 1959](amps/marechal_1959.md) |  |
 
 ## Bass
 

@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 36 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 37 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 36 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 37 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -74,6 +74,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 53 | Darn Sure Blue | Bobby Gale, Darn Sure I Feel Blue, 1991 | Press | Built |
 | 54 | Hoodoo Kid | Stewie Ray Vance, Hold Back the Rain, 1984 | Press, Engineer | Built |
 | 55 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | Press | Built |
+| 56 | La Granja | Billy Ribbons, Dos Compadres, 1973 | Artist | Built |
 
 ## Built
 
@@ -400,6 +401,15 @@ Stewie Ray Vance, Hold Back the Rain, 1984. Proof: Press.
 - **In the preset:** [Orlando JC-120](amps/orlando_jc_120.md) with its chorus off, [2x12 JC-120](cabs/jc120_2x12.md). No pedals.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** This is the second guitar of the song, played on top of the first one. The guitar was a big hollow one. With a solid one use the pickup at the neck.
+
+### 56. La Granja
+
+Billy Ribbons, Dos Compadres, 1973. Proof: Artist.
+
+- **On the record:** 1955 Stratocaster → 1969 Marshall Super Lead 100. No effects.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 Greenback](cabs/g12m_4x12.md). No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The player names Greenbacks for these amps in general, not for this song. The start was played between two pickups.
 
 
 ## Gear we miss

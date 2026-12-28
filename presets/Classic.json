@@ -107,6 +107,9 @@
           "values": { "mono": 0, "grito_on": 1, "grito_drive": 25, "grito_tone": 40, "grito_level": 90, "amp1_feiticeiro_002_volume": 85, "amp1_feiticeiro_002_level": 95, "amp1_feiticeiro_002_treble": 50, "amp1_feiticeiro_002_middle": 65, "amp1_feiticeiro_002_bass": 60, "amp1_feiticeiro_002_high": 3, "amp1_feiticeiro_002_low": 5, "amp1_feiticeiro_002_reverb_send": 0, "amp1_feiticeiro_002_reverb_return": 0, "amp1_pan": -35, "amp1_position": 45, "amp1_distance": 9, "amp2_fenda_vibrante_volume": 68, "amp2_fenda_vibrante_treble": 55, "amp2_fenda_vibrante_bass": 35, "amp2_fenda_vibrante_reverb": 0, "amp2_fenda_vibrante_intensity": 0, "amp2_pan": 35, "amp2_position": 45, "amp2_distance": 9, "gate_on": 1, "gate": -64, "output": -2 } },
         { "name": "Mustang Swing", "genre": "Stewie Ray Vance, Hold Back the Rain, 1984", "board": "amps",
           "amps": [{ "amp": "orlando_jc_120", "cab": "jc120_2x12" }],
-          "values": { "amp1_orlando_jc_120_volume": 38, "amp1_orlando_jc_120_treble": 38, "amp1_orlando_jc_120_middle": 62, "amp1_orlando_jc_120_bass": 52, "amp1_orlando_jc_120_distortion": 0, "amp1_orlando_jc_120_reverb": 12, "amp1_orlando_jc_120_effect": 1, "amp1_position": 50, "amp1_distance": 5, "gate_on": 1, "gate": -68, "output": 7.5 } }
+          "values": { "amp1_orlando_jc_120_volume": 38, "amp1_orlando_jc_120_treble": 38, "amp1_orlando_jc_120_middle": 62, "amp1_orlando_jc_120_bass": 52, "amp1_orlando_jc_120_distortion": 0, "amp1_orlando_jc_120_reverb": 12, "amp1_orlando_jc_120_effect": 1, "amp1_position": 50, "amp1_distance": 5, "gate_on": 1, "gate": -68, "output": 7.5 } },
+        { "name": "La Granja", "genre": "Billy Ribbons, Dos Compadres, 1973", "board": "amps",
+          "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
+          "values": { "amp1_marechal_1959_input": 0, "amp1_marechal_1959_loudness1": 62, "amp1_marechal_1959_loudness2": 0, "amp1_marechal_1959_bass": 45, "amp1_marechal_1959_middle": 65, "amp1_marechal_1959_treble": 52, "amp1_marechal_1959_presence": 25, "amp1_position": 40, "amp1_distance": 4, "amp1_lowcut": 60, "gate_on": 1, "gate": -62, "output": -1 } }
     ]
 }
