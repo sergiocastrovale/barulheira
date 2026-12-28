@@ -15,7 +15,7 @@ It builds the test program first, which takes minutes the first time. The pictur
 |---|---|
 | `docs/pedals/images/<name>.webp` | At the top of `docs/pedals/<name>.md` |
 | `docs/amps/images/<name>.webp` | At the top of `docs/amps/<name>.md` |
-| `docs/img/<name>.webp` | Not shown in a page. Every pedal and amp at the full size of its artwork, about 1.7 times as large as the ones above |
+| `docs/img/pedals/<name>.webp`, `docs/img/amps/<name>.webp` | Not shown in a page. Every pedal and amp at the full size of its artwork, about 1.7 times as large as the ones above |
 | `docs/all_pedals.webp`, `docs/all_amps.webp` | In the README, above the tables |
 
 It puts the picture into the file of a new pedal or amp by itself. Pictures of gear that no longer exists are deleted.

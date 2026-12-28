@@ -3153,7 +3153,7 @@ int savePictures (const juce::File& docs)
     const auto saveBoth = [&] (PedalView& view, const juce::String& kind, const juce::String& id)
     {
         save (view, docs.getChildFile (kind + "/images/" + id + ".png"), 1.5f);
-        save (view, docs.getChildFile ("img/" + id + ".png"), view.artworkScale());
+        save (view, docs.getChildFile ("img/" + kind + "/" + id + ".png"), view.artworkScale());
     };
 
     setPedals (plugin, barulheira::Board::everyPedal());

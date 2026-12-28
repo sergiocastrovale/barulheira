@@ -20,7 +20,7 @@ Look at `git status` first. Files can hold uncommitted work of somebody else: ke
 
 Follow `docs/pictures.md`:
 
-1. `python3 scripts/docs_pictures.py [ID]`. It builds the test program, so the pictures show the current looks. It makes the full-size picture in `docs/img`, the one in the gear's file and the one in the README, and puts the picture into a file that has none. Reuse a build folder with `--build` if there is one.
+1. `python3 scripts/docs_pictures.py [ID]`. It builds the test program, so the pictures show the current looks. It makes the full-size picture in `docs/img/pedals` or `docs/img/amps`, the one in the gear's file and the one in the README, and puts the picture into a file that has none. Reuse a build folder with `--build` if there is one.
 2. Look at the picture of the chosen gear and at `docs/all_pedals.webp` or `docs/all_amps.webp`.
 
 Cabinets have no pictures. Skip this step if only a cabinet was asked for.

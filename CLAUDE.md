@@ -13,7 +13,7 @@ The user's rule of 2026-12-28. Do not accept weak sources when building any piec
 
 ## Pictures of gear: every time
 
-Every time we build a pedal or an amp, or update one, add its full-size picture to `docs/img`:
+Every time we build a pedal or an amp, or update one, add its full-size picture to `docs/img/pedals` or `docs/img/amps`:
 
 ```
 python3 scripts/docs_pictures.py <name>      without a name: all of them

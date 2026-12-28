@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-FULL = DOCS / "img"            # every pedal and amp at the full size of its artwork
+FULL = DOCS / "img"            # every pedal and amp at the full size of its artwork, in FULL / kind
 ROWS = {"pedals": 4, "amps": 5}                                     # of the pictures with all of them
 SIZE = {"pedals": 'height="360"', "amps": 'width="720"'}            # in the file of each
 GREY = (125, 133, 144, 255)     # can be read on white and on black
@@ -57,7 +57,7 @@ def missing_pictures(kind):
     """What this script makes."""
     if f"(docs/all_{kind}.webp)" not in (ROOT / "README.md").read_text(encoding="utf-8"):
         yield f"README.md does not show docs/all_{kind}.webp"
-    for file in [DOCS / f"all_{kind}.webp"] + [DOCS / kind / "images" / (name + ".webp") for name in built(kind)] + [FULL / (name + ".webp") for name in built(kind)]:
+    for file in [DOCS / f"all_{kind}.webp"] + [DOCS / kind / "images" / (name + ".webp") for name in built(kind)] + [FULL / kind / (name + ".webp") for name in built(kind)]:
         if not file.exists():
             yield f"{file.relative_to(ROOT)} does not exist"
     for name in built(kind):
@@ -157,20 +157,21 @@ def make(program, only=None):
         made = Path(made)
         subprocess.run([program, "--pictures", made], check=True)
         everything = {name for kind in ROWS for name in built(kind)}
-        drawn = {folder: {png.stem for png in (made / folder).glob("*.png")} for folder in ("pedals/images", "amps/images", "img")}
-        for folder, wanted in (("pedals/images", set(built("pedals"))), ("amps/images", set(built("amps"))), ("img", everything)):
+        drawn = {folder: {png.stem for png in (made / folder).glob("*.png")} for folder in ("pedals/images", "amps/images", "img/pedals", "img/amps")}
+        for folder, wanted in (("pedals/images", set(built("pedals"))), ("amps/images", set(built("amps"))),
+                               ("img/pedals", set(built("pedals"))), ("img/amps", set(built("amps")))):
             if drawn[folder] != wanted:
                 sys.exit(f"The test program is older or newer than the source: {', '.join(sorted(drawn[folder] ^ wanted))}. Build it again. Nothing was changed.")
 
         chosen = [only] if only else [(kind, name) for kind in ROWS for name in built(kind)]
         jobs = [(made / kind / "images" / (name + ".png"), DOCS / kind / "images", 85) for kind, name in chosen]
-        jobs += [(made / "img" / (name + ".png"), FULL, 90) for _, name in chosen]
+        jobs += [(made / "img" / kind / (name + ".png"), FULL / kind, 90) for kind, name in chosen]
         for folder in {folder for _, folder, _ in jobs}:
-            folder.mkdir(exist_ok=True)
+            folder.mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor() as pool:
             list(pool.map(lambda job: convert(*job), jobs))
         if not only:
-            for folder, names in [(DOCS / kind / "images", built(kind)) for kind in ROWS] + [(FULL, everything)]:
+            for folder, names in [(folder, built(kind)) for kind in ROWS for folder in (DOCS / kind / "images", FULL / kind)]:
                 for old in folder.glob("*.webp"):
                     if old.stem not in names:
                         old.unlink()
