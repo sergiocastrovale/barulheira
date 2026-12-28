@@ -182,6 +182,7 @@ At rest the model has 584 V at the anodes of the power tubes, 583 V at their scr
 ## 7. Caveats
 
 - Nobody has compared it with a real Supergroup, and nobody has judged it by ear yet.
+- **No drawing by Laney is public.** Ours was traced from real amps by their owners, and in six places two of them disagree, see above.
 - The transformer is the weakest point. Its maker and number are known, its ohms are not.
 - 150 W and more is a lot for an amp sold with 100 W. With 590 V that is no surprise, but the real transformers may lose more than ours.
 - Our tubes draw 30 mA at rest where an owner measured 14 mA with new ones, at 20 V less. Tubes of one type differ that much.

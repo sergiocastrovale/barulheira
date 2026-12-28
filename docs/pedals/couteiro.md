@@ -150,6 +150,7 @@ Left out: resistances inside the transistor, temperature, noise, the battery run
 
 - Nobody has compared it with a real one, and nobody has judged it by ear yet.
 - No two real ones sound the same: gain and leakage of old germanium transistors differ a lot, also with the temperature of the room. Ours is one good one.
+- Famous ones were modified by technicians, and nobody says how. Ours is the standard circuit.
 - Pickups with fewer turns or more, like P-90s and humbuckers, move the peak. The model knows only one pickup.
 - Humming louder than the guitar, as real ones do near a transformer, is left out.
 

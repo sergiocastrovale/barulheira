@@ -147,7 +147,7 @@ At rest the model has 450, 448, 439 and 414 V at the four supplies and 22 mA in 
 ## 7. Caveats
 
 - Nobody has compared it with a real Dual Showman, and nobody has judged it by ear yet.
-- The speaker is another one, and there is only one of it. [2x12 Open Oxford](../cabs/oxford_2x12.md) has more treble.
+- **The speaker is the weakest part.** We found no data sheet of the JBL D130F, so it is another one, and there is only one of it. [2x12 Open Oxford](../cabs/oxford_2x12.md) has more treble.
 - The output transformer has the values of its replacement, not of the original.
 - The tremolo's lamp and light dependent resistor have no data sheet. Their values are estimates, so the shape of the tremolo may differ.
 - The amp of 1966 in the photos has replaced transformers and capacitors, and Fender changed the circuit over the years. We follow the drawing.

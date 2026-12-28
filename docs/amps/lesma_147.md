@@ -140,7 +140,8 @@ At rest the model has 420, 306 and 253 V at the supplies, 4.3 V at the cathode o
 
 - Nobody has compared it with a real Leslie, and nobody has judged it by ear yet.
 - **The drum is the weakest part:** no measured depth of its swelling was found, so that follows from its size alone.
-- The reflections are three simple ones. A real cabinet has many.
+- The reflections are three simple ones, and how much the walls throw back is an estimate. A real cabinet has many.
+- The places of the two microphones and the balance of horn and drum are estimates too.
 - Horn and drum turn against each other here. No source tells the direction.
 - The published curves of the horn end at 12 kHz, and are read from small charts.
 - Left out: the noise of motors and wind, and the wobble of the belts.

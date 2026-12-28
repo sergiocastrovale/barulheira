@@ -12,6 +12,23 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 - **The list:** a list of rigs that this page began with. It names no sources, and much of it was wrong. Where nothing better is known, a preset follows it.
 - **Ours:** chosen by us, with the loudness of all presets and the spectrum of a test guitar as a check. Nobody compared them with the records by ear yet.
 
+## Weak spots
+
+What to trust least in the presets and in the gear that was made for them. Every doc of a pedal or amp has the rest under "Caveats".
+
+- **Nobody has listened to a preset beside its record yet.** Nor has anybody compared this gear with the real one.
+- **Settings and microphones** are often ours, because no source gives them. Each entry below says which.
+
+| Gear | Rigs | What is weak |
+|---|---|---|
+| [Couteiro](pedals/couteiro.md) | 33 | The booster on the record was modified, and nobody says how. Ours is the standard one |
+| [Lenha Supergrupo](amps/lenha_supergrupo.md) | 33 | No drawing by Laney is public. Ours was traced from an amp by its owners, and the ohms of the output transformer are derived |
+| [Lesma 147](amps/lesma_147.md) | 8 | How deep the drum swells, the reflections, the places of the microphones and the balance of horn and drum are estimates |
+| [Fenda Palco](amps/fenda_palco.md) | 13 | Its cabinet has one Jensen instead of two JBL D130F, because we found no data sheet of the JBL |
+| [Marechal 800-4140](amps/marechal_800_4140.md) | 6 | EL34 instead of KT77, and the output transformer is that of a replacement |
+| [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
+| [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
+
 ## Overview
 
 | No. | Preset | After | Proof | State |
@@ -346,7 +363,7 @@ What was on the record. Microphones only where somebody names them.
 
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
-| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the modification of the Marshall is not known, ours would be the standard one. |
+| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the player only says that the Marshall was modified, not how. Press articles say "Super Lead specs", without a source and about the amps on stage. Waits for a decision. |
 
 ## Gear we miss
 
@@ -370,7 +387,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
 | 1x15 Altec and 2x15 JBL | 49 | – | 1x15 C15N |
-| 2x12 McKenzie | 6 | – | 2x12 G12H |
 | 4x12 Altec 417-8H | 37 | – | 1x12 EVM12L |
 | 4x12 Celestion G12-80 | 21 | – | 2x12 Classic Lead 80 |
 
