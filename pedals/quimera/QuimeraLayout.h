@@ -5,11 +5,11 @@
 
 namespace barulheira::quimera_layout
 {
-inline const juce::Rectangle<float> onArea { 466.0f, 450.0f, 62.0f, 76.0f };
+inline const juce::Rectangle<float> onArea { 542.0f, 434.0f, 64.0f, 76.0f };
 inline constexpr int onPicture = 0;
-inline const juce::Rectangle<float> lightArea { 122.0f, 280.0f, 48.0f, 50.0f };
-inline constexpr int lightPicture = 132;
-inline constexpr juce::Point<float> gain { 200.46f, 235.76f };
+inline const juce::Rectangle<float> lightArea { 144.0f, 280.0f, 50.0f, 50.0f };
+inline constexpr int lightPicture = 136;
+inline constexpr juce::Point<float> gain { 223.00f, 235.76f };
 inline constexpr juce::Point<float> treble { 398.18f, 235.76f };
-inline constexpr juce::Point<float> output { 594.27f, 235.76f };
+inline constexpr juce::Point<float> output { 573.28f, 235.76f };
 }

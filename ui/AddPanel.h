@@ -17,7 +17,12 @@ public:
     static constexpr int width = 100, height = 26;
 
     AddButton();
+    /** With two arrows instead of the plus, for taking something else in its place. */
+    void setChanges (bool wanted)                               { if (std::exchange (changes, wanted) != wanted) repaint(); }
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+
+private:
+    bool changes = false;
 };
 
 /** One of several choices, which open as a menu. */

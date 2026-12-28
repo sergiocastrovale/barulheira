@@ -168,6 +168,8 @@ Runs at the sample rate of the project, without added delay. The feedback loop i
 - Where the original explains how to tap the tempo, ours has a small switch for Sync.
 - The marks of the EXP/CTL jack are left out, as is the jack.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+- INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
+- The name of the type has no number.
 
 ## 6. Checks
 

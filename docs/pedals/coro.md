@@ -130,10 +130,11 @@ Left out: noise of the chip, clock that leaks into the sound at 100 kHz, differe
 
 ### Differences in the looks
 
-- Another maker, in similar letters, and "CORO-2" instead of the type.
+- Another maker, in similar letters, and "CORO" instead of the type, without a number.
 - The dots above the knobs can be seen. In the photo the knobs hide them.
 - The jacks at the sides can be seen. In the photo the pedal hides them.
 - Less wear.
+- INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
 
 ## 6. Checks
 

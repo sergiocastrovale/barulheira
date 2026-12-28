@@ -55,8 +55,26 @@ void AddButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     const auto words = juce::GlyphArrangement::getStringWidth (Look::label (16.0f), getButtonText());
     auto row = area.withSizeKeepingCentre (plus + space + words + 2.0f, area.getHeight());
     const auto sign = row.removeFromLeft (plus).withSizeKeepingCentre (plus, plus);
-    g.fillRect (sign.withSizeKeepingCentre (plus, 1.6f));
-    g.fillRect (sign.withSizeKeepingCentre (1.6f, plus));
+    if (changes)
+    {
+        // One arrow to the right above one to the left
+        juce::Path arrows;
+        for (const auto way : { 1.0f, -1.0f })
+        {
+            const auto y = sign.getCentreY() - 2.8f * way, tip = sign.getCentreX() + 5.0f * way;
+            arrows.startNewSubPath (sign.getCentreX() - 5.0f * way, y);
+            arrows.lineTo (tip, y);
+            arrows.startNewSubPath (tip - 2.8f * way, y - 2.6f);
+            arrows.lineTo (tip, y);
+            arrows.lineTo (tip - 2.8f * way, y + 2.6f);
+        }
+        g.strokePath (arrows, juce::PathStrokeType (1.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    }
+    else
+    {
+        g.fillRect (sign.withSizeKeepingCentre (plus, 1.6f));
+        g.fillRect (sign.withSizeKeepingCentre (1.6f, plus));
+    }
     row.removeFromLeft (space);
     g.drawText (getButtonText(), row, juce::Justification::centredLeft, false);
 }

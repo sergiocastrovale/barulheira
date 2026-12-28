@@ -1001,10 +1001,10 @@ bisturi_treble_boost
 demais_on
 demais_output
 demais_distortion
-pelucia_on
-pelucia_volume
-pelucia_tone
-pelucia_sustain
+mofo_on
+mofo_volume
+mofo_tone
+mofo_sustain
 couteiro_on
 couteiro_boost
 couteiro_source

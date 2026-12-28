@@ -5,12 +5,12 @@
 
 namespace barulheira::serra_layout
 {
-inline const juce::Rectangle<float> onArea { 90.0f, 268.0f, 312.0f, 402.0f };
+inline const juce::Rectangle<float> onArea { 90.0f, 304.0f, 312.0f, 366.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 218.0f, 118.0f, 56.0f, 42.0f };
 inline constexpr int lightPicture = 632;
-inline constexpr juce::Point<float> level { 145.70f, 187.02f };
-inline constexpr juce::Point<float> low { 212.84f, 187.02f };
-inline constexpr juce::Point<float> high { 280.16f, 187.02f };
-inline constexpr juce::Point<float> dist { 347.30f, 187.02f };
+inline constexpr juce::Point<float> level { 142.10f, 198.99f };
+inline constexpr juce::Point<float> low { 212.84f, 198.99f };
+inline constexpr juce::Point<float> high { 280.16f, 198.99f };
+inline constexpr juce::Point<float> dist { 350.90f, 198.99f };
 }

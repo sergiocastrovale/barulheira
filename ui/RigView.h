@@ -26,6 +26,13 @@ public:
     /** Updates lights, microphones and how the amps are connected. */
     void refresh();
 
+    /** Told that the empty place of an amp was clicked. */
+    std::function<void()> onAdd;
+
+    /** Below the amp: what it is, and Level and Pan. */
+    juce::Rectangle<int> getAboutPanel() const;
+    juce::Rectangle<int> getDialsPanel() const;
+
     /** Brings the tab of a slot to the front. */
     void showSlot (int slot);
     int getShownSlot() const                                    { return shown; }
@@ -38,7 +45,7 @@ public:
     juce::Button& getTab (int slot);
     /** The arrows beside the amp. */
     juce::Button& getArrow (int direction)                      { return direction < 0 ? previous : next; }
-    /** Opens the list of amps or cabinets for a slot. Its text is what is loaded. Hidden if the slot is not on the page. */
+    /** Opens the list of cabinets for a slot. Its text is what is loaded. Only on the page of the cabinets. */
     juce::Button& getList (int slot);
     /** Beside the list on the page of the cabinets. */
     juce::Button& getCabArrow (int slot, int direction);
@@ -77,7 +84,6 @@ private:
     void timerCallback() override;
     void arrange();
     void placeAmps();
-    void showAmps (int slot);
     void showCabs (int slot);
     void loadFile (int slot);
     void load (int slot, const juce::File&);

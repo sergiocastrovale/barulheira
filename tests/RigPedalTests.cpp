@@ -5,14 +5,14 @@
 #include "CouteiroCircuit.h"
 #include "DemaisCircuit.h"
 #include "EmpurraoCircuit.h"
-#include "PeluciaCircuit.h"
+#include "MofoCircuit.h"
 
 namespace
 {
 using barulheira::CouteiroCircuit;
 using barulheira::DemaisCircuit;
 using barulheira::EmpurraoCircuit;
-using barulheira::PeluciaCircuit;
+using barulheira::MofoCircuit;
 
 //==============================================================================
 const Subject demais { "demais",
@@ -42,15 +42,15 @@ void demaisCircuit (double)
 }
 
 //==============================================================================
-const Subject pelucia { "pelucia",
+const Subject mofo { "mofo",
                         { { "volume", 60.0f }, { "tone", 50.0f }, { "sustain", 60.0f } },
                         { { "volume", 100.0f }, { "tone", 100.0f }, { "sustain", 100.0f } },
                         { { 440.0, -78.0 }, { 1318.5, -77.0 }, { 2637.0, -82.0 } }, 14.0 };
 
-void peluciaChecks (double rate)
+void mofoChecks (double rate)
 {
-    checksFor (pelucia, rate);
-    const Listener ears { pelucia, rate };
+    checksFor (mofo, rate);
+    const Listener ears { mofo, rate };
     const auto gain = [&] (Settings knobs, double hz) { return ears.level (knobs, hz, -100.0) + 100.0; };
     const Settings lows { { "volume", 100.0f }, { "tone", 0.0f }, { "sustain", 50.0f } }, highs { { "volume", 100.0f }, { "tone", 100.0f }, { "sustain", 50.0f } };
 
@@ -63,9 +63,9 @@ void peluciaChecks (double rate)
     ears.between (ears.range ("volume", 1000.0), 60.0, 300.0, "Volume closes, range");
 }
 
-void peluciaCircuit (double)
+void mofoCircuit (double)
 {
-    circuitAgainstSpice<PeluciaCircuit> ("pelucia", { { "guitar", { 0.6, 0.5, 0.6 }, -57.0 }, { "full", { 1.0, 1.0, 1.0 }, -46.0 }, { "clean", { 0.8, 0.0, 0.1 }, -60.0 },
+    circuitAgainstSpice<MofoCircuit> ("mofo", { { "guitar", { 0.6, 0.5, 0.6 }, -57.0 }, { "full", { 1.0, 1.0, 1.0 }, -46.0 }, { "clean", { 0.8, 0.0, 0.1 }, -60.0 },
                                                       { "quiet", { 0.7, 0.7, 0.8 }, -57.0 }, { "bass", { 0.7, 0.3, 0.5 }, -61.0 } });
 }
 
@@ -129,7 +129,7 @@ std::vector<TestGroup> rigPedalTests()
 
     return { // Each one also goes into rig_pedals in CMakeLists.txt.
              { "Demais", rates, demaisChecks }, { "Demais circuit", {}, demaisCircuit }, { "Demais cost", {}, [] (double) { cost (demais); } },
-             { "Pelucia", rates, peluciaChecks }, { "Pelucia circuit", {}, peluciaCircuit }, { "Pelucia cost", {}, [] (double) { cost (pelucia); } },
+             { "Mofo", rates, mofoChecks }, { "Mofo circuit", {}, mofoCircuit }, { "Mofo cost", {}, [] (double) { cost (mofo); } },
              { "Couteiro", rates, couteiroChecks }, { "Couteiro circuit", {}, couteiroCircuit }, { "Couteiro cost", {}, [] (double) { cost (couteiro); } },
              { "Empurrao", rates, empurraoChecks }, { "Empurrao circuit", {}, empurraoCircuit }, { "Empurrao cost", {}, [] (double) { cost (empurrao); } },
              // next

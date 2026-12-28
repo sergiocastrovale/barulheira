@@ -241,7 +241,24 @@ def badge(p):
     return [(color, [[tuple(c) for c in ring((x1, y1, x2, y2), [r] * 4, inset)]]) for inset, color in p["rims"] for x1, y1, x2, y2, r in p["boxes"]]
 
 
-DRAWINGS = {f.__name__: f for f in (ripples, maze, discs, torn, chimera, supply, gauges, badge)}
+def spiral(p):
+    """A line that winds outwards from its middle, wider towards its end. r: to its end. part_at: a height, keep: "above" or "below", if only that part is printed."""
+    count, points = int(48 * p["turns"]), []
+    for i in range(count + 1):
+        t = i / count
+        a, far, half = -2 * math.pi * p["turns"] * t, 0.06 * p["r"] + 0.94 * p["r"] * t - p["pen"] / 2 * t, p["pen"] * (0.32 + 0.18 * t)
+        points.append([(p["x"] + (far + side * half) * math.cos(a), p["y"] + (far + side * half) * math.sin(a)) for side in (-1, 1)])
+    strip, ends = [[a[0], a[1], b[1], b[0]] for a, b in zip(points, points[1:])], []
+    for end in (points[0], points[-1]):
+        ends.append([tuple(c) for c in arc(*[sum(v) / 2 for v in zip(*end)], math.dist(*end) / 2, 0, 360, 20)[:-1]][::-1])
+    layers = [strip[0::2], strip[1::2], ends]
+    if "part_at" in p:
+        low, high = (p["part_at"], 99.0) if p["keep"] == "above" else (-99.0, p["part_at"])
+        layers = [[part for part in (clip(shape, (-99.0, low, 99.0, high)) for shape in shapes) if part] for shapes in layers]
+    return [(p["color"], shapes) for shapes in layers if shapes]
+
+
+DRAWINGS = {f.__name__: f for f in (ripples, maze, discs, torn, chimera, supply, gauges, badge, spiral)}
 
 
 def drawing(p, spec, m, fonts):

@@ -9,14 +9,14 @@ namespace barulheira
     An inverting amplifier, a low-pass filter with a hump at 1 kHz that also amplifies ten times, and a slow 741 with three
     diodes in a row each way across it. Then the usual tone control of a Big Muff. The foot of the Sustain pot is not at ground
     but at a capacitor that belongs to the filter, so filter and 741 are solved together.
-    Volts in, volts out. tests/spice/pelucia.py holds the same circuit for ngspice.
+    Volts in, volts out. tests/spice/mofo.py holds the same circuit for ngspice.
 */
-class PeluciaCircuit
+class MofoCircuit
 {
 public:
     struct Controls { double volume, tone, sustain; };      // knobs 0...1
 
-    PeluciaCircuit()
+    MofoCircuit()
     {
         using dsp::circuit::Netlist;
         constexpr auto ground = Netlist::ground;

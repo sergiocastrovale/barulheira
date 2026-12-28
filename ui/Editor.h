@@ -16,7 +16,7 @@
 
 namespace barulheira
 {
-/** The plugin window. It is laid out for at least 1180 x 840 and scaled as a whole to one of four sizes. A window of another shape,
+/** The plugin window. It is laid out for at least 1180 x 872 and scaled as a whole to one of four sizes. A window of another shape,
     like a maximised one, gets the largest of them that fits. What it has beyond that goes to the parts. */
 class Editor final : public juce::AudioProcessorEditor,
                      public ControlMenus,
@@ -24,8 +24,8 @@ class Editor final : public juce::AudioProcessorEditor,
                      private juce::Timer
 {
 public:
-    static constexpr int baseWidth = 1180, baseHeight = 840,
-                         stripHeight = 100, sectionsHeight = 60, chainHeight = 116, bottomHeight = 36, nameHeight = 28;
+    static constexpr int baseWidth = 1180, baseHeight = 872,
+                         stripHeight = 100, sectionsHeight = 60, chainHeight = 121, bottomHeight = 36, nameHeight = 28;
     /** Of all window sizes. The same as in render/geometry.py, which has a set of pictures for each. */
     static constexpr std::array<float, 4> scales { 0.75f, 1.0f, 1.25f, 1.5f };
 

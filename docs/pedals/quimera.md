@@ -145,6 +145,7 @@ So the one measured point decides nearly everything, and a voltage without its c
 - It is lower than our other pedals because the real one is much wider than deep.
 - Its gold was chosen by eye, not measured.
 - The camera leans 12 degrees towards the player.
+- The drawing is smaller, with the name below it, and the foot switch stands where the name was. The knobs are further from the edges.
 
 ## 6. Checks
 

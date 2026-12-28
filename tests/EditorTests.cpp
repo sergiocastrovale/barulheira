@@ -65,7 +65,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "valvula", 6 }, { "empurrao", 4 }, { "couteiro", 2 }, { "quimera", 5 }, { "fado", 5 }, { "demais", 3 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "pelucia", 4 }, { "pelo", 13 }, { "impulso", 4 }, { "labareda", 6 }, { "catavento", 7 }, { "conjunto", 10 }, { "joia", 2 }, { "estopa", 8 }, { "lembranca", 7 }, { "abraco", 5 },
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "valvula", 6 }, { "empurrao", 4 }, { "couteiro", 2 }, { "quimera", 5 }, { "fado", 5 }, { "demais", 3 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "mofo", 4 }, { "pelo", 13 }, { "impulso", 4 }, { "labareda", 6 }, { "catavento", 7 }, { "conjunto", 10 }, { "joia", 2 }, { "estopa", 8 }, { "lembranca", 7 }, { "abraco", 5 },
                                                { "dezena", 13 }, { "bisturi", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "ciclone", 5 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "vaivem", 6 }, { "beira", 34 }, { "sosia", 45 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
 
 /** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
@@ -597,7 +597,7 @@ void windowShapes()
     editor.setVisible (true);           // or nothing is found at a place
     auto height = 0.0f;
 
-    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 885, 630 }, { 1475, 1050 }, { 1770, 1260 }, { 1920, 1080 }, { 2560, 1440 }, { largeScreen.x, 1348 }, { largeScreen.x, 700 }, { 885, 1440 }, { 590, 420 } })
+    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 885, 654 }, { 1475, 1090 }, { 1770, 1308 }, { 1920, 1080 }, { 2560, 1440 }, { largeScreen.x, 1348 }, { largeScreen.x, 700 }, { 885, 1440 }, { 590, 420 } })
     {
         editor.setSize (w, h);
         const auto where = " at " + juce::String (w) + " x " + juce::String (h);
@@ -803,7 +803,7 @@ void addPanel()
     };
 
     // Opening and closing
-    check (! panel.isVisible() && button.isVisible() && button.getButtonText() == "Add a pedal", "closed at first");
+    check (! panel.isVisible() && button.isVisible() && button.getButtonText() == "Add pedal", "closed at first");
     click (button);
     check (panel.isVisible() && ! button.isVisible() && panel.getKind() == Kind::pedals, "the button opens it, and is not needed while it is open");
     check (panel.getX() == 0 && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.sections.getBottom(), "it has the whole width");
@@ -826,11 +826,19 @@ void addPanel()
     editor.setTunerOpen (true);
     check (! button.isVisible(), "no button over the tuner");
     editor.setTunerOpen (false);
-    for (const auto& [section, text] : { std::pair { Section::amps, "Add an amp" }, { Section::cabs, "Add an amp" }, { Section::studio, "" }, { Section::pedals, "Add a pedal" } })
+    for (const auto& [section, text] : { std::pair { Section::amps, "Add amp" }, { Section::cabs, "Add amp" }, { Section::studio, "" }, { Section::pedals, "Add pedal" } })
     {
         editor.setSection (section);
         check (button.isVisible() == (section != Section::studio) && (section == Section::studio || button.getButtonText() == text), "the button says what it adds: " + juce::String (text));
     }
+
+    plugin.setAmp (0, "marechal_800_2203");
+    plugin.dispatchPendingMessages();
+    editor.setSection (Section::amps);
+    check (button.getButtonText() == "Change amp", "or that it changes what is in the tab");
+    plugin.setAmp (0, {});
+    plugin.dispatchPendingMessages();
+    editor.setSection (Section::pedals);
 
     // Pictures come when they can be seen, and the wheel goes further.
     click (button);
@@ -1174,21 +1182,20 @@ void ampPages()
             const auto wanted = section == Section::amps || AmpRig::count (amps) == 3 ? slot == rig.getShownSlot() : amps[(size_t) slot].amp.isNotEmpty();
             const auto picture = rig.pictureBounds (slot);
             const auto list = rig.getList (slot).getBounds().toFloat();
-            check (rig.getList (slot).isVisible() == wanted && picture.isEmpty() != wanted, "slot " + juce::String (slot) + (wanted ? " is shown" : " is not shown") + page);
+            check (rig.getList (slot).isVisible() == (wanted && section == Section::cabs) && picture.isEmpty() != wanted, "slot " + juce::String (slot) + (wanted ? " is shown" : " is not shown") + page);
             check (rig.getTab (slot).isVisible() == (section == Section::amps || AmpRig::count (amps) == 3) && rig.getTab (slot).getToggleState() == (slot == rig.getShownSlot()), "tab " + juce::String (slot) + page);
 
             if (! wanted)
                 continue;
 
-            check (rig.getLocalBounds().toFloat().contains (picture) && rig.getLocalBounds().toFloat().contains (list), "slot " + juce::String (slot) + " is on the page" + page);
+            check (rig.getLocalBounds().toFloat().contains (picture) && (section == Section::amps || rig.getLocalBounds().toFloat().contains (list)), "slot " + juce::String (slot) + " is on the page" + page);
             if (section == Section::cabs)
             {
                 check (picture.getBottom() < list.getY(), "the list is below the picture" + page);
                 continue;
             }
 
-            check (rig.getTab (slot).getBottom() < (int) list.getY() && list.getBottom() < picture.getY(), "the list is between the tabs and the amp" + page);
-            check (std::abs (list.getCentreX() - 0.5f * (float) rig.getWidth()) < 1.0f, "the list is in the middle" + page);
+            check ((float) rig.getTab (slot).getBottom() < picture.getY(), "the amp is below the tabs" + page);
 
             juce::Rectangle<int> row;
             for (auto* child : rig.getChildren())
@@ -1196,8 +1203,8 @@ void ampPages()
                     row = row.getUnion (child->getBounds());
             if (rig.getAmp (slot) != nullptr)
             {
-                check (std::abs (row.getCentreX() - rig.getWidth() / 2) < 2, "Level and Pan are in the middle" + page);
-                check ((float) row.getY() > picture.getBottom() && rig.getHeight() - row.getBottom() >= 20, "they are below the amp and away from the chain" + page);
+                check (rig.getDialsPanel().contains (row) && rig.getAboutPanel().getRight() < rig.getDialsPanel().getX(), "Level and Pan are in their panel, right of the words" + page);
+                check ((float) rig.getAboutPanel().getY() > picture.getBottom() && rig.getHeight() - rig.getAboutPanel().getBottom() >= 24, "the panels are below the amp and away from the chain" + page);
             }
             check (std::abs (rig.getTab (0).getBounds().getUnion (rig.getTab (AmpRig::slots - 1).getBounds()).getCentreX() - rig.getWidth() / 2) < 2, "so are the tabs" + page);
 
@@ -1229,8 +1236,7 @@ void ampPages()
 
     checkPages ("one amp");
     check (rig.getAmp (0) != nullptr && rig.getAmp (1) == nullptr, "a new project shows its amp");
-    check (rig.getList (0).getButtonText() == "Marechal 800-2203" && rig.getList (1).getButtonText() == "Empty", "the lists tell what is loaded");
-    check (rig.getTab (0).getButtonText() == "Amp 1: Marechal 800-2203" && rig.getTab (1).getButtonText() == "Amp 2: (empty)", "and so do the tabs");
+    check (rig.getTab (0).getButtonText() == "Amp 1: Marechal 800-2203" && rig.getTab (1).getButtonText() == "Amp 2: (empty)", "the tabs tell what is loaded");
 
     plugin.setAmp (1, "marechal_800_2203");
     checkPages ("two amps");
@@ -1817,7 +1823,7 @@ void windowSizes()
 
         Editor editor (plugin, largeScreen);
         const auto& icon = editor.bottom.size;
-        check (is (editor, 1180, 840) && ! editor.isResizable(), "a new project has the medium size, and no corner to drag" + where);
+        check (is (editor, 1180, 872) && ! editor.isResizable(), "a new project has the medium size, and no corner to drag" + where);
         check (icon.isVisible() && icon.onClick != nullptr && icon.getX() > editor.bottom.tempo.getRight() && (isApp ? icon.getRight() < editor.bottom.settings.getX() : icon.getRight() == editor.bottom.getWidth() - 20), "the icon is at the right" + where);
 
         auto calls = 0;
@@ -1833,7 +1839,7 @@ void windowSizes()
         };
         check (tickOf() == "Medium", "it is marked: " + tickOf());
 
-        for (const auto& [name, size, w, h] : { std::tuple { "Small", WindowSize::small, 885, 630 }, { "Medium", WindowSize::medium, 1180, 840 }, { "Large", WindowSize::large, 1475, 1050 }, { "Huge", WindowSize::huge, 1770, 1260 } })
+        for (const auto& [name, size, w, h] : { std::tuple { "Small", WindowSize::small, 885, 654 }, { "Medium", WindowSize::medium, 1180, 872 }, { "Large", WindowSize::large, 1475, 1090 }, { "Huge", WindowSize::huge, 1770, 1308 } })
         {
             auto menu = choicesOf (editor.createSizeMenu());
             check (menu.count (name) == 1 && menu[name].isEnabled, juce::String (name) + " is in the list" + where);
@@ -1859,7 +1865,7 @@ void windowSizes()
 
         // The same project on a laptop
         Editor laptop (plugin, juce::Point<int> (1366, 700));
-        check (is (laptop, 885, 630) && plugin.getWindowSize() == WindowSize::huge, "a small screen gets a smaller window, but the project stays as it is" + where);
+        check (is (laptop, 885, 654) && plugin.getWindowSize() == WindowSize::huge, "a small screen gets a smaller window, but the project stays as it is" + where);
         auto menu = choicesOf (laptop.createSizeMenu());
         check (menu["Small"].isEnabled && ! menu["Medium  (too large for this screen)"].isEnabled && menu.count ("Medium  (too large for this screen)") == 1, "what does not fit cannot be chosen" + where);
     }
@@ -1925,7 +1931,7 @@ void addPanelSearch (double)
     check (panel.getSearch().getRight() < panel.getFilter().getX() && panel.getFilter().getRight() < panel.getSort().getX() && panel.getSort().getRight() < panel.getReset().getX(), "side by side");
 
     choose (panel.getFilter(), "Fuzz");
-    check (pedals().size() == 5 && pedals().contains ("careta") && pedals().contains ("pelo") && pedals().contains ("pelucia") && pedals().contains ("torto") && pedals().contains ("catavento"), "only the fuzzes, also one that is a wah too: " + pedals().joinIntoString (","));
+    check (pedals().size() == 5 && pedals().contains ("careta") && pedals().contains ("pelo") && pedals().contains ("mofo") && pedals().contains ("torto") && pedals().contains ("catavento"), "only the fuzzes, also one that is a wah too: " + pedals().joinIntoString (","));
     panel.setSearch ("car");
     check (pedals() == juce::StringArray ("careta"), "search and filter together");
     choose (panel.getFilter(), "All pedals");

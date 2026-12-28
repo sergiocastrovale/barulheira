@@ -99,7 +99,7 @@ private:
     /** Where the row starts now, which can be out of sight. */
     float origin() const;
     /** Where the cable is. */
-    float middle() const                                        { return (float) getHeight() - 52.0f; }
+    float middle() const                                        { return (float) getHeight() - 57.0f; }
     juce::Range<float> boxOf (int index) const                  { return boxes[(size_t) index] + origin(); }
     void moveTo (float centre);
     void scrollTo (float);

@@ -1,10 +1,10 @@
-"""Creates the SPICE reference that the Pelucia circuit model is tested against. See reference.py."""
+"""Creates the SPICE reference that the Mofo circuit model is tested against. See reference.py."""
 
 from reference import create, ohms, opamp, pluck
 
 # Electro-Harmonix Big Muff of 1978 with op amps, as traced by Aion FX ("Corvus"), part numbers from there. Without the tone bypass, as in the "V4",
-# and with a linear Volume pot, see docs/pedals/pelucia.md.
-NETLIST = """Pelucia
+# and with a linear Volume pot, see docs/pedals/mofo.md.
+NETLIST = """Mofo
 {source}
 VCC vcc 0 9
 VA va 0 4.5
@@ -68,4 +68,4 @@ CASES = {
     "bass": (0.15, dict(source=pluck(41.2, 0.4, 4), volume=0.7, tone=0.3, sustain=0.5)),
 }
 
-create("pelucia", CASES, build, SIMPLE, FULL)
+create("mofo", CASES, build, SIMPLE, FULL)

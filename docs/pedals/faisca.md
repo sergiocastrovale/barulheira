@@ -122,9 +122,10 @@ Left out: the speed limit of the op amp, the load of the next pedal, supply sag,
 
 ### Differences in the looks
 
-- Another maker, in similar letters, and "FAÍSCA-1" instead of the type.
+- Another maker, in similar letters, and "FAÍSCA" instead of the type, without a number.
 - The camera looks from above, so the jacks at the sides can be seen.
 - A little wear at the edges.
+- INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
 
 ## 6. Checks
 

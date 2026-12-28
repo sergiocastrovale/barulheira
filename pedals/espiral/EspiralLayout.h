@@ -5,15 +5,15 @@
 
 namespace barulheira::espiral_layout
 {
-inline const juce::Rectangle<float> onArea { 90.0f, 268.0f, 312.0f, 402.0f };
+inline const juce::Rectangle<float> onArea { 90.0f, 304.0f, 312.0f, 366.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 216.0f, 120.0f, 56.0f, 44.0f };
 inline constexpr int lightPicture = 632;
-inline const juce::Rectangle<float> syncArea { 270.0f, 246.0f, 46.0f, 26.0f };
+inline const juce::Rectangle<float> syncArea { 270.0f, 274.0f, 46.0f, 26.0f };
 inline constexpr int syncPicture = 752;
 inline constexpr std::pair<float, float> stageTurn { 0.0133f, 0.5900f };
-inline constexpr juce::Point<float> rate { 144.62f, 197.23f };
-inline constexpr juce::Point<float> depth { 211.22f, 197.23f };
-inline constexpr juce::Point<float> res { 277.82f, 197.23f };
-inline constexpr juce::Point<float> stage { 345.14f, 197.23f };
+inline constexpr juce::Point<float> rate { 144.62f, 213.08f };
+inline constexpr juce::Point<float> depth { 211.22f, 213.08f };
+inline constexpr juce::Point<float> res { 277.82f, 213.08f };
+inline constexpr juce::Point<float> stage { 345.14f, 213.08f };
 }

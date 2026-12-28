@@ -157,7 +157,7 @@ Left out: hum from the mains, noise, the lamp's own ageing, and the loss that th
 
 ### Differences in the looks
 
-- Another name, in similar letters.
+- Another name, in one word and in upright letters that are easier to read than the script of the original.
 - No cable from the foot pedal, and both are closer together.
 - The chips in the paint are in other places.
 - The camera stands straight above each part. In the photo it stands above the middle, so there the foot pedal leans to the left.
