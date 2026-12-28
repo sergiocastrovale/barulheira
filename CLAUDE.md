@@ -4,6 +4,13 @@ Claude Code reads this file at the start of every session. It replaces the auto-
 
 How to build, test and add gear: `docs/dev.md`. All scripts: `docs/scripts.md`.
 
+## No weak sources
+
+The user's rule of 2026-12-28. Do not accept weak sources when building any piece of gear, or when representing the rig of an artist. Stop, tell the user why they are weak, and do not go on without the user's approval.
+
+- **Gear:** weak is a circuit without a trustworthy drawing, for example a single unconfirmed one by a hobbyist, or a modification that nobody documents.
+- **Rigs:** weak is gear that only fans or forums name, that is known from the tour and not from the record, or that has no source at all.
+
 ## Pictures of gear: every time
 
 Every time we build a pedal or an amp, or update one, add its full-size picture to `docs/img`:
