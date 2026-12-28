@@ -27,6 +27,7 @@
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "amps/marechal_800_2205/Marechal2205Circuit.h"
 #include "amps/marechal_800_4140/Marechal4140Circuit.h"
+#include "amps/lesma_147/Lesma147Circuit.h"
 #include "amps/marechal_jubileu/MarechalJubileuCircuit.h"
 #include "amps/marechal_major/MarechalMajorCircuit.h"
 #include "amps/orlando_jc_120/OrlandoJC120Circuit.h"
@@ -784,14 +785,102 @@ void amparoSVTCircuit (double)
                                             { { 0.2, 0.5, 0.5, false, 0 }, off, 0.5, 1, I::normal1, nullptr }, { { 1.0, 0.0, 1.0, false, 1 }, off, 1.0, 0, I::bright1, nullptr }, { off, off, 0.5, 1, I::normal1, nullptr } });
 }
 
+/** Only the amplifier of the rotating speaker, with the preamp of ours in front, so that a guitar can drive it. */
+struct WithPreamp : LesmaPower
+{
+    circuit::Pair process (circuit::Pair in)            { return LesmaPower::process (in * circuit::Pair (Lesma147Circuit::preampGain)); }
+};
+
+/** The amplifier alone against SPICE, and what turns alone against what was measured on real ones. */
+void lesma147Circuit (double)
+{
+    using C = LesmaPower;
+    constexpr auto rate = C::wantedRate;
+    C amp;
+    amp.prepare (rate, { 0.5 });
+    const auto rest = amp.getRest();
+    for (const auto& [what, volts, drawn, tolerance] : { std::tuple ("anodes", rest.anodes, 420.0, 0.02), { "screens", rest.screens, 310.0, 0.03 }, { "driver", rest.early, 260.0, 0.04 },
+                                                         { "cathode of the driver", rest.cathode, 4.5, 0.06 }, { "anode of the driver", rest.plate, 115.0, 0.12 }, { "cathodes", rest.cathodes, 25.0, 0.03 } })
+        checkNear (volts, drawn, tolerance * drawn, "Lesma147, volts at rest: " + juce::String (what));
+
+    // Its own speaker is what it plays into.
+    power<WithPreamp> ("Lesma147", [] (Load) { return C::Controls { 1.0 }; }, 40.0, { 35.0, 75.0 }, 110.0);
+    circuitAgainstSpice<C> ("lesma_147", { { "quiet", { 0.5 }, -44.0 }, { "clean", { 0.7 }, -43.0 }, { "loud", { 1.0 }, -40.0 }, { "over", { 1.0 }, -43.0 }, { "high", { 0.8 }, -29.0 } }, 1);
+
+    // Not through the plugin, because what turns puts more between the harmonics than aliasing does.
+    for (const auto& [bin, limit] : { std::pair (227, -60.0), { 451, -50.0 } })
+    {
+        amp.setControls ({ 1.0 });
+        amp.reset ({ 1.0 });
+        const auto levels = harmonicsOf (amp, bin, 6.0, 3);
+        const auto db = levels.back() - levels.front();
+        std::cout << "Lesma147: aliasing of " << juce::String (bin * rate / 32768.0, 0) << " Hz " << juce::String (db, 1) << " dB" << std::endl;
+        check (db < limit, "aliasing of the amplifier of Lesma147: " + juce::String (db, 1) + " dB");
+    }
+
+    // How fast it turns, by the maker's manual: per minute, slow and fast, and how long it takes.
+    LesmaCabinet cabinet;
+    const auto turn = [&] (double seconds) { for (int i = 0; i < (int) (seconds * rate); ++i) cabinet.process (Pair (0.0)); };
+    cabinet.prepare (rate, { false, true });
+    checkNear (60.0 * cabinet.getSpeeds()[0], 44.0, 1.0, "the horn at Slow, turns per minute");
+    checkNear (60.0 * cabinet.getSpeeds()[1], 42.0, 1.0, "the drum at Slow, turns per minute");
+    cabinet.setControls ({ true, true });
+    turn (1.8);
+    checkNear (60.0 * cabinet.getSpeeds()[0], 0.95 * 402.0, 12.0, "the horn after 1.8 s of Fast");
+    check (60.0 * cabinet.getSpeeds()[1] < 250.0, "the heavy drum is not there yet");
+    turn (18.0);
+    checkNear (60.0 * cabinet.getSpeeds()[1], 372.0, 2.0, "the drum at Fast, turns per minute");
+
+    // What bends the pitch: sound of a horn that points away arrives 1.05 ms later, as measured.
+    auto nearest = 1.0, farthest = 0.0;
+    for (int i = 0; i < (int) (0.2 * rate); ++i)
+    {
+        cabinet.process (Pair (0.0));
+        nearest = juce::jmin (nearest, cabinet.getDelay());
+        farthest = juce::jmax (farthest, cabinet.getDelay());
+    }
+    checkNear (1000.0 * (farthest - nearest), 1.05, 0.05, "Lesma147, by how many ms the way from the horn changes");
+
+    // How much louder and softer a tone gets while everything turns. In dB.
+    auto sidesAgree = true;
+    const auto swing = [&] (double hz)
+    {
+        LesmaCabinet c;
+        c.prepare (rate, { true, true });
+        std::vector<double> loudness;
+        auto sum = 0.0;
+        const auto window = (int) (juce::jmax (1.0, std::round (hz / 100.0)) * rate / hz);
+        std::array<double, 2> v;
+
+        for (int i = 0; i < (int) (3.0 * rate); ++i)
+        {
+            c.process (Pair (std::sin (juce::MathConstants<double>::twoPi * hz * i / rate))).store (v.data());
+            sidesAgree = sidesAgree && juce::exactlyEqual (v[0], v[1]);
+            sum += v[0] * v[0];
+            if ((i + 1) % window == 0)
+                loudness.push_back (toDb (std::sqrt (2.0 * std::exchange (sum, 0.0) / window)));
+        }
+
+        const auto [least, most] = std::minmax_element (loudness.begin() + (int) loudness.size() / 6, loudness.end());
+        return *most - *least;
+    };
+
+    const auto low = swing (60.0), drum = swing (400.0), horn = swing (2000.0);
+    std::cout << "Lesma147 swells by " << juce::String (low, 1) << " dB at 60 Hz, " << juce::String (drum, 1) << " dB at 400 Hz and " << juce::String (horn, 1) << " dB at 2 kHz" << std::endl;
+    check (sidesAgree, "one microphone gives the same on both sides");
+    check (low < 2.5, "the lowest tones hardly swell");
+    check (drum > 3.0 && drum < 12.0, "the drum swells");
+    check (horn > 9.0, "the horn swells more");
+}
+
 /** An amp with two speakers uses both sides only while it has them to itself. */
 void twoSpeakers (double)
 {
     constexpr auto rate = 48000.0;
     constexpr int length = 48000;
-    const auto play = [&] (barulheira::AmpRig::Choices amps, const Settings& settings, int channels)
+    const auto play = [&] (barulheira::AmpRig::Choices amps, const Settings& settings, int channels, double hz = 330.0)
     {
-        auto audio = sine (rate, channels, 1.0, 330.0, -26.0);
+        auto audio = sine (rate, channels, 1.0, hz, -26.0);
         Rig rig ({}, rate, channels, 128, settings);
         rig.plugin.setBoard ({ barulheira::AmpRig::id }, amps);
         rig.plugin.prepareToPlay (rate, 128);
@@ -828,6 +917,15 @@ void twoSpeakers (double)
     check (width (play (one, with (chorus, { { "mono", 1.0f } }), 2)) > -6.0, "also from a guitar that is mono");
     const auto plain = width (play (one, none, 2));
     check (plain < -25.0, "without it both speakers play almost the same: " + juce::String (plain, 1) + " dB");
+
+    // A rotating speaker with two microphones is wide, most of all where its horn plays. With one it is not at all.
+    const Settings microphones { { "amp1_lesma_147_stereo", 1.0f }, { "mono", 0.0f } };
+    const auto rotating = Rig::ampAt ("amp1_lesma_147", {});
+    const auto alone = width (play (rotating, microphones, 2, 2000.0)), beside147 = width (play ({ rotating[0], two[1] }, microphones, 2, 2000.0));
+    std::cout << "Lesma147, width: " << juce::String (alone, 1) << " dB, beside another amp " << juce::String (beside147, 1) << " dB" << std::endl;
+    check (alone > -12.0, "two microphones make Lesma147 wide");
+    check (width (play (rotating, with (microphones, { { "amp1_lesma_147_stereo", 0.0f } }), 2)) < -100.0, "one does not");
+    check (beside147 > -20.0, "also beside another amp");
 
     // Side by side with another amp its own two speakers are heard together, like on a mono track.
     const auto beside = play (two, with (chorus, { { "amp1_pan", -100.0f }, { "amp2_pan", 100.0f } }), 2), single = play (one, chorus, 1);
@@ -1051,6 +1149,9 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_bom_silva", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "gain", 100.0f }, { "lead_treble", 100.0f }, { "lead_middle", 100.0f }, { "lead_bass", 100.0f }, { "lead_volume", 100.0f }, { "master", 100.0f }, { "presence", 100.0f } },
             { { 440.0, -58.0 }, { 1318.5, -45.0 }, { 2637.0, -23.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "gain", 70.0f } }, { { "lead", 0.0f }, { "bright", 1.0f, { { "lead", 0.0f } } }, { "lead_bright", 1.0f }, { "shift", 1.0f, {}, -52.0 } } },
+        { "Lesma147", lesma147Circuit,                          // aliasing: see its circuit. With two microphones both sides differ
+          { "amp1_lesma_147", { { "stereo", 0.0f } }, { { "volume", 100.0f }, { "stereo", 0.0f } }, {}, 25.0, 1, -60.0, 5.0 },
+          {}, { { "fast", 1.0f }, { "stereo", 1.0f } } },
         { "OrlandoJC120", orlandoJC120Circuit,
           { "amp1_orlando_jc_120", { { "effect", 1.0f } }, { { "normal_volume", 100.0f }, { "normal_treble", 100.0f }, { "normal_middle", 100.0f }, { "normal_bass", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "distortion", 100.0f }, { "reverb", 100.0f }, { "speed", 100.0f }, { "depth", 100.0f }, { "effect", 1.0f } },
             { { 440.0, -77.0 }, { 1318.5, -58.0 }, { 2637.0, -49.0 } }, 25.0, 1, -31.0, 2.0 },      // the coupling capacitors of the second speaker differ a little
@@ -1195,6 +1296,7 @@ void directions (const AmpTest& t)
         { "BomSilva",    { { "more", "volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "bass", 100, 700, { { "lead", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "lead", 0.0f } } },
                         { "more", "gain", 300, 0 }, { "more", "lead_volume", 300, 0 }, { "more bass", "lead_bass", 100, 700 }, { "more middle", "lead_middle", 700, 100 },
                         { "more treble", "lead_treble", 3000, 300 }, { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 } } },
+        { "Lesma147",         { { "more", "volume", 300, 0 } } },
         { "OrlandoJC120",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "distortion", 300, 0 },
                         { "more", "normal_volume", 300, 0, { { "effect_channel", 0.0f } } }, { "more bass", "normal_bass", 100, 700, { { "effect_channel", 0.0f } } },
                         { "more middle", "normal_middle", 700, 100, { { "effect_channel", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "effect_channel", 0.0f } } } } } };
@@ -1232,6 +1334,9 @@ void ampChecks (const AmpTest& t, double rate)
 
     if (t.name == "Banco2C")          // with this and Volume both high it oscillates at about 20 Hz, like its drawing in SPICE. It must survive that
         robustness (s.id, rate, with (s.loudest, { { "lead_drive", 100.0f } }));
+
+    if (t.name == "Lesma147")
+        robustness (s.id, rate, with (s.loudest, { { "stereo", 1.0f }, { "fast", 1.0f } }));
 
     if (t.name == "OrlandoJC120")
         for (const auto effect : { 0.0f, 2.0f })

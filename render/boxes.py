@@ -156,12 +156,14 @@ def smooth(ob, angle=35):
     normals.weight, normals.keep_sharp = 100, True
 
 
-def profiled(name, mat, half, line, base, corner, soft, crease=0.12):
+def profiled(name, mat, half, line, base, corner, soft, crease=0.12, taper=0.0):
     """A box as wide as 2 * half whose top follows this line of (y, z), from the back to the front. base: how far it goes
-    down under TOP. corner: radius of its upright edges, soft: of the upper ones, crease: of those across its top."""
+    down under TOP. corner: radius of its upright edges, soft: of the upper ones, crease: of those across its top.
+    taper: what share of its width is missing at the front."""
     bm = bmesh.new()
     points = [(line[0][0], -base)] + [tuple(p) for p in line] + [(line[-1][0], -base)]
-    left, right = ([bm.verts.new((x, y, TOP + z)) for y, z in points] for x in (-half, half))
+    narrow = lambda y: 1.0 - taper * (line[0][0] - y) / (line[0][0] - line[-1][0])
+    left, right = ([bm.verts.new((x * narrow(y), y, TOP + z)) for y, z in points] for x in (-half, half))
     bm.faces.new(left)
     bm.faces.new(list(reversed(right)))
     for i in range(len(points)):
@@ -201,7 +203,7 @@ def kit_finish(b, m):
 def profile_box(spec, m):
     b = spec["body"]
     surface = kit_finish(b, m) if "finish" in b else enamel(b)
-    profiled("Box", surface, spec["width"] / 2, b["line"], b["base"], b.get("corner", 0.5), b.get("soft", 0.25), b.get("crease", 0.12))
+    profiled("Box", surface, spec["width"] / 2, b["line"], b["base"], b.get("corner", 0.5), b.get("soft", 0.25), b.get("crease", 0.12), b.get("taper", 0.0))
 
 
 def compact_box(spec, m):

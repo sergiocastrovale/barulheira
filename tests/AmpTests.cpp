@@ -738,8 +738,8 @@ void restChecks (const juce::String& amp, bool isPedal)
         return audio;
     };
 
-    // These have a tremolo or a chorus, which goes on in silence.
-    const auto rests = ! juce::StringArray { "fenda_dupla", "fenda_vibrante", "fenda_principe", "fenda_luxo", "orlando_jc_120" }.contains (amp);
+    // These have a tremolo, a chorus or something that turns, which goes on in silence.
+    const auto rests = ! juce::StringArray { "fenda_dupla", "fenda_vibrante", "fenda_principe", "fenda_luxo", "orlando_jc_120", "lesma_147" }.contains (amp);
     const auto rested = play (silence, {}), awake = play (whisper, {});
     check (juce::exactlyEqual (rested.getMagnitude (moment, second - block), 0.0f) == rests, amp + (rests ? " rests in silence" : " never rests"));
     check (awake.getMagnitude (moment, second) > 0.0f, amp + " does not rest while there is a signal");
@@ -802,7 +802,7 @@ std::vector<TestGroup> ampTests()
 
     // The other pedals have oscillators, are no circuits, or take minutes to settle.
     for (const auto* id : { "abismo", "alicerce", "birra", "bisturi", "brasa", "bruto", "careta", "crista", "dezena", "enxame", "fado", "faisca", "grito", "quimera", "torto", "valvula",
-                             "impulso", "catavento", "joia", "estopa", "abraco", "demais", "pelucia", "couteiro" })
+                             "impulso", "catavento", "joia", "estopa", "abraco", "demais", "pelucia", "couteiro", "empurrao" })
         groups.push_back ({ juce::String (id) + " at rest", {}, [id] (double) { restChecks (id, true); } });
 
     return groups;

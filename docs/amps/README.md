@@ -38,6 +38,7 @@ One file per amp that is built:
 | [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100 "v2" of 2011, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
 | [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, without Boost, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
 | [orlando_jc_120.md](orlando_jc_120.md) | Orlando JC-120 | Roland JC-120 of 1982, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
+| [lesma_147.md](lesma_147.md) | Lesma 147 | Leslie 147, with its horn and drum | Very good for the amplifier: the maker's drawing. Good for the horn: published measurements. Low for the drum and the reflections of the cabinet, which are estimates |
 
 None of them has been compared with a real unit.
 

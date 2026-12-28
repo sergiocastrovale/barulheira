@@ -534,6 +534,9 @@ amp1_orlando_jc_120_normal_bright
 amp1_orlando_jc_120_bright
 amp1_orlando_jc_120_low
 amp1_orlando_jc_120_effect
+amp1_lesma_147_volume
+amp1_lesma_147_fast
+amp1_lesma_147_stereo
 amp2_feiticeiro_002_volume
 amp2_feiticeiro_002_treble
 amp2_feiticeiro_002_middle
@@ -593,6 +596,9 @@ amp2_orlando_jc_120_normal_bright
 amp2_orlando_jc_120_bright
 amp2_orlando_jc_120_low
 amp2_orlando_jc_120_effect
+amp2_lesma_147_volume
+amp2_lesma_147_fast
+amp2_lesma_147_stereo
 scene
 transpose
 grito_on
@@ -936,6 +942,11 @@ pelucia_sustain
 couteiro_on
 couteiro_boost
 couteiro_source
+empurrao_on
+empurrao_volume
+empurrao_treble
+empurrao_bass
+empurrao_source
 faisca_on
 faisca_drive
 faisca_tone

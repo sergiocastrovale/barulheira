@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**30 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**31 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -22,7 +22,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Waits for gear |
 | 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Built |
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
-| 8 | Glow On, Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Waits for gear |
+| 8 | Glow On Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Built |
 | 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Built |
 | 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Waits for gear |
 | 19 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | Press | Built |
@@ -96,6 +96,15 @@ Rupert Fripley, Scarlet, 1974. Proof: Artist.
 - **In the preset:** [Torto](pedals/torto.md), [Altivo 103](amps/altivo_103.md) with both channels joined, [4x12 Fane F70](cabs/f70_4x12.md), a short echo from [Órbita](pedals/orbita.md). [Birra](pedals/birra.md) is in the row, switched off and parked in the middle.
 - **Settings:** Ours. The knobs of the amp are near those of the list.
 - **What differs:** The fuzz on the record has no name in any source. Órbita stands for a Watkins Copicat.
+
+### 8. Glow On Strange Gem
+
+Dexter Gilmoor, Hope You Were Near, 1975. Proof: Press.
+
+- **On the record:** Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147.
+- **In the preset:** [Empurrão](pedals/empurrao.md), [Noventa](pedals/noventa.md), then [Altivo 103](amps/altivo_103.md) with [4x12 F70](cabs/f70_4x12.md) and [Lesma 147](amps/lesma_147.md) at the same time. The rotating speaker turns slowly and is heard by two microphones.
+- **Settings:** All knobs as published. Empurrão: Treble 2, Bass 5, Volume 5 (5 to 8). Noventa: Speed 6, for the held notes, and 4 for solos. Altivo, both channels joined: Normal 6, Brill 4, Bass 7, Treble 7, Middle 4, Presence 6, Master 6 (5 to 7). The volume of the Lesma, its balance with the Altivo and all microphones are ours.
+- **What differs:** The amps stood in a big room and were recorded from a distance, ours are close. No echo: there is no source for one on this record.
 
 ### 10. The Curtain Drops
 
@@ -329,7 +338,6 @@ What was on the record. Microphones only where somebody names them.
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the modification of the Marshall is not known, ours would be the standard one. |
-| 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Rotating speaker (Leslie 147); Colorsound Power Boost. |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
 
 ## Gear we miss
@@ -340,8 +348,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
-| Colorsound Power Boost | 8 | Good, traced, with voltages | Fado or Quimera |
-| Rotating speaker (Leslie 147) | 8 | Amp: factory. The rotors need measurements from papers | Remoinho or Noventa |
 
 ### Amps
 

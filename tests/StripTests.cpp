@@ -511,7 +511,12 @@ void factoryFiles (barulheira::Plugin& plugin)
             check (board.contains ("amps") == (preset["amps"].size() > 0), name + " has the amps in the row if there are any");
 
             for (int i = 0; i < preset["amps"].size(); ++i)
-                check (barulheira::findAmpType (preset["amps"][i]["amp"].toString()) != nullptr && barulheira::findCabType (preset["amps"][i]["cab"].toString()) != nullptr, name + " has amps and cabinets that exist");
+            {
+                // A rotating speaker is its own cabinet.
+                const auto* amp = barulheira::findAmpType (preset["amps"][i]["amp"].toString());
+                const auto cab = preset["amps"][i]["cab"].toString();
+                check (amp != nullptr && (barulheira::findCabType (cab) != nullptr || (cab.isEmpty() && amp->cab.isEmpty())), name + " has amps and cabinets that exist");
+            }
 
             for (const auto& value : preset["values"].getDynamicObject()->getProperties())
             {
@@ -559,7 +564,7 @@ void presetChecks (double)
 
         // Factory presets
         const auto factory = presets.getEntries();
-        check (factory.size() == 299 && factory.front().path() == "Default", "Default and 298 factory presets");
+        check (factory.size() == 300 && factory.front().path() == "Default", "Default and 299 factory presets");
         juce::StringArray names, folders;
 
         for (const auto& entry : factory)

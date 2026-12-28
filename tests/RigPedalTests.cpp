@@ -4,12 +4,14 @@
 
 #include "CouteiroCircuit.h"
 #include "DemaisCircuit.h"
+#include "EmpurraoCircuit.h"
 #include "PeluciaCircuit.h"
 
 namespace
 {
 using barulheira::CouteiroCircuit;
 using barulheira::DemaisCircuit;
+using barulheira::EmpurraoCircuit;
 using barulheira::PeluciaCircuit;
 
 //==============================================================================
@@ -93,6 +95,32 @@ void couteiroCircuit (double)
     circuitAgainstSpice<CouteiroCircuit> ("couteiro", { { "guitar", { 1.0, G::guitar }, -74.0 }, { "hard", { 1.0, G::guitar }, -77.0 }, { "half", { 0.5, G::guitar }, -73.0 },
                                                         { "clean", { 1.0, G::volume6 }, -75.0 }, { "quiet", { 0.9, G::guitar }, -71.0 }, { "pedal", { 0.8, G::pedal }, -76.0 } });
 }
+
+//==============================================================================
+const Subject empurrao { "empurrao",
+                         { { "volume", 40.0f }, { "treble", 50.0f }, { "bass", 50.0f } },
+                         { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f } },
+                         { { 440.0, -72.0 }, { 1318.5, -68.0 }, { 2637.0, -54.0 } }, 12.0, 1, -43.0 };
+
+void empurraoChecks (double rate)
+{
+    checksFor (empurrao, rate);
+    const Listener ears { empurrao, rate };
+    const auto gain = [&] (float volume, float treble, float bass, double hz)
+    { return ears.level ({ { "volume", volume }, { "treble", treble }, { "bass", bass }, { "source", 3.0f } }, hz, -90.0) + 90.0; };
+
+    ears.between (gain (0.0f, 50.0f, 50.0f, 1000.0), 10.0, 20.0, "gain with Volume at 0");
+    ears.between (gain (100.0f, 50.0f, 50.0f, 1000.0), 38.0, 60.0, "gain with Volume at 10");
+    ears.between (gain (0.0f, 50.0f, 100.0f, 50.0) - gain (0.0f, 50.0f, 0.0f, 50.0), 20.0, 45.0, "travel of Bass at 50 Hz");
+    ears.between (gain (0.0f, 100.0f, 50.0f, 8000.0) - gain (0.0f, 0.0f, 50.0f, 8000.0), 30.0, 55.0, "travel of Treble at 8 kHz");
+}
+
+void empurraoCircuit (double)
+{
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<EmpurraoCircuit> ("empurrao", { { "clean", { 0.0, 0.5, 0.5, G::guitar }, -61.0 }, { "boost", { 0.65, 0.2, 0.5, G::guitar }, -62.0 }, { "fuzz", { 1.0, 0.7, 0.7, G::guitar }, -58.0 },
+                                                        { "full", { 1.0, 1.0, 1.0, G::guitar }, -56.0 }, { "cut", { 0.8, 0.0, 0.0, G::guitar }, -60.0 }, { "pedal", { 0.9, 0.4, 0.3, G::pedal }, -79.0 } });
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -103,6 +131,7 @@ std::vector<TestGroup> rigPedalTests()
              { "Demais", rates, demaisChecks }, { "Demais circuit", {}, demaisCircuit }, { "Demais cost", {}, [] (double) { cost (demais); } },
              { "Pelucia", rates, peluciaChecks }, { "Pelucia circuit", {}, peluciaCircuit }, { "Pelucia cost", {}, [] (double) { cost (pelucia); } },
              { "Couteiro", rates, couteiroChecks }, { "Couteiro circuit", {}, couteiroCircuit }, { "Couteiro cost", {}, [] (double) { cost (couteiro); } },
+             { "Empurrao", rates, empurraoChecks }, { "Empurrao circuit", {}, empurraoCircuit }, { "Empurrao cost", {}, [] (double) { cost (empurrao); } },
              // next
     };
 }

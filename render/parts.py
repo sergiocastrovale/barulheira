@@ -27,6 +27,32 @@ def glow(color, strength=0.85):
     return material("Glow", Base_Color=rgba([0.2 * c for c in color]), Roughness=0.15, Specular_IOR_Level=0.35, Emission_Color=rgba(color), Emission_Strength=strength)[0]
 
 
+def veneer(color, along=True):
+    """Polished dark wood with long grain, from left to right or upright."""
+    mat, tree, shader = material("Veneer", Roughness=0.34, Coat_Weight=0.35, Coat_Roughness=0.16, Specular_IOR_Level=0.4)
+    nodes, links = tree.nodes, tree.links
+    coords = nodes.new("ShaderNodeTexCoord")
+    layers = []
+    for scale, detail, stretch in ((0.9, 4.0, 0.05), (2.6, 9.0, 0.02)):
+        turned, noise = nodes.new("ShaderNodeMapping"), nodes.new("ShaderNodeTexNoise")
+        turned.inputs["Scale"].default_value = (stretch, 1.0, 1.0) if along else (1.0, stretch, 1.0)
+        noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = scale, detail
+        noise.inputs["Roughness"].default_value, noise.inputs["Distortion"].default_value = 0.62, 0.35
+        links.new(coords.outputs["Object"], turned.inputs[0])
+        links.new(turned.outputs[0], noise.inputs["Vector"])
+        layers.append(noise.outputs[0])
+    both = nodes.new("ShaderNodeMath")
+    both.operation = "MULTIPLY"
+    for layer, socket in zip(layers, both.inputs):
+        links.new(layer, socket)
+    ramp = nodes.new("ShaderNodeValToRGB")
+    for element, (place, k) in zip(ramp.color_ramp.elements, ((0.12, 0.30), (0.42, 1.45))):
+        element.position, element.color = place, rgba([min(1.0, c * k) for c in color])
+    links.new(both.outputs[0], ramp.inputs[0])
+    links.new(ramp.outputs[0], shader.inputs["Base Color"])
+    return mat
+
+
 def finish(p, m):
     """What a part is made of."""
     color, kind = p.get("color"), p.get("finish", "plain")
@@ -37,6 +63,8 @@ def finish(p, m):
         return mat
     if kind == "metal":
         return paint(color, p.get("roughness", 0.25), 1.0)
+    if kind == "veneer":
+        return veneer(color, p.get("along", True))
     if kind == "covering":                              # the same as the box
         return m["covering"]
     if kind == "mirror":

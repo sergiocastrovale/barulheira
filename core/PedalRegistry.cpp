@@ -41,6 +41,7 @@
 #include "Pelucia.h"
 #include "Quimera.h"
 #include "Couteiro.h"
+#include "Empurrao.h"
 #include "Remoinho.h"
 #include "Saudade.h"
 #include "Serra.h"
@@ -72,6 +73,7 @@ std::vector<PedalType> everyPedal()
              Faisca::type(),
              Quimera::type(),
              Couteiro::type(),
+             Empurrao::type(),
              Valvula::type(),
              Fado::type(),
              Brasa::type(),

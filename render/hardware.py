@@ -5,7 +5,7 @@ import math
 import parts as kit
 import scene
 from boxes import cast_metal, enamel, profiled
-from heads import around, block, disc, hexagon, tube
+from heads import around, block, disc, hexagon, loft, tube
 from scene import TOP
 
 
@@ -214,7 +214,22 @@ def make_upright(m, s, down):
     return root
 
 
-SWITCHES = {"upright": make_upright, "tile": make_tile, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+def make_half_moon(m, s, on):
+    """A half disc of chrome with a lever that swings from its left to its right, as on organs with a rotating speaker."""
+    root = scene.empty("Half moon", (s["x"], s["y"], TOP + s.get("z", 0.0)))
+    r = s["r"]
+    arc = lambda q, n=48: [(q * math.cos(math.pi * i / n), q * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    loft("Half disc", m["nickel"], [(arc(r), 0.0), (arc(r), 0.30), (arc(0.96 * r), 0.36)], parent=root)
+    loft("Slot", m["hole"], [([(x, y + 0.10 * r) for x, y in arc(0.80 * r)], 0.36), ([(x, y + 0.10 * r) for x, y in arc(0.79 * r)], 0.368)], parent=root)
+    lever = scene.empty("Lever", (0, 0.10 * r, 0.36))
+    lever.parent = root
+    block("Arm", m["nickel"], around(0, 0.44 * r, 0.20 * r, 0.88 * r), 0.0, 0.16, 0.05, 0.04, lever)
+    block("Grip", scene.material("Grip", Base_Color=scene.rgba((0.012, 0.012, 0.013)), Roughness=0.3)[0], around(0, 0.98 * r, 0.34 * r, 0.42 * r), 0.0, 0.42, 0.10, 0.08, lever)
+    lever.rotation_euler.z = math.radians(-42 if on else 42)
+    return root
+
+
+SWITCHES = {"half moon": make_half_moon, "upright": make_upright, "tile": make_tile, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing
