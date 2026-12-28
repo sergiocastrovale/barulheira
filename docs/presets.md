@@ -318,6 +318,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | [Marechal Major](amps/marechal_major.md) | [Campainha](pedals/campainha.md), [Lembra](pedals/lembra.md) |
 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | [Voz 30](amps/voz_30.md) | [Couteiro](pedals/couteiro.md) |
 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | [Marechal 1959](amps/marechal_1959.md) | [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Aperto](pedals/aperto.md) |
+| Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | [Fenda Luxo](amps/fenda_luxo.md) and [Feiticeiro 002](amps/feiticeiro_002.md) and [Marechal 1959](amps/marechal_1959.md) |  |
 
 ## Bass
 
