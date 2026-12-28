@@ -25,7 +25,7 @@ Flanger, chorus, doubling and short echo are settings from Korg's own manual [2]
 | To get | Delay | Feedback | Balance | Other | Factory preset |
 |---|---|---|---|---|---|
 | Dotted eighths at 126 BPM | 357 ms, or Sync on | 16% | 42% | High 8 kHz, Intensity 8% | Where the Roads Lose Their Name |
-| Echo behind a solo | 360 ms | 30% | 22% | | Hang On to Hope |
+| Echo behind a solo | 360 ms | 30% | 22% | | |
 | Flanger | 4 ms | 50%, INV | 50% | Low 125 Hz, Intensity 60%, Frequency 30% | |
 | Chorus | 25 ms | 10% | 40% | Intensity 30%, Frequency 28% | |
 | Doubling | 33 ms | 40%, INV | 40% | High 4 kHz, Intensity 30%, Frequency 20% | |
