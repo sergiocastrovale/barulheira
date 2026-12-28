@@ -1,4 +1,5 @@
 #include "RigView.h"
+#include "AmpNotes.h"
 #include "Buttons.h"
 #include "CabPictures.h"
 #include "ChainBar.h"
@@ -9,8 +10,10 @@ namespace barulheira
 namespace
 {
 constexpr int margin = 20, nameHeight = 40, controlsHeight = 104, listHeight = 34, dialWidth = 90, dialGap = 18;
-// The page of the amps: tabs, list, amp, and the row with Level and Pan, which keeps away from the chain below it.
-constexpr int tabsHeight = 40, ampListHeight = 30, aboveHeight = ampListHeight + 8, dialHeight = 78, belowHeight = dialHeight + 22;
+// The page of the amps: tabs, amp, and two panels below it: what the amp is, and Level and Pan. Below them is room for
+// the button that stands on the upper edge of the chain.
+constexpr int tabsHeight = 40, aboveHeight = 38, dialHeight = 78, panelHeight = 92, panelTop = 6, panelBottom = 30, belowHeight = panelTop + panelHeight + panelBottom;
+constexpr int aboutWidth = 540, dialsWidth = 230, panelGap = 12;
 constexpr double slideMs = 280.0;
 constexpr int cabWidth = 700, widestCab = 980;              // of the column of a single cabinet
 constexpr float ampWidth = 928.0f, ampHeight = 320.0f;       // of the box, at most
@@ -238,7 +241,7 @@ RigView::RigView (Plugin& p) : plugin (p)
         auto& slot = *(slots[(size_t) i] = std::make_unique<Slot> (plugin, AmpRig::slotID (i)));
         slot.tab.onClick = [this, i] { showSlot (i); };
         slot.list.setTitle (AmpRig::slotName (i));
-        slot.list.onClick = [this, i] { section == Section::amps ? showAmps (i) : showCabs (i); };
+        slot.list.onClick = [this, i] { showCabs (i); };
 
         slot.load.setTooltip ("Load an impulse response of your own, a recording of a cabinet");
         slot.load.setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -509,11 +512,11 @@ void RigView::arrange()
     const auto onAmps = section == Section::amps;
     const auto page = getLocalBounds().withTrimmedTop (tabsHeight);
     const auto ampRow = page.withTrimmedTop (aboveHeight).withTrimmedBottom (belowHeight);
-    const auto dials = page.withTop (ampRow.getBottom() + 2).withHeight (dialHeight).withSizeKeepingCentre (2 * dialWidth + dialGap, dialHeight);
+    const auto dials = getDialsPanel().withSizeKeepingCentre (2 * dialWidth + dialGap, dialHeight);
 
     // With the arrow and the space of the list and the tab, as they paint themselves
     static const auto tabWidth = widthForAll (ampTypes(), AmpRig::slotName (0) + ": ", 18.0f, 24);
-    static const auto ampListWidth = widthForAll (ampTypes(), {}, 17.0f, 42), cabListWidth = widthForAll (cabTypes(), {}, 17.0f, 42);
+    static const auto cabListWidth = widthForAll (cabTypes(), {}, 17.0f, 42);
 
     stage.setBounds (page);
     stage.setVisible (onAmps);
@@ -543,11 +546,9 @@ void RigView::arrange()
 
         // The list, with the button for files beside it on the page of the cabinets
         auto below = area.withTop (area.getBottom() - controlsHeight).reduced (10, 0);
-        slot.list.setButtonText (onAmps ? (loaded ? name : "Empty")
-                                        : (cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet"));
-        slot.list.setBounds (onAmps ? page.withHeight (aboveHeight).withSizeKeepingCentre (ampListWidth, ampListHeight)
-                                    : below.withSizeKeepingCentre (cabListWidth, listHeight).withY (below.getY() + 26));
-        slot.list.setVisible (isOnPage (i));
+        slot.list.setButtonText (cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet");
+        slot.list.setBounds (below.withSizeKeepingCentre (cabListWidth, listHeight).withY (below.getY() + 26));
+        slot.list.setVisible (! onAmps && isOnPage (i));
 
         if (loaded)
             slot.amp->setVisible (inFront);
@@ -637,12 +638,39 @@ void RigView::paintTabRow (juce::Graphics& g) const
     g.fillRect (0, tabsHeight - 1, getWidth(), 1);
 }
 
+juce::Rectangle<int> RigView::getAboutPanel() const
+{
+    return { (getWidth() - aboutWidth - panelGap - dialsWidth) / 2, getHeight() - panelBottom - panelHeight, aboutWidth, panelHeight };
+}
+
+juce::Rectangle<int> RigView::getDialsPanel() const
+{
+    return getAboutPanel().withX (getAboutPanel().getRight() + panelGap).withWidth (dialsWidth);
+}
+
 void RigView::paintAmpPage (juce::Graphics& g) const
 {
     paintTabRow (g);
 
     if (! isLoaded (shown))
-        paintNothing (g, pictureBounds (shown), "Empty. Click to choose an amp");
+        return paintNothing (g, pictureBounds (shown), "Empty. Click to choose an amp");
+
+    for (const auto panel : { getAboutPanel(), getDialsPanel() })
+    {
+        g.setColour (colour::raised);
+        g.fillRoundedRectangle (panel.toFloat(), 8.0f);
+        g.setColour (colour::line.brighter (0.15f));
+        g.drawRoundedRectangle (panel.toFloat().reduced (0.5f), 8.0f, 1.0f);
+    }
+
+    const auto note = noteOn (choiceOf (shown).amp);
+    auto words = getAboutPanel().reduced (16, 10);
+    g.setColour (colour::dim);
+    g.setFont (Look::label (16.0f));
+    g.drawFittedText (note.genres, words.removeFromBottom (22), juce::Justification::centredLeft, 1, 0.8f);
+    g.setColour (colour::text);
+    g.setFont (Look::label (19.0f));
+    g.drawFittedText (note.about, words, juce::Justification::centredLeft, 2, 0.9f);
 }
 
 void RigView::paintCabPage (juce::Graphics& g) const
@@ -766,7 +794,8 @@ void RigView::mouseDown (const juce::MouseEvent& e)
     }
 
     if (const auto slot = emptySlotAt (e.position); slot >= 0)
-        showAmps (slot);
+        if (onAdd)
+            onAdd();
 }
 
 /** The slot whose empty frame on the page of the amps is there, or -1. */
@@ -777,20 +806,6 @@ int RigView::emptySlotAt (juce::Point<float> position) const
             return i;
 
     return -1;
-}
-
-void RigView::showAmps (int slot)
-{
-    juce::PopupMenu menu;
-    menu.setLookAndFeel (&getLookAndFeel());
-    const auto current = choiceOf (slot).amp;
-    menu.addItem ("Empty", true, current.isEmpty(), [this, slot] { plugin.setAmp (slot, {}); });
-    menu.addSeparator();
-
-    for (const auto& type : ampTypes())
-        menu.addItem (type.name, true, type.id == current, [this, slot, id = type.id] { plugin.setAmp (slot, id); });
-
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (getList (slot)).withMinimumWidth (getList (slot).getWidth()).withDeletionCheck (*this));
 }
 
 void RigView::showCabs (int slot)

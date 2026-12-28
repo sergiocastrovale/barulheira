@@ -297,7 +297,7 @@ juce::Rectangle<float> ChainBar::iconBounds (int index) const
 juce::Rectangle<float> ChainBar::nameBounds (int index) const
 {
     const auto icon = iconBounds (index);
-    return juce::Rectangle<float> (icons[(size_t) index].nameWidth + 4.0f, 0.0f).withCentre ({ icon.getCentreX(), 0.0f }).withTop (icon.getBottom() + 2.0f).withBottom ((float) getHeight() - 5.0f);
+    return juce::Rectangle<float> (icons[(size_t) index].nameWidth + 4.0f, 0.0f).withCentre ({ icon.getCentreX(), 0.0f }).withTop (icon.getBottom() + 2.0f).withBottom ((float) getHeight() - 10.0f);
 }
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
@@ -329,7 +329,7 @@ juce::Rectangle<float> ChainBar::frameBounds() const
     }
 
     // The names are inside.
-    return all.isEmpty() ? juce::Rectangle<float>() : juce::Rectangle<float>::leftTopRightBottom (all.getStart(), top, all.getEnd(), (float) getHeight() - 3.0f);
+    return all.isEmpty() ? juce::Rectangle<float>() : juce::Rectangle<float>::leftTopRightBottom (all.getStart(), top, all.getEnd(), (float) getHeight() - 8.0f);
 }
 
 ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
@@ -368,7 +368,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
         const auto font = nameFont (scale);
         g.setFont (font);
         const auto lines = icon.isAmp() ? linesOf (icon.name, font) : juce::StringArray (icon.name);
-        const auto below = juce::Rectangle<float> (icon.nameWidth + 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (area.getBottom() + 2.0f).withBottom ((float) getHeight() - 5.0f);
+        const auto below = juce::Rectangle<float> (icon.nameWidth + 4.0f, 0.0f).withCentre ({ area.getCentreX(), 0.0f }).withTop (area.getBottom() + 2.0f).withBottom ((float) getHeight() - 10.0f);
         auto text = below.withSizeKeepingCentre (below.getWidth(), 15.0f * (float) lines.size());
         for (const auto& line : lines)
             g.drawText (line, text.removeFromTop (15.0f), juce::Justification::centred, false);

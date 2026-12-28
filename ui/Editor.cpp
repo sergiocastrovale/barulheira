@@ -44,6 +44,7 @@ Editor::Editor (Plugin& p, std::optional<juce::Point<int>> room)
 
     sections.onChange = [this] (Section wanted) { setSection (wanted); };
     viewSwitch.onChange = [this] (bool wanted) { setLive (wanted); };
+    rig.onAdd = [this] { setAddOpen (true); };
     chain.onShow = [this] (const juce::String& id) { show (id); };
     addButton.onClick = [this] { setAddOpen (true); };
     add.onClose = [this] { setAddOpen (false); };
@@ -380,7 +381,9 @@ void Editor::showPages()
 
 void Editor::showAddButton()
 {
-    addButton.setButtonText (section == Section::pedals ? "Add a pedal" : "Add an amp");
+    const auto changes = section == Section::amps && plugin.getAmps().get()[(size_t) rig.getShownSlot()].amp.isNotEmpty();
+    addButton.setChanges (changes);
+    addButton.setButtonText (section == Section::pedals ? "Add pedal" : changes ? "Change amp" : "Add amp");
     addButton.setVisible (section != Section::studio && ! live.isVisible() && ! tuner.isVisible() && ! add.isVisible());
 }
 
@@ -433,6 +436,7 @@ void Editor::refresh()
     bottom.refresh (tuner.isVisible());
     board.refresh();
     rig.refresh();
+    showAddButton();
     chain.refresh();
     add.refresh();
     tuner.refresh();
