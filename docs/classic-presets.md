@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 37 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 38 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 37 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 38 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -75,6 +75,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 54 | Hoodoo Kid | Stewie Ray Vance, Hold Back the Rain, 1984 | Press, Engineer | Built |
 | 55 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | Press | Built |
 | 56 | La Granja | Billy Ribbons, Dos Compadres, 1973 | Artist | Built |
+| 57 | Plush | Billy Ribbons, Flamenco!, 1975 | Artist | Built |
 
 ## Built
 
@@ -410,6 +411,15 @@ Billy Ribbons, Dos Compadres, 1973. Proof: Artist.
 - **In the preset:** [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 Greenback](cabs/g12m_4x12.md). No pedals.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The player names Greenbacks for these amps in general, not for this song. The start was played between two pickups.
+
+### 57. Plush
+
+Billy Ribbons, Flamenco!, 1975. Proof: Artist.
+
+- **On the record:** Les Paul → the same Super Lead, slide in open G. A Cooper Time Cube for the doubled sound.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md), turned up further than in La Granja, [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the Time Cube.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The Time Cube sent the sound through a long tube of rubber, which made it duller. Our doubler leaves the copy as clear as the original.
 
 
 ## Gear we miss
