@@ -7,7 +7,7 @@
 | [cabs](cabs/README.md) | One file per cabinet, and how they are calculated. The real cabinets we want to follow | 18 cabinets built |
 | [studio.md](studio.md) | Recording, playing along, drums, speed trainer and tempo | Built |
 | [live.md](live.md) | Scenes, foot switches by MIDI and the live view | Built |
-| [presets.md](presets.md) | Every factory preset, and how to write one | 289 presets in 10 folders |
+| [presets.md](presets.md) | Every factory preset, and how to write one | 290 presets in 10 folders |
 | [classic-presets.md](classic-presets.md) | The rigs of 33 famous records that the folder "Classic" copies, and the gear we still miss | In progress |
 | [dev.md](dev.md) | How to build and test, how the code is organised, how to add a pedal, preset, groove, amp or cabinet | |
 | [scripts.md](scripts.md) | What every script does and how to call it | |

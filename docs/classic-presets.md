@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**21 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**22 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -43,7 +43,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 44 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | Engineer | Built |
 | 45 | Dark Hound | Jamie Paige, Tin Airship IV, 1971 | Engineer | Can be built now |
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Built |
-| 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer, Press | Can be built now |
+| 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer, Press | Built |
 | 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Built |
 | 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer, Press | Can be built now |
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
@@ -223,6 +223,15 @@ Slice, Hunger for Demolition, 1987. Proof: Engineer, Press.
 - **Settings:** Presence 8, Bass 5, Middle 8.5, Treble 7, Volume 10 and the 318 ms are published, and set so. Gain is ours, because the real amp is not known to have that knob. Master is fully open, as if there were none.
 - **What differs:** The amp of the record was modified by another man, with values nobody published. It also has one more tube than a Super Lead. The delay was a Roland SRV-2000.
 
+### 47. Heavens Chimes
+
+Agnus Old, Return in Grey, 1980. Proof: Engineer, Press.
+
+- **On the record:** SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M.
+- **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) alone, with [4x12 Greenback](cabs/g12m_4x12.md) and two condenser microphones, one near the centre and one further out. No pedals.
+- **Settings:** The amp as published for this song: Presence 0, Bass 5, Middle 6, Treble 5, Master 5, Preamp 6. Two condenser microphones: the engineer. Their places are ours.
+- **What differs:** The two microphones stood in front of different speakers of the cabinet, ours stand in front of one. The amp was some years older than ours. The wireless system of the solos is missing: it pushed the amp and pressed the level together. Turn Input up for them.
+
 ### 48. Where the Roads Lose Their Name
 
 The Ledge, The Jericho Tree, 1987. Proof: Artist.
@@ -255,7 +264,6 @@ What was on the record. Microphones only where somebody names them.
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Laney Supergroup LA100BL; Dallas Rangemaster. Not part of ours, or different: the modification of the Rangemaster is not known. |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H. |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Nothing. Not part of ours, or different: Supro and Leslie are on other songs. |
-| 47 | Heavens Chimes | SG → Schaffer-Vega wireless → Marshall 50 W and 100 W, not at full volume → 4x12 G12M. | Two on different speakers: Neumann U67 and U67, or U67 and U87 | Nothing. Not part of ours, or different: Schaffer-Vega wireless, only on solos. |
 | 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL. Not part of ours, or different: Dumble Dumbleland Special with 4x12 Electro-Voice, and the Roland Dimension D of the mix. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
 | 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+. Not part of ours, or different: Mu-Tron Bi-Phase, whose drawing is incomplete. |

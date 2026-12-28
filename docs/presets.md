@@ -296,6 +296,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Ciclone](pedals/ciclone.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |
 | Out Along the Lighthouse | Jimmy Hendry, Electric Fairyland, 1968 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Careta](pedals/careta.md), [Aperto](pedals/aperto.md), [Neblina](pedals/neblina.md) |
 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | [Marechal Três-em-Um](amps/marechal_tres.md) | [Beira](pedals/beira.md) |
+| Heavens Chimes | Agnus Old, Return in Grey, 1980 | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Beira](pedals/beira.md) |
 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | [Banco Quádruplo](amps/banco_quadruplo.md) | [Brasa](pedals/brasa.md), [Conjunto](pedals/conjunto.md) |
 

@@ -18,6 +18,7 @@ One channel, from clean with the volume of the guitar turned down to the hard ro
 | To get | Pre-Amp | Master | Bass / Middle / Treble | Presence | Factory preset |
 |---|---|---|---|---|---|
 | Crunch | 45 % | 45 % | 50 / 65 / 60 % | 40 % | Thunder Crunch |
+| Hard rock of 1980, no treble from the power amp | 60 % | 50 % | 50 / 60 / 50 % | 0 % | Heavens Chimes |
 | Tight lead, with Crista in front at low gain and high level | 65 % | 40 % | 40 / 60 / 60 % | 40 % | Crest Into Thunder |
 | Wide rhythm, one amp per side | 60 and 70 % | 40 % | 50 / 60 and 45 / 60 % | 40 % | Two Storms |
 | Clean | 20 % | 50 % | 50 / 50 / 60 % | 50 % | |
