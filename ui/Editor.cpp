@@ -173,7 +173,6 @@ juce::PopupMenu Editor::createSizeMenu()
 {
     juce::PopupMenu menu;
     menu.setLookAndFeel (&sizeLook);
-    menu.addSectionHeader ("Window size");
     const auto room = findRoom();
 
     for (size_t i = 0; i < scales.size(); ++i)
