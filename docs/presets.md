@@ -321,6 +321,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | [Fenda Luxo](amps/fenda_luxo.md) and [Feiticeiro 002](amps/feiticeiro_002.md) and [Marechal 1959](amps/marechal_1959.md) |  |
 | Levity | Johnny Meier, Perpetuum, 2006 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md) |  |
 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md) |  |
+| Final Tram Home | Johnny Meier, Tear Pop, 2021 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Orlando JC-120](amps/orlando_jc_120.md) and [Fenda Luxo](amps/fenda_luxo.md) | [Conjunto](pedals/conjunto.md) |
 
 ## Bass
 

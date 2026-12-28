@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 44 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 45 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 44 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 45 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -32,7 +32,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal 800-4140](amps/marechal_800_4140.md) | 6 | EL34 instead of KT77, and the output transformer is that of a replacement |
 | [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
-| [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
+| [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
 | [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
 
@@ -84,6 +84,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
 | 71 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
+| 72 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | Artist | Built |
 
 ## Built
 
@@ -482,6 +483,15 @@ Johnny Meier, Perpetuum, 2006. Proof: Engineer.
 - **In the preset:** The two amps of Levity, [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md), both louder and with more bass.
 - **Settings:** The two microphones are what the engineer names. All knobs are ours.
 - **What differs:** We have no loudspeaker as a microphone. Deep and Bass of the Feiticeiro and a microphone further out stand in for it. As in Levity a Fender stands in for the Two-Rock.
+
+### 72. Final Tram Home
+
+Johnny Meier, Tear Pop, 2021. Proof: Artist.
+
+- **On the record:** PRS Silver Sky → chorus → three amps as one: one for the lows, one for the middle, one for the highs. A Dumble, an old Fender combo and a direct signal.
+- **In the preset:** [Conjunto](pedals/conjunto.md) on chorus, then [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md), [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md) and a condenser microphone in place of the direct signal.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The chorus pedal and the models of the amps are not named. We have no direct way past the amps. A clean transistor amp comes closest, but it adds its loudspeakers.
 
 
 ## Gear we miss
