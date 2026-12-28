@@ -636,6 +636,8 @@ void RigView::paint (juce::Graphics& g)
 
 void RigView::paintAmpPage (juce::Graphics& g) const
 {
+    g.setColour (colour::floor);            // as the row above it
+    g.fillRect (0, 0, getWidth(), tabsHeight - 1);
     g.setColour (colour::line);
     g.fillRect (0, tabsHeight - 1, getWidth(), 1);
 

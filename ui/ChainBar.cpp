@@ -13,7 +13,7 @@ constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
 constexpr float buttonSize = 18.0f;                     // the eye and the x
 constexpr float endSpace = 22.0f;                       // from the end of the cable to the first icon, at least
-constexpr float normalGap = 32.0f, nameGap = 8.0f;      // between icons, and between their names
+constexpr float normalGap = 16.0f, nameGap = 7.0f;      // between icons, and between their names
 constexpr float smallestScale = 0.7f;
 constexpr float cellPadding = 7.0f;                     // beside the name of an amp
 
@@ -200,8 +200,6 @@ void ChainBar::fit()
     {
         const auto font = nameFont (scale);
         const auto widthOf = [&font] (const juce::String& text) { return juce::GlyphArrangement::getStringWidth (font, text); };
-        std::array<float, 2> beyond {};         // how far the two widest names reach out on each side of their icons
-
         for (auto& icon : icons)
         {
             if (icon.isAmp())
@@ -217,15 +215,9 @@ void ChainBar::fit()
             const auto box = icon.layout.body();
             icon.nameWidth = widthOf (icon.name);
             icon.width = scale * iconHeight * box.getWidth() / box.getHeight();
-
-            if (const auto more = 0.5f * (icon.nameWidth - icon.width); more > beyond[0])
-                beyond = { more, beyond[0] };
-            else
-                beyond[1] = juce::jmax (beyond[1], more);
         }
 
-        // The same space everywhere, and enough for any two names beside each other.
-        gap = juce::jmax (normalGap * scale, beyond[0] + beyond[1] + nameGap);
+        gap = normalGap * scale;
         place();
 
         if (length() <= room() || scale <= smallestScale)
@@ -233,6 +225,16 @@ void ChainBar::fit()
     }
 
     scrollTo (scroll);
+}
+
+float ChainBar::gapBetween (const Icon& a, const Icon& b) const
+{
+    if (a.place == b.place)
+        return 0.0f;
+
+    // How far a name reaches out on each side of its icon
+    const auto beyond = [] (const Icon& icon) { return juce::jmax (0.0f, 0.5f * (icon.nameWidth - icon.width)); };
+    return juce::jmax (gap, beyond (a) + beyond (b) + nameGap);
 }
 
 void ChainBar::place()
@@ -449,11 +451,8 @@ void ChainBar::paint (juce::Graphics& g)
     const auto count = (int) icons.size();
     const auto y = middle();
 
-    // The cable, from input to output.
     const auto start = firstCable, end = (float) getWidth() - firstCable;
-    g.setColour (colour::line.brighter (0.15f));
-    g.fillRect (start, y - 1.0f, end - start, 2.0f);
-    g.setColour (colour::dim);
+    g.setColour (colour::dim.darker (0.45f));        // of the arrows
     g.setFont (Look::label (15.0f));
 
     for (const auto direction : { -1, 1 })
@@ -463,6 +462,8 @@ void ChainBar::paint (juce::Graphics& g)
         if (arrowBounds (direction).isEmpty())
         {
             const auto label = juce::Rectangle<float> (40.0f, 20.0f).withCentre ({ direction < 0 ? start - 28.0f : end + 28.0f, y });
+            const juce::Graphics::ScopedSaveState state (g);
+            g.setColour (colour::dim.darker (1.1f));
             g.drawText (direction < 0 ? "IN" : "OUT", label, direction < 0 ? juce::Justification::centredRight : juce::Justification::centredLeft);
             continue;
         }
@@ -476,6 +477,8 @@ void ChainBar::paint (juce::Graphics& g)
 
     if (overflow() > 0.0f)
         g.reduceClipRegion (juce::Rectangle<float> (start, 0.0f, end - start, (float) getHeight()).toNearestInt());
+
+    paintCables (g);
 
     // What is held is painted last, above the others.
     const auto paintFrame = [&] (bool held)
@@ -502,6 +505,56 @@ void ChainBar::paint (juce::Graphics& g)
 
     if (moving.isEmpty() && hovered.index >= 0 && hovered.index < count && hovered.spot != Spot::frame)
         paintButtons (g, hovered.index);
+}
+
+void ChainBar::paintCables (juce::Graphics& g) const
+{
+    // The amps are one. What is held takes its cables along.
+    std::vector<juce::Range<float>> blocks;
+    for (int i = 0; i < (int) icons.size(); ++i)
+    {
+        const auto& icon = icons[(size_t) i];
+        const auto box = boxOf (i) + (moving.isNotEmpty() && icon.place == moving ? shift : 0.0f);
+        if (i > 0 && icon.place == icons[(size_t) i - 1].place)
+            blocks.back() = blocks.back().getUnionWith (box);
+        else
+            blocks.push_back (box);
+    }
+
+    const auto y = middle(), start = firstCable, end = (float) getWidth() - firstCable;
+    const auto line = [&g, y] (float from, float to) { g.fillRect (from, y - 1.0f, juce::jmax (0.0f, to - from), 2.0f); };
+    g.setColour (colour::line.withMultipliedAlpha (0.55f));
+    if (blocks.empty())
+        return line (start, end);
+
+    line (start, blocks.front().getStart());
+    line (blocks.back().getEnd(), end);
+
+    for (size_t i = 1; i < blocks.size(); ++i)
+    {
+        const auto from = blocks[i - 1].getEnd(), to = blocks[i].getStart();
+        constexpr auto plug = 4.0f;
+        if (to - from < 2.0f * plug)            // one is held over the other
+            continue;
+
+        // It hangs down a little.
+        juce::Path cable;
+        cable.startNewSubPath (from + plug, y);
+        const auto depth = juce::jmin (16.0f, 0.6f * (to - from));
+        cable.cubicTo (from + plug + 3.0f, y + depth, to - plug - 3.0f, y + depth, to - plug, y);
+        const auto stroke = [&] (juce::Colour paint, float thickness)
+        {
+            g.setColour (paint);
+            g.strokePath (cable, juce::PathStrokeType (thickness, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
+        };
+        stroke (juce::Colours::black.withAlpha (0.7f), 5.0f);
+        stroke (juce::Colour (0xff5b5e66), 3.0f);
+        stroke (juce::Colour (0xff868992), 0.9f);
+
+        g.setColour (juce::Colour (0xffa9acb3));
+        for (const auto x : { from, to - plug })
+            g.fillRoundedRectangle (x, y - 3.0f, plug, 6.0f, 1.0f);
+    }
 }
 
 void ChainBar::paintButtons (juce::Graphics& g, int index) const

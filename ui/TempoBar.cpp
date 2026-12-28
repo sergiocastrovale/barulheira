@@ -6,7 +6,7 @@ namespace barulheira
 namespace
 {
 // Shares of the height
-constexpr float numberShare = 2.9f, tapShare = 1.65f, metronomeShare = 1.3f, gapShare = 0.24f;
+constexpr float numberShare = 2.5f, tapShare = 1.3f, metronomeShare = 1.15f, gapShare = 0.24f;
 
 int part (float share, int height)      { return juce::roundToInt (share * (float) height); }
 }
@@ -148,18 +148,24 @@ void TempoBar::resized()
     const auto height = getHeight();
     auto row = getLocalBounds();
     number.setFont (Look::label (0.62f * (float) height));
+    number.setBorderSize ({ 0, part (0.16f, height), 0, 0 });
+    if (metronome.isVisible())
+        metronome.setBounds (row.removeFromLeft (part (metronomeShare, height)));
     number.setBounds (row.removeFromLeft (part (numberShare, height)));
-    tap.setBounds (row.removeFromLeft (part (tapShare, height)));
     row.removeFromLeft (part (gapShare, height));
-    metronome.setBounds (row.removeFromLeft (part (metronomeShare, height)));
+    tap.setBounds (row.removeFromLeft (part (tapShare, height)));
 }
 
 void TempoBar::paint (juce::Graphics& g)
 {
     if (metronome.isVisible())
     {
+        // One frame around both
+        const auto frame = metronome.getBounds().getUnion (number.getBounds()).toFloat();
+        g.setColour (colour::floor);
+        g.fillRoundedRectangle (frame, 6.0f);
         g.setColour (colour::line);
-        g.drawRoundedRectangle (metronome.getBounds().toFloat().reduced (0.5f), 6.0f, 1.0f);
+        g.drawRoundedRectangle (frame.reduced (0.5f), 6.0f, 1.0f);
     }
 }
 }

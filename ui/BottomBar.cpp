@@ -12,6 +12,8 @@ BottomBar::BottomBar (Plugin& p)
     for (auto* button : { &tuner, &mono, &stereo, &sideA, &sideB, &undo, &redo })
         addAndMakeVisible (button);
     addAndMakeVisible (tempo);
+    undo.setBare (true);
+    redo.setBare (true);
 
     setTarget (tuner, "tuner");
     setTarget (mono, "parameter:mono");
@@ -71,18 +73,19 @@ void BottomBar::refreshHistory()
 
 void BottomBar::resized()
 {
-    auto row = getLocalBounds().reduced (20, (getHeight() - 34) / 2);
-    tuner.setBounds (row.removeFromLeft (44));
-    row.removeFromLeft (12);
-    mono.setBounds (row.removeFromLeft (44));
-    stereo.setBounds (row.removeFromLeft (44));
-    row.removeFromLeft (12);
-    sideA.setBounds (row.removeFromLeft (44));
-    sideB.setBounds (row.removeFromLeft (44));
+    constexpr auto width = 34, height = 26, space = 10;
+    auto row = getLocalBounds().reduced (20, (getHeight() - height) / 2);
+    tuner.setBounds (row.removeFromLeft (width));
+    row.removeFromLeft (space);
+    mono.setBounds (row.removeFromLeft (width));
+    stereo.setBounds (row.removeFromLeft (width));
+    row.removeFromLeft (space);
+    sideA.setBounds (row.removeFromLeft (width));
+    sideB.setBounds (row.removeFromLeft (width));
     tempo.setBounds (row.removeFromRight (TempoBar::widthFor (row.getHeight(), plugin.isApp())));
-    row.removeFromRight (18);
-    redo.setBounds (row.removeFromRight (44));
-    undo.setBounds (row.removeFromRight (44));
+    row.removeFromRight (space);
+    redo.setBounds (row.removeFromRight (height));
+    undo.setBounds (row.removeFromRight (height));
 }
 
 void BottomBar::paint (juce::Graphics& g)
@@ -92,7 +95,7 @@ void BottomBar::paint (juce::Graphics& g)
     g.fillRect (0, 0, getWidth(), 1);
 
     // One frame around both shows that they belong together.
-    for (const auto& [left, right] : { std::pair (&mono, &stereo), { &sideA, &sideB }, { &undo, &redo } })
+    for (const auto& [left, right] : { std::pair (&mono, &stereo), { &sideA, &sideB } })
     {
         const auto group = left->getBounds().getUnion (right->getBounds()).toFloat();
         g.setColour (colour::floor);
@@ -104,7 +107,7 @@ void BottomBar::paint (juce::Graphics& g)
     g.drawRoundedRectangle (tuner.getBounds().toFloat().reduced (0.5f), 6.0f, 1.0f);
 
     g.setColour (colour::dim.withAlpha (0.8f));
-    g.setFont (Look::brand (18.0f));
+    g.setFont (Look::brand (15.0f));
     g.drawText ("barulheira", getLocalBounds(), juce::Justification::centred);
 }
 }

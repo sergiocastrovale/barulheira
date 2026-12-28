@@ -85,8 +85,9 @@ A click on a name plays the most complete file, a click on `dry`, `chain` or `mi
 
 ## Tempo
 
-At the right end of the bottom row: the tempo, `TAP` and the metronome.
+At the right end of the bottom row: the metronome with the tempo beside it, and `TAP`.
 
+- Click the metronome to switch it on or off.
 - Click the number to type a tempo from 30 to 300, or drag it up and down. With Shift it moves in tenths.
 - Click `TAP` in time with the music. The tempo is the average of the last four gaps. After a pause of 2 seconds it starts again.
 - A right-click on the metronome chooses the beats in a bar and how loud it is. The first beat is higher.

@@ -147,6 +147,12 @@ void IconButton::setAlert (bool wanted)
         repaint();
 }
 
+void IconButton::setBare (bool wanted)
+{
+    if (std::exchange (bare, wanted) != wanted)
+        repaint();
+}
+
 void IconButton::mouseDown (const juce::MouseEvent& e)
 {
     if (onMenu != nullptr && e.mods.isPopupMenu())
@@ -159,14 +165,14 @@ void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
     const auto area = getLocalBounds().toFloat();
 
-    if (getToggleState() || highlighted || down)
+    if (! bare && (getToggleState() || highlighted || down))
     {
         g.setColour (colour::raised.brighter (down ? 0.15f : 0.0f));
         g.fillRoundedRectangle (area.reduced (2.0f), 5.0f);
     }
 
     g.setColour ((alert ? colour::bad : getToggleState() ? colour::accent : highlighted ? colour::text : colour::dim).withMultipliedAlpha (isEnabled() ? 1.0f : 0.35f));
-    const auto size = juce::jmin (area.getWidth(), area.getHeight()) - 12.0f;
+    const auto side = juce::jmin (area.getWidth(), area.getHeight()), size = side - (side < 30.0f ? 10.0f : 12.0f);
     drawIcon (g, icon == Icon::star && getToggleState() ? Icon::fullStar : icon, area.withSizeKeepingCentre (size, size));
 }
 

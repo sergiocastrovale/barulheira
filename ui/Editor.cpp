@@ -226,6 +226,10 @@ bool Editor::keyPressed (const juce::KeyPress& key)
         return true;
     }
 
+    // Also when something else was clicked in between
+    if (add.isVisible() && ! isUndo && ! isRedo && add.keyPressed (key))
+        return true;
+
     if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo && ! isPlay && ! isScene))
         return false;
 

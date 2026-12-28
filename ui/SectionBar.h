@@ -26,6 +26,7 @@ public:
     void resized() override;
 
 private:
+    bool hasLine = true;                                        // not above the tabs of the amps, which belong to this row
     std::vector<std::unique_ptr<IconButton>> buttons;           // in the order of Section
 };
 }

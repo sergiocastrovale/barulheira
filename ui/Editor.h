@@ -24,7 +24,7 @@ class Editor final : public juce::AudioProcessorEditor,
 {
 public:
     static constexpr int baseWidth = 1180, baseHeight = 812,
-                         stripHeight = 100, sectionsHeight = 60, chainHeight = 102, bottomHeight = 44;
+                         stripHeight = 100, sectionsHeight = 46, chainHeight = 116, bottomHeight = 36;
     static constexpr float minScale = 0.5f, maxScale = 1.5f;
     static constexpr int largestWidth = 3440, largestHeight = 1440;
 

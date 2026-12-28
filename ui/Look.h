@@ -28,7 +28,11 @@ public:
     juce::Label* createSliderTextBox (juce::Slider&) override;
     juce::Font getSliderPopupFont (juce::Slider&) override      { return label (17.0f); }
     juce::Font getPopupMenuFont() override                      { return label (17.0f); }
-    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 50 ? 30.0f : height > 34 ? 21.0f : 15.0f); }
+    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 50 ? 30.0f : height > 34 ? 21.0f : height > 26 ? 15.0f : 13.5f); }
+    /** For a text field that looks like the buttons beside it: round corners, and grey instead of orange while typing. */
+    static void makeRound (juce::TextEditor&);
+    void fillTextEditorBackground (juce::Graphics&, int width, int height, juce::TextEditor&) override;
+    void drawTextEditorOutline (juce::Graphics&, int width, int height, juce::TextEditor&) override;
     void drawPopupMenuSectionHeader (juce::Graphics&, const juce::Rectangle<int>&, const juce::String&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool highlighted, bool down) override;
     juce::Rectangle<int> getTooltipBounds (const juce::String&, juce::Point<int> position, juce::Rectangle<int> parentArea) override;

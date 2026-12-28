@@ -5,7 +5,7 @@
 
 namespace barulheira
 {
-/** The tempo. The app also has a button to tap it, and a metronome.
+/** The tempo. In the app it shares a frame with the button of the metronome, and there is one to tap it.
     In a DAW the tempo is that of the song and cannot be changed here. */
 class TempoBar final : public juce::Component
 {

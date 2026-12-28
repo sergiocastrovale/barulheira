@@ -167,6 +167,7 @@ set(sources
     ui/Controls.cpp
     ui/DrumView.cpp
     ui/Editor.cpp
+    ui/GearTypes.cpp
     ui/Icons.cpp
     ui/IrFolder.cpp
     ui/LiveView.cpp

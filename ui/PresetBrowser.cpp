@@ -1,18 +1,9 @@
 #include "PresetBrowser.h"
 #include "Icons.h"
+#include "Search.h"
 
 namespace barulheira
 {
-namespace
-{
-/** For searching: small letters without accents. */
-juce::String plain (const juce::String& text)
-{
-    static const auto from = juce::String::fromUTF8 ("áàâãäéèêëíìîïóòôõöúùûüçñ"), to = juce::String ("aaaaaeeeeiiiiooooouuuucn");
-    return text.toLowerCase().replaceCharacters (from, to);
-}
-}
-
 //==============================================================================
 PresetBrowser::PresetBrowser (Plugin& plugin) : presets (plugin.presets)
 {
@@ -111,7 +102,6 @@ void PresetBrowser::update()
 void PresetBrowser::filter()
 {
     using Kind = Group::Kind;
-    const auto words = juce::StringArray::fromTokens (plain (search.getText()), " ", {});
     shown.clear();
 
     for (const auto& entry : entries)
@@ -120,9 +110,7 @@ void PresetBrowser::filter()
 
         if (! search.isEmpty())
         {
-            const auto text = plain (entry.path() + " " + entry.genre + " " + entry.amps);
-            for (const auto& word : words)
-                fits = fits && text.contains (word);
+            fits = containsWords (entry.path() + " " + entry.genre + " " + entry.amps, search.getText());
         }
         else if (group.kind == Kind::favourites)
         {

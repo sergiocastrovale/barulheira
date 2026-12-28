@@ -14,7 +14,7 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
     A click on an icon switches it, and dragging moves it. The icon under the mouse also has
     an x, which removes it, and an eye, which goes to the real thing. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
-    The space between two icons is the same everywhere, however narrow or wide they are.
+    Icons stand close together, and only as far apart as their names need.
     With more icons than fit, they get smaller, and then the row scrolls: with the mouse wheel, the arrows at its ends, or an icon held at the edge.
 */
 class ChainBar final : public juce::Component,
@@ -44,7 +44,7 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
-    /** Between one icon, or the frame of the amps, and the next. */
+    /** The least space between one icon, or the frame of the amps, and the next. */
     float getGap() const                                        { return gap; }
     /** How much of the row is out of sight. */
     float overflow() const;
@@ -84,14 +84,16 @@ private:
 
     void paintIcon (juce::Graphics&, const Icon&, juce::Rectangle<float>, bool hovered) const;
     void paintAmp (juce::Graphics&, const Icon&, juce::Rectangle<float>, juce::Colour paint) const;
+    /** The line from IN and to OUT, and a patch cable from each to the next. */
+    void paintCables (juce::Graphics&) const;
     void paintButtons (juce::Graphics&, int index) const;
     /** Finds the size of the icons, and the space between them. */
     void fit();
     float length() const                { return boxes.empty() ? 0.0f : boxes.back().getEnd(); }
     /** Puts the icons side by side in their order. */
     void place();
-    /** No space between the amps, which have their frame. */
-    float gapBetween (const Icon& a, const Icon& b) const       { return a.place == b.place ? 0.0f : gap; }
+    /** No space between the amps, which have their frame. Others are wider apart only where their names need it. */
+    float gapBetween (const Icon& a, const Icon& b) const;
     /** What there is for the icons. */
     float room() const;
     /** Where the row starts now, which can be out of sight. */

@@ -1,5 +1,6 @@
 // The window: everything in its place at every size, and the mouse does what it should.
 
+#include "Search.h"
 #include "Look.h"
 #include "NuvensLayout.h"
 #include "AppTesting.h"
@@ -382,7 +383,7 @@ void chainWithEverything()
     check (juce::approximatelyEqual (editor.chain.iconBounds (0).getX(), before), "and back at the start");
 }
 
-/** The same space between all of them, however wide they are. The amps count as one, with their frame. */
+/** Close together, however wide they are. The amps count as one, with their frame. */
 void chainSpacing()
 {
     barulheira::Plugin plugin (noPresets());
@@ -418,8 +419,8 @@ void chainSpacing()
             }
 
             for (size_t i = 1; i < boxes.size(); ++i)
-                checkNear (boxes[i].getX() - boxes[i - 1].getRight(), chain.getGap(), 0.01, "space " + juce::String ((int) i) + where);
-            check (chain.getGap() > 20.0f && chain.getGap() < 42.0f, "which is small: " + juce::String (chain.getGap()) + where);
+                check (boxes[i].getX() - boxes[i - 1].getRight() > chain.getGap() - 0.01f && boxes[i].getX() - boxes[i - 1].getRight() < 45.0f, "space " + juce::String ((int) i) + where);
+            check (chain.getGap() > 8.0f && chain.getGap() < 19.0f, "which is small: " + juce::String (chain.getGap()) + where);
             if (width == Editor::largestWidth && juce::String (name) != "all")      // that many have to scroll
                 check (chain.overflow() <= 0.0f, "a large window has room for them" + where);
         }
@@ -1656,6 +1657,147 @@ void collect (const juce::PopupMenu& menu, const juce::String& path, std::map<ju
 
 const auto choicesOf = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
 
+/** Search, filter, sorting and the keys of the same panel. */
+void addPanelSearch (double)
+{
+    using barulheira::Section;
+    using Panel = barulheira::AddPanel;
+    using Key = juce::KeyPress;
+    barulheira::Plugin plugin (noPresets());
+    setPedals (plugin, { "aperto" });
+    plugin.setAmps ({});
+    Editor editor (plugin);
+    editor.setVisible (true);
+    auto& panel = editor.add;
+    const auto settle = [&] { runTimers (30); plugin.dispatchPendingMessages(); editor.refresh(); };
+    const auto shown = [] (Panel::Grid& grid)
+    {
+        juce::StringArray ids;
+        for (const auto& item : grid.items)
+            if (item->isVisible())
+                ids.add (item->id);
+        return ids;
+    };
+    const auto pedals = [&] { return shown (panel.getPedals()); };
+    const auto press = [&] (int code) { const auto used = panel.keyPressed (Key (code)); settle(); return used; };
+    const auto choose = [] (barulheira::Dropdown& menu, const juce::String& text) { choicesOf (menu.createMenu())[text].action(); };
+    const auto pointed = [&panel] { auto* item = panel.getPointedAt(); return item != nullptr ? item->id : juce::String(); };
+    const auto isSorted = [] (Panel::Grid& grid, const auto& valueOf)
+    {
+        for (size_t i = 1; i < (size_t) grid.shown; ++i)
+            if (valueOf (*grid.items[i]) < valueOf (*grid.items[i - 1]))
+                return false;
+        return true;
+    };
+
+    // Every one has its types and its load.
+    const auto checkTypes = [] (const auto& all, const juce::StringArray& names)
+    {
+        juce::StringArray used;
+        for (const auto& type : all)
+        {
+            const auto* found = barulheira::findGearType (type.id);
+            check (found != nullptr && ! found->types.isEmpty() && found->load > 0.0f, type.id + " is in the table of ui/GearTypes.cpp");
+            if (found != nullptr)
+                for (const auto& name : found->types)
+                    check (names.contains (name), type.id + " has a type that exists: " + name), used.addIfNotAlreadyThere (name);
+        }
+        check (used.size() == names.size(), "no type is empty");
+    };
+    checkTypes (barulheira::pedalTypes(), barulheira::pedalTypeNames());
+    checkTypes (barulheira::ampTypes(), barulheira::ampTypeNames());
+
+    // Pedals
+    editor.setAddOpen (true);
+    const auto count = (int) barulheira::pedalTypes().size();
+    check (choicesOf (panel.getFilter().createMenu())["All pedals"].isTicked && choicesOf (panel.getSort().createMenu())["Alphabetical"].isTicked, "all of them, by name");
+    check (pedals().size() == count && pointed() == pedals()[0] && isSorted (panel.getPedals(), [] (const auto& i) { return barulheira::plain (i.getName()); }), "from A to Z, with the first one marked: " + pedals().joinIntoString (",") + ", " + pointed());
+    for (auto* tool : std::initializer_list<juce::Component*> { &panel.getSearch(), &panel.getFilter(), &panel.getSort() })
+        check (tool->getRight() < panel.getWidth() / 2 && tool->getBottom() <= panel.getPedals().viewport.getY(), "the tools are at the top left");
+    check (panel.getSearch().getRight() < panel.getFilter().getX() && panel.getFilter().getRight() < panel.getSort().getX() && panel.getSort().getRight() < panel.getReset().getX(), "side by side");
+
+    choose (panel.getFilter(), "Fuzz");
+    check (pedals().size() == 4 && pedals().contains ("careta") && pedals().contains ("pelo") && pedals().contains ("torto") && pedals().contains ("catavento"), "only the fuzzes, also one that is a wah too: " + pedals().joinIntoString (","));
+    panel.setSearch ("car");
+    check (pedals() == juce::StringArray ("careta"), "search and filter together");
+    choose (panel.getFilter(), "All pedals");
+    panel.setSearch ("lembranca");
+    check (pedals() == juce::StringArray ("lembranca"), "accents do not matter");
+    panel.setSearch ("orbita");
+    check (pedals() == juce::StringArray ("orbita"), "nor those of capitals");
+    panel.setSearch ("phaser");
+    check (pedals().contains ("noventa") && pedals().contains ("espiral") && ! pedals().contains ("fado"), "what a pedal does is found if no name fits");
+    panel.setSearch ("xyz");
+    check (pedals().isEmpty() && pointed().isEmpty() && press (Key::returnKey) && press (Key::downKey) && plugin.getBoard().getOrder().size() == 1, "nothing fits, and the keys do nothing");
+    panel.setSearch ({});
+
+    choose (panel.getSort(), "CPU load");
+    check (pedals().size() == count && isSorted (panel.getPedals(), [] (const auto& i) { return i.type.load; }), "the leanest first");
+    choose (panel.getSort(), "Type");
+    check (isSorted (panel.getPedals(), [] (const auto& i) { return barulheira::pedalTypeNames().indexOf (i.type.types[0]); }), "by type");
+    choose (panel.getSort(), "Alphabetical");
+
+    // Keys
+    const auto all = pedals();
+    const auto columns = panel.getPedals().columns;
+    check (press (Key::rightKey) && pointed() == all[1] && press (Key::downKey) && pointed() == all[1 + columns] && press (Key::leftKey) && pointed() == all[columns], "the arrows move");
+    press (Key::leftKey);
+    check (pointed() == all[columns - 1], "on to the row above");
+    press (Key::upKey);
+    check (pointed() == all[columns - 1], "and stop at the top");
+    for (int i = 0; i < count; ++i)
+        press (Key::downKey);
+    check (panel.getPointedAt() != nullptr && panel.getPedals().viewport.getViewArea().contains (panel.getPointedAt()->getBounds()) && all.indexOf (pointed()) / columns == (count - 1) / columns, "down to the last row, which scrolls into view");
+
+    for (const auto letter : juce::String ("fado"))
+        check (editor.keyPressed (Key (letter, 0, letter)), "letters search at once");
+    check (panel.getSearch().getText() == "fado" && pointed() == "fado", "and mark the first one found: " + pointed());
+    press (Key::returnKey);
+    check (plugin.getBoard().getOrder().contains ("fado") && panel.getPointedAt()->isInUse() && panel.isVisible(), "Enter adds it");
+    press (Key::returnKey);
+    check (! plugin.getBoard().getOrder().contains ("fado") && ! panel.getPointedAt()->isInUse(), "Enter again takes it away");
+    editor.keyPressed (Key (Key::backspaceKey));
+    check (panel.getSearch().getText() == "fad", "Backspace takes a letter away");
+    editor.keyPressed (Key (Key::escapeKey));
+    check (! panel.isVisible() && ! panel.keyPressed (Key (Key::returnKey)), "Esc closes it, and then it takes no keys");
+    editor.setAddOpen (true);
+    check (panel.getSearch().isEmpty() && pedals().size() == count, "it opens without a search");
+
+    // Amps
+    editor.setSection (Section::amps);
+    editor.setAddOpen (true);
+    check (choicesOf (panel.getFilter().createMenu())["All amps"].isTicked, "amps have types of their own");
+    choose (panel.getFilter(), "Bass");
+    for (const auto slot : { 0, 1 })
+        check (shown (panel.getAmps (slot)) == juce::StringArray ("amparo_b15", "amparo_svt"), "both sides show the same: " + shown (panel.getAmps (slot)).joinIntoString (","));
+    check (panel.getPan (0).getY() >= panel.getSearch().getBottom(), "Amp 1 and Amp 2 are below the tools");
+    press (Key::returnKey);
+    check (plugin.getAmps().get()[0].amp == "amparo_b15", "Enter chooses the left one");
+    press (Key::rightKey);
+    press (Key::rightKey);
+    check (panel.getPointedAt() == panel.getAmps (1).items[0].get(), "the arrows go over to the other side");
+    press (Key::rightKey);
+    press (Key::returnKey);
+    check (plugin.getAmps().get()[0].amp == "amparo_b15" && plugin.getAmps().get()[1].amp == "amparo_svt", "and Enter chooses the right one there");
+    press (Key::leftKey);
+    press (Key::leftKey);
+    check (panel.getPointedAt() == panel.getAmps (0).items[1].get(), "and back");
+
+    // The rows above them
+    check (panel.titleOf (0) == "Amp 1 (Amparo B-15)" && panel.titleOf (1) == "Amp 2 (Amparo SVT)", "each side says what it has: " + panel.titleOf (0) + ", " + panel.titleOf (1));
+    for (const auto slot : { 0, 1 })
+    {
+        const auto last = panel.getLocalArea (&panel.getAmps (slot).content, panel.getAmps (slot).items[1]->getBounds());
+        check (panel.getRemove (slot).isVisible() && panel.getRemove (slot).getRight() == last.getRight() && panel.getPan (slot).getRight() < panel.getRemove (slot).getX(), "Remove is at the right of the row, above the last block");
+    }
+    panel.getRemove (0).onClick();
+    settle();
+    check (plugin.getAmps().get()[0].amp.isEmpty() && plugin.getAmps().get()[1].amp == "amparo_svt" && panel.titleOf (0) == "Amp 1" && ! panel.getRemove (0).isEnabled() && panel.getRemove (1).isEnabled() && panel.isVisible(), "Remove takes out only its own amp");
+    editor.setSection (Section::pedals);
+    editor.setAddOpen (true);
+    check (! panel.getRemove (0).isVisible() && ! panel.getRemove (1).isVisible(), "pedals have none");
+}
+
 /** What the real one has on its back is in the menu of a right-click. */
 void menusOfAmps()
 {
@@ -1697,9 +1839,9 @@ void tempoRow()
     auto& tempo = rig.plugin.tempo;
     Editor editor (rig.plugin);
     auto& bar = editor.bottom.tempo;
-    const auto logo = 0.5f * juce::GlyphArrangement::getStringWidth (barulheira::Look::brand (18.0f), "barulheira");
+    const auto logo = 0.5f * juce::GlyphArrangement::getStringWidth (barulheira::Look::brand (15.0f), "barulheira");
     check ((float) bar.getX() > 0.5f * (float) Editor::baseWidth + logo && editor.bottom.getWidth() - bar.getRight() == 20, "tempo, TAP and metronome are at the right, after the name");
-    check (bar.number.getRight() <= bar.tap.getX() && bar.tap.getRight() < bar.metronome.getX() && bar.metronome.getRight() <= bar.getWidth(), "side by side");
+    check (bar.metronome.getRight() == bar.number.getX() && bar.number.getRight() < bar.tap.getX() && bar.tap.getRight() <= bar.getWidth(), "metronome and tempo together, then TAP");
     check (bar.number.getText() == "120.0 BPM", "shows the tempo: " + bar.number.getText());
 
     const auto type = [&bar] (const juce::String& text)
@@ -2528,7 +2670,7 @@ bool savePng (juce::Component& c, const juce::File& file)
 
 std::vector<TestGroup> editorTests()
 {
-    return { { "Editor", {}, editorChecks } };
+    return { { "Editor", {}, editorChecks }, { "Gear list", {}, addPanelSearch } };
 }
 
 /** The pages that only the app has, and the live view. */
@@ -2910,6 +3052,10 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         editor.setAddOpen (true);
         while (editor.add.makePictures (5)) {}
         save ("add");
+        choicesOf (editor.add.getSort().createMenu())["CPU load"].action();
+        choicesOf (editor.add.getFilter().createMenu())["Delay"].action();
+        while (editor.add.makePictures (5)) {}
+        save ("add_filtered");
         editor.setSection (barulheira::Section::amps);
         editor.setAddOpen (true);
         while (editor.add.makePictures (5)) {}

@@ -22,11 +22,14 @@ public:
     /** Red, whether it is on or not. */
     void setAlert (bool);
 
+    /** Only the icon, never anything behind it. */
+    void setBare (bool);
+
     std::function<void()> onMenu;                               // a right-click, if there is something for it
 
 private:
     Icon icon;
-    bool alert = false;
+    bool alert = false, bare = false;
 };
 
 /** A round button with a chevron, for going to what is before (-1) or after (1). */

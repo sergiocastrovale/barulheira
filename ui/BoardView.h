@@ -36,7 +36,7 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
 private:
-    static constexpr float gap = 22.0f;
+    static constexpr float gap = 44.0f;         // between the boxes. Jacks stick out of them
     static constexpr float margin = 52.0f;      // room for the arrows
 
     struct Item

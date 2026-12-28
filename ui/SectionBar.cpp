@@ -23,6 +23,9 @@ void SectionBar::setSection (Section section)
 {
     for (size_t i = 0; i < buttons.size(); ++i)
         buttons[i]->setToggleState (i == (size_t) section, juce::dontSendNotification);
+
+    hasLine = section != Section::amps;
+    repaint();
 }
 
 void SectionBar::setRecording (bool recording)
@@ -42,7 +45,10 @@ void SectionBar::resized()
 void SectionBar::paint (juce::Graphics& g)
 {
     g.fillAll (colour::floor);
-    g.setColour (colour::line);
-    g.fillRect (0, getHeight() - 1, getWidth(), 1);
+    if (hasLine)
+    {
+        g.setColour (colour::line);
+        g.fillRect (0, getHeight() - 1, getWidth(), 1);
+    }
 }
 }

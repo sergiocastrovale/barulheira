@@ -120,6 +120,32 @@ juce::Label* Look::createSliderTextBox (juce::Slider& slider)
     return box;
 }
 
+void Look::makeRound (juce::TextEditor& field)
+{
+    field.getProperties().set ("round", true);
+    field.setColour (juce::TextEditor::backgroundColourId, juce::Colours::transparentBlack);    // the corners show what is behind
+    field.setColour (juce::TextEditor::highlightColourId, colour::dim.withAlpha (0.45f));
+    field.setColour (juce::CaretComponent::caretColourId, colour::text);
+}
+
+void Look::fillTextEditorBackground (juce::Graphics& g, int width, int height, juce::TextEditor& field)
+{
+    if (! field.getProperties()["round"])
+        return LookAndFeel_V4::fillTextEditorBackground (g, width, height, field);
+
+    g.setColour (colour::floor);
+    g.fillRoundedRectangle (juce::Rectangle<int> (width, height).toFloat().reduced (0.5f), 6.0f);
+}
+
+void Look::drawTextEditorOutline (juce::Graphics& g, int width, int height, juce::TextEditor& field)
+{
+    if (! field.getProperties()["round"])
+        return LookAndFeel_V4::drawTextEditorOutline (g, width, height, field);
+
+    g.setColour (field.hasKeyboardFocus (true) ? colour::dim : colour::line);
+    g.drawRoundedRectangle (juce::Rectangle<int> (width, height).toFloat().reduced (0.5f), 6.0f, 1.0f);
+}
+
 void Look::drawPopupMenuSectionHeader (juce::Graphics& g, const juce::Rectangle<int>& area, const juce::String& name)
 {
     g.setFont (label (14.0f));
