@@ -11,7 +11,7 @@ constexpr float iconHeight = 54.0f;
 constexpr float ampIconWidth = 50.0f, ampIconHeight = 42.0f;    // lower than a pedal, because the names of amps need two lines
 constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
-constexpr float buttonSize = 24.0f;                     // the eye and the x
+constexpr float buttonSize = 24.0f;                     // the power button and the x
 constexpr float endSpace = 22.0f;                       // from the end of the cable to the first icon, at least
 constexpr float normalGap = 16.0f, nameGap = 7.0f;      // between icons, and between their names
 constexpr float smallestScale = 0.7f;
@@ -302,13 +302,13 @@ juce::Rectangle<float> ChainBar::nameBounds (int index) const
 
 juce::Rectangle<float> ChainBar::removeBounds (int index) const
 {
-    // At the corner, but on a narrow icon far enough from the eye.
+    // At the corner, but on a narrow icon far enough from the power button.
     const auto icon = iconBounds (index);
     return juce::Rectangle<float> (buttonSize, buttonSize)
                .withCentre ({ juce::jmax (icon.getRight() + 1.0f, icon.getCentreX() + 0.5f * buttonSize + 2.0f), icon.getY() + 1.0f });
 }
 
-juce::Rectangle<float> ChainBar::showBounds (int index) const
+juce::Rectangle<float> ChainBar::powerBounds (int index) const
 {
     const auto icon = iconBounds (index), cross = removeBounds (index);
     return cross.withCentre ({ 2.0f * icon.getCentreX() - cross.getCentreX(), cross.getCentreY() });
@@ -343,8 +343,8 @@ ChainBar::Hit ChainBar::hitAt (juce::Point<float> position) const
         if (removeBounds (hovered.index).contains (position))
             return { hovered.index, Spot::remove };
 
-        if (showBounds (hovered.index).contains (position))
-            return { hovered.index, Spot::show };
+        if (powerBounds (hovered.index).contains (position))
+            return { hovered.index, Spot::power };
     }
 
     for (int i = 0; i < (int) icons.size(); ++i)
@@ -570,14 +570,15 @@ void ChainBar::paintButtons (juce::Graphics& g, int index) const
         g.setColour (colour::text);
     };
 
-    const auto cross = removeBounds (index), eye = showBounds (index);
+    const auto cross = removeBounds (index), power = powerBounds (index);
     disc (cross, hovered.spot == Spot::remove ? colour::bad : colour::raised.brighter (0.2f));
     const auto arm = cross.reduced (7.3f);
     g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 2.0f);
     g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 2.0f);
 
-    disc (eye, hovered.spot == Spot::show ? colour::accent.darker (0.3f) : colour::raised.brighter (0.2f));
-    drawIcon (g, barulheira::Icon::eye, eye.reduced (4.0f));
+    disc (power, hovered.spot == Spot::power ? colour::line.brighter (0.5f) : colour::raised.brighter (0.2f));
+    g.setColour (icons[(size_t) index].on ? colour::accent : colour::dim);
+    drawIcon (g, barulheira::Icon::power, power.reduced (5.0f));
 }
 
 //==============================================================================
@@ -601,8 +602,8 @@ void ChainBar::mouseMove (const juce::MouseEvent& e)
         return setTooltip ("Drag to move the amps");
 
     setTooltip (now.spot == Spot::remove ? "Remove " + icon.name
-                : now.spot == Spot::show ? "Show " + icon.name
-                                         : "Click to switch " + icon.name + (icon.on ? " off" : " on") + ", drag to move it");
+                : now.spot == Spot::power ? "Switch " + icon.name + " on or off"
+                                          : "Click to show " + icon.name + ", drag to move it");
 }
 
 void ChainBar::mouseExit (const juce::MouseEvent&)
@@ -728,19 +729,17 @@ void ChainBar::mouseUp (const juce::MouseEvent& e)
 
     const auto id = icons[(size_t) was.index].id;
 
-    if (was.spot == Spot::show)
-    {
-        if (onShow)
-            onShow (id);
-
-        return;
-    }
-
     if (was.spot == Spot::remove)
         return remove (plugin, id);
 
-    auto* power = plugin.params.getParameter (id + "_on");
-    turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
+    if (was.spot == Spot::power)
+    {
+        auto* power = plugin.params.getParameter (id + "_on");
+        return turn (*power, power->getValue() > 0.5f ? 0.0f : 1.0f);
+    }
+
+    if (onShow)
+        onShow (id);
 }
 
 void ChainBar::addPedal (const juce::String& id)

@@ -11,8 +11,8 @@ void showPedalMenu (Plugin&, const juce::String& id, juce::Component& target, bo
 
 /** The whole signal path as a row of icons, the same on every page, and the only place to change the order.
 
-    A click on an icon switches it, and dragging moves it. The icon under the mouse also has
-    an x, which removes it, and an eye, which goes to the real thing. The amps stand together in a frame and
+    A click on an icon goes to the real thing, and dragging moves it. The icon under the mouse also has
+    an x, which removes it, and a power button, which switches it. The amps stand together in a frame and
     move as one, because their place in the signal path is the same.
     Icons stand close together, and only as far apart as their names need.
     With more icons than fit, they get smaller, and then the row scrolls: with the mouse wheel, the arrows at its ends, or an icon held at the edge.
@@ -23,7 +23,7 @@ class ChainBar final : public juce::Component,
 public:
     explicit ChainBar (Plugin&);
 
-    /** Told what the eye of an icon was clicked for. */
+    /** Told which icon was clicked. */
     std::function<void (const juce::String& id)> onShow;
 
     /** Puts a pedal where it usually stands, switched on. One that is there already stays in its place. */
@@ -56,7 +56,7 @@ public:
     juce::Rectangle<float> nameBounds (int index) const;
     juce::Rectangle<float> iconBounds (int index) const;
     juce::Rectangle<float> removeBounds (int index) const;
-    juce::Rectangle<float> showBounds (int index) const;
+    juce::Rectangle<float> powerBounds (int index) const;
     /** Around all icons of the amps. Empty without any. */
     juce::Rectangle<float> frameBounds() const;
 
@@ -73,7 +73,7 @@ private:
         bool isAmp() const                  { return place == AmpRig::id; }
     };
 
-    enum class Spot { nothing, icon, remove, show, frame };
+    enum class Spot { nothing, icon, remove, power, frame };
 
     struct Hit
     {

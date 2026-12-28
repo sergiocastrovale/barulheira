@@ -314,13 +314,18 @@ void changingTheBoard()
     check (order() == "aperto,pelo" && shown() == "aperto,pelo", "also when it is let go beyond the end: " + order());
 
     const auto click = [&] (juce::Point<float> p) { drag (editor.chain, editor.chain, editor.chain, p, p); };
-    click (icon (0));
-    check (*plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "clicking an icon switches the pedal off");
+    const auto power = [&]
+    {
+        editor.chain.mouseMove (mouse (editor.chain, icon (0), icon (0)));      // the buttons only come up under the mouse
+        click (editor.chain.powerBounds (0).getCentre());
+    };
+    power();
+    check (*plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "its power button switches the pedal off");
     editor.refresh();
     check (order() == "aperto,pelo" && shown() == "aperto,pelo", "and it stays where it is: " + shown());
-    click (editor.chain.showBounds (0).getCentre());
-    check (editor.chain.getTooltip().startsWith ("Show") && *plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "its eye goes to it without switching it on: " + editor.chain.getTooltip());
     click (icon (0));
+    check (editor.chain.getTooltip().startsWith ("Click to show") && *plugin.params.getRawParameterValue ("aperto_on") < 0.5f, "clicking the icon goes to it without switching it on: " + editor.chain.getTooltip());
+    power();
     check (*plugin.params.getRawParameterValue ("aperto_on") > 0.5f, "and on again");
     editor.refresh();
     check (shown() == "aperto,pelo", "in the same place");
@@ -1055,17 +1060,16 @@ void sections()
     editor.setSection (Section::pedals);
     check (pedalsOf (editor).front()->getX() == firstX, "where they were");
 
-    // The eye goes to the pedal, from any page.
+    // A click on an icon goes to the pedal, from any page.
     for (int i = 0; i < order.size(); ++i)
     {
         editor.setSection (i % 2 == 0 ? Section::amps : Section::pedals);
         editor.chain.reveal (i);
-        const auto icon = editor.chain.iconBounds (i).getCentre(), eye = editor.chain.showBounds (i).getCentre();
-        editor.chain.mouseMove (mouse (editor.chain, icon, icon));      // the buttons only come up under the mouse
-        drag (editor.chain, editor.chain, editor.chain, eye, eye);
+        const auto icon = editor.chain.iconBounds (i).getCentre();
+        drag (editor.chain, editor.chain, editor.chain, icon, icon);
         editor.board.finishMoving();
         const auto shown = pedalsOf (editor);
-        check (shown.size() == count && editor.sections.getButton (Section::pedals).getToggleState(), "the eye of " + order[i] + " opens the pedals page");
+        check (shown.size() == count && editor.sections.getButton (Section::pedals).getToggleState(), "the icon of " + order[i] + " opens the pedals page");
 
         if (shown.size() == count)
         {
@@ -1077,7 +1081,7 @@ void sections()
     }
 }
 
-/** The eye and the x are apart from each other and in reach of the mouse, also on the narrowest icon. */
+/** The power button and the x are apart from each other and in reach of the mouse, also on the narrowest icon. */
 void rowButtons()
 {
     barulheira::Plugin plugin (noPresets());
@@ -1091,15 +1095,15 @@ void rowButtons()
         for (int i = 0; i < board.size(); ++i)
         {
             chain.reveal (i);
-            const auto cross = chain.removeBounds (i), eye = chain.showBounds (i), icon = chain.iconBounds (i);
-            check (eye.getRight() < cross.getX(), "the eye and the x of " + board[i] + " do not touch");
-            check (cross.getY() >= 0.0f && icon.getX() - eye.getX() < 24.0f && cross.getRight() - icon.getRight() < 24.0f, "both sit at the corners of " + board[i]);
+            const auto cross = chain.removeBounds (i), power = chain.powerBounds (i), icon = chain.iconBounds (i);
+            check (power.getRight() < cross.getX(), "the power button and the x of " + board[i] + " do not touch");
+            check (cross.getY() >= 0.0f && icon.getX() - power.getX() < 24.0f && cross.getRight() - icon.getRight() < 24.0f, "both sit at the corners of " + board[i]);
 
             chain.mouseMove (mouse (chain, icon.getCentre(), icon.getCentre()));
             chain.mouseMove (mouse (chain, cross.getCentre(), cross.getCentre()));
             check (chain.getTooltip().startsWith ("Remove"), "x of " + board[i] + ": " + chain.getTooltip());
-            chain.mouseMove (mouse (chain, eye.getCentre(), eye.getCentre()));
-            check (chain.getTooltip().startsWith ("Show"), "eye of " + board[i] + ": " + chain.getTooltip());
+            chain.mouseMove (mouse (chain, power.getCentre(), power.getCentre()));
+            check (chain.getTooltip().startsWith ("Switch"), "power button of " + board[i] + ": " + chain.getTooltip());
         }
     }
 }
@@ -1132,19 +1136,18 @@ void ampsInTheRow()
     plugin.setBoard ({ "aperto", "amps", "neblina" });
     order();
 
-    press (icon (1), icon (1));
-    check (! isOn ("amp1") && isOn ("amp2"), "a click switches one amp");
-    press (icon (1), icon (1));
-    check (isOn ("amp1"), "and on again");
-
     const auto button = [&] (juce::Rectangle<float> (barulheira::ChainBar::*bounds) (int) const, int index)
     {
         chain.mouseMove (mouse (chain, icon (index), icon (index)));
         const auto at = (chain.*bounds) (index).getCentre();
         press (at, at);
     };
-    button (&barulheira::ChainBar::showBounds, 1);
-    check (editor.rig.isVisible() && editor.sections.getButton (barulheira::Section::amps).getToggleState(), "the eye goes to the amps");
+    button (&barulheira::ChainBar::powerBounds, 1);
+    check (! isOn ("amp1") && isOn ("amp2"), "a power button switches one amp");
+    button (&barulheira::ChainBar::powerBounds, 1);
+    check (isOn ("amp1"), "and on again");
+    press (icon (1), icon (1));
+    check (editor.rig.isVisible() && editor.sections.getButton (barulheira::Section::amps).getToggleState() && isOn ("amp1"), "a click goes to the amps");
     button (&barulheira::ChainBar::removeBounds, 1);
     check (order() == "aperto,amps,neblina" && plugin.getAmps().get()[0].amp.isEmpty() && plugin.getAmps().get()[1].amp == "fenda_dupla", "x takes one amp out");
     button (&barulheira::ChainBar::removeBounds, 1);
@@ -1315,7 +1318,7 @@ void ampPages()
     plugin.setAmp (0, "voz_30");
     plugin.dispatchPendingMessages();
     editor.show (AmpRig::slotID (0));
-    check (rig.isVisible() && rig.getShownSlot() == 0, "the eye opens the tab of its amp");
+    check (rig.isVisible() && rig.getShownSlot() == 0, "its icon opens the tab of its amp");
 }
 
 /** Going through cabinets and through the files of a folder. */
