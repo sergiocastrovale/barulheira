@@ -17,8 +17,8 @@ Marechal1959Circuit::Marechal1959Circuit()
                           // The tail ends in the presence pot of 5k. Two power tubes a side put 30.4 pF at each stopper, and 2.2 pF from there to the anodes.
                           .inverter = { 82.0e3, 100.0e3, 470.0, 10.0e3, 1.0e6, 1.0e9, 47.0e3, 0.1e-6, 22.0e-9, 220.0e3, 1.5e3 / 2.0, 47.0e-12 + 17.0e-12, -41.0, {}, 1.0e6 },
                           .fromSpeaker = { { -0.35 }, 0.2 },
-                          .presence = 5.0e3, .presenceToGround = false,
-                          .power = PentodeType::el34(), .screen = 1.0e3,
+                          .presence = 5.0e3, .presenceFarads = 0.1e-6, .presenceKind = Presence::aroundPot,           // C12
+                          .power = PentodeType::el34(), .tubesPerSide = 2.0, .screen = 1.0e3,
 
                           // No drawing gives data for the original transformer. These are measurements of a Hammond 1750U, sold as its
                           // replacement. The capacitance is an estimate.

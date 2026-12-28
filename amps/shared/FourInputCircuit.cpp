@@ -24,10 +24,10 @@ void pot (Section& section, int upper, int lower, double ohms, double share)
 FourInputCircuit::FourInputCircuit (const Parts& parts)
     : first (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), v2.device (TriodeType::ecc83())),
       second (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), v3.device (TriodeType::ecc83())),
-      inverter (TriodeType::ecc83(), parts.power, 2.0),
-      output (parts.power, 2.0),
+      inverter (TriodeType::ecc83(), parts.power, parts.tubesPerSide),
+      output (parts.power, parts.tubesPerSide),
       supply (parts.supply, parts.idleVolts),
-      fromSpeaker (parts.fromSpeaker), middleOhms (parts.middle), presenceOhms (parts.presence), feedbackWinding (parts.feedbackWinding), presenceToGround (parts.presenceToGround)
+      fromSpeaker (parts.fromSpeaker), middleOhms (parts.middle), presenceOhms (parts.presence), feedbackWinding (parts.feedbackWinding), tubesPerSide (parts.tubesPerSide), presenceKind (parts.presenceKind)
 {
     if (parts.rectifier != nullptr)
         supply.setRectifier (*parts.rectifier);
@@ -112,11 +112,12 @@ FourInputCircuit::FourInputCircuit (const Parts& parts)
     inverter.draw (tail);
     auto& i = inverter.section.net;
     const auto wiper = i.node();
-    presenceTop = i.resistor (inverter.foot, wiper, 0.5 * parts.presence);
+    if (presenceKind != Presence::inSeries)
+        presenceTop = i.resistor (inverter.foot, wiper, 0.5 * parts.presence);
     presenceBottom = i.resistor (wiper, i.ground, 0.5 * parts.presence);
-    i.capacitor (parts.presenceToGround ? i.ground : inverter.foot, wiper, 0.1e-6);
+    i.capacitor (presenceKind == Presence::toGround ? i.ground : inverter.foot, wiper, parts.presenceFarads);
 
-    output.draw (parts.transformer, builtWith, parts.screen / 2.0);
+    output.draw (parts.transformer, builtWith, parts.screen / tubesPerSide);
     forAll ([] (auto& section) { section.highVoltage = true; });
 }
 
@@ -127,7 +128,10 @@ void FourInputCircuit::turn (const Controls& c)
     pot (second, trebleTop, trebleBottom, 250.0e3, c.treble);
     second.setOhms (bassOhms, 1.0e6 * audioTaper (c.bass));
     pot (second, middleTop, middleBottom, middleOhms, c.middle);
-    pot (inverter.section, presenceTop, presenceBottom, presenceOhms, presenceToGround ? c.presence : 1.0 - c.presence);
+    if (presenceKind == Presence::inSeries)
+        inverter.section.setOhms (presenceBottom, presenceOhms * (1.0 - c.presence));
+    else
+        pot (inverter.section, presenceTop, presenceBottom, presenceOhms, presenceKind == Presence::toGround ? c.presence : 1.0 - c.presence);
 
     jacks.turn (c.input);
 
@@ -238,7 +242,7 @@ FourInputCircuit::Rest FourInputCircuit::getRest() const
     for (size_t i = 0; i < r.supply.size(); ++i)
         r.supply[i] = supply.volts[i].largest();
 
-    r.amperesPerTube = (output.anodeCurrent() + output.screenCurrent()).largest() / 4.0;
+    r.amperesPerTube = (output.anodeCurrent() + output.screenCurrent()).largest() / (2.0 * tubesPerSide);
     return r;
 }
 }

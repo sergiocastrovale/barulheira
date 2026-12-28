@@ -285,7 +285,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | [Ida MP-1](amps/ida_mp1.md) | [Brasa](pedals/brasa.md), [Sósia](pedals/sosia.md), [Beira](pedals/beira.md), [Neblina](pedals/neblina.md) |
 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | [Marechal 1959](amps/marechal_1959.md) | [Birra](pedals/birra.md), [Válvula](pedals/valvula.md), [Sósia](pedals/sosia.md) |
 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | [Marechal 1959](amps/marechal_1959.md) | [Válvula](pedals/valvula.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |
-| Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1959](amps/marechal_1959.md) | [Órbita](pedals/orbita.md) |
+| Sprint With the Demon | Al di Miele, Graceful Wanderer, 1977 | [Marechal 1987](amps/marechal_1987.md) | [Órbita](pedals/orbita.md) |
 | Lord of Marionettes | Jamie Heathfield, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Bisturi](pedals/bisturi.md) |
 | Grim But Real | Jamie Heathfield, The Dark Record, 1991 | [Banco 2C+](amps/banco_2c.md) and [Ida MP-1](amps/ida_mp1.md) | [Bisturi](pedals/bisturi.md) |
 | Not My Mutt | Jamie Heathfield, Cargo, 1996 | [Marechal Três-em-Um](amps/marechal_tres.md) |  |

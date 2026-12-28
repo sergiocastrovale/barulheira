@@ -27,8 +27,8 @@ LenhaSupergrupoCircuit::LenhaSupergrupoCircuit()
                           // Two power tubes a side put 30.4 pF at each stopper, and 2.2 pF from there to the anodes.
                           .inverter = { 82.0e3, 100.0e3, 470.0, 10.0e3, 1.0e6, 1.0e9, 100.0e3, 0.1e-6, 100.0e-9, 220.0e3, 10.0e3 / 2.0, 47.0e-12 + 17.0e-12, -53.0, {}, 1.0e6 },
                           .fromSpeaker = { { -1.05 }, -0.1 },
-                          .presence = 3.3e3, .presenceToGround = true,
-                          .power = PentodeType::el34(), .screen = 470.0,
+                          .presence = 3.3e3, .presenceFarads = 0.1e-6, .presenceKind = Presence::toGround,
+                          .power = PentodeType::el34(), .tubesPerSide = 2.0, .screen = 470.0,
 
                           // By Partridge, and nothing else is known. The ohms are what the data sheet of the tubes wants at 590 volts,
                           // and the rest is another transformer of Partridge scaled to them, that of Altivo103Circuit.

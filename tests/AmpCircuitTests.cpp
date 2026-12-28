@@ -24,6 +24,7 @@
 #include "amps/laranja_120/Laranja120Circuit.h"
 #include "amps/lenha_supergrupo/LenhaSupergrupoCircuit.h"
 #include "amps/marechal_1959/Marechal1959Circuit.h"
+#include "amps/marechal_1987/Marechal1987Circuit.h"
 #include "amps/marechal_tres/MarechalTresCircuit.h"
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "amps/marechal_800_2205/Marechal2205Circuit.h"
@@ -633,6 +634,25 @@ void marechal1959Circuit (double)
                                                { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
 }
 
+void marechal1987Circuit (double)
+{
+    using C = Marechal1987Circuit;
+    using I = C::Input;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, I::high1, nullptr });
+    restsAt ("Marechal1987", amp.getRest(), { 440.0, 438.5, 307.6, 264.7, 248.2 }, 41.4);      // measured in a real one: 440 V. Marshall in 1981: 295, 260 and 250 V for the last three
+    power<C> ("Marechal1987", [] (Load r) { return C::Controls { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, r }; }, 50.0, { 45.0, 90.0 }, 130.0);
+    circuitAgainstSpice<C> ("marechal_1987", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -52.0 },
+                                      { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::high1, nullptr }, -39.0 },
+                                      { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -36.0 },
+                                      { "record", { 0.6, 0.0, 1.0, 1.0, 0.1, 0.0, I::high1, nullptr }, -30.0 },
+                                      { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -39.0 } }, 1);
+    calmWithEveryCabinet<C> ("Marechal1987", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
+                                               { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.6, 0.0, 1.0, 1.0, 0.1, 0.0, I::high1, nullptr },
+                                               { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
+                                               { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
+}
+
 void lenhaSupergrupoCircuit (double)
 {
     using C = LenhaSupergrupoCircuit;
@@ -1219,6 +1239,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_marechal_1959", {}, { { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -51.0 }, { 1318.5, -37.0 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 4.0 },
           { { "loudness1", 70.0f }, { "loudness2", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },   // with the cable the first grid sees another resistance, so a real amp thumps too
+        { "Marechal1987", marechal1987Circuit,
+          { "amp1_marechal_1987", {}, { { "volume1", 100.0f }, { "volume2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
+            { { 440.0, -55.0 }, { 1318.5, -37.0 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 4.0 },
+          { { "volume1", 70.0f }, { "volume2", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },   // that cable as in Marechal1959
         { "LenhaSupergrupo", lenhaSupergrupoCircuit,
           { "amp1_lenha_supergrupo", {}, { { "gain_one", 100.0f }, { "gain_two", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -72.0 }, { 1318.5, -54.0 }, { 2637.0, -45.0 } }, 25.0, 1, -60.0, 4.0 },
@@ -1278,6 +1302,8 @@ void directions (const AmpTest& t)
                         { "more treble", "presence", 3000, 300 } } },
         { "Marechal1959", { { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
+        { "Marechal1987", { { "more", "volume1", 300, 0 }, { "more", "volume2", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
+                        { "more", "presence", 3000, 0 } } },
         { "MarechalTres", { { "more", "gain", 300, 0 }, { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "jump", 1.0f }, { "loudness1", 0.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 },
                         { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
         { "FendaBaixista", { { "more", "bright", 300, 0 }, { "more", "normal", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },

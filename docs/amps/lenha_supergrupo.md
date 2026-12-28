@@ -133,7 +133,7 @@ Level in dB for very quiet notes, through the 4x12 Greenback with its microphone
 
 | File | Role |
 |---|---|
-| `amps/shared/FourInputCircuit.*` | The circuit. It is shared with [Marechal 1959](marechal_1959.md): each amp is a list of parts |
+| `amps/shared/FourInputCircuit.*` | The circuit. It is shared with [Marechal 1959](marechal_1959.md) and [Marechal 1987](marechal_1987.md): each amp is a list of parts |
 | `amps/lenha_supergrupo/LenhaSupergrupoCircuit.*` | The parts of this one |
 | `amps/shared/FourJacks.h` | The inputs |
 | `amps/lenha_supergrupo/LenhaSupergrupo.cpp` | Knobs, jacks, layout |

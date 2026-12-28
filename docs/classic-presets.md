@@ -24,6 +24,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal 1959](amps/marechal_1959.md) | 5 | The one on the record was a bass head with a modification that the player does not describe. That it was changed to a Super Lead, like ours, is only in an article, without a source and about the amps on stage |
 | [Sol Beta](amps/sol_beta.md) | 5 | The springs of its reverb are only known by a part number. One voltage in the service manual does not fit its own drawing |
 | [1x15 Open 418-8H](cabs/a418_1x15.md) | 49 | The engineer names the maker and the size of the speaker, not the model. An amp technician of the player is quoted with JBL instead |
+| [Marechal 1987](amps/marechal_1987.md) | 24 | Its drawing prints no voltages. Ours come from one owner, who measured them with EL34 instead of 6550. The output transformer is that of a replacement |
 | [Couteiro](pedals/couteiro.md) | 33 | The booster on the record was modified, and nobody says how. Ours is the standard one |
 | [Lenha Supergrupo](amps/lenha_supergrupo.md) | 33 | No drawing by Laney is public. Ours was traced from an amp by its owners, and the ohms of the output transformer are derived |
 | [Lesma 147](amps/lesma_147.md) | 8 | How deep the drum swells, the reflections, the places of the microphones and the balance of horn and drum are estimates |
@@ -185,9 +186,9 @@ Erik Jonson, Oh Via Sonicom, 1990. Proof: Press.
 Al di Miele, Graceful Wanderer, 1977. Proof: Press.
 
 - **On the record:** Les Paul with DiMarzio pickups → Marshall 1987 50 W → 4x12 G12M. No effects except echo on a few short overdubs. A flanger and a Mu-Tron Bi-Phase on other songs.
-- **In the preset:** [Marechal 1959](amps/marechal_1959.md), [4x12 Greenback](cabs/g12m_4x12.md), nothing else. [Órbita](pedals/orbita.md) is in the row, switched off, for the few short echoes of the record.
-- **Settings:** Presence 0, Bass 10, Middle 10 and Treble 1 are what Guitar World found. It gives 6 for the volume of a 50 W amp. Ours has 100 W and distorts later, so it stands at 6.8.
-- **What differs:** The amp was a Marshall 1987 with 50 W and 6550 tubes.
+- **In the preset:** [Marechal 1987](amps/marechal_1987.md), [4x12 Greenback](cabs/g12m_4x12.md), nothing else. [Órbita](pedals/orbita.md) is in the row, switched off, for the few short echoes of the record.
+- **Settings:** Presence 0, Bass 10, Middle 10 and Treble 1 are what Guitar World found. So is 6 for the volume of the bright channel. The rest is ours.
+- **What differs:** Guitar World dates the amp to about 1972 to 1975. Ours follows a drawing of 1970 with the same tubes, and voltages that an owner measured in one of 1972.
 
 ### 26. Lord of Marionettes
 
@@ -374,17 +375,11 @@ Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
 
 Ordered by the number of rigs. "Drawing" says how well its circuit is documented. "Closest" is a judgement by the kind of circuit.
 
-### Amps
-
-| Gear | Rigs | Drawing | Closest we have |
-|---|---|---|---|
-| Marshall 1987 50 W | 24 | Not looked for yet | Marechal 1959 |
-
 ### Cabinets
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
-| 4x12 Celestion G12-80 | 21 | – | 2x12 Classic Lead 80 |
+| 4x12 Celestion G12-80 | 21 | No data sheet, curve or measurement of the speaker found | 2x12 Classic Lead 80 |
 
 ## Add one
 
