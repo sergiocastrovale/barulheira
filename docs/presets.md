@@ -292,6 +292,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Lord of Marionettes Solo | Kurt Hamnett, Lord of Marionettes, 1986 | [Banco 2C+](amps/banco_2c.md) | [Birra](pedals/birra.md), [Grito](pedals/grito.md), [Bisturi](pedals/bisturi.md), [Neblina](pedals/neblina.md) |
 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 800-2203](amps/marechal_800_2203.md) | [Faísca](pedals/faisca.md), [Maré](pedals/mare.md) |
+| Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | [Marechal 1959](amps/marechal_1959.md) | [Demais](pedals/demais.md), [Dezena](pedals/dezena.md) |
 | Sensible Stare | Frode Thorndal, Zilch, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
 | Frenzy | Max Bellamo, Exoneration, 2003 | [Gasóleo VH4](amps/gasoleo_vh4.md) |  |
 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | [Marechal 1959](amps/marechal_1959.md) | [Noventa](pedals/noventa.md), [Ciclone](pedals/ciclone.md), [Vaivém](pedals/vaivem.md), [Neblina](pedals/neblina.md) |

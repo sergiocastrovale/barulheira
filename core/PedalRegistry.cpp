@@ -8,6 +8,7 @@
 #include "Birra.h"
 #include "Bisturi.h"
 #include "Brasa.h"
+#include "Demais.h"
 #include "Bruto.h"
 #include "Campainha.h"
 #include "Careta.h"
@@ -71,6 +72,7 @@ std::vector<PedalType> everyPedal()
              Valvula::type(),
              Fado::type(),
              Brasa::type(),
+             Demais::type(),
              Labareda::type(),
              Ferrugem::type(),
              Serra::type(),

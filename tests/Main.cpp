@@ -60,6 +60,7 @@ std::vector<TestGroup> peloTests();
 std::vector<TestGroup> circuitPedalTests();
 std::vector<TestGroup> classicPedalTests();
 std::vector<TestGroup> morePedalTests();
+std::vector<TestGroup> rigPedalTests();
 std::vector<TestGroup> timePedalTests();
 std::vector<TestGroup> boardTests();
 std::vector<TestGroup> stripTests();
@@ -242,7 +243,7 @@ int main (int argc, char** argv)
         return 0;
     }
 
-    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), classicPedalTests(), morePedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests(), handsTests(), threadTests() })
+    for (const auto& groups : { apertoTests(), peloTests(), circuitPedalTests(), classicPedalTests(), morePedalTests(), rigPedalTests(), timePedalTests(), ampCircuitTests(), ampTests(), boardTests(), stripTests(), studioTests(), practiceTests(), sceneTests(), midiTests(), editorTests(), patternTests(), handsTests(), threadTests() })
     {
         for (const auto& group : groups)
         {

@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**25 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**26 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -36,7 +36,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 33 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | Press | Waits for gear |
 | 34 | Cyclone of Ghosts | Morty Freeman, Corrode in Peace, 1990 | Artist | Built |
 | 36 | Done With Weeping | Zeke Wilder, Done With Weeping, 1991 | Press | Built |
-| 37 | Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | Engineer | Waits for gear |
+| 37 | Lunatic Express | Randall Roads, Snowstorm of Oz, 1980 | Engineer, Press | Built |
 | 38 | Sensible Stare | Frode Thorndal, Zilch, 2002 | Artist, in general | Built |
 | 42 | Frenzy | Max Bellamo, Exoneration, 2003 | Engineer | Built |
 | 43 | Not Speaking of Romance | Eddy van Dalen, Van Dalen, 1978 | Press | Built |
@@ -187,6 +187,15 @@ Zeke Wilder, Done With Weeping, 1991. Proof: Press.
 - **Settings:** All knobs of the pedals and amps as Guitar World gives them. Faísca: Level 6.5, Tone 5, Drive 6.5. Maré: Effect Level 8, EQ 5, Rate 6, Depth 5. Amps: Pre-Amp 10, Bass 10, Middle 5, Treble 9, Presence 3, Master 4. Microphones are ours.
 - **What differs:** The amps had 6550 tubes in the power stage, ours has EL34. How the two sides were placed on the record is not known. Ours are 60 % to the left and to the right, so they also meet in headphones.
 
+### 37. Lunatic Express
+
+Randall Roads, Snowstorm of Oz, 1980. Proof: Engineer, Press.
+
+- **On the record:** Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix.
+- **In the preset:** [Demais](pedals/demais.md), [Dezena](pedals/dezena.md), [Marechal 1959](amps/marechal_1959.md), [1x12 EVM12L](cabs/evm12l_1x12.md) with two dynamic microphones near the edge, the doubler for the guitars played on top of each other.
+- **Settings:** Everything in front of the cabinet as published: Output 10 and Distortion 4, the ten sliders, then Presence 5, Bass 2, Middle 6, Treble 7 and Volume I 6. The microphones are ours.
+- **What differs:** The speakers were Altec 417-8H in two closed cabinets of four. We have none of them, and took the speaker that comes closest: large, clean and loud. The guitar was played three times, the doubler makes two. The microphones far away in the room are left out.
+
 ### 38. Sensible Stare
 
 Frode Thorndal, Zilch, 2002. Proof: Artist, in general.
@@ -284,13 +293,12 @@ What was on the record. Microphones only where somebody names them.
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the modification of the Marshall is not known, ours would be the standard one. |
-| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Marshall 4140 Club and Country; MXR Distortion+; 2x12 McKenzie. |
+| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Marshall 4140 Club and Country; 2x12 McKenzie. |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Rotating speaker (Leslie 147); Colorsound Power Boost. |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Laney Supergroup LA100BL; Dallas Rangemaster. Not part of ours, or different: the modification of the Rangemaster is not known. |
-| 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
-| 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+. Not part of ours, or different: Mu-Tron Bi-Phase, whose drawing is incomplete. |
+| 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff. Not part of ours, or different: Mu-Tron Bi-Phase, whose drawing is incomplete. |
 
 ## Gear we miss
 
@@ -300,7 +308,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
-| MXR Distortion+ | 6, 37, 52 | Good, traced from old units | Brasa with little distortion |
 | Colorsound Power Boost | 8 | Good, traced, with voltages | Fado or Quimera |
 | Dallas Rangemaster | 33 | Good, one transistor | Dezena as a treble boost |
 | Op-Amp Big Muff | 52 | Good, but there were several versions | Pelo (Sovtek Big Muff) |

@@ -39,6 +39,7 @@ const GearType* findGearType (const juce::String& id)
         { "valvula", { { "Overdrive" }, 12.5f } },
         { "fado", { { "Overdrive" }, 9.6f } },
         { "brasa", { { "Distortion" }, 10.6f } },
+        { "demais", { { "Distortion" }, 3.3f } },
         { "labareda", { { "Distortion" }, 10.8f } },
         { "ferrugem", { { "Distortion" }, 3.4f } },
         { "serra", { { "Distortion" }, 12.0f } },

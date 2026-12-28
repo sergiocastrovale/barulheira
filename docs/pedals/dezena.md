@@ -21,7 +21,7 @@ Use it to change the tone where the knobs of an amp or a distortion do not reach
 | Less boom, more voice, behind the amp | -6 | -3 | -2 | -4 | 0 | 0 | 2 | 2 | 0 | 0 | 0 | 0 |
 | Bass that cuts through | 0 | 2 | 3 | -4 | -2 | 3 | 4 | 2 | -3 | -6 | 0 | 0 |
 
-There is no factory preset with it yet.
+The factory preset Lunatic Express has it between a distortion and the amp: -2, 0, 3, 7, 10, 6, 3, -2, 0, 3 dB, a hill in the mids.
 
 ## 1. Exact model
 
