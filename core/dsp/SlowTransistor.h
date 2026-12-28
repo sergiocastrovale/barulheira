@@ -16,20 +16,29 @@ struct SlowTransistor
     Bjt bjt() const                     { return { saturation, gain, reverseGain, earlyVolts }; }
     JunctionCharge charge() const       { return { collectorFarads, collectorVolts, reverseSeconds, saturation }; }
 
-    /** Draws it as an NPN. A PNP is the same with every voltage of the circuit upside down. Takes three ports, and four memories. */
-    void add (Netlist& n, int base, int collector, int emitter) const
+    /** Draws it as an NPN. A PNP is the same with every voltage of the circuit upside down. Takes three ports, and three memories. */
+    void add (Netlist& n, int base, int collector, int emitter) const       { draw (n, base, collector, emitter, false); }
+
+    /** Draws it as a PNP, for a circuit that has both kinds. */
+    void addPnp (Netlist& n, int base, int collector, int emitter) const    { draw (n, base, collector, emitter, true); }
+
+private:
+    void draw (Netlist& n, int base, int collector, int emitter, bool pnp) const
     {
         constexpr auto ground = Netlist::ground;
         constexpr auto henries = 1.0e-3;
 
         const auto port = (int) n.numPorts();
-        n.port (base, emitter, base, emitter);
-        n.port (base, collector, collector, emitter);
+        const auto junction = [&] (int other, int from, int to) { pnp ? n.port (other, base, to, from) : n.port (base, other, from, to); };
+        const auto charge = [&] (int inside, int other, double siemens) { pnp ? n.steer (inside, ground, other, base, siemens) : n.steer (inside, ground, base, other, siemens); };
+
+        junction (emitter, base, emitter);
+        junction (collector, collector, emitter);
 
         const auto x = n.node();
-        n.port (base, collector, ground, x);
+        junction (collector, pnp ? x : ground, pnp ? ground : x);
         n.inductor (x, ground, henries);
-        n.steer (x, ground, base, collector, 1.0 / (henries * JunctionCharge::perCoulomb));
+        charge (x, collector, 1.0 / (henries * JunctionCharge::perCoulomb));
 
         // The current from emitter to collector, put together from those of base and collector.
         const auto y = n.node();
@@ -37,7 +46,7 @@ struct SlowTransistor
         n.echo (port, ground, y, share * (reverseGain + 1.0));
         n.echo (port + 1, ground, y, share);
         n.inductor (y, ground, henries);
-        n.steer (y, ground, base, emitter, forwardSeconds / henries);
+        charge (y, emitter, forwardSeconds / henries);
         n.capacitor (base, emitter, emitterFarads);
     }
 };

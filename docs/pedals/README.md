@@ -13,17 +13,20 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [miau.md](miau.md) | Miau | Musitronics Mu-Tron III | Very good for the circuit: the maker's drawing, and three others that agree. Meets the maker's figures for gain and sensitivity. Medium for the photocells: data sheet curves secondhand, and one resistor that the maker chose for each pedal is ours |
 | [careta.md](careta.md) | Careta | Dallas Arbiter Fuzz Face | Very good for the circuit: three sources agree. Good for the germanium transistors: from the data sheet, gain and leakage are ours. No two real ones sound alike |
 | [torto.md](torto.md) | Torto | Sola Sound Tone Bender Professional MkII | Very good for the circuit: values of old units, two drawings, and voltages measured on a real one that ours meets within 0.2 V. Medium for the highs: how slow its transistors are is partly ours |
+| [fabrica.md](fabrica.md) | Fábrica | ZVEX Fuzz Factory with two AC128 | Good for the circuit: four independent drawings and layouts that agree, two of them built by many people. None by the maker. Medium for the germanium transistors, whose gain and leakage are estimates, and which decide when it squeals |
 | [abismo.md](abismo.md) | Abismo | Boss OC-2 Octaver, 1982 | Very good. Boss's own service notes with the schematic and a table of measured levels, which our model meets within 1 dB in five of six cases |
 | [crista.md](crista.md) | Crista | EarthQuaker Devices Plumes | Good. Hobbyist trace, published by two board makers whose drawings probably share one origin. One resistor and one pot taper corrected by people who own the original |
 | [grito.md](grito.md) | Grito | Ibanez TS808 Tube Screamer | Very good for the parts: two independent drawings agree on every value. Medium for the op amp's limits, which are typical values of its data sheet |
 | [faisca.md](faisca.md) | Faísca | Boss SD-1 Super Overdrive | Very good for the parts: drawing by Boss, and a second layout that agrees on every value. Medium for the op amp's limits, which are typical values |
 | [rasga.md](rasga.md) | Rasga | Chandler Tube Driver, designed by B. K. Butler | Good for the circuit: a traced drawing, and a kit with all parts and measured voltages. They disagree on one resistor of the tone control. Medium for the tube, which was measured at higher voltages |
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
+| [quebra.md](quebra.md) | Quebra-Mágoas | Marshall Bluesbreaker, the pedal of 1991 | Good: two drawings of the original that agree on everything one can hear, and a third for the output. No measurement of a real one |
 | [couteiro.md](couteiro.md) | Couteiro | Dallas Rangemaster Treble Booster | Good for the circuit: two drawings that agree, and the values can be read on photos of an original. Medium for the transistor, whose gain and leakage are estimates |
 | [empurrao.md](empurrao.md) | Empurrão | Colorsound Power Boost, about 1970, 18 volts | Good: two independent drawings that agree, a drawing by the maker of its successor, and measured voltages |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
 | [brasa.md](brasa.md) | Brasa | Boss DS-1 | Very good for the parts: factory drawing, checked against a second one, differences noted. Good for the chip: rebuilt from its data sheet, but the resistors inside it are ours |
 | [demais.md](demais.md) | Demais | MXR Distortion+ | Good for the parts: a trace of old units, whose values two other drawings share. Medium for the limits of the 741 and the curve of the diodes, which are typical values |
+| [dado.md](dado.md) | Dado 250 | DOD Overdrive Preamp 250, grey, 1979 | Good for the parts: a trace, and a table that compares eight versions. Medium for the limits of the 741, which are typical values |
 | [labareda.md](labareda.md) | Labareda | Boss DS-2 | Very good for the parts: factory drawing. Ours: the curves of the pots and the models of the transistors |
 | [ferrugem.md](ferrugem.md) | Ferrugem | ProCo RAT with the LM308 | Good for the parts: two independent drawings agree. Good for the slow op amp: read from its data sheet |
 | [serra.md](serra.md) | Serra | Boss HM-2 (made in Japan) | Very good: factory drawing, checked against two others, differences noted. The filters and their range match what others calculated and measured. The taper of the Distortion knob is ours |
@@ -67,7 +70,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Mofo, Couteiro, Empurrão, Saudade and Beira, and are not repeated in full in their files.
+These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

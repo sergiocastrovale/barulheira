@@ -258,7 +258,33 @@ def spiral(p):
     return [(p["color"], shapes) for shapes in layers if shapes]
 
 
-DRAWINGS = {f.__name__: f for f in (ripples, maze, discs, torn, chimera, supply, gauges, badge, spiral)}
+def puff(x, y, r, lumps, turn=0.0):
+    """A small cloud: a disc whose edge is made of bows."""
+    points = []
+    for i in range(12 * lumps):
+        a = 2 * math.pi * i / (12 * lumps)
+        points.append((x + r * (0.80 + 0.26 * abs(math.sin(lumps * a / 2 + turn))) * math.cos(a), y + 0.82 * r * (0.80 + 0.26 * abs(math.sin(lumps * a / 2 + turn))) * math.sin(a)))
+    return points
+
+
+def works(p):
+    """A factory by night that smokes. ground: [left, right, height], houses: [x, y of the roof, width], chimneys: [x, top, width], smoke: [x, y, radius, bows]."""
+    x1, x2, floor = p["ground"]
+    houses = [[(x - w / 2, floor), (x + w / 2, floor), (x + w / 2, top), (x - w / 2, top)] for x, top, w in p["houses"]]
+    chimneys = [[(x - 0.62 * w, floor), (x + 0.62 * w, floor), (x + 0.42 * w, top), (x - 0.42 * w, top)] for x, top, w in p["chimneys"]]
+    rims = [[(x - 0.60 * w, top - 0.12), (x + 0.60 * w, top - 0.12), (x + 0.60 * w, top), (x - 0.60 * w, top)] for x, top, w in p["chimneys"]]
+    windows = [[(x + dx - 0.055, y - 0.07), (x + dx + 0.055, y - 0.07), (x + dx + 0.055, y + 0.07), (x + dx - 0.055, y + 0.07)]
+               for x, top, w in p["houses"] for y in [top - 0.24 - 0.30 * k for k in range(int((top - floor - 0.3) / 0.30))] for dx in [(k - (int(w / 0.26) - 1) / 2) * 0.24 for k in range(int(w / 0.26))]]
+    steps = [0.08 * math.sin(0.55 * k) + 0.05 * math.sin(1.3 * k + 1.0) for k in range(41)]
+    earth = [[(x1 + (x2 - x1) * k / 40, p["low"]), (x1 + (x2 - x1) * (k + 1) / 40, p["low"]), (x1 + (x2 - x1) * (k + 1) / 40, floor + steps[k + 1]), (x1 + (x2 - x1) * k / 40, floor + steps[k])] for k in range(40)]
+    edge = [[(a, y + 0.09), (b, z + 0.09), (b, z), (a, y)][::-1] for (_, _, (b, z), (a, y)) in earth]
+    layers = [(p["walls"], [s]) for s in chimneys + rims + houses] + [(p["light"], windows[k::2]) for k in (0, 1)]
+    for x, y, r, lumps in p["smoke"]:
+        layers += [(p["ink"], [puff(x, y, r + 0.09, lumps)]), (p["cloud"], [puff(x, y, r, lumps)])]
+    return layers + [(p["earth"], earth[k::2]) for k in (0, 1)] + [(p["ink"], edge[k::2]) for k in (0, 1)]
+
+
+DRAWINGS = {f.__name__: f for f in (works, ripples, maze, discs, torn, chimera, supply, gauges, badge, spiral)}
 
 
 def drawing(p, spec, m, fonts):

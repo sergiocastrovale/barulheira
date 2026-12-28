@@ -22,7 +22,7 @@ struct PedalLayout
     /** The knobs of the pedals, or those of a certain make of amp or pedal. */
     enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, chicken, cream, round, metal, midget, knurled, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
                            magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud, fin, ridge,
-                           brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer, lemon, chalk, cherry, pebble, canary, onyx,
+                           brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer, lemon, chalk, cherry, pebble, canary, azure, onyx,
                            ivory, wheel, ferrule, hoop, pin, nib, notched, engraved, ember };
 
     struct Knob

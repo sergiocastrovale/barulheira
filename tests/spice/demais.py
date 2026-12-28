@@ -59,4 +59,5 @@ CASES = {
     "bass": (0.15, dict(source=pluck(41.2, 0.4, 4), output=0.7, distortion=0.4)),
 }
 
-create("demais", CASES, build, SIMPLE, FULL)
+if __name__ == "__main__":
+    create("demais", CASES, build, SIMPLE, FULL)

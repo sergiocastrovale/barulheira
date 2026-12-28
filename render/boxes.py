@@ -370,11 +370,11 @@ def make_peg_knob(m, x, y, r, turn=0.5):
     return root
 
 
-def make_fluted_knob(m, x, y, r, turn=0.5):
-    """Black plastic all over, slim and tall with fine flutes, a smooth foot that widens, and a yellow line over its top and down its side."""
+def make_fluted_knob(m, x, y, r, turn=0.5, line=(0.80, 0.62, 0.015)):
+    """Black plastic all over, slim and tall with fine flutes, a smooth foot that widens, and a yellow line over its top and down its side. line: another color."""
     root, still = mounted(m, x, y, 0.8)
     satin = material("Satin plastic", Base_Color=rgba((0.011, 0.011, 0.012)), Roughness=0.30, Specular_IOR_Level=0.4)[0]
-    yellow = enamel({"color": (0.80, 0.62, 0.015), "roughness": 0.40, "coat": 0.1, "peel": 0.0})
+    bright = enamel({"color": line, "roughness": 0.40, "coat": 0.1, "peel": 0.0})
     neck, top = 0.735 * r, 1.78
     foot = [(0.97 * r, 0.10), (r, 0.14), (r, 0.24), (0.985 * r, 0.30), (0.93 * r, 0.40), (0.86 * r, 0.50), (0.80 * r, 0.58), (0.765 * r, 0.64)]
     walls = [(neck + 0.02 * r * (1 - i / 5), 0.66 + (top - 0.76) * i / 5) for i in range(6)]
@@ -384,7 +384,7 @@ def make_fluted_knob(m, x, y, r, turn=0.5):
         return 1.0 - 0.110 * (0.5 + 0.5 * math.cos(18 * (angle - math.pi / 2) + math.pi)) ** 0.7 if len(foot) <= i < len(foot) + len(walls) else 1.0
 
     disc("Body", foot + walls + end, satin, root, shape=flutes, segments=576)
-    stripe(yellow, [(0.25 * neck, top + 0.008), (neck - 0.05, top + 0.008), (neck - 0.005, top - 0.03), (neck + 0.012, top - 0.09), (neck + 0.02 * r + 0.012, 0.66), (0.80 * r + 0.012, 0.59)], 0.17, root)
+    stripe(bright, [(0.25 * neck, top + 0.008), (neck - 0.05, top + 0.008), (neck - 0.005, top - 0.03), (neck + 0.012, top - 0.09), (neck + 0.02 * r + 0.012, 0.66), (0.80 * r + 0.012, 0.59)], 0.17, root)
     root.rotation_euler.z = math.radians(geo.KNOB_SWEEP * (0.5 - turn))
     return root
 

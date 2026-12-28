@@ -8,7 +8,7 @@ import geometry as geo
 import parts as kit
 import scene
 from classics import make_chicken_knob
-from boxes import BRIGHT, Nodes, make_flange_knob, make_ribbed_knob, stripe
+from boxes import BRIGHT, Nodes, make_flange_knob, make_fluted_knob, make_ribbed_knob, stripe
 from heads import RAYS, Lettering, around, block, disc, edge, loft, spun, write
 from scene import TOP, material, rgba
 
@@ -353,4 +353,5 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
-         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}
+         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),
+         "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66))}

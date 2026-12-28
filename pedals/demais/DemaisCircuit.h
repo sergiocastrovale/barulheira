@@ -15,7 +15,17 @@ class DemaisCircuit
 public:
     struct Controls { double output, distortion; };     // knobs 0...1
 
-    DemaisCircuit()
+    /** What differs in other pedals with the same circuit. */
+    struct Parts
+    {
+        double bias = 1.0e6, coupling = 1.0e-6, volume = 50.0e3;    // R2, C7, the Output pot
+        dsp::circuit::DiodePair::Type diode = dsp::circuit::DiodePair::germanium;
+    };
+
+    DemaisCircuit() : DemaisCircuit (Parts {}) {}
+
+    explicit DemaisCircuit (const Parts& parts)
+        : volumeOhms (parts.volume), clipper { { bandwidth, speed, speed, compensation }, { room + bend, supplyVolts - room - bend }, { parts.diode, 1, 1 } }
     {
         using dsp::circuit::Netlist;
         constexpr auto ground = Netlist::ground;
@@ -26,7 +36,7 @@ public:
         const auto slow = n.node(), follower = n.node(), out = n.node(), c = n.node(), diodes = n.node(), wiper = n.node();
         n.capacitor (in, a, 10.0e-9);                   // C4
         n.resistor (a, plus, 10.0e3);                   // R1
-        n.resistor (plus, half, 1.0e6);                 // R2
+        n.resistor (plus, half, parts.bias);            // R2
 
         // IC1, a 741
         n.port (plus, minus, ground, slow);
@@ -41,7 +51,7 @@ public:
         n.resistor (b, leg, 4.7e3);                     // R4
         distortion = n.resistor (leg, ground, 250.0e3);
 
-        n.capacitor (out, c, 1.0e-6);                   // C7
+        n.capacitor (out, c, parts.coupling);           // C7
         n.resistor (c, diodes, 10.0e3);                 // R5
         n.capacitor (diodes, ground, 1.0e-9);           // C8
         n.port (diodes, ground);                        // D2, D3
@@ -64,8 +74,8 @@ private:
     {
         using dsp::circuit::audioTaper;
         clipper.setOhms (distortion, 500.0e3 * audioTaper (1.0 - c.distortion));
-        clipper.setOhms (outputTop, 50.0e3 * (1.0 - audioTaper (c.output)));
-        clipper.setOhms (outputBottom, 50.0e3 * audioTaper (c.output));
+        clipper.setOhms (outputTop, volumeOhms * (1.0 - audioTaper (c.output)));
+        clipper.setOhms (outputBottom, volumeOhms * audioTaper (c.output));
     }
 
     static constexpr double supplyVolts = 9.0;
@@ -73,8 +83,8 @@ private:
     static constexpr double openLoopGain = 200.0e3, compensation = 100.0e-12;       // only the ratio to the current counts
     static constexpr double bend = 0.63, room = 1.0;    // volts that the clamping diodes need, and what stays between the output and the supply
 
-    dsp::circuit::Section<5, dsp::circuit::SlewLimit, dsp::circuit::Rails, dsp::circuit::DiodePair> clipper {
-        { bandwidth, speed, speed, compensation }, { room + bend, supplyVolts - room - bend }, { dsp::circuit::DiodePair::germanium, 1, 1 } };
+    double volumeOhms;
+    dsp::circuit::Section<5, dsp::circuit::SlewLimit, dsp::circuit::Rails, dsp::circuit::DiodePair> clipper;
 
     int distortion = 0, outputTop = 0, outputBottom = 0;
 };

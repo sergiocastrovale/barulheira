@@ -46,6 +46,16 @@ def flanged_box(spec, m):
         block("Wall", paint, (x[0], y1, x[1], y2), TOP - b["base"], TOP + rise, 0.10, 0.09)
 
 
+def cheeked_box(spec, m):
+    """A folded sheet between two side walls that follow its line and stand a little above it. cheeks: [their thickness, height above it, finish]."""
+    b, (thick, rise, finish) = spec["body"], spec["body"]["cheeks"]
+    half, line = spec["width"] / 2, [tuple(p) for p in b["line"]]
+    profiled("Sheet", enamel(b), half - thick, line, b["base"], 0.03, 0.03, b.get("crease", 0.12))
+    for side in (-1, 1):
+        wall = profiled("Cheek", enamel({**b, **finish}), thick / 2, [(y, z + rise) for y, z in line], b["base"], 0.05, 0.05, 0.05)
+        wall.location.x = side * (half - thick / 2)
+
+
 def sleeve_box(spec, m):
     """A painted sheet that is bent around both ends of a box, between two flat side walls in another color. bend: as in cast_box().
     walls: their thickness and how far they stand out."""
@@ -59,7 +69,7 @@ def sleeve_box(spec, m):
         ob.location.x = side * (half - thick / 2)
 
 
-SHAPES = {"sleeve": sleeve_box, "cast": cast_box, "stepped": stepped_box, "flanged": flanged_box}
+SHAPES = {"sleeve": sleeve_box, "cast": cast_box, "stepped": stepped_box, "flanged": flanged_box, "cheeked": cheeked_box}
 
 
 # ---------------------------------------------------------------- switches

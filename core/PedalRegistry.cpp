@@ -8,6 +8,7 @@
 #include "Birra.h"
 #include "Bisturi.h"
 #include "Brasa.h"
+#include "Dado.h"
 #include "Demais.h"
 #include "Bruto.h"
 #include "Campainha.h"
@@ -20,6 +21,7 @@
 #include "Enxame.h"
 #include "Espiral.h"
 #include "Gravidade.h"
+#include "Fabrica.h"
 #include "Fado.h"
 #include "Faisca.h"
 #include "Feitio.h"
@@ -39,6 +41,7 @@
 #include "Vaivem.h"
 #include "Pelo.h"
 #include "Mofo.h"
+#include "Quebra.h"
 #include "Quimera.h"
 #include "Couteiro.h"
 #include "Empurrao.h"
@@ -67,17 +70,20 @@ std::vector<PedalType> everyPedal()
              Miau::type(),
              Careta::type(),
              Torto::type(),
+             Fabrica::type(),
              Abismo::type(),
              Crista::type(),
              Grito::type(),
              Faisca::type(),
              Quimera::type(),
+             Quebra::type(),
              Couteiro::type(),
              Empurrao::type(),
              Rasga::type(),
              Fado::type(),
              Brasa::type(),
              Demais::type(),
+             Dado::type(),
              Labareda::type(),
              Ferrugem::type(),
              Serra::type(),

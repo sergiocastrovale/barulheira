@@ -112,6 +112,7 @@ const Artwork& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::chalk:      return "knob_chalk.png";
             case PedalLayout::KnobStyle::pebble:     return "knob_pebble.png";
             case PedalLayout::KnobStyle::canary:     return "knob_canary.png";
+            case PedalLayout::KnobStyle::azure:      return "knob_azure.png";
             case PedalLayout::KnobStyle::onyx:       return "knob_onyx.png";
             case PedalLayout::KnobStyle::nib:        return "knob_nib.png";
             case PedalLayout::KnobStyle::notched:    return "knob_notched.png";

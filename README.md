@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[50 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[53 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[301 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -75,17 +75,20 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Miau](docs/pedals/miau.md)** | Musitronics Mu-Tron III | Envelope filter: a wah that follows how hard you pluck, up or down |
 | **[Careta](docs/pedals/careta.md)** | Dallas Arbiter Fuzz Face | The fuzz of the 1960s, with silicon or germanium, and with the guitar as a part of it |
 | **[Torto](docs/pedals/torto.md)** | Sola Sound Tone Bender Professional MkII | The fuzz of the first Led Zeppelin records: more gain than Careta, less bass |
+| **[Fábrica](docs/pedals/fabrica.md)** | ZVEX Fuzz Factory | Fuzz with five knobs that all depend on each other. It tears, gates, and squeals on its own |
 | **[Abismo](docs/pedals/abismo.md)** | Boss OC-2 | One and two octaves down |
 | **[Crista](docs/pedals/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
 | **[Grito](docs/pedals/grito.md)** | Ibanez TS808 Tube Screamer | Overdrive with a hump in the mids, made to push an amp |
 | **[Faísca](docs/pedals/faisca.md)** | Boss SD-1 Super Overdrive | Overdrive that clips both halves of the wave differently, with more gain than Grito |
 | **[Rasga](docs/pedals/rasga.md)** | Chandler Tube Driver | Overdrive with a 12AX7 that runs on a low voltage: smooth, full, and loud if you want |
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
+| **[Quebra-Mágoas](docs/pedals/quebra.md)** | Marshall Bluesbreaker of 1991 | Soft overdrive that stays close to the clean guitar. A second version is brighter |
 | **[Couteiro](docs/pedals/couteiro.md)** | Dallas Rangemaster Treble Booster | Treble boost with one germanium transistor. It loads the guitar, as the real one |
 | **[Empurrão](docs/pedals/empurrao.md)** | Colorsound Power Boost, about 1970, 18 volts | Loud, open boost that turns into overdrive and fuzz, with bass and treble |
 | **[Fado](docs/pedals/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |
 | **[Brasa](docs/pedals/brasa.md)** | Boss DS-1 | Hard, bright distortion with a hole in the mids |
 | **[Demais](docs/pedals/demais.md)** | MXR Distortion+ | One op amp and two germanium diodes. More Distortion also takes away bass |
+| **[Dado 250](docs/pedals/dado.md)** | DOD Overdrive Preamp 250, grey, 1979 | The circuit of Demais with silicon diodes: louder and more open, made to push an amp |
 | **[Labareda](docs/pedals/labareda.md)** | Boss DS-2 | Two distortions in one: a flat, crunchy one, and one with a hump in the mids that sings |
 | **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
 | **[Serra](docs/pedals/serra.md)** | Boss HM-2 (made in Japan) | The Swedish death metal chainsaw, with two very strong tone knobs |

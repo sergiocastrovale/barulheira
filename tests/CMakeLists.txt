@@ -41,7 +41,7 @@ set(classic_pedals "Grito" "Faisca" "Brasa" "Serra" "Careta" "Torto" "Birra" "Mi
 # Those of MorePedalTests.cpp.
 set(more_pedals "Impulso" "Labareda" "Catavento" "Conjunto" "Joia" "Gravidade" "Lembra" "Cola")
 # Those of RigPedalTests.cpp.
-set(rig_pedals "Demais" "Mofo" "Couteiro" "Empurrao")
+set(rig_pedals "Demais" "Mofo" "Couteiro" "Empurrao" "Dado" "Quebra" "Fabrica")
 foreach(pedal ${classic_pedals} ${more_pedals} ${rig_pedals})
     barulheira_add_test("${pedal}" 44100 48000 96000 192000)
     add_test(NAME "${pedal} circuit" COMMAND BarulheiraTests "${pedal} circuit")
@@ -56,7 +56,7 @@ foreach(amp marechal_800_2203 marechal_800_2205 marechal_800_4140 marechal_jubil
 endforeach()
 # Those of the last line are in MorePedalTests.cpp.
 foreach(pedal abismo alicerce birra bisturi brasa bruto careta crista dezena enxame fado faisca grito quimera torto rasga
-              impulso catavento joia gravidade cola demais mofo couteiro empurrao)
+              impulso catavento joia gravidade cola demais mofo couteiro empurrao dado quebra)
     add_test(NAME "${pedal} at rest" COMMAND BarulheiraTests "${pedal} at rest")
 endforeach()
 barulheira_add_test("Cabinet" 44100 48000 96000 192000)

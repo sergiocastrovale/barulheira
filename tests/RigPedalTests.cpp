@@ -3,16 +3,22 @@
 #include "CircuitTesting.h"
 
 #include "CouteiroCircuit.h"
+#include "DadoCircuit.h"
 #include "DemaisCircuit.h"
 #include "EmpurraoCircuit.h"
+#include "FabricaCircuit.h"
 #include "MofoCircuit.h"
+#include "QuebraCircuit.h"
 
 namespace
 {
 using barulheira::CouteiroCircuit;
+using barulheira::DadoCircuit;
 using barulheira::DemaisCircuit;
 using barulheira::EmpurraoCircuit;
+using barulheira::FabricaCircuit;
 using barulheira::MofoCircuit;
+using barulheira::QuebraCircuit;
 
 //==============================================================================
 const Subject demais { "demais",
@@ -121,6 +127,107 @@ void empurraoCircuit (double)
     circuitAgainstSpice<EmpurraoCircuit> ("empurrao", { { "clean", { 0.0, 0.5, 0.5, G::guitar }, -61.0 }, { "boost", { 0.65, 0.2, 0.5, G::guitar }, -62.0 }, { "fuzz", { 1.0, 0.7, 0.7, G::guitar }, -58.0 },
                                                         { "full", { 1.0, 1.0, 1.0, G::guitar }, -56.0 }, { "cut", { 0.8, 0.0, 0.0, G::guitar }, -60.0 }, { "pedal", { 0.9, 0.4, 0.3, G::pedal }, -79.0 } });
 }
+
+//==============================================================================
+const Subject dado { "dado",
+                     { { "level", 80.0f }, { "gain", 50.0f } },
+                     { { "level", 100.0f }, { "gain", 100.0f } },
+                     { { 440.0, -85.0 }, { 1318.5, -70.0 }, { 2637.0, -60.0 } }, 9.0 };
+
+void dadoChecks (double rate)
+{
+    checksFor (dado, rate);
+    const Listener ears { dado, rate };
+    const auto gain = [&] (float knob, double hz) { return ears.level ({ { "gain", knob }, { "level", 100.0f } }, hz, -90.0) + 90.0; };
+
+    // 1 MOhm against 4.7k and up to 500k, as in Demais. The larger pot behind the 10k takes less.
+    ears.between (gain (0.0f, 1000.0), 7.5, 9.5, "gain with Gain at 0");
+    ears.between (gain (100.0f, 3000.0), 39.0, 46.0, "gain with Gain at 10");
+    ears.between (gain (100.0f, 720.0) - gain (100.0f, 82.0), 15.0, 20.0, "mids over lows at 10");
+    ears.between (ears.range ("level", 1000.0), 60.0, 300.0, "Level closes, range");
+
+    // Its diodes are of silicon, those of Demais of germanium.
+    const auto loud = ears.level ({ { "level", 100.0f }, { "gain", 100.0f } }, 440.0, -12.0);
+    const auto softer = Listener { demais, rate }.level ({ { "output", 100.0f }, { "distortion", 100.0f } }, 440.0, -12.0);
+    ears.between (loud - softer, 4.0, 9.0, "louder than Demais when both clip");
+}
+
+void dadoCircuit (double)
+{
+    circuitAgainstSpice<DadoCircuit> ("dado", { { "guitar", { 0.8, 0.5 }, -62.0 }, { "full", { 1.0, 1.0 }, -57.0 }, { "boost", { 1.0, 0.0 }, -68.0 },
+                                                { "quiet", { 0.6, 0.8 }, -80.0 }, { "bass", { 0.7, 0.4 }, -60.0 } });
+}
+
+//==============================================================================
+const Subject quebra { "quebra",
+                       { { "gain", 50.0f }, { "tone", 50.0f }, { "volume", 70.0f } },
+                       { { "gain", 100.0f }, { "tone", 100.0f }, { "volume", 100.0f }, { "version", 1.0f } },
+                       { { 440.0, -110.0 }, { 1318.5, -78.0 }, { 2637.0, -52.0 } }, 9.0 };      // the last one drives the op amp hard against its supply
+
+void quebraChecks (double rate)
+{
+    checksFor (quebra, rate);
+    const Listener ears { quebra, rate };
+    const auto gain = [&] (float knob, float version, double hz) { return ears.level ({ { "gain", knob }, { "tone", 100.0f }, { "volume", 100.0f }, { "version", version } }, hz, -90.0) + 90.0; };
+
+    // Gain adds up to 100k to the feedback of the first amplifier and takes as much from the input of the second.
+    ears.between (gain (100.0f, 0.0f, 1000.0) - gain (0.0f, 0.0f, 1000.0), 28.0, 38.0, "travel of Gain");
+    // At 0 the first amplifier only follows, so what is in its leg does not count.
+    ears.between (gain (0.0f, 1.0f, 1000.0) - gain (0.0f, 0.0f, 1000.0), -0.5, 0.5, "the versions with Gain at 0");
+    ears.between (gain (100.0f, 1.0f, 3000.0) - gain (100.0f, 0.0f, 3000.0), 4.0, 16.0, "gain of the second version over the first");
+    ears.between (ears.range ("tone", 4000.0), 8.0, 24.0, "Tone at 4 kHz, range");
+    ears.between (ears.range ("volume", 1000.0), 60.0, 300.0, "Volume closes, range");
+}
+
+void quebraCircuit (double)
+{
+    using Q = QuebraCircuit;
+    circuitAgainstSpice<QuebraCircuit> ("quebra", { { "guitar", { 0.6, 0.5, 0.7, Q::first }, -53.0 }, { "full", { 1.0, 1.0, 1.0, Q::first }, -54.0 }, { "clean", { 0.0, 0.3, 1.0, Q::first }, -50.0 },
+                                                    { "quiet", { 0.8, 0.8, 0.6, Q::second }, -54.0 }, { "second", { 0.9, 0.6, 0.8, Q::second }, -53.0 } });
+}
+
+//==============================================================================
+const Subject fabrica { "fabrica",
+                        { { "volume", 30.0f }, { "gate", 80.0f }, { "comp", 20.0f }, { "drive", 100.0f }, { "stab", 100.0f } },
+                        { { "volume", 100.0f }, { "gate", 75.0f }, { "comp", 0.0f }, { "drive", 100.0f }, { "stab", 100.0f } },
+                        { { 440.0, -60.0 }, { 1318.5, -58.0 }, { 2637.0, -55.0 } }, 20.0, 1, -48.0, 5.0 };     // its output capacitor takes seconds to settle
+
+/** How often a second and how loud the pedal swings on its own after a note, with the other knobs as the maker sets them for a radio. */
+std::pair<double, double> squeal (double rate, float stab)
+{
+    const auto second = (int) rate;
+    Buffer audio (1, 2 * second);
+    audio.clear();
+    audio.copyFrom (0, 0, sine (rate, 1, 0.2, 196.0, -30.0), 0, 0, second / 5);
+    Rig ("fabrica", rate, 1, 256, { { "volume", 30.0f }, { "gate", 0.0f }, { "comp", 30.0f }, { "drive", 50.0f }, { "stab", stab } }).run (audio);
+
+    const auto* y = audio.getReadPointer (0);
+    auto count = 0;
+    for (int i = second; i < 2 * second; ++i)
+        count += y[i - 1] < 0.0f && y[i] >= 0.0f;
+    return { count, toDb (audio.getRMSLevel (0, second, second)) };
+}
+
+void fabricaChecks (double rate)
+{
+    checksFor (fabrica, rate);
+    const Listener ears { fabrica, rate };
+    ears.between (ears.range ("volume", 1000.0), 60.0, 300.0, "Volume closes, range");
+
+    // Stab fully up: quiet. Less of it: a tone that falls. The numbers are those of SPICE.
+    const auto quiet = squeal (rate, 100.0f), high = squeal (rate, 85.0f), low = squeal (rate, 60.0f);
+    std::cout << "fabrica squeals at " << high.first << " and " << low.first << " Hz, silent " << quiet.second << " dB" << std::endl;
+    check (quiet.second < -50.0, "fabrica does not squeal with Stab fully up: " + juce::String (quiet.second, 1) + " dB at " + juce::String (rate));
+    check (high.second > -30.0 && std::abs (high.first - 932.0) < 20.0, "fabrica squeals with Stab at 3:30: " + juce::String (high.first) + " Hz at " + juce::String (rate));
+    check (low.second > -30.0 && std::abs (low.first - 472.0) < 15.0, "fabrica squeals lower with Stab at 1:00: " + juce::String (low.first) + " Hz at " + juce::String (rate));
+}
+
+void fabricaCircuit (double)
+{
+    using G = barulheira::dsp::circuit::GuitarSource;
+    circuitAgainstSpice<FabricaCircuit> ("fabrica", { { "compression", { 0.3, 0.8, 0.2, 1.0, 1.0, G::guitar }, -43.0 }, { "smooth", { 0.3, 0.0, 0.8, 1.0, 1.0, G::guitar }, -46.0 },
+                                                      { "octave", { 0.3, 0.75, 0.0, 0.0, 1.0, G::guitar }, -34.0 } });
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -132,6 +239,9 @@ std::vector<TestGroup> rigPedalTests()
              { "Mofo", rates, mofoChecks }, { "Mofo circuit", {}, mofoCircuit }, { "Mofo cost", {}, [] (double) { cost (mofo); } },
              { "Couteiro", rates, couteiroChecks }, { "Couteiro circuit", {}, couteiroCircuit }, { "Couteiro cost", {}, [] (double) { cost (couteiro); } },
              { "Empurrao", rates, empurraoChecks }, { "Empurrao circuit", {}, empurraoCircuit }, { "Empurrao cost", {}, [] (double) { cost (empurrao); } },
+             { "Dado", rates, dadoChecks }, { "Dado circuit", {}, dadoCircuit }, { "Dado cost", {}, [] (double) { cost (dado); } },
+             { "Quebra", rates, quebraChecks }, { "Quebra circuit", {}, quebraCircuit }, { "Quebra cost", {}, [] (double) { cost (quebra); } },
+             { "Fabrica", rates, fabricaChecks }, { "Fabrica circuit", {}, fabricaCircuit }, { "Fabrica cost", {}, [] (double) { cost (fabrica); } },
              // next
     };
 }
