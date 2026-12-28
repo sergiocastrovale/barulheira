@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Buttons.h"
 #include "ControlMenu.h"
 #include "Plugin.h"
 
@@ -132,12 +133,6 @@ public:
     void resized() override;
 
 private:
-    struct Cross final : public juce::Button
-    {
-        Cross() : juce::Button ("Close") {}
-        void paintButton (juce::Graphics&, bool highlighted, bool down) override;
-    };
-
     /** Shared by all windows, because each one takes a moment. */
     /** By the ID, and the pixels for a thousand units of the layout. */
     struct Pictures { std::map<std::pair<juce::String, int>, juce::Image> all; };
@@ -170,7 +165,7 @@ private:
     int pointedItem = 0;
     std::array<juce::TextButton, AmpRig::slots> removes;
     juce::TextButton reset { "Reset" };
-    Cross cross;
+    CrossButton cross;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AddPanel)
 };

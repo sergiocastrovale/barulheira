@@ -59,12 +59,9 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
             ring (16.0f, 12.0f, 6.5f);
             break;
 
-        case Icon::eye:
-            lines.startNewSubPath (1.5f, 12.0f);
-            lines.quadraticTo (12.0f, -1.0f, 22.5f, 12.0f);
-            lines.quadraticTo (12.0f, 25.0f, 1.5f, 12.0f);
-            lines.closeSubPath();
-            dot (12.0f, 12.0f, 3.6f);
+        case Icon::power:       // a ring that is open at the top, and a stroke in the gap
+            lines.addCentredArc (12.0f, 13.0f, 9.0f, 9.0f, 0.0f, 0.7f, juce::MathConstants<float>::twoPi - 0.7f, true);
+            line (12.0f, 2.0f, 12.0f, 11.5f);
             break;
 
         case Icon::undo:

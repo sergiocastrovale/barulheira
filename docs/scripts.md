@@ -39,7 +39,7 @@ python3 scripts/docs_pictures.py --check         makes nothing, only says what i
 
 It first builds `BarulheiraTests`, so the pictures show the source as it is now. The first build takes minutes, later ones only as long as the changes need. Then it writes:
 
-- `docs/img/<name>.webp`: at the full size of the artwork
+- `docs/img/pedals/<name>.webp`, `docs/img/amps/<name>.webp`: at the full size of the artwork
 - `docs/pedals/images/<name>.webp`, `docs/amps/images/<name>.webp`: smaller, for the file of each
 - `docs/all_pedals.webp`, `docs/all_amps.webp`: all together, for the README. With `MODEL`, only the one that it belongs to
 

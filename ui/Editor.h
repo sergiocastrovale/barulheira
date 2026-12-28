@@ -25,7 +25,7 @@ class Editor final : public juce::AudioProcessorEditor,
 {
 public:
     static constexpr int baseWidth = 1180, baseHeight = 840,
-                         stripHeight = 100, sectionsHeight = 46, chainHeight = 116, bottomHeight = 36, nameHeight = 28;
+                         stripHeight = 100, sectionsHeight = 60, chainHeight = 116, bottomHeight = 36, nameHeight = 28;
     /** Of all window sizes. The same as in render/geometry.py, which has a set of pictures for each. */
     static constexpr std::array<float, 4> scales { 0.75f, 1.0f, 1.25f, 1.5f };
 
@@ -97,6 +97,7 @@ private:
 
     Plugin& plugin;
     Look look;
+    ChosenRowLook sizeLook;                                     // of the menu of the window sizes
     juce::Component content;
     juce::TooltipWindow tooltips { &content, 700 };
     Section section = Section::pedals;

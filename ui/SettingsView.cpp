@@ -2,6 +2,11 @@
 
 namespace barulheira
 {
+namespace
+{
+constexpr int tabsHeight = 40, tabWidth = 110, padding = 18;
+}
+
 SettingsView::SettingsView (Plugin& p) : midi (p)
 {
     setTitle ("Settings");
@@ -9,11 +14,8 @@ SettingsView::SettingsView (Plugin& p) : midi (p)
     midiButton.onClick = [this] { setOpen (true, Tab::midi); };
     close.onClick = [this] { setOpen (false); };
 
-    for (auto* button : { &audioButton, &midiButton, &close })
-    {
-        button->setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    for (auto* button : std::initializer_list<juce::Button*> { &audioButton, &midiButton, &close })
         addAndMakeVisible (button);
-    }
 
     addChildComponent (midi);
 }
@@ -53,21 +55,28 @@ void SettingsView::mouseDown (const juce::MouseEvent& e)
 
 void SettingsView::resized()
 {
-    panel = getLocalBounds().withTrimmedTop (6).withSizeKeepingCentre (juce::jlimit (820, 1100, getWidth() * 6 / 10), juce::jmin (juce::jmax (640, getHeight() - 138), getHeight() - 12)).withY (6);
-    auto area = panel.reduced (18);
-    auto top = area.removeFromTop (30);
-    close.setBounds (top.removeFromRight (Look::widthFor (close.getButtonText(), top.getHeight())));
+    const auto most = getHeight() - 12;
+    auto height = juce::jmin (juce::jmax (640, getHeight() - 138), most);
+
+    // As high as the page for the sound card needs, if it tells.
+    if (audio != nullptr && audio->getProperties().contains ("height"))
+        height = juce::jmin (tabsHeight + 12 + (int) audio->getProperties()["height"] + padding, most);
+
+    panel = getLocalBounds().withSizeKeepingCentre (juce::jlimit (820, 1100, getWidth() * 6 / 10), height).withY (6);
+    auto area = panel;
+    auto top = area.removeFromTop (tabsHeight).reduced (padding, 0);
+    close.setBounds (top.removeFromRight (30).withSizeKeepingCentre (30, 30));
 
     for (auto* button : { &audioButton, &midiButton })
     {
         if (! button->isVisible())
             continue;
 
-        button->setBounds (top.removeFromLeft (Look::widthFor (button->getButtonText(), top.getHeight())));
-        top.removeFromLeft (6);
+        button->setBounds (top.removeFromLeft (tabWidth).withTrimmedTop (6));
+        top.removeFromLeft (4);
     }
 
-    area.removeFromTop (12);
+    area = area.withTrimmedTop (12).withTrimmedBottom (padding).reduced (padding, 0);
     midi.setBounds (area);
     if (audio != nullptr)
         audio->setBounds (area);
@@ -78,6 +87,14 @@ void SettingsView::paint (juce::Graphics& g)
     g.fillAll (colour::floor.withAlpha (0.72f));
     g.setColour (colour::raised);
     g.fillRoundedRectangle (panel.toFloat(), 9.0f);
+
+    // The row of the tabs, darker, so that the one in front belongs to what is below.
+    const auto row = panel.withHeight (tabsHeight).toFloat();
+    juce::Path shape;
+    shape.addRoundedRectangle (row.getX(), row.getY(), row.getWidth(), row.getHeight(), 9.0f, 9.0f, true, true, false, false);
+    g.setColour (colour::floor);
+    g.fillPath (shape);
+
     g.setColour (colour::line.brighter (0.15f));
     g.drawRoundedRectangle (panel.toFloat().reduced (0.5f), 9.0f, 1.0f);
 }

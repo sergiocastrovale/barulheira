@@ -175,6 +175,20 @@ void Look::drawPopupMenuSectionHeader (juce::Graphics& g, const juce::Rectangle<
     g.drawText (name.toUpperCase(), area.withTrimmedLeft (12), juce::Justification::centredLeft);
 }
 
+void ChosenRowLook::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<int>& area, bool isSeparator, bool isActive, bool isHighlighted, bool isTicked,
+                                       bool hasSubMenu, const juce::String& text, const juce::String& shortcut, const juce::Drawable* icon, const juce::Colour* textColour)
+{
+    if (isTicked)
+    {
+        g.setColour (colour::dim.brighter (0.3f));
+        g.fillRect (area.reduced (1, 0));
+        textColour = &colour::floor;
+        isHighlighted = false;                          // it stays grey under the mouse
+    }
+
+    Look::drawPopupMenuItem (g, area, isSeparator, isActive, isHighlighted, false, hasSubMenu, text, shortcut, icon, textColour);
+}
+
 void Look::drawButtonBackground (juce::Graphics& g, juce::Button& button, const juce::Colour&, bool highlighted, bool down)
 {
     const auto area = button.getLocalBounds().toFloat().reduced (0.5f);

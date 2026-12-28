@@ -190,6 +190,24 @@ private:
     juce::StandalonePluginHolder& holder;
 };
 
+/** A small button in shades of grey. */
+class GreyButton final : public juce::Button
+{
+public:
+    GreyButton() : juce::Button (juce::String())                { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
+
+    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
+    {
+        const auto area = getLocalBounds().toFloat().reduced (0.5f);
+        const auto grey = colour::dim.brighter (highlighted || down ? 0.7f : 0.35f);
+        g.setColour (grey.withAlpha (0.6f));
+        g.drawRoundedRectangle (area, 5.0f, 1.0f);
+        g.setColour (grey);
+        g.setFont (Look::label (15.0f));
+        g.drawText (getButtonText(), getLocalBounds(), juce::Justification::centred, false);
+    }
+};
+
 /** The first page of the settings. */
 class AudioSettings final : public juce::Component,
                             private juce::ChangeListener
@@ -201,7 +219,6 @@ public:
           selector (card.getManager(), 0, 2, 1, 2, false, false, false, false)
     {
         setLookAndFeel (&juce::LookAndFeel::getDefaultLookAndFeel());       // it has the colours for lists, which the window lacks
-        button.setMouseCursor (juce::MouseCursor::PointingHandCursor);
         button.onClick = [this] { card.input.set (! card.input.isOn()); };
         addAndMakeVisible (button);
         addAndMakeVisible (selector);
@@ -218,42 +235,48 @@ public:
     void paint (juce::Graphics& g) override
     {
         g.setColour (colour::line.brighter (0.15f));
-        for (const auto y : { headerHeight, getHeight() - footerHeight })
-            g.fillRect (0, y, getWidth(), 1);
-
-        g.setColour (colour::dim);
-        g.setFont (Look::label (16.0f));
-        g.drawFittedText (card.input.isOn() ? "You hear your guitar. If a microphone howls, switch it off." : "You do not hear your guitar.",
-                          getLocalBounds().removeFromTop (headerHeight).withLeft (button.getRight() + 14), juce::Justification::centredLeft, 2);
+        g.fillRect (0, getHeight() - footerHeight, getWidth(), 1);
 
         g.setColour (card.getProblem().isEmpty() ? colour::dim : colour::bad);
-        g.drawFittedText (card.getStatus(), getLocalBounds().removeFromBottom (footerHeight).withTrimmedTop (6), juce::Justification::centredLeft, 1);
+        g.setFont (Look::label (16.0f));
+        g.drawFittedText (card.getStatus(), getLocalBounds().removeFromBottom (footerHeight).withTrimmedRight (buttonWidth + 12).withTrimmedTop (6), juce::Justification::centredLeft, 1);
     }
 
     void resized() override
     {
         auto area = getLocalBounds();
-        const auto top = area.removeFromTop (headerHeight);
-        button.setBounds (top.withWidth (Look::widthFor ("Input is off", 32)).withSizeKeepingCentre (Look::widthFor ("Input is off", 32), 32));
-        area.removeFromBottom (footerHeight);
-        area.removeFromTop (8);
-        selector.setBounds (area.withSizeKeepingCentre (juce::jmin (620, area.getWidth()), area.getHeight()));
+        button.setBounds (area.removeFromBottom (footerHeight).withTrimmedTop (6).removeFromRight (buttonWidth).withSizeKeepingCentre (buttonWidth, 24));
+
+        // It gives itself the height that its rows need.
+        const auto width = juce::jmin (620, area.getWidth());
+        selector.setBounds ((area.getWidth() - width) / 2, 0, width, juce::jmax (1, selector.getHeight()));
+    }
+
+    void childBoundsChanged (juce::Component* child) override
+    {
+        const auto height = selector.getHeight() + gapAbove + footerHeight;
+
+        if (child != &selector || height == (int) getProperties()["height"])
+            return;
+
+        getProperties().set ("height", height);
+        if (auto* parent = getParentComponent())
+            parent->resized();
     }
 
 private:
-    static constexpr int headerHeight = 46, footerHeight = 34;
+    static constexpr int footerHeight = 34, gapAbove = 8, buttonWidth = 92;
 
     void changeListenerCallback (juce::ChangeBroadcaster*) override     { refresh(); }
 
     void refresh()
     {
         button.setButtonText (card.input.isOn() ? "Input is on" : "Input is off");
-        button.setToggleState (card.input.isOn(), juce::dontSendNotification);
         repaint();
     }
 
     SoundCard& card;
-    juce::TextButton button;
+    GreyButton button;
     juce::AudioDeviceSelectorComponent selector;
 };
 

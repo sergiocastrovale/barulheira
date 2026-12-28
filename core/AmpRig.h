@@ -56,6 +56,8 @@ public:
     bool canPan() const                                     { return channels != 1 && (mono < 0.5f || count (choices) < 2); }
     /** Where a slot plays: -1 left, 1 right, 0 both sides alike. */
     int getSide (int slot) const;
+    /** The same in percent, from -100 to 100. */
+    int getPan (int slot) const;
     /** getSide() of every slot, and getWiring(). For what draws them, to see whether something changed. */
     std::array<int, slots + 1> getPlaces() const;
 

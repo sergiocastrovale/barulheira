@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Buttons.h"
 #include "MidiView.h"
 
 namespace barulheira
@@ -12,7 +13,8 @@ public:
 
     explicit SettingsView (Plugin&);
 
-    /** Makes the page for the sound card, each time it is opened. Without it there is only MIDI. */
+    /** Makes the page for the sound card, each time it is opened. Without it there is only MIDI. The page may tell the
+        height that it needs in its property "height", and calls resized() here when that changes. */
     std::function<std::unique_ptr<juce::Component>()> createAudioPage;
 
     void setOpen (bool, Tab = Tab::audio);
@@ -26,10 +28,10 @@ public:
     void resized() override;
 
     MidiView midi;
-    juce::TextButton close { "Close" };
+    CrossButton close;
 
 private:
-    juce::TextButton audioButton { "Audio" }, midiButton { "MIDI" };
+    TabButton audioButton { "Audio" }, midiButton { "MIDI" };
     std::unique_ptr<juce::Component> audio;
     juce::Rectangle<int> panel;
     Tab tab = Tab::audio;
