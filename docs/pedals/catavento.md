@@ -119,6 +119,7 @@ Simplifications: in the wah the op amp has no limit to its speed, because it nev
 ### Differences in the looks
 
 - No name on it, like on the photo.
+- The treadle is shorter than on the real one, so that the three wheels and their words can be larger.
 - Jacks stand on both sides, so that one sees where the cables go.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 

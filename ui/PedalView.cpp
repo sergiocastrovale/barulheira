@@ -284,9 +284,6 @@ void PedalView::refresh()
     for (auto& item : readouts)
         item.readout->show (on > 0.5f ? std::optional (item.number()) : std::nullopt);
 
-    for (auto* fader : faders)
-        fader->setLit (on > 0.5f);
-
     for (auto& item : jobs)
         item.knob->setVisible (item.values.areSet());
 

@@ -44,8 +44,6 @@ SharedArtwork::SharedArtwork()
       toggleMiddle (UiAssets::getNamedResource, "toggle_middle.png"),
       toggleDown (UiAssets::getNamedResource, "toggle_down.png"),
       fader      (UiAssets::getNamedResource, "fader.png"),
-      faderDark  (UiAssets::getNamedResource, "fader_dark.png"),
-      faderLit   (UiAssets::getNamedResource, "fader_lit.png"),
       faderIvory (UiAssets::getNamedResource, "fader_ivory.png"),
       faderBlock (UiAssets::getNamedResource, "fader_block.png"),
       ledOff     (UiAssets::getNamedResource, "led_off.png"),
@@ -309,11 +307,10 @@ void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
 }
 
 //==============================================================================
-const Artwork& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle style, bool lit)
+const Artwork& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle style)
 {
     switch (style)
     {
-        case PedalLayout::FaderStyle::lit:      return lit ? art.faderLit : art.faderDark;
         case PedalLayout::FaderStyle::ivory:    return art.faderIvory;
         case PedalLayout::FaderStyle::block:    return art.faderBlock;
         case PedalLayout::FaderStyle::plain:    break;
@@ -324,7 +321,7 @@ const Artwork& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle sty
 
 Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way, bool sideways, float scale)
     : WithMenu (sideways ? juce::Slider::RotaryHorizontalDrag : juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox),
-      dark (cap (art, style, false)), light (cap (art, style, true)), travel (way), level (sideways)
+      picture (cap (art, style)), travel (way), level (sideways)
 {
     setMouseDragSensitivity (juce::roundToInt (travel * scale));    // the cap stays under the mouse
     setMouseCursor (level ? juce::MouseCursor::LeftRightResizeCursor : juce::MouseCursor::UpDownResizeCursor);
@@ -332,7 +329,7 @@ Fader::Fader (const SharedArtwork& art, PedalLayout::FaderStyle style, float way
 
 juce::Point<int> Fader::frameSize() const
 {
-    const auto size = halfSize (dark), way = juce::Point<int> (level, ! level) * juce::roundToInt (travel);
+    const auto size = halfSize (picture), way = juce::Point<int> (level, ! level) * juce::roundToInt (travel);
     return size + way;
 }
 
@@ -346,16 +343,10 @@ juce::Rectangle<int> Fader::capBounds()
     return { 0, juce::roundToInt ((1.0 - valueToProportionOfLength (getValue())) * way), getWidth(), getWidth() };
 }
 
-void Fader::setLit (bool wanted)
-{
-    if (std::exchange (lit, wanted) != wanted)
-        repaint();
-}
-
 void Fader::paint (juce::Graphics& g)
 {
     fromParent (g, *this);
-    (lit ? light : dark).drawFrame (g, (capBounds() + getPosition()).toFloat());
+    picture.drawFrame (g, (capBounds() + getPosition()).toFloat());
 }
 
 bool Fader::hitTest (int x, int y)

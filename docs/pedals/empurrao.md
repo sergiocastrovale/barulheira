@@ -129,7 +129,7 @@ Left out: resistances and charge inside the transistors, noise, batteries that r
 
 ### Differences in the looks
 
-- Another name and maker, and other words in the yellow shapes.
+- Another name and maker, and other words in the star. Knobs, star and footswitch are lower, and the ribbon at the bottom is left out.
 - The knobs have a white line. The real ones have none.
 
 ## 6. Checks

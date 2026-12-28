@@ -7,7 +7,7 @@ namespace barulheira::turbina_layout
 {
 inline const juce::Rectangle<float> onArea { 200.0f, 410.0f, 84.0f, 96.0f };
 inline constexpr int onPicture = 0;
-inline const juce::Rectangle<float> lightArea { 268.0f, 382.0f, 50.0f, 48.0f };
+inline const juce::Rectangle<float> lightArea { 216.0f, 370.0f, 52.0f, 40.0f };
 inline constexpr int lightPicture = 176;
 inline constexpr juce::Point<float> rate { 173.60f, 183.85f };
 inline constexpr juce::Point<float> regen { 310.40f, 183.85f };

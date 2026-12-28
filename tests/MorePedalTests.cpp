@@ -2,24 +2,24 @@
 
 #include "CircuitTesting.h"
 
-#include "AbracoCircuit.h"
+#include "ColaCircuit.h"
 #include "CataventoCircuit.h"
 #include "ConjuntoCircuit.h"
 #include "ImpulsoCircuit.h"
-#include "EstopaCircuit.h"
+#include "GravidadeCircuit.h"
 #include "JoiaCircuit.h"
-#include "LembrancaCircuit.h"
+#include "LembraCircuit.h"
 #include "LabaredaCircuit.h"
 
 namespace
 {
-using barulheira::AbracoCircuit;
+using barulheira::ColaCircuit;
 using barulheira::CataventoCircuit;
 using barulheira::ConjuntoCircuit;
 using barulheira::ImpulsoCircuit;
-using barulheira::EstopaCircuit;
+using barulheira::GravidadeCircuit;
 using barulheira::JoiaCircuit;
-using barulheira::LembrancaCircuit;
+using barulheira::LembraCircuit;
 using barulheira::LabaredaCircuit;
 
 //==============================================================================
@@ -254,13 +254,13 @@ void joiaCircuit (double)
 
 //==============================================================================
 // Without the loudspeaker of a cabinet, which takes the upper harmonics away, more of them fold back than from the amp.
-const Subject estopa { "estopa", {}, { { "level", 100.0f }, { "gain", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "bass", 100.0f }, { "treble", 100.0f }, { "input", 0.0f } },
+const Subject gravidade { "gravidade", {}, { { "level", 100.0f }, { "gain", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "bass", 100.0f }, { "treble", 100.0f }, { "input", 0.0f } },
                        { { 440.0, -52.0 }, { 1318.5, -33.0 }, { 2637.0, -24.0 } }, 15.0, 1, -60.0, 4.0 };
 
-void estopaChecks (double rate)
+void gravidadeChecks (double rate)
 {
-    checksFor (estopa, rate);
-    const Listener ears { estopa, rate };
+    checksFor (gravidade, rate);
+    const Listener ears { gravidade, rate };
     const auto level = [&] (Settings settings, double hz) { return ears.level (settings, hz, -60.0) + 60.0; };
 
     ears.between (level ({ { "input", 0.0f } }, 5000.0) - level ({ { "input", 0.0f } }, 300.0) - level ({}, 5000.0) + level ({}, 300.0), 2.0, 12.0, "Bright In is brighter by");
@@ -269,50 +269,50 @@ void estopaChecks (double rate)
 }
 
 /** The amp has its own references for ngspice. This is about the pedal being that amp. */
-void estopaCircuit (double)
+void gravidadeCircuit (double)
 {
     using Pair = barulheira::dsp::circuit::Pair;
 
-    for (const auto input : { EstopaCircuit::bright, EstopaCircuit::normal })
+    for (const auto input : { GravidadeCircuit::bright, GravidadeCircuit::normal })
     {
-        const EstopaCircuit::Controls controls { 0.6, 0.7, 0.3, 0.4, 0.5, 0.8, input };
-        EstopaCircuit pedal;
+        const GravidadeCircuit::Controls controls { 0.6, 0.7, 0.3, 0.4, 0.5, 0.8, input };
+        GravidadeCircuit pedal;
         barulheira::dsp::FendaBaixistaCircuit amp;
-        pedal.prepare (EstopaCircuit::wantedRate, controls);
-        amp.prepare (EstopaCircuit::wantedRate, EstopaCircuit::forAmp (controls));
+        pedal.prepare (GravidadeCircuit::wantedRate, controls);
+        amp.prepare (GravidadeCircuit::wantedRate, GravidadeCircuit::forAmp (controls));
         auto worst = 0.0, loudest = 0.0;
 
         for (int i = 0; i < 40000; ++i)
         {
-            const Pair volts (0.2 * std::sin (juce::MathConstants<double>::twoPi * 196.0 * i / EstopaCircuit::wantedRate));
-            const auto expected = amp.process (volts).largest() * EstopaCircuit::shareAt (0.6);
+            const Pair volts (0.2 * std::sin (juce::MathConstants<double>::twoPi * 196.0 * i / GravidadeCircuit::wantedRate));
+            const auto expected = amp.process (volts).largest() * GravidadeCircuit::shareAt (0.6);
             worst = juce::jmax (worst, std::abs (pedal.process (volts).largest() - expected));
             loudest = juce::jmax (loudest, std::abs (expected));
         }
 
-        std::cout << "estopa: up to " << loudest << " V, off by " << worst << " V" << std::endl;
-        check (loudest > 0.05 && worst < 1.0e-9, "estopa is the Bassman with a level knob");
+        std::cout << "gravidade: up to " << loudest << " V, off by " << worst << " V" << std::endl;
+        check (loudest > 0.05 && worst < 1.0e-9, "gravidade is the Bassman with a level knob");
     }
 }
 
 //==============================================================================
-const Subject lembranca { "lembranca", { { "delay", 20.0f }, { "feedback", 20.0f } }, { { "delay", 20.0f }, { "feedback", 80.0f }, { "level", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
+const Subject lembra { "lembra", { { "delay", 20.0f }, { "feedback", 20.0f } }, { { "delay", 20.0f }, { "feedback", 80.0f }, { "level", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
 
-void lembrancaChecks (double rate)
+void lembraChecks (double rate)
 {
-    checksFor (lembranca, rate);
+    checksFor (lembra, rate);
 
     // Every type, with all it can add up to.
     for (int type = 0; type < 10; ++type)
-        silence ("lembranca", rate, with (lembranca.typical, { { "type", (float) type }, { "feedback", 0.0f }, { "notes", 2.0f } }));
-    robustness ("lembranca", rate, with (lembranca.loudest, { { "type", 6.0f }, { "feedback", 100.0f }, { "notes", 2.0f } }));
-    robustness ("lembranca", rate, with (lembranca.loudest, { { "type", 8.0f }, { "feedback", 100.0f } }));
+        silence ("lembra", rate, with (lembra.typical, { { "type", (float) type }, { "feedback", 0.0f }, { "notes", 2.0f } }));
+    robustness ("lembra", rate, with (lembra.loudest, { { "type", 6.0f }, { "feedback", 100.0f }, { "notes", 2.0f } }));
+    robustness ("lembra", rate, with (lembra.loudest, { { "type", 8.0f }, { "feedback", 100.0f } }));
 }
 
 /** What comes back of a burst of 5 ms: the loudest of each side within 12 ms before and after a time. */
 struct Echoes
 {
-    using C = LembrancaCircuit;
+    using C = LembraCircuit;
     static constexpr double rate = 48000.0;
 
     Echoes (C::Controls c, double hz = 1000.0, double noiseUntil = 0.0)
@@ -341,13 +341,13 @@ struct Echoes
     std::array<std::vector<double>, 2> sides;
 };
 
-void lembrancaCircuit (double)
+void lembraCircuit (double)
 {
-    using C = LembrancaCircuit;
+    using C = LembraCircuit;
     const auto near = [] (double value, double wanted, double within, const juce::String& what)
     {
-        std::cout << "lembranca " << what << ": " << value << std::endl;
-        check (std::abs (value - wanted) <= within, "lembranca " + what + ": " + juce::String (value, 3));
+        std::cout << "lembra " << what << ": " << value << std::endl;
+        check (std::abs (value - wanted) <= within, "lembra " + what + ": " + juce::String (value, 3));
     };
     const auto half = std::sqrt (0.5);          // knob for echoes as loud as the guitar
     const C::Controls plain { 0.4, 0.5, half, C::digital, C::quarter, false };
@@ -385,7 +385,7 @@ void lembrancaCircuit (double)
     // While something plays, the echoes of Dynamic stay back.
     const auto still = Echoes (of (C::dynamic)).at (0.4), busy = Echoes (of (C::dynamic), 1000.0, 0.39).at (0.41);
     near (still, 0.9, 0.12, "dynamic, echo in silence");
-    check (busy < 0.45, "lembranca dynamic: echoes stay back while you play, " + juce::String (busy, 3));
+    check (busy < 0.45, "lembra dynamic: echoes stay back while you play, " + juce::String (busy, 3));
 
     // A note at 0.1 of a piece of 0.4 s comes back at 0.7: its end, minus 0.1, in the next piece.
     const Echoes backwards ([&] { auto c = of (C::reverse); c.feedback = 0.0; return c; }());
@@ -414,13 +414,13 @@ void lembrancaCircuit (double)
 }
 
 //==============================================================================
-const Subject abraco { "abraco", { { "source", 3.0f } }, { { "volume", 100.0f }, { "blend", 100.0f }, { "sustain", 0.0f }, { "source", 3.0f } },
+const Subject cola { "cola", { { "source", 3.0f } }, { { "volume", 100.0f }, { "blend", 100.0f }, { "sustain", 0.0f }, { "source", 3.0f } },
                        { { 440.0, -110.0 }, { 1318.5, -110.0 }, { 2637.0, -110.0 } }, 12.0, 1, -100.0, 8.0 };
 
-void abracoChecks (double rate)
+void colaChecks (double rate)
 {
-    checksFor (abraco, rate);
-    const Listener ears { abraco, rate };
+    checksFor (cola, rate);
+    const Listener ears { cola, rate };
     const auto level = [&] (Settings settings, double hz, double peakDb) { return ears.level (settings, hz, peakDb) - peakDb; };
     const Settings squeezed { { "blend", 100.0f } }, clean { { "blend", 0.0f } };
 
@@ -432,11 +432,11 @@ void abracoChecks (double rate)
     ears.between (level ({ { "pad", 1.0f }, { "blend", 0.0f } }, 1000.0, -50.0) - level (clean, 1000.0, -50.0), -6.0, -3.5, "the pad takes");
 }
 
-void abracoCircuit (double)
+void colaCircuit (double)
 {
-    using C = AbracoCircuit;
+    using C = ColaCircuit;
     using G = C::Source;
-    circuitAgainstSpice<C> ("abraco", { { "low", { 0.5, 1.0, C::low, 0, true, false, G::guitar }, -50.0 }, { "middle", { 0.5, 1.0, C::middle, 0, true, false, G::guitar }, -50.0 },
+    circuitAgainstSpice<C> ("cola", { { "low", { 0.5, 1.0, C::low, 0, true, false, G::guitar }, -50.0 }, { "middle", { 0.5, 1.0, C::middle, 0, true, false, G::guitar }, -50.0 },
                                         { "high", { 0.6, 1.0, C::high, 0, true, false, G::guitar }, -50.0 }, { "quiet", { 0.5, 1.0, C::high, 0, true, false, G::guitar }, -50.0 },
                                         { "mixed", { 0.7, 0.5, C::middle, 3, false, false, G::guitar }, -50.0 }, { "pad", { 0.5, 1.0, C::high, 1, true, true, G::pedal }, -42.0 } }, 1);
 }
@@ -451,7 +451,7 @@ std::vector<TestGroup> morePedalTests()
              { "Catavento", rates, cataventoChecks }, { "Catavento circuit", {}, cataventoCircuit }, { "Catavento cost", {}, [] (double) { cost (catavento); } },
              { "Conjunto", rates, conjuntoChecks }, { "Conjunto circuit", {}, conjuntoCircuit }, { "Conjunto cost", {}, [] (double) { cost (conjunto); } },
              { "Joia", rates, joiaChecks }, { "Joia circuit", {}, joiaCircuit }, { "Joia cost", {}, [] (double) { cost (joia); } },
-             { "Estopa", rates, estopaChecks }, { "Estopa circuit", {}, estopaCircuit }, { "Estopa cost", {}, [] (double) { cost (estopa); } },
-             { "Lembranca", rates, lembrancaChecks }, { "Lembranca circuit", {}, lembrancaCircuit }, { "Lembranca cost", {}, [] (double) { cost (lembranca); } },
-             { "Abraco", rates, abracoChecks }, { "Abraco circuit", {}, abracoCircuit }, { "Abraco cost", {}, [] (double) { cost (abraco); } } };
+             { "Gravidade", rates, gravidadeChecks }, { "Gravidade circuit", {}, gravidadeCircuit }, { "Gravidade cost", {}, [] (double) { cost (gravidade); } },
+             { "Lembra", rates, lembraChecks }, { "Lembra circuit", {}, lembraCircuit }, { "Lembra cost", {}, [] (double) { cost (lembra); } },
+             { "Cola", rates, colaChecks }, { "Cola circuit", {}, colaCircuit }, { "Cola cost", {}, [] (double) { cost (cola); } } };
 }

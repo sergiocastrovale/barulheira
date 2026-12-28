@@ -38,7 +38,7 @@ PedalLayout Campainha::createLayout()
     namespace at = campainha_layout;
 
     return { .enclosure = Artwork (CampainhaAssets::getNamedResource, "enclosure.png"),
-             .faders = { { "volume", at::volume, at::faderTravel, true }, { "pitch", at::pitch, at::faderTravel, true }, { "modulation", at::modulation, at::faderTravel, true } },
+             .faders = { { "volume", at::volume, at::faderTravel }, { "pitch", at::pitch, at::faderTravel }, { "modulation", at::modulation, at::faderTravel } },
              .pictures = Artwork (CampainhaAssets::getNamedResource, "switches.png"),
              .painted = { { "range", at::rangeArea, at::rangePicture }, { "on", at::onArea, at::onPicture } },
              .choices = { { "squelch", "Squelch, the trimmer inside" }, { "null", "Carrier null, the trimmer inside" }, { "source", "Plugged into it" } },

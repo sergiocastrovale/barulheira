@@ -30,7 +30,7 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    Artwork switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, faderIvory, faderBlock, ledOff, ledOn;
+    Artwork switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderIvory, faderBlock, ledOff, ledOn;
 
     /** All positions of a knob. Loaded when the first pedal or amp needs it. */
     const Artwork& knob (PedalLayout::KnobStyle);
@@ -130,19 +130,17 @@ public:
     Fader (const SharedArtwork&, PedalLayout::FaderStyle, float travel, bool sideways, float scale);
 
     juce::Point<int> frameSize() const;
-    void setLit (bool);
     /** Where the cap is now. */
     juce::Rectangle<int> capBounds();
     void paint (juce::Graphics&) override;
     bool hitTest (int x, int y) override;
 
 private:
-    static const Artwork& cap (const SharedArtwork&, PedalLayout::FaderStyle, bool lit);
+    static const Artwork& cap (const SharedArtwork&, PedalLayout::FaderStyle);
 
-    const Artwork &dark, &light;
+    const Artwork& picture;
     const float travel;
     const bool level;
-    bool lit = false;
 };
 
 /** The place where a treadle is dragged up, which brings the toe down, or down. The picture of it belongs to the enclosure, see TreadleArt. */

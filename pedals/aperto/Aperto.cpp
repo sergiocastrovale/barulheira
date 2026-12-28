@@ -155,6 +155,7 @@ PedalLayout Aperto::createLayout()
                           { "comp_on",  at::jewelArea, at::jewelPicture, Kind::light },
                           { "boost_on", at::boostLightArea, at::boostLightPicture, Kind::light },
                           { .control = "comp_on", .area = at::stage1Area, .picture = at::stage1Picture, .kind = Kind::light, .brightness = meter (0) },
-                          { .control = "comp_on", .area = at::stage2Area, .picture = at::stage2Picture, .kind = Kind::light, .brightness = meter (1) } } };
+                          { .control = "comp_on", .area = at::stage2Area, .picture = at::stage2Picture, .kind = Kind::light, .brightness = meter (1) } },
+             .knobSize = at::knobSize };
 }
 }

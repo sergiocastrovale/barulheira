@@ -127,7 +127,7 @@ Volts from peak to peak, with the input that Roland prescribes.
 
 ### Differences in the looks
 
-- Other names and another emblem. "Conjunto Coral" means about the same.
+- Another name, below the knobs for the vibrato, and another emblem.
 - The mains cable is left out.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 

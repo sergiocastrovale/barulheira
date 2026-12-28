@@ -133,26 +133,11 @@ def arcs(p, spec, m, fonts):
         scene.add_object(text, mesh, mat)
 
 
-def band(b, name, mat, middle, radius, wide, half, lift):
-    """A strip along the bottom of a circle, with round ends."""
-    columns, steps = [], 80
-    reach = math.radians(half) * radius
-    for i in range(steps + 1):
-        along = -reach + 2 * reach * i / steps
-        beyond = max(0.0, abs(along) - (reach - wide / 2))
-        w = math.sqrt(max(0.0, (wide / 2) ** 2 - beyond ** 2))
-        a = along / radius
-        columns.append([(x, y, TOP + height(b, x, y) + lift) for r in (radius - w + 2 * w * j / 6 for j in range(7)) for x, y in [(middle[0] + r * math.sin(a), middle[1] - r * math.cos(a))]])
-    return solid(name, columns, mat, False)
-
-
 def foot_rubber(p, spec, m, fonts):
-    """Ribs from top to bottom inside of an outline: a round tip, two straight sides, and an arc at the bottom. A strip of the
-    painted metal shows through a slot in it, with the maker's name."""
+    """Ribs from top to bottom inside of an outline: a round tip, two straight sides, and an arc at the bottom."""
     b, black = spec["body"], rubber(p.get("color", (0.014, 0.014, 0.016)), 0.42, 40.0)
     pitch, thick = p["pitch"], p["thick"]
     (tip_y, tip_r), (low_x, low_y), (deep_y, deep_r) = p["tip"], p["corner"], p["bottom"]
-    slot = p["slot"]
     centre = (0.0, tip_y - tip_r)
 
     # The side touches the round tip: from there it goes straight to the corner.
@@ -165,17 +150,6 @@ def foot_rubber(p, spec, m, fonts):
         x = abs(x)
         top = centre[1] + math.sqrt(tip_r ** 2 - x ** 2) if x < tx else ty + (low_y - ty) * (x - tx) / (low_x - tx)
         return deep_y + deep_r - math.sqrt(deep_r ** 2 - x ** 2), top
-
-    def hole(x):
-        """Where the slot is at this x. Beyond its ends it has no height."""
-        sx, sy = slot["middle"]
-        reach = math.radians(slot["half"]) * slot["radius"]
-        inner, outer = slot["radius"] - slot["wide"] / 2, slot["radius"] + slot["wide"] / 2
-        x = min(max(x, sx - outer * math.sin(reach / slot["radius"])), sx + outer * math.sin(reach / slot["radius"]))
-        low, high = sy - math.sqrt(outer ** 2 - (x - sx) ** 2), sy - math.sqrt(inner ** 2 - (x - sx) ** 2)
-        end = 1.0 - min(1.0, max(0.0, (outer * math.sin(reach / slot["radius"]) - abs(x - sx)) / (0.7 * slot["wide"])))
-        shrink = 0.5 * (high - low) * (1 - math.sqrt(1 - end ** 2))
-        return low + shrink, high - shrink
 
     def rib(x, low, high):
         """low and high are functions of x, so that the ends follow the outline."""
@@ -194,16 +168,7 @@ def foot_rubber(p, spec, m, fonts):
 
     count = math.floor(low_x / pitch - 0.5)
     for i in range(-count, count + 1):
-        x = i * pitch
-        low, high = lambda v: limits(v)[0], lambda v: limits(v)[1]
-        if max(hole(x + side * pitch / 2)[1] - hole(x + side * pitch / 2)[0] for side in (-1, 1)) > 0.02:
-            rib(x, low, lambda v: hole(v)[0])
-            rib(x, lambda v: hole(v)[1], high)
-        else:
-            rib(x, low, high)
-
-    band(b, "Slot", paint(slot["color"], 0.4), slot["middle"], slot["radius"], slot["wide"] + 0.16, slot["half"] + 1.5, 0.012)
-    arcs({"words": [[slot["text"], *slot["middle"], -(slot["radius"] + slot.get("dy", 0.0)), 0.0, slot["size"], {"color": [0.01, 0.01, 0.01], **slot.get("more", {})}]], "z": 0.02}, spec, m, fonts)
+        rib(i * pitch, lambda v: limits(v)[0], lambda v: limits(v)[1])
 
 
 def make_stomp(m, s, down):

@@ -167,7 +167,7 @@ The reference describes the amplifiers with the same figures from the data sheet
 
 ### Differences in the looks
 
-- Our name instead of the maker's, in similar letters.
+- Our name instead of the maker's, in similar letters. The words for the jacks and the line with the maker and the city are left out, and the yellow line goes from edge to edge.
 - The camera stands above the pedal and not at its corner, so the knobs hide less of the words.
 
 ## 7. Caveats and open questions

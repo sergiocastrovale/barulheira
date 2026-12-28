@@ -5,11 +5,12 @@
 
 namespace barulheira::catavento_layout
 {
-inline const juce::Rectangle<float> treadleArea { 104.0f, 162.0f, 226.0f, 498.0f };
-inline const juce::Rectangle<float> toe { 138.0f, 208.0f, 158.0f, 56.0f };
-inline const juce::Rectangle<float> wahSwitch { 114.0f, 484.0f, 44.0f, 50.0f };
-inline const juce::Rectangle<float> fuzzSwitch { 276.0f, 484.0f, 44.0f, 50.0f };
-inline constexpr juce::Point<float> fuzz_level { 166.38f, 142.30f };
-inline constexpr juce::Point<float> wah_level { 216.78f, 142.30f };
-inline constexpr juce::Point<float> blend { 267.90f, 142.30f };
+inline const juce::Rectangle<float> treadleArea { 104.0f, 218.0f, 226.0f, 442.0f };
+inline const juce::Rectangle<float> toe { 138.0f, 264.0f, 158.0f, 56.0f };
+inline const juce::Rectangle<float> wahSwitch { 114.0f, 502.0f, 44.0f, 48.0f };
+inline const juce::Rectangle<float> fuzzSwitch { 276.0f, 502.0f, 44.0f, 48.0f };
+inline constexpr float knobSize = 1.3750f;
+inline constexpr juce::Point<float> fuzz_level { 159.90f, 172.58f };
+inline constexpr juce::Point<float> wah_level { 217.50f, 172.58f };
+inline constexpr juce::Point<float> blend { 276.54f, 172.58f };
 }

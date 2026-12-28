@@ -125,7 +125,7 @@ Left out: bandwidth and slew rate of the RC4558, noise, supply, the load of the 
 ### Differences in the looks
 
 - Other names, in similar letters.
-- Bypassed, the sliders are dark. That is all that shows whether the pedal is on: like the original, it has no other light.
+- The sliders are the ivory ones of our [Micróbio](microbio.md). On the original they are black, with a blue light in each that shows whether the pedal is on. Here the row at the bottom of the window shows it.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks

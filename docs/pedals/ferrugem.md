@@ -150,7 +150,7 @@ Left out: the load of the next pedal or amplifier on Volume, supply sag, noise, 
 
 ### Differences in the looks
 
-- Another logo, in similar letters.
+- Another name, in similar letters, which fills the whole field of the logo.
 - There is no light, because this version had none. Whether the pedal is on shows in the row at the bottom of the window.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 

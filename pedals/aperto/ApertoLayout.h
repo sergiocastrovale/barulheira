@@ -5,26 +5,28 @@
 
 namespace barulheira::aperto_layout
 {
-inline const juce::Rectangle<float> compArea { 186.0f, 496.0f, 82.0f, 84.0f };
+inline const juce::Rectangle<float> compArea { 184.0f, 494.0f, 80.0f, 84.0f };
 inline constexpr int compPicture = 0;
-inline const juce::Rectangle<float> boostArea { 404.0f, 496.0f, 80.0f, 84.0f };
-inline constexpr int boostPicture = 172;
-inline const juce::Rectangle<float> jewelArea { 184.0f, 354.0f, 88.0f, 76.0f };
-inline constexpr int jewelPicture = 340;
-inline const juce::Rectangle<float> stage2Area { 122.0f, 356.0f, 64.0f, 62.0f };
-inline constexpr int stage2Picture = 524;
-inline const juce::Rectangle<float> stage1Area { 270.0f, 356.0f, 62.0f, 62.0f };
-inline constexpr int stage1Picture = 660;
-inline const juce::Rectangle<float> boostLightArea { 412.0f, 356.0f, 64.0f, 62.0f };
-inline constexpr int boostLightPicture = 792;
-inline constexpr juce::Point<float> dry { 151.86f, 164.13f };
-inline constexpr juce::Point<float> out { 227.46f, 164.13f };
-inline constexpr juce::Point<float> in { 303.06f, 164.13f };
-inline constexpr juce::Point<float> attrel2 { 151.86f, 266.25f };
-inline constexpr juce::Point<float> thru { 227.46f, 266.25f };
-inline constexpr juce::Point<float> attrel1 { 303.06f, 266.25f };
-inline constexpr juce::Point<float> boost { 406.20f, 164.13f };
-inline constexpr juce::Point<float> bass { 481.80f, 164.13f };
-inline constexpr juce::Point<float> mid { 406.20f, 266.25f };
-inline constexpr juce::Point<float> treble { 481.80f, 266.25f };
+inline const juce::Rectangle<float> boostArea { 386.0f, 494.0f, 80.0f, 84.0f };
+inline constexpr int boostPicture = 168;
+inline const juce::Rectangle<float> jewelArea { 180.0f, 410.0f, 88.0f, 76.0f };
+inline constexpr int jewelPicture = 336;
+inline const juce::Rectangle<float> stage2Area { 124.0f, 412.0f, 64.0f, 62.0f };
+inline constexpr int stage2Picture = 520;
+inline const juce::Rectangle<float> stage1Area { 262.0f, 412.0f, 62.0f, 62.0f };
+inline constexpr int stage1Picture = 656;
+inline const juce::Rectangle<float> boostLightArea { 394.0f, 412.0f, 64.0f, 62.0f };
+inline constexpr int boostLightPicture = 788;
+inline constexpr float knobSize = 0.8140f;
+inline constexpr float thruSize = 0.8140f;
+inline constexpr juce::Point<float> dry { 160.50f, 175.40f };
+inline constexpr juce::Point<float> out { 223.50f, 175.40f };
+inline constexpr juce::Point<float> in { 286.50f, 175.40f };
+inline constexpr juce::Point<float> attrel2 { 349.50f, 175.40f };
+inline constexpr juce::Point<float> thru { 412.50f, 175.40f };
+inline constexpr juce::Point<float> attrel1 { 475.50f, 175.40f };
+inline constexpr juce::Point<float> boost { 177.60f, 320.48f };
+inline constexpr juce::Point<float> bass { 271.20f, 320.48f };
+inline constexpr juce::Point<float> mid { 364.80f, 320.48f };
+inline constexpr juce::Point<float> treble { 458.40f, 320.48f };
 }

@@ -17,7 +17,7 @@
 #include "RemoinhoCircuit.h"
 #include "SerraCircuit.h"
 #include "TortoCircuit.h"
-#include "ValvulaCircuit.h"
+#include "RasgaCircuit.h"
 
 namespace
 {
@@ -36,7 +36,7 @@ using barulheira::NoventaCircuit;
 using barulheira::RemoinhoCircuit;
 using barulheira::SerraCircuit;
 using barulheira::TortoCircuit;
-using barulheira::ValvulaCircuit;
+using barulheira::RasgaCircuit;
 
 //==============================================================================
 const Subject grito { "grito",
@@ -101,24 +101,24 @@ void faiscaCircuit (double)
 }
 
 //==============================================================================
-const Subject valvula { "valvula",
+const Subject rasga { "rasga",
                         { { "drive", 50.0f }, { "high", 60.0f }, { "low", 60.0f }, { "level", 60.0f } },
                         { { "drive", 100.0f }, { "high", 100.0f }, { "low", 100.0f }, { "level", 100.0f } },
                         { { 440.0, -74.0 }, { 1318.5, -72.0 }, { 2637.0, -72.0 } }, 15.0, 1, -49.0 };
 
-void valvulaChecks (double rate)
+void rasgaChecks (double rate)
 {
-    checksFor (valvula, rate);
-    const Listener ears { valvula, rate };
+    checksFor (rasga, rate);
+    const Listener ears { rasga, rate };
 
     ears.between (ears.range ("drive", 1000.0), 65.0, 78.0, "Tube Drive adds");
     ears.between (ears.range ("high", 5000.0), 10.0, 40.0, "Hi adds at 5 kHz");
     ears.between (ears.range ("low", 80.0), 10.0, 40.0, "Lo adds at 80 Hz");
 }
 
-void valvulaCircuit (double)
+void rasgaCircuit (double)
 {
-    circuitAgainstSpice<ValvulaCircuit> ("valvula", { { "guitar", { 0.5, 0.5, 0.5, 0.7 }, -62.0 }, { "full",  { 1.0, 1.0, 1.0, 1.0 }, -48.0 }, { "clean", { 0.05, 0.7, 0.3, 1.0 }, -64.0 },
+    circuitAgainstSpice<RasgaCircuit> ("rasga", { { "guitar", { 0.5, 0.5, 0.5, 0.7 }, -62.0 }, { "full",  { 1.0, 1.0, 1.0, 1.0 }, -48.0 }, { "clean", { 0.05, 0.7, 0.3, 1.0 }, -64.0 },
                                                       { "quiet",  { 0.8, 0.3, 0.8, 0.7 }, -58.0 }, { "bass",  { 0.6, 0.0, 1.0, 0.8 }, -65.0 } });
 }
 
@@ -1011,7 +1011,7 @@ std::vector<TestGroup> classicPedalTests()
 
     return { { "Grito", rates, gritoChecks }, { "Grito circuit", {}, gritoCircuit }, { "Grito cost", {}, [] (double) { cost (grito); } },
              { "Faisca", rates, faiscaChecks }, { "Faisca circuit", {}, faiscaCircuit }, { "Faisca cost", {}, [] (double) { cost (faisca); } },
-             { "Valvula", rates, valvulaChecks }, { "Valvula circuit", {}, valvulaCircuit }, { "Valvula cost", {}, [] (double) { cost (valvula); } },
+             { "Rasga", rates, rasgaChecks }, { "Rasga circuit", {}, rasgaCircuit }, { "Rasga cost", {}, [] (double) { cost (rasga); } },
              { "Brasa", rates, brasaChecks }, { "Brasa circuit", {}, brasaCircuit }, { "Brasa cost", {}, [] (double) { cost (brasa); } },
              { "Serra", rates, serraChecks }, { "Serra circuit", {}, serraCircuit }, { "Serra cost", {}, [] (double) { cost (serra); } },
              { "Careta", rates, caretaChecks }, { "Careta circuit", {}, caretaCircuit }, { "Careta cost", {}, [] (double) { cost (careta); cost (caretaGermanium); } },

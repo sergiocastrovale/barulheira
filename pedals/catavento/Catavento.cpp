@@ -39,6 +39,7 @@ PedalLayout Catavento::createLayout()
     return { .enclosure = Artwork (CataventoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "fuzz_level", at::fuzz_level }, { "wah_level", at::wah_level }, { "blend", at::blend } },
              .knobStyle = Style::wheel,
+             .knobSize = at::knobSize,
              .choices = { { "source", "Plugged into it" } },
              .treadle = PedalLayout::Treadle { "pedal", "on", at::treadleArea, at::toe,
                                                Artwork (CataventoAssets::getNamedResource, "treadle.jpg"),

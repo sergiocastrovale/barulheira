@@ -37,9 +37,9 @@ barulheira_add_test("Nuvens" 44100 48000 96000 192000)
 barulheira_add_test("Neblina" 44100 48000 96000 192000)
 barulheira_add_test("Feitio" 44100 48000 96000 192000)
 # Those of ClassicPedalTests.cpp.
-set(classic_pedals "Grito" "Faisca" "Brasa" "Serra" "Careta" "Torto" "Birra" "Miau" "Noventa" "Remoinho" "Coro" "Mare" "Alicerce" "Microbio" "Campainha" "Valvula")
+set(classic_pedals "Grito" "Faisca" "Brasa" "Serra" "Careta" "Torto" "Birra" "Miau" "Noventa" "Remoinho" "Coro" "Mare" "Alicerce" "Microbio" "Campainha" "Rasga")
 # Those of MorePedalTests.cpp.
-set(more_pedals "Impulso" "Labareda" "Catavento" "Conjunto" "Joia" "Estopa" "Lembranca" "Abraco")
+set(more_pedals "Impulso" "Labareda" "Catavento" "Conjunto" "Joia" "Gravidade" "Lembra" "Cola")
 # Those of RigPedalTests.cpp.
 set(rig_pedals "Demais" "Mofo" "Couteiro" "Empurrao")
 foreach(pedal ${classic_pedals} ${more_pedals} ${rig_pedals})
@@ -55,8 +55,8 @@ foreach(amp marechal_800_2203 marechal_800_2205 marechal_800_4140 marechal_jubil
     add_test(NAME "${amp} silence" COMMAND BarulheiraTests "${amp} silence")
 endforeach()
 # Those of the last line are in MorePedalTests.cpp.
-foreach(pedal abismo alicerce birra bisturi brasa bruto careta crista dezena enxame fado faisca grito quimera torto valvula
-              impulso catavento joia estopa abraco demais mofo couteiro empurrao)
+foreach(pedal abismo alicerce birra bisturi brasa bruto careta crista dezena enxame fado faisca grito quimera torto rasga
+              impulso catavento joia gravidade cola demais mofo couteiro empurrao)
     add_test(NAME "${pedal} at rest" COMMAND BarulheiraTests "${pedal} at rest")
 endforeach()
 barulheira_add_test("Cabinet" 44100 48000 96000 192000)

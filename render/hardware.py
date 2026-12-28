@@ -131,7 +131,7 @@ def make_crystal(m, s, on):
     root, r = scene.empty("Light", (s["x"], s["y"], TOP)), s["r"]
     disc("Ring", scene.rounded([(1.30 * r, 0.0), (1.30 * r, 0.24), (1.10 * r, 0.30)], 0.04) + [(1.03 * r, 0.10)], m["chrome"], root, shape=lambda a, i: 1.0 - 0.016 * (0.5 + 0.5 * math.cos(90 * a)) if i < 7 else 1.0, segments=1080)
     disc("Shade", [(1.06 * r, 0.08), (0.0, 0.08)], m["hole"], root)
-    gem = kit.make_gem(m, 0, 0, r, on, s["color"])
+    gem = kit.make_gem(m, 0, 0, r, on, s["color"], m["nickel"])
     for ob in list(gem.children):
         if ob.name.startswith("Lens"):
             ob.parent, ob.location.z = root, 0.12

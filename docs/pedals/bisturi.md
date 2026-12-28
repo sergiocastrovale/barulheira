@@ -128,7 +128,7 @@ Left out: bandwidth and hiss of the op amps, the balanced input and output, the 
 
 - Other name, in similar letters.
 - The original is a strip for a rack, 48 cm wide, with everything in one row. Ours has the three bands below each other.
-- The button EQ is our foot switch, so it is larger than on the original.
+- The button EQ is our foot switch, so it is larger than on the original. Both lamps and the button stand below Input Level.
 - The box is as high as all our pedals.
 
 ## 6. Checks

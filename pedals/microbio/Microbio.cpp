@@ -45,6 +45,7 @@ PedalLayout Microbio::createLayout()
     namespace at = microbio_layout;
 
     PedalLayout layout { .enclosure = Artwork (MicrobioAssets::getNamedResource, "enclosure.png"),
+                         .box = { 104.0f, 136.5f, 670.0f, 482.5f },
                          .pictures = Artwork (MicrobioAssets::getNamedResource, "switches.png"),
                          .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                                       { "on", at::powerArea, at::powerPicture, PedalLayout::Painted::Kind::light } },

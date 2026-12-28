@@ -32,7 +32,7 @@
       "frames": [{ "box": [-3.55, -6.42, 3.55, 1.57], "radius": 0.20, "width": 0.15,
                    "gaps": { "left": [[-0.55, 1.28]], "right": [[-0.22, 1.28]], "bottom": [[-1.72, 1.75]] } }],
       "words": [
-        ["GRITO TUBULAR", 0.0, 0.30, 1.66, { "font": "tall", "stretch": 0.87, "spacing": 1.05, "bold": 0.012 }],
+        ["GRITO", 0.0, 0.30, 1.66, { "font": "tall", "stretch": 0.87, "spacing": 1.05, "bold": 0.012 }],
         ["Overdrive Pro   GT808", 0.0, -0.65, 0.42, { "font": "plain", "stretch": 1.16, "spacing": 1.08 }],
         ["OUTPUT", -3.55, 0.37, 0.56, { "font": "sans", "turn": -90 }],
         ["INPUT", 3.55, 0.53, 0.56, { "font": "sans", "turn": 90 }],

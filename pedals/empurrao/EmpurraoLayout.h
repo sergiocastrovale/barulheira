@@ -5,10 +5,10 @@
 
 namespace barulheira::empurrao_layout
 {
-inline const juce::Rectangle<float> onArea { 176.0f, 430.0f, 82.0f, 76.0f };
+inline const juce::Rectangle<float> onArea { 176.0f, 504.0f, 82.0f, 76.0f };
 inline constexpr int onPicture = 0;
 inline constexpr float knobSize = 0.9000f;
-inline constexpr juce::Point<float> treble { 151.55f, 237.02f };
-inline constexpr juce::Point<float> bass { 283.28f, 237.02f };
-inline constexpr juce::Point<float> volume { 216.17f, 330.66f };
+inline constexpr juce::Point<float> treble { 151.55f, 261.67f };
+inline constexpr juce::Point<float> bass { 283.28f, 261.67f };
+inline constexpr juce::Point<float> volume { 216.17f, 355.31f };
 }

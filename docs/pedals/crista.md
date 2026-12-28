@@ -152,6 +152,7 @@ Simplifications: the diodes' capacitance is constant, and the op amp has no slew
 ### Differences in the looks
 
 - Other names, in similar letters. The waves are our own drawing in the manner of the original.
+- The light stands above the footswitch and not beside it.
 - 1, 2 and 3 at the switch are LED, Open and Silicon.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 

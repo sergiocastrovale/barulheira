@@ -267,8 +267,6 @@ def knob_pictures(spec, folder, style, radius):
 
 def slider_caps(spec, folder):
     """The caps of the sliders by the names of their pictures, if they were rendered. Those of pedals are high enough to throw a shadow."""
-    if (folder / "fader_lit.png").exists():
-        return dict(zip(("fader_dark", "fader_lit"), caps(folder)))
     if not (folder / "fader.png").exists():
         return {}
     cap = Image.open(folder / "fader.png").convert("RGBA")
@@ -295,7 +293,7 @@ def head(spec, name, folder, only_mockup):
                     share = geo.knob_turn(k)
                     knob = frames[(2 * i + 1) % len(frames) if share == (0.0, 1.0) else round(share[0] * (len(frames) - 1))]
                     canvas.alpha_composite(knob, (round(x - knob.width / 2), round(y - knob.height / 2)))
-            for cap in list(slider_caps(spec, folder).values())[-1:]:       # lit, if it has a light
+            for cap in list(slider_caps(spec, folder).values()):
                 for f in spec["faders"]:
                     x, y = (v * geo.OVERSAMPLE for v in places[f["id"]])
                     away = (0.5 - f.get("mockup", 0.5)) * spec["fader_travel"] * geo.PX_PER_CM * geo.OVERSAMPLE

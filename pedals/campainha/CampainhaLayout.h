@@ -5,12 +5,12 @@
 
 namespace barulheira::campainha_layout
 {
-inline const juce::Rectangle<float> rangeArea { 214.0f, 468.0f, 56.0f, 72.0f };
+inline const juce::Rectangle<float> rangeArea { 142.0f, 384.0f, 56.0f, 74.0f };
 inline constexpr int rangePicture = 0;
-inline const juce::Rectangle<float> onArea { 612.0f, 468.0f, 56.0f, 74.0f };
+inline const juce::Rectangle<float> onArea { 274.0f, 384.0f, 56.0f, 74.0f };
 inline constexpr int onPicture = 120;
-inline constexpr float faderTravel = 117.36f;
-inline constexpr juce::Point<float> volume { 216.94f, 232.71f };
-inline constexpr juce::Point<float> pitch { 440.32f, 232.71f };
-inline constexpr juce::Point<float> modulation { 663.70f, 232.71f };
+inline constexpr float faderTravel = 161.98f;
+inline constexpr juce::Point<float> volume { 154.38f, 244.51f };
+inline constexpr juce::Point<float> pitch { 241.50f, 244.51f };
+inline constexpr juce::Point<float> modulation { 328.62f, 244.51f };
 }

@@ -151,8 +151,8 @@ The default Out makes the pedal as loud as the clean signal for plucked chords. 
 
 ### Differences in the looks
 
-- Other names, in similar letters.
-- The original ends where our second black field begins. That one, its light and its footswitch belong to Boost and EQ, which are ours, and are drawn in the manner of the rest.
+- Other names, in similar letters. The maker's plate and the serial number are left out.
+- On the original the knobs stand in two rows of three. Ours has all six in one row, with smaller knobs, and a second black field below it. That one, its light and its footswitch belong to Boost and EQ, which are ours, and are drawn in the manner of the rest.
 - The big lens shows whether Comp is on.
 - Stage 1 is the small light at the right, below its knobs, and stage 2 the one at the left, like on the original.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.

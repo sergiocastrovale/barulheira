@@ -64,7 +64,7 @@ def shared_factors():
             for style, radius in {geo.knob_of(spec, k) for k in spec["knobs"]} if "knob_style" in spec else ():
                 votes[f"knob_{style}"][round(view * radius / geo.KNOB_RADII[style], 9)] += 1
             if spec.get("faders"):
-                for name in ("fader", "fader_dark", "fader_lit") if "fader_style" not in spec else (f"fader_{spec['fader_style']}",):
+                for name in (f"fader_{spec['fader_style']}" if "fader_style" in spec else "fader",):
                     votes[name][round(view, 9)] += 1
     return {name: max(found, key=lambda v: (found[v], v)) for name, found in votes.items()}
 

@@ -60,11 +60,9 @@
     {
       "part": "prints",
       "words": [
-        ["A", -5.86, -3.269, 3.0, { "font": "extended", "align": "LEFT", "stretch": 0.9, "bold": 0.085 }],
-        ["LICERCE", -3.62, -3.507, 2.08, { "font": "extended", "align": "LEFT", "stretch": 0.89, "spacing": 1.12, "bold": 0.072 }],
-        ["BASS DRIVER DI", -0.38, -4.768, 1.43, { "font": "extended", "stretch": 0.84, "spacing": 1.12, "bold": 0.03 }],
-        ["TOQUE 21", -5.83, -5.685, 0.88, { "font": "extended", "align": "LEFT", "spacing": 1.62 }],
-        ["LIS", 5.05, -5.685, 0.88, { "font": "extended", "align": "RIGHT", "spacing": 1.62 }]
+        ["A", -5.86, -4.009, 3.0, { "font": "extended", "align": "LEFT", "stretch": 0.9, "bold": 0.085 }],
+        ["LICERCE", -3.62, -4.247, 2.08, { "font": "extended", "align": "LEFT", "stretch": 0.89, "spacing": 1.12, "bold": 0.072 }],
+        ["BASS DRIVER DI", -0.38, -5.508, 1.43, { "font": "extended", "stretch": 0.84, "spacing": 1.12, "bold": 0.03 }]
       ]
     },
     {
@@ -76,20 +74,13 @@
         ["BASS", 2.344, 6.168, 0.67, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
         ["DRIVE", 5.629, 6.156, 0.67, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
         ["PRESENCE", 3.07, 0.491, 0.67, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
-        ["OUTPUT", -7.402, 1.717, 0.7, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
-        ["INPUT", 7.521, 1.669, 0.7, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
-        ["PARALLEL", 7.057, -1.912, 0.68, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
-        ["OUTPUT", 7.366, -2.341, 0.68, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
-        ["XLR", -7.842, -2.841, 0.68, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
-        ["OUTPUT", -7.354, -3.198, 0.68, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
         ["PHANTOM", -5.224, 0.539, 0.49, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
         ["& GROUND", -4.724, 0.289, 0.49, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
         ["CONNECT", -4.201, 0.087, 0.49, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }],
         ["ACTIVE", 4.879, -1.091, 0.52, { "font": "extended", "turn": 29, "stretch": 0.7, "spacing": 1.15, "bold": 0.024 }]
       ],
       "lines": [
-        [1.98, -5.685, 2.13, -5.685, 0.15],
-        [-6.545, 2.883, -1.55, 2.883, 0.085],
+        [-8.116, 2.883, -1.55, 2.883, 0.085],
         [-1.55, 2.883, -1.476, 2.88, 0.085],
         [-1.476, 2.88, -1.402, 2.868, 0.085],
         [-1.402, 2.868, -1.33, 2.85, 0.085],

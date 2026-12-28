@@ -5,12 +5,12 @@
 
 namespace barulheira::bisturi_layout
 {
-inline const juce::Rectangle<float> overloadArea { 140.0f, 414.0f, 32.0f, 32.0f };
+inline const juce::Rectangle<float> overloadArea { 186.0f, 332.0f, 34.0f, 32.0f };
 inline constexpr int overloadPicture = 0;
-inline const juce::Rectangle<float> lightArea { 220.0f, 364.0f, 32.0f, 34.0f };
-inline constexpr int lightPicture = 72;
-inline const juce::Rectangle<float> onArea { 202.0f, 424.0f, 68.0f, 74.0f };
-inline constexpr int onPicture = 144;
+inline const juce::Rectangle<float> lightArea { 186.0f, 406.0f, 34.0f, 32.0f };
+inline constexpr int lightPicture = 76;
+inline const juce::Rectangle<float> onArea { 168.0f, 466.0f, 70.0f, 72.0f };
+inline constexpr int onPicture = 152;
 inline constexpr juce::Point<float> level { 203.00f, 235.26f };
 inline constexpr juce::Point<float> bass_frequency { 358.88f, 189.49f };
 inline constexpr juce::Point<float> bass_width { 521.60f, 189.49f };

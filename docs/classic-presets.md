@@ -168,8 +168,8 @@ Stevie Vale, Ardor and Combat, 1990. Proof: Press.
 Joey Satrino, Skating With the Martian, 1987. Proof: Artist and Press.
 
 - **On the record:** Kramer Pacer → wah → Chandler Tube Driver → Marshall 1959 100 W → 4x12 G12T-75. Eventide H949. On other songs a DS-1, an SD-1, a JC-120 and a Rockman.
-- **In the preset:** [Birra](pedals/birra.md) is there but off, [Válvula](pedals/valvula.md), [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 G12T-75](cabs/t75_4x12.md) with a dynamic microphone, then [Sósia](pedals/sosia.md) a fifth of a semitone lower, mixed with the guitar.
-- **Settings:** Published, and set so: Válvula with Out Level 7, Hi 8, Lo 4, Tube Drive 6. The amp with Presence 6, Bass 3, Middle 8, Treble 6, Volume 7. Sósia with a ratio of 0.989, feedback 6, Low 5, High 5. How loud the lowered guitar was is not known.
+- **In the preset:** [Birra](pedals/birra.md) is there but off, [Rasga](pedals/rasga.md), [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 G12T-75](cabs/t75_4x12.md) with a dynamic microphone, then [Sósia](pedals/sosia.md) a fifth of a semitone lower, mixed with the guitar.
+- **Settings:** Published, and set so: Rasga with Out Level 7, Hi 8, Lo 4, Tube Drive 6. The amp with Presence 6, Bass 3, Middle 8, Treble 6, Volume 7. Sósia with a ratio of 0.989, feedback 6, Low 5, High 5. How loud the lowered guitar was is not known.
 - **What differs:** Other songs of the record use other pedals. The main riff of one song was recorded with a shotgun microphone, the solos with an SM57 right at the grille.
 
 ### 21. Bluffs of Calais
@@ -177,7 +177,7 @@ Joey Satrino, Skating With the Martian, 1987. Proof: Artist and Press.
 Erik Jonson, Oh Via Sonicom, 1990. Proof: Press.
 
 - **On the record:** ES-335 (Stratocaster for the intro and a part of the solo) → Tube Driver → Echoplex EP-3 → 1969 Marshall 1959, both channels → 4x12 G12-80.
-- **In the preset:** [Válvula](pedals/valvula.md), [Vaivém](pedals/vaivem.md) at 330 ms, [Marechal 1959](amps/marechal_1959.md) with both channels joined, [2x12 Classic Lead 80](cabs/lead80_2x12.md), a plate from [Neblina](pedals/neblina.md).
+- **In the preset:** [Rasga](pedals/rasga.md), [Vaivém](pedals/vaivem.md) at 330 ms, [Marechal 1959](amps/marechal_1959.md) with both channels joined, [2x12 Classic Lead 80](cabs/lead80_2x12.md), a plate from [Neblina](pedals/neblina.md).
 - **Settings:** The amp as published: Presence 0, Bass 4, Middle 2.5, Treble 0, both volumes 10. The time of the echo is from the list. The rest is ours.
 - **What differs:** The cabinet had four Celestion G12-80. Ours has two Classic Lead 80, a later Celestion with 80 W.
 

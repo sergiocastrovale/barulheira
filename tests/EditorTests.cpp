@@ -65,7 +65,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 }
 
 /** How many controls a pedal has, lights included. */
-const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "valvula", 6 }, { "empurrao", 4 }, { "couteiro", 2 }, { "quimera", 5 }, { "fado", 5 }, { "demais", 3 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "mofo", 4 }, { "pelo", 13 }, { "impulso", 4 }, { "labareda", 6 }, { "catavento", 7 }, { "conjunto", 10 }, { "joia", 2 }, { "estopa", 8 }, { "lembranca", 7 }, { "abraco", 5 },
+const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "rasga", 6 }, { "empurrao", 4 }, { "couteiro", 2 }, { "quimera", 5 }, { "fado", 5 }, { "demais", 3 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "mofo", 4 }, { "pelo", 13 }, { "impulso", 4 }, { "labareda", 6 }, { "catavento", 7 }, { "conjunto", 10 }, { "joia", 2 }, { "gravidade", 8 }, { "lembra", 7 }, { "cola", 5 },
                                                { "dezena", 13 }, { "bisturi", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "ciclone", 5 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "vaivem", 6 }, { "beira", 34 }, { "sosia", 45 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
 
 /** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
@@ -1453,7 +1453,7 @@ void microphones()
     check (now.contains ("Amp 1 Position 2") && now.contains ("Amp 1 Distance 2") && ! now.contains ("Amp 1 Position"), "then the second: " + now.joinIntoString (", "));
 }
 
-/** The sliders stand close together: each must react to the mouse along its whole way, and light up with the pedal. */
+/** The sliders stand close together: each must react to the mouse along its whole way. */
 void equalizerSliders()
 {
     barulheira::Plugin plugin (noPresets());
@@ -1475,28 +1475,13 @@ void equalizerSliders()
             for (const auto x : { -8, 0, 8 })
                 check (pedal->getComponentAt (cap.translated (x, 0)) == fader, fader->getTitle() + " can be taken at " + juce::String (db) + " dB");
         }
-
-    const auto picture = [&] { return faders.front()->createComponentSnapshot (faders.front()->getLocalBounds()); };
-    const auto brightest = [&]
-    {
-        const auto image = picture();
-        auto most = 0;
-        for (int y = 0; y < image.getHeight(); ++y)
-            for (int x = 0; x < image.getWidth(); ++x)
-                most = juce::jmax (most, (int) image.getPixelAt (x, y).getPixelARGB().getBlue());      // multiplied by its opacity
-        return most;
-    };
-    faders.front()->setLit (false);
-    const auto dark = brightest();
-    editor.refresh();
-    check (brightest() > dark + 60, "their light goes on with the pedal: " + juce::String (dark) + ", " + juce::String (brightest()));
 }
 
-/** The caps go from left to right, and can be taken wherever they are. */
+/** The cap goes from left to right, and can be taken wherever it is. */
 void sidewaysSliders()
 {
     barulheira::Plugin plugin (noPresets());
-    setPedals (plugin, { "campainha" });
+    setPedals (plugin, { "vaivem" });
     Editor editor (plugin);
     auto* pedal = pedalsOf (editor).front();
     auto count = 0;
@@ -1517,7 +1502,7 @@ void sidewaysSliders()
             check (caps[1].x > caps[0].x + 40 && caps[2].x > caps[1].x + 40 && caps[0].y == caps[2].y, fader->getTitle() + " goes from left to right");
         }
 
-    check (count == 3, "three sliders");
+    check (count == 1, "one slider");
 }
 
 /** The last knob of Nuvens has four jobs, and the button beside the lamps chooses one. */
@@ -1964,8 +1949,8 @@ void addPanelSearch (double)
     panel.setSearch ("car");
     check (pedals() == juce::StringArray ("careta"), "search and filter together");
     choose (panel.getFilter(), "All pedals");
-    panel.setSearch ("lembranca");
-    check (pedals() == juce::StringArray ("lembranca"), "accents do not matter");
+    panel.setSearch ("faisca");
+    check (pedals() == juce::StringArray ("faisca"), "accents do not matter");
     panel.setSearch ("orbita");
     check (pedals() == juce::StringArray ("orbita"), "nor those of capitals");
     panel.setSearch ("phaser");

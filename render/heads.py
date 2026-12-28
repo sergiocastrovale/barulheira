@@ -979,14 +979,12 @@ def build(spec, out, parts, step=1, style=None):
 
     if "fader" in parts:
         style = spec.get("fader_style")
-        # One with a light in it has two pictures.
-        for kind, name in ((("dark", "fader_dark.png"), ("lit", "fader_lit.png")) if style == "lit" else ((style, "fader.png"),)):
-            cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"], kind)
-            chosen = set(scene.tree_of(cap))
-            for ob in bpy.data.objects:
-                if ob.type in {"MESH", "FONT", "CURVE"}:
-                    ob.visible_camera = ob in chosen
-            scene.aim_camera((*cap.location.xy, TOP + geo.FADER_MID), (geo.FADER_PX, geo.FADER_PX), tilt)
-            scene.render(os.path.join(out, name))
-            for ob in chosen:
-                ob.hide_render = True
+        cap = kit.make_fader(m, spec["faders"][2]["x"], spec["faders"][2]["y"], style)
+        chosen = set(scene.tree_of(cap))
+        for ob in bpy.data.objects:
+            if ob.type in {"MESH", "FONT", "CURVE"}:
+                ob.visible_camera = ob in chosen
+        scene.aim_camera((*cap.location.xy, TOP + geo.FADER_MID), (geo.FADER_PX, geo.FADER_PX), tilt)
+        scene.render(os.path.join(out, "fader.png"))
+        for ob in chosen:
+            ob.hide_render = True

@@ -56,7 +56,7 @@ PedalLayout Dezena::createLayout()
     PedalLayout layout { .enclosure = Artwork (DezenaAssets::getNamedResource, "enclosure.png"),
                          .pictures = Artwork (DezenaAssets::getNamedResource, "switches.png"),
                          .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
-                         .faderStyle = PedalLayout::FaderStyle::lit };
+                         .faderStyle = PedalLayout::FaderStyle::ivory };
 
     for (const auto& [control, centre] : std::initializer_list<std::pair<const char*, juce::Point<float>>> {
              { "volume", at::volume }, { "hz31", at::hz31 }, { "hz62", at::hz62 }, { "hz125", at::hz125 }, { "hz250", at::hz250 }, { "hz500", at::hz500 },

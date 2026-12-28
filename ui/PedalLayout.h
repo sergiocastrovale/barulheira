@@ -154,8 +154,8 @@ struct PedalLayout
     std::vector<Needle> needles {};
     std::vector<Readout> readouts {};
 
-    /** Black, with a light in the cap that is on while the pedal is, oval and ivory, or a black block. */
-    enum class FaderStyle { plain, lit, ivory, block } faderStyle = FaderStyle::plain;
+    /** Black, oval and ivory, or a black block. */
+    enum class FaderStyle { plain, ivory, block } faderStyle = FaderStyle::plain;
 
     juce::Rectangle<float> body() const
     {

@@ -29,7 +29,7 @@
     {
       "part": "prints",
       "font": "friendly",
-      "lines": [[-3.86, -2.66, -2.96, -2.66, 0.035]],
+      "lines": [[-3.86, -4.64, -2.96, -4.64, 0.035]],
       "words": [
         ["DECAY", -4.5, 3.16, 0.5, {}],
         ["PRE-DELAY", -4.5, -0.32, 0.5, {}],
@@ -46,9 +46,8 @@
         ["light", 2.3, 5.06, 0.42, {}],
         ["deep", 2.3, 4.52, 0.42, {}],
         ["ON", 4.1, -1.44, 0.48, {}],
-        ["Neblina", -1.55, -1.52, 2.1, { "font": "round brush" }],
-        ["reverberator", -2.8, -2.66, 0.44, { "align": "LEFT", "spacing": 1.1 }],
-        ["estremoz", -1.6, -4.05, 1.36, { "spacing": 0.98 }]
+        ["Neblina", -1.55, -3.5, 2.1, { "font": "round brush" }],
+        ["reverberator", -2.8, -4.64, 0.44, { "align": "LEFT", "spacing": 1.1 }]
       ]
     }
   ]

@@ -209,7 +209,7 @@ Left out on purpose: hiss, the rounding of the converters, C52 (5 pF).
 
 ### Differences in the looks
 
-- Other names, in similar letters.
+- Other names, in similar letters. The maker's name and the bar in front of the foot switches are left out, so the knobs have more room.
 - The pedal of 2014 has a second display and lamps for programs and kinds of delay. Ours has the controls of the rack in those places: Level in white, five yellow knobs, a knob for Waveform, buttons with lamps for Low and High, two for INV.
 - Its foot switches are for tempo, banks and two programs. Ours are Sync, Hold, Stereo and On.
 - The box is as high as all our pedals.

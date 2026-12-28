@@ -125,7 +125,7 @@ Simplifications: Q1, Q2, Q4 and Q5 can only open and close, not saturate. In thi
 
 ### Differences in the looks
 
-- Other names, other words on the banner, and wings of three bars that are our own drawing.
+- Other names, English words like on the original, and wings of three bars that are our own drawing.
 - The sign at the bottom shows a pickup with six poles. It is ours.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 

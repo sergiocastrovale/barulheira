@@ -67,7 +67,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | Pedal | Emulates | What it does |
 |---|---|---|
 | **[Aperto](docs/pedals/aperto.md)** | Origin Effects Cali76 Stacked Edition | Two FET-style compressors in a row and a clean boost on separate footswitches, with a three-band EQ |
-| **[Abraço](docs/pedals/abraco.md)** | Xotic SP Compressor | Small compressor that mixes in the clean guitar. Also a 15 dB boost |
+| **[Cola](docs/pedals/cola.md)** | Xotic SP Compressor | Small compressor that mixes in the clean guitar. Also a 15 dB boost |
 | **[Impulso](docs/pedals/impulso.md)** | Seymour Duncan Pickup Booster | Clean boost of up to 25 dB. A switch makes a single coil sound more like a humbucker |
 | **[Birra](docs/pedals/birra.md)** | Vox V846 wah, or a Cry Baby | The wah: a peak in the mids that a treadle moves, by mouse or with an expression pedal |
 | **[Joia](docs/pedals/joia.md)** | GEM Wah-Wah (JEN) | Italian wah around 1970. Its peak lies higher than that of other wahs, so it cries more sharply |
@@ -79,7 +79,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Crista](docs/pedals/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
 | **[Grito](docs/pedals/grito.md)** | Ibanez TS808 Tube Screamer | Overdrive with a hump in the mids, made to push an amp |
 | **[Faísca](docs/pedals/faisca.md)** | Boss SD-1 Super Overdrive | Overdrive that clips both halves of the wave differently, with more gain than Grito |
-| **[Válvula](docs/pedals/valvula.md)** | Chandler Tube Driver | Overdrive with a 12AX7 that runs on a low voltage: smooth, full, and loud if you want |
+| **[Rasga](docs/pedals/rasga.md)** | Chandler Tube Driver | Overdrive with a 12AX7 that runs on a low voltage: smooth, full, and loud if you want |
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
 | **[Couteiro](docs/pedals/couteiro.md)** | Dallas Rangemaster Treble Booster | Treble boost with one germanium transistor. It loads the guitar, as the real one |
 | **[Empurrão](docs/pedals/empurrao.md)** | Colorsound Power Boost, about 1970, 18 volts | Loud, open boost that turns into overdrive and fuzz, with bass and treble |
@@ -90,7 +90,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Ferrugem](docs/pedals/ferrugem.md)** | ProCo RAT (LM308) | Gritty distortion with a slow chip |
 | **[Serra](docs/pedals/serra.md)** | Boss HM-2 (made in Japan) | The Swedish death metal chainsaw, with two very strong tone knobs |
 | **[Bruto](docs/pedals/bruto.md)** | Friedman BE-OD | High-gain amp-style distortion |
-| **[Estopa](docs/pedals/estopa.md)** | Boss FBM-1 Fender '59 Bassman | A whole tweed Bassman in a pedal, with both its inputs |
+| **[Gravidade](docs/pedals/gravidade.md)** | Boss FBM-1 Fender '59 Bassman | A whole tweed Bassman in a pedal, with both its inputs |
 | **[Alicerce](docs/pedals/alicerce.md)** | Tech 21 SansAmp Bass Driver DI, the first version | A bass amp with its cabinet in one small box: deep, hollow in the mids, bright on top |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
 | **[Mofo](docs/pedals/mofo.md)** | Electro-Harmonix Big Muff Pi of 1978, with op amps | Fuzz with op amps instead of transistors: harder and denser, with a hump at 1 kHz |
@@ -111,7 +111,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |
 | **[Vaivém](docs/pedals/vaivem.md)** | Maestro Echoplex EP-3 | Tape echo with a sliding head, and its preamp |
 | **[Beira](docs/pedals/beira.md)** | Korg SDD-3000 | Digital delay as clear as the guitar, with modulation, hold and stereo |
-| **[Lembrança](docs/pedals/lembranca.md)** | TC Electronic Flashback Delay | Delay with ten faces, from crisp and tape to backwards and a loop, up to 7 seconds |
+| **[Lembra](docs/pedals/lembra.md)** | TC Electronic Flashback Delay | Delay with ten faces, from crisp and tape to backwards and a loop, up to 7 seconds |
 | **[Sósia](docs/pedals/sosia.md)** | Eventide H949 | Pitch changer: detuning, harmonies, delay, flanging, reverse |
 | **[Nuvens](docs/pedals/nuvens.md)** | Mutable Instruments Clouds | Granular: turns what you play into clouds, freezes it, stretches it and smears it |
 | **[Neblina](docs/pedals/neblina.md)** | Strymon blueSky V2 | Plate, room and spring reverb with shimmer |

@@ -37,7 +37,7 @@ Factory presets: Doorbell Solo, Temple Bells and Pepper Pot Robot.
 | Second source | The drawing, parts list and building text of General Guitar Gadgets [2] |
 | Third source | A layout with values by Dirtbox [3] |
 | The chip | Motorola MC1495, with the 16 transistors that its data sheet shows [4] |
-| Looks | Drawn after photos of an old one [7] |
+| Looks | Drawn after photos of an old one [7], in another shape, see below |
 
 Where they do not agree:
 
@@ -146,9 +146,9 @@ The Zener diodes follow their data sheet [5]: 2.15 V at 1 mA, 3.3 V at 20 mA. Th
 
 ### Differences in the looks
 
-- Another name and maker, in similar letters. Three bells in place of three horns.
-- Seen from above, so the edge with the PEDAL INPUT is narrower.
-- The numbers of the sliders can be read.
+- The original is a wide box with a slanted front and sliders that go sideways. Ours is an upright pedal in the shape of [Bruto](bruto.md): three sliders that go up, and the two switches below them.
+- Another name, in similar letters, on a small plate with one red bell in place of three horns.
+- The jack PEDAL INPUT is left out.
 - Without rust and scratches.
 
 ## 6. Checks
@@ -181,7 +181,7 @@ What remains is the pitch of the oscillator, which runs freely in both: ours is 
 - **Never compared with a real one by us**, and we found no measurements of one.
 - **Real chips are not matched this well.** Ours has 16 equal transistors, so with exact trimmers nothing leaks. A real one always leaks a little and drifts with heat. "A Little Off" is for that.
 - **The tapers** come from a copy, not from the maker.
-- **PEDAL INPUT** is drawn but does nothing. In the real one an expression pedal plugs in there. Ours takes one through MIDI, on Pitch or Modulation.
+- **PEDAL INPUT** is left out. In the real one an expression pedal plugs in there. Ours takes one through MIDI, on Pitch or Modulation.
 - **When it is off**, ours passes the guitar as it is.
 
 ## 8. Sources

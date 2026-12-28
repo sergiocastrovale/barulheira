@@ -122,7 +122,7 @@ Left out: resistances inside the transistor, temperature, noise, the battery run
 
 ### Differences in the looks
 
-- Another name and maker.
+- Another name and maker. The notes and the clef are left out, and so are the four screws.
 - It is the front of the box, seen straight on. On the real one the output is a cable that leaves through the back.
 - ON is down, as on the real one.
 

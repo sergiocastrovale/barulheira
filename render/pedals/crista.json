@@ -10,11 +10,11 @@
   "label_font": "wide",
   "label_size": 0.5,
   "label_dy": 0,
-  "knobs": [{ "id": "level", "label": "", "x": -2.28, "y": 4.78 }, { "id": "tone", "label": "", "x": 0.05, "y": 2.2 }, { "id": "gain", "label": "", "x": 2.36, "y": 4.78 }],
+  "knobs": [{ "id": "level", "label": "", "x": -2.28, "y": 4.78 }, { "id": "tone", "label": "", "x": 0.05, "y": 2.05 }, { "id": "gain", "label": "", "x": 2.36, "y": 4.78 }],
   "switches": [
-    { "id": "clipping", "kind": "round lever", "positions": 3, "sideways": true, "x": 0.04, "y": 4.62, "size": 1.25, "turn": 30, "area": [-0.86, 4.0, 0.94, 5.42] },
-    { "id": "on", "kind": "hex stomp", "x": 0.0, "y": -3.42, "r": 0.56, "nut": 1.0, "turn": 14, "color": [0.6, 0.59, 0.58], "area": [-1.1, -4.55, 1.1, -2.15] },
-    { "id": "light", "kind": "lamp", "x": -2.25, "y": -3.45, "r": 0.29, "bezel": [0.55, 0.14], "off": [0.5, 0.47, 0.36], "color": [1.0, 0.035, 0.015], "area": [-3.1, -4.25, -1.4, -2.6] }
+    { "id": "clipping", "kind": "round lever", "positions": 3, "sideways": true, "x": 0.04, "y": 4.36, "size": 1.25, "turn": 30, "area": [-0.86, 3.74, 0.94, 5.16] },
+    { "id": "on", "kind": "hex stomp", "x": 0.0, "y": -3.95, "r": 0.56, "nut": 0.9, "turn": 14, "color": [0.6, 0.59, 0.58], "area": [-1.1, -5.08, 1.1, -2.7] },
+    { "id": "light", "kind": "lamp", "x": 0.0, "y": -2.26, "r": 0.21, "bezel": [0.4, 0.11], "off": [0.5, 0.47, 0.36], "color": [1.0, 0.035, 0.015], "area": [-0.7, -2.69, 0.7, -1.6] }
   ],
   "front": [
     { "part": "far_nuts", "at": [-1.75, 1.75], "z": -1.25, "r": 0.92 },
@@ -55,11 +55,11 @@
       "font": "wide",
       "words": [
         ["9V", 0.0, 6.5, 0.36, {}],
-        ["Mode", 0.03, 5.9, 0.38, {}],
-        ["1 | 2 | 3", 0.04, 5.55, 0.32, { "font": "light" }],
+        ["Mode", 0.03, 5.83, 0.54, {}],
+        ["1 | 2 | 3", 0.04, 5.34, 0.48, { "font": "light" }],
         ["Level", -2.28, 3.16, 0.6, { "stretch": 0.86 }],
         ["Gain", 2.36, 3.16, 0.6, { "stretch": 0.86 }],
-        ["Tone", 0.04, 3.8, 0.52, { "stretch": 0.86 }]
+        ["Tone", 0.04, 3.6, 0.52, { "stretch": 0.86 }]
       ]
     },
     { "part": "drawing", "of": "supply", "z": 0.014, "x": 0.0, "y": 6.84, "size": 0.36, "color": [0.07, 0.118, 0.036] },
@@ -68,9 +68,8 @@
     {
       "part": "prints",
       "words": [
-        ["Crista", 0.1, -4.86, 1.72, { "font": "curled", "spacing": 1.06, "bold": 0.012 }],
-        ["Terramoto", -0.08, -6.12, 0.43, { "font": "heavy", "align": "RIGHT", "spacing": 1.0 }],
-        ["Aparelhos", -0.04, -6.12, 0.43, { "font": "sans", "align": "LEFT", "spacing": 1.0 }]
+        ["Crista", 0.0, -5.52, 1.4, { "font": "curled", "spacing": 1.06, "bold": 0.012 }],
+        ["Quaker", 0.0, -6.24, 0.46, { "font": "heavy", "spacing": 1.0 }]
       ]
     }
   ]

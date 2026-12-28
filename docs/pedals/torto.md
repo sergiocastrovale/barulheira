@@ -134,7 +134,7 @@ Left out: resistances inside the transistors, the battery running down, temperat
 
 ### Differences in the looks
 
-- Another name and maker, in similar letters.
+- Another name, in similar letters and in one line. The line with the maker is left out.
 - Fewer scratches, and no traces of a star-shaped sticker.
 - The camera leans 12 degrees towards the player.
 

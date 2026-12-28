@@ -193,7 +193,7 @@ Changing Verb fades out, clears the reverb and starts again.
 ### Differences in the looks
 
 - Other names, in similar letters.
-- The footswitch FAV and its light are left out: presets and scenes do that here. The name stands further left instead.
+- The footswitch FAV and its light are left out: presets and scenes do that here. The name stands further left instead, level with the footswitch, and the maker is left out.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
 ## 6. Checks

@@ -144,7 +144,7 @@ Left out: resistances inside the transistors, the battery running down, temperat
 
 ### Differences in the looks
 
-- Another name, in similar letters, and another maker.
+- Another name, in similar letters. The strip with the maker in the rubber is left out.
 - The knobs of the real one have a white dot on their foot only. From the player's side one cannot see it when it is on top, so ours have a second one on their rim.
 - The camera leans 12 degrees towards the player.
 

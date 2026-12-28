@@ -106,7 +106,7 @@ Left out: the load of the next pedal, supply sag, noise, and what the input does
 
 ### Differences in the looks
 
-- Another maker in the frame, and "demais +" instead of "distortion +", in similar letters.
+- Another maker in the frame, and "demais" instead of "distortion +", in similar letters.
 - The knobs are the ones of our [Ciclone](ciclone.md). Those on the photos have a white dot at the edge of the skirt, ours a line on the top only.
 - The camera looks from above, and no shadow of a flash is seen.
 

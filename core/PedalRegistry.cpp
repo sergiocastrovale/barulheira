@@ -1,7 +1,7 @@
 #include "Pedal.h"
 
 #include "Abismo.h"
-#include "Abraco.h"
+#include "Cola.h"
 #include "Alicerce.h"
 #include "Aperto.h"
 #include "Beira.h"
@@ -19,7 +19,7 @@
 #include "Dezena.h"
 #include "Enxame.h"
 #include "Espiral.h"
-#include "Estopa.h"
+#include "Gravidade.h"
 #include "Fado.h"
 #include "Faisca.h"
 #include "Feitio.h"
@@ -28,7 +28,7 @@
 #include "Impulso.h"
 #include "Joia.h"
 #include "Labareda.h"
-#include "Lembranca.h"
+#include "Lembra.h"
 #include "Mare.h"
 #include "Miau.h"
 #include "Microbio.h"
@@ -49,7 +49,7 @@
 #include "Torto.h"
 #include "Turbina.h"
 #include "Ciclone.h"
-#include "Valvula.h"
+#include "Rasga.h"
 
 namespace barulheira
 {
@@ -59,7 +59,7 @@ std::vector<PedalType> everyPedal();
 std::vector<PedalType> everyPedal()
 {
     return { Aperto::type(),
-             Abraco::type(),
+             Cola::type(),
              Impulso::type(),
              Birra::type(),
              Joia::type(),
@@ -74,7 +74,7 @@ std::vector<PedalType> everyPedal()
              Quimera::type(),
              Couteiro::type(),
              Empurrao::type(),
-             Valvula::type(),
+             Rasga::type(),
              Fado::type(),
              Brasa::type(),
              Demais::type(),
@@ -82,7 +82,7 @@ std::vector<PedalType> everyPedal()
              Ferrugem::type(),
              Serra::type(),
              Bruto::type(),
-             Estopa::type(),
+             Gravidade::type(),
              Alicerce::type(),
              Pelo::type(),
              Mofo::type(),
@@ -103,7 +103,7 @@ std::vector<PedalType> everyPedal()
              Orbita::type(),
              Vaivem::type(),
              Beira::type(),
-             Lembranca::type(),
+             Lembra::type(),
              Sosia::type(),
              Nuvens::type(),
              Neblina::type(),

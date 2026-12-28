@@ -197,6 +197,7 @@ Left out: R1 (10 kΩ in series with 1 MΩ), noise, the supply filter, the light.
 ### Differences in the looks
 
 - Other names, in similar letters.
+- The light stands in the middle, above the footswitch.
 - Both knobs are of the kind that the unit from about 1982 has, and so is the light. The other unit has a replaced knob and no light.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 
