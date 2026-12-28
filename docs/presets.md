@@ -316,6 +316,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | La Granja | Billy Ribbons, Dos Compadres, 1973 | [Marechal 1959](amps/marechal_1959.md) |  |
 | Plush | Billy Ribbons, Flamenco!, 1975 | [Marechal 1959](amps/marechal_1959.md) |  |
 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | [Marechal Major](amps/marechal_major.md) | [Campainha](pedals/campainha.md), [Lembra](pedals/lembra.md) |
+| Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | [Voz 30](amps/voz_30.md) | [Couteiro](pedals/couteiro.md) |
 
 ## Bass
 

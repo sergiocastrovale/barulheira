@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 39 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 40 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 39 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 40 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -78,6 +78,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 56 | La Granja | Billy Ribbons, Dos Compadres, 1973 | Artist | Built |
 | 57 | Plush | Billy Ribbons, Flamenco!, 1975 | Artist | Built |
 | 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
+| 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
 
 ## Built
 
@@ -431,6 +432,15 @@ Billy Ribbons, Desafio, 1979. Proof: Artist.
 - **In the preset:** [Campainha](pedals/campainha.md), [Marechal Major](amps/marechal_major.md) with both channels joined, [4x12 Greenback](cabs/g12m_4x12.md), [Lembra](pedals/lembra.md). Both pedals are switched off: step on Campainha for the end of each verse, on Lembra for the end of the song.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The player says that the dead tube made the round, bulbous sound. We do not model it: less treble and more input stand in for it, so this one is only similar. The cabinet is not named.
+
+### 59. Coin Laundry
+
+Corey Gallaway, Corey Gallaway, 1971. Proof: Press.
+
+- **On the record:** 1961 Stratocaster → Dallas Rangemaster → Vox AC30, Normal channel.
+- **In the preset:** [Couteiro](pedals/couteiro.md), [Voz 30](amps/voz_30.md) on its Normal channel, [2x12 Celestion Blue](cabs/blue_2x12.md).
+- **Settings:** Ours. Known is that the amp was loud, and that the volume knob of the guitar did the rest.
+- **What differs:** The source speaks of the whole record. The song is our choice. The microphones are not named.
 
 
 ## Gear we miss
