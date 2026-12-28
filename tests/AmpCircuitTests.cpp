@@ -27,6 +27,8 @@
 #include "amps/marechal_800_2203/Marechal2203Circuit.h"
 #include "amps/marechal_800_2205/Marechal2205Circuit.h"
 #include "amps/marechal_800_4140/Marechal4140Circuit.h"
+#include "amps/marechal_jubileu/MarechalJubileuCircuit.h"
+#include "amps/marechal_major/MarechalMajorCircuit.h"
 #include "amps/orlando_jc_120/OrlandoJC120Circuit.h"
 #include "amps/sem_igual_30/SemIgual30Circuit.h"
 #include "amps/shared/Blackfaces.h"
@@ -236,6 +238,44 @@ void marechal4140Circuit (double)
                                                { 1.0, 1.0, 0.0, 0.0, 0.0, true, true, 1.0, 0.0, 0.5, 0.5, 0.5, I::high1, nullptr }, { 0.0, 0.5, 0.5, 0.5, 0.0, false, false, 0.0, 0.0, 0.5, 0.5, 0.5, I::high1, nullptr },
                                                { 0.0, 0.5, 0.5, 0.5, 0.0, false, false, 1.0, 1.0, 1.0, 0.0, 0.0, I::high2, nullptr }, { 1.0, 0.0, 0.0, 0.0, 0.0, false, true, 0.5, 1.0, 0.0, 0.0, 0.0, I::high1, nullptr },
                                                { 0.0, 0.5, 0.5, 0.5, 0.0, false, false, 0.9, 0.4, 0.6, 0.65, 0.3, I::high2, nullptr }, { 0.3, 1.0, 1.0, 1.0, 0.0, true, false, 0.8, 0.0, 0.5, 0.5, 0.5, I::low1, nullptr } });
+}
+
+void marechalJubileuCircuit (double)
+{
+    using C = MarechalJubileuCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, true, false, false, nullptr });
+    restsAt ("MarechalJubileu", amp.getRest(), { 470.0, 467.2, 396.8, 355.6, 337.0 }, 39.5);   // the mains transformer of Marechal4140
+    power<C> ("MarechalJubileu", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, false, false, false, r }; }, 100.0, { 100.0, 160.0 }, 220.0);
+    power<C> ("MarechalJubileu, low power", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, false, false, true, r }; }, 50.0, { 45.0, 75.0 }, 110.0);
+    circuitAgainstSpice<C> ("marechal_jubileu", { { "lead",   { 0.4, 0.5, 0.5, 0.6, 0.5, 0.5, 0.6, true, false, false, nullptr }, -34.0 },
+                                         { "rhythm", { 0.6, 0.4, 0.7, 0.6, 0.7, 0.5, 0.5, false, false, false, nullptr }, -48.0 },
+                                         { "clip",   { 0.5, 0.3, 0.5, 0.7, 0.6, 0.5, 0.7, false, true, false, nullptr }, -34.0 },
+                                         { "low",    { 0.7, 0.4, 0.8, 0.7, 0.9, 0.7, 0.7, true, false, true, nullptr }, -37.0 },
+                                         { "loud",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, true, false, false, nullptr }, -30.0 } }, 1);
+    calmWithEveryCabinet<C> ("MarechalJubileu", { { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, true, false, false, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, true, false, false, nullptr },
+                                                  { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, true, false, true, nullptr }, { 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, false, true, false, nullptr },
+                                                  { 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, false, false, false, nullptr }, { 0.0, 0.5, 0.5, 0.5, 0.0, 0.5, 0.5, true, false, false, nullptr },
+                                                  { 1.0, 0.5, 0.5, 0.5, 0.0, 0.5, 0.5, false, false, true, nullptr }, { 1.0, 0.0, 1.0, 1.0, 0.5, 1.0, 1.0, true, false, true, nullptr } });
+}
+
+void marechalMajorCircuit (double)
+{
+    using C = MarechalMajorCircuit;
+    using I = C::Input;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, I::high1, nullptr });
+    restsAt ("MarechalMajor", amp.getRest(), { 600.0, 558.8, 359.6, 337.3 }, 39.9);            // 600 V is written on a repairer's copy of the drawing
+    power<C> ("MarechalMajor", [] (Load r) { return C::Controls { 0.0, 0.5, 0.5, 0.5, 0.0, 0.5, I::high2, r }; }, 200.0, { 190.0, 290.0 }, 420.0);
+    circuitAgainstSpice<C> ("marechal_major", { { "bright", { 0.3, 0.5, 0.5, 0.6, 0.5, 0.0, I::high1, nullptr }, -45.0 },
+                                       { "normal", { 0.8, 0.4, 0.6, 0.7, 0.0, 0.4, I::high2, nullptr }, -49.0 },
+                                       { "middle", { 0.5, 0.2, 1.0, 0.5, 0.0, 0.7, I::high2, nullptr }, -42.0 },
+                                       { "high",   { 1.0, 0.6, 0.7, 1.0, 1.0, 0.0, I::high1, nullptr }, -31.0 },
+                                       { "loud",   { 0.0, 1.0, 1.0, 1.0, 0.0, 1.0, I::high2, nullptr }, -36.0 } }, 1);
+    calmWithEveryCabinet<C> ("MarechalMajor", { { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, I::high1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
+                                                { 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, I::high1, nullptr }, { 0.0, 0.5, 0.5, 0.5, 0.0, 0.0, I::high1, nullptr },
+                                                { 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, { 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, I::high2, nullptr },
+                                                { 1.0, 1.0, 1.0, 0.0, 0.0, 0.4, I::high2, nullptr }, { 0.0, 0.0, 1.0, 1.0, 0.3, 0.3, I::low1, nullptr } });
 }
 
 void fendaDuplaCircuit (double)
@@ -926,6 +966,14 @@ const std::vector<AmpTest>& ampsToTest()
                                             { "volume2", 100.0f }, { "treble2", 100.0f }, { "middle2", 100.0f }, { "bass2", 100.0f }, { "input", 0.0f } },
             { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 25.0, 1, -60.0, 9.0 },
           { { "volume2", 80.0f }, { "master", 100.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f, { { "input", 0.0f } } , -60.0, 2000.0 }, { "boost", 1.0f, { { "input", 0.0f } } }, { "input", 0.0f }, { "input", 3.0f } } },
+        { "MarechalJubileu", marechalJubileuCircuit,
+          { "amp1_marechal_jubileu", {}, { { "presence", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "master", 100.0f }, { "lead_master", 100.0f }, { "gain", 100.0f }, { "lead", 1.0f } },
+            { { 440.0, -54.0 }, { 1318.5, -48.0 }, { 2637.0, -35.0 } }, 25.0, 1, -60.0, 9.0 },
+          { { "gain", 80.0f }, { "lead_master", 70.0f }, { "master", 70.0f }, { "lead", 1.0f } }, { { "lead", 0.0f }, { "clip", 1.0f, { { "lead", 0.0f } } }, { "low", 1.0f } } },
+        { "MarechalMajor", marechalMajorCircuit,
+          { "amp1_marechal_major", {}, { { "presence", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "volume1", 100.0f }, { "volume2", 100.0f }, { "input", 4.0f } },
+            { { 440.0, -65.0 }, { 1318.5, -48.0 }, { 2637.0, -33.0 } }, 25.0, 1, -60.0, 9.0 },
+          { { "volume1", 100.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 4.0f, {}, -45.0 } } },      // that cable as in Marechal1959
         { "FendaDupla", fendaDuplaCircuit,
           { "amp1_fenda_dupla", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
             { { 440.0, -85.0 }, { 1318.5, -65.0 }, { 2637.0, -50.0 } }, 25.0, 1, -60.0, 5.0 },
@@ -1076,6 +1124,8 @@ void directions (const AmpTest& t)
                         { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },
         { "Marechal4140", { { "more", "volume2", 300, 0 }, { "more bass", "bass2", 100, 700 }, { "more middle", "middle2", 700, 100 }, { "more treble", "treble2", 3000, 300 }, { "more", "master", 300, 0 },
                         { "more", "volume1", 300, 0, { { "input", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "input", 0.0f } } }, { "more middle", "middle1", 700, 100, { { "input", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "input", 0.0f } } } } },
+        { "MarechalJubileu", { { "more", "gain", 300, 0 }, { "more", "lead_master", 300, 0 }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 3000 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
+        { "MarechalMajor",  { { "more", "volume1", 300, 0 }, { "more", "volume2", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 200, 800, { { "input", 2.0f } } }, { "more middle", "middle", 700, 3000 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },            // its tone controls sit inside the feedback, which evens out most of what they do
         { "FendaDupla",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
         { "FendaVibrante",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "FendaLuxo",      { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "more", "normal_volume", 300, 0, { { "input", 0.0f } } },
@@ -1166,7 +1216,8 @@ void directions (const AmpTest& t)
         const auto tilt = [&] (float position) { return level (position, d.hertz) - (d.against > 0.0 ? level (position, d.against) : 0.0); };
         const juce::String knob (d.id);
         const auto steps = knob == "tone" && t.name == "SemIgual30" ? 5.0f : t.name == "Feiticeiro002" && (knob == "high" || knob == "low") ? 6.0f : knob == "fac" ? 5.0f : 0.0f;      // of a rotary switch
-        const auto onlyEnds = t.name == "Altivo103" && knob == "presence";                  // a pot 45 times larger than what it shorts
+        const auto onlyEnds = (t.name == "Altivo103" && knob == "presence")                 // a pot 45 times larger than what it shorts
+                              || (t.name == "MarechalMajor" && knob == "bass");             // its feedback evens out most of it
         const auto top = steps > 0.0f ? steps : onlyEnds ? 100.0f : 90.0f, bottom = steps > 0.0f || onlyEnds ? 0.0f : 10.0f;
         const auto change = tilt (top) - tilt (bottom);
         check (change > 2.0, juce::String (d.id) + " of " + t.name + " turned up gives " + d.what + ": " + juce::String (change, 1) + " dB");

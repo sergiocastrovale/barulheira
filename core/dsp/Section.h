@@ -524,6 +524,8 @@ public:
     }
 
     void setHenries (int inductor, double henries)  { changed |= ! juce::exactlyEqual (std::exchange (net.henries (inductor), henries), henries); }
+    void setFollow (int follow, double factor)      { changed |= ! juce::exactlyEqual (std::exchange (net.following (follow), factor), factor); }
+    void setEcho (int echo, double share)           { changed |= ! juce::exactlyEqual (std::exchange (net.echoing (echo), share), share); }
 
     /** The solver starts from where the old device was. There the new one may take more current than the solver finds back from. */
     template <size_t index, typename Device>

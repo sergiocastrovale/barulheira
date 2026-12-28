@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**29 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**30 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -47,7 +47,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Built |
 | 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer, Press | Built |
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
-| 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Waits for gear |
+| 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Built |
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist and Press | Built |
 
 ## Built
@@ -304,6 +304,15 @@ Curt Cobalt, Whatever, 1991. Proof: Engineer, Press.
 - **Settings:** Brasa, the tone controls and the equalizer as published for this song: Tone 4, Level 10, Distortion 7, then Volume 6, Master 5, Treble 6, Bass 3, Middle 8 and Bright on, with 80 Hz at +3, 240 at -2, 2.2 kHz at +5 and 6.6 kHz at +3 dB. The rest is ours. The source does not say if the preamp was on its lead sound.
 - **What differs:** The preamp was a Mesa/Boogie Studio, a sister of ours with one channel. The power amp was a Crown with transistors: ours has tubes and is kept low, so that they stay clean. The chorus was a Small Clone, ours is after the Boss CE-1. The engineer tried several microphones and kept the best one, and nobody says which.
 
+### 51. Dana Nevada
+
+Juan Frisante, Arena Arcadia, 2006. Proof: Press.
+
+- **On the record:** Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12.
+- **In the preset:** [Birra](pedals/birra.md), [Conjunto](pedals/conjunto.md), [Labareda](pedals/labareda.md), [Marechal Major](amps/marechal_major.md) and [Marechal Jubileu](amps/marechal_jubileu.md) at the same time, both with [4x12 Greenback](cabs/g12m_4x12.md). The three pedals are switched off: Labareda is for the solos, Conjunto for the quiet parts.
+- **Settings:** The gear is known, the settings for this song are not: they are ours. The Major stays nearly clean, the Jubileu has Rhythm Clip pulled and adds the bite.
+- **What differs:** The English Muff'n and the Moog pedals are left out. The wah was an Ibanez WH10, ours is after a Vox.
+
 ### 52. Seraph Rock
 
 Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
@@ -322,7 +331,6 @@ What was on the record. Microphones only where somebody names them.
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the modification of the Marshall is not known, ours would be the standard one. |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Rotating speaker (Leslie 147); Colorsound Power Boost. |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
-| 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
 
 ## Gear we miss
 
@@ -341,8 +349,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 |---|---|---|---|
 | Fender Dual Showman, 1960s | 13 | Factory | Fenda Dupla (Twin Reverb) |
 | Marshall 1987 50 W | 24 | Not looked for yet | Marechal 1959 |
-| Marshall Major 200 W | 51 | Factory | Marechal 1959 with little volume |
-| Marshall Silver Jubilee 2555 | 51 | Factory | Marechal 800-2205 |
 | Marshall Super Bass, modified | 5 | Factory | Marechal 1959 |
 | Sunn Beta Lead (transistors) | 5 | Factory, whole service manual | Banco Duplo |
 

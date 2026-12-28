@@ -234,6 +234,13 @@ struct PentodeType
         return type;
     }
 
+    /** GEC data sheet, with its curves for screens on taps of the transformer. Its grid current is that of the 6L6GC. */
+    static const PentodeType& kt88()
+    {
+        static const PentodeType type { { 8.247e-4, 0.3, 1.641, -120.0, 160.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 6.814, 101.9, 0.8934, 0.0, 0.04827 };
+        return type;
+    }
+
     /** General Electric data sheet ET-T914, 1955, with its grid current. */
     static const PentodeType& tube6V6GT()
     {

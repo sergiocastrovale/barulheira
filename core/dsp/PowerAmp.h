@@ -23,18 +23,21 @@ struct OutputTransformer
 
     Everything is drawn as seen from one half of the primary, so the transformer itself disappears: the current of
     one side pushes a node up, that of the other side pulls it down, and one anode moves with it and one against it.
+
+    tapped: the screens can hang on the primary, somewhere between its centre and the anode of the same side.
 */
-class OutputStage
+template <bool tapped>
+class PushPull
 {
 public:
-    OutputStage (const PentodeType& type, double tubesPerSide) : section (Pentodes (type, tubesPerSide), Pentodes (type, tubesPerSide)) {}
+    PushPull (const PentodeType& type, double tubesPerSide) : section (Pentodes (type, tubesPerSide), Pentodes (type, tubesPerSide)) {}
 
     /** Call once. sharedScreenOhms: between the supply and the resistors of both sides, without a capacitor behind it. */
     void draw (const OutputTransformer& t, const SpeakerLoad& speaker, double screenOhmsPerSide, double sharedScreenOhms = 0.0)
     {
         transformer = t;
         auto& n = section.net;
-        const auto supply = n.input(), screens = n.input();
+        const auto supply = n.input(), screens = n.input(), otherScreens = tapped ? n.input() : screens;
         const auto primary = n.node(), upper = n.node(), lower = n.node(), mirror = n.copy (lower, -1.0);
 
         // Each half of the wire carries the current of one side only.
@@ -58,6 +61,7 @@ public:
         coneHenries = n.inductor (cone, n.ground, 1.0);
         connect (speaker);
 
+        jassert (! tapped || sharedScreenOhms <= 0.0);
         const auto screenFeed = sharedScreenOhms > 0.0 ? n.node() : screens;
         if (sharedScreenOhms > 0.0)
             n.resistor (screens, screenFeed, sharedScreenOhms);
@@ -67,8 +71,15 @@ public:
             n.port (supply, up ? upper : mirror, up ? n.ground : lower, up ? upper : n.ground);
 
             const auto screen = n.node();
-            screenOhms[up ? 0 : 1] = n.resistor (screenFeed, screen, screenOhmsPerSide);
+            screenOhms[up ? 0 : 1] = n.resistor (tapped && ! up ? otherScreens : screenFeed, screen, screenOhmsPerSide);
             n.port (screen, n.ground);
+        }
+
+        // A tap moves with a share of what the anode does, and its current counts for the same share of the turns.
+        if constexpr (tapped)
+        {
+            follows = { n.follow (screens, upper, 0.0), n.follow (otherScreens, lower, 0.0) };
+            echoes = { n.echo (1, n.ground, upper, 0.0), n.echo (3, lower, n.ground, 0.0) };
         }
 
         n.output (terminal);
@@ -95,6 +106,17 @@ public:
             section.setOhms (r, perSide);
     }
 
+    /** How far from the centre of the primary the screens hang. 0: at a supply of their own. 1: at the anodes, which makes triodes.
+        For all but 0, process() wants the supply of the anodes for the screens as well. Heard from the next refresh(). */
+    void setTap (double share)
+    {
+        static_assert (tapped);
+        section.setFollow (follows[0], -share);
+        section.setFollow (follows[1], share);
+        for (const auto e : echoes)
+            section.setEcho (e, share);
+    }
+
     /** For amps with diodes that keep the anodes from going below ground. Call once. */
     void addDiodes()
     {
@@ -105,7 +127,7 @@ public:
     void prepare (double rate, Pair upperGrids, Pair lowerGrids, Pair supply, Pair screens)
     {
         setGrids (upperGrids, lowerGrids);
-        half = section.prepare (rate, { supply, screens })[0];
+        half = section.prepare (rate, feed (supply, screens))[0];
     }
 
     void reset()
@@ -118,7 +140,7 @@ public:
     {
         setGrids (upperGrids, lowerGrids);
         section.deviceChanged();
-        half = section.process ({ supply, screens })[0];
+        half = section.process (feed (supply, screens))[0];
     }
 
     /** Volts at the speaker, or what they would be if it had 16 ohms. So speakers with fewer ohms are just as loud. */
@@ -130,9 +152,18 @@ public:
     Pair anodeCurrent() const               { return section.portCurrent (0) + section.portCurrent (2); }
     Pair screenCurrent() const              { return section.portCurrent (1) + section.portCurrent (3); }
 
-    MultiSection<7, 2, 1, Pentodes, Pentodes> section;
+    using Section = MultiSection<7, tapped ? 3 : 2, 1, Pentodes, Pentodes>;
+    Section section;
 
 private:
+    static forcedinline typename Section::Inputs feed (Pair supply, Pair screens)
+    {
+        if constexpr (tapped)
+            return { supply, screens, screens };
+        else
+            return { supply, screens };
+    }
+
     void setGrids (Pair upper, Pair lower)
     {
         std::get<0> (section.devices).grid = upper;
@@ -141,10 +172,13 @@ private:
 
     OutputTransformer transformer {};
     double voltsPerVolt = 1.0;
-    std::array<int, 2> screenOhms {};
+    std::array<int, 2> screenOhms {}, follows {}, echoes {};
     Pair half { 0.0 };
     int coilOhms = 0, lossOhms = 0, coneOhms = 0, coneFarads = 0, coilHenries = 0, lossHenries = 0, coneHenries = 0;
 };
+
+using OutputStage = PushPull<false>;
+using TappedOutputStage = PushPull<true>;
 
 /** The volts at the speaker that become 0 dBFS, for an amp of that many watts into 16 ohms. They peak at a sixteenth of
     it. With a cabinet, which lifts the high notes, a cranked amp is then about as loud as a pedal. */

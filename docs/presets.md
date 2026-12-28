@@ -306,6 +306,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | [Marechal 800-2203](amps/marechal_800_2203.md) | [Demais](pedals/demais.md), [Pelúcia](pedals/pelucia.md) |
 | Steel Fellow | Tonio Yommi, Suspicious, 1970 | [Lenha Supergrupo](amps/lenha_supergrupo.md) | [Couteiro](pedals/couteiro.md) |
 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | [Marechal 800-4140](amps/marechal_800_4140.md) and [Altivo 103](amps/altivo_103.md) | [Demais](pedals/demais.md), [Conjunto](pedals/conjunto.md) |
+| Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | [Marechal Major](amps/marechal_major.md) and [Marechal Jubileu](amps/marechal_jubileu.md) | [Birra](pedals/birra.md), [Conjunto](pedals/conjunto.md), [Labareda](pedals/labareda.md) |
 
 ## Bass
 

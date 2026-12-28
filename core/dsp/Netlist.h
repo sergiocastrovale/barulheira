@@ -48,8 +48,9 @@ public:
     /** The node that follows an incoming signal. The first call is for the first signal, and so on. */
     int input()                                                 { const auto n = node(); driven.push_back ({ n, 0.0, inputs++ }); return n; }
 
-    /** Adds the voltage of another node, times a factor, to that of an input. */
-    void follow (int input, int source, double factor)          { follows.push_back ({ input, source, factor }); }
+    /** Adds the voltage of another node, times a factor, to that of an input. Returns a number for Section::setFollow(). */
+    int follow (int input, int source, double factor)           { follows.push_back ({ input, source, factor }); return (int) follows.size() - 1; }
+    double& following (int follow)                              { return follows[(size_t) follow].factor; }
 
     /** Returns a number for Section::setOhms(). */
     int resistor (int a, int b, double ohms)                    { resistors.push_back ({ a, b, 1.0 / ohms }); return (int) resistors.size() - 1; }
@@ -89,8 +90,9 @@ public:
     void port (int plus, int minus)                             { port (plus, minus, plus, minus); }
 
     /** Lets a share of the current through a port flow a second time, between two other nodes. For the base currents of
-        transistors that are only drawn as a pair. port: 0 for the first one. */
-    void echo (int port, int from, int to, double share)        { echoes.push_back ({ port, from, to, share }); }
+        transistors that are only drawn as a pair. port: 0 for the first one. Returns a number for Section::setEcho(). */
+    int echo (int port, int from, int to, double share)         { echoes.push_back ({ port, from, to, share }); return (int) echoes.size() - 1; }
+    double& echoing (int echo)                                  { return echoes[(size_t) echo].share; }
 
     /** A current from one node to another that follows the voltage between two nodes. */
     void steer (int plus, int minus, int from, int to, double siemens)      { steered.push_back ({ plus, minus, from, to, siemens }); }
