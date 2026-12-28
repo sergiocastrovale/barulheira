@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[50 pedals](#pedals), [36 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[300 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[50 pedals](#pedals), [37 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[301 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -158,6 +158,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
 | **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
 | **[Orlando JC-120](docs/amps/orlando_jc_120.md)** | Roland JC-120 (1982) | Clean without tubes, with stereo chorus, vibrato and spring reverb |
+| **[Sol Beta](docs/amps/sol_beta.md)** | Sunn Beta Lead (about 1980) | Transistor head whose thick, soft fuzz comes from logic chips, with two equal channels and spring reverb |
 | **[Lesma 147](docs/amps/lesma_147.md)** | Leslie 147, with its horn and drum | The rotating speaker of organs, with its own tube amplifier. Two microphones hear a horn and a drum that turn, slowly or fast |
 
 ## Cabinets
@@ -205,7 +206,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 300 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 301 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

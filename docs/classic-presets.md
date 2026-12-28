@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**32 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -21,6 +21,8 @@ What to trust least in the presets and in the gear that was made for them. Every
 
 | Gear | Rigs | What is weak |
 |---|---|---|
+| [Marechal 1959](amps/marechal_1959.md) | 5 | The one on the record was a bass head with a modification that the player does not describe. That it was changed to a Super Lead, like ours, is only in an article, without a source and about the amps on stage |
+| [Sol Beta](amps/sol_beta.md) | 5 | The springs of its reverb are only known by a part number. One voltage in the service manual does not fit its own drawing |
 | [Couteiro](pedals/couteiro.md) | 33 | The booster on the record was modified, and nobody says how. Ours is the standard one |
 | [Lenha Supergrupo](amps/lenha_supergrupo.md) | 33 | No drawing by Laney is public. Ours was traced from an amp by its owners, and the ohms of the output transformer are derived |
 | [Lesma 147](amps/lesma_147.md) | 8 | How deep the drum swells, the reflections, the places of the microphones and the balance of horn and drum are estimates |
@@ -36,7 +38,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 1 | Drag Me Down | Jon Petruchio, Pictures and Phrases, 1992 | Press | Built |
 | 2 | The Looking Glass | Jon Petruchio, Roused, 1994 | Artist | Built |
 | 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Built |
-| 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Waits for gear |
+| 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Built |
 | 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Built |
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
 | 8 | Glow On Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Built |
@@ -95,6 +97,15 @@ Devon Townsgate, Telepath, 2019. Proof: Artist.
 - **In the preset:** [Grito](pedals/grito.md), [Banco Duplo](amps/banco_duplo.md) on its orange channel, [4x12 V30](cabs/v30_4x12.md), the doubler, [Saudade](pedals/saudade.md) and [Neblina](pedals/neblina.md).
 - **Settings:** Grito and the orange channel as the player gives them for the Axe-Fx in an interview some years before: Drive 0, Level full, Tone middle, then Gain 10:00, Bass 12:00, Mid 10:00, Treble between 10:00 and 11:00, Presence 1:00, Master between 10:00 and 11:00. Two dynamic microphones, for the SM57 and MD 421 named there. Delay and reverb are ours.
 - **What differs:** The record was made with a modeller, and which models is not known.
+
+### 5. Rift
+
+Abel Johns, Literalis, 2001. Proof: Artist.
+
+- **On the record:** Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md) with both channels joined on the left, [Gasóleo VH4](amps/gasoleo_vh4.md) on its third channel on the right, [Sol Beta](amps/sol_beta.md) in the middle, each with the [4x12 V30](cabs/v30_4x12.md). [Birra](pedals/birra.md), [Dezena](pedals/dezena.md), [Turbina](pedals/turbina.md) and [Beira](pedals/beira.md) are in the row, switched off.
+- **Settings:** The knobs of the Marechal and the Gasóleo are from the list, which has no source for them: Presence 6, Bass 4, Middle 7, Treble 8, volumes 8 and 6, then Gain, Treble and Presence at half past one, Middle and Bass at one. Volume is higher than there, to be as loud as the others. The time of the echo, 350 ms, is from the list too. The Sol Beta, the pedals, the balance of the amps and their places are ours.
+- **What differs:** The Marshall was a bass head that somebody had modified. The player does not say how. An article says that the ones on stage had been changed to the circuit of a Super Lead, without naming a source, so we took our Super Lead. On the record it is mostly one pass of the guitar, and so is ours: play it once. The equalizer was a Boss, the flanger and the digital delay were Ibanez. Ours are other makes. The cabinets are not known.
 
 ### 6. Crimson Roadster
 
@@ -357,30 +368,16 @@ Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
 - **Settings:** Pelúcia as on a photo of the player's own pedal with their settings: Volume 53 %, Tone 60 %, Sustain 100 %. Low input, master volume all the way up and little of the first volume: the player. The tone controls and the microphones are ours.
 - **What differs:** The power tubes were KT88, ours are EL34. Four kinds of microphones were tried and one or two of them kept, and nobody says which. The Bi-Phase and the flanging with tape machines are left out. There were many more guitars on top of each other than the two that the doubler makes.
 
-## Not built yet
-
-What was on the record. Microphones only where somebody names them.
-
-| No. | Preset | On the record | Microphones | We miss |
-|---|---|---|---|---|
-| 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the player only says that the Marshall was modified, not how. Press articles say "Super Lead specs", without a source and about the amps on stage. Waits for a decision. |
 
 ## Gear we miss
 
 Ordered by the number of rigs. "Drawing" says how well its circuit is documented. "Closest" is a judgement by the kind of circuit.
-
-### Pedals and rack gear
-
-| Gear | Rigs | Drawing | Closest we have |
-|---|---|---|---|
 
 ### Amps
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
 | Marshall 1987 50 W | 24 | Not looked for yet | Marechal 1959 |
-| Marshall Super Bass, modified | 5 | Factory | Marechal 1959 |
-| Sunn Beta Lead (transistors) | 5 | Factory, whole service manual | Banco Duplo |
 
 ### Cabinets
 
@@ -390,14 +387,8 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 | 4x12 Altec 417-8H | 37 | – | 1x12 EVM12L |
 | 4x12 Celestion G12-80 | 21 | – | 2x12 Classic Lead 80 |
 
-### Routing
-
-| Gear | Rigs | Drawing | Closest we have |
-|---|---|---|---|
-| Third amp at the same time | 5 | – | two amps |
-
 ## Add one
 
 1. Write the preset into [Classic.json](../presets/Classic.json), see [presets](presets.md#write-one). The genre is player, record and year, separated by commas.
-2. Move its row here from "Not built yet" to "Built", and say which settings have a source and which are ours.
+2. Add it to the overview and to "Built" here, and say who names the gear, which settings have a source and which are ours.
 3. Take gear out of "Gear we miss" when it is built.

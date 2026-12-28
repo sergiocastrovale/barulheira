@@ -309,6 +309,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | [Marechal Major](amps/marechal_major.md) and [Marechal Jubileu](amps/marechal_jubileu.md) | [Birra](pedals/birra.md), [Conjunto](pedals/conjunto.md), [Labareda](pedals/labareda.md) |
 | Glow On Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | [Altivo 103](amps/altivo_103.md) and [Lesma 147](amps/lesma_147.md) | [Empurrão](pedals/empurrao.md), [Noventa](pedals/noventa.md) |
 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | [Fenda Palco](amps/fenda_palco.md) and [Fenda Palco](amps/fenda_palco.md) |  |
+| Rift | Abel Johns, Literalis, 2001 | [Marechal 1959](amps/marechal_1959.md) and [Gasóleo VH4](amps/gasoleo_vh4.md) and [Sol Beta](amps/sol_beta.md) | [Birra](pedals/birra.md), [Dezena](pedals/dezena.md), [Turbina](pedals/turbina.md), [Beira](pedals/beira.md) |
 
 ## Bass
 

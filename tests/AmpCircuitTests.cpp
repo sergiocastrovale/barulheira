@@ -32,6 +32,7 @@
 #include "amps/marechal_jubileu/MarechalJubileuCircuit.h"
 #include "amps/marechal_major/MarechalMajorCircuit.h"
 #include "amps/orlando_jc_120/OrlandoJC120Circuit.h"
+#include "amps/sol_beta/SolBetaCircuit.h"
 #include "amps/sem_igual_30/SemIgual30Circuit.h"
 #include "amps/shared/Blackfaces.h"
 #include "amps/solnado_100/Solnado100Circuit.h"
@@ -520,6 +521,36 @@ void bomSilvaCircuit (double)
                                         { "shift", { 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.5, 0.5, 0.4, 0.5, true, false, false, true, nullptr }, -30.0 },
                                         { "lead", { 0.5, 0.5, 0.5, 0.8, 0.6, 0.5, 0.5, 0.6, 0.5, 0.5, true, false, true, false, nullptr }, -29.0 },
                                         { "full", { 0.5, 0.5, 0.5, 1.0, 0.7, 0.8, 0.6, 1.0, 1.0, 0.8, true, false, false, false, nullptr }, -23.0 } }, 1);
+}
+
+void solBetaCircuit (double)
+{
+    using C = SolBetaCircuit;
+    const auto a = [] (C::Channel channel, double master) { return C::Controls { { channel, C::Channel { 0.5, 0.5, 0.5, 0.5, 0.0, 0.5 } }, master, C::a }; };
+    C amp;
+    amp.prepare (C::wantedRate, a ({ 0.5, 0.5, 0.5, 0.5, 0.0, 0.5 }, 0.5));
+    checkNear (amp.getRest()[0], 8.0, 0.2, "volts of the supply of the inverters, by the service manual");
+    checkNear (amp.getRest()[1], 4.0, 0.1, "volts at the output of an inverter, by the service manual");
+
+    // The manual gives the whole amp a gain of 120 dB with everything turned up.
+    amp.prepare (C::wantedRate, a ({ 1.0, 1.0, 1.0, 1.0, 0.0, 1.0 }, 1.0));
+    auto loudest = 0.0;
+    for (int i = 0; i < 96000; ++i)
+        if (const auto out = std::abs (amp.process (Pair (1.0e-6 * std::sin (juce::MathConstants<double>::twoPi * 2500.0 * i / C::wantedRate))).largest()); i > 48000)
+            loudest = std::max (loudest, out);
+    checkNear (toDb (loudest * 1.0e6), 120.0, 3.0, "gain of SolBeta with everything turned up, by the service manual");
+
+    // The supply of the inverters rises when they are overdriven, because they draw less.
+    for (int i = 0; i < 192000; ++i)
+        amp.process (Pair (0.3 * std::sin (juce::MathConstants<double>::twoPi * 220.0 * i / C::wantedRate)));
+    check (amp.getSupply() > 8.8 && amp.getSupply() < 13.0, "the supply of the inverters rises to " + juce::String (amp.getSupply(), 2) + " V");
+
+    // It is measured into 4 ohms, and power() counts as if it were 16.
+    power<C> ("SolBeta", [&] (Load) { return a ({ 0.0, 0.7, 0.7, 0.7, 0.0, 1.0 }, 1.0); }, 25.0, { 25.0, 50.0 }, 80.0);
+    circuitAgainstSpice<C> ("sol_beta", { { "clean", a ({ 0.0, 0.6, 0.3, 0.7, 0.0, 0.7 }, 0.3), -43.0 },
+                                        { "crunch", a ({ 0.4, 0.4, 0.6, 0.5, 0.0, 0.4 }, 0.2), -39.0 },
+                                        { "lead", a ({ 0.8, 0.8, 0.1, 0.6, 0.0, 0.5 }, 0.3), -30.0 },
+                                        { "full", a ({ 1.0, 1.0, 1.0, 1.0, 0.0, 1.0 }, 1.0), -18.0 } });
 }
 
 /** SPICE has only the first speaker. */
@@ -1180,6 +1211,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_orlando_jc_120", { { "effect", 1.0f } }, { { "normal_volume", 100.0f }, { "normal_treble", 100.0f }, { "normal_middle", 100.0f }, { "normal_bass", 100.0f }, { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "distortion", 100.0f }, { "reverb", 100.0f }, { "speed", 100.0f }, { "depth", 100.0f }, { "effect", 1.0f } },
             { { 440.0, -77.0 }, { 1318.5, -58.0 }, { 2637.0, -49.0 } }, 25.0, 1, -31.0, 2.0 },      // the coupling capacitors of the second speaker differ a little
           { { "effect", 1.0f }, { "volume", 60.0f }, { "distortion", 50.0f }, { "reverb", 0.0f } }, { { "effect_channel", 0.0f }, { "bright", 1.0f }, { "normal_bright", 1.0f, { { "effect_channel", 0.0f } } }, { "low", 1.0f }, { "effect", 2.0f } } },
+        { "SolBeta", solBetaCircuit,
+          { "amp1_sol_beta", {}, { { "a_drive", 100.0f }, { "a_bass", 100.0f }, { "a_middle", 100.0f }, { "a_treble", 100.0f }, { "a_reverb", 100.0f }, { "a_level", 100.0f }, { "b_drive", 100.0f }, { "b_bass", 100.0f }, { "b_middle", 100.0f }, { "b_treble", 100.0f }, { "b_reverb", 100.0f }, { "b_level", 100.0f }, { "master", 100.0f }, { "input", 1.0f } },
+            { { 440.0, -54.0 }, { 1318.5, -55.0 }, { 2637.0, -50.0 } }, 25.0, 1, -60.0, 14.0 },
+          { { "a_drive", 70.0f } }, { { "input", 1.0f }, { "input", 2.0f } } },
         { "Marechal1959", marechal1959Circuit,
           { "amp1_marechal_1959", {}, { { "loudness1", 100.0f }, { "loudness2", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
             { { 440.0, -51.0 }, { 1318.5, -37.0 }, { 2637.0, -29.0 } }, 25.0, 1, -60.0, 4.0 },
@@ -1327,6 +1362,9 @@ void directions (const AmpTest& t)
                         { "more", "gain", 300, 0 }, { "more", "lead_volume", 300, 0 }, { "more bass", "lead_bass", 100, 700 }, { "more middle", "lead_middle", 700, 100 },
                         { "more treble", "lead_treble", 3000, 300 }, { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 } } },
         { "Lesma147",         { { "more", "volume", 300, 0 } } },
+        { "SolBeta",     { { "more", "a_drive", 300, 0 }, { "more bass", "a_bass", 100, 700 }, { "more middle", "a_middle", 700, 100 }, { "more treble", "a_treble", 3000, 300 }, { "more", "a_level", 300, 0 }, { "more", "master", 300, 0 },
+                        { "more", "b_drive", 300, 0, { { "input", 2.0f } } }, { "more bass", "b_bass", 100, 700, { { "input", 2.0f } } }, { "more middle", "b_middle", 700, 100, { { "input", 2.0f } } },
+                        { "more treble", "b_treble", 3000, 300, { { "input", 2.0f } } }, { "more", "b_level", 300, 0, { { "input", 2.0f } } } } },
         { "OrlandoJC120",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "distortion", 300, 0 },
                         { "more", "normal_volume", 300, 0, { { "effect_channel", 0.0f } } }, { "more bass", "normal_bass", 100, 700, { { "effect_channel", 0.0f } } },
                         { "more middle", "normal_middle", 700, 100, { { "effect_channel", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "effect_channel", 0.0f } } } } } };

@@ -2,6 +2,8 @@
 
 import math
 
+import bmesh
+import bpy
 import geometry as geo
 import parts as kit
 import scene
@@ -309,6 +311,30 @@ def make_engraved_knob(m, x, y, r, turn=0.5):
     return turned(root, "engraved", turn)
 
 
+def make_ember_knob(m, x, y, r, turn=0.5):
+    """A wide sloping black skirt with a white arrow on it, and a slim body with a red metal cap. r: of the skirt."""
+    root, still, top = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 1.10
+    black = kit.paint((0.0125, 0.0125, 0.0135), 0.36, 0.0, 0.12, 0.45)
+    low, high, neck = 0.12, 0.34, 0.60 * r
+    disc("Skirt", [(0.985 * r, 0.02), (r, 0.05), (r, low), (neck, high), (0.0, high)], black, root, segments=192)
+    disc("Body", scene.rounded([(neck, high - 0.02), (0.53 * r, top), (0.3 * r, top)], 0.03) + [(0.0, top)], black, root, shape=lambda a, i: 1.0 - 0.035 * (0.5 + 0.5 * math.cos(20 * a)) if i < 5 else 1.0, segments=640)
+    disc("Cap", [(0.455 * r, top - 0.02), (0.45 * r, top + 0.012), (0.0, top + 0.012)], paler(spun("Cap", (0.95, 0.035, 0.030), RAYS, still), 0.75), root, segments=192)
+    slope = (high - low) / (r - neck)
+    corners = [(-0.085 * r, 0.955 * r), (0.085 * r, 0.955 * r), (0.022 * r, 0.665 * r), (-0.022 * r, 0.665 * r)]
+    arrow(m["white"], corners, lambda py: low + (r - py) * slope + 0.006, root)
+    return turned(root, "ember", turn)
+
+
+def arrow(mat, corners, height, root):
+    """A flat shape that lies on a slope. height: of a point that far from the middle."""
+    bm = bmesh.new()
+    bm.faces.new([bm.verts.new((px, py, height(py))) for px, py in reversed(corners)])
+    mesh = bpy.data.meshes.new("Arrow")
+    bm.to_mesh(mesh)
+    bm.free()
+    return scene.add_object("Arrow", mesh, mat, root)
+
+
 def engraved_font():
     return Lettering()["plain"]
 
@@ -325,6 +351,6 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
-         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob,
+         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

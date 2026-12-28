@@ -39,6 +39,7 @@ One file per amp that is built:
 | [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100 "v2" of 2011, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
 | [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, without Boost, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
 | [orlando_jc_120.md](orlando_jc_120.md) | Orlando JC-120 | Roland JC-120 of 1982, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
+| [sol_beta.md](sol_beta.md) | Sol Beta | Sunn Beta Lead (about 1980) | Very good for the circuit: Sunn's own service manual with voltages. Good for the logic chips: gain after National's application note. Low for the springs, which the manual only names by a number |
 | [lesma_147.md](lesma_147.md) | Lesma 147 | Leslie 147, with its horn and drum | Very good for the amplifier: the maker's drawing. Good for the horn: published measurements. Low for the drum and the reflections of the cabinet, which are estimates |
 
 None of them has been compared with a real unit.
@@ -69,11 +70,11 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002, Orlando JC-120 and Sol Beta. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
-| Coils | 8 Ω in, 2250 Ω out | manual, as quoted by dealers [1] [2] |
+| Coils | 8 Ω in, 2250 Ω out. In Sol Beta 600 Ω in | manual, as quoted by dealers [1] [2] |
 | Decay | 2.7 s. The type is "long", 2.75 to 4 s. In Marechal 800-2205 and 800-4140 1.9 s, because Marshall names a tank of the type "medium", 1.75 to 3 s | the same |
 | Output | 16.6 mV from 90 mA | others: 12 to 16 mV in one test between 150 and 4500 Hz [3] |
 | Highest note | about 4.5 kHz | derived from the same test |

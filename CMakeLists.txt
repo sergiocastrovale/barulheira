@@ -89,6 +89,7 @@ set(ui_assets
     ui/assets/knob_nib.png
     ui/assets/knob_notched.png
     ui/assets/knob_engraved.png
+    ui/assets/knob_ember.png
     ui/assets/knob_cherry.png
     ui/assets/knob_ivory.png
     ui/assets/knob_ferrule.png
