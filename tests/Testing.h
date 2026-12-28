@@ -89,7 +89,11 @@ struct Rig
             if (auto* own = plugin.params.getParameter (prefix + id))
                 return *own;
 
-        return *plugin.params.getParameter (id);
+        if (auto* shared = plugin.params.getParameter (id))
+            return *shared;
+
+        std::cerr << "there is no parameter " << id << " for " << (pedal.isEmpty() ? "the default board" : pedal) << std::endl;
+        std::exit (1);
     }
 
     static barulheira::AmpRig::Choices ampAt (const juce::String& slotAndID, const juce::String& cab = {})

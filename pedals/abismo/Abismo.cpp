@@ -28,7 +28,7 @@ PedalLayout Abismo::createLayout()
     using Kind = PedalLayout::Painted::Kind;
 
     return { .enclosure = Artwork (AbismoAssets::getNamedResource, "enclosure.png"),
-             .knobs = { { "oct2", at::oct2 }, { "direct", at::direct, PedalLayout::KnobStyle::ribbed }, { "oct1", at::oct1 } },
+             .knobs = { { .control = "oct2", .centre = at::oct2, .size = at::knobSize }, { "direct", at::direct, PedalLayout::KnobStyle::ribbed }, { .control = "oct1", .centre = at::oct1, .size = at::knobSize } },
              .knobStyle = PedalLayout::KnobStyle::flange,
              .pictures = Artwork (AbismoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };

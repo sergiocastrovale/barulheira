@@ -48,6 +48,7 @@ PedalLayout Abraco::createLayout()
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light },
                           { "sustain", at::sustainArea, at::sustainPicture } },
+             .knobSize = at::knobSize,
              .choices = { { "speed", "Attack and release" }, { "high_cut", "High cut" }, { "pad", "Input pad" }, { "source", "Plugged into it" } } };
 }
 }
