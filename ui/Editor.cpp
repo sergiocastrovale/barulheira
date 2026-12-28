@@ -172,7 +172,7 @@ WindowSize Editor::getShownSize() const
 juce::PopupMenu Editor::createSizeMenu()
 {
     juce::PopupMenu menu;
-    menu.setLookAndFeel (&look);
+    menu.setLookAndFeel (&sizeLook);
     menu.addSectionHeader ("Window size");
     const auto room = findRoom();
 
@@ -181,7 +181,7 @@ juce::PopupMenu Editor::createSizeMenu()
         const auto size = (WindowSize) i;
         const auto pixels = pixelsOf (size);
         const auto fits = i == 0 || ! room || (pixels.x <= room->x && pixels.y <= room->y);
-        menu.addItem (juce::String (windowSizeNames[i]) + "  " + juce::String (pixels.x) + " x " + juce::String (pixels.y) + (fits ? "" : "  (too large for this screen)"),
+        menu.addItem (juce::String (windowSizeNames[i]) + (fits ? "" : "  (too large for this screen)"),
                       fits, size == getShownSize(), [this, size] { setWindowSize (size); });
     }
 

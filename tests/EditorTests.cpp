@@ -1828,15 +1828,15 @@ void windowSizes()
                     ticked.add (i.getItem().text.upToFirstOccurrenceOf (" ", false, false));
             return ticked.joinIntoString (",");
         };
-        check (tickOf() == "Medium", "it has a tick: " + tickOf());
+        check (tickOf() == "Medium", "it is marked: " + tickOf());
 
-        for (const auto& [name, size, w, h] : { std::tuple { "Small  885 x 630", WindowSize::small, 885, 630 }, { "Medium  1180 x 840", WindowSize::medium, 1180, 840 }, { "Large  1475 x 1050", WindowSize::large, 1475, 1050 }, { "Huge  1770 x 1260", WindowSize::huge, 1770, 1260 } })
+        for (const auto& [name, size, w, h] : { std::tuple { "Small", WindowSize::small, 885, 630 }, { "Medium", WindowSize::medium, 1180, 840 }, { "Large", WindowSize::large, 1475, 1050 }, { "Huge", WindowSize::huge, 1770, 1260 } })
         {
             auto menu = choicesOf (editor.createSizeMenu());
             check (menu.count (name) == 1 && menu[name].isEnabled, juce::String (name) + " is in the list" + where);
             menu[name].action();
             check (is (editor, w, h) && editor.getShownSize() == size && plugin.getWindowSize() == size, "and can be chosen: " + editor.getBounds().toString() + where);
-            check (juce::String (name).startsWith (tickOf()) && tickOf().isNotEmpty(), "and has the tick then: " + tickOf());
+            check (juce::String (name).startsWith (tickOf()) && tickOf().isNotEmpty(), "and is marked then: " + tickOf());
 
             // Each pedal starts at a whole pixel, or its picture gets soft.
             for (auto* pedal : pedalsOf (editor))
@@ -1858,7 +1858,7 @@ void windowSizes()
         Editor laptop (plugin, juce::Point<int> (1366, 700));
         check (is (laptop, 885, 630) && plugin.getWindowSize() == WindowSize::huge, "a small screen gets a smaller window, but the project stays as it is" + where);
         auto menu = choicesOf (laptop.createSizeMenu());
-        check (menu["Small  885 x 630"].isEnabled && ! menu["Medium  1180 x 840  (too large for this screen)"].isEnabled && menu.count ("Medium  1180 x 840  (too large for this screen)") == 1, "what does not fit cannot be chosen" + where);
+        check (menu["Small"].isEnabled && ! menu["Medium  (too large for this screen)"].isEnabled && menu.count ("Medium  (too large for this screen)") == 1, "what does not fit cannot be chosen" + where);
     }
 }
 

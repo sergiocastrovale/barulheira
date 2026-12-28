@@ -126,9 +126,14 @@ int AmpRig::countLoaded() const
     return (int) std::count_if (states.begin(), states.end(), [] (const auto& state) { return state->amp != nullptr; });
 }
 
+int AmpRig::getPan (int slot) const
+{
+    return canPan() ? juce::roundToInt (states[(size_t) slot]->pan.load()) : 0;
+}
+
 int AmpRig::getSide (int slot) const
 {
-    const auto pan = canPan() ? juce::roundToInt (states[(size_t) slot]->pan.load()) : 0;
+    const auto pan = getPan (slot);
     return pan < 0 ? -1 : pan > 0 ? 1 : 0;
 }
 

@@ -9,7 +9,7 @@ namespace
 {
 constexpr int margin = 20, nameHeight = 40, controlsHeight = 104, listHeight = 34, dialWidth = 90, dialGap = 18;
 // The page of the amps: tabs, list, amp, and the row with Level and Pan, which keeps away from the chain below it.
-constexpr int tabsHeight = 40, ampListHeight = 30, aboveHeight = ampListHeight + 14, dialHeight = 78, belowHeight = dialHeight + 24;
+constexpr int tabsHeight = 40, ampListHeight = 30, aboveHeight = ampListHeight + 8, dialHeight = 78, belowHeight = dialHeight + 22;
 constexpr double slideMs = 280.0;
 constexpr int cabWidth = 700, widestCab = 980;              // of the column of a single cabinet
 constexpr float ampWidth = 928.0f, ampHeight = 320.0f;       // of the box, at most

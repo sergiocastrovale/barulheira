@@ -42,4 +42,12 @@ public:
     juce::Rectangle<int> getTooltipBounds (const juce::String&, juce::Point<int> position, juce::Rectangle<int> parentArea) override;
     void drawTooltip (juce::Graphics&, const juce::String&, int width, int height) override;
 };
+
+/** For a menu of which one row is the chosen one: it is light grey with dark text, and has no tick. */
+class ChosenRowLook final : public Look
+{
+public:
+    void drawPopupMenuItem (juce::Graphics&, const juce::Rectangle<int>&, bool isSeparator, bool isActive, bool isHighlighted, bool isTicked,
+                            bool hasSubMenu, const juce::String& text, const juce::String& shortcut, const juce::Drawable* icon, const juce::Colour* textColour) override;
+};
 }

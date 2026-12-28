@@ -111,7 +111,7 @@ private:
     std::vector<Icon> icons;
     std::vector<juce::Range<float>> boxes;  // of the icons, from the start of the row
     float scale = 1.0f, gap = 0.0f;
-    std::array<int, AmpRig::slots + 1> shownPlaces {};      // where the amps play, and how they are connected
+    std::array<int, AmpRig::slots> shownPans {};            // where the amps play
     Hit hovered, pressed;
     juce::String moving;                    // the place that is being dragged
     juce::String added;                     // a new pedal, which update() scrolls to

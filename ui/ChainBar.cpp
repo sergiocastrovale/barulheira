@@ -173,7 +173,11 @@ void ChainBar::refresh()
             repaint();
     }
 
-    if (const auto now = plugin.getAmps().getPlaces(); std::exchange (shownPlaces, now) != now)
+    std::array<int, AmpRig::slots> pans;
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+        pans[(size_t) slot] = plugin.getAmps().getPan (slot);
+
+    if (std::exchange (shownPans, pans) != pans)
         repaint();
 }
 
@@ -413,7 +417,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     g.fillEllipse (led);
 }
 
-/** A head on its cabinet. One of several tells its side in stereo, and otherwise its place. */
+/** A head on its cabinet. One of several tells where it plays, such as "30L", "C" or "100R". */
 void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<float> area, juce::Colour edge) const
 {
     const auto head = area.removeFromTop (0.36f * area.getHeight()), panel = head.withTrimmedTop (0.55f * head.getHeight()).reduced (2.0f, 2.0f);
@@ -436,8 +440,8 @@ void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<fl
 
     g.setColour (icon.on ? colour::text : colour::dim);
     g.setFont (Look::label (16.0f * scale));
-    const auto slot = slotOf (icon.id), side = plugin.getAmps().getSide (slot);
-    g.drawText (side < 0 ? "L" : side > 0 ? "R" : juce::String (slot + 1), cab, juce::Justification::centred);
+    const auto pan = plugin.getAmps().getPan (slotOf (icon.id));
+    g.drawText (pan == 0 ? juce::String ("C") : juce::String (std::abs (pan)) + (pan < 0 ? "L" : "R"), cab, juce::Justification::centred);
 }
 
 void ChainBar::paint (juce::Graphics& g)
