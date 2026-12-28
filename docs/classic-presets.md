@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 45 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 46 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 45 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 46 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -35,6 +35,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
 | [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
+| [Sósia](pedals/sosia.md) | 73 | Stands in for a Whammy. It changes the pitch too, but in another way |
 
 ## Overview
 
@@ -85,6 +86,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
 | 71 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 72 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | Artist | Built |
+| 73 | Your Own Doing | Johnny Redwood, The Curves, 1995 | Producer | Built |
 
 ## Built
 
@@ -492,6 +494,15 @@ Johnny Meier, Tear Pop, 2021. Proof: Artist.
 - **In the preset:** [Conjunto](pedals/conjunto.md) on chorus, then [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md), [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md) and a condenser microphone in place of the direct signal.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The chorus pedal and the models of the amps are not named. We have no direct way past the amps. A clean transistor amp comes closest, but it adds its loudspeakers.
+
+### 73. Your Own Doing
+
+Johnny Redwood, The Curves, 1995. Proof: Producer.
+
+- **On the record:** Telecaster → Marshall Bluesbreaker pedal → a Fender amp, "maybe a Twin". A Whammy only for the solo.
+- **In the preset:** [Sósia](pedals/sosia.md), [Quebra-Mágoas](pedals/quebra.md), [Fenda Dupla](amps/fenda_dupla.md), [2x12 Oxford](cabs/oxford_2x12.md). Sósia is switched off and set to an octave up: step on it for the solo and move Manual.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The producer is not sure about the amp. The Whammy was a pedal by DigiTech, ours is after a studio machine by Eventide. Give Manual an expression pedal, and it bends the same way.
 
 
 ## Gear we miss
