@@ -21,6 +21,7 @@ Use it to even out your playing, to push the pedal behind it, or as an EQ that i
 | Steady bass | 50% | 50% | 45% | 30% | 15% | 44% | flat | first pedal in Bass Grit |
 | Long sustain | 65% | 30% | 60% | 20% | 0% | 40% | flat | |
 | Slightly dirty amp | 95% | 60% | 70% | 40% | 0% | 36% | flat | |
+| Guitar straight into the desk, distorted, 1971 | 95% | 60% | 75% | 40% | 0% | 40% | Bass +2, Mid +3, Treble -9 dB | Dark Hound |
 
 ## 1. Exact model
 
