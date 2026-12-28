@@ -3,7 +3,7 @@
 
 #include <juce_graphics/juce_graphics.h>
 
-namespace barulheira::pelucia_layout
+namespace barulheira::mofo_layout
 {
 inline const juce::Rectangle<float> onArea { 276.0f, 472.0f, 70.0f, 74.0f };
 inline constexpr int onPicture = 0;

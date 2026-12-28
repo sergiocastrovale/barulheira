@@ -140,6 +140,9 @@ Left out: what the op amp does when its input comes closer than a volt to the su
 
 - Other names, in similar letters. The big words are those of the original.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+- INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
+- The name of the type has no number.
+- No line below COLOR MIX.
 
 ## 6. Checks
 

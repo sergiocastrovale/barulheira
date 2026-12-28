@@ -126,6 +126,8 @@ Simplifications: Q11, Q12, Q18 and Q23 only follow and never saturate. Left out:
 - Other names, other emblem on the rubber. "Turbo Distortion" says what it is.
 - The knobs are a little smaller and further down, so that their names stay visible when the camera leans.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+- INPUT, OUTPUT and REMOTE are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
+- The name of the type has no number.
 
 ## 6. Checks
 

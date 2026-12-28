@@ -5,14 +5,14 @@
 
 namespace barulheira::labareda_layout
 {
-inline const juce::Rectangle<float> onArea { 90.0f, 268.0f, 312.0f, 402.0f };
+inline const juce::Rectangle<float> onArea { 90.0f, 304.0f, 312.0f, 366.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 218.0f, 118.0f, 56.0f, 44.0f };
 inline constexpr int lightPicture = 632;
 inline constexpr float knobSize = 0.8947f;
 inline constexpr std::pair<float, float> turboTurn { 0.3733f, 0.5133f };
-inline constexpr juce::Point<float> level { 142.10f, 191.60f };
-inline constexpr juce::Point<float> tone { 210.50f, 191.60f };
-inline constexpr juce::Point<float> dist { 278.90f, 191.60f };
-inline constexpr juce::Point<float> turbo { 345.50f, 191.60f };
+inline constexpr juce::Point<float> level { 142.10f, 209.21f };
+inline constexpr juce::Point<float> tone { 210.50f, 209.21f };
+inline constexpr juce::Point<float> dist { 278.90f, 209.21f };
+inline constexpr juce::Point<float> turbo { 345.50f, 209.21f };
 }

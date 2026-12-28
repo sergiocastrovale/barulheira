@@ -142,6 +142,8 @@ Left out: the delay of the comparators (about 10 to 20 µs), the 1 MΩ and gate 
 
 - Other names, in similar letters. The big word is the one of the original.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+- INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
+- The name of the type has no number.
 
 ## 6. Checks
 

@@ -5,11 +5,11 @@
 
 namespace barulheira::faisca_layout
 {
-inline const juce::Rectangle<float> onArea { 90.0f, 268.0f, 312.0f, 402.0f };
+inline const juce::Rectangle<float> onArea { 90.0f, 304.0f, 312.0f, 366.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 218.0f, 118.0f, 56.0f, 44.0f };
 inline constexpr int lightPicture = 632;
-inline constexpr juce::Point<float> level { 175.04f, 171.88f };
-inline constexpr juce::Point<float> tone { 246.50f, 226.11f };
-inline constexpr juce::Point<float> drive { 317.96f, 171.88f };
+inline constexpr juce::Point<float> level { 161.90f, 177.16f };
+inline constexpr juce::Point<float> tone { 246.50f, 259.56f };
+inline constexpr juce::Point<float> drive { 331.10f, 177.16f };
 }

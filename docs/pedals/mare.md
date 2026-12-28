@@ -147,10 +147,12 @@ Left out: noise of the chip, clock that leaks into the sound at 100 kHz, differe
 
 ### Differences in the looks
 
-- Another maker, in similar letters, and "MARÉ-1" instead of the type.
+- Another maker, in similar letters, and "MARÉ" instead of the type, without a number.
 - The camera looks from above, so the jacks at the sides can be seen.
 - With Stereo on there is a plug in the jack of output B.
 - A little wear at the edges.
+- INPUT, OUTPUT A and OUTPUT B are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
+- "(MONO)" is left out.
 
 ## 6. Checks
 

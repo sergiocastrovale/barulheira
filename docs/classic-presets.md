@@ -364,8 +364,8 @@ Juan Frisante, Arena Arcadia, 2006. Proof: Press.
 Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
 
 - **On the record:** Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging.
-- **In the preset:** [Demais](pedals/demais.md), [Pelúcia](pedals/pelucia.md), [Marechal 800-2203](amps/marechal_800_2203.md) at its low input, [4x12 G12T-75](cabs/t75_4x12.md) with a condenser and a ribbon microphone, the doubler for the many rhythm guitars. Demais is switched off: step on it for the solos.
-- **Settings:** Pelúcia as on a photo of the player's own pedal with their settings: Volume 53 %, Tone 60 %, Sustain 100 %. Low input, master volume all the way up and little of the first volume: the player. The tone controls and the microphones are ours.
+- **In the preset:** [Demais](pedals/demais.md), [Mofo](pedals/mofo.md), [Marechal 800-2203](amps/marechal_800_2203.md) at its low input, [4x12 G12T-75](cabs/t75_4x12.md) with a condenser and a ribbon microphone, the doubler for the many rhythm guitars. Demais is switched off: step on it for the solos.
+- **Settings:** Mofo as on a photo of the player's own pedal with their settings: Volume 53 %, Tone 60 %, Sustain 100 %. Low input, master volume all the way up and little of the first volume: the player. The tone controls and the microphones are ours.
 - **What differs:** The power tubes were KT88, ours are EL34. Four kinds of microphones were tried and one or two of them kept, and nobody says which. The Bi-Phase and the flanging with tape machines are left out. There were many more guitars on top of each other than the two that the doubler makes.
 
 

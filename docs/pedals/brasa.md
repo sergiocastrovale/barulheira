@@ -147,6 +147,8 @@ Left out: the load of the next pedal, supply sag, noise.
 - Other names, in similar letters. The big word is the one of the original.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 - A few chips in the paint, as on the unit from 1985.
+- INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
+- The name of the type has no number.
 
 ## 6. Checks
 

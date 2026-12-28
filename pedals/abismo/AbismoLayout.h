@@ -5,12 +5,12 @@
 
 namespace barulheira::abismo_layout
 {
-inline const juce::Rectangle<float> onArea { 90.0f, 268.0f, 312.0f, 402.0f };
+inline const juce::Rectangle<float> onArea { 90.0f, 304.0f, 312.0f, 366.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 218.0f, 118.0f, 56.0f, 42.0f };
 inline constexpr int lightPicture = 632;
 inline constexpr float knobSize = 1.1019f;
-inline constexpr juce::Point<float> oct2 { 175.58f, 175.40f };
-inline constexpr juce::Point<float> direct { 246.50f, 230.69f };
-inline constexpr juce::Point<float> oct1 { 317.42f, 175.40f };
+inline constexpr juce::Point<float> oct2 { 161.90f, 180.68f };
+inline constexpr juce::Point<float> direct { 246.50f, 264.14f };
+inline constexpr juce::Point<float> oct1 { 331.10f, 180.68f };
 }

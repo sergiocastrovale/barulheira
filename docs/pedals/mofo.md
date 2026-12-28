@@ -1,6 +1,6 @@
-# Pelúcia
+# Mofo
 
-<img src="images/pelucia.webp" alt="Pelúcia" height="360">
+<img src="images/mofo.webp" alt="Mofo" height="360">
 
 Fuzz after the Electro-Harmonix Big Muff of 1978, the one with op amps instead of transistors. Origins are explained in the [index](../README.md).
 
@@ -90,9 +90,9 @@ The defaults are ours. Volume 22 % is about as loud as the guitar alone, measure
 
 | File | Role |
 |---|---|
-| `pedals/pelucia/PeluciaCircuit.h` | The circuit, part by part |
-| `pedals/pelucia/Pelucia.cpp` | Knobs, defaults, layout |
-| `render/pedals/pelucia.json` | The looks, measured on the photo |
+| `pedals/mofo/MofoCircuit.h` | The circuit, part by part |
+| `pedals/mofo/Mofo.cpp` | Knobs, defaults, layout |
+| `render/pedals/mofo.json` | The looks, measured on the photo |
 
 - Three sections: first amplifier, filter with the 741, tone control. The foot of Sustain ties the filter to the 741, so those two are solved together.
 - 8× oversampling at 44.1 and 48 kHz. Knobs glide over 30 ms.
@@ -111,13 +111,13 @@ Left out: the load of the next pedal, supply sag, noise, and what the 56 kΩ at 
 
 ### Differences in the looks
 
-- Another name and another maker, in letters of our own. The π is drawn anew.
+- Another name and another maker, in letters of our own. A spiral stands in the place of the π.
 - No scratches. A small "FEITO EM LISBOA" stands where the city of the maker was.
 - The words AMPLIFIER, AC, OFF, ON and INPUT belong to the sockets and the power switch at the back. They do nothing here.
 
 ## 6. Checks
 
-`tests/RigPedalTests.cpp`, groups "Pelucia", "Pelucia circuit" and "Pelucia cost". References from `tests/spice/pelucia.py`. All inputs are plucked notes.
+`tests/RigPedalTests.cpp`, groups "Mofo", "Mofo circuit" and "Mofo cost". References from `tests/spice/mofo.py`. All inputs are plucked notes.
 
 | Case | Note, peak voltage | Volume / Tone / Sustain | Output peak | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|

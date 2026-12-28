@@ -5,14 +5,14 @@
 
 namespace barulheira::mare_layout
 {
-inline const juce::Rectangle<float> onArea { 90.0f, 268.0f, 312.0f, 402.0f };
+inline const juce::Rectangle<float> onArea { 90.0f, 304.0f, 312.0f, 366.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 218.0f, 118.0f, 56.0f, 44.0f };
 inline constexpr int lightPicture = 632;
-inline const juce::Rectangle<float> stereoArea { 18.0f, 242.0f, 244.0f, 40.0f };
+inline const juce::Rectangle<float> stereoArea { 18.0f, 262.0f, 244.0f, 38.0f };
 inline constexpr int stereoPicture = 752;
-inline constexpr juce::Point<float> level { 148.58f, 189.49f };
-inline constexpr juce::Point<float> eq { 214.10f, 189.49f };
-inline constexpr juce::Point<float> rate { 279.62f, 189.49f };
-inline constexpr juce::Point<float> depth { 345.14f, 189.49f };
+inline constexpr juce::Point<float> level { 148.58f, 210.61f };
+inline constexpr juce::Point<float> eq { 214.10f, 210.61f };
+inline constexpr juce::Point<float> rate { 279.62f, 210.61f };
+inline constexpr juce::Point<float> depth { 345.14f, 210.61f };
 }

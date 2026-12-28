@@ -74,6 +74,7 @@ The guitar goes into jack 1 of its channel. The output is the voltage at the spe
 - The paint is smooth. The real one has a rough surface that reminds of tweed.
 - The upper knob of each pair is Middle and Gain. The ring below it is Presence and Level.
 - The second input on the right is drawn, but the cable is chosen in the menu.
+- No words for the input and the output. The red plate fills their place.
 
 ## 6. Checks
 

@@ -93,7 +93,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Estopa](docs/pedals/estopa.md)** | Boss FBM-1 Fender '59 Bassman | A whole tweed Bassman in a pedal, with both its inputs |
 | **[Alicerce](docs/pedals/alicerce.md)** | Tech 21 SansAmp Bass Driver DI, the first version | A bass amp with its cabinet in one small box: deep, hollow in the mids, bright on top |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
-| **[Pelúcia](docs/pedals/pelucia.md)** | Electro-Harmonix Big Muff Pi of 1978, with op amps | Fuzz with op amps instead of transistors: harder and denser, with a hump at 1 kHz |
+| **[Mofo](docs/pedals/mofo.md)** | Electro-Harmonix Big Muff Pi of 1978, with op amps | Fuzz with op amps instead of transistors: harder and denser, with a hump at 1 kHz |
 | **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ (M108S) | Equalizer with ten bands, level before and after |
 | **[Bisturi](docs/pedals/bisturi.md)** | Furman PQ-3 | Parametric equalizer with three bands, and a preamp that can push an amp |
 | **[Micróbio](docs/pedals/microbio.md)** | Electro-Harmonix Micro Synthesizer | Guitar synthesizer: octaves, square wave, filter sweep and slow attack |

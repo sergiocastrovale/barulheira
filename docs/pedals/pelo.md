@@ -156,6 +156,7 @@ Left out: the input buffer switch, because an audio interface already buffers th
 - Other names, in similar letters. The Russian word is the one of the original.
 - The mark of the expression jack is left out, as is the jack.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
+- The name is one word, with a spiral instead of the π.
 
 ## 6. Checks
 
