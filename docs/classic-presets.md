@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**22 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**23 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -45,7 +45,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 46 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | Engineer, Press | Built |
 | 47 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | Engineer, Press | Built |
 | 48 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | Artist | Built |
-| 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer, Press | Can be built now |
+| 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer, Press | Built |
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
 | 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Waits for gear |
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist | Waits for gear |
@@ -241,6 +241,15 @@ The Ledge, The Jericho Tree, 1987. Proof: Artist.
 - **Settings:** The delay is a dotted eighth at 126 BPM, 357 ms, with one clear repeat, as fans count it. The rest is ours.
 - **What differs:** Fans hear two delays on the record, ours has one. The guitar was a Stratocaster, so use single coils near the bridge.
 
+### 49. Proud and Merry
+
+Stewie Ray Vance, Dallas Downpour, 1983. Proof: Engineer, Press.
+
+- **On the record:** Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix.
+- **In the preset:** [Grito](pedals/grito.md), [Fenda Vibrante](amps/fenda_vibrante.md), [1x15 Open C15N](cabs/c15n_1x15.md) with one dynamic microphone. Grito is switched off: step on it for the solos.
+- **Settings:** Volume 6, Treble 5.5, Bass 4 and no reverb, and Drive 2 to 3, Tone 4, Level 9 to 10 on the pedal, as published. Microphone 8 to 10 cm away: the engineer.
+- **What differs:** The other amp of the record, a Dumble with 4x12 Electro-Voice, is missing, and so is the Dimension D of the mix. The published Middle 3 has no knob here: this Vibroverb has a fixed resistor in its place. The speaker was an Altec, ours is a Jensen. The microphone stood at an angle, ours stands further out instead. The guitar was tuned down by a semitone: Transpose at -1.
+
 ### 50. Scent of Teen Soul
 
 Curt Cobalt, Whatever, 1991. Proof: Engineer, Press.
@@ -264,7 +273,6 @@ What was on the record. Microphones only where somebody names them.
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Laney Supergroup LA100BL; Dallas Rangemaster. Not part of ours, or different: the modification of the Rangemaster is not known. |
 | 37 | Lunatic Express | Les Paul → Distortion+ → MXR 10-band EQ → Marshall 1959 → two 4x12 Altec 417-8H. Everything played three times. AMS DMX 15-80S in the mix. | Four SM57, at the edge of the voice coils of four speakers | MXR Distortion+; 4x12 Altec 417-8H. |
 | 45 | Dark Hound | Les Paul straight into the desk, through two UA 1176 in series. On other songs a Hiwatt Custom 100 with 4x12, and a Supro for a famous solo. | Neumann U67, Beyer M160, AKG D25 and D12 | Nothing. Not part of ours, or different: Supro and Leslie are on other songs. |
-| 49 | Proud and Merry | Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix. | SM57, 8 to 10 cm away, 45° off the cone | 1x15 Altec and 2x15 JBL. Not part of ours, or different: Dumble Dumbleland Special with 4x12 Electro-Voice, and the Roland Dimension D of the mix. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
 | 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff; MXR Distortion+. Not part of ours, or different: Mu-Tron Bi-Phase, whose drawing is incomplete. |
 

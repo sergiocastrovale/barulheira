@@ -19,6 +19,7 @@ The blues amp: the same preamp as [Fenda Dupla](fenda_dupla.md), but half the po
 |---|---|---|---|---|---|
 | Slow tremolo with springs | 48 % | 55 / 45 % | 35 % | 30 / 60 % | Slow Tide |
 | Blues lead, just breaking up | 65 % | 50 / 30 % | 25 % | off | |
+| Texas blues of 1983 | 60 % | 55 / 40 % | 0 % | off | Proud and Merry |
 | Loud and ragged, bass kept short | 90 % | 55 / 15 % | 10 % | off | |
 
 ## 1. Exact model

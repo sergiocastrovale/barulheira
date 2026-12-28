@@ -298,6 +298,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Greetings From the Swamp | Slice, Hunger for Demolition, 1987 | [Marechal Três-em-Um](amps/marechal_tres.md) | [Beira](pedals/beira.md) |
 | Heavens Chimes | Agnus Old, Return in Grey, 1980 | [Marechal 800-2203](amps/marechal_800_2203.md) |  |
 | Where the Roads Lose Their Name | The Ledge, The Jericho Tree, 1987 | [Voz 30](amps/voz_30.md) | [Aperto](pedals/aperto.md), [Beira](pedals/beira.md) |
+| Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | [Banco Quádruplo](amps/banco_quadruplo.md) | [Brasa](pedals/brasa.md), [Conjunto](pedals/conjunto.md) |
 
 ## Bass
