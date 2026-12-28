@@ -855,6 +855,10 @@ bisturi_treble_boost
 demais_on
 demais_output
 demais_distortion
+pelucia_on
+pelucia_volume
+pelucia_tone
+pelucia_sustain
 faisca_on
 faisca_drive
 faisca_tone

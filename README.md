@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[47 pedals](#pedals), [30 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[294 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[48 pedals](#pedals), [30 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[295 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -91,6 +91,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Estopa](docs/pedals/estopa.md)** | Boss FBM-1 Fender '59 Bassman | A whole tweed Bassman in a pedal, with both its inputs |
 | **[Alicerce](docs/pedals/alicerce.md)** | Tech 21 SansAmp Bass Driver DI, the first version | A bass amp with its cabinet in one small box: deep, hollow in the mids, bright on top |
 | **[Pelo](docs/pedals/pelo.md)** | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Russian-style fuzz with blend, gate and parametric mids |
+| **[Pelúcia](docs/pedals/pelucia.md)** | Electro-Harmonix Big Muff Pi of 1978, with op amps | Fuzz with op amps instead of transistors: harder and denser, with a hump at 1 kHz |
 | **[Dezena](docs/pedals/dezena.md)** | MXR Ten Band EQ (M108S) | Equalizer with ten bands, level before and after |
 | **[Bisturi](docs/pedals/bisturi.md)** | Furman PQ-3 | Parametric equalizer with three bands, and a preamp that can push an amp |
 | **[Micróbio](docs/pedals/microbio.md)** | Electro-Harmonix Micro Synthesizer | Guitar synthesizer: octaves, square wave, filter sweep and slow attack |
@@ -196,7 +197,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 294 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 295 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

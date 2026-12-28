@@ -38,6 +38,7 @@
 #include "Orbita.h"
 #include "Vaivem.h"
 #include "Pelo.h"
+#include "Pelucia.h"
 #include "Quimera.h"
 #include "Remoinho.h"
 #include "Saudade.h"
@@ -80,6 +81,7 @@ std::vector<PedalType> everyPedal()
              Estopa::type(),
              Alicerce::type(),
              Pelo::type(),
+             Pelucia::type(),
              Dezena::type(),
              Bisturi::type(),
              Microbio::type(),

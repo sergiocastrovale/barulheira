@@ -29,6 +29,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [estopa.md](estopa.md) | Estopa | Boss FBM-1 Fender '59 Bassman | None for the pedal itself, which is a computer. The amp in it is ours after Fender's own drawing |
 | [alicerce.md](alicerce.md) | Alicerce | Tech 21 SansAmp Bass Driver DI, the first version | Good: traced from two opened units, and two other copies agree on almost everything |
 | [pelo.md](pelo.md) | Pelo | Electro-Harmonix Sovtek Deluxe Big Muff Pi | Good for the fuzz: a published trace of the circuit the maker names. Low for gate, mids, blend and Wicker wiring: manual only |
+| [pelucia.md](pelucia.md) | Pelúcia | Electro-Harmonix Big Muff Pi of 1978, with op amps | Good for the circuit: a published trace with all values. Medium for the limits of the op amps, which are typical values |
 | [dezena.md](dezena.md) | Dezena | MXR Ten Band EQ M108S, with the circuit of the M-108 of 1977 | Good for the parts: one trace, whose resonances and range match the printed numbers. Medium for Gain, Volume and the limits, which are from the manual of a later version |
 | [bisturi.md](bisturi.md) | Bisturi | Furman PQ-3 | Good: Furman's own drawing without values, two traces with values, and a photo of the board whose colour codes agree. The numbers on the front and the published range match |
 | [microbio.md](microbio.md) | Micróbio | Electro-Harmonix Micro Synthesizer | Very good for the circuit: two complete drawings, one of them the maker's, that agree in all but a few places. Sliders calibrated by the maker's own sheet of settings |
@@ -64,7 +65,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Abraço, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Válvula, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Saudade and Beira, and are not repeated in full in their files.
+These apply to Abraço, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Válvula, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Pelúcia, Saudade and Beira, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

@@ -265,6 +265,22 @@ def make_trimmer(m, x, y, r, turn=0.5):
     return turned(root, "trimmer", turn)
 
 
+def make_nib_knob(m, x, y, r, turn=0.5):
+    """Old black bakelite: a milled rim, a smooth cap that rises to a low dome, and a pointed nose with a worn edge. r: without the nose."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.30
+    black = kit.paint((0.0130, 0.0125, 0.0125), 0.36, 0.0, 0.12, 0.45)
+    disc("Rim", [(0.97 * r, 0.04), (r, 0.09), (r, 0.34), (0.97 * r, 0.40), (0.90 * r, 0.43)], black, root, shape=lambda a, i: 1.0 - 0.034 * (0.5 + 0.5 * math.cos(72 * a)) if i < 3 else 1.0, segments=864)
+    disc("Cap", [(0.91 * r, 0.38), (0.88 * r, 0.62), (0.84 * r, 0.88), (0.77 * r, 1.05), (0.64 * r, 1.17), (0.44 * r, 1.25), (0.22 * r, 1.29), (0.0, top)], black, root, segments=192)
+
+    def nose(inset):
+        right = [(0.33 * r - inset, 0.80 * r), (0.21 * r - inset, 1.00 * r), (0.09 * r - 0.6 * inset, 1.20 * r), (0.028 * r, 1.30 * r - inset)]
+        return right + [(-px, py) for px, py in reversed(right)]
+
+    loft("Beak", black, [(nose(0.0), 0.06), (nose(0.0), 0.60), (nose(0.03), 0.66)], parent=root, smooth=50)
+    block("Line", kit.paint((0.62, 0.61, 0.58), 0.45), around(0, 1.08 * r, 0.042 * r, 0.36 * r), 0.60, 0.672, 0.004, 0.002, root)
+    return turned(root, "nib", turn)
+
+
 def recoloured(make, style, **colours):
     def knob(m, x, y, r, turn=0.5):
         return turned(make(m, x, y, r, 0.5, **colours), style, turn)
@@ -277,6 +293,6 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
-         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob,
+         "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78))}

@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**26 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**27 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -48,7 +48,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 49 | Proud and Merry | Stewie Ray Vance, Dallas Downpour, 1983 | Engineer, Press | Built |
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
 | 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Waits for gear |
-| 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist | Waits for gear |
+| 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist and Press | Built |
 
 ## Built
 
@@ -286,6 +286,15 @@ Curt Cobalt, Whatever, 1991. Proof: Engineer, Press.
 - **Settings:** Brasa, the tone controls and the equalizer as published for this song: Tone 4, Level 10, Distortion 7, then Volume 6, Master 5, Treble 6, Bass 3, Middle 8 and Bright on, with 80 Hz at +3, 240 at -2, 2.2 kHz at +5 and 6.6 kHz at +3 dB. The rest is ours. The source does not say if the preamp was on its lead sound.
 - **What differs:** The preamp was a Mesa/Boogie Studio, a sister of ours with one channel. The power amp was a Crown with transistors: ours has tubes and is kept low, so that they stay clean. The chorus was a Small Clone, ours is after the Boss CE-1. The engineer tried several microphones and kept the best one, and nobody says which.
 
+### 52. Seraph Rock
+
+Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
+
+- **On the record:** Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging.
+- **In the preset:** [Demais](pedals/demais.md), [Pelúcia](pedals/pelucia.md), [Marechal 800-2203](amps/marechal_800_2203.md) at its low input, [4x12 G12T-75](cabs/t75_4x12.md) with a condenser and a ribbon microphone, the doubler for the many rhythm guitars. Demais is switched off: step on it for the solos.
+- **Settings:** Pelúcia as on a photo of the player's own pedal with their settings: Volume 53 %, Tone 60 %, Sustain 100 %. Low input, master volume all the way up and little of the first volume: the player. The tone controls and the microphones are ours.
+- **What differs:** The power tubes were KT88, ours are EL34. Four kinds of microphones were tried and one or two of them kept, and nobody says which. The Bi-Phase and the flanging with tape machines are left out. There were many more guitars on top of each other than the two that the doubler makes.
+
 ## Not built yet
 
 What was on the record. Microphones only where somebody names them.
@@ -298,7 +307,6 @@ What was on the record. Microphones only where somebody names them.
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
 | 33 | Steel Fellow | SG Special → modified Rangemaster → Laney Supergroup LA100BL, bass input → Laney 4x12. Ring modulator on the solo of another song. |  | Laney Supergroup LA100BL; Dallas Rangemaster. Not part of ours, or different: the modification of the Rangemaster is not known. |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
-| 52 | Seraph Rock | Stratocaster → Op-Amp Big Muff → Marshall JCM800 2203 with KT88 tubes, low input → 4x12 (1960A). For leads a Distortion+ into the Muff. Also a Mu-Tron Bi-Phase and tape flanging. | AKG C414, MD 421 and ribbons, then the best one or two | Op-Amp Big Muff. Not part of ours, or different: Mu-Tron Bi-Phase, whose drawing is incomplete. |
 
 ## Gear we miss
 
@@ -310,7 +318,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 |---|---|---|---|
 | Colorsound Power Boost | 8 | Good, traced, with voltages | Fado or Quimera |
 | Dallas Rangemaster | 33 | Good, one transistor | Dezena as a treble boost |
-| Op-Amp Big Muff | 52 | Good, but there were several versions | Pelo (Sovtek Big Muff) |
 | Rotating speaker (Leslie 147) | 8 | Amp: factory. The rotors need measurements from papers | Remoinho or Noventa |
 
 ### Amps

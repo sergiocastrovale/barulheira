@@ -47,6 +47,7 @@ const GearType* findGearType (const juce::String& id)
         { "estopa", { { "Preamp", "Overdrive" }, 9.3f } },
         { "alicerce", { { "Preamp" }, 14.5f } },
         { "pelo", { { "Fuzz" }, 10.6f } },
+        { "pelucia", { { "Fuzz" }, 3.0f } },
         { "dezena", { { "Equalizer" }, 3.2f } },
         { "bisturi", { { "Equalizer" }, 3.7f } },
         { "microbio", { { "Pitch + Synth" }, 9.1f } },
