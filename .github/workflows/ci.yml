@@ -1,15 +1,14 @@
 name: Build
 
+# Only started by hand, for a release: gh workflow run ci.yml --ref main
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
     inputs:
       system:
         description: What to build
         type: choice
-        options: [All, Windows, macOS, Linux]
+        options: [macOS, Windows, Linux, All]
+        default: macOS
 
 permissions:
   contents: read

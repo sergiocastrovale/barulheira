@@ -50,7 +50,7 @@ If the DAW or the app is open, Windows refuses: say so.
 
 The user's rule of 2026-12-27: CI builds only macOS. Windows and Linux are always built and tested locally, and added to the release by hand.
 
-- As of 2026-12-27 `.github/workflows/ci.yml` still builds all three on every push to main and on pull requests. Until that is changed, put `[skip ci]` into the message of the last commit of a push, then start `gh workflow run ci.yml --ref main -f system=macOS`.
+- CI never builds unless we are releasing (the user's rule of 2026-12-28). No workflow starts by itself: not on a push, a pull request or a schedule. For a release: `gh workflow run ci.yml --ref main`, which builds macOS.
 - Windows: `scripts/win_build.sh`. Linux: a Release build with cmake. It needs the ALSA and JACK headers. Without sudo: `apt-get download` them, unpack with `dpkg -x`, and set CPATH, LIBRARY_PATH and PKG_CONFIG_PATH.
 - Each system has two zips, `Barulheira-<version>-<system>.zip` (plugin) and `Barulheira-<version>-<system>-app.zip`, both with LICENSE. The macOS ones are inside the CI artifact.
 - Create the release as a draft, and publish it when the macOS files are in.

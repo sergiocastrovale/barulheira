@@ -1,9 +1,7 @@
 name: Sanitizers
 
-# Looks for memory that is used wrongly, and for threads that get in each other's way. It takes long, so not at every change.
+# Looks for memory that is used wrongly, and for threads that get in each other's way. Only started by hand, for a release.
 on:
-  schedule:
-    - cron: "0 3 * * 1"
   workflow_dispatch:
 
 permissions:
