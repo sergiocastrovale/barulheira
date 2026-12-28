@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 38 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 39 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 38 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 39 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -33,6 +33,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
+| [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
 
 ## Overview
 
@@ -76,6 +77,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 55 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | Press | Built |
 | 56 | La Granja | Billy Ribbons, Dos Compadres, 1973 | Artist | Built |
 | 57 | Plush | Billy Ribbons, Flamenco!, 1975 | Artist | Built |
+| 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
 
 ## Built
 
@@ -420,6 +422,15 @@ Billy Ribbons, Flamenco!, 1975. Proof: Artist.
 - **In the preset:** [Marechal 1959](amps/marechal_1959.md), turned up further than in La Granja, [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the Time Cube.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The Time Cube sent the sound through a long tube of rubber, which made it duller. Our doubler leaves the copy as clear as the original.
+
+### 58. Dime Store Shades
+
+Billy Ribbons, Desafio, 1979. Proof: Artist.
+
+- **On the record:** Guitar with a tremolo arm → Marshall Major with one dead tube. A Maestro ring modulator at the end of each verse, a little digital delay at the end of the song.
+- **In the preset:** [Campainha](pedals/campainha.md), [Marechal Major](amps/marechal_major.md) with both channels joined, [4x12 Greenback](cabs/g12m_4x12.md), [Lembra](pedals/lembra.md). Both pedals are switched off: step on Campainha for the end of each verse, on Lembra for the end of the song.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The player says that the dead tube made the round, bulbous sound. We do not model it: less treble and more input stand in for it, so this one is only similar. The cabinet is not named.
 
 
 ## Gear we miss

@@ -113,6 +113,9 @@
           "values": { "amp1_marechal_1959_input": 0, "amp1_marechal_1959_loudness1": 62, "amp1_marechal_1959_loudness2": 0, "amp1_marechal_1959_bass": 45, "amp1_marechal_1959_middle": 65, "amp1_marechal_1959_treble": 52, "amp1_marechal_1959_presence": 25, "amp1_position": 40, "amp1_distance": 4, "amp1_lowcut": 60, "gate_on": 1, "gate": -62, "output": -1 } },
         { "name": "Plush", "genre": "Billy Ribbons, Flamenco!, 1975", "board": "amps",
           "amps": [{ "amp": "marechal_1959", "cab": "g12m_4x12" }],
-          "values": { "amp1_marechal_1959_input": 0, "amp1_marechal_1959_loudness1": 72, "amp1_marechal_1959_loudness2": 0, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 70, "amp1_marechal_1959_treble": 55, "amp1_marechal_1959_presence": 30, "amp1_position": 38, "amp1_distance": 4, "amp1_lowcut": 65, "gate_on": 1, "gate": -60, "doubler_on": 1, "doubler": 16, "output": -1 } }
+          "values": { "amp1_marechal_1959_input": 0, "amp1_marechal_1959_loudness1": 72, "amp1_marechal_1959_loudness2": 0, "amp1_marechal_1959_bass": 40, "amp1_marechal_1959_middle": 70, "amp1_marechal_1959_treble": 55, "amp1_marechal_1959_presence": 30, "amp1_position": 38, "amp1_distance": 4, "amp1_lowcut": 65, "gate_on": 1, "gate": -60, "doubler_on": 1, "doubler": 16, "output": -1 } },
+        { "name": "Dime Store Shades", "genre": "Billy Ribbons, Desafio, 1979", "board": "campainha,amps,lembra",
+          "amps": [{ "amp": "marechal_major", "cab": "g12m_4x12" }],
+          "values": { "campainha_on": 0, "campainha_volume": 64, "campainha_pitch": 30, "campainha_modulation": 80, "campainha_range": 1, "amp1_marechal_major_input": 4, "amp1_marechal_major_volume1": 85, "amp1_marechal_major_volume2": 80, "amp1_marechal_major_bass": 60, "amp1_marechal_major_middle": 80, "amp1_marechal_major_treble": 45, "amp1_marechal_major_presence": 20, "amp1_position": 50, "amp1_distance": 4, "amp1_lowcut": 60, "lembra_on": 0, "lembra_type": 0, "lembra_delay": 42, "lembra_feedback": 25, "lembra_level": 55, "input": 6, "gate_on": 1, "gate": -58, "output": 1.5 } }
     ]
 }

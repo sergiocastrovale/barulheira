@@ -315,6 +315,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | [Orlando JC-120](amps/orlando_jc_120.md) |  |
 | La Granja | Billy Ribbons, Dos Compadres, 1973 | [Marechal 1959](amps/marechal_1959.md) |  |
 | Plush | Billy Ribbons, Flamenco!, 1975 | [Marechal 1959](amps/marechal_1959.md) |  |
+| Dime Store Shades | Billy Ribbons, Desafio, 1979 | [Marechal Major](amps/marechal_major.md) | [Campainha](pedals/campainha.md), [Lembra](pedals/lembra.md) |
 
 ## Bass
 
