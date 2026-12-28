@@ -189,7 +189,7 @@ Every cabinet has [two microphones](docs/cabs/README.md#two-microphones) that ca
 
 ### Size of the window
 
-Drag the corner at the bottom right, up to 3440 x 1440. The app can also be maximised. Pedals and amps grow up to one and a half times. Beyond that, lists, waveforms and the row of icons get the space, and more pedals are in view at once.
+The icon beside the cog at the bottom right changes the size of the window: small (885 x 630), medium, large (1475 x 1050) or huge (1770 x 1260). In a DAW it is at the same place, without the cog. Pedals and amps have pictures of their own for each size, so their print stays sharp. The app can also be maximised. Then it uses the largest size that fits, and lists, waveforms and the row of icons get the rest of the space, and more pedals are in view at once.
 
 ### Pedals on the board
 

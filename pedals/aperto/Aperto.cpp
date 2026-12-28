@@ -145,11 +145,11 @@ PedalLayout Aperto::createLayout()
     using Kind = PedalLayout::Painted::Kind;
     const auto meter = [this] (size_t stage) { return [this, stage] { return compOn > 0.5f ? juce::jlimit (0.0f, 1.0f, reductionDb[stage] / 15.0f) : 0.0f; }; };
 
-    return { .enclosure = juce::ImageCache::getFromMemory (ApertoAssets::enclosure_png, ApertoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (ApertoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "in",    at::in },    { "attrel1", at::attrel1 }, { "thru", at::thru, Style::gilded }, { "attrel2", at::attrel2 }, { "dry", at::dry }, { "out", at::out },
                         { "boost", at::boost }, { "bass",    at::bass },    { "mid",  at::mid },  { "treble",  at::treble } },
              .knobStyle = Style::machined,
-             .pictures = juce::ImageCache::getFromMemory (ApertoAssets::switches_png, ApertoAssets::switches_pngSize),
+             .pictures = Artwork (ApertoAssets::getNamedResource, "switches.png"),
              .painted = { { "comp_on",  at::compArea,  at::compPicture,  Kind::foot },
                           { "boost_on", at::boostArea, at::boostPicture, Kind::foot },
                           { "comp_on",  at::jewelArea, at::jewelPicture, Kind::light },

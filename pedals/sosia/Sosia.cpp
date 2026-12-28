@@ -135,13 +135,13 @@ PedalLayout Sosia::createLayout()
     namespace at = sosia_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    PedalLayout layout { .enclosure = juce::ImageCache::getFromMemory (SosiaAssets::enclosure_png, SosiaAssets::enclosure_pngSize),
+    PedalLayout layout { .enclosure = Artwork (SosiaAssets::getNamedResource, "enclosure.png"),
                          .knobs = { { .control = "input", .centre = at::input, .size = at::inputSize }, { .control = "main_feedback", .centre = at::main_feedback, .size = at::main_feedbackSize },
                                     { .control = "delay_feedback", .centre = at::delay_feedback, .size = at::delay_feedbackSize }, { .control = "low", .centre = at::low, .size = at::lowSize },
                                     { .control = "high", .centre = at::high, .size = at::highSize }, { .control = "manual", .centre = at::manual, .size = at::manualSize },
                                     { .control = "mix", .centre = at::mix, .size = at::mixSize } },
                          .knobStyle = PedalLayout::KnobStyle::onyx,
-                         .pictures = juce::ImageCache::getFromMemory (SosiaAssets::switches_png, SosiaAssets::switches_pngSize),
+                         .pictures = Artwork (SosiaAssets::getNamedResource, "switches.png"),
                          .painted = { { "pitch",  at::bankArea,      at::bankPicture },
                                       { "soft",   at::algorithmArea, at::algorithmPicture },
                                       { "stereo", at::stereoArea,    at::stereoPicture },

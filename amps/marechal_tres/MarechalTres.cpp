@@ -30,7 +30,7 @@ AmpType MarechalTres::type()
                  namespace at = marechal_tres_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (MarechalTresAssets::enclosure_png, MarechalTresAssets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (MarechalTresAssets::getNamedResource, "enclosure.png"),
                                       { { "master", at::master }, { "presence", at::presence }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble }, { "loudness1", at::loudness1 }, { "loudness2", at::loudness2 }, { "gain", at::gain } },
                                       {},
                                       {},
@@ -38,7 +38,7 @@ AmpType MarechalTres::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::gold,
-                                      juce::ImageCache::getFromMemory (MarechalTresAssets::switches_png, MarechalTresAssets::switches_pngSize),
+                                      Artwork (MarechalTresAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "boost", at::boostArea, at::boostPicture }, { "jump", at::jumpArea, at::jumpPicture } } };
                  layout.knobSize = at::knobSize;

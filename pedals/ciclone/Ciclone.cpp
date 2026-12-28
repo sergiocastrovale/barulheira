@@ -28,10 +28,10 @@ PedalLayout Ciclone::createLayout()
     namespace at = ciclone_layout;
     using Style = PedalLayout::KnobStyle;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CicloneAssets::enclosure_png, CicloneAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CicloneAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "manual", at::manual, Style::tyre }, { "width", at::width }, { "speed", at::speed }, { "regen", at::regen, Style::tyre } },
              .knobStyle = Style::lobed,
-             .pictures = juce::ImageCache::getFromMemory (CicloneAssets::switches_png, CicloneAssets::switches_pngSize),
+             .pictures = Artwork (CicloneAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } } };
 }
 }

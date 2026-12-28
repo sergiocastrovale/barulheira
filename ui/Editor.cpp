@@ -2,9 +2,23 @@
 
 namespace barulheira
 {
-Editor::Editor (Plugin& p)
+juce::Point<int> Editor::pixelsOf (WindowSize size)
+{
+    return (juce::Point<float> ((float) baseWidth, (float) baseHeight) * scaleOf (size)).roundToInt();
+}
+
+WindowSize Editor::largestFor (juce::Point<int> room, WindowSize wanted)
+{
+    for (auto i = (int) wanted; i > 0; --i)
+        if (const auto size = pixelsOf ((WindowSize) i); size.x <= room.x && size.y <= room.y)
+            return (WindowSize) i;
+
+    return WindowSize::small;
+}
+
+Editor::Editor (Plugin& p, std::optional<juce::Point<int>> room)
     : AudioProcessorEditor (p), strip (p), sections (p), board (p), rig (p), chain (p), bottom (p), tuner (p), add (p), browser (p),
-      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), settings (p), prompt (p), plugin (p)
+      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), settings (p), prompt (p), plugin (p), givenRoom (room)
 {
     setOpaque (true);
 
@@ -54,6 +68,11 @@ Editor::Editor (Plugin& p)
         rig.showSlot (leaves && ! plugin.getAmps().isEmpty() ? 1 - slot : slot);
     };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
+    bottom.onSize = [this]
+    {
+        createSizeMenu().showMenuAsync (juce::PopupMenu::Options().withDeletionCheck (*this).withTargetComponent (bottom.size)
+                                            .withPreferredPopupDirection (juce::PopupMenu::Options::PopupDirection::upwards));
+    };
     bottom.onSettings = [this] { setSettingsOpen (! settings.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
     strip.presetBar.onBrowse = [this] { setBrowserOpen (! browser.isVisible()); };
@@ -73,24 +92,13 @@ Editor::Editor (Plugin& p)
     plugin.history.letGo();
     setWantsKeyboardFocus (true);
 
-    setResizable (true, ! p.isApp());           // the window of the app has the corner
-    setResizeLimits (juce::roundToInt (baseWidth * minScale), juce::roundToInt (baseHeight * minScale), largestWidth, largestHeight);
+    setResizable (false, false);
 
-    auto size = p.getWindowSize().value_or (juce::Point<int> (baseWidth, baseHeight));
-
-    // A project may come from a computer with a larger screen. The host needs some room for its own title and buttons.
-    if (p.wrapperType == juce::AudioProcessor::wrapperType_VST3)
-    {
-        juce::Point<int> room;
-        for (const auto& display : juce::Desktop::getInstance().getDisplays().displays)
-            room = { juce::jmax (room.x, juce::roundToInt (display.userBounds.getWidth()) - 20), juce::jmax (room.y, juce::roundToInt (display.userBounds.getHeight()) - 80) };
-        if (room.x > 0 && room.y > 0)
-            size = { juce::jmin (size.x, room.x), juce::jmin (size.y, room.y) };
-    }
-
+    // A project may come from a computer with a larger screen.
+    const auto most = findRoom();
+    const auto size = pixelsOf (most ? largestFor (*most, p.getWindowSize()) : p.getWindowSize());
     ready = true;
-    setSize (juce::jlimit (juce::roundToInt (baseWidth * minScale), largestWidth, size.x), juce::jlimit (juce::roundToInt (baseHeight * minScale), largestHeight, size.y));
-    resized();  // setResizeLimits() may have chosen this very size already, and then setSize() does nothing
+    setSize (size.x, size.y);
 
     showAddButton();
     changeListenerCallback (nullptr);
@@ -116,13 +124,66 @@ void Editor::resized()
     if (! ready)
         return;
 
-    // As large as it fits. What is left then belongs to the content.
-    const auto scale = juce::jlimit (minScale, maxScale, juce::jmin ((float) getWidth() / (float) baseWidth, (float) getHeight() / (float) baseHeight));
+    // What is left belongs to the content. A screen that is too small even for the smallest size gets a picture that fits.
+    const auto fits = juce::jmin ((float) getWidth() / (float) baseWidth, (float) getHeight() / (float) baseHeight);
+    const auto scale = juce::jmin (scaleOf (getShownSize()), juce::jmax (0.25f, fits));
     const auto cover = [scale] (int size) { return (int) std::ceil ((float) size / scale - 0.01f); };
     content.setTransform (juce::AffineTransform::scale (scale));
     content.setSize (cover (getWidth()), cover (getHeight()));
     arrange();
-    plugin.setWindowSize ({ getWidth(), getHeight() });
+}
+
+std::optional<juce::Point<int>> Editor::findRoom() const
+{
+    if (givenRoom || plugin.wrapperType == juce::AudioProcessor::wrapperType_Undefined)
+        return givenRoom;
+
+    // The window needs some for its own title, and that of a host for buttons too.
+    const auto frame = plugin.isApp() ? juce::Point<int> (0, 32) : juce::Point<int> (20, 80);
+    std::optional<juce::Point<int>> room;
+
+    for (const auto& display : juce::Desktop::getInstance().getDisplays().displays)
+    {
+        const auto area = juce::Point<int> (display.userBounds.toNearestInt().getWidth(), display.userBounds.toNearestInt().getHeight()) - frame;
+        room = room ? juce::Point<int> (juce::jmax (room->x, area.x), juce::jmax (room->y, area.y)) : area;
+    }
+
+    return room;
+}
+
+void Editor::setWindowSize (WindowSize size)
+{
+    plugin.setWindowSize (size);
+
+    if (onWindowSize)
+        onWindowSize();
+
+    const auto pixels = pixelsOf (size);
+    setSize (pixels.x, pixels.y);
+}
+
+WindowSize Editor::getShownSize() const
+{
+    return largestFor ({ getWidth(), getHeight() });
+}
+
+juce::PopupMenu Editor::createSizeMenu()
+{
+    juce::PopupMenu menu;
+    menu.setLookAndFeel (&look);
+    menu.addSectionHeader ("Window size");
+    const auto room = findRoom();
+
+    for (size_t i = 0; i < scales.size(); ++i)
+    {
+        const auto size = (WindowSize) i;
+        const auto pixels = pixelsOf (size);
+        const auto fits = i == 0 || ! room || (pixels.x <= room->x && pixels.y <= room->y);
+        menu.addItem (juce::String (windowSizeNames[i]) + "  " + juce::String (pixels.x) + " x " + juce::String (pixels.y) + (fits ? "" : "  (too large for this screen)"),
+                      fits, size == getShownSize(), [this, size] { setWindowSize (size); });
+    }
+
+    return menu;
 }
 
 void Editor::arrange()
@@ -143,6 +204,11 @@ void Editor::arrange()
     for (auto* page : std::initializer_list<juce::Component*> { &board, &rig, &tuner, studio.get() })
         if (page != nullptr)
             page->setBounds (area);
+
+    // The layout is the same at every size, but whole pixels are at other places.
+    shownPixels = pixelsPerUnit (content);
+    board.resized();
+    rig.resized();
 }
 
 void Editor::setTunerOpen (bool open)
@@ -347,6 +413,10 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*)
 
 void Editor::refresh()
 {
+    // The window came onto the screen, or moved to one with another scale.
+    if (! juce::approximatelyEqual (shownPixels, pixelsPerUnit (content)))
+        arrange();
+
     plugin.history.update();
     prompt.refresh();
     settings.refresh();

@@ -32,10 +32,10 @@ PedalLayout Fado::createLayout()
     namespace at = fado_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (FadoAssets::enclosure_png, FadoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (FadoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "tone", at::tone, PedalLayout::KnobStyle::brassRibbed }, { "gain", at::gain } },
              .knobStyle = PedalLayout::KnobStyle::brassFlange,
-             .pictures = juce::ImageCache::getFromMemory (FadoAssets::switches_png, FadoAssets::switches_pngSize),
+             .pictures = Artwork (FadoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

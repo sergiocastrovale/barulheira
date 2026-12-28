@@ -27,7 +27,7 @@ AmpType FendaDupla::type()
              {
                  namespace at = fenda_dupla_layout;
 
-                 return { juce::ImageCache::getFromMemory (FendaDuplaAssets::enclosure_png, FendaDuplaAssets::enclosure_pngSize),
+                 return { Artwork (FendaDuplaAssets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "treble", at::treble }, { "middle", at::middle }, { "bass", at::bass },
                             { "reverb", at::reverb }, { "speed", at::speed }, { "intensity", at::intensity } },
                           {},
@@ -36,7 +36,7 @@ AmpType FendaDupla::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::skirt,
-                          juce::ImageCache::getFromMemory (FendaDuplaAssets::switches_png, FendaDuplaAssets::switches_pngSize),
+                          Artwork (FendaDuplaAssets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "bright", at::brightArea, at::brightPicture } } };
              },

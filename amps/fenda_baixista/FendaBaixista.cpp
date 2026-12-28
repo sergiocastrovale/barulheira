@@ -28,7 +28,7 @@ AmpType FendaBaixista::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::FendaBaixistaCircuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (FendaBaixistaAssets::enclosure_png, FendaBaixistaAssets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (FendaBaixistaAssets::getNamedResource, "enclosure.png"),
                                       { { "presence", at::presence }, { "middle", at::middle }, { "bass", at::bass }, { "treble", at::treble }, { "bright", at::bright }, { "normal", at::normal } },
                                       {},
                                       {},
@@ -36,7 +36,7 @@ AmpType FendaBaixista::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::chicken,
-                                      juce::ImageCache::getFromMemory (FendaBaixistaAssets::switches_png, FendaBaixistaAssets::switches_pngSize),
+                                      Artwork (FendaBaixistaAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
                                         { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::low1Reach },

@@ -87,7 +87,7 @@ private:
 
     Plugin& plugin;
     juce::Image backdrop;
-    std::vector<MipImage> cabs;             // in the order of CabType::Picture
+    std::vector<Artwork> cabs;             // in the order of CabType::Picture
     std::array<std::unique_ptr<Slot>, AmpRig::slots> slots;
     Section section = Section::amps;
     int shown = 0;                          // the slot of the tab in front

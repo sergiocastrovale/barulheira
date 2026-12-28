@@ -33,7 +33,7 @@ AmpType Feiticeiro002::type()
              {
                  namespace at = feiticeiro_002_layout;
 
-                 return { juce::ImageCache::getFromMemory (Feiticeiro002Assets::enclosure_png, Feiticeiro002Assets::enclosure_pngSize),
+                 return { Artwork (Feiticeiro002Assets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "treble", at::treble }, { "middle", at::middle }, { "bass", at::bass }, { "high", at::high },
                             { "low", at::low }, { "reverb_send", at::reverb_send }, { "reverb_return", at::reverb_return }, { "level", at::level } },
                           {},
@@ -42,7 +42,7 @@ AmpType Feiticeiro002::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::metal,
-                          juce::ImageCache::getFromMemory (Feiticeiro002Assets::switches_png, Feiticeiro002Assets::switches_pngSize),
+                          Artwork (Feiticeiro002Assets::getNamedResource, "switches.png"),
                           { { "bright", at::brightArea, at::brightPicture }, { "deep", at::deepArea, at::deepPicture },
                             { "microphone", at::microphoneArea, at::microphonePicture }, { "mid", at::midArea, at::midPicture },
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture } } };

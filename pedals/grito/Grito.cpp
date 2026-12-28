@@ -26,10 +26,10 @@ PedalLayout Grito::createLayout()
 {
     namespace at = grito_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (GritoAssets::enclosure_png, GritoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (GritoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "drive", at::drive }, { "tone", at::tone }, { "level", at::level } },
              .knobStyle = PedalLayout::KnobStyle::grip,
-             .pictures = juce::ImageCache::getFromMemory (GritoAssets::switches_png, GritoAssets::switches_pngSize),
+             .pictures = Artwork (GritoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } } };
 }

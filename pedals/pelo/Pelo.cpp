@@ -192,11 +192,11 @@ PedalLayout Pelo::createLayout()
     namespace at = pelo_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (PeloAssets::enclosure_png, PeloAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (PeloAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "volume", at::volume }, { "blend", at::blend }, { "tone", at::tone }, { "sustain", at::sustain },
                         { "gate", at::gate }, { "mids", at::mids }, { "freq", at::freq } },
              .knobStyle = PedalLayout::KnobStyle::smooth,
-             .pictures = juce::ImageCache::getFromMemory (PeloAssets::switches_png, PeloAssets::switches_pngSize),
+             .pictures = Artwork (PeloAssets::getNamedResource, "switches.png"),
              .painted = { { "wicker",  at::wickerArea,  at::wickerPicture },
                           { "high_q",  at::high_qArea,  at::high_qPicture },
                           { "mids_on", at::mids_onArea, at::mids_onPicture, Kind::foot },

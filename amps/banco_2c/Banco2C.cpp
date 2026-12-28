@@ -42,7 +42,7 @@ AmpType Banco2C::type()
                  namespace at = banco_2c_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (Banco2CAssets::enclosure_png, Banco2CAssets::enclosure_pngSize),
+                 return { Artwork (Banco2CAssets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass }, { "middle", at::middle }, { "master", at::master },
                             { "lead_drive", at::lead_drive }, { "lead_master", at::lead_master }, { "presence", at::presence } },
                           {},
@@ -52,7 +52,7 @@ AmpType Banco2C::type()
                           { { "eq80", at::eq80, at::faderTravel }, { "eq240", at::eq240, at::faderTravel }, { "eq750", at::eq750, at::faderTravel },
                             { "eq2200", at::eq2200, at::faderTravel }, { "eq6600", at::eq6600, at::faderTravel } },
                           PedalLayout::KnobStyle::dial,
-                          juce::ImageCache::getFromMemory (Banco2CAssets::switches_png, Banco2CAssets::switches_pngSize),
+                          Artwork (Banco2CAssets::getNamedResource, "switches.png"),
                           { { "bright", at::brightArea, at::brightPicture }, { "treble_shift", at::treble_shiftArea, at::treble_shiftPicture },
                             { "bass_shift", at::bass_shiftArea, at::bass_shiftPicture }, { "deep", at::deepArea, at::deepPicture }, { "lead", at::leadArea, at::leadPicture },
                             { "lead_bright", at::lead_brightArea, at::lead_brightPicture }, { "equalizer", at::equalizerArea, at::equalizerPicture },

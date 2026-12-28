@@ -34,7 +34,7 @@ AmpType FendaPalco::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::FendaPalcoCircuit;
 
-                 return { juce::ImageCache::getFromMemory (FendaPalcoAssets::enclosure_png, FendaPalcoAssets::enclosure_pngSize),
+                 return { Artwork (FendaPalcoAssets::getNamedResource, "enclosure.png"),
                           { { "normal_volume", at::normal_volume }, { "normal_treble", at::normal_treble }, { "normal_bass", at::normal_bass },
                             { "volume", at::volume }, { "treble", at::treble }, { "middle", at::middle }, { "bass", at::bass },
                             { "speed", at::speed }, { "intensity", at::intensity } },
@@ -44,7 +44,7 @@ AmpType FendaPalco::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::skirt,
-                          juce::ImageCache::getFromMemory (FendaPalcoAssets::switches_png, FendaPalcoAssets::switches_pngSize),
+                          Artwork (FendaPalcoAssets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "normal_bright", at::normal_brightArea, at::normal_brightPicture },
                             { "bright", at::brightArea, at::brightPicture },

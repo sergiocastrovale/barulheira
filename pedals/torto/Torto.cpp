@@ -31,10 +31,10 @@ PedalLayout Torto::createLayout()
 {
     namespace at = torto_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (TortoAssets::enclosure_png, TortoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (TortoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "attack", at::attack } },
              .knobStyle = PedalLayout::KnobStyle::beak,
-             .pictures = juce::ImageCache::getFromMemory (TortoAssets::switches_png, TortoAssets::switches_pngSize),
+             .pictures = Artwork (TortoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
              .choices = { { "source", "Plugged into it" } } };
 }

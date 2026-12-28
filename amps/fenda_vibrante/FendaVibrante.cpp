@@ -26,7 +26,7 @@ AmpType FendaVibrante::type()
              {
                  namespace at = fenda_vibrante_layout;
 
-                 return { juce::ImageCache::getFromMemory (FendaVibranteAssets::enclosure_png, FendaVibranteAssets::enclosure_pngSize),
+                 return { Artwork (FendaVibranteAssets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass },
                             { "reverb", at::reverb }, { "speed", at::speed }, { "intensity", at::intensity } },
                           {},
@@ -35,7 +35,7 @@ AmpType FendaVibrante::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::skirt,
-                          juce::ImageCache::getFromMemory (FendaVibranteAssets::switches_png, FendaVibranteAssets::switches_pngSize),
+                          Artwork (FendaVibranteAssets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { "bright", at::brightArea, at::brightPicture } } };
              },

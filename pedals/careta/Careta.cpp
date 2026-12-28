@@ -33,10 +33,10 @@ PedalLayout Careta::createLayout()
 {
     namespace at = careta_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CaretaAssets::enclosure_png, CaretaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CaretaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "volume", at::volume }, { "fuzz", at::fuzz } },
              .knobStyle = PedalLayout::KnobStyle::hat,
-             .pictures = juce::ImageCache::getFromMemory (CaretaAssets::switches_png, CaretaAssets::switches_pngSize),
+             .pictures = Artwork (CaretaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
              .choices = { { "version", "Transistors" }, { "source", "Plugged into it" } } };
 }

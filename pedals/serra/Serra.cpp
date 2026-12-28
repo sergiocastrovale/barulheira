@@ -27,10 +27,10 @@ PedalLayout Serra::createLayout()
 {
     namespace at = serra_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (SerraAssets::enclosure_png, SerraAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (SerraAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "low", at::low }, { "high", at::high }, { "dist", at::dist } },
              .knobStyle = PedalLayout::KnobStyle::peg,
-             .pictures = juce::ImageCache::getFromMemory (SerraAssets::switches_png, SerraAssets::switches_pngSize),
+             .pictures = Artwork (SerraAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } } };
 }

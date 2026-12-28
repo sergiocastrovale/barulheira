@@ -33,7 +33,7 @@ AmpType Ervilha5150::type()
                  namespace at = ervilha_5150_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (Ervilha5150Assets::enclosure_png, Ervilha5150Assets::enclosure_pngSize),
+                 return { Artwork (Ervilha5150Assets::getNamedResource, "enclosure.png"),
                           { { "rhythm", at::rhythm }, { "lead", at::lead }, { "low", at::low }, { "middle", at::middle }, { "high", at::high }, { "rhythm_post", at::rhythm_post },
                             { "lead_post", at::lead_post }, { "resonance", at::resonance }, { "presence", at::presence } },
                           {},
@@ -42,7 +42,7 @@ AmpType Ervilha5150::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::pointer,
-                          juce::ImageCache::getFromMemory (Ervilha5150Assets::switches_png, Ervilha5150Assets::switches_pngSize),
+                          Artwork (Ervilha5150Assets::getNamedResource, "switches.png"),
                           { { "lead_channel", at::lead_channelArea, at::lead_channelPicture },
                             { "lead_channel", at::rhythm_lightArea, at::rhythm_lightPicture, Kind::light, { { "lead_channel", 0 } } },
                             { "lead_channel", at::lead_lightArea, at::lead_lightPicture, Kind::light }, { "bright", at::brightArea, at::brightPicture },

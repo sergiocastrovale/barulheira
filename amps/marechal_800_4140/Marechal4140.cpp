@@ -35,7 +35,7 @@ AmpType Marechal4140::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::Marechal4140Circuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (Marechal4140Assets::enclosure_png, Marechal4140Assets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (Marechal4140Assets::getNamedResource, "enclosure.png"),
                                       { { "volume1", at::volume1 }, { "treble1", at::treble1 }, { "middle1", at::middle1 }, { "bass1", at::bass1 }, { "reverb", at::reverb }, { "master", at::master },
                                         { "bass2", at::bass2 }, { "middle2", at::middle2 }, { "treble2", at::treble2 }, { "volume2", at::volume2 } },
                                       {},
@@ -44,7 +44,7 @@ AmpType Marechal4140::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::silver,
-                                      juce::ImageCache::getFromMemory (Marechal4140Assets::switches_png, Marechal4140Assets::switches_pngSize),
+                                      Artwork (Marechal4140Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { "bright", at::brightArea, at::brightPicture }, { "boost", at::boostArea, at::boostPicture },
                                         { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
                                         { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::low1Reach },

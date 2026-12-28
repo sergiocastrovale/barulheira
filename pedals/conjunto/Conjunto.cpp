@@ -50,10 +50,10 @@ PedalLayout Conjunto::createLayout()
     namespace at = conjunto_layout;
 
     // The left light warns of a signal that the delay chip begins to clip. The right one pulses with the effect.
-    return { .enclosure = juce::ImageCache::getFromMemory (ConjuntoAssets::enclosure_png, ConjuntoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (ConjuntoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "intensity", at::intensity }, { "depth", at::depth }, { "rate", at::rate } },
              .knobStyle = PedalLayout::KnobStyle::ferrule,
-             .pictures = juce::ImageCache::getFromMemory (ConjuntoAssets::switches_png, ConjuntoAssets::switches_pngSize),
+             .pictures = Artwork (ConjuntoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture },
                           { "high", at::highArea, at::highPicture },
                           { "effect", at::effectArea, at::effectPicture, Kind::foot },

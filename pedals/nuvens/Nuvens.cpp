@@ -151,12 +151,12 @@ PedalLayout Nuvens::createLayout()
                                       .brightness = [this, number, light] { return brightness (number, light); } };
     };
 
-    return { .enclosure = juce::ImageCache::getFromMemory (NuvensAssets::enclosure_png, NuvensAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (NuvensAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "position", at::position, Style::magenta }, { "size", at::size, Style::teal }, { "pitch", at::pitch, Style::pearl },
                         { "gain", at::gain, Style::smallMagenta }, { "density", at::density, Style::smallMagenta }, { "texture", at::texture, Style::smallTeal },
                         { jobs[0], at::blend, Style::smallPearl, "function", 0 }, { jobs[1], at::blend, Style::smallPearl, "function", 1 },
                         { jobs[2], at::blend, Style::smallPearl, "function", 2 }, { jobs[3], at::blend, Style::smallPearl, "function", 3 } },
-             .pictures = juce::ImageCache::getFromMemory (NuvensAssets::switches_png, NuvensAssets::switches_pngSize),
+             .pictures = Artwork (NuvensAssets::getNamedResource, "switches.png"),
              .painted = { { "freeze", at::freezeArea, at::freezePicture },
                           lamp (0, at::lamp1Area, at::lamp1Picture, Light::green), lamp (1, at::lamp2Area, at::lamp2Picture, Light::green),
                           lamp (2, at::lamp3Area, at::lamp3Picture, Light::green), lamp (2, at::lamp3Area, at::lamp3Picture, Light::other),

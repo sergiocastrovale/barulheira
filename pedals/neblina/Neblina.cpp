@@ -83,11 +83,11 @@ PedalLayout Neblina::createLayout()
     namespace at = neblina_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (NeblinaAssets::enclosure_png, NeblinaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (NeblinaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "decay", at::decay }, { "predelay", at::predelay }, { "mix",     at::mix },
                         { "low",   at::low },   { "high",     at::high },     { "shimmer", at::shimmer } },
              .knobStyle = PedalLayout::KnobStyle::flange,
-             .pictures = juce::ImageCache::getFromMemory (NeblinaAssets::switches_png, NeblinaAssets::switches_pngSize),
+             .pictures = Artwork (NeblinaAssets::getNamedResource, "switches.png"),
              .painted = { { "verb", at::verbArea, at::verbPicture },
                           { "mod",  at::modArea,  at::modPicture },
                           { "on", at::onArea, at::onPicture, Kind::foot },

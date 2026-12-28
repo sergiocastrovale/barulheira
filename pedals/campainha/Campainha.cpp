@@ -37,9 +37,9 @@ PedalLayout Campainha::createLayout()
 {
     namespace at = campainha_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CampainhaAssets::enclosure_png, CampainhaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CampainhaAssets::getNamedResource, "enclosure.png"),
              .faders = { { "volume", at::volume, at::faderTravel, true }, { "pitch", at::pitch, at::faderTravel, true }, { "modulation", at::modulation, at::faderTravel, true } },
-             .pictures = juce::ImageCache::getFromMemory (CampainhaAssets::switches_png, CampainhaAssets::switches_pngSize),
+             .pictures = Artwork (CampainhaAssets::getNamedResource, "switches.png"),
              .painted = { { "range", at::rangeArea, at::rangePicture }, { "on", at::onArea, at::onPicture } },
              .choices = { { "squelch", "Squelch, the trimmer inside" }, { "null", "Carrier null, the trimmer inside" }, { "source", "Plugged into it" } },
              .faderStyle = PedalLayout::FaderStyle::block };

@@ -158,7 +158,7 @@ void BoardView::arrange (bool atOnce)
 
         // A hand tells that there is more to see.
         item.view->setMouseCursor (maximumScroll() > 0.0f ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::NormalCursor);
-        item.view->setTopLeftPosition (juce::roundToInt (item.x - box.getX()), juce::roundToInt (0.5f * ((float) getHeight() - box.getHeight()) - box.getY()));
+        placeOnPixel (*item.view, { item.x - box.getX(), 0.5f * ((float) getHeight() - box.getHeight()) - box.getY() });
     }
 
     left->setVisible (scroll > 0.5f);

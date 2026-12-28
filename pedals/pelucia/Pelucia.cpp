@@ -26,10 +26,10 @@ PedalLayout Pelucia::createLayout()
 {
     namespace at = pelucia_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (PeluciaAssets::enclosure_png, PeluciaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (PeluciaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "volume", at::volume }, { "tone", at::tone }, { "sustain", at::sustain } },
              .knobStyle = PedalLayout::KnobStyle::nib,
-             .pictures = juce::ImageCache::getFromMemory (PeluciaAssets::switches_png, PeluciaAssets::switches_pngSize),
+             .pictures = Artwork (PeluciaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } } };
 }
 }

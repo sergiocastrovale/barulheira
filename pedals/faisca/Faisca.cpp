@@ -26,10 +26,10 @@ PedalLayout Faisca::createLayout()
 {
     namespace at = faisca_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (FaiscaAssets::enclosure_png, FaiscaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (FaiscaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "tone", at::tone, PedalLayout::KnobStyle::ribbed }, { "drive", at::drive } },
              .knobStyle = PedalLayout::KnobStyle::flange,
-             .pictures = juce::ImageCache::getFromMemory (FaiscaAssets::switches_png, FaiscaAssets::switches_pngSize),
+             .pictures = Artwork (FaiscaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } } };
 }

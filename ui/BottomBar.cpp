@@ -9,11 +9,12 @@ BottomBar::BottomBar (Plugin& p)
           stereo.setToggleState (value <= 0.5f, juce::dontSendNotification);
       })
 {
-    for (auto* button : { &tuner, &mono, &stereo, &sideA, &sideB, &undo, &redo })
+    for (auto* button : { &tuner, &mono, &stereo, &sideA, &sideB, &undo, &redo, &size })
         addAndMakeVisible (button);
     addAndMakeVisible (tempo);
     addChildComponent (settings);
     settings.setVisible (p.isApp());
+    size.onClick = [this] { if (onSize) onSize(); };
     settings.onClick = [this] { if (onSettings) onSettings(); };
     setProblem ({});
 
@@ -101,8 +102,10 @@ void BottomBar::resized()
     if (settings.isVisible())
     {
         settings.setBounds (row.removeFromRight (width));
-        row.removeFromRight (2 * space);
+        row.removeFromRight (space / 2);
     }
+    size.setBounds (row.removeFromRight (width));
+    row.removeFromRight (2 * space);
     tempo.setBounds (row.removeFromRight (TempoBar::widthFor (row.getHeight(), plugin.isApp())));
     row.removeFromRight (space);
     redo.setBounds (row.removeFromRight (height));
@@ -127,7 +130,6 @@ void BottomBar::paint (juce::Graphics& g)
 
     g.drawRoundedRectangle (tuner.getBounds().toFloat().reduced (0.5f), 6.0f, 1.0f);
 
-    if (settings.isVisible())
-        g.fillRect ((tempo.getRight() + settings.getX()) / 2, settings.getY(), 1, settings.getHeight());
+    g.fillRect ((tempo.getRight() + size.getX()) / 2, size.getY(), 1, size.getHeight());
 }
 }

@@ -67,13 +67,13 @@ PedalLayout Bisturi::createLayout()
     using Kind = PedalLayout::Painted::Kind;
 
     // The lamp starts to glow 3 dB before the end of the supply.
-    return { .enclosure = juce::ImageCache::getFromMemory (BisturiAssets::enclosure_png, BisturiAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (BisturiAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level },
                         { "bass_frequency", at::bass_frequency }, { "bass_width", at::bass_width }, { "bass_boost", at::bass_boost },
                         { "mid_frequency", at::mid_frequency }, { "mid_width", at::mid_width }, { "mid_boost", at::mid_boost },
                         { "treble_frequency", at::treble_frequency }, { "treble_width", at::treble_width }, { "treble_boost", at::treble_boost } },
              .knobStyle = PedalLayout::KnobStyle::cherry,
-             .pictures = juce::ImageCache::getFromMemory (BisturiAssets::switches_png, BisturiAssets::switches_pngSize),
+             .pictures = Artwork (BisturiAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light },
                           { .control = "on", .area = at::overloadArea, .picture = at::overloadPicture, .kind = Kind::light, .brightness = [this] { return juce::jlimit (0.0f, 1.0f, 3.4f * (loudest - 0.7f)); } } } };

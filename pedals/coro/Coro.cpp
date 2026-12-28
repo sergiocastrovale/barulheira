@@ -25,10 +25,10 @@ PedalLayout Coro::createLayout()
 {
     namespace at = coro_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CoroAssets::enclosure_png, CoroAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CoroAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "rate", at::rate }, { "depth", at::depth } },
              .knobStyle = PedalLayout::KnobStyle::flange,
-             .pictures = juce::ImageCache::getFromMemory (CoroAssets::switches_png, CoroAssets::switches_pngSize),
+             .pictures = Artwork (CoroAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } },
              .knobSize = at::knobSize };

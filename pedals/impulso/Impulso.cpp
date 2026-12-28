@@ -33,10 +33,10 @@ PedalLayout Impulso::createLayout()
     namespace at = impulso_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (ImpulsoAssets::enclosure_png, ImpulsoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (ImpulsoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "gain", at::gain } },
              .knobStyle = PedalLayout::KnobStyle::ivory,
-             .pictures = juce::ImageCache::getFromMemory (ImpulsoAssets::switches_png, ImpulsoAssets::switches_pngSize),
+             .pictures = Artwork (ImpulsoAssets::getNamedResource, "switches.png"),
              .painted = { { "resonance", at::resonanceArea, at::resonancePicture },
                           { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light } },

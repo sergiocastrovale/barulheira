@@ -26,10 +26,10 @@ PedalLayout Turbina::createLayout()
     namespace at = turbina_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (TurbinaAssets::enclosure_png, TurbinaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (TurbinaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "rate", at::rate }, { "regen", at::regen } },
              .knobStyle = PedalLayout::KnobStyle::lobed,
-             .pictures = juce::ImageCache::getFromMemory (TurbinaAssets::switches_png, TurbinaAssets::switches_pngSize),
+             .pictures = Artwork (TurbinaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

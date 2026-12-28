@@ -29,7 +29,7 @@ AmpType Altivo103::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::Altivo103Circuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (Altivo103Assets::enclosure_png, Altivo103Assets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (Altivo103Assets::getNamedResource, "enclosure.png"),
                                       { { "normal", at::normal }, { "brill", at::brill }, { "bass", at::bass }, { "treble", at::treble }, { "middle", at::middle }, { "presence", at::presence }, { "master", at::master } },
                                       {},
                                       {},
@@ -37,7 +37,7 @@ AmpType Altivo103::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::chicken,
-                                      juce::ImageCache::getFromMemory (Altivo103Assets::switches_png, Altivo103Assets::switches_pngSize),
+                                      Artwork (Altivo103Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
                                         { "input", at::low1Area, at::low1Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::low1Reach },

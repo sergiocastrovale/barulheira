@@ -28,7 +28,7 @@ AmpType LenhaSupergrupo::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::LenhaSupergrupoCircuit;
 
-                 return { juce::ImageCache::getFromMemory (LenhaSupergrupoAssets::enclosure_png, LenhaSupergrupoAssets::enclosure_pngSize),
+                 return { Artwork (LenhaSupergrupoAssets::getNamedResource, "enclosure.png"),
                                       { { "presence", at::presence }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble }, { "gain_one", at::gain_one }, { "gain_two", at::gain_two } },
                                       {},
                                       {},
@@ -36,7 +36,7 @@ AmpType LenhaSupergrupo::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::engraved,
-                                      juce::ImageCache::getFromMemory (LenhaSupergrupoAssets::switches_png, LenhaSupergrupoAssets::switches_pngSize),
+                                      Artwork (LenhaSupergrupoAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::treble1Area, at::treble1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::treble1Reach },
                                         { "input", at::treble2Area, at::treble2Picture, Kind::button, { { "input", Circuit::Input::low1 } }, at::treble2Reach },

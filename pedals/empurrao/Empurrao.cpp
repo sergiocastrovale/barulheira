@@ -27,10 +27,10 @@ PedalLayout Empurrao::createLayout()
 {
     namespace at = empurrao_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (EmpurraoAssets::enclosure_png, EmpurraoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (EmpurraoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass } },
              .knobStyle = PedalLayout::KnobStyle::ribbed,
-             .pictures = juce::ImageCache::getFromMemory (EmpurraoAssets::switches_png, EmpurraoAssets::switches_pngSize),
+             .pictures = Artwork (EmpurraoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } },
              .knobSize = at::knobSize,
              .choices = { { "source", "Plugged into it" } } };

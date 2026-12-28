@@ -35,7 +35,7 @@ AmpType FritoBE100::type()
              {
                  namespace at = frito_be_100_layout;
 
-                 return { juce::ImageCache::getFromMemory (FritoBE100Assets::enclosure_png, FritoBE100Assets::enclosure_pngSize),
+                 return { Artwork (FritoBE100Assets::getNamedResource, "enclosure.png"),
                           { { "gain", at::gain }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble }, { "master", at::master },
                             { "presence", at::presence }, { "clean_volume", at::clean_volume }, { "clean_bass", at::clean_bass },
                             { "clean_treble", at::clean_treble } },
@@ -45,7 +45,7 @@ AmpType FritoBE100::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::gold,
-                          juce::ImageCache::getFromMemory (FritoBE100Assets::switches_png, FritoBE100Assets::switches_pngSize),
+                          Artwork (FritoBE100Assets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { "channel", at::channelArea, at::channelPicture },
                             { "voice", at::voiceArea, at::voicePicture }, { "bright", at::brightArea, at::brightPicture }, { "fat", at::fatArea, at::fatPicture },
                             { "c45", at::c45Area, at::c45Picture }, { "saturation", at::saturationArea, at::saturationPicture } },

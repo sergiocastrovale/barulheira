@@ -34,17 +34,17 @@ PedalLayout Remoinho::createLayout()
 {
     namespace at = remoinho_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (RemoinhoAssets::enclosure_png, RemoinhoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (RemoinhoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "volume", at::volume }, { "intensity", at::intensity } },
              .knobStyle = PedalLayout::KnobStyle::beak,
-             .pictures = juce::ImageCache::getFromMemory (RemoinhoAssets::switches_png, RemoinhoAssets::switches_pngSize),
+             .pictures = Artwork (RemoinhoAssets::getNamedResource, "switches.png"),
              .painted = { { "mode", at::modeArea, at::modePicture },
                           { "on", at::onArea, at::onPicture },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } },
              .knobSize = at::knobSize,
              .choices = { { "source", "Plugged into it" } },
              .treadle = PedalLayout::Treadle { "speed", {}, at::treadleArea, {},
-                                               juce::ImageCache::getFromMemory (RemoinhoAssets::treadle_jpg, RemoinhoAssets::treadle_jpgSize),
-                                               juce::ImageCache::getFromMemory (RemoinhoAssets::treadle_alpha_png, RemoinhoAssets::treadle_alpha_pngSize) } };
+                                               Artwork (RemoinhoAssets::getNamedResource, "treadle.jpg"),
+                                               Artwork (RemoinhoAssets::getNamedResource, "treadle_alpha.png") } };
 }
 }

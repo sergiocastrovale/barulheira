@@ -24,7 +24,7 @@ AmpType Lesma147::type()
                  namespace at = lesma_147_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (Lesma147Assets::enclosure_png, Lesma147Assets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (Lesma147Assets::getNamedResource, "enclosure.png"),
                                       { { "volume", at::volume } },
                                       {},
                                       {},
@@ -32,7 +32,7 @@ AmpType Lesma147::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::round,
-                                      juce::ImageCache::getFromMemory (Lesma147Assets::switches_png, Lesma147Assets::switches_pngSize),
+                                      Artwork (Lesma147Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "fast", at::fastArea, at::fastPicture }, { "stereo", at::stereoArea, at::stereoPicture } } };
                  layout.knobSize = at::knobSize;

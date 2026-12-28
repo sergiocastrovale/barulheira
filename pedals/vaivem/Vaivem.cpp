@@ -41,12 +41,12 @@ PedalLayout Vaivem::createLayout()
     using Kind = PedalLayout::Painted::Kind;
     using Style = PedalLayout::KnobStyle;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (VaivemAssets::enclosure_png, VaivemAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (VaivemAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "sustain", at::sustain }, { "record", at::record, Style::trimmer }, { "volume", at::volume } },
              .box = { 104.0f, 141.5f, 1105.0f, 486.5f },
              .faders = { { "delay", at::delay, at::faderTravel, true } },
              .knobStyle = Style::ribbed,
-             .pictures = juce::ImageCache::getFromMemory (VaivemAssets::switches_png, VaivemAssets::switches_pngSize),
+             .pictures = Artwork (VaivemAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture }, { "on", at::lightArea, at::lightPicture, Kind::light } },
              .choices = { { "sync", "Echo delay in time with the song" } },
              .faderStyle = PedalLayout::FaderStyle::block };

@@ -5,35 +5,6 @@ namespace barulheira
 {
 namespace
 {
-juce::Image halved (const juce::Image& source)
-{
-    const auto w = source.getWidth() / 2, h = source.getHeight() / 2;
-    juce::Image result (juce::Image::ARGB, w, h, false);
-
-    const juce::Image::BitmapData in (source, juce::Image::BitmapData::readOnly);
-    juce::Image::BitmapData out (result, juce::Image::BitmapData::writeOnly);
-
-    // Both images hold premultiplied ARGB, so averaging the raw bytes is correct at soft edges.
-    for (int y = 0; y < h; ++y)
-    {
-        const auto* top    = in.getLinePointer (y * 2);
-        const auto* bottom = in.getLinePointer (y * 2 + 1);
-        auto* destination  = out.getLinePointer (y);
-
-        for (int x = 0; x < w; ++x)
-            for (int c = 0; c < 4; ++c)
-                destination[x * out.pixelStride + c] = (juce::uint8) ((top   [x * 2 * in.pixelStride + c] + top   [(x * 2 + 1) * in.pixelStride + c]
-                                                                     + bottom[x * 2 * in.pixelStride + c] + bottom[(x * 2 + 1) * in.pixelStride + c] + 2) / 4);
-    }
-
-    return result;
-}
-
-juce::Image load (const char* data, int size)
-{
-    return juce::ImageFileFormat::loadFrom (data, (size_t) size);
-}
-
 bool insideCircle (const juce::Component& c, int x, int y, float fraction)
 {
     const auto centre = c.getLocalBounds().toFloat().getCentre();
@@ -46,149 +17,124 @@ juce::Rectangle<float> inside (const juce::Component& c, juce::Rectangle<float> 
     return placeInParent - c.getPosition().toFloat();
 }
 
-juce::Point<int> halfSize (const MipImage& image, int columns = 1, int rows = 1)
+juce::Point<int> halfSize (const Artwork& image, int columns = 1, int rows = 1)
 {
     return { image.getWidth() / columns / 2, image.getHeight() / rows / 2 };
+}
+
+/** Draws from the corner of the pedal or amp, which lies on a whole pixel. That of a control may lie between two. */
+void fromParent (juce::Graphics& g, const juce::Component& c)
+{
+    g.setOrigin (-c.getPosition());
 }
 }
 
 //==============================================================================
-MipImage::MipImage (juce::Image fullSize)
+void PaintedPlace::draw (juce::Graphics& g, const juce::Component& c, const Artwork& pictures, int number) const
 {
-    jassert (fullSize.isValid());
-    levels.push_back (fullSize.convertedToFormat (juce::Image::ARGB));
-
-    for (int i = 0; i < 2; ++i)
-        levels.push_back (halved (levels.back()));
-}
-
-size_t MipImage::levelFor (juce::Graphics& g, int sourceWidth, float width) const
-{
-    const auto physical = width * g.getInternalContext().getPhysicalPixelScaleFactor();
-    size_t level = 0;
-
-    while (level + 1 < levels.size() && (float) (sourceWidth >> (level + 1)) >= physical * 0.98f)
-        ++level;
-
-    return level;
-}
-
-void MipImage::draw (juce::Graphics& g, juce::Rectangle<int> source, juce::Rectangle<float> destination) const
-{
-    const auto level = levelFor (g, source.getWidth(), destination.getWidth());
-    const auto shift = (int) level;
-    g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-    g.drawImage (levels[level].getClippedImage ({ source.getX() >> shift, source.getY() >> shift, source.getWidth() >> shift, source.getHeight() >> shift }), destination);
-}
-
-void MipImage::draw (juce::Graphics& g, juce::Rectangle<int> source, juce::Rectangle<int> destination) const
-{
-    const auto level = levelFor (g, source.getWidth(), (float) destination.getWidth());
-    const auto shift = (int) level;
-    g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-    g.drawImage (levels[level],
-                 destination.getX(), destination.getY(), destination.getWidth(), destination.getHeight(),
-                 source.getX() >> shift, source.getY() >> shift, source.getWidth() >> shift, source.getHeight() >> shift);
+    const juce::Graphics::ScopedSaveState state (g);
+    fromParent (g, c);
+    pictures.drawPart (g, box, left + number * (box.getWidth() + 8), scale);
 }
 
 SharedArtwork::SharedArtwork()
-    : switchUp   (load (UiAssets::switch_up_png,   UiAssets::switch_up_pngSize)),
-      switchDown (load (UiAssets::switch_down_png, UiAssets::switch_down_pngSize)),
-      toggleUp   (load (UiAssets::toggle_up_png,   UiAssets::toggle_up_pngSize)),
-      toggleMiddle (load (UiAssets::toggle_middle_png, UiAssets::toggle_middle_pngSize)),
-      toggleDown (load (UiAssets::toggle_down_png, UiAssets::toggle_down_pngSize)),
-      fader      (load (UiAssets::fader_png,       UiAssets::fader_pngSize)),
-      faderDark  (load (UiAssets::fader_dark_png,  UiAssets::fader_dark_pngSize)),
-      faderLit   (load (UiAssets::fader_lit_png,   UiAssets::fader_lit_pngSize)),
-      faderIvory (load (UiAssets::fader_ivory_png, UiAssets::fader_ivory_pngSize)),
-      faderBlock (load (UiAssets::fader_block_png, UiAssets::fader_block_pngSize)),
-      ledOff     (load (UiAssets::led_off_png,     UiAssets::led_off_pngSize)),
-      ledOn      (load (UiAssets::led_on_png,      UiAssets::led_on_pngSize))
+    : switchUp   (UiAssets::getNamedResource, "switch_up.png"),
+      switchDown (UiAssets::getNamedResource, "switch_down.png"),
+      toggleUp   (UiAssets::getNamedResource, "toggle_up.png"),
+      toggleMiddle (UiAssets::getNamedResource, "toggle_middle.png"),
+      toggleDown (UiAssets::getNamedResource, "toggle_down.png"),
+      fader      (UiAssets::getNamedResource, "fader.png"),
+      faderDark  (UiAssets::getNamedResource, "fader_dark.png"),
+      faderLit   (UiAssets::getNamedResource, "fader_lit.png"),
+      faderIvory (UiAssets::getNamedResource, "fader_ivory.png"),
+      faderBlock (UiAssets::getNamedResource, "fader_block.png"),
+      ledOff     (UiAssets::getNamedResource, "led_off.png"),
+      ledOn      (UiAssets::getNamedResource, "led_on.png")
 {
 }
 
-const MipImage& SharedArtwork::knob (PedalLayout::KnobStyle style)
+const Artwork& SharedArtwork::knob (PedalLayout::KnobStyle style)
 {
     const auto found = knobs.find (style);
 
     if (found != knobs.end())
         return found->second;
 
-    const auto [data, size] = [style]() -> std::pair<const char*, int>
+    const auto* file = [style]
     {
         switch (style)
         {
-            case PedalLayout::KnobStyle::gold:      return { UiAssets::knob_gold_png, UiAssets::knob_gold_pngSize };
-            case PedalLayout::KnobStyle::silver:    return { UiAssets::knob_silver_png, UiAssets::knob_silver_pngSize };
-            case PedalLayout::KnobStyle::skirt:     return { UiAssets::knob_skirt_png, UiAssets::knob_skirt_pngSize };
-            case PedalLayout::KnobStyle::dial:      return { UiAssets::knob_dial_png, UiAssets::knob_dial_pngSize };
-            case PedalLayout::KnobStyle::pointer:   return { UiAssets::knob_pointer_png, UiAssets::knob_pointer_pngSize };
-            case PedalLayout::KnobStyle::chicken:   return { UiAssets::knob_chicken_png, UiAssets::knob_chicken_pngSize };
-            case PedalLayout::KnobStyle::cream:     return { UiAssets::knob_cream_png, UiAssets::knob_cream_pngSize };
-            case PedalLayout::KnobStyle::round:     return { UiAssets::knob_round_png, UiAssets::knob_round_pngSize };
-            case PedalLayout::KnobStyle::metal:     return { UiAssets::knob_metal_png, UiAssets::knob_metal_pngSize };
-            case PedalLayout::KnobStyle::midget:    return { UiAssets::knob_midget_png, UiAssets::knob_midget_pngSize };
-            case PedalLayout::KnobStyle::knurled:   return { UiAssets::knob_knurled_png, UiAssets::knob_knurled_pngSize };
-            case PedalLayout::KnobStyle::grip:      return { UiAssets::knob_grip_png, UiAssets::knob_grip_pngSize };
-            case PedalLayout::KnobStyle::flange:    return { UiAssets::knob_flange_png, UiAssets::knob_flange_pngSize };
-            case PedalLayout::KnobStyle::fluted:    return { UiAssets::knob_fluted_png, UiAssets::knob_fluted_pngSize };
-            case PedalLayout::KnobStyle::ribbed:    return { UiAssets::knob_ribbed_png, UiAssets::knob_ribbed_pngSize };
-            case PedalLayout::KnobStyle::peg:       return { UiAssets::knob_peg_png, UiAssets::knob_peg_pngSize };
-            case PedalLayout::KnobStyle::hat:       return { UiAssets::knob_hat_png, UiAssets::knob_hat_pngSize };
-            case PedalLayout::KnobStyle::beak:      return { UiAssets::knob_beak_png, UiAssets::knob_beak_pngSize };
-            case PedalLayout::KnobStyle::tyre:      return { UiAssets::knob_tyre_png, UiAssets::knob_tyre_pngSize };
-            case PedalLayout::KnobStyle::turned:    return { UiAssets::knob_turned_png, UiAssets::knob_turned_pngSize };
-            case PedalLayout::KnobStyle::selector:  return { UiAssets::knob_selector_png, UiAssets::knob_selector_pngSize };
-            case PedalLayout::KnobStyle::rimmed:    return { UiAssets::knob_rimmed_png, UiAssets::knob_rimmed_pngSize };
-            case PedalLayout::KnobStyle::magenta:   return { UiAssets::knob_magenta_png, UiAssets::knob_magenta_pngSize };
-            case PedalLayout::KnobStyle::teal:      return { UiAssets::knob_teal_png, UiAssets::knob_teal_pngSize };
-            case PedalLayout::KnobStyle::pearl:     return { UiAssets::knob_pearl_png, UiAssets::knob_pearl_pngSize };
-            case PedalLayout::KnobStyle::smallMagenta: return { UiAssets::knob_small_magenta_png, UiAssets::knob_small_magenta_pngSize };
-            case PedalLayout::KnobStyle::smallTeal: return { UiAssets::knob_small_teal_png, UiAssets::knob_small_teal_pngSize };
-            case PedalLayout::KnobStyle::smallPearl: return { UiAssets::knob_small_pearl_png, UiAssets::knob_small_pearl_pngSize };
-            case PedalLayout::KnobStyle::saucer:    return { UiAssets::knob_saucer_png, UiAssets::knob_saucer_pngSize };
-            case PedalLayout::KnobStyle::stud:      return { UiAssets::knob_stud_png, UiAssets::knob_stud_pngSize };
-            case PedalLayout::KnobStyle::fin:       return { UiAssets::knob_fin_png, UiAssets::knob_fin_pngSize };
-            case PedalLayout::KnobStyle::ridge:     return { UiAssets::knob_ridge_png, UiAssets::knob_ridge_pngSize };
-            case PedalLayout::KnobStyle::brassFlange: return { UiAssets::knob_brass_flange_png, UiAssets::knob_brass_flange_pngSize };
-            case PedalLayout::KnobStyle::brassRibbed: return { UiAssets::knob_brass_ribbed_png, UiAssets::knob_brass_ribbed_pngSize };
-            case PedalLayout::KnobStyle::frost:      return { UiAssets::knob_frost_png, UiAssets::knob_frost_pngSize };
-            case PedalLayout::KnobStyle::domed:      return { UiAssets::knob_domed_png, UiAssets::knob_domed_pngSize };
-            case PedalLayout::KnobStyle::machined:   return { UiAssets::knob_machined_png, UiAssets::knob_machined_pngSize };
-            case PedalLayout::KnobStyle::gilded:     return { UiAssets::knob_gilded_png, UiAssets::knob_gilded_pngSize };
-            case PedalLayout::KnobStyle::lobed:      return { UiAssets::knob_lobed_png, UiAssets::knob_lobed_pngSize };
-            case PedalLayout::KnobStyle::oxblood:    return { UiAssets::knob_oxblood_png, UiAssets::knob_oxblood_pngSize };
-            case PedalLayout::KnobStyle::lilac:      return { UiAssets::knob_lilac_png, UiAssets::knob_lilac_pngSize };
-            case PedalLayout::KnobStyle::snow:       return { UiAssets::knob_snow_png, UiAssets::knob_snow_pngSize };
-            case PedalLayout::KnobStyle::smooth:     return { UiAssets::knob_smooth_png, UiAssets::knob_smooth_pngSize };
-            case PedalLayout::KnobStyle::drum:       return { UiAssets::knob_drum_png, UiAssets::knob_drum_pngSize };
-            case PedalLayout::KnobStyle::bar:        return { UiAssets::knob_bar_png, UiAssets::knob_bar_pngSize };
-            case PedalLayout::KnobStyle::trimmer:    return { UiAssets::knob_trimmer_png, UiAssets::knob_trimmer_pngSize };
-            case PedalLayout::KnobStyle::lemon:      return { UiAssets::knob_lemon_png, UiAssets::knob_lemon_pngSize };
-            case PedalLayout::KnobStyle::chalk:      return { UiAssets::knob_chalk_png, UiAssets::knob_chalk_pngSize };
-            case PedalLayout::KnobStyle::pebble:     return { UiAssets::knob_pebble_png, UiAssets::knob_pebble_pngSize };
-            case PedalLayout::KnobStyle::canary:     return { UiAssets::knob_canary_png, UiAssets::knob_canary_pngSize };
-            case PedalLayout::KnobStyle::onyx:       return { UiAssets::knob_onyx_png, UiAssets::knob_onyx_pngSize };
-            case PedalLayout::KnobStyle::nib:        return { UiAssets::knob_nib_png, UiAssets::knob_nib_pngSize };
-            case PedalLayout::KnobStyle::notched:    return { UiAssets::knob_notched_png, UiAssets::knob_notched_pngSize };
-            case PedalLayout::KnobStyle::engraved:   return { UiAssets::knob_engraved_png, UiAssets::knob_engraved_pngSize };
-            case PedalLayout::KnobStyle::cherry:     return { UiAssets::knob_cherry_png, UiAssets::knob_cherry_pngSize };
-            case PedalLayout::KnobStyle::ivory:      return { UiAssets::knob_ivory_png, UiAssets::knob_ivory_pngSize };
-            case PedalLayout::KnobStyle::wheel:      return { UiAssets::knob_wheel_png, UiAssets::knob_wheel_pngSize };
-            case PedalLayout::KnobStyle::ferrule:    return { UiAssets::knob_ferrule_png, UiAssets::knob_ferrule_pngSize };
-            case PedalLayout::KnobStyle::hoop:       return { UiAssets::knob_hoop_png, UiAssets::knob_hoop_pngSize };
-            case PedalLayout::KnobStyle::pin:        return { UiAssets::knob_pin_png, UiAssets::knob_pin_pngSize };
+            case PedalLayout::KnobStyle::gold:      return "knob_gold.png";
+            case PedalLayout::KnobStyle::silver:    return "knob_silver.png";
+            case PedalLayout::KnobStyle::skirt:     return "knob_skirt.png";
+            case PedalLayout::KnobStyle::dial:      return "knob_dial.png";
+            case PedalLayout::KnobStyle::pointer:   return "knob_pointer.png";
+            case PedalLayout::KnobStyle::chicken:   return "knob_chicken.png";
+            case PedalLayout::KnobStyle::cream:     return "knob_cream.png";
+            case PedalLayout::KnobStyle::round:     return "knob_round.png";
+            case PedalLayout::KnobStyle::metal:     return "knob_metal.png";
+            case PedalLayout::KnobStyle::midget:    return "knob_midget.png";
+            case PedalLayout::KnobStyle::knurled:   return "knob_knurled.png";
+            case PedalLayout::KnobStyle::grip:      return "knob_grip.png";
+            case PedalLayout::KnobStyle::flange:    return "knob_flange.png";
+            case PedalLayout::KnobStyle::fluted:    return "knob_fluted.png";
+            case PedalLayout::KnobStyle::ribbed:    return "knob_ribbed.png";
+            case PedalLayout::KnobStyle::peg:       return "knob_peg.png";
+            case PedalLayout::KnobStyle::hat:       return "knob_hat.png";
+            case PedalLayout::KnobStyle::beak:      return "knob_beak.png";
+            case PedalLayout::KnobStyle::tyre:      return "knob_tyre.png";
+            case PedalLayout::KnobStyle::turned:    return "knob_turned.png";
+            case PedalLayout::KnobStyle::selector:  return "knob_selector.png";
+            case PedalLayout::KnobStyle::rimmed:    return "knob_rimmed.png";
+            case PedalLayout::KnobStyle::magenta:   return "knob_magenta.png";
+            case PedalLayout::KnobStyle::teal:      return "knob_teal.png";
+            case PedalLayout::KnobStyle::pearl:     return "knob_pearl.png";
+            case PedalLayout::KnobStyle::smallMagenta: return "knob_small_magenta.png";
+            case PedalLayout::KnobStyle::smallTeal: return "knob_small_teal.png";
+            case PedalLayout::KnobStyle::smallPearl: return "knob_small_pearl.png";
+            case PedalLayout::KnobStyle::saucer:    return "knob_saucer.png";
+            case PedalLayout::KnobStyle::stud:      return "knob_stud.png";
+            case PedalLayout::KnobStyle::fin:       return "knob_fin.png";
+            case PedalLayout::KnobStyle::ridge:     return "knob_ridge.png";
+            case PedalLayout::KnobStyle::brassFlange: return "knob_brass_flange.png";
+            case PedalLayout::KnobStyle::brassRibbed: return "knob_brass_ribbed.png";
+            case PedalLayout::KnobStyle::frost:      return "knob_frost.png";
+            case PedalLayout::KnobStyle::domed:      return "knob_domed.png";
+            case PedalLayout::KnobStyle::machined:   return "knob_machined.png";
+            case PedalLayout::KnobStyle::gilded:     return "knob_gilded.png";
+            case PedalLayout::KnobStyle::lobed:      return "knob_lobed.png";
+            case PedalLayout::KnobStyle::oxblood:    return "knob_oxblood.png";
+            case PedalLayout::KnobStyle::lilac:      return "knob_lilac.png";
+            case PedalLayout::KnobStyle::snow:       return "knob_snow.png";
+            case PedalLayout::KnobStyle::smooth:     return "knob_smooth.png";
+            case PedalLayout::KnobStyle::drum:       return "knob_drum.png";
+            case PedalLayout::KnobStyle::bar:        return "knob_bar.png";
+            case PedalLayout::KnobStyle::trimmer:    return "knob_trimmer.png";
+            case PedalLayout::KnobStyle::lemon:      return "knob_lemon.png";
+            case PedalLayout::KnobStyle::chalk:      return "knob_chalk.png";
+            case PedalLayout::KnobStyle::pebble:     return "knob_pebble.png";
+            case PedalLayout::KnobStyle::canary:     return "knob_canary.png";
+            case PedalLayout::KnobStyle::onyx:       return "knob_onyx.png";
+            case PedalLayout::KnobStyle::nib:        return "knob_nib.png";
+            case PedalLayout::KnobStyle::notched:    return "knob_notched.png";
+            case PedalLayout::KnobStyle::engraved:   return "knob_engraved.png";
+            case PedalLayout::KnobStyle::cherry:     return "knob_cherry.png";
+            case PedalLayout::KnobStyle::ivory:      return "knob_ivory.png";
+            case PedalLayout::KnobStyle::wheel:      return "knob_wheel.png";
+            case PedalLayout::KnobStyle::ferrule:    return "knob_ferrule.png";
+            case PedalLayout::KnobStyle::hoop:       return "knob_hoop.png";
+            case PedalLayout::KnobStyle::pin:        return "knob_pin.png";
             case PedalLayout::KnobStyle::pedal:     break;
         }
 
-        return { UiAssets::knob_png, UiAssets::knob_pngSize };
+        return "knob.png";
     }();
 
-    return knobs.emplace (style, load (data, size)).first->second;
+    return knobs.emplace (style, Artwork (UiAssets::getNamedResource, file)).first->second;
 }
 
 //==============================================================================
-Knob::Knob (const MipImage& artwork, std::pair<float, float> ends)
+Knob::Knob (const Artwork& artwork, std::pair<float, float> ends)
     : WithMenu (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox), art (artwork), turn (ends)
 {
     setMouseDragSensitivity (220);
@@ -203,11 +149,12 @@ juce::Point<int> Knob::frameSize() const
 
 void Knob::paint (juce::Graphics& g)
 {
-    const auto size  = frameSize() * 2;
+    constexpr auto columns = SharedArtwork::knobColumns, rows = (SharedArtwork::knobFrames + columns - 1) / columns;
     const auto along = (float) valueToProportionOfLength (getValue());
     const auto frame = juce::roundToInt (juce::jmap (along, turn.first, turn.second) * (float) (SharedArtwork::knobFrames - 1));
 
-    art.draw (g, { (frame % SharedArtwork::knobColumns) * size.x, (frame / SharedArtwork::knobColumns) * size.y, size.x, size.y }, getLocalBounds());
+    fromParent (g, *this);
+    art.drawFrame (g, getBounds().toFloat(), columns, rows, frame);
 }
 
 bool Knob::hitTest (int x, int y)
@@ -231,7 +178,8 @@ juce::Point<int> Footswitch::frameSize() const
 void Footswitch::paintButton (juce::Graphics& g, bool, bool down)
 {
     const auto& image = down ? art.switchDown : art.switchUp;
-    image.draw (g, { image.getWidth(), image.getHeight() }, getLocalBounds());
+    fromParent (g, *this);
+    image.drawFrame (g, getBounds().toFloat());
 }
 
 bool Footswitch::hitTest (int x, int y)
@@ -255,7 +203,8 @@ juce::Point<int> Toggle::frameSize() const
 void Toggle::paintButton (juce::Graphics& g, bool, bool)
 {
     const auto& image = getToggleState() ? art.toggleUp : art.toggleDown;
-    image.draw (g, { image.getWidth(), image.getHeight() }, getLocalBounds());
+    fromParent (g, *this);
+    image.drawFrame (g, getBounds().toFloat());
 }
 
 bool Toggle::hitTest (int x, int y)
@@ -264,10 +213,10 @@ bool Toggle::hitTest (int x, int y)
 }
 
 //==============================================================================
-PaintedSwitch::PaintedSwitch (const MipImage& artwork, juce::Rectangle<int> from, juce::Rectangle<float> to, juce::Rectangle<float> clickable, PedalLayout::Painted::Kind what)
-    : WithMenu (juce::String()), pictures (artwork), source (from), place (to), reach (clickable), kind (what)
+PaintedSwitch::PaintedSwitch (const Artwork& artwork, const PaintedPlace& where, juce::Rectangle<float> clickable, PedalLayout::Painted::Kind what)
+    : WithMenu (juce::String()), pictures (artwork), place (where), reach (clickable), kind (what)
 {
-    setBounds (place.getSmallestIntegerContainer());
+    setBounds (place.bounds());
     setClickingTogglesState (true);
     setTriggeredOnMouseDown (true);
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -276,7 +225,7 @@ PaintedSwitch::PaintedSwitch (const MipImage& artwork, juce::Rectangle<int> from
 void PaintedSwitch::paintButton (juce::Graphics& g, bool, bool down)
 {
     if (kind == PedalLayout::Painted::Kind::foot || kind == PedalLayout::Painted::Kind::next ? down : getToggleState())
-        pictures.draw (g, source, inside (*this, place));
+        place.draw (g, *this, pictures);
 }
 
 bool PaintedSwitch::hitTest (int x, int y)
@@ -289,22 +238,21 @@ bool PaintedSwitch::hitTest (int x, int y)
 
 //==============================================================================
 Selector::Selector (const SharedArtwork& art)
-    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), positions { &art.toggleUp, &art.toggleMiddle, &art.toggleDown },
-      source (art.toggleUp.getWidth(), art.toggleUp.getHeight()), sideways (false)
+    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), positions { &art.toggleUp, &art.toggleMiddle, &art.toggleDown }, sideways (false)
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
-Selector::Selector (const MipImage& pictures, juce::Rectangle<int> from, juce::Rectangle<float> to, bool turns)
-    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), positions { nullptr, &pictures, &pictures }, source (from), place (to), sideways (turns)
+Selector::Selector (const Artwork& pictures, const PaintedPlace& where, bool turns)
+    : juce::Slider (juce::Slider::LinearVertical, juce::Slider::NoTextBox), positions { nullptr, &pictures, &pictures }, place (where), sideways (turns)
 {
-    setBounds (place.getSmallestIntegerContainer());
+    setBounds (place->bounds());
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
 juce::Point<int> Selector::frameSize() const
 {
-    return { source.getWidth() / 2, source.getHeight() / 2 };
+    return halfSize (*positions.back());
 }
 
 void Selector::paint (juce::Graphics& g)
@@ -312,15 +260,19 @@ void Selector::paint (juce::Graphics& g)
     const auto position = juce::jlimit (0, 2, juce::roundToInt (getValue()));
     const auto* image = positions[(size_t) position];
 
-    if (place.isEmpty())
-        image->draw (g, source, getLocalBounds());
-    else if (image != nullptr)
-        image->draw (g, source.translated ((position - 1) * (source.getWidth() + 8), 0), inside (*this, place));
+    if (place && image != nullptr)
+        place->draw (g, *this, *image, position - 1);
+
+    if (! place)
+    {
+        fromParent (g, *this);
+        image->drawFrame (g, getBounds().toFloat());
+    }
 }
 
 bool Selector::hitTest (int x, int y)
 {
-    return ! place.isEmpty() || insideCircle (*this, x, y, 0.48f);
+    return place || insideCircle (*this, x, y, 0.48f);
 }
 
 /** The lever goes where the mouse points: to the upper, middle or lower third of the switch, or a knob to the left, middle or right one. */
@@ -331,7 +283,7 @@ void Selector::mouseDown (const juce::MouseEvent& e)
 
     const auto at = sideways ? e.position.x / (float) getWidth() : e.position.y / (float) getHeight();
     // The lever of a pedal covers the middle half of its picture.
-    const auto along = place.isEmpty() ? (at - 0.25f) / 0.5f : at;
+    const auto along = place ? at : (at - 0.25f) / 0.5f;
     const auto choice = juce::jlimit (0, 2, (int) std::floor (along * 3.0f));
 
     if (choice != juce::roundToInt (getValue()))
@@ -356,7 +308,7 @@ void Selector::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheel
 }
 
 //==============================================================================
-const MipImage& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle style, bool lit)
+const Artwork& Fader::cap (const SharedArtwork& art, PedalLayout::FaderStyle style, bool lit)
 {
     switch (style)
     {
@@ -401,7 +353,8 @@ void Fader::setLit (bool wanted)
 
 void Fader::paint (juce::Graphics& g)
 {
-    (lit ? light : dark).draw (g, { dark.getWidth(), dark.getHeight() }, capBounds());
+    fromParent (g, *this);
+    (lit ? light : dark).drawFrame (g, (capBounds() + getPosition()).toFloat());
 }
 
 bool Fader::hitTest (int x, int y)
@@ -423,59 +376,71 @@ ToeSwitch::ToeSwitch() : WithMenu (juce::String())
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
-TreadleArt::TreadleArt (const juce::Image& enclosure, const PedalLayout::Treadle& t)
-    : pedal (juce::SoftwareImageType().convert (enclosure.convertedToFormat (juce::Image::ARGB)).createCopy()),
-      positions (juce::Image::ARGB, t.colours.getWidth(), t.colours.getHeight(), false, juce::SoftwareImageType()),
-      area ((t.area * 2.0f).toNearestInt()), count (t.colours.getWidth() / area.getWidth())
+TreadleArt::TreadleArt (const Artwork& pedalOnly, const PedalLayout::Treadle& t)
+    : enclosure (pedalOnly), colours (t.colours), opacity (t.opacity), area ((t.area * 2.0f).toNearestInt()), count (opacity.getWidth() / area.getWidth())
 {
-    jassert (count * area.getWidth() == t.colours.getWidth() && area.getHeight() == t.colours.getHeight() && t.opacity.getBounds() == t.colours.getBounds());
-
-    // JUCE keeps colours multiplied by their opacity, which is what a picture on black is.
-    const juce::Image::BitmapData colours (t.colours, juce::Image::BitmapData::readOnly), opacity (t.opacity, juce::Image::BitmapData::readOnly);
-    juce::Image::BitmapData to (positions, juce::Image::BitmapData::writeOnly);
-
-    for (int y = 0; y < to.height; ++y)
-        for (int x = 0; x < to.width; ++x)
-        {
-            const auto colour = colours.getPixelColour (x, y);
-            const auto a = opacity.getPixelColour (x, y).getRed();
-            reinterpret_cast<juce::PixelARGB*> (to.getPixelPointer (x, y))->setARGB (a, juce::jmin (a, colour.getRed()), juce::jmin (a, colour.getGreen()), juce::jmin (a, colour.getBlue()));
-        }
+    jassert (count * area.getWidth() == opacity.getWidth() && area.getHeight() == opacity.getHeight() && colours.getSets().size() == enclosure.getSets().size());
 }
 
-std::optional<MipImage> TreadleArt::at (double position)
+bool TreadleArt::setPosition (double position)
 {
-    const auto wanted = juce::roundToInt (juce::jlimit (0.0, 1.0, position) * (count - 1));
+    const auto now = juce::roundToInt (juce::jlimit (0.0, 1.0, position) * (count - 1));
+    return std::exchange (wanted, now) != now || shown < 0;
+}
 
-    if (std::exchange (shown, wanted) == wanted)
-        return {};
+const juce::Image& TreadleArt::getPicture (size_t set)
+{
+    const auto place = Artwork::onGrid (area, enclosure.getSets()[set].factor);
 
+    if (std::exchange (loaded, set) != set)
     {
-        const juce::Image::BitmapData from (positions, wanted * area.getWidth(), 0, area.getWidth(), area.getHeight());
-        juce::Image::BitmapData to (pedal, area.getX(), area.getY(), area.getWidth(), area.getHeight(), juce::Image::BitmapData::writeOnly);
+        const auto& sheet = colours.load (set);
+        const auto& mask = opacity.load (set);
+        pedal = juce::SoftwareImageType().convert (enclosure.load (set).convertedToFormat (juce::Image::ARGB)).createCopy();
+        positions = juce::Image (juce::Image::ARGB, sheet.getWidth(), sheet.getHeight(), false, juce::SoftwareImageType());
+        shown = -1;
+        jassert (sheet.getBounds() == mask.getBounds() && sheet.getWidth() == count * place.getWidth() && sheet.getHeight() == place.getHeight());
 
-        for (int y = 0; y < area.getHeight(); ++y)
-            std::copy_n (from.getLinePointer (y), (size_t) (area.getWidth() * from.pixelStride), to.getLinePointer (y));
+        // JUCE keeps colours multiplied by their opacity, which is what a picture on black is.
+        const juce::Image::BitmapData from (sheet, juce::Image::BitmapData::readOnly), clear (mask, juce::Image::BitmapData::readOnly);
+        juce::Image::BitmapData to (positions, juce::Image::BitmapData::writeOnly);
+
+        for (int y = 0; y < to.height; ++y)
+            for (int x = 0; x < to.width; ++x)
+            {
+                const auto colour = from.getPixelColour (x, y);
+                const auto a = clear.getPixelColour (x, y).getRed();
+                reinterpret_cast<juce::PixelARGB*> (to.getPixelPointer (x, y))->setARGB (a, juce::jmin (a, colour.getRed()), juce::jmin (a, colour.getGreen()), juce::jmin (a, colour.getBlue()));
+            }
     }
 
-    return MipImage (pedal);
+    if (std::exchange (shown, wanted) != wanted)
+    {
+        const juce::Image::BitmapData from (positions, wanted * place.getWidth(), 0, place.getWidth(), place.getHeight());
+        juce::Image::BitmapData to (pedal, place.getX(), place.getY(), place.getWidth(), place.getHeight(), juce::Image::BitmapData::writeOnly);
+
+        for (int y = 0; y < place.getHeight(); ++y)
+            std::copy_n (from.getLinePointer (y), (size_t) (place.getWidth() * from.pixelStride), to.getLinePointer (y));
+    }
+
+    return pedal;
 }
 
 //==============================================================================
-Led::Led (const SharedArtwork& artwork) : off (&artwork.ledOff), on (artwork.ledOn), source (artwork.ledOff.getWidth(), artwork.ledOff.getHeight())
+Led::Led (const SharedArtwork& artwork) : off (&artwork.ledOff), on (artwork.ledOn)
 {
     setInterceptsMouseClicks (false, false);
 }
 
-Led::Led (const MipImage& pictures, juce::Rectangle<int> from, juce::Rectangle<float> to) : off (nullptr), on (pictures), source (from), place (to)
+Led::Led (const Artwork& pictures, const PaintedPlace& where) : off (nullptr), on (pictures), place (where)
 {
-    setBounds (place.getSmallestIntegerContainer());
+    setBounds (place->bounds());
     setInterceptsMouseClicks (false, false);
 }
 
 juce::Point<int> Led::frameSize() const
 {
-    return { source.getWidth() / 2, source.getHeight() / 2 };
+    return halfSize (on);
 }
 
 void Led::setBrightness (float newBrightness)
@@ -493,15 +458,21 @@ void Led::setBrightness (float newBrightness)
 
 void Led::paint (juce::Graphics& g)
 {
-    const auto area = place.isEmpty() ? getLocalBounds().toFloat() : inside (*this, place);
+    if (place)
+    {
+        g.setOpacity (brightness);
+        if (brightness > 0.0f)
+            place->draw (g, *this, on);
+        return;
+    }
 
-    if (off != nullptr)
-        off->draw (g, source, area);
+    fromParent (g, *this);
+    off->drawFrame (g, getBounds().toFloat());
 
     if (brightness > 0.0f)
     {
         g.setOpacity (brightness);
-        on.draw (g, source, area);
+        on.drawFrame (g, getBounds().toFloat());
     }
 }
 

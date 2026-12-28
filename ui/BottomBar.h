@@ -6,13 +6,14 @@
 
 namespace barulheira
 {
-/** Below the row of gear: tuner, mono/stereo, the two sounds to compare, undo/redo and the tempo. In the app also the settings. */
+/** Below the row of gear: tuner, mono/stereo, the two sounds to compare, undo/redo and the tempo. The size of the window, and in the app
+    also the settings. */
 class BottomBar final : public juce::Component
 {
 public:
     explicit BottomBar (Plugin&);
 
-    std::function<void()> onTuner, onSettings;
+    std::function<void()> onTuner, onSize, onSettings;
 
     /** What keeps the sound card from working, or nothing. The cog is red then. */
     void setProblem (const juce::String&);
@@ -29,6 +30,7 @@ public:
     IconButton undo   { Icon::undo,   "Undo", {} };
     IconButton redo   { Icon::redo,   "Redo", {} };
     TempoBar tempo;
+    IconButton size { Icon::resize, "Window size", "Size of the window" };
     IconButton settings { Icon::cog, "Settings", {} };
 
 private:

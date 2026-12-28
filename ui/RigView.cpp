@@ -246,13 +246,8 @@ struct RigView::Slot
 //==============================================================================
 RigView::RigView (Plugin& p) : plugin (p)
 {
-    const auto load = [this] (const char* data, int size) { cabs.emplace_back (juce::ImageFileFormat::loadFrom (data, (size_t) size)); };
-    load (UiAssets::cab_4x12_png, UiAssets::cab_4x12_pngSize);
-    load (UiAssets::cab_4x10_png, UiAssets::cab_4x10_pngSize);
-    load (UiAssets::cab_2x12_png, UiAssets::cab_2x12_pngSize);
-    load (UiAssets::cab_1x12_png, UiAssets::cab_1x12_pngSize);
-    load (UiAssets::cab_1x15_png, UiAssets::cab_1x15_pngSize);
-    load (UiAssets::cab_1x10_png, UiAssets::cab_1x10_pngSize);
+    for (const auto* file : { "cab_4x12.png", "cab_4x10.png", "cab_2x12.png", "cab_1x12.png", "cab_1x15.png", "cab_1x10.png" })
+        cabs.emplace_back (UiAssets::getNamedResource, file);
 
     stage.setComponentID ("stage");
     stage.setInterceptsMouseClicks (false, true);
@@ -454,7 +449,7 @@ void RigView::placeAmps()
 
     for (const auto& [amp, x] : { std::pair { slots[(size_t) shown]->amp.get(), offset }, std::pair { leaving.get(), offset + leavingBy } })
         if (amp != nullptr)
-            amp->setTopLeftPosition ((place + juce::Point<float> (x, 0.0f) - amp->body().getCentre()).roundToInt());
+            placeOnPixel (*amp, place + juce::Point<float> (x, 0.0f) - amp->body().getCentre());
 }
 
 void RigView::refresh()
@@ -720,8 +715,11 @@ void RigView::paintCab (juce::Graphics& g, int slot) const
     const auto& image = cabs[(size_t) cab->picture];
     const auto scale = area.getWidth() / picture.box.getWidth();
     const auto at = [&] (juce::Point<float> p) { return area.getPosition() + (p - picture.box.getPosition()) * scale; };
-    const auto frame = (juce::Rectangle<float> ((float) image.getWidth(), (float) image.getHeight()) * (0.5f * scale)).withPosition (at ({ 0.0f, 0.0f })).toNearestInt();
-    image.draw (g, { image.getWidth(), image.getHeight() }, frame);
+    {
+        const juce::Graphics::ScopedSaveState state (g);
+        g.addTransform (juce::AffineTransform::translation (toWholePixel (*this, at ({}))));
+        image.drawPart (g, { image.getWidth(), image.getHeight() }, 0, 0.5f * scale);
+    }
 
     if (cab->model == nullptr)
         return;

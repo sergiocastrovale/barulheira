@@ -25,10 +25,10 @@ PedalLayout Couteiro::createLayout()
 {
     namespace at = couteiro_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (CouteiroAssets::enclosure_png, CouteiroAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (CouteiroAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "boost", at::boost } },
              .knobStyle = PedalLayout::KnobStyle::notched,
-             .pictures = juce::ImageCache::getFromMemory (CouteiroAssets::switches_png, CouteiroAssets::switches_pngSize),
+             .pictures = Artwork (CouteiroAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture } },
              .choices = { { "source", "Plugged into it" } } };
 }

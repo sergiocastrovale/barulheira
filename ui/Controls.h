@@ -9,24 +9,18 @@
 
 namespace barulheira
 {
-/** An image with pre-halved copies, so shrinking it stays smooth instead of shimmering. */
-class MipImage
+/** Where a picture of a switch or a light is in its row, and where it belongs on the enclosure. */
+struct PaintedPlace
 {
-public:
-    explicit MipImage (juce::Image fullSize);
+    juce::Rectangle<int> box;       // on the enclosure, in rendered pixels
+    int left;                       // in the row
+    float scale;                    // of the view, for each rendered pixel
 
-    int getWidth() const    { return levels.front().getWidth(); }
-    int getHeight() const   { return levels.front().getHeight(); }
-
-    /** Draws a region given in full-size pixels. */
-    void draw (juce::Graphics&, juce::Rectangle<int> source, juce::Rectangle<int> destination) const;
-    /** The same for a place between the pixels. The source has to start and end at multiples of four. */
-    void draw (juce::Graphics&, juce::Rectangle<int> source, juce::Rectangle<float> destination) const;
-
-private:
-    size_t levelFor (juce::Graphics&, int sourceWidth, float width) const;
-
-    std::vector<juce::Image> levels;
+    juce::Rectangle<float> inView() const       { return box.toFloat() * scale; }
+    /** For a component that draws it. With room for pixels that it only touches. */
+    juce::Rectangle<int> bounds() const         { return inView().getSmallestIntegerContainer().expanded (1); }
+    /** number: of the pictures of the same switch, which are beside each other. */
+    void draw (juce::Graphics&, const juce::Component&, const Artwork& pictures, int number = 0) const;
 };
 
 /** Artwork used by every pedal. Loaded once and shared by all open editors. */
@@ -36,27 +30,27 @@ struct SharedArtwork
 
     static constexpr int knobFrames = 101, knobColumns = 10;
 
-    MipImage switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, faderIvory, faderBlock, ledOff, ledOn;
+    Artwork switchUp, switchDown, toggleUp, toggleMiddle, toggleDown, fader, faderDark, faderLit, faderIvory, faderBlock, ledOff, ledOn;
 
     /** All positions of a knob. Loaded when the first pedal or amp needs it. */
-    const MipImage& knob (PedalLayout::KnobStyle);
+    const Artwork& knob (PedalLayout::KnobStyle);
 
 private:
-    std::map<PedalLayout::KnobStyle, MipImage> knobs;
+    std::map<PedalLayout::KnobStyle, Artwork> knobs;
 };
 
 class Knob final : public WithMenu<juce::Slider>
 {
 public:
     /** turn: see PedalLayout::Knob. */
-    explicit Knob (const MipImage& allPositions, std::pair<float, float> turn = { 0.0f, 1.0f });
+    explicit Knob (const Artwork& allPositions, std::pair<float, float> turn = { 0.0f, 1.0f });
 
     juce::Point<int> frameSize() const;     // unscaled UI pixels
     void paint (juce::Graphics&) override;
     bool hitTest (int x, int y) override;
 
 private:
-    const MipImage& art;
+    const Artwork& art;
     const std::pair<float, float> turn;
 };
 
@@ -91,17 +85,17 @@ private:
 class PaintedSwitch final : public WithMenu<juce::Button>
 {
 public:
-    /** source: in the pictures. place: in the amp. reach: the part of it that can be clicked. */
-    PaintedSwitch (const MipImage&, juce::Rectangle<int> source, juce::Rectangle<float> place, juce::Rectangle<float> reach, PedalLayout::Painted::Kind);
+    /** reach: the part of it that can be clicked. */
+    PaintedSwitch (const Artwork&, const PaintedPlace&, juce::Rectangle<float> reach, PedalLayout::Painted::Kind);
 
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
     /** Of two jacks only the free one can be clicked. */
     bool hitTest (int x, int y) override;
 
 private:
-    const MipImage& pictures;
-    const juce::Rectangle<int> source;
-    const juce::Rectangle<float> place, reach;
+    const Artwork& pictures;
+    const PaintedPlace place;
+    const juce::Rectangle<float> reach;
     const PedalLayout::Painted::Kind kind;
 };
 
@@ -111,7 +105,7 @@ class Selector final : public juce::Slider
 public:
     explicit Selector (const SharedArtwork&);
     /** Of a real amp. The enclosure shows the first position, and the pictures of the others are beside each other. */
-    Selector (const MipImage& pictures, juce::Rectangle<int> source, juce::Rectangle<float> place, bool sideways);
+    Selector (const Artwork& pictures, const PaintedPlace&, bool sideways);
 
     juce::Point<int> frameSize() const;
     void paint (juce::Graphics&) override;
@@ -122,9 +116,8 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
 
 private:
-    std::array<const MipImage*, 3> positions;       // none where the enclosure shows it
-    const juce::Rectangle<int> source;
-    const juce::Rectangle<float> place;             // empty: wherever this is
+    std::array<const Artwork*, 3> positions;       // none where the enclosure shows it
+    const std::optional<PaintedPlace> place;        // none: wherever this is
     const bool sideways;
 };
 
@@ -144,9 +137,9 @@ public:
     bool hitTest (int x, int y) override;
 
 private:
-    static const MipImage& cap (const SharedArtwork&, PedalLayout::FaderStyle, bool lit);
+    static const Artwork& cap (const SharedArtwork&, PedalLayout::FaderStyle, bool lit);
 
-    const MipImage &dark, &light;
+    const Artwork &dark, &light;
     const float travel;
     const bool level;
     bool lit = false;
@@ -172,34 +165,37 @@ public:
 class TreadleArt
 {
 public:
-    TreadleArt (const juce::Image& enclosure, const PedalLayout::Treadle&);
+    TreadleArt (const Artwork& enclosure, const PedalLayout::Treadle&);
 
-    /** position: 0 = heel down, 1 = toe down. Returns nothing if the picture already shows that. */
-    std::optional<MipImage> at (double position);
+    /** position: 0 = heel down, 1 = toe down. Returns whether the picture has to be drawn again. */
+    bool setPosition (double);
+    /** The enclosure of this set with the treadle. */
+    const juce::Image& getPicture (size_t set);
 
 private:
-    juce::Image pedal, positions;
+    const Artwork enclosure, colours, opacity;
     const juce::Rectangle<int> area;        // in rendered pixels
     const int count;
-    int shown = -1;
+    juce::Image pedal, positions;           // of one set
+    std::optional<size_t> loaded;
+    int wanted = 0, shown = -1;
 };
 
 class Led final : public juce::Component
 {
 public:
     explicit Led (const SharedArtwork&);
-    /** A light of a real amp, which the enclosure shows dark. source: in the pictures. place: in the amp. */
-    Led (const MipImage& pictures, juce::Rectangle<int> source, juce::Rectangle<float> place);
+    /** A light of a real amp, which the enclosure shows dark. */
+    Led (const Artwork& pictures, const PaintedPlace&);
 
     juce::Point<int> frameSize() const;
     void setBrightness (float);
     void paint (juce::Graphics&) override;
 
 private:
-    const MipImage* const off;
-    const MipImage& on;
-    const juce::Rectangle<int> source;
-    const juce::Rectangle<float> place;         // empty: wherever this is
+    const Artwork* const off;
+    const Artwork& on;
+    const std::optional<PaintedPlace> place;    // none: wherever this is
     float brightness = 0.0f;
 };
 

@@ -28,7 +28,7 @@ AmpType Laranja120::type()
                  using Style = PedalLayout::KnobStyle;
                  using Circuit = dsp::Laranja120Circuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (Laranja120Assets::enclosure_png, Laranja120Assets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (Laranja120Assets::getNamedResource, "enclosure.png"),
                                       { { .control = "fac",    .centre = at::fac,    .turn = at::facTurn },
                                         { .control = "bass",   .centre = at::bass,   .style = Style::stud, .turn = at::bassTurn },
                                         { .control = "treble", .centre = at::treble, .style = Style::stud, .turn = at::trebleTurn },
@@ -40,7 +40,7 @@ AmpType Laranja120::type()
                                       at::body,
                                       {},
                                       Style::saucer,
-                                      juce::ImageCache::getFromMemory (Laranja120Assets::switches_png, Laranja120Assets::switches_pngSize),
+                                      Artwork (Laranja120Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::lowArea, at::lowPicture, Kind::button, { { "input", Circuit::Input::low } }, at::lowReach },
                                         { "input", at::highArea, at::highPicture, Kind::button, { { "input", Circuit::Input::high } }, at::highReach } } };

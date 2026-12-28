@@ -37,7 +37,7 @@ AmpType IdaMP1::type()
                  namespace at = ida_mp1_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (IdaMP1Assets::enclosure_png, IdaMP1Assets::enclosure_pngSize),
+                 return { Artwork (IdaMP1Assets::getNamedResource, "enclosure.png"),
                           { { "od1", at::od1 }, { "od2", at::od2 }, { "master", at::master }, { "bass", at::bass }, { "mid", at::mid }, { "treble", at::treble },
                             { "presence", at::presence }, { "output", at::output }, { "power_presence", at::power_presence } },
                           {},
@@ -46,7 +46,7 @@ AmpType IdaMP1::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::dial,
-                          juce::ImageCache::getFromMemory (IdaMP1Assets::switches_png, IdaMP1Assets::switches_pngSize),
+                          Artwork (IdaMP1Assets::getNamedResource, "switches.png"),
                           { { "voicing", at::voicing1Area, at::voicing1Picture, Kind::button, { { "voicing", 0 } } },
                             { "voicing", at::voicing2Area, at::voicing2Picture, Kind::button, { { "voicing", 1 } } },
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light } } };

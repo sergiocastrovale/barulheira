@@ -83,12 +83,12 @@ PedalLayout Beira::createLayout()
     using Kind = PedalLayout::Painted::Kind;
     using Style = PedalLayout::KnobStyle;
 
-    PedalLayout layout { .enclosure = juce::ImageCache::getFromMemory (BeiraAssets::enclosure_png, BeiraAssets::enclosure_pngSize),
+    PedalLayout layout { .enclosure = Artwork (BeiraAssets::getNamedResource, "enclosure.png"),
                          .knobs = { { "level", at::level, Style::chalk }, { "delay", at::delay }, { "feedback", at::feedback },
                                     { .control = "waveform", .centre = at::waveform, .turn = at::waveformTurn },
                                     { "intensity", at::intensity }, { "frequency", at::frequency }, { "balance", at::balance } },
                          .knobStyle = Style::lemon,
-                         .pictures = juce::ImageCache::getFromMemory (BeiraAssets::switches_png, BeiraAssets::switches_pngSize),
+                         .pictures = Artwork (BeiraAssets::getNamedResource, "switches.png"),
                          .painted = { { "feedback_inv", at::feedback_invArea, at::feedback_invPicture },
                                       { "low",  at::lowArea,  at::lowPicture,  Kind::next },
                                       { "high", at::highArea, at::highPicture, Kind::next },

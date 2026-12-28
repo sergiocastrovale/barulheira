@@ -42,7 +42,7 @@ AmpType BancoEstrelado::type()
                  namespace at = banco_estrelado_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (BancoEstreladoAssets::enclosure_png, BancoEstreladoAssets::enclosure_pngSize),
+                 return { Artwork (BancoEstreladoAssets::getNamedResource, "enclosure.png"),
                           { { "gain1", at::gain1 }, { "treble1", at::treble1 }, { "middle1", at::middle1 }, { "bass1", at::bass1 }, { "presence1", at::presence1 },
                             { "master1", at::master1 }, { "reverb1", at::reverb1 }, { "gain2", at::gain2 }, { "treble2", at::treble2 }, { "middle2", at::middle2 },
                             { "bass2", at::bass2 }, { "presence2", at::presence2 }, { "master2", at::master2 }, { "reverb2", at::reverb2 }, { "drive", at::drive } },
@@ -52,7 +52,7 @@ AmpType BancoEstrelado::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::round,
-                          juce::ImageCache::getFromMemory (BancoEstreladoAssets::switches_png, BancoEstreladoAssets::switches_pngSize),
+                          Artwork (BancoEstreladoAssets::getNamedResource, "switches.png"),
                           { { "second", at::secondArea, at::secondPicture }, { "drive_on", at::drive_onArea, at::drive_onPicture },
                             { "thick", at::thickArea, at::thickPicture }, { "half1", at::half1Area, at::half1Picture }, { "half2", at::half2Area, at::half2Picture },
                             { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },

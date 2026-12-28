@@ -79,12 +79,12 @@ PedalLayout Orbita::createLayout()
     using Style = PedalLayout::KnobStyle;
 
     // The lamp starts to glow where the needle reaches 0, and is bright 3 dB later. 0 is at 71 % of the way of the needle.
-    return { .enclosure = juce::ImageCache::getFromMemory (OrbitaAssets::enclosure_png, OrbitaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (OrbitaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "mic1", at::mic1 }, { "mic2", at::mic2 }, { "instrument", at::instrument }, { "mode", at::mode, Style::selector },
                         { "bass", at::bass }, { "treble", at::treble }, { "reverb", at::reverb }, { "rate", at::rate }, { "intensity", at::intensity }, { "echo", at::echo } },
              .box = { 104.0f, 141.5f, 1105.0f, 486.5f },
              .knobStyle = Style::turned,
-             .pictures = juce::ImageCache::getFromMemory (OrbitaAssets::switches_png, OrbitaAssets::switches_pngSize),
+             .pictures = Artwork (OrbitaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture },
                           { "on", at::powerArea, at::powerPicture, Kind::light },
                           { .control = "on", .area = at::peakArea, .picture = at::peakPicture, .kind = Kind::light, .brightness = [this] { return juce::jlimit (0.0f, 1.0f, 2.5f * (peak - 1.0f)); } },

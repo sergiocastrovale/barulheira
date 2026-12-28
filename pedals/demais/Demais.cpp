@@ -25,10 +25,10 @@ PedalLayout Demais::createLayout()
 {
     namespace at = demais_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (DemaisAssets::enclosure_png, DemaisAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (DemaisAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "output", at::output }, { "distortion", at::distortion } },
              .knobStyle = PedalLayout::KnobStyle::lobed,
-             .pictures = juce::ImageCache::getFromMemory (DemaisAssets::switches_png, DemaisAssets::switches_pngSize),
+             .pictures = Artwork (DemaisAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot } } };
 }
 }

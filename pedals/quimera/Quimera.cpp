@@ -27,11 +27,11 @@ PedalLayout Quimera::createLayout()
     namespace at = quimera_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (QuimeraAssets::enclosure_png, QuimeraAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (QuimeraAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "gain", at::gain }, { "treble", at::treble }, { "output", at::output } },
              .box = { 104.0f, 136.5f, 598.0f, 470.0f },
              .knobStyle = PedalLayout::KnobStyle::oxblood,
-             .pictures = juce::ImageCache::getFromMemory (QuimeraAssets::switches_png, QuimeraAssets::switches_pngSize),
+             .pictures = Artwork (QuimeraAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot }, { "on", at::lightArea, at::lightPicture, Kind::light } } };
 }
 }

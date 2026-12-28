@@ -37,7 +37,7 @@ AmpType Angulo530::type()
                  namespace at = angulo_530_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (Angulo530Assets::enclosure_png, Angulo530Assets::enclosure_pngSize),
+                 return { Artwork (Angulo530Assets::getNamedResource, "enclosure.png"),
                           { { "clean_gain", at::clean_gain }, { "clean_bass", at::clean_bass }, { "clean_middle", at::clean_middle }, { "clean_treble", at::clean_treble }, { "clean_volume", at::clean_volume },
                             { "lead_gain", at::lead_gain }, { "lead_bass", at::lead_bass }, { "lead_middle", at::lead_middle }, { "lead_treble", at::lead_treble }, { "post_treble", at::post_treble },
                             { "lead_volume", at::lead_volume }, { "output", at::output }, { "power_presence", at::power_presence } },
@@ -47,7 +47,7 @@ AmpType Angulo530::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::dial,
-                          juce::ImageCache::getFromMemory (Angulo530Assets::switches_png, Angulo530Assets::switches_pngSize),
+                          Artwork (Angulo530Assets::getNamedResource, "switches.png"),
                           { { "bright", at::brightArea, at::brightPicture },
                             { "sound", at::sound1Area, at::sound1Picture, Kind::button, { { "sound", 0 } } },
                             { "sound", at::sound2Area, at::sound2Picture, Kind::button, { { "sound", 1 } } },

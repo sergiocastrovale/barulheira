@@ -93,7 +93,7 @@ def knob_of(spec, k):
 
 
 def knob_frame(style, radius):
-    """Size of the picture of a knob, in rendered pixels. Can be halved twice."""
+    """Size of the picture of a knob, in rendered pixels. A multiple of 8."""
     return 8 * math.ceil(radius * (3.0 if style in TALL_KNOBS else 2.3) * PX_PER_CM * OVERSAMPLE / 8)
 
 
@@ -123,7 +123,7 @@ def plane_to_canvas(spec, plane, x, y, height):
 
 
 def pixels_of(spec, area, low, high, plane=None):
-    """A box in centimetres in rendered pixels, rounded with these functions. The result can be halved twice."""
+    """A box in centimetres in rendered pixels, rounded with these functions. The result are multiples of four."""
     height = 0 if "shape" in spec else RECESS
     (x, top), (right, bottom) = (plane_to_canvas(spec, plane, *corner, height) for corner in ((area[0], area[3]), (area[2], area[1])))
     return tuple(4 * f(v * OVERSAMPLE / 4) for f, v in ((low, x), (low, top), (high, right), (high, bottom)))
@@ -132,3 +132,35 @@ def pixels_of(spec, area, low, high, plane=None):
 def treadle_area(spec):
     """The part of the picture of a pedal that its treadle moves in, in rendered pixels."""
     return pixels_of(spec, spec["treadle"]["area"], math.floor, math.ceil)
+
+
+# ---------------------------------------------------------------- sizes on the screen
+# The window has four sizes. Each has its own set of pictures, so that the plugin copies them pixel for pixel: enclosure_75.png for
+# the one at 75 %. See sizes.py, and Artwork.h for the other side.
+
+SETS = (75, 100, 125, 150)       # percent. The same as in ui/Artwork.h
+PEDAL_VIEW = 28 / 36             # UI pixels to pixels of the window at 100 %. PedalView::pedalScale
+AMP_BOX = (928, 320)             # an amp fits into this. ampWidth and ampHeight in ui/RigView.cpp
+CAB_BOX = (336, 304)             # and a cabinet that stands alone into this. The room it has in RigView::pictureBounds() at 100 %
+
+
+def view_factor(spec, kind):
+    """Pixels of the window at 100 % for each rendered pixel."""
+    if kind == "pedals":
+        return PEDAL_VIEW / OVERSAMPLE
+    width, height = (v - 2 * AMP_MARGIN for v in amp_canvas(spec))
+    most = AMP_BOX if kind == "amps" else CAB_BOX
+    return min(most[0] / width, most[1] / height) / OVERSAMPLE
+
+
+def on_grid(box, factor):
+    """The whole pixels of a set that a box in rendered pixels touches."""
+    # A whisker less, so that rounding errors do not add a pixel. Artwork.cpp does the same.
+    low, high = (lambda v: math.floor(v * factor + 1e-3)), (lambda v: math.ceil(v * factor - 1e-3))
+    return low(box[0]), low(box[1]), high(box[2]), high(box[3])
+
+
+def in_row(left, factor):
+    """Where a picture of a switch starts in the row of a set. It gets a little more room than its share, because the pictures
+    are rounded up. Artwork.cpp does the same."""
+    return math.floor(left * (factor + 1 / 32) + 1e-3)

@@ -25,7 +25,7 @@ AmpType FendaPrincipe::type()
              {
                  namespace at = fenda_principe_layout;
 
-                 return { juce::ImageCache::getFromMemory (FendaPrincipeAssets::enclosure_png, FendaPrincipeAssets::enclosure_pngSize),
+                 return { Artwork (FendaPrincipeAssets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass },
                             { "reverb", at::reverb }, { "speed", at::speed }, { "intensity", at::intensity } },
                           {},
@@ -34,7 +34,7 @@ AmpType FendaPrincipe::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::skirt,
-                          juce::ImageCache::getFromMemory (FendaPrincipeAssets::switches_png, FendaPrincipeAssets::switches_pngSize),
+                          Artwork (FendaPrincipeAssets::getNamedResource, "switches.png"),
                           { { PedalLayout::powerControl, at::powerArea, at::powerPicture } } };
              },
              [] (ParameterState& state, const juce::String& slotAndID) -> std::unique_ptr<Amp> { return std::make_unique<FendaPrincipe> (state, slotAndID); },

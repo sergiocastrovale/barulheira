@@ -32,10 +32,10 @@ PedalLayout Birra::createLayout()
 {
     namespace at = birra_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (BirraAssets::enclosure_png, BirraAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (BirraAssets::getNamedResource, "enclosure.png"),
              .choices = { { "version", "Circuit" }, { "source", "Plugged into it" } },
              .treadle = PedalLayout::Treadle { "pedal", "on", at::treadleArea, at::toe,
-                                               juce::ImageCache::getFromMemory (BirraAssets::treadle_jpg, BirraAssets::treadle_jpgSize),
-                                               juce::ImageCache::getFromMemory (BirraAssets::treadle_alpha_png, BirraAssets::treadle_alpha_pngSize) } };
+                                               Artwork (BirraAssets::getNamedResource, "treadle.jpg"),
+                                               Artwork (BirraAssets::getNamedResource, "treadle_alpha.png") } };
 }
 }

@@ -50,12 +50,12 @@ PedalLayout Enxame::createLayout()
     using Style = PedalLayout::KnobStyle;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (EnxameAssets::enclosure_png, EnxameAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (EnxameAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "square", at::square }, { "sub", at::sub }, { "osc", at::osc }, { .control = "level", .centre = at::level, .style = Style::flange, .size = at::levelSize },
                         { "osc_interval", at::osc_interval, Style::frost }, { "sub_interval", at::sub_interval, Style::frost },
                         { "rate", at::rate }, { .control = "osc_root", .centre = at::osc_root, .turn = at::osc_rootTurn } },
              .knobStyle = Style::snow,
-             .pictures = juce::ImageCache::getFromMemory (EnxameAssets::switches_png, EnxameAssets::switches_pngSize),
+             .pictures = Artwork (EnxameAssets::getNamedResource, "switches.png"),
              .painted = { { "sub_root", at::sub_rootArea, at::sub_rootPicture },
                           { "vibrato",  at::vibratoArea,  at::vibratoPicture },
                           { "on", at::onArea, at::onPicture, Kind::foot },

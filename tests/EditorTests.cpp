@@ -92,11 +92,16 @@ void runTimers (int milliseconds)
         juce::Timer::callPendingTimersSynchronously();
 }
 
-/** A window of the usual shape. */
+/** One of the window sizes. */
 void setScale (barulheira::Plugin& plugin, float scale)
 {
-    plugin.setWindowSize ((juce::Point<float> ((float) Editor::baseWidth, (float) Editor::baseHeight) * scale).roundToInt());
+    const auto found = std::find (Editor::scales.begin(), Editor::scales.end(), scale);
+    jassert (found != Editor::scales.end());
+    plugin.setWindowSize ((barulheira::WindowSize) (found - Editor::scales.begin()));
 }
+
+/** A screen on which every size fits, whatever the computer of the test has. */
+constexpr juce::Point<int> largeScreen { 3440, 1440 };
 
 //==============================================================================
 void layout()
@@ -104,14 +109,14 @@ void layout()
     barulheira::Plugin plugin (noPresets());
     setPedals (plugin, barulheira::Board::everyPedal());
 
-    for (const auto scale : { 0.5f, 0.75f, 1.0f, 1.5f })
+    for (const auto scale : Editor::scales)
     {
         setScale (plugin, scale);
         Editor editor (plugin);
         const auto where = " at " + juce::String (juce::roundToInt (scale * 100.0f)) + "%";
         checkNear (editor.getWidth(), Editor::baseWidth * scale, 1.0, "window width" + where);
         checkNear (editor.getHeight(), Editor::baseHeight * scale, 1.0, "window height" + where);
-        check (plugin.getWindowSize() == juce::Point<int> (editor.getWidth(), editor.getHeight()), "opening the window keeps its size" + where);
+        checkNear (Editor::scaleOf (editor.getShownSize()), scale, 0.0, "with its pictures" + where);
 
         const auto pedals = pedalsOf (editor);
         check (pedals.size() == barulheira::pedalTypes().size(), "every pedal is shown" + where);
@@ -400,7 +405,7 @@ void chainSpacing()
         plugin.setBoard (board);
         plugin.dispatchPendingMessages();
 
-        for (const auto width : { Editor::baseWidth, 2200, Editor::largestWidth })
+        for (const auto width : { Editor::baseWidth, 2200, largeScreen.x })
         {
             Editor editor (plugin);
             editor.setSize (width, 900);
@@ -421,7 +426,7 @@ void chainSpacing()
             for (size_t i = 1; i < boxes.size(); ++i)
                 check (boxes[i].getX() - boxes[i - 1].getRight() > chain.getGap() - 0.01f && boxes[i].getX() - boxes[i - 1].getRight() < 45.0f, "space " + juce::String ((int) i) + where);
             check (chain.getGap() > 8.0f && chain.getGap() < 19.0f, "which is small: " + juce::String (chain.getGap()) + where);
-            if (width == Editor::largestWidth && juce::String (name) != "all")      // that many have to scroll
+            if (width == largeScreen.x && juce::String (name) != "all")      // that many have to scroll
                 check (chain.overflow() <= 0.0f, "a large window has room for them" + where);
         }
     }
@@ -587,13 +592,12 @@ void windowShapes()
     editor.setVisible (true);           // or nothing is found at a place
     auto height = 0.0f;
 
-    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 1920, 1080 }, { 2560, 1440 }, { Editor::largestWidth, 1348 }, { Editor::largestWidth, Editor::largestHeight }, { Editor::largestWidth, 700 }, { 590, 1440 }, { 590, 420 } })
+    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 885, 630 }, { 1475, 1050 }, { 1770, 1260 }, { 1920, 1080 }, { 2560, 1440 }, { largeScreen.x, 1348 }, { largeScreen.x, 700 }, { 885, 1440 }, { 590, 420 } })
     {
         editor.setSize (w, h);
         const auto where = " at " + juce::String (w) + " x " + juce::String (h);
         const auto onScreen = [&editor] (juce::Component& c) { return editor.getLocalArea (&c, c.getLocalBounds()); };
         const auto reaches = [] (int a, int b) { return std::abs (a - b) <= 2; };
-        check (plugin.getWindowSize() == juce::Point<int> (w, h), "the project knows its size" + where);
 
         for (auto* row : std::initializer_list<juce::Component*> { &editor.strip, &editor.sections, &editor.board, &editor.chain, &editor.bottom, &editor.name })
             check (reaches (onScreen (*row).getX(), 0) && reaches (onScreen (*row).getRight(), w), "a row has the whole width" + where);
@@ -678,10 +682,90 @@ void windowShapes()
 
     checkNear (height, 1.5 * 28.0 / 36.0 * 534.0, 1.0, "in a large window they are that large");
 
-    // Nobody gets a window beyond the limits.
-    plugin.setWindowSize ({ 9000, 20 });
-    Editor other (plugin);
-    check (other.getWidth() == Editor::largestWidth && other.getHeight() == Editor::baseHeight / 2, "limits of the size: " + other.getBounds().toString());
+    check (plugin.getWindowSize() == barulheira::WindowSize::medium, "a maximised window leaves the size of the project alone");
+}
+
+/** What is on the screen are the pictures that render/sizes.py made, pixel for pixel. */
+void pictures()
+{
+    const auto snapshot = [] (juce::Component& c, juce::Rectangle<int> area, float scale) { return c.createComponentSnapshot (area, true, scale, juce::SoftwareImageType()).convertedToFormat (juce::Image::ARGB); };
+    const auto gear = [] (const barulheira::PedalLayout& layout, const juce::String& name)
+    {
+        for (const auto* art : { &layout.enclosure, &layout.pictures })
+        {
+            if (! art->isValid())
+                continue;
+            const auto& sets = art->getSets();
+            check (sets.size() == 5, name + " has a picture for each size");
+            for (size_t i = 0; i + 1 < sets.size(); ++i)
+                checkNear (sets[i].factor / sets[1].factor, Editor::scales[i], 1.0e-6, name + ", scale of picture " + juce::String ((int) i));
+        }
+    };
+
+    barulheira::Plugin plugin (noPresets());
+    const auto same = [&] (const barulheira::PedalLayout& layout, const juce::String& prefix, const juce::String& power, float scale, const juce::String& name)
+    {
+        gear (layout, name);
+        checkNear (layout.enclosure.getSets()[1].factor, 0.5 * scale, 1.0e-6, name + " is made for the size it has");
+
+        // Only the enclosure, without anything on it
+        auto bare = layout;
+        bare.knobs.clear(), bare.footswitches.clear(), bare.toggles.clear(), bare.lights.clear(), bare.faders.clear(), bare.painted.clear(), bare.needles.clear(), bare.readouts.clear(), bare.treadle.reset();
+        PedalView view (plugin.params, prefix, bare, power, scale);
+
+        for (size_t i = 0; i < Editor::scales.size(); ++i)
+        {
+            // A part whose size is a whole number of pixels at every size, or the snapshot itself is stretched
+            const auto shot = snapshot (view, { view.getWidth() / 4 * 4, view.getHeight() / 4 * 4 }, Editor::scales[i]);
+            const auto file = juce::SoftwareImageType().convert (bare.enclosure.load (i));
+            const juce::Image::BitmapData a (shot, juce::Image::BitmapData::readOnly), b (file, juce::Image::BitmapData::readOnly);
+            auto worst = 0;
+            for (int y = 0; y < juce::jmin (a.height, b.height); ++y)
+                for (int x = 0; x < juce::jmin (a.width, b.width); ++x)
+                    for (int c = 0; c < 4; ++c)
+                        worst = juce::jmax (worst, std::abs ((int) a.getPixelPointer (x, y)[c] - (int) b.getPixelPointer (x, y)[c]));
+            check (worst <= 1 && std::abs (a.width - b.width) <= 6 && std::abs (a.height - b.height) <= 6, name + " is copied pixel for pixel at " + juce::String (Editor::scales[i]) + ": " + juce::String (worst));
+        }
+    };
+
+    // Switching something on changes nothing beside it.
+    {
+        const auto layout = barulheira::findAmpType ("marechal_800_2203")->createLayout();
+        const auto scale = juce::jmin (928.0f / layout.body().getWidth(), 320.0f / layout.body().getHeight());
+        const auto power = AmpRig::slotID (0) + "_on";
+        PedalView view (plugin.params, AmpRig::slotID (0) + "_marechal_800_2203", layout, power, scale);
+        const auto found = std::find_if (layout.painted.begin(), layout.painted.end(), [] (const auto& p) { return p.control == barulheira::PedalLayout::powerControl; });
+        check (found != layout.painted.end(), "it has a power switch");
+
+        for (size_t i = 0; i < Editor::scales.size(); ++i)
+        {
+            const juce::Rectangle<int> area (view.getWidth() / 4 * 4, view.getHeight() / 4 * 4);
+            std::array<juce::Image, 2> shots;
+            for (const auto on : { 0, 1 })
+            {
+                barulheira::turn (*plugin.params.getParameter (power), (float) on);
+                view.refresh();
+                shots[(size_t) on] = snapshot (view, area, Editor::scales[i]);
+            }
+            const auto box = barulheira::Artwork::onGrid ((found->area * 2.0f).toNearestInt(), layout.enclosure.getSets()[i].factor);
+            auto inside = 0, outside = 0;
+            for (int y = 0; y < shots[0].getHeight(); ++y)
+                for (int x = 0; x < shots[0].getWidth(); ++x)
+                    if (shots[0].getPixelAt (x, y) != shots[1].getPixelAt (x, y))
+                        ++(box.contains (x, y) ? inside : outside);
+            check (inside > box.getWidth() * box.getHeight() / 8, "the switch changes at " + juce::String (Editor::scales[i]) + ": " + juce::String (inside));
+            check (outside == 0, "and nothing around it at " + juce::String (Editor::scales[i]) + ": " + juce::String (outside));
+        }
+    }
+
+    for (const auto& type : barulheira::pedalTypes())
+        same (plugin.getBoard().find (type.id)->createLayout(), type.id, type.id + "_on", PedalView::pedalScale, type.id);
+
+    for (const auto& type : barulheira::ampTypes())
+    {
+        const auto layout = type.createLayout();
+        same (layout, AmpRig::slotID (0) + "_" + type.id, AmpRig::slotID (0) + "_on", juce::jmin (928.0f / layout.body().getWidth(), 320.0f / layout.body().getHeight()), type.id);
+    }
 }
 
 /** All pedals and all amps to choose from. The panel stays open for more than one. */
@@ -1338,7 +1422,7 @@ void equalizerSliders()
         auto most = 0;
         for (int y = 0; y < image.getHeight(); ++y)
             for (int x = 0; x < image.getWidth(); ++x)
-                most = juce::jmax (most, (int) image.getPixelAt (x, y).getBlue());
+                most = juce::jmax (most, (int) image.getPixelAt (x, y).getPixelARGB().getBlue());      // multiplied by its opacity
         return most;
     };
     faders.front()->setLit (false);
@@ -1688,6 +1772,73 @@ void collect (const juce::PopupMenu& menu, const juce::String& path, std::map<ju
 
 const auto choicesOf = [] (const juce::PopupMenu& menu) { std::map<juce::String, juce::PopupMenu::Item> found; collect (menu, {}, found); return found; };
 
+/** Small, medium, large and huge, and a list to choose from. */
+void windowSizes()
+{
+    using barulheira::WindowSize;
+    const auto is = [] (const juce::Component& c, int w, int h) { return c.getWidth() == w && c.getHeight() == h; };
+
+    for (const auto isApp : { false, true })
+    {
+        const auto where = juce::String (isApp ? " in the app" : " in a DAW");
+        if (isApp)
+            juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Standalone);
+        const TemporaryFolder place;
+        barulheira::Plugin plugin (place.folder);
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
+        plugin.setBoard ({ "aperto", "grito" });
+        plugin.dispatchPendingMessages();
+
+        Editor editor (plugin, largeScreen);
+        const auto& icon = editor.bottom.size;
+        check (is (editor, 1180, 840) && ! editor.isResizable(), "a new project has the medium size, and no corner to drag" + where);
+        check (icon.isVisible() && icon.onClick != nullptr && icon.getX() > editor.bottom.tempo.getRight() && (isApp ? icon.getRight() < editor.bottom.settings.getX() : icon.getRight() == editor.bottom.getWidth() - 20), "the icon is at the right" + where);
+
+        auto calls = 0;
+        editor.onWindowSize = [&calls] { ++calls; };
+        const auto tickOf = [&editor]
+        {
+            juce::StringArray ticked;
+            const auto menu = editor.createSizeMenu();
+            for (juce::PopupMenu::MenuItemIterator i (menu); i.next();)
+                if (i.getItem().isTicked)
+                    ticked.add (i.getItem().text.upToFirstOccurrenceOf (" ", false, false));
+            return ticked.joinIntoString (",");
+        };
+        check (tickOf() == "Medium", "it has a tick: " + tickOf());
+
+        for (const auto& [name, size, w, h] : { std::tuple { "Small  885 x 630", WindowSize::small, 885, 630 }, { "Medium  1180 x 840", WindowSize::medium, 1180, 840 }, { "Large  1475 x 1050", WindowSize::large, 1475, 1050 }, { "Huge  1770 x 1260", WindowSize::huge, 1770, 1260 } })
+        {
+            auto menu = choicesOf (editor.createSizeMenu());
+            check (menu.count (name) == 1 && menu[name].isEnabled, juce::String (name) + " is in the list" + where);
+            menu[name].action();
+            check (is (editor, w, h) && editor.getShownSize() == size && plugin.getWindowSize() == size, "and can be chosen: " + editor.getBounds().toString() + where);
+            check (juce::String (name).startsWith (tickOf()) && tickOf().isNotEmpty(), "and has the tick then: " + tickOf());
+
+            // Each pedal starts at a whole pixel, or its picture gets soft.
+            for (auto* pedal : pedalsOf (editor))
+            {
+                const auto corner = editor.getLocalPoint (pedal, juce::Point<float>());
+                checkNear (corner.getDistanceFrom (corner.roundToInt().toFloat()), 0.0, 0.01, pedal->getPedalID() + " lies on whole pixels" + where + ", " + name);
+            }
+        }
+        check (calls == 4, "the app hears about it before");
+
+        // A maximised window
+        editor.setSize (3440, 1360);
+        check (editor.getShownSize() == WindowSize::huge && editor.board.getWidth() > 2000, "a maximised one has the largest that fits, and room for more pedals");
+        editor.setSize (1920, 1017);
+        check (editor.getShownSize() == WindowSize::medium && tickOf() == "Medium", "also on a smaller screen");
+        check (plugin.getWindowSize() == WindowSize::huge, "the project keeps the chosen one");
+
+        // The same project on a laptop
+        Editor laptop (plugin, juce::Point<int> (1366, 700));
+        check (is (laptop, 885, 630) && plugin.getWindowSize() == WindowSize::huge, "a small screen gets a smaller window, but the project stays as it is" + where);
+        auto menu = choicesOf (laptop.createSizeMenu());
+        check (menu["Small  885 x 630"].isEnabled && ! menu["Medium  1180 x 840  (too large for this screen)"].isEnabled && menu.count ("Medium  1180 x 840  (too large for this screen)") == 1, "what does not fit cannot be chosen" + where);
+    }
+}
+
 /** Search, filter, sorting and the keys of the same panel. */
 void addPanelSearch (double)
 {
@@ -1874,7 +2025,7 @@ void windowParts()
         auto& cog = editor.bottom.settings;
 
         check (cog.isVisible() == isApp, "the cog is only in the app" + where);
-        check (editor.name.github.getRight() <= editor.getWidth() - 18 && editor.name.github.getX() > Editor::baseWidth / 2, "GitHub is at the right, beside the corner" + where);
+        check (editor.name.github.getRight() == editor.getWidth() - 20 && editor.name.github.getX() > Editor::baseWidth / 2, "GitHub is at the right" + where);
 
         // Presets
         const auto first = plugin.presets.getCurrentPath();
@@ -2711,7 +2862,7 @@ void sceneButtons()
     choicesOf (bar.createMenu (3))["Reset to the saved preset"].action();
     check (tone() < 60.0f && ! plugin.scenes.isUsed (3), "as the preset has it");
 
-    for (const auto scale : { 0.5f, 1.5f })
+    for (const auto scale : { 0.75f, 1.5f })
         editor.setSize (juce::roundToInt (Editor::baseWidth * scale), juce::roundToInt (Editor::baseHeight * scale));
 
     editor.setLive (true);
@@ -2723,6 +2874,8 @@ void editorChecks (double)
 {
     layout();
     sizes();
+    windowSizes();
+    pictures();
     controlsMoveParameters();
     treadles();
     changingTheBoard();
@@ -2852,10 +3005,10 @@ static bool saveAppScreenshots (const juce::File& folder)
         ok = savePng (editor, folder.getChildFile ("midi_prompt.png")) && ok;
     }
 
-    for (const auto scale : { 0.5f, 1.0f, 1.5f })
+    for (const auto scale : Editor::scales)
     {
         setScale (plugin, scale);
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         editor.setSection (barulheira::Section::studio);
         play (3.0);
         plugin.record();
@@ -2954,7 +3107,7 @@ int saveBoard (const juce::File& file, const juce::StringArray& pedals)
     barulheira::Plugin plugin (noPresets());
     setScale (plugin, 1.0f);
     setPedals (plugin, pedals);
-    Editor editor (plugin);
+    Editor editor (plugin, largeScreen);
     editor.refresh();
     return savePng (editor, file) ? 0 : 1;
 }
@@ -2978,7 +3131,7 @@ int savePictures (const juce::File& docs)
     };
 
     setPedals (plugin, barulheira::Board::everyPedal());
-    Editor editor (plugin);
+    Editor editor (plugin, largeScreen);
     editor.refresh();
     for (auto* pedal : pedalsOf (editor))
         saveBoth (*pedal, "pedals", pedal->getPedalID());
@@ -3013,11 +3166,11 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     plugin.prepareToPlay (48000.0, 512);
     const auto play = [&rig] { auto audio = sine (48000.0, 2, 0.4, 110.4, -14.0); rig.run (audio); };
 
-    for (const auto scale : { 0.5f, 1.0f, 1.5f })
+    for (const auto scale : Editor::scales)
     {
         setScale (plugin, scale);
         play();
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         ok = ok && savePng (editor, folder.getChildFile ("board_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"));
     }
 
@@ -3037,7 +3190,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         }
     }
     {
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         editor.setTunerOpen (true);
         play();
         editor.refresh();
@@ -3048,7 +3201,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     {
         // The browser: a folder, and a search
         plugin.presets.load (*plugin.presets.find ("Heavy/Djent Machine"));
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         editor.setBrowserOpen (true);
         ok = ok && savePng (editor, folder.getChildFile ("presets.png"));
         editor.browser.setSearch ("fenda");
@@ -3057,7 +3210,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     }
 
     {
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         const auto spot = editor.chain.iconBounds (0).getCentre();
         editor.chain.mouseMove (mouse (editor.chain, spot, spot));
         ok = ok && savePng (editor, folder.getChildFile ("row.png"));
@@ -3076,7 +3229,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
                 if (kind[0] != 0)
                     plugin.setAmp (1, types[(i + 1) % types.size()].id);
                 plugin.dispatchPendingMessages();
-                Editor editor (plugin);
+                Editor editor (plugin, largeScreen);
                 editor.setSection (barulheira::Section::amps);
                 if (kind[0] == 0)
                     ok = ok && savePng (editor, folder.getChildFile ("amp_" + types[i].id + ".png"));
@@ -3089,11 +3242,11 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         plugin.dispatchPendingMessages();
     }
 
-    for (const auto scale : { 0.5f, 1.0f, 1.5f })
+    for (const auto scale : Editor::scales)
     {
         const auto name = [scale] (const char* page) { return juce::String (page) + "_" + juce::String (juce::roundToInt (scale * 100.0f)) + ".png"; };
         setScale (plugin, scale);
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         editor.setSection (barulheira::Section::amps);
         ok = ok && savePng (editor, folder.getChildFile (name ("amps")));
         editor.setSection (barulheira::Section::cabs);
@@ -3139,13 +3292,13 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
     setScale (plugin, 1.0f);
 
     // Large windows
-    for (const auto& [name, size] : { std::pair { "wide", juce::Point<int> (Editor::largestWidth, 1348) }, { "tall", { 1180, 1300 } }, { "base", { Editor::baseWidth, Editor::baseHeight } }, { "hd", { 1920, 1040 } } })
+    for (const auto& [name, size] : { std::pair { "wide", juce::Point<int> (largeScreen.x, 1348) }, { "tall", { 1180, 1300 } }, { "base", { Editor::baseWidth, Editor::baseHeight } }, { "hd", { 1920, 1040 } } })
     {
-        plugin.setWindowSize (size);
         plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
         plugin.setAmp (1, "fenda_dupla");
         plugin.dispatchPendingMessages();
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
+        editor.setSize (size.x, size.y);
         const auto save = [&] (const char* page) { ok = savePng (editor, folder.getChildFile (juce::String (name) + "_" + page + ".png")) && ok; };
         save ("board");
         auto fewer = plugin.getBoard().getOrder();
@@ -3198,7 +3351,7 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         setPedals (plugin, board);
         if (! on)
             plugin.params.getParameter ("pelo_on")->setValueNotifyingHost (0.0f);
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         ok = ok && savePng (editor, folder.getChildFile (juce::String (name) + ".png"));
     }
 

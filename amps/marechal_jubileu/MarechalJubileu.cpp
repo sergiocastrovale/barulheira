@@ -31,7 +31,7 @@ AmpType MarechalJubileu::type()
                  namespace at = marechal_jubileu_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (MarechalJubileuAssets::enclosure_png, MarechalJubileuAssets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (MarechalJubileuAssets::getNamedResource, "enclosure.png"),
                                       { { "presence", at::presence }, { "bass", at::bass }, { "middle", at::middle }, { "treble", at::treble }, { "master", at::master }, { "lead_master", at::lead_master }, { "gain", at::gain } },
                                       {},
                                       {},
@@ -39,7 +39,7 @@ AmpType MarechalJubileu::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::silver,
-                                      juce::ImageCache::getFromMemory (MarechalJubileuAssets::switches_png, MarechalJubileuAssets::switches_pngSize),
+                                      Artwork (MarechalJubileuAssets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "low", at::lowArea, at::lowPicture }, { "lead", at::leadArea, at::leadPicture }, { "clip", at::clipArea, at::clipPicture } } };
                  layout.knobSize = at::knobSize;

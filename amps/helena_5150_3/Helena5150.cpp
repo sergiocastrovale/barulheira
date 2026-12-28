@@ -41,7 +41,7 @@ AmpType Helena5150::type()
                  namespace at = helena_5150_3_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (Helena5150Assets::enclosure_png, Helena5150Assets::enclosure_pngSize),
+                 return { Artwork (Helena5150Assets::getNamedResource, "enclosure.png"),
                           { { "gain1", at::gain1 }, { "low1", at::low1 }, { "middle1", at::middle1 }, { "high1", at::high1 }, { "volume1", at::volume1 },
                             { "presence1", at::presence1 }, { "gain2", at::gain2 }, { "low2", at::low2 }, { "middle2", at::middle2 }, { "high2", at::high2 },
                             { "volume2", at::volume2 }, { "presence2", at::presence2 }, { "gain3", at::gain3 }, { "low3", at::low3 }, { "middle3", at::middle3 },
@@ -52,7 +52,7 @@ AmpType Helena5150::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::cream,
-                          juce::ImageCache::getFromMemory (Helena5150Assets::switches_png, Helena5150Assets::switches_pngSize),
+                          Artwork (Helena5150Assets::getNamedResource, "switches.png"),
                           { { "channel", at::firstArea, at::firstPicture, Kind::button, { { "channel", 0 } } },
                             { "channel", at::secondArea, at::secondPicture, Kind::button, { { "channel", 1 } } },
                             { "channel", at::thirdArea, at::thirdPicture, Kind::button, { { "channel", 2 } } },

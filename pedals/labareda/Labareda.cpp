@@ -28,10 +28,10 @@ PedalLayout Labareda::createLayout()
     namespace at = labareda_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (LabaredaAssets::enclosure_png, LabaredaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (LabaredaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "tone", at::tone }, { "dist", at::dist }, { .control = "turbo", .centre = at::turbo, .turn = at::turboTurn } },
              .knobStyle = PedalLayout::KnobStyle::peg,
-             .pictures = juce::ImageCache::getFromMemory (LabaredaAssets::switches_png, LabaredaAssets::switches_pngSize),
+             .pictures = Artwork (LabaredaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light } },
              .knobSize = at::knobSize };

@@ -38,7 +38,7 @@ AmpType OrlandoJC120::type()
                  namespace at = orlando_jc_120_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (OrlandoJC120Assets::enclosure_png, OrlandoJC120Assets::enclosure_pngSize),
+                 return { Artwork (OrlandoJC120Assets::getNamedResource, "enclosure.png"),
                           { { "normal_volume", at::normal_volume }, { "normal_treble", at::normal_treble }, { "normal_middle", at::normal_middle },
                             { "normal_bass", at::normal_bass }, { "volume", at::volume }, { "treble", at::treble }, { "middle", at::middle },
                             { "bass", at::bass }, { "distortion", at::distortion }, { "reverb", at::reverb }, { "speed", at::speed }, { "depth", at::depth } },
@@ -48,7 +48,7 @@ AmpType OrlandoJC120::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::midget,
-                          juce::ImageCache::getFromMemory (OrlandoJC120Assets::switches_png, OrlandoJC120Assets::switches_pngSize),
+                          Artwork (OrlandoJC120Assets::getNamedResource, "switches.png"),
                           { { "effect_channel", at::normal_highArea, at::normal_highPicture, Kind::button, { { "effect_channel", 0 }, { "low", 0 } }, at::normal_highReach },
                             { "effect_channel", at::normal_lowArea, at::normal_lowPicture, Kind::button, { { "effect_channel", 0 }, { "low", 1 } }, at::normal_lowReach },
                             { "effect_channel", at::effect_highArea, at::effect_highPicture, Kind::button, { { "effect_channel", 1 }, { "low", 0 } }, at::effect_highReach },

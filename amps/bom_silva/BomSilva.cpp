@@ -35,7 +35,7 @@ AmpType BomSilva::type()
                  namespace at = bom_silva_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (BomSilvaAssets::enclosure_png, BomSilvaAssets::enclosure_pngSize),
+                 return { Artwork (BomSilvaAssets::getNamedResource, "enclosure.png"),
                           { { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass }, { "gain", at::gain },
                             { "lead_treble", at::lead_treble }, { "lead_middle", at::lead_middle }, { "lead_bass", at::lead_bass },
                             { "lead_volume", at::lead_volume }, { "master", at::master }, { "presence", at::presence } },
@@ -45,7 +45,7 @@ AmpType BomSilva::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::round,
-                          juce::ImageCache::getFromMemory (BomSilvaAssets::switches_png, BomSilvaAssets::switches_pngSize),
+                          Artwork (BomSilvaAssets::getNamedResource, "switches.png"),
                           { { "bright", at::brightArea, at::brightPicture }, { "lead", at::leadArea, at::leadPicture },
                             { "lead_bright", at::lead_brightArea, at::lead_brightPicture }, { "shift", at::shiftArea, at::shiftPicture },
                             { "lead", at::first_lightArea, at::first_lightPicture, Kind::light, { { "lead", 0 } } },

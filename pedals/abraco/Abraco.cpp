@@ -41,10 +41,10 @@ PedalLayout Abraco::createLayout()
     using Kind = PedalLayout::Painted::Kind;
     namespace at = abraco_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (AbracoAssets::enclosure_png, AbracoAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (AbracoAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "blend", at::blend }, { "volume", at::volume } },
              .knobStyle = PedalLayout::KnobStyle::frost,
-             .pictures = juce::ImageCache::getFromMemory (AbracoAssets::switches_png, AbracoAssets::switches_pngSize),
+             .pictures = Artwork (AbracoAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "on", at::lightArea, at::lightPicture, Kind::light },
                           { "sustain", at::sustainArea, at::sustainPicture } },

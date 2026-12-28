@@ -40,10 +40,10 @@ PedalLayout Saudade::createLayout()
     namespace at = saudade_layout;
     using Kind = PedalLayout::Painted::Kind;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (SaudadeAssets::enclosure_png, SaudadeAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (SaudadeAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "delay", at::delay }, { "blend", at::blend }, { "feedback", at::feedback } },
              .knobStyle = PedalLayout::KnobStyle::smooth,
-             .pictures = juce::ImageCache::getFromMemory (SaudadeAssets::switches_png, SaudadeAssets::switches_pngSize),
+             .pictures = Artwork (SaudadeAssets::getNamedResource, "switches.png"),
              .painted = { { "mod",  at::modArea,  at::modPicture },
                           { "sync", at::syncArea, at::syncPicture },
                           { "on", at::onArea, at::onPicture, Kind::foot },

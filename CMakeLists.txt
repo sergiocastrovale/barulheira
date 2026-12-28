@@ -19,7 +19,23 @@ FetchContent_Declare(JUCE
     GIT_SHALLOW    ON)
 FetchContent_MakeAvailable(JUCE)
 
-juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
+# barulheira_with_sizes(<list>)
+#
+# Adds the pictures for each size of the window, which render/sizes.py made, behind each picture in the list.
+function(barulheira_with_sizes list)
+    set(all)
+    foreach(file ${${list}})
+        list(APPEND all "${file}")
+        if(file MATCHES "^(.*)(\\.png|\\.jpg)$")
+            foreach(percent 75 100 125 150)
+                list(APPEND all "${CMAKE_MATCH_1}_${percent}${CMAKE_MATCH_2}")
+            endforeach()
+        endif()
+    endforeach()
+    set(${list} ${all} PARENT_SCOPE)
+endfunction()
+
+set(ui_assets
     ui/assets/knob.png
     ui/assets/knob_gold.png
     ui/assets/knob_silver.png
@@ -101,6 +117,8 @@ juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES
     ui/assets/cab_1x15.png
     ui/fonts/BarlowCondensed-SemiBold.ttf
     ui/fonts/Righteous-Regular.ttf)
+barulheira_with_sizes(ui_assets)
+juce_add_binary_data(UiAssets NAMESPACE UiAssets HEADER_NAME UiAssets.h SOURCES ${ui_assets})
 set_target_properties(UiAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # In the order of the list of presets.
@@ -163,6 +181,7 @@ set(sources
     studio/Studio.cpp
     studio/Takes.cpp
     ui/AddPanel.cpp
+    ui/Artwork.cpp
     ui/BoardView.cpp
     ui/BottomBar.cpp
     ui/ChainBar.cpp
@@ -237,6 +256,7 @@ barulheira_add_fast(${circuits})
 # Adds its code and artwork. A pedal also needs a line in core/PedalRegistry.cpp, an amp one in core/AmpRegistry.cpp.
 function(barulheira_add_pedal name)
     cmake_parse_arguments(ARG "" "" "SOURCES;ASSETS" ${ARGN})
+    barulheira_with_sizes(ARG_ASSETS)
 
     juce_add_binary_data(${name}Assets NAMESPACE ${name}Assets HEADER_NAME ${name}Assets.h SOURCES ${ARG_ASSETS})
     set_target_properties(${name}Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)

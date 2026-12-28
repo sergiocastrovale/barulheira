@@ -27,10 +27,10 @@ PedalLayout Valvula::createLayout()
 {
     namespace at = valvula_layout;
 
-    return { .enclosure = juce::ImageCache::getFromMemory (ValvulaAssets::enclosure_png, ValvulaAssets::enclosure_pngSize),
+    return { .enclosure = Artwork (ValvulaAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "level", at::level }, { "high", at::high }, { "low", at::low }, { "drive", at::drive } },
              .knobStyle = PedalLayout::KnobStyle::canary,
-             .pictures = juce::ImageCache::getFromMemory (ValvulaAssets::switches_png, ValvulaAssets::switches_pngSize),
+             .pictures = Artwork (ValvulaAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, PedalLayout::Painted::Kind::foot },
                           { "on", at::lightArea, at::lightPicture, PedalLayout::Painted::Kind::light } } };
 }

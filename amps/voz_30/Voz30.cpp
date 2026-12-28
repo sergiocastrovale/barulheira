@@ -26,7 +26,7 @@ AmpType Voz30::type()
                  namespace at = voz_30_layout;
                  using Kind = PedalLayout::Painted::Kind;
 
-                 return { juce::ImageCache::getFromMemory (Voz30Assets::enclosure_png, Voz30Assets::enclosure_pngSize),
+                 return { Artwork (Voz30Assets::getNamedResource, "enclosure.png"),
                           { { "normal", at::normal }, { "volume", at::volume }, { "treble", at::treble }, { "bass", at::bass }, { "cut", at::cut } },
                           {},
                           {},
@@ -34,7 +34,7 @@ AmpType Voz30::type()
                           at::body,
                           {},
                           PedalLayout::KnobStyle::pointer,
-                          juce::ImageCache::getFromMemory (Voz30Assets::switches_png, Voz30Assets::switches_pngSize),
+                          Artwork (Voz30Assets::getNamedResource, "switches.png"),
                           { { "channel", at::channelArea, at::channelPicture }, { PedalLayout::powerControl, at::powerArea, at::powerPicture },
                             { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                             { PedalLayout::powerControl, at::standbyArea, at::standbyPicture, Kind::light } } };

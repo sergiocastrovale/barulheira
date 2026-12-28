@@ -28,7 +28,7 @@ AmpType AmparoB15::type()
                  using Kind = PedalLayout::Painted::Kind;
                  using Circuit = dsp::AmparoB15Circuit;
 
-                 PedalLayout layout { juce::ImageCache::getFromMemory (AmparoB15Assets::enclosure_png, AmparoB15Assets::enclosure_pngSize),
+                 PedalLayout layout { Artwork (AmparoB15Assets::getNamedResource, "enclosure.png"),
                                       { { "volume1", at::volume1 }, { "treble1", at::treble1 }, { "bass1", at::bass1 },
                                         { "volume2", at::volume2 }, { "treble2", at::treble2 }, { "bass2", at::bass2 } },
                                       {},
@@ -37,7 +37,7 @@ AmpType AmparoB15::type()
                                       at::body,
                                       {},
                                       PedalLayout::KnobStyle::fin,
-                                      juce::ImageCache::getFromMemory (AmparoB15Assets::switches_png, AmparoB15Assets::switches_pngSize),
+                                      Artwork (AmparoB15Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::guitarArea, at::guitarPicture, Kind::button, { { "input", Circuit::Input::guitar } }, at::guitarReach },
                                         { "input", at::bassArea, at::bassPicture, Kind::button, { { "input", Circuit::Input::bass } }, at::bassReach },

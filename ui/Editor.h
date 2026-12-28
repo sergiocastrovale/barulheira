@@ -16,8 +16,8 @@
 
 namespace barulheira
 {
-/** The plugin window. It is laid out for at least 1180 x 840 and scaled as a whole, up to one and a half times. What a larger
-    window, or one of another shape, has beyond that goes to the parts. */
+/** The plugin window. It is laid out for at least 1180 x 840 and scaled as a whole to one of four sizes. A window of another shape,
+    like a maximised one, gets the largest of them that fits. What it has beyond that goes to the parts. */
 class Editor final : public juce::AudioProcessorEditor,
                      public ControlMenus,
                      private juce::ChangeListener,
@@ -26,14 +26,28 @@ class Editor final : public juce::AudioProcessorEditor,
 public:
     static constexpr int baseWidth = 1180, baseHeight = 840,
                          stripHeight = 100, sectionsHeight = 46, chainHeight = 116, bottomHeight = 36, nameHeight = 28;
-    static constexpr float minScale = 0.5f, maxScale = 1.5f;
-    static constexpr int largestWidth = 3440, largestHeight = 1440;
+    /** Of all window sizes. The same as in render/geometry.py, which has a set of pictures for each. */
+    static constexpr std::array<float, 4> scales { 0.75f, 1.0f, 1.25f, 1.5f };
 
-    explicit Editor (Plugin&);
+    static float scaleOf (WindowSize size)                      { return scales[(size_t) size]; }
+    static juce::Point<int> pixelsOf (WindowSize);
+    /** The largest one for so much room, at most wanted. The smallest if none fits. */
+    static WindowSize largestFor (juce::Point<int> room, WindowSize wanted = WindowSize::huge);
+
+    /** room: what there is on the screen. Not given: asks the screens. */
+    explicit Editor (Plugin&, std::optional<juce::Point<int>> room = {});
     ~Editor() override;
 
     void resized() override;
     void paint (juce::Graphics&) override;
+
+    /** Changes the window, and keeps that in the project. */
+    void setWindowSize (WindowSize);
+    /** The one whose pictures are shown. In a maximised window it may be another than the one of the project. */
+    WindowSize getShownSize() const;
+    juce::PopupMenu createSizeMenu();
+    /** Called before the window gets one of the sizes. The app brings a maximised window back to normal. */
+    std::function<void()> onWindowSize;
 
     void setTunerOpen (bool);
     /** From all controls to the view for the stage, and back. */
@@ -77,6 +91,8 @@ private:
     void showPages();
     void showAddButton();
     void arrange();
+    /** What there is for the window on the largest screen. Nothing if that is not known. */
+    std::optional<juce::Point<int>> findRoom() const;
     void showTargetMenu (const juce::String& target, juce::Component* below);
 
     Plugin& plugin;
@@ -84,6 +100,8 @@ private:
     juce::Component content;
     juce::TooltipWindow tooltips { &content, 700 };
     Section section = Section::pedals;
+    std::optional<juce::Point<int>> givenRoom;
+    float shownPixels = 0.0f;                           // of the screen, for each one of the layout
     bool ready = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Editor)

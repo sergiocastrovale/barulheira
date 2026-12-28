@@ -117,6 +117,17 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
             line (4.5f, 4.5f, 4.5f, 19.5f);
             break;
 
+        case Icon::resize:      // a window, and an arrow between two of its corners
+            lines.addRoundedRectangle (2.5f, 2.5f, 19.0f, 19.0f, 2.5f);
+            line (7.5f, 16.5f, 16.5f, 7.5f);
+            lines.startNewSubPath (11.0f, 7.0f);
+            lines.lineTo (17.0f, 7.0f);
+            lines.lineTo (17.0f, 13.0f);
+            lines.startNewSubPath (13.0f, 17.0f);
+            lines.lineTo (7.0f, 17.0f);
+            lines.lineTo (7.0f, 11.0f);
+            break;
+
         case Icon::cog:
         {
             constexpr auto teeth = 8;
