@@ -725,6 +725,9 @@ void silenceChecks (const juce::String& amp)
                 if (id == prefix + "volume" && amp == "banco_2c")
                     position = juce::jmin (position, 0.6f);             // hums above that, as in SPICE. See its doc
 
+                if (id == prefix + "deep" && amp == "gasoleo_vh4" && cab.id == "a418_1x15")
+                    position = juce::jmax (position, 0.6f);             // hums below 40 %, as in SPICE. See the doc of the cabinet
+
                 p->setValueNotifyingHost (position);
                 knobs.add (id.fromFirstOccurrenceOf (prefix, false, false) + " " + p->getCurrentValueAsText());
             }

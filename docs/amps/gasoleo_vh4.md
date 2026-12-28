@@ -184,6 +184,7 @@ Knobs that are not named are at 50 %.
 - Nobody has compared it with a real one, and nobody has judged it by ear yet.
 - The drawing is a trace by a builder, not the maker's. The values of the maker's own drawing are blank, and it says that they changed over the years.
 - The trace has 1 µF for Presence. That lifts everything above 50 Hz almost equally, so it would be no treble control, and the maker names 4 kHz. Another drawing, of unknown origin, has 100 nF, and we took that.
+- With the [1x15 Open 418-8H](../cabs/a418_1x15.md) and Deep below about 40 % it hums at 35 Hz by itself, loudly. ngspice did the same with an even lower resonance of that speaker. We do not know if a real one does it.
 - Deep has the values of the trace. With these its peak is at 150 Hz, while the maker names 90 Hz.
 - R17 at the cathode of V1b is 3.3 kΩ on one copy and 2.2 kΩ on another. We took 3.3 kΩ. The value of C20b is hard to read.
 - The maker recommends KT77 today. Ours are EL34.

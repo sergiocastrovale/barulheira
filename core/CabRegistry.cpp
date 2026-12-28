@@ -195,8 +195,8 @@ const std::vector<CabType>& cabTypes()
           shared ({ classicLead, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::lead80_2x12 }) },
         { "a417_4x12", "4x12 417-8H", juce::Colour (0xff4f6b52), Picture::fourByTwelve, { 8.0, 5.5, 0.4e-3, 0.87e-3, 12.0, 112.0, 25.0, 3.7 },
           shared ({ altec417, 0.1266, 1800.0, { 128.0, 0.59 }, { 112.0, 0.67 }, inFour }) },
-        { "a418_1x15", "1x15 Open 418-8H", juce::Colour (0xff5a7a80), Picture::oneByFifteen, { 8.0, 5.5, 0.4e-3, 0.87e-3, 12.0, 44.8, 44.2, 2.65 },
-          shared ({ altec418, 0.162, 1500.0, { 122.0, 0.59 }, { 44.8, 0.29 }, none, OpenBack { 0.28, 0.60 } }) } };
+        { "a418_1x15", "1x15 Open 418-8H", juce::Colour (0xff5a7a80), Picture::oneByFifteen, { 8.0, 5.5, 0.4e-3, 0.87e-3, 12.0, 55.0, 44.2, 2.65 },
+          shared ({ altec418, 0.162, 1500.0, { 122.0, 0.59 }, { 55.0, 0.29 }, none, OpenBack { 0.28, 0.60 } }) } };
     return types;
 }
 }
