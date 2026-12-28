@@ -6,6 +6,7 @@ One file per amp that is built:
 |---|---|---|---|
 | [marechal_800_2203.md](marechal_800_2203.md) | Marechal 800-2203 | Marshall JCM800 2203 of 1988, 100 W | Very good for the circuit: Marshall's own drawings. Good for the voltages: printed on Marshall's drawing of 1981. Medium for the transformer |
 | [marechal_800_2205.md](marechal_800_2205.md) | Marechal 800-2205 | Marshall JCM800 2205 of 1988, the later of its two circuits, 50 W, two channels | Very good for the circuit: Marshall's own drawings. Good for the voltages: Marshall printed them in 1981 for amps with the same mains transformer. Medium for the output transformer and the springs |
+| [marechal_800_4140.md](marechal_800_4140.md) | Marechal 800-4140 | Marshall 4140 "Club and Country" of 1981, 100 W, two channels with their own tone controls, reverb | Very good for the circuit: Marshall's own drawing and specs. Good for the voltages: one is on the drawing. Medium for the output transformer and the springs |
 | [marechal_1959.md](marechal_1959.md) | Marechal 1959 | Marshall 1959SLP Super Lead "Plexi", 100 W, the reissue without its loop | Very good for the circuit: Marshall's own drawing, compared with three others. Good for the voltages: measured in a real one, and nearly the same on a drawing of 1981. Medium for the transformer |
 | [lenha_supergrupo.md](lenha_supergrupo.md) | Lenha Supergrupo | Laney Supergroup 100 Mk1 (1969) | Good for the circuit: drawn from a real amp, then confirmed and corrected by a second person. Good for the voltages: two owners measured them. Medium for the transformer, of which only maker and number are known |
 | [marechal_tres.md](marechal_tres.md) | Marechal Três-em-Um | Marshall 1959 Super Lead with the "3-in-1" modification of Jose Arredondo, 100 W | Medium for the modification: a complete drawing by a builder, photos, and a description of what the switches do, but nothing by Arredondo himself. The rest as in Marechal 1959 |
@@ -64,12 +65,12 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Banco Estrelado, Banco Quádruplo, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002 and Orlando JC-120. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
 | Coils | 8 Ω in, 2250 Ω out | manual, as quoted by dealers [1] [2] |
-| Decay | 2.7 s. The type is "long", 2.75 to 4 s. In Marechal 800-2205 1.9 s, because Marshall names a tank of the type "medium", 1.75 to 3 s | the same |
+| Decay | 2.7 s. The type is "long", 2.75 to 4 s. In Marechal 800-2205 and 800-4140 1.9 s, because Marshall names a tank of the type "medium", 1.75 to 3 s | the same |
 | Output | 16.6 mV from 90 mA | others: 12 to 16 mV in one test between 150 and 4500 Hz [3] |
 | Highest note | about 4.5 kHz | derived from the same test |
 | Springs | two, 33.3 and 41.1 ms one way | ours, as in [Neblina](../pedals/neblina.md) |

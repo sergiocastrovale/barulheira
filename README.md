@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[49 pedals](#pedals), [31 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[296 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[49 pedals](#pedals), [32 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[297 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -124,6 +124,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 |---|---|---|
 | **[Marechal 800-2203](docs/amps/marechal_800_2203.md)** | Marshall JCM800 2203 (1988) | 100 watt head, from crunch to hard rock |
 | **[Marechal 800-2205](docs/amps/marechal_800_2205.md)** | Marshall JCM800 2205 (1988) | 50 watt head with two channels, tight and compressed, with spring reverb |
+| **[Marechal 800-4140](docs/amps/marechal_800_4140.md)** | Marshall 4140 "Club and Country" (1981) | 100 watt combo with two channels, each with its own tone controls, and spring reverb. Clean, until its volume knobs go up |
 | **[Marechal 1959](docs/amps/marechal_1959.md)** | Marshall 1959 Super Lead "Plexi" (reissue) | Loud rock from 1967 on: two channels to join, no master volume |
 | **[Lenha Supergrupo](docs/amps/lenha_supergrupo.md)** | Laney Supergroup 100 Mk1 (1969) | Early heavy rock: dark and huge from the bass input, hot supply, no master volume |
 | **[Marechal Três-em-Um](docs/amps/marechal_tres.md)** | Marshall Super Lead with the "3-in-1" modification of Jose Arredondo | Hard rock of the 1980s and 1990s: one more tube, a master volume, both channels to join |
@@ -199,7 +200,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 296 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 297 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

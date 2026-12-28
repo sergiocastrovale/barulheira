@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**28 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**29 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -20,7 +20,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 2 | The Looking Glass | Jon Petruchio, Roused, 1994 | Artist | Built |
 | 4 | First Chapter | Devon Townsgate, Telepath, 2019 | Artist | Built |
 | 5 | Rift | Abel Johns, Literalis, 2001 | Artist | Waits for gear |
-| 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Waits for gear |
+| 6 | Crimson Roadster | Alec Livesong, Shifting Images, 1981 | Press | Built |
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
 | 8 | Glow On, Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Waits for gear |
 | 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Built |
@@ -78,6 +78,15 @@ Devon Townsgate, Telepath, 2019. Proof: Artist.
 - **In the preset:** [Grito](pedals/grito.md), [Banco Duplo](amps/banco_duplo.md) on its orange channel, [4x12 V30](cabs/v30_4x12.md), the doubler, [Saudade](pedals/saudade.md) and [Neblina](pedals/neblina.md).
 - **Settings:** Grito and the orange channel as the player gives them for the Axe-Fx in an interview some years before: Drive 0, Level full, Tone middle, then Gain 10:00, Bass 12:00, Mid 10:00, Treble between 10:00 and 11:00, Presence 1:00, Master between 10:00 and 11:00. Two dynamic microphones, for the SM57 and MD 421 named there. Delay and reverb are ours.
 - **What differs:** The record was made with a modeller, and which models is not known.
+
+### 6. Crimson Roadster
+
+Alec Livesong, Shifting Images, 1981. Proof: Press.
+
+- **On the record:** Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355.
+- **In the preset:** [Demais](pedals/demais.md), [Conjunto](pedals/conjunto.md) in stereo, [Marechal 800-4140](amps/marechal_800_4140.md) with [2x12 Open Classic Lead](cabs/lead80_2x12.md) on the left, [Altivo 103](amps/altivo_103.md) with [4x12 F70](cabs/f70_4x12.md) on the right. Demais is switched off: step on it for the solo.
+- **Settings:** All knobs as published. Marechal, second channel, loud input: Volume 5, Treble 6, Middle 6.5, Bass 3, Master 7 to 8. Altivo: Normal 6, Brill 5, Bass 6, Treble 5, Middle 5, Presence 5, Master 10. Conjunto: Level 8, Intensity 5, on chorus. Demais: Output 9 to 10, Distortion 4. The microphones, the places left and right and the balance of the two amps are ours: at these knobs the Marechal alone is 15 dB quieter, so its Level is up.
+- **What differs:** There were two amps of each kind, ours is one of each. The speakers of the combos were by McKenzie: we take those that Marshall fitted. The digital delays are left out, because no settings are known. The guitar had a humbucker at the bridge.
 
 ### 7. Scarlet
 
@@ -311,7 +320,6 @@ What was on the record. Microphones only where somebody names them.
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the modification of the Marshall is not known, ours would be the standard one. |
-| 6 | Crimson Roadster | Stratocaster with a humbucker → Distortion+ (solo only) → CE-1, in stereo → two Marshall 4140 Club and Country (2x12 McKenzie) and two Hiwatt DR105 (4x12). Also digital delays (Advanced Audio, Roland) and a Loft. Solo: ES-355. |  | Marshall 4140 Club and Country; 2x12 McKenzie. |
 | 8 | Glow On, Strange Gem | Stratocaster → Colorsound Power Boost → Phase 90 → Hiwatt DR103 → WEM 4x12 (Fane Crescendo) and a slow Leslie 147. |  | Rotating speaker (Leslie 147); Colorsound Power Boost. |
 | 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
 | 51 | Dana Nevada | Stratocaster → CE-1, DS-2, wah (WH10), EHX English Muff'n, Moog pedals → Marshall Major and Silver Jubilee → 4x12. | SM57 close on the cone | Marshall Silver Jubilee 2555; Marshall Major 200 W. Not part of ours, or different: English Muff'n and the Moog pedals. The Leslie is on another song. |
@@ -333,7 +341,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 |---|---|---|---|
 | Fender Dual Showman, 1960s | 13 | Factory | Fenda Dupla (Twin Reverb) |
 | Marshall 1987 50 W | 24 | Not looked for yet | Marechal 1959 |
-| Marshall 4140 Club and Country | 6 | Factory | Marechal 1959, or Fenda Dupla for clean |
 | Marshall Major 200 W | 51 | Factory | Marechal 1959 with little volume |
 | Marshall Silver Jubilee 2555 | 51 | Factory | Marechal 800-2205 |
 | Marshall Super Bass, modified | 5 | Factory | Marechal 1959 |

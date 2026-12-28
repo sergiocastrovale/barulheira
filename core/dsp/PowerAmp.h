@@ -235,6 +235,7 @@ public:
         double bias;                                    // volts
         Feedback speaker {};
         double leakA = 0.0;                             // ohms from the first grid to the tail. 0: too large to matter there
+        double master = 0.0, afterMaster = 0.0;         // ohms of each half of a volume knob in front of the power tubes, and the farads behind it. 0: none
     };
 
     enum Output { upper, lower, cathode, plate, tail };
@@ -284,8 +285,23 @@ public:
         upperSide = n.node();
         lowerSide = n.node();
         const auto upperGrids = n.node(), lowerGrids = n.node();
-        n.capacitor (plateA, upperSide, p.coupling);
-        n.capacitor (plateB, lowerSide, p.coupling);
+        if (p.master > 0.0)
+        {
+            masterOhms = p.master;
+            for (const auto up : { true, false })
+            {
+                const auto top = n.node(), wiper = n.node();
+                n.capacitor (up ? plateA : plateB, top, p.coupling);
+                master[up ? 0 : 1] = { n.resistor (top, wiper, 0.5 * p.master), n.resistor (wiper, n.ground, 0.5 * p.master) };
+                n.capacitor (wiper, up ? upperSide : lowerSide, p.afterMaster);
+            }
+        }
+        else
+        {
+            n.capacitor (plateA, upperSide, p.coupling);
+            n.capacitor (plateB, lowerSide, p.coupling);
+        }
+
         n.capacitor (upperSide, lowerSide, p.between);
         n.resistor (upperSide, bias, p.leak);
         n.resistor (lowerSide, bias, p.leak);
@@ -332,11 +348,23 @@ public:
             section.setOhms (r, ohms);
     }
 
+    /** The volume knob, as a share of its resistance. Heard from the next refresh() of the section. */
+    void setMaster (double share)
+    {
+        for (const auto& [above, below] : master)
+        {
+            section.setOhms (above, masterOhms * (1.0 - share));
+            section.setOhms (below, masterOhms * share);
+        }
+    }
+
     Section section;
     int high = 0, plateA = 0, plateB = 0, foot = 0, winding = 0, upperSide = 0, lowerSide = 0;     // nodes
 
 private:
     std::array<int, 2> stoppers {};
+    std::array<std::pair<int, int>, 2> master {};
+    double masterOhms = 0.0;
 };
 
 //==============================================================================
