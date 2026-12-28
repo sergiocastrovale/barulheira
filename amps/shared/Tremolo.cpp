@@ -32,14 +32,14 @@ TremoloOscillator::Nodes TremoloOscillator::draw (Netlist& n, int supply, int st
 }
 
 //==============================================================================
-OpticalTremolo::OpticalTremolo() : section (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), Lamp())
+OpticalTremolo::OpticalTremolo (double lampCathode) : section (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), Lamp())
 {
     auto& n = section.net;
     const auto high = n.input(), start = n.input();
     const auto oscillator = TremoloOscillator::draw (n, high, start, 2.7e3, false, speedResistor);
 
     const auto plate = n.node(), cathode = n.node(), lamp = n.node();
-    n.resistor (cathode, n.ground, 100.0e3);
+    n.resistor (cathode, n.ground, lampCathode);
     n.capacitor (cathode, n.ground, 25.0e-6);
     n.resistor (high, plate, 10.0e6);
     n.resistor (high, lamp, 100.0e3);

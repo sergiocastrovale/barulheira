@@ -15,6 +15,7 @@ One file per amp that is built:
 | [fenda_baixista.md](fenda_baixista.md) | Fenda Baixista | Fender Bassman 5F6-A, 1958 | Very good for the circuit: Fender's own schematic and layout, which agree. Good for the voltages: they are printed on both. Medium for the transformers |
 | [fenda_tweed.md](fenda_tweed.md) | Fenda Tweed | Fender Deluxe 5E3, 1955 | Very good for the circuit: Fender's own schematic and layout, which agree. Medium for the voltages: the drawings have none, so they follow from the data sheets of tubes and transformers |
 | [fenda_luxo.md](fenda_luxo.md) | Fenda Luxo | Fender Deluxe Reverb AB763, 1964 | Very good for the circuit: Fender's own schematic with its voltages. Fender's layout drawing differs from it in five values, and we follow the schematic. Transformers from the data sheets of replacements |
+| [fenda_palco.md](fenda_palco.md) | Fenda Palco | Fender Dual Showman (AA763, 1963 to 1967) | Very good for the circuit: Fender's own schematic with its voltages. Medium for the output transformer: the one sold as its replacement. Estimate for the lamp of the tremolo |
 | [fenda_dupla.md](fenda_dupla.md) | Fenda Dupla | Fender Twin Reverb AB763, black panel, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
 | [fenda_vibrante.md](fenda_vibrante.md) | Fenda Vibrante | Fender Vibroverb AA763 of 1964, 40 W | The same |
 | [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, the first circuit, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
@@ -86,7 +87,7 @@ Kicking the amp to make the springs crash is not possible.
 
 `amps/shared/Tremolo.*`. In all four Fender amps with reverb one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
 
-- **Fenda Dupla, Fenda Vibrante, Fenda Luxo:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
+- **Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Palco:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
 - **Fenda Príncipe:** the swing moves the bias of the power tubes.
 
 The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Fenda Príncipe.

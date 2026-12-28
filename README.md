@@ -8,8 +8,8 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[50 pedals](#pedals), [35 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
-- **[299 presets](#presets)**, from clean to weird, for guitar and bass.
+- **[50 pedals](#pedals), [36 amps](#amps) and [18 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[300 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
 - **[On stage](#live-view-and-foot-switches)**: a view that is easy to read, a tuner, and foot switches by MIDI.
@@ -134,6 +134,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Fenda Baixista](docs/amps/fenda_baixista.md)** | Fender Bassman 5F6-A | Tweed amp of 1958 for bass, loved for guitar: clean and full, then a fat growl |
 | **[Fenda Tweed](docs/amps/fenda_tweed.md)** | Fender Deluxe 5E3 | Small tweed combo of 1955 with three knobs that change each other: warm, then ragged and loud |
 | **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb (AB763) | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |
+| **[Fenda Palco](docs/amps/fenda_palco.md)** | Fender Dual Showman (AA763, 1963 to 1967) | Blackface head for loud stages: 85 clean watts without reverb, both channels with their own Bright switch, and tremolo |
 | **[Fenda Dupla](docs/amps/fenda_dupla.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
 | **[Fenda Vibrante](docs/amps/fenda_vibrante.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
 | **[Fenda Príncipe](docs/amps/fenda_principe.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
@@ -204,7 +205,7 @@ TRANSPOSE, beside the gate, tunes the guitar up or down by up to 12 semitones, c
 
 ### Presets
 
-There are 299 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
+There are 300 [presets](docs/presets.md) in folders: clean, dirty, rhythm, heavy, lead, ambient, weird, [classic](docs/classic-presets.md) rigs of famous records, bass, and pedals only for use in front of a real amp. A click on the name of the preset opens the browser. Type to search by name, folder, style or, for factory presets, amp. The up and down keys load one after the other. A star makes a preset a favourite, and all projects share your favourites. Your own presets can be sorted into folders too: "New folder..." is at the bottom of the browser, and "Save as" asks for the folder.
 
 ![The preset browser](docs/presets.png)
 

@@ -14,6 +14,7 @@
 #include "amps/ervilha_5150/Ervilha5150Circuit.h"
 #include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
 #include "amps/fenda_baixista/FendaBaixistaCircuit.h"
+#include "amps/fenda_palco/FendaPalcoCircuit.h"
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
 #include "amps/frito_be_100/FritoBE100Circuit.h"
@@ -695,6 +696,25 @@ void fendaLuxoCircuit (double)
                                     { "full",   vibrato (1.0, 1.0, 1.0, C::vibrato1, all), -27.0 } }, 1);
 }
 
+void fendaPalcoCircuit (double)
+{
+    using C = FendaPalcoCircuit;
+    constexpr FenderChannel::Knobs half { 0.5, 0.5, 0.5, 0.5, false }, all { 1.0, 1.0, 1.0, 1.0, true };
+    const auto with = [] (const FenderChannel::Knobs& vibrato, int input, const FenderChannel::Knobs& normal = { 0.3, 0.5, 0.0, 0.5, false }) { return C::Controls { vibrato, normal, 0.5, 0.0, input, nullptr }; };
+
+    C amp;
+    amp.prepare (C::wantedRate, with (half, C::vibrato1));
+    restsAt ("FendaPalco", amp.getRest(), { 450.0, 448.3, 438.5, 413.6 }, 21.9);
+    power<C> ("FendaPalco", [&] (Load r) { auto c = with (half, C::vibrato1); c.speaker = r; return c; }, 85.0, { 85.0, 120.0 }, 150.0);
+    circuitAgainstSpice<C> ("fenda_palco", { { "clean",  with ({ 0.4, 0.6, 0.5, 0.4, false }, C::vibrato1), -37.0 },
+                                     { "loud",   with ({ 0.6, 0.5, 0.7, 0.3, false }, C::vibrato1), -33.0 },
+                                     { "bright", with ({ 0.5, 1.0, 0.0, 0.0, true }, C::vibrato2), -34.0 },
+                                     { "normal", with ({ 0.0, 0.5, 0.5, 0.5, false }, C::normal1, { 0.55, 0.7, 0.0, 0.4, true }), -40.5 },
+                                     { "full",   with (all, C::vibrato1, all), -31.0 } }, 1);
+    calmWithEveryCabinet<C> ("FendaPalco", { with (half, C::vibrato1), with (all, C::vibrato1, all), with (all, C::normal1, all), with ({ 0.0, 0.0, 0.0, 0.0, false }, C::vibrato2, { 0.0, 0.0, 0.0, 0.0, false }),
+                                             with ({ 1.0, 1.0, 0.0, 0.0, true }, C::vibrato1), with ({ 1.0, 0.0, 1.0, 1.0, false }, C::vibrato1) });
+}
+
 void bancoDuploCircuit (double)
 {
     using C = BancoDuploCircuit;
@@ -986,12 +1006,15 @@ void springs (double)
 }
 
 /** How often per second the sound swells. */
-double swells (const juce::String& id, double speed)
+double swells (const juce::String& id, double speed, bool springs)
 {
     constexpr auto rate = 48000.0;
     constexpr int block = 480;
     auto audio = sine (rate, 1, 6.0, 330.0, -40.0);
-    Rig (id, rate, 1, 128, { { "volume", 30.0f }, { "reverb", 0.0f }, { "intensity", 100.0f }, { "speed", (float) speed } }).run (audio);
+    Settings knobs { { "volume", 30.0f }, { "intensity", 100.0f }, { "speed", (float) speed } };
+    if (springs)
+        knobs["reverb"] = 0.0f;
+    Rig (id, rate, 1, 128, knobs).run (audio);
 
     std::vector<double> loudness;
     for (int i = (int) (2.0 * rate); i + block <= audio.getNumSamples(); i += block)
@@ -1020,9 +1043,10 @@ double swells (const juce::String& id, double speed)
 void tremolos (double)
 {
     // Speeds as the same oscillators have them in SPICE.
-    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_luxo", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 } })
+    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_luxo", 3.7, 11.1 }, { "amp1_fenda_palco", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 } })
     {
-        const auto slowest = swells (id, 0.0), fastest = swells (id, 100.0);
+        const auto springs = id != "amp1_fenda_palco";
+        const auto slowest = swells (id, 0.0, springs), fastest = swells (id, 100.0, springs);
         std::cout << id << ": tremolo from " << juce::String (slowest, 1) << " to " << juce::String (fastest, 1) << " Hz" << std::endl;
         checkNear (slowest, slow, 0.15 * slow, id + ", slowest tremolo in Hz");
         checkNear (fastest, fast, 0.15 * fast, id + ", fastest tremolo in Hz");
@@ -1180,6 +1204,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_fenda_luxo", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
             { { 440.0, -75.0 }, { 1318.5, -55.0 }, { 2637.0, -36.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "normal_volume", 70.0f }, { "reverb", 0.0f } }, { { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f } } },
+        { "FendaPalco", fendaPalcoCircuit,
+          { "amp1_fenda_palco", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "bright", 1.0f } },
+            { { 440.0, -98.0 }, { 1318.5, -78.0 }, { 2637.0, -60.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume", 70.0f }, { "normal_volume", 70.0f } }, { { "bright", 1.0f }, { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f }, { "normal_bright", 1.0f, { { "input", 0.0f } } } } },
         { "BancoDuplo", bancoDuploCircuit,
           { "amp1_banco_duplo", {}, { { "orange_gain", 100.0f }, { "orange_treble", 100.0f }, { "orange_mid", 100.0f }, { "orange_bass", 100.0f }, { "orange_presence", 100.0f }, { "orange_master", 100.0f },
                                       { "red_gain", 100.0f }, { "red_treble", 100.0f }, { "red_mid", 100.0f }, { "red_bass", 100.0f }, { "red_presence", 100.0f }, { "red_master", 100.0f } },
@@ -1230,6 +1258,8 @@ void directions (const AmpTest& t)
         { "FendaDupla",    { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
         { "FendaVibrante",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "FendaLuxo",      { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "more", "normal_volume", 300, 0, { { "input", 0.0f } } },
+                        { "more bass", "normal_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "input", 0.0f } } } } },
+        { "FendaPalco",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "normal_volume", 300, 0, { { "input", 0.0f } } },
                         { "more bass", "normal_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "input", 0.0f } } } } },
         { "FendaPrincipe",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },

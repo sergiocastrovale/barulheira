@@ -2,7 +2,7 @@
 
 Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**31 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**32 of 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -24,7 +24,7 @@ Full rigs of 33 famous records, from the pedals to the microphone. The presets i
 | 7 | Scarlet | Rupert Fripley, Scarlet, 1974 | Artist | Built |
 | 8 | Glow On Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | Press | Built |
 | 10 | The Curtain Drops | Mikkel Oakfield, Darkwater Gardens, 2001 | Artist | Built |
-| 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Waits for gear |
+| 13 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | Artist | Built |
 | 19 | For the Sake of Heaven | Stevie Vale, Ardor and Combat, 1990 | Press | Built |
 | 20 | Skating With the Martian | Joey Satrino, Skating With the Martian, 1987 | Artist and Press | Built |
 | 21 | Bluffs of Calais | Erik Jonson, Oh Via Sonicom, 1990 | Press | Built |
@@ -114,6 +114,15 @@ Mikkel Oakfield, Darkwater Gardens, 2001. Proof: Artist.
 - **In the preset:** [Ângulo 530](amps/angulo_530.md) on High Lead, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones, the doubler for the two rhythm guitars.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The source speaks of a new Engl amp of the studio and does not name the model. The E530 is our choice, because its drawing is complete. A 5150 may have been used too. The clean guitars of the record came from a Fender Twin and are not part of this preset. The second microphone stood at an angle, ours sits further out instead.
+
+### 13. Arctic Mantra
+
+Stefan Howard, Near the Brink, 1972. Proof: Artist.
+
+- **On the record:** Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans.
+- **In the preset:** [Fenda Palco](amps/fenda_palco.md) twice, left and right, both with the [closed 1x15](cabs/b15_1x15.md). No pedals.
+- **Settings:** The gear is known, the settings are not: they are ours. The left amp has Bright on, for the pickup at the bridge.
+- **What differs:** The guitar had a cable for each pickup. A stereo guitar or a stereo track goes left into the first amp and right into the second one. With one signal both get the same, and the two amps differ only by their knobs. The real cabinets had two JBL speakers of 15 inches, ours has one Jensen.
 
 ### 19. For the Sake of Heaven
 
@@ -338,7 +347,6 @@ What was on the record. Microphones only where somebody names them.
 | No. | Preset | On the record | Microphones | We miss |
 |---|---|---|---|---|
 | 5 | Rift | Guitar → Dunlop 535Q, Boss EQ, Ibanez flanger and Ibanez digital delay → three amps at once: modified Marshall bass head, Diezel VH4 and Sunn Beta Lead. Mostly one pass of the guitar. |  | Sunn Beta Lead (transistors); Marshall Super Bass, modified; Third amp at the same time. Not part of ours, or different: the modification of the Marshall is not known, ours would be the standard one. |
-| 13 | Arctic Mantra | Gibson ES-345 in stereo, one pickup into each of two Fender Dual Showmans. |  | Fender Dual Showman, 1960s; One pickup per amp (stereo guitar). |
 
 ## Gear we miss
 
@@ -353,7 +361,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
-| Fender Dual Showman, 1960s | 13 | Factory | Fenda Dupla (Twin Reverb) |
 | Marshall 1987 50 W | 24 | Not looked for yet | Marechal 1959 |
 | Marshall Super Bass, modified | 5 | Factory | Marechal 1959 |
 | Sunn Beta Lead (transistors) | 5 | Factory, whole service manual | Banco Duplo |
@@ -371,7 +378,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
-| One pickup per amp (stereo guitar) | 13 | – | both amps get the same signal |
 | Third amp at the same time | 5 | – | two amps |
 
 ## Add one

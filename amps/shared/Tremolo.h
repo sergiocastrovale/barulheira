@@ -22,7 +22,8 @@ struct TremoloOscillator
 class OpticalTremolo
 {
 public:
-    OpticalTremolo();
+    /** Ohms under the cathode of the tube that lights the lamp. */
+    explicit OpticalTremolo (double lampCathode = 100.0e3);
 
     void prepare (double sampleRate, double speed, circuit::Pair supply);
     void reset();
