@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 40 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 41 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 40 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 41 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -34,6 +34,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
+| [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
 
 ## Overview
 
@@ -79,6 +80,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 57 | Plush | Billy Ribbons, Flamenco!, 1975 | Artist | Built |
 | 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
 | 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
+| 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
 
 ## Built
 
@@ -441,6 +443,15 @@ Corey Gallaway, Corey Gallaway, 1971. Proof: Press.
 - **In the preset:** [Couteiro](pedals/couteiro.md), [Voz 30](amps/voz_30.md) on its Normal channel, [2x12 Celestion Blue](cabs/blue_2x12.md).
 - **Settings:** Ours. Known is that the amp was loud, and that the volume knob of the guitar did the rest.
 - **What differs:** The source speaks of the whole record. The song is our choice. The microphones are not named.
+
+### 61. Bridge of Yawns
+
+Robert Tower, Bridge of Yawns, 1974. Proof: Press.
+
+- **On the record:** Stratocaster, middle pickup → a booster made for the player → Shin-ei Uni-Vibe → Marshall Super Lead → 4x12 with G12H. Compressors of the studio. An Echoplex for one riff near the end.
+- **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [2x12 G12H](cabs/g12h_2x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
+- **Settings:** The amp as published: Presence 0, Bass 2, Middle 8, Treble 2, Volume I 7, upper input. So is the Uni-Vibe: Chorus, Volume 10, Intensity 7, Speed 3. The rest is ours.
+- **What differs:** No drawing of the booster exists, Impulso is another clean one. The cabinet was a closed 4x12, ours is an open 2x12 with the same speakers. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
 
 
 ## Gear we miss
