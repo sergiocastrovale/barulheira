@@ -117,6 +117,43 @@ void drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area)
             line (4.5f, 4.5f, 4.5f, 19.5f);
             break;
 
+        case Icon::cog:
+        {
+            constexpr auto teeth = 8;
+            for (int i = 0; i < 4 * teeth; ++i)
+            {
+                // Two corners outside, two inside
+                const auto isOut = i % 4 < 2;
+                const auto turn = juce::MathConstants<float>::twoPi * ((float) (i / 4) + (isOut ? (i % 4 == 0 ? -0.17f : 0.17f) : (i % 4 == 2 ? 0.29f : 0.71f))) / (float) teeth;
+                const auto corner = juce::Point<float> (12.0f, 12.0f).getPointOnCircumference (isOut ? 10.8f : 8.0f, turn);
+                i == 0 ? lines.startNewSubPath (corner) : lines.lineTo (corner);
+            }
+            lines.closeSubPath();
+            ring (12.0f, 12.0f, 3.4f);
+            break;
+        }
+
+        case Icon::github:      // a cat in a disc
+            dot (12.0f, 12.0f, 11.0f);
+            dots.startNewSubPath (6.2f, 5.2f);
+            dots.quadraticTo (8.2f, 5.2f, 9.7f, 6.4f);
+            dots.quadraticTo (12.0f, 5.8f, 14.3f, 6.4f);
+            dots.quadraticTo (15.8f, 5.2f, 17.8f, 5.2f);
+            dots.quadraticTo (18.4f, 6.9f, 17.9f, 8.3f);
+            dots.cubicTo (20.4f, 11.6f, 18.6f, 16.0f, 14.3f, 16.4f);
+            dots.quadraticTo (15.2f, 17.3f, 15.2f, 18.8f);
+            dots.lineTo (15.2f, 22.6f);
+            dots.lineTo (8.8f, 22.6f);
+            dots.lineTo (8.8f, 20.4f);
+            dots.cubicTo (6.6f, 20.8f, 6.4f, 18.6f, 4.8f, 18.0f);
+            dots.cubicTo (6.8f, 17.4f, 7.2f, 19.2f, 8.9f, 18.8f);
+            dots.quadraticTo (8.9f, 17.3f, 9.7f, 16.4f);
+            dots.cubicTo (5.4f, 16.0f, 3.6f, 11.6f, 6.1f, 8.3f);
+            dots.quadraticTo (5.6f, 6.9f, 6.2f, 5.2f);
+            dots.closeSubPath();
+            dots.setUsingNonZeroWinding (false);
+            break;
+
         case Icon::letterA:
         case Icon::letterB:
             g.setFont (Look::label (area.getHeight()));

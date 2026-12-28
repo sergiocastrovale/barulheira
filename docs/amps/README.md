@@ -47,8 +47,9 @@ None of them has been compared with a real unit.
 |---|---|
 | One amp | Plays both sides and keeps them apart. Orlando JC-120, which has two speakers, puts one on each side |
 | Two amps, mono | One after the other: amp 1, its cabinet, amp 2, its cabinet. Level of amp 1 sets how hard it drives amp 2 |
-| Two amps, stereo | Side by side: amp 1 hears the left side, amp 2 the right side. The guitar has to be on both, as it is when the track records one mono input. Pan decides where each one plays |
+| Two amps, stereo | Side by side: amp 1 hears the left side, amp 2 the right side. In the app the guitar is always on both. In a DAW it has to be, as it is when the track records one mono input. Pan decides where each one plays |
 
+- In the app, mono and stereo differ only with two amps. Stereo pedals like a chorus or a reverb are as wide in both.
 - For one amp straight into the other, choose "No cabinet" for the first.
 - **Pan** goes from 100 L over C to 100 R. It makes the side quieter that the amp moves away from, so C changes nothing. It works for one amp, and for two in stereo. In mono amp 1 plays into amp 2, and Pan does nothing.
 - Adding a second amp turns on stereo and sets Pan to 100 L for amp 1 and 100 R for amp 2. When one of them is taken out, mono comes back and the other goes to C.

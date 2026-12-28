@@ -114,7 +114,7 @@ public:
     void togglePlay();
     void toggleRecord();
     /** Records with the name of the preset. */
-    void record()                                               { studio.record (presets.getCurrentName(), getLatencySamples(), mono > 0.5f || getTotalNumOutputChannels() < 2); }
+    void record()                                               { studio.record (presets.getCurrentName(), getLatencySamples()); }
 
     //==============================================================================
     void prepareToPlay (double sampleRate, int maximumBlockSize) override;

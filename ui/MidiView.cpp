@@ -111,9 +111,8 @@ MidiView::MidiView (Plugin& p) : plugin (p), midi (p.midi)
     assign.onClick = [this] { show (createActionMenu(), assign); };
     again.setTooltip ("Tries to open the devices that another program was using");
     again.onClick = [this] { if (midi.onLookAgain != nullptr) midi.onLookAgain(); };
-    close.onClick = [this] { setOpen (false); };
 
-    for (auto* child : std::initializer_list<juce::Component*> { &list, &assign, &again, &close })
+    for (auto* child : std::initializer_list<juce::Component*> { &list, &assign, &again })
         addAndMakeVisible (child);
 }
 
@@ -187,55 +186,27 @@ void MidiView::refresh()
         repaint();
 }
 
-bool MidiView::keyPressed (const juce::KeyPress& key)
-{
-    if (! key.isKeyCode (juce::KeyPress::escapeKey))
-        return false;
-
-    setOpen (false);
-    return true;
-}
-
-void MidiView::mouseDown (const juce::MouseEvent& e)
-{
-    if (! panel.contains (e.getPosition()))
-        setOpen (false);
-}
-
 void MidiView::resized()
 {
-    panel = getLocalBounds().withTrimmedTop (6).withSizeKeepingCentre (juce::jlimit (820, 1100, getWidth() * 6 / 10), juce::jmin (juce::jmax (560, getHeight() - 138), getHeight() - 12)).withY (6);
-    auto area = panel.reduced (18);
-    auto top = area.removeFromTop (30);
-    again.setBounds (top.removeFromRight (100));
-    auto bottom = area.removeFromBottom (28);
-    assign.setBounds (bottom.removeFromLeft (110));
-    close.setBounds (bottom.removeFromRight (90));
-    area.removeFromTop (34);
+    auto area = getLocalBounds();
+    auto top = area.removeFromTop (28);
+    again.setBounds (top.removeFromRight (Look::widthFor (again.getButtonText(), top.getHeight())));
+    assign.setBounds (area.removeFromBottom (28).removeFromLeft (Look::widthFor (assign.getButtonText(), 28)));
+    area.removeFromTop (6);
     area.removeFromBottom (12);
     list.setBounds (area);
 }
 
 void MidiView::paint (juce::Graphics& g)
 {
-    g.fillAll (colour::floor.withAlpha (0.72f));
-    g.setColour (colour::raised);
-    g.fillRoundedRectangle (panel.toFloat(), 9.0f);
-    g.setColour (colour::line.brighter (0.15f));
-    g.drawRoundedRectangle (panel.toFloat().reduced (0.5f), 9.0f, 1.0f);
-
-    auto area = panel.reduced (18);
-    g.setColour (colour::text);
-    g.setFont (Look::label (22.0f));
-    g.drawText ("MIDI foot control", area.removeFromTop (30), juce::Justification::centredLeft, false);
     g.setColour (midi.getBusyDevices().isEmpty() ? colour::dim : colour::bad);
     g.setFont (Look::label (16.0f));
-    g.drawText (getStatus(), area.removeFromTop (24), juce::Justification::centredLeft, true);
+    g.drawText (getStatus(), getLocalBounds().removeFromTop (28).withRight (again.isVisible() ? again.getX() - 10 : getWidth()), juce::Justification::centredLeft, true);
 
     const auto isError = midi.getError().isNotEmpty();
     g.setColour (isError ? colour::bad : colour::dim);
     g.drawText (isError ? midi.getError() : midi.getLastMessage().isEmpty() ? juce::String ("Nothing has arrived yet") : "Last message: " + midi.getLastMessage(),
-                assign.getBounds().withLeft (assign.getRight() + 16).withRight (close.getX() - 16), juce::Justification::centredLeft, true);
+                assign.getBounds().withLeft (assign.getRight() + 16).withRight (getWidth()), juce::Justification::centredLeft, true);
 
     if (midi.get().empty())
     {
@@ -301,7 +272,7 @@ void MidiPrompt::refresh()
 
 void MidiPrompt::resized()
 {
-    cancel.setBounds (getLocalBounds().removeFromRight (100).withSizeKeepingCentre (80, 30));
+    cancel.setBounds (getLocalBounds().removeFromRight (100).withSizeKeepingCentre (Look::widthFor (cancel.getButtonText(), 30), 30));
 }
 
 void MidiPrompt::paint (juce::Graphics& g)

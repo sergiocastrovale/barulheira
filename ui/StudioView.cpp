@@ -633,41 +633,42 @@ void StudioView::resized()
     for (auto* part : std::initializer_list<juce::Component*> { &trackWave, &drumLane, &count })
         part->setBounds (trackArea);
 
+    const auto widthOf = [] (const juce::TextButton& button, int height) { return Look::widthFor (button.getButtonText(), height); };
     auto header = headerArea;
-    backing.setBounds (header.removeFromLeft (124));
+    backing.setBounds (header.removeFromLeft (backing.getNeededWidth (30)));
     header.removeFromLeft (10);
     drumControls.setBounds (header.withTrimmedRight (222));
-    loadButton.setBounds (header.removeFromLeft (64));
+    loadButton.setBounds (header.removeFromLeft (widthOf (loadButton, 30)));
     header.removeFromLeft (6);
     unloadButton.setBounds (header.removeFromLeft (30));
     level.setBounds (header.removeFromRight (160));
     header.removeFromRight (52);
-    amps.setBounds (header.removeFromRight (124));
+    amps.setBounds (header.removeFromRight (widthOf (amps, 30)));
 
     auto practice = practiceArea;
     practice.removeFromLeft (72);
-    countIn.setBounds (practice.removeFromLeft (118));
+    countIn.setBounds (practice.removeFromLeft (countIn.getNeededWidth (30)));
     practice.removeFromLeft (24);
-    drumMode.setBounds (practice.withWidth (172));
-    fillEvery.setBounds (practice.withTrimmedLeft (180).withWidth (110));
+    drumMode.setBounds (practice.withWidth (drumMode.getNeededWidth (30)));
+    fillEvery.setBounds (practice.withTrimmedLeft (drumMode.getWidth() + 8).withWidth (Look::widthFor ("Fill every 16 bars", 30)));
     speed.setBounds (practice.withTrimmedLeft (46).withWidth (180));
-    trainerText.setBounds (practice.removeFromRight (232));
+    trainerText.setBounds (practice.removeFromRight (Look::widthFor ("300 to 300 BPM, +10 every 16 bars", 30)));
     practice.removeFromRight (4);
-    trainer.setBounds (practice.removeFromRight (70));
+    trainer.setBounds (practice.removeFromRight (widthOf (trainer, 30)));
 
     auto controls = controlsArea;
     toStart.setBounds (controls.removeFromLeft (46));
     playButton.setBounds (controls.removeFromLeft (50));
     record.setBounds (controls.removeFromLeft (54));
     controls = controls.withSizeKeepingCentre (controls.getWidth(), 32);
-    format.setBounds (controls.removeFromRight (196));
+    format.setBounds (controls.removeFromRight (format.getNeededWidth (32)));
     controls.removeFromRight (16);
-    mix.setBounds (controls.removeFromRight (54));
+    mix.setBounds (controls.removeFromRight (widthOf (mix, 32)));
     controls.removeFromRight (16);
-    guitar.setBounds (controls.removeFromRight (180));
+    guitar.setBounds (controls.removeFromRight (guitar.getNeededWidth (32)));
 
     auto side = getLocalBounds().withLeft (getWidth() - margin - listWidth).withTrimmedRight (margin).withTrimmedTop (12).withTrimmedBottom (20);
-    more.setBounds (side.removeFromTop (30).removeFromRight (44));
+    more.setBounds (side.removeFromTop (30).removeFromRight (widthOf (more, 30)));
     side.removeFromTop (6);
     list.setBounds (side);
 

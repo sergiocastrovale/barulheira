@@ -118,6 +118,30 @@ void taps (double)
 }
 
 //==============================================================================
+/** A guitar in the first of two open inputs is heard on both sides, with stereo on too. */
+void oneGuitar (double rate)
+{
+    auto input = noise (2, (int) (0.3 * rate), 0.2f);
+    input.clear (1, 0, input.getNumSamples());
+
+    for (const auto amps : { 0, 1, 2 })
+    {
+        for (const auto mono : { 0.0f, 1.0f })
+        {
+            AppRig rig ({}, rate, 256, { { "mono", mono }, { "amp1_pan", amps == 2 ? -100.0f : 0.0f }, { "amp2_pan", amps == 2 ? 100.0f : 0.0f } });
+            barulheira::AmpRig::Choices choices;
+            for (int slot = 0; slot < amps; ++slot)
+                choices[(size_t) slot] = { "marechal_800_2203", "g12m_4x12", nullptr };
+            rig.plugin.setBoard ({ barulheira::AmpRig::id }, choices);
+            rig.plugin.prepareToPlay (rate, 256);
+            auto audio = input;
+            rig.run (audio);
+            const auto left = audio.getRMSLevel (0, 0, audio.getNumSamples()), right = audio.getRMSLevel (1, 0, audio.getNumSamples());
+            check (left > 0.001f && right > 0.9f * left && left > 0.9f * right, juce::String (mono > 0.0f ? "mono" : "stereo") + " plays on both sides with " + juce::String (amps) + " amps: " + juce::String (left, 4) + ", " + juce::String (right, 4) + at (rate));
+        }
+    }
+}
+
 void recording (double rate)
 {
     constexpr int block = 256, before = 7, during = 200;
@@ -140,7 +164,7 @@ void recording (double rate)
         const auto dry = rig.file (Part::dry), chain = rig.file (Part::chain);
         const auto delay = rig.plugin.getLatencySamples();
         check (dry.getNumSamples() == block * during && chain.getNumSamples() == block * during, "no sample is lost" + at (rate));
-        check (dry.getNumChannels() == (mono ? 1 : 2) && chain.getNumChannels() == 2, "a guitar on one side is saved with one channel");
+        check (dry.getNumChannels() == 1 && chain.getNumChannels() == 2, "a guitar is saved with one channel");
         check (difference (audio, block * before, chain, block * during) <= lastBit, "the chain is what comes out" + at (rate));
         check (delay > 0 && difference (input, block * before - delay, dry, block * during) <= lastBit, "dry is what came in, in step with the chain" + at (rate));
         check (rig.studio().getTakes().find().size() == 1 && ! rig.studio().getTakes().find().front().has (Part::mix), "without a track there is no mix");
@@ -208,13 +232,16 @@ void playingAlong (double rate)
         const auto fade = (int) (0.006 * rate), count = length - fade;
         const auto dry = rig.file (Part::dry), chain = rig.file (Part::chain), mix = rig.file (Part::mix);
         check (difference (song, fade, dry, count, fade) <= 2.0 * lastBit, "the dry guitar is in step with the track" + at (rate));
-        check (difference (song, fade, chain, count, fade) <= 1.0e-4, "and so is the chain" + at (rate));
+        // The guitar is the first input, on both sides. The track keeps its two sides.
+        auto guitar = song;
+        guitar.copyFrom (1, 0, song, 0, 0, song.getNumSamples());
+        check (difference (guitar, fade, chain, count, fade) <= 1.0e-4, "and so is the chain" + at (rate));
 
         const auto level = juce::Decibels::decibelsToGain (-6.0f);
         auto worst = 0.0;
         for (int ch = 0; ch < 2; ++ch)
             for (int i = fade; i < length; ++i)
-                worst = juce::jmax (worst, (double) std::abs (mix.getSample (ch, i) - (1.0f + level) * song.getSample (ch, i)));
+                worst = juce::jmax (worst, (double) std::abs (mix.getSample (ch, i) - (guitar.getSample (ch, i) + level * song.getSample (ch, i))));
         check (worst < 1.0e-4, "the mix is both together, with the track at its level: " + juce::String (toDb (worst), 1) + " dB" + at (rate));
         check (mix.getNumSamples() == audio.getNumSamples() && chain.getNumSamples() == audio.getNumSamples() - real - rig.plugin.getLatencySamples(), "and as long as the recording" + at (rate));
     }
@@ -419,6 +446,7 @@ void audioThread (double rate)
 
 void studioChecks (double rate)
 {
+    oneGuitar (rate);
     recording (rate);
     playingAlong (rate);
     trackChecks (rate);

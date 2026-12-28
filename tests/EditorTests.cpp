@@ -365,7 +365,7 @@ void chainWithEverything()
     for (int i = 0; i + 1 < count; ++i)
         check (editor.chain.nameBounds (i).getRight() <= editor.chain.nameBounds (i + 1).getX() + 0.01f, "names do not touch, " + juce::String (i));
 
-    check (editor.bottom.getY() == editor.chain.getBottom() && editor.bottom.getBottom() == Editor::baseHeight, "the bottom bar is below the row");
+    check (editor.bottom.getY() == editor.chain.getBottom() && editor.name.getY() == editor.bottom.getBottom() && editor.name.getBottom() == Editor::baseHeight, "the bottom bar is below the row, and the name is last");
 
     // More than fits: the row scrolls, and what is out of sight cannot be hit.
     const auto width = (float) editor.chain.getWidth(), before = editor.chain.iconBounds (0).getX();
@@ -555,6 +555,24 @@ void leverSwitch()
     check (lever->getTextFromValue (2.0).trim() == "Silicon", "the lever tells its position by name");
 }
 
+/** No text of a button is cut off, and none of those that stand free is much wider than its text. */
+void textsFit (juce::Component& parent, const juce::String& where)
+{
+    for (auto* child : parent.getChildren())
+    {
+        if (! child->isVisible())
+            continue;
+
+        if (auto* button = dynamic_cast<juce::TextButton*> (child); button != nullptr && button->getButtonText().isNotEmpty())
+        {
+            const auto text = juce::GlyphArrangement::getStringWidth (barulheira::Look::buttonFont (button->getHeight()), button->getButtonText());
+            check (text <= (float) button->getWidth() - 7.0f || button->getWidth() > 300 || button->getButtonText().contains (" preset"), button->getButtonText() + " fits into its button" + where);
+        }
+
+        textsFit (*child, where);
+    }
+}
+
 /** Every shape of the window is filled, and nothing covers anything. */
 void windowShapes()
 {
@@ -569,7 +587,7 @@ void windowShapes()
     editor.setVisible (true);           // or nothing is found at a place
     auto height = 0.0f;
 
-    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 1920, 1080 }, { 2560, 1440 }, { Editor::largestWidth, 1348 }, { Editor::largestWidth, Editor::largestHeight }, { Editor::largestWidth, 700 }, { 590, 1440 }, { 590, 406 } })
+    for (const auto& [w, h] : { std::pair { Editor::baseWidth, Editor::baseHeight }, { 1180, 1300 }, { 1920, 1080 }, { 2560, 1440 }, { Editor::largestWidth, 1348 }, { Editor::largestWidth, Editor::largestHeight }, { Editor::largestWidth, 700 }, { 590, 1440 }, { 590, 420 } })
     {
         editor.setSize (w, h);
         const auto where = " at " + juce::String (w) + " x " + juce::String (h);
@@ -577,9 +595,9 @@ void windowShapes()
         const auto reaches = [] (int a, int b) { return std::abs (a - b) <= 2; };
         check (plugin.getWindowSize() == juce::Point<int> (w, h), "the project knows its size" + where);
 
-        for (auto* row : std::initializer_list<juce::Component*> { &editor.strip, &editor.sections, &editor.board, &editor.chain, &editor.bottom })
+        for (auto* row : std::initializer_list<juce::Component*> { &editor.strip, &editor.sections, &editor.board, &editor.chain, &editor.bottom, &editor.name })
             check (reaches (onScreen (*row).getX(), 0) && reaches (onScreen (*row).getRight(), w), "a row has the whole width" + where);
-        check (reaches (onScreen (editor.bottom).getBottom(), h) && reaches (onScreen (editor.board).getBottom(), onScreen (editor.chain).getY()), "and all together the whole height" + where);
+        check (reaches (onScreen (editor.name).getBottom(), h) && reaches (onScreen (editor.board).getBottom(), onScreen (editor.chain).getY()), "and all together the whole height" + where);
 
         editor.setSection (Section::pedals);
         editor.board.finishMoving();
@@ -600,6 +618,7 @@ void windowShapes()
         };
         apart (editor.strip, "above");
         apart (editor.bottom, "below");
+        textsFit (editor, where);
         editor.setSection (Section::amps);
         apart (editor.rig, "of the amps");
         // The button above the row stands half on the page and half on the row.
@@ -614,6 +633,7 @@ void windowShapes()
         editor.setAddOpen (false);
         editor.setSection (Section::cabs);
         apart (editor.rig, "of the cabinets");
+        textsFit (editor.rig, " beside the cabinets" + where);
         for (auto* part : editor.rig.getChildren())
             check (! part->isVisible() || ! onScreen (*part).intersects (button), "the button covers nothing of the cabinets" + where);
         editor.setSection (Section::pedals);
@@ -632,6 +652,7 @@ void windowShapes()
         editor.setSection (Section::studio);
         editor.refresh();
         apart (*editor.studio, "of the Studio");
+        textsFit (*editor.studio, " in the Studio" + where);
         const auto isInFront = [&editor] (juce::Component& c)
         {
             auto* hit = editor.getComponentAt (editor.getLocalPoint (&c, c.getLocalBounds().getCentre()));
@@ -649,9 +670,10 @@ void windowShapes()
         editor.setBrowserOpen (true);
         apart (editor.browser, "of the presets");
         editor.setBrowserOpen (false);
-        editor.setMidiOpen (true);
-        apart (editor.midi, "for MIDI");
-        editor.setMidiOpen (false);
+        editor.setSettingsOpen (true, barulheira::SettingsView::Tab::midi);
+        apart (editor.settings, "for MIDI");
+        apart (editor.settings.midi, "of the MIDI page");
+        editor.setSettingsOpen (false);
     }
 
     checkNear (height, 1.5 * 28.0 / 36.0 * 534.0, 1.0, "in a large window they are that large");
@@ -659,7 +681,7 @@ void windowShapes()
     // Nobody gets a window beyond the limits.
     plugin.setWindowSize ({ 9000, 20 });
     Editor other (plugin);
-    check (other.getWidth() == Editor::largestWidth && other.getHeight() == 406, "limits of the size: " + other.getBounds().toString());
+    check (other.getWidth() == Editor::largestWidth && other.getHeight() == Editor::baseHeight / 2, "limits of the size: " + other.getBounds().toString());
 }
 
 /** All pedals and all amps to choose from. The panel stays open for more than one. */
@@ -695,12 +717,21 @@ void addPanel()
     check (! panel.isVisible() && button.isVisible() && button.getButtonText() == "Add a pedal", "closed at first");
     click (button);
     check (panel.isVisible() && ! button.isVisible() && panel.getKind() == Kind::pedals, "the button opens it, and is not needed while it is open");
-    check (panel.getX() == 0 && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.strip.getBottom(), "it has the whole width");
+    check (panel.getX() == 0 && panel.getRight() == editor.strip.getRight() && panel.getBottom() == editor.chain.getY() && panel.getY() == editor.sections.getBottom(), "it has the whole width");
     check (panel.getPedals().viewport.isVisible() && ! panel.getAmps (0).viewport.isVisible() && ! panel.getPan (0).isVisible(), "only pedals");
     check (panel.getPedals().items.size() == barulheira::pedalTypes().size() && columnsOf (panel.getPedals()) == 5, "all of them, five in a row");
     check (pedal ("aperto").isInUse() && ! pedal ("fado").isInUse() && pedal ("fado").description == "FET OVERDRIVE", "those on the board stand out");
     click (panel.getClose());
     check (! panel.isVisible() && button.isVisible(), "the x closes it");
+    for (const auto section : { Section::pedals, Section::amps })
+    {
+        editor.setSection (Section::pedals);
+        click (button);
+        check (panel.getY() == editor.sections.getBottom() && editor.sections.isVisible(), "the icons of the pages stay free");
+        editor.sections.getButton (section).onClick();
+        check (! panel.isVisible() && editor.sections.getButton (section).getToggleState(), "and a click on one closes it");
+    }
+    editor.setSection (Section::pedals);
     click (button);
     check (editor.keyPressed (juce::KeyPress (juce::KeyPress::escapeKey)) && ! panel.isVisible() && button.isVisible(), "and so does Esc");
     editor.setTunerOpen (true);
@@ -972,7 +1003,7 @@ void rowButtons()
             chain.reveal (i);
             const auto cross = chain.removeBounds (i), eye = chain.showBounds (i), icon = chain.iconBounds (i);
             check (eye.getRight() < cross.getX(), "the eye and the x of " + board[i] + " do not touch");
-            check (cross.getY() >= 0.0f && icon.getX() - eye.getX() < 20.0f && cross.getRight() - icon.getRight() < 20.0f, "both sit at the corners of " + board[i]);
+            check (cross.getY() >= 0.0f && icon.getX() - eye.getX() < 24.0f && cross.getRight() - icon.getRight() < 24.0f, "both sit at the corners of " + board[i]);
 
             chain.mouseMove (mouse (chain, icon.getCentre(), icon.getCentre()));
             chain.mouseMove (mouse (chain, cross.getCentre(), cross.getCentre()));
@@ -1824,6 +1855,78 @@ void menusOfAmps()
         }
 }
 
+/** The meters in the dials, the page keys, the row with the name, and the settings of the app. */
+void windowParts()
+{
+    using barulheira::SettingsView;
+    using Key = juce::KeyPress;
+    const Key pageDown (Key::pageDownKey), pageUp (Key::pageUpKey), escape (Key::escapeKey);
+
+    for (const auto isApp : { false, true })
+    {
+        const auto where = juce::String (isApp ? " in the app" : " in a DAW");
+        if (isApp)
+            juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Standalone);
+        const TemporaryFolder place;
+        barulheira::Plugin plugin (place.folder);
+        juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
+        Editor editor (plugin);
+        auto& cog = editor.bottom.settings;
+
+        check (cog.isVisible() == isApp, "the cog is only in the app" + where);
+        check (editor.name.github.getRight() <= editor.getWidth() - 18 && editor.name.github.getX() > Editor::baseWidth / 2, "GitHub is at the right, beside the corner" + where);
+
+        // Presets
+        const auto first = plugin.presets.getCurrentPath();
+        check (editor.keyPressed (pageDown), "Page Down is taken" + where);
+        const auto second = plugin.presets.getCurrentPath();
+        check (second != first && editor.keyPressed (pageUp) && plugin.presets.getCurrentPath() == first, "Page Down goes to the next preset and Page Up back" + where);
+        check (! editor.keyPressed (Key (Key::spaceKey)), "space is for others" + where);
+        editor.setLive (true);
+        editor.keyPressed (pageDown);
+        check (plugin.presets.getCurrentPath() == second, "also in the live view" + where);
+        editor.setLive (false);
+        editor.setBrowserOpen (true);
+        check (! editor.keyPressed (pageDown) && plugin.presets.getCurrentPath() == second, "but not behind an open list" + where);
+        editor.setBrowserOpen (false);
+
+        // Levels in the dials
+        auto& input = editor.strip.getInput();
+        const auto shown = [&input] (const char* what) { return input.getSlider().getProperties()[what]; };
+        input.setLevel (0.1f);
+        checkNear ((double) shown ("level"), 2.0 / 3.0, 0.001, "-20 dB fills two thirds" + where);
+        check (! (bool) shown ("clipped"), "without clipping" + where);
+        input.setLevel (1.2f);
+        input.setLevel (0.0f);
+        check ((bool) shown ("clipped") && (double) shown ("level") > 0.9, "clipping stays, and the level falls slowly" + where);
+        input.mouseDown (mouse (input.getSlider(), {}, {}));
+        check (! (bool) shown ("clipped"), "until it is clicked" + where);
+
+        if (! isApp)
+            continue;
+
+        // Settings
+        auto& settings = editor.settings;
+        cog.onClick();
+        check (settings.isVisible() && settings.getTab() == SettingsView::Tab::midi && ! settings.getButton (SettingsView::Tab::audio).isVisible(), "without a sound card there is only MIDI");
+        cog.onClick();
+        check (! settings.isVisible(), "a second click closes them");
+        settings.createAudioPage = [] { return std::make_unique<juce::Component>(); };
+        cog.onClick();
+        check (settings.getTab() == SettingsView::Tab::audio && settings.getAudioPage() != nullptr && settings.getAudioPage()->isVisible() && ! settings.midi.isVisible(), "they open with the sound card");
+        settings.getButton (SettingsView::Tab::midi).onClick();
+        check (settings.isVisible() && settings.midi.isVisible() && settings.getAudioPage() == nullptr, "MIDI is on the second page");
+        check (editor.keyPressed (escape) && ! settings.isVisible(), "Esc closes them");
+        cog.onClick();
+        check (settings.getTab() == SettingsView::Tab::audio, "and they start with the first page again");
+        editor.setBrowserOpen (true);
+        check (! settings.isVisible(), "the list of presets takes their place");
+        editor.setBrowserOpen (false);
+        editor.bottom.setProblem ("No sound card is open.");
+        check (cog.getTooltip().startsWith ("No sound card is open."), "the cog tells what is wrong");
+    }
+}
+
 /** The tempo at the right end of the bottom row. */
 void tempoRow()
 {
@@ -1839,8 +1942,8 @@ void tempoRow()
     auto& tempo = rig.plugin.tempo;
     Editor editor (rig.plugin);
     auto& bar = editor.bottom.tempo;
-    const auto logo = 0.5f * juce::GlyphArrangement::getStringWidth (barulheira::Look::brand (15.0f), "barulheira");
-    check ((float) bar.getX() > 0.5f * (float) Editor::baseWidth + logo && editor.bottom.getWidth() - bar.getRight() == 20, "tempo, TAP and metronome are at the right, after the name");
+    const auto& cog = editor.bottom.settings;
+    check (bar.getX() > Editor::baseWidth / 2 && bar.getRight() < cog.getX() && editor.bottom.getWidth() - cog.getRight() == 20, "tempo, TAP and metronome are at the right, before the cog");
     check (bar.metronome.getRight() == bar.number.getX() && bar.number.getRight() < bar.tap.getX() && bar.tap.getRight() <= bar.getWidth(), "metronome and tempo together, then TAP");
     check (bar.number.getText() == "120.0 BPM", "shows the tempo: " + bar.number.getText());
 
@@ -2522,15 +2625,15 @@ void midiMenus()
     check (choices.count ("Pedal up: 0 %/30 %") == 1, "shows the range like the knob does");
     choices["Pedal up: 0 %/30 %"].action();
     choices["Reverse"].action();
-    check (editor.midi.describe (*midi.find ("parameter:pelo_tone")) == "100 % to 30 %", "from " + editor.midi.describe (*midi.find ("parameter:pelo_tone")));
+    check (editor.settings.midi.describe (*midi.find ("parameter:pelo_tone")) == "100 % to 30 %", "from " + editor.settings.midi.describe (*midi.find ("parameter:pelo_tone")));
 
     // From the list
-    editor.setMidiOpen (true);
-    check (editor.midi.isVisible() && editor.midi.getStatus() == "No MIDI device is connected", "tells what is connected");
+    editor.setSettingsOpen (true, barulheira::SettingsView::Tab::midi);
+    check (editor.settings.midi.isVisible() && editor.settings.midi.getStatus() == "No MIDI device is connected", "tells what is connected");
     midi.setDevices ({ "Foot" }, { "Busy" });
     editor.refresh();
-    check (editor.midi.again.isVisible() && editor.midi.getStatus().contains ("Cannot open Busy"), "and what is not");
-    choices = choicesOf (editor.midi.createActionMenu());
+    check (editor.settings.midi.again.isVisible() && editor.settings.midi.getStatus().contains ("Cannot open Busy"), "and what is not");
+    choices = choicesOf (editor.settings.midi.createActionMenu());
     choices["Tuner"].action();
     editor.refresh();
     check (editor.prompt.getText().contains ("Press the foot switch for \"Tuner\""), "asks for the switch");
@@ -2539,7 +2642,7 @@ void midiMenus()
     send (80, 127);
     check (editor.tuner.isVisible() && plugin.tuner.open, "a foot opens the tuner");
     send (80, 0);
-    choicesOf (editor.midi.createActionMenu())["Live view"].action();
+    choicesOf (editor.settings.midi.createActionMenu())["Live view"].action();
     send (81, 127);
     send (81, 0);
     send (81, 127);
@@ -2550,7 +2653,7 @@ void midiMenus()
     send (80, 127);
     check (! plugin.tuner.open, "and back");
 
-    choicesOf (editor.midi.createActionMenu())["Scene 2"].action();
+    choicesOf (editor.settings.midi.createActionMenu())["Scene 2"].action();
     editor.refresh();
     editor.prompt.cancel.onClick();
     check (! editor.prompt.isVisible() && midi.getLearning().isEmpty(), "can be cancelled");
@@ -2647,6 +2750,7 @@ void editorChecks (double)
     sections();
     rowButtons();
     bottomBar();
+    windowParts();
     tempoRow();
     liveView();
     studioPage();
@@ -2721,8 +2825,9 @@ static bool saveAppScreenshots (const juce::File& folder)
         barulheira::Plugin feet (place.folder);
         juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
         Editor editor (feet);
+        editor.settings.createAudioPage = [] { return std::make_unique<juce::Component>(); };       // the app has one
         feet.midi.setDevices ({ "Foot board" }, {});
-        editor.setMidiOpen (true);
+        editor.setSettingsOpen (true, barulheira::SettingsView::Tab::midi);
         ok = savePng (editor, folder.getChildFile ("midi_empty.png")) && ok;
         auto number = 80;
 
@@ -2740,7 +2845,7 @@ static bool saveAppScreenshots (const juce::File& folder)
         editor.refresh();
         editor.prompt.setVisible (false);
         ok = savePng (editor, folder.getChildFile ("midi_list.png")) && ok;
-        editor.setMidiOpen (false);
+        editor.setSettingsOpen (false);
         feet.midi.setDevices ({}, {});
         feet.midi.learn ("parameter:crista_on");
         editor.refresh();
@@ -3078,9 +3183,9 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         editor.setBrowserOpen (true);
         save ("presets");
         editor.setBrowserOpen (false);
-        editor.setMidiOpen (true);
+        editor.setSettingsOpen (true, barulheira::SettingsView::Tab::midi);
         save ("midi");
-        editor.setMidiOpen (false);
+        editor.setSettingsOpen (false);
         editor.setLive (true);
         save ("live");
         editor.setLive (false);

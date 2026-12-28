@@ -39,7 +39,7 @@ Connect a pedal that sends MIDI, by USB or with a MIDI interface. The app finds 
 1. Right-click a knob, a switch, a scene, or a preset in the browser, and choose "Assign MIDI".
 2. Press the foot switch once and let go, or move the expression pedal.
 
-That is all. There is one list for all presets, and `MIDI` in the bottom row of the app opens it.
+That is all. There is one list for all presets, on the page `MIDI` of the settings, which the cog at the bottom right of the app opens.
 
 ![The list of foot switches](midi.png)
 
@@ -58,7 +58,7 @@ That is all. There is one list for all presets, and `MIDI` in the bottom row of 
 - **Tuner:** in the live view, the needle is always there. The foot switch silences the guitar meanwhile.
 - **Undo** leaves out knobs and switches that you move by foot. A preset that you load by foot can be undone.
 
-The light in the MIDI button blinks when something arrives, and the list shows the last message. On Windows, a MIDI device often works in one program at a time: if the list says that another program may be using it, close that one and click "Look again".
+The last message that arrived is shown below the list. On Windows, a MIDI device often works in one program at a time: if the list says that another program may be using it, close that one and click "Look again".
 
 In a DAW, use its own MIDI mapping. It sees every control of the plugin, and scenes as "Scene".
 

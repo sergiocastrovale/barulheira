@@ -17,6 +17,11 @@ public:
     void resized() override;
     void enablementChanged() override;
 
+    /** Shows a peak level inside the dial, from -60 to 0 dB. The edge stays red after clipping until somebody clicks the dial. */
+    void setLevel (float linearPeak);
+    juce::Slider& getSlider()                                   { return slider; }
+    void mouseDown (const juce::MouseEvent&) override;          // on the dial
+
 private:
     /** The title. With a light in front if it can be switched. */
     struct Title final : public WithMenu<juce::Button>
@@ -32,6 +37,8 @@ private:
     WithMenu<juce::Slider> slider { juce::Slider::RotaryVerticalDrag, juce::Slider::TextBoxBelow };
     std::unique_ptr<ParameterState::SliderAttachment> sliderAttachment;
     std::unique_ptr<ParameterState::ButtonAttachment> switchAttachment;
+    float level = 0.0f;
+    bool clipped = false;
 };
 
 /** Peak level from -60 to 0 dB. The light on top stays on after clipping until it is clicked. */
@@ -64,6 +71,8 @@ public:
     /** After presets or files have changed. */
     void update();
     void load (const Presets::Entry&);
+    /** To the next preset (1) or the one before (-1). */
+    void step (int direction)                                   { report (presets.step (direction)); }
     void setFavourite (const Presets::Entry&, bool);
     /** Opens the name field, as a choice in "Save as" does. */
     void startNaming (const juce::String& inFolder);
@@ -111,9 +120,9 @@ private:
 class TopStrip final : public juce::Component
 {
 public:
-    static constexpr int margin = 20, meterWidth = 10, dialWidth = 86;
+    static constexpr int margin = 20, dialWidth = 86;
     /** How far the dials on the right reach in. */
-    static constexpr int rightPart = margin + 2 * meterWidth + 2 * dialWidth;
+    static constexpr int rightPart = margin + 2 * dialWidth;
 
     explicit TopStrip (Plugin&);
 
@@ -122,10 +131,11 @@ public:
     void resized() override;
 
     PresetBar presetBar;
+    Dial& getInput()                                            { return input; }
+    Dial& getOutput()                                           { return output; }
 
 private:
     Plugin& plugin;
-    MeterView inputMeter, outputMeter;
     Dial input, gate, transpose, doubler, output;
 };
 }

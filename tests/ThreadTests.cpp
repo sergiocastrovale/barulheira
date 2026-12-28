@@ -107,7 +107,7 @@ void useStudio (barulheira::Studio& studio, juce::Random& dice)
         case 2:     studio.seek (dice.nextDouble() * 2.0); break;
         case 3:     studio.setSpeed (0.5 + 0.1 * dice.nextInt (6)); break;
         case 4:     studio.setLoop (dice.nextBool() ? juce::Range<double>() : juce::Range<double> (0.5, 1.5)); break;
-        case 5:     studio.record ("x", 0, true); break;
+        case 5:     studio.record ("x", 0); break;
     }
 }
 

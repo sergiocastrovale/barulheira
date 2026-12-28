@@ -61,10 +61,10 @@ void TunerView::refresh()
 
 void TunerView::resized()
 {
-    auto row = getLocalBounds().withSizeKeepingCentre (getWidth(), blockHeight).removeFromBottom (64).withSizeKeepingCentre (240, 32);
-    lower.setBounds (row.removeFromLeft (40));
-    higher.setBounds (row.removeFromRight (40));
-    close.setBounds (getLocalBounds().removeFromTop (56).removeFromRight (110).withSizeKeepingCentre (76, 32));
+    auto row = getLocalBounds().withSizeKeepingCentre (getWidth(), blockHeight).removeFromBottom (64).withSizeKeepingCentre (224, 32);
+    lower.setBounds (row.removeFromLeft (32));
+    higher.setBounds (row.removeFromRight (32));
+    close.setBounds (getLocalBounds().removeFromTop (56).removeFromRight (110).withSizeKeepingCentre (Look::widthFor (close.getButtonText(), 32), 32));
 }
 
 void TunerView::paint (juce::Graphics& g)

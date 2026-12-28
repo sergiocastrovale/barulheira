@@ -7,15 +7,15 @@ namespace barulheira
 {
 namespace
 {
-constexpr int margin = 20, nameHeight = 40, controlsHeight = 104, listHeight = 34, listWidth = 280, dialWidth = 90, dialGap = 18;
+constexpr int margin = 20, nameHeight = 40, controlsHeight = 104, listHeight = 34, dialWidth = 90, dialGap = 18;
 // The page of the amps: tabs, list, amp, and the row with Level and Pan, which keeps away from the chain below it.
-constexpr int tabsHeight = 40, tabWidth = 220, ampListHeight = 30, aboveHeight = ampListHeight + 14, dialHeight = 78, belowHeight = dialHeight + 24;
+constexpr int tabsHeight = 40, ampListHeight = 30, aboveHeight = ampListHeight + 14, dialHeight = 78, belowHeight = dialHeight + 24;
 constexpr double slideMs = 280.0;
 constexpr int cabWidth = 700, widestCab = 980;              // of the column of a single cabinet
 constexpr float ampWidth = 928.0f, ampHeight = 320.0f;       // of the box, at most
 constexpr float cabHeight = 296.0f, tallestCab = 400.0f;    // of the box
 constexpr int cabRoom = 66, micsHeight = 346;               // what stays free around it, and the height of the controls beside it
-constexpr int cabListWidth = 256, cabArrowSize = 32, micRowHeight = 42, cutsWidth = 124;
+constexpr int cabArrowSize = 32, micRowHeight = 42, cutsWidth = 124;
 
 const CabPicture& pictureOf (CabType::Picture p)
 {
@@ -30,6 +30,16 @@ const CabPicture& pictureOf (CabType::Picture p)
     }
 
     return cab4x12;
+}
+
+/** Wide enough for every amp or cabinet, so that nothing moves when another one is chosen. */
+template <typename Types>
+int widthForAll (const Types& types, const juce::String& before, float fontHeight, int extra)
+{
+    auto longest = 0;
+    for (const auto& type : types)
+        longest = juce::jmax (longest, juce::GlyphArrangement::getStringWidthInt (Look::label (fontHeight), before + type.name));
+    return longest + 1 + extra;
 }
 
 /** A choice between a few words, side by side. */
@@ -54,10 +64,14 @@ public:
 
     void resized() override
     {
-        auto area = getLocalBounds();
-        const auto width = area.getWidth() / (int) buttons.size();
+        const auto widthOf = [this] (const juce::TextButton& button) { return Look::widthFor (button.getButtonText(), getHeight()) + 4; };
+        auto width = 0;
+        for (const auto& button : buttons)
+            width += widthOf (*button);
+
+        auto area = getLocalBounds().withSizeKeepingCentre (width, getHeight());
         for (auto& button : buttons)
-            button->setBounds (area.removeFromLeft (width).reduced (2, 0));
+            button->setBounds (area.removeFromLeft (widthOf (*button)).reduced (2, 0));
     }
 
 private:
@@ -183,9 +197,10 @@ public:
 
     void resized() override
     {
+        const auto width = Look::widthFor (buttons[0].getButtonText(), 30);
         auto area = getLocalBounds();
-        buttons[0].setBounds (area.removeFromLeft (58).withSizeKeepingCentre (54, 30));
-        buttons[1].setBounds (area.removeFromRight (58).withSizeKeepingCentre (54, 30));
+        buttons[0].setBounds (area.removeFromLeft (width + 4).withSizeKeepingCentre (width, 30));
+        buttons[1].setBounds (area.removeFromRight (width + 4).withSizeKeepingCentre (width, 30));
         slider.setBounds (area.withTrimmedBottom (14));
     }
 
@@ -520,6 +535,10 @@ void RigView::arrange()
     const auto ampRow = page.withTrimmedTop (aboveHeight).withTrimmedBottom (belowHeight);
     const auto dials = page.withTop (ampRow.getBottom() + 2).withHeight (dialHeight).withSizeKeepingCentre (2 * dialWidth + dialGap, dialHeight);
 
+    // With the arrow and the space of the list and the tab, as they paint themselves
+    static const auto tabWidth = widthForAll (ampTypes(), AmpRig::slotName (0) + ": ", 18.0f, 24);
+    static const auto ampListWidth = widthForAll (ampTypes(), {}, 17.0f, 42), cabListWidth = widthForAll (cabTypes(), {}, 17.0f, 42);
+
     stage.setBounds (page);
     stage.setVisible (onAmps);
 
@@ -550,7 +569,7 @@ void RigView::arrange()
         auto below = area.withTop (area.getBottom() - controlsHeight).reduced (10, 0);
         slot.list.setButtonText (onAmps ? (loaded ? name : "Empty")
                                         : (cab != nullptr ? cab->name : choice.file != nullptr ? choice.file->getName() : "No cabinet"));
-        slot.list.setBounds (onAmps ? page.withHeight (aboveHeight).withSizeKeepingCentre (listWidth, ampListHeight)
+        slot.list.setBounds (onAmps ? page.withHeight (aboveHeight).withSizeKeepingCentre (ampListWidth, ampListHeight)
                                     : below.withSizeKeepingCentre (cabListWidth, listHeight).withY (below.getY() + 26));
         slot.list.setVisible (isOnPage (i));
 
@@ -570,7 +589,7 @@ void RigView::arrange()
             arrow.setVisible (! onAmps && loaded);
         }
 
-        slot.load.setBounds (slot.nextCab.getRight() + 8, slot.list.getY(), 78, listHeight);
+        slot.load.setBounds (slot.nextCab.getRight() + 8, slot.list.getY(), Look::widthFor (slot.load.getButtonText(), listHeight), listHeight);
         slot.load.setVisible (! onAmps && loaded);
 
         // The microphones, and the filters below them. Without microphones the filters stand beside the files.

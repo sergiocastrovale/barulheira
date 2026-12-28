@@ -10,7 +10,7 @@ juce::PopupMenu createMidiMenu (Plugin&, const juce::String& target);
 /** Adds that to another menu. Does nothing in a DAW. */
 void addMidiItems (juce::PopupMenu&, Plugin&, const juce::String& target);
 
-/** All foot switches and pedals of the app, with what they do. */
+/** All foot switches and pedals of the app, with what they do. A page of the settings. */
 class MidiView final : public juce::Component
 {
 public:
@@ -25,12 +25,10 @@ public:
     juce::String describe (const MidiControl::Assignment&) const;
     juce::String getStatus() const;
 
-    bool keyPressed (const juce::KeyPress&) override;
-    void mouseDown (const juce::MouseEvent&) override;
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    juce::TextButton assign { "Assign..." }, again { "Look again" }, close { "Close" };
+    juce::TextButton assign { "Assign..." }, again { "Look again" };
 
 private:
     void show (juce::PopupMenu, juce::Component&);
@@ -38,7 +36,6 @@ private:
     Plugin& plugin;
     MidiControl& midi;
     Rows list { "MIDI" };
-    juce::Rectangle<int> panel;
     int revision = -1, messages = -1;
 };
 

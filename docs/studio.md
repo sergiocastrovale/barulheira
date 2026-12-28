@@ -6,7 +6,7 @@ Recording, playing along to a song or to drums, and the metronome are in the app
 
 ## Record
 
-1. Choose your sound card in the audio settings. That switches the input on.
+1. Choose your sound card in the audio settings, behind the cog at the bottom right. That switches the input on.
 2. Open the Studio with the wave icon beside the cabinets.
 3. Choose what to record: `Dry`, `Chain` or `Both`.
 4. Press the red button and play. Press it again to stop.
@@ -17,7 +17,7 @@ Recording, playing along to a song or to drums, and the metronome are in the app
 | `(chain)` | What you hear: after amps, OUTPUT and the limiter. Without track, drums and metronome |
 | `(mix)` | Chain and track or drums in one file, as you heard them. Only if there are any, and with `Mix` switched on |
 
-All files of a recording start at the same sample, so they fit onto each other in any other program. In mono, the dry file has one channel.
+All files of a recording start at the same sample, so they fit onto each other in any other program. The dry file has one channel, because the guitar is one.
 
 Recordings are WAV files with 24 bits at the rate of the sound card, in the folder `Barulheira` inside your music folder. The menu "..." at the top right shows that folder or chooses another one. `FLAC` or `MP3 320` converts each new recording right away. The new file is read back completely first, and only then replaces the WAV. If something goes wrong, the WAV stays. MP3 has no rates above 48 kHz, so a recording with 96 kHz becomes 48 kHz.
 
@@ -45,7 +45,7 @@ A recording can be the track too: click its name in the list, then record a seco
 
 ![The drummer with a song](drums.png)
 
-"Drums" in the place of "Song" plays a real drum kit, at the tempo in the bottom row. There are 12 styles with 3 grooves each: rock, hard rock, punk, metal, pop, indie, funk, blues, ballad, reggae, six eight and three four. The menu shows for which tempo each of them is good.
+"Drums" in the place of "Song" plays a real drum kit, at the tempo below the row of pedals and amps. There are 12 styles with 3 grooves each: rock, hard rock, punk, metal, pop, indie, funk, blues, ballad, reggae, six eight and three four. The menu shows for which tempo each of them is good.
 
 - `A` and `B` are two ways to play a groove, such as verse and chorus.
 - `Fill` plays one in the next bar. By itself, the drummer plays one every 8 bars, or as often as you choose.
@@ -85,14 +85,14 @@ A click on a name plays the most complete file, a click on `dry`, `chain` or `mi
 
 ## Tempo
 
-At the right end of the bottom row: the metronome with the tempo beside it, and `TAP`.
+At the right, below the row of pedals and amps: the metronome with the tempo beside it, and `TAP`.
 
 - Click the metronome to switch it on or off.
 - Click the number to type a tempo from 30 to 300, or drag it up and down. With Shift it moves in tenths.
 - Click `TAP` in time with the music. The tempo is the average of the last four gaps. After a pause of 2 seconds it starts again.
 - A right-click on the metronome chooses the beats in a bar and how loud it is. The first beat is higher.
 
-[Espiral](pedals/espiral.md), [Saudade](pedals/saudade.md) and [Beira](pedals/beira.md) follow the tempo when their SYNC is on. In a DAW, they follow the song, and the bottom row shows its tempo. Presets do not change the tempo.
+[Espiral](pedals/espiral.md), [Saudade](pedals/saudade.md) and [Beira](pedals/beira.md) follow the tempo when their SYNC is on. In a DAW, they follow the song, and the same place shows its tempo. Presets do not change the tempo.
 
 ## How it works
 

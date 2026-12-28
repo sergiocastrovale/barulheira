@@ -23,20 +23,18 @@ void Choice::setChosen (int index)
         buttons[i]->setToggleState ((int) i == index, juce::dontSendNotification);
 }
 
+int Choice::getNeededWidth (int height) const
+{
+    auto sum = 0;
+    for (const auto& button : buttons)
+        sum += Look::widthFor (button->getButtonText(), height) + 4;
+    return sum;
+}
+
 void Choice::resized()
 {
-    // As wide as their texts, with the rest shared.
-    auto sum = 0.0f;
-    const auto widthOf = [] (const juce::TextButton& b) { return 16.0f + juce::GlyphArrangement::getStringWidth (Look::label (15.0f), b.getButtonText()); };
+    auto area = getLocalBounds();
     for (const auto& button : buttons)
-        sum += widthOf (*button);
-
-    auto x = 0.0f;
-    for (const auto& button : buttons)
-    {
-        const auto width = widthOf (*button) * (float) getWidth() / sum;
-        button->setBounds (juce::Rectangle<float> (x, 0.0f, width, (float) getHeight()).toNearestInt().reduced (2, 0));
-        x += width;
-    }
+        button->setBounds (area.removeFromLeft (Look::widthFor (button->getButtonText(), getHeight()) + 4).reduced (2, 0));
 }
 }

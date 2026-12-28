@@ -9,7 +9,7 @@ namespace barulheira
 namespace
 {
 constexpr int toolsHeight = 50, titlesHeight = 42, inset = 14, gap = 10, scrollBar = 10;
-constexpr int panSize = 38, panTextWidth = 54, removeWidth = 70;
+constexpr int panSize = 38, panTextWidth = 54;
 constexpr int pedalWidth = 200, pedalHeight = 220, ampWidth = 240, ampHeight = 156;     // of a block. The width is the least
 constexpr float wordsHeight = 46.0f;                    // the name, and a line below it
 constexpr float pictureDetail = 2.0f;                   // pixels for each one of the layout, for large windows and fine screens
@@ -62,6 +62,14 @@ void Dropdown::setChosen (int index)
     chosen = index;
     setTitle (getName() + ": " + choices[chosen]);
     repaint();
+}
+
+int Dropdown::getNeededWidth (int height) const
+{
+    auto longest = 0;
+    for (const auto& choice : choices)
+        longest = juce::jmax (longest, Look::widthFor (choice, height));
+    return longest + 14;            // the chevron
 }
 
 juce::PopupMenu Dropdown::createMenu()
@@ -555,16 +563,17 @@ juce::String AddPanel::titleOf (int slot) const
 
 void AddPanel::resized()
 {
+    const auto widthOf = [] (const juce::TextButton& button) { return Look::widthFor (button.getButtonText(), 28); };
     auto header = getLocalBounds().removeFromTop (toolsHeight).withTrimmedRight (inset);
     cross.setBounds (header.removeFromRight (30).withSizeKeepingCentre (30, 30));
     header.removeFromRight (8);
-    reset.setBounds (header.removeFromRight (70).withSizeKeepingCentre (70, 28));
+    reset.setBounds (header.removeFromRight (widthOf (reset)).withSizeKeepingCentre (widthOf (reset), 28));
     header.removeFromLeft (inset);
     search.setBounds (header.removeFromLeft (220).withSizeKeepingCentre (220, 28));
     header.removeFromLeft (8);
-    filter.setBounds (header.removeFromLeft (150).withSizeKeepingCentre (150, 28));
+    filter.setBounds (header.removeFromLeft (filter.getNeededWidth (28)).withSizeKeepingCentre (filter.getNeededWidth (28), 28));
     header.removeFromLeft (8);
-    sort.setBounds (header.removeFromLeft (130).withSizeKeepingCentre (130, 28));
+    sort.setBounds (header.removeFromLeft (sort.getNeededWidth (28)).withSizeKeepingCentre (sort.getNeededWidth (28), 28));
 
     for (auto& grid : grids)
     {
@@ -579,7 +588,8 @@ void AddPanel::resized()
     for (int slot = 0; slot < AmpRig::slots; ++slot)
     {
         auto row = titleBounds (slot);
-        getRemove (slot).setBounds (row.removeFromRight (removeWidth).withSizeKeepingCentre (removeWidth, 28));
+        const auto width = widthOf (removes[(size_t) slot]);
+        getRemove (slot).setBounds (row.removeFromRight (width).withSizeKeepingCentre (width, 28));
         row.removeFromRight (panTextWidth);
         getPan (slot).setBounds (row.removeFromRight (panSize).withSizeKeepingCentre (panSize, panSize));
     }

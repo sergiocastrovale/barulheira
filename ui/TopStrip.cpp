@@ -4,8 +4,14 @@ namespace barulheira
 {
 namespace
 {
+constexpr auto aboutMeter = "The colour inside is the level, from -60 to 0 dB. A red edge means clipping, and a click resets it.";
 constexpr int nameHeight = 36, buttonHeight = 26;       // of the presets
-constexpr int meterHeight = 83;
+
+/** The new height of a meter, from 0 to 1. It falls slowly. */
+float follow (float level, float peak)
+{
+    return juce::jmax (juce::jlimit (0.0f, 1.0f, juce::Decibels::gainToDecibels (peak, -60.0f) / 60.0f + 1.0f), level - 0.03f);
+}
 }
 
 //==============================================================================
@@ -28,6 +34,7 @@ Dial::Dial (Plugin& plugin, const juce::String& text, const juce::String& parame
     if (parameter->getLabel().isNotEmpty())
         slider.setTextValueSuffix (" " + parameter->getLabel());
     addAndMakeVisible (slider);
+    slider.addMouseListener (this, false);
     sliderAttachment = std::make_unique<ParameterState::SliderAttachment> (plugin.params, parameterID, slider);
     slider.setDoubleClickReturnValue (true, parameter->convertFrom0to1 (parameter->getDefaultValue()));
 
@@ -50,6 +57,30 @@ void Dial::showState()
     if ((bool) slider.getProperties()["dimmed"] != dimmed)
     {
         slider.getProperties().set ("dimmed", dimmed);
+        slider.repaint();
+    }
+}
+
+void Dial::setLevel (float peak)
+{
+    const auto now = follow (level, peak);
+    const auto clips = clipped || peak >= 1.0f;
+
+    if (std::abs (now - level) <= 0.001f && clips == clipped)
+        return;
+
+    level = now;
+    clipped = clips;
+    slider.getProperties().set ("level", level);
+    slider.getProperties().set ("clipped", clipped);
+    slider.repaint();
+}
+
+void Dial::mouseDown (const juce::MouseEvent&)
+{
+    if (std::exchange (clipped, false))
+    {
+        slider.getProperties().set ("clipped", false);
         slider.repaint();
     }
 }
@@ -96,8 +127,7 @@ MeterView::MeterView (const juce::String& name)
 
 void MeterView::update (float peak)
 {
-    const auto wanted = juce::jlimit (0.0f, 1.0f, juce::Decibels::gainToDecibels (peak, -60.0f) / 60.0f + 1.0f);
-    const auto now = juce::jmax (wanted, level - 0.03f);
+    const auto now = follow (level, peak);
     const auto clips = clipped || peak >= 1.0f;
 
     if (std::abs (now - level) > 0.001f || clips != clipped)
@@ -153,8 +183,8 @@ PresetBar::PresetBar (Plugin& p) : plugin (p), history (plugin.history), presets
     moreButton.setTooltip ("Folders, import, export, delete, copy to the other sound");
     moreButton.setTitle ("More preset actions");
 
-    previous.onClick     = [this] { report (presets.step (-1)); };
-    next.onClick         = [this] { report (presets.step (1)); };
+    previous.onClick     = [this] { step (-1); };
+    next.onClick         = [this] { step (1); };
     name.onClick         = [this] { if (onBrowse != nullptr) onBrowse(); };
     star.onClick         = [this] { if (const auto current = presets.getCurrent()) setFavourite (*current, ! current->isFavourite); };
     saveButton.onClick   = [this] { save(); };
@@ -401,10 +431,14 @@ void PresetBar::resized()
     nameEditor.setBounds (top.reduced (0, 2));
 
     const auto below = getLocalBounds().withTrimmedTop (nameHeight + 5).removeFromTop (buttonHeight);
-    auto row = below.withSizeKeepingCentre (76 + 88 + 48, buttonHeight);
-    saveButton.setBounds (row.removeFromLeft (76).reduced (4, 0));
-    saveAsButton.setBounds (row.removeFromLeft (88).reduced (4, 0));
-    moreButton.setBounds (row.reduced (4, 0));
+    const auto widthOf = [] (const juce::TextButton& button) { return Look::widthFor (button.getButtonText(), buttonHeight); };
+    constexpr auto gap = 8;
+    auto row = below.withSizeKeepingCentre (widthOf (saveButton) + widthOf (saveAsButton) + widthOf (moreButton) + 2 * gap, buttonHeight);
+    for (auto* button : { &saveButton, &saveAsButton, &moreButton })
+    {
+        button->setBounds (row.removeFromLeft (widthOf (*button)));
+        row.removeFromLeft (gap);
+    }
 }
 
 void PresetBar::paint (juce::Graphics& g)
@@ -434,21 +468,21 @@ void PresetBar::paint (juce::Graphics& g)
 
 //==============================================================================
 TopStrip::TopStrip (Plugin& p)
-    : presetBar (p), plugin (p), inputMeter ("Input level"), outputMeter ("Output level"),
-      input   (p, "INPUT",   "input",   {}, "Level of your guitar before everything else. Also sets how hard the pedals are driven."),
+    : presetBar (p), plugin (p),
+      input   (p, "INPUT",   "input",   {}, "Level of your guitar before everything else. Also sets how hard the pedals are driven. " + juce::String (aboutMeter)),
       gate    (p, "GATE",    "gate",    "gate_on", "Silences hiss below this level, before the pedals."),
       transpose (p, "TRANSPOSE", "transpose", {}, "Tunes the guitar up or down by semitones, before the pedals. The tuner still hears your strings as they are. Adds a delay of about 5 to 25 ms, and none at 0."),
       doubler (p, "DOUBLER", "doubler", "doubler_on", "Delays the right side by this much, which sounds like two guitars."),
-      output  (p, "OUTPUT",  "output",  {}, "Level after everything else. Peaks above " + juce::String (juce::roundToInt (dsp::Limiter::ceilingDb)) + " dB are turned down, to protect ears and speakers.")
+      output  (p, "OUTPUT",  "output",  {}, "Level after everything else. Peaks above " + juce::String (juce::roundToInt (dsp::Limiter::ceilingDb)) + " dB are turned down, to protect ears and speakers. " + aboutMeter)
 {
-    for (auto* child : std::initializer_list<juce::Component*> { &inputMeter, &outputMeter, &input, &gate, &transpose, &doubler, &output, &presetBar })
+    for (auto* child : std::initializer_list<juce::Component*> { &input, &gate, &transpose, &doubler, &output, &presetBar })
         addAndMakeVisible (child);
 }
 
 void TopStrip::refresh()
 {
-    inputMeter.update (plugin.inputMeter.take());
-    outputMeter.update (plugin.outputMeter.take());
+    input.setLevel (plugin.inputMeter.take());
+    output.setLevel (plugin.outputMeter.take());
     presetBar.refresh();
 
     // Makes no sense on a mono track.
@@ -458,9 +492,6 @@ void TopStrip::refresh()
 void TopStrip::resized()
 {
     auto area = getLocalBounds().reduced (margin, 6);
-    inputMeter.setBounds (area.removeFromLeft (meterWidth).withSizeKeepingCentre (meterWidth, meterHeight));
-    outputMeter.setBounds (area.removeFromRight (meterWidth).withSizeKeepingCentre (meterWidth, meterHeight));
-    area.reduce (meterWidth, 0);
 
     for (auto* dial : { &input, &gate, &transpose })
         dial->setBounds (area.removeFromLeft (dialWidth));

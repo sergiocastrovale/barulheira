@@ -12,6 +12,16 @@ BottomBar::BottomBar (Plugin& p)
     for (auto* button : { &tuner, &mono, &stereo, &sideA, &sideB, &undo, &redo })
         addAndMakeVisible (button);
     addAndMakeVisible (tempo);
+    addChildComponent (settings);
+    settings.setVisible (p.isApp());
+    settings.onClick = [this] { if (onSettings) onSettings(); };
+    setProblem ({});
+
+    // The app has one guitar, which is on both sides in any case.
+    mono.setTooltip (p.isApp() ? "Mono: two amps play one after the other. Everything else sounds the same as in stereo"
+                               : "Mono: listens to the left input only, for a guitar in input 1. Two amps play one after the other");
+    stereo.setTooltip (p.isApp() ? "Stereo: two amps play side by side, the first left and the second right. Everything else sounds the same as in mono"
+                                 : "Stereo: keeps left and right apart. Of two amps, the first plays left and the second right");
     undo.setBare (true);
     redo.setBare (true);
 
@@ -31,6 +41,12 @@ BottomBar::BottomBar (Plugin& p)
     undo.onClick = [this] { plugin.history.undo(); refreshHistory(); };
     redo.onClick = [this] { plugin.history.redo(); refreshHistory(); };
     attachment.sendInitialUpdate();
+}
+
+void BottomBar::setProblem (const juce::String& problem)
+{
+    settings.setAlert (problem.isNotEmpty());
+    settings.setTooltip (problem.isEmpty() ? juce::String ("Audio settings and MIDI") : problem + " Click for the audio settings");
 }
 
 void BottomBar::refresh (bool tunerIsOpen)
@@ -73,7 +89,7 @@ void BottomBar::refreshHistory()
 
 void BottomBar::resized()
 {
-    constexpr auto width = 34, height = 26, space = 10;
+    constexpr auto width = 28, height = 26, space = 10;
     auto row = getLocalBounds().reduced (20, (getHeight() - height) / 2);
     tuner.setBounds (row.removeFromLeft (width));
     row.removeFromLeft (space);
@@ -82,6 +98,11 @@ void BottomBar::resized()
     row.removeFromLeft (space);
     sideA.setBounds (row.removeFromLeft (width));
     sideB.setBounds (row.removeFromLeft (width));
+    if (settings.isVisible())
+    {
+        settings.setBounds (row.removeFromRight (width));
+        row.removeFromRight (2 * space);
+    }
     tempo.setBounds (row.removeFromRight (TempoBar::widthFor (row.getHeight(), plugin.isApp())));
     row.removeFromRight (space);
     redo.setBounds (row.removeFromRight (height));
@@ -106,8 +127,7 @@ void BottomBar::paint (juce::Graphics& g)
 
     g.drawRoundedRectangle (tuner.getBounds().toFloat().reduced (0.5f), 6.0f, 1.0f);
 
-    g.setColour (colour::dim.withAlpha (0.8f));
-    g.setFont (Look::brand (15.0f));
-    g.drawText ("barulheira", getLocalBounds(), juce::Justification::centred);
+    if (settings.isVisible())
+        g.fillRect ((tempo.getRight() + settings.getX()) / 2, settings.getY(), 1, settings.getHeight());
 }
 }

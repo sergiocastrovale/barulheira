@@ -13,6 +13,8 @@ public:
     std::function<void (int)> onChange;
     void setChosen (int);
     juce::TextButton& getButton (int index)                     { return *buttons[(size_t) index]; }
+    /** As wide as the texts need. In a wider place it stays at the left. */
+    int getNeededWidth (int height) const;
     void resized() override;
 
 private:

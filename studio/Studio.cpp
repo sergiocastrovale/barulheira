@@ -143,7 +143,7 @@ bool Studio::isDiskFull() const
     return juce::jmin (takes.getFolder().getBytesFreeOnVolume(), juce::File::getSpecialLocation (juce::File::tempDirectory).getBytesFreeOnVolume()) < leastFreeBytes;
 }
 
-void Studio::record (const juce::String& preset, int delay, bool dryIsSingle)
+void Studio::record (const juce::String& preset, int delay)
 {
     const auto sampleRate = rate.load();
     const auto channels = outputs.load();
@@ -186,7 +186,7 @@ void Studio::record (const juce::String& preset, int delay, bool dryIsSingle)
     fresh->keepChain = has (settings.guitar, Guitar::chain);
 
     if (has (settings.guitar, Guitar::dry))
-        fresh->dry = open (fresh->dryFile, takes.fileFor (name, Part::dry), dryIsSingle ? 1 : channels);
+        fresh->dry = open (fresh->dryFile, takes.fileFor (name, Part::dry), 1);
 
     if (fresh->keepChain || withMix)
         fresh->chain = open (fresh->chainFile, fresh->keepChain ? takes.fileFor (name, Part::chain) : juce::File::createTempFile (".wav"), channels);

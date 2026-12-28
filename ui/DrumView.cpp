@@ -461,14 +461,21 @@ void DrumControls::refresh()
 
 void DrumControls::resized()
 {
+    // The longest groove, so that nothing moves when another one is chosen
+    const auto height = getHeight();
+    auto longest = 0;
+    for (const auto& g : Groove::all())
+        longest = juce::jmax (longest, Look::widthFor (nameOf (g.path()), height));
+
     auto row = getLocalBounds();
-    songs.setBounds (row.removeFromRight (62));
-    row.removeFromRight (8);
-    fill.setBounds (row.removeFromRight (56));
-    row.removeFromRight (8);
-    way.setBounds (row.removeFromRight (72));
-    row.removeFromRight (6);
-    groove.setBounds (row);
+    const auto ofSongs = Look::widthFor (songs.getButtonText(), height), ofFill = Look::widthFor (fill.getButtonText(), height), ofWay = way.getNeededWidth (height);
+    groove.setBounds (row.removeFromLeft (juce::jmin (longest, row.getWidth() - ofSongs - ofFill - ofWay - 22)));
+    row.removeFromLeft (6);
+    way.setBounds (row.removeFromLeft (ofWay));
+    row.removeFromLeft (8);
+    fill.setBounds (row.removeFromLeft (ofFill));
+    row.removeFromLeft (8);
+    songs.setBounds (row.removeFromLeft (ofSongs));
 }
 
 juce::PopupMenu DrumControls::createGrooveMenu()

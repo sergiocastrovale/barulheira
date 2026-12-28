@@ -6,26 +6,30 @@
 
 namespace barulheira
 {
-/** The last row of the window: tuner, mono/stereo, the two sounds to compare, the name, undo/redo and the tempo. */
+/** Below the row of gear: tuner, mono/stereo, the two sounds to compare, undo/redo and the tempo. In the app also the settings. */
 class BottomBar final : public juce::Component
 {
 public:
     explicit BottomBar (Plugin&);
 
-    std::function<void()> onTuner;
+    std::function<void()> onTuner, onSettings;
+
+    /** What keeps the sound card from working, or nothing. The cog is red then. */
+    void setProblem (const juce::String&);
 
     void refresh (bool tunerIsOpen);
     void paint (juce::Graphics&) override;
     void resized() override;
 
     IconButton tuner  { Icon::tuner,  "Tuner",  "Open the tuner. The output is silent while it is open." };
-    IconButton mono   { Icon::mono,   "Mono",   "Mono: listens to the left input only, for a guitar in input 1. Two amps play one after the other" };
-    IconButton stereo { Icon::stereo, "Stereo", "Stereo: keeps left and right apart. Of two amps, the first plays left and the second right" };
+    IconButton mono   { Icon::mono,   "Mono",   {} };
+    IconButton stereo { Icon::stereo, "Stereo", {} };
     IconButton sideA  { Icon::letterA, "A", {} };
     IconButton sideB  { Icon::letterB, "B", {} };
     IconButton undo   { Icon::undo,   "Undo", {} };
     IconButton redo   { Icon::redo,   "Redo", {} };
     TempoBar tempo;
+    IconButton settings { Icon::cog, "Settings", {} };
 
 private:
     void refreshHistory();

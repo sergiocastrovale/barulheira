@@ -381,6 +381,11 @@ void Plugin::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
     for (int ch = getTotalNumInputChannels(); ch < channels; ++ch)
         buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
 
+    // In the app there is one guitar, in the first input. The second one would leave the right side silent.
+    if (isApp())
+        for (int ch = 1; ch < channels; ++ch)
+            buffer.copyFrom (ch, 0, buffer, 0, 0, buffer.getNumSamples());
+
     // A bounce is faster than the timer that does this otherwise, and automated microphones would come too late.
     if (isNonRealtime())
         board.getAmps().refresh();

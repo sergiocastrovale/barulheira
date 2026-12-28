@@ -238,8 +238,8 @@ void PresetBrowser::resized()
     area.removeFromBottom (10);
     area.removeFromLeft (14);
 
-    newFolder.setBounds (panel.getX() + 14, buttons.getY(), 120, 28);
-    close.setBounds (buttons.removeFromRight (90));
+    newFolder.setBounds (panel.getX() + 14, buttons.getY(), Look::widthFor (newFolder.getButtonText(), 28), 28);
+    close.setBounds (buttons.removeFromRight (Look::widthFor (close.getButtonText(), 28)));
     folders.setBounds (left);
     list.setBounds (area);
 }

@@ -35,13 +35,13 @@ In Ableton Live, turn on "Use VST3 Plug-in System Folders" in Settings, Plug-Ins
 ### App
 
 1. Unpack the zip anywhere. On macOS, move `Barulheira.app` to `Applications`.
-2. Start it, and open "Audio settings" at the bottom right.
+2. Start it, and click the cog at the bottom right.
 3. Choose your sound card. On Windows, first choose "ASIO" as the type if your sound card has a driver for it: the delay is much shorter. On Linux, "JACK" does the same.
-4. Tick the input with your guitar, and only that one. It then plays on both sides.
+4. Tick the input with your guitar. If two are ticked, the first one is used. It always plays on both sides.
 5. Set the buffer to 128 samples or less. If it crackles, take the next larger one.
 6. The input goes on by itself as soon as you have chosen a sound card. "Input is on" at the top of the audio settings switches it off and on. Before the first choice it is off, because a microphone near speakers would howl.
 
-The row at the bottom shows the delay from string to speaker, as the sound card reports it. Below 10 ms is hard to notice. The app remembers its settings, and the sound you had when you closed it. It also saves that sound every 20 seconds, so a crash costs little.
+The last line of the audio settings shows the delay from string to speaker, as the sound card reports it. Below 10 ms is hard to notice. The cog is red when no sound card or no input is open. The app remembers its settings, and the sound you had when you closed it. It also saves that sound every 20 seconds, so a crash costs little.
 
 ### Which systems
 
@@ -183,7 +183,7 @@ Drag the corner at the bottom right, up to 3440 x 1440. The app can also be maxi
 
 ### Pedals on the board
 
-A new project has an amp and no pedals. **Add a pedal**, above the row at the bottom, opens all of them as blocks, each with a picture and a few words. Those on the board are marked. A click adds one, switched on, where it usually stands in the signal, and another click takes it away again. It stays open, so you can choose several. Type to search by name, or choose a type like fuzz or delay at the top left. Beside it you can sort by name, type or CPU load, the leanest first. The arrow keys go through the list, and Enter adds the marked one or takes it away. **Reset** goes back to what was there when it opened, and the x or Esc closes it. A pedal that you switch off, with its footswitch or a click on its icon, stays where it is with its knobs. Its light goes out and its icon gets dark. Drag the icons to change the order.
+A new project has an amp and no pedals. **Add a pedal**, above the row at the bottom, opens all of them as blocks, each with a picture and a few words. Those on the board are marked. A click adds one, switched on, where it usually stands in the signal, and another click takes it away again. It stays open, so you can choose several. Type to search by name, or choose a type like fuzz or delay at the top left. Beside it you can sort by name, type or CPU load, the leanest first. The arrow keys go through the list, and Enter adds the marked one or takes it away. **Reset** goes back to what was there when it opened, and the x, Esc or one of the icons above closes it. A pedal that you switch off, with its footswitch or a click on its icon, stays where it is with its knobs. Its light goes out and its icon gets dark. Drag the icons to change the order.
 
 ### One or two amps
 
@@ -217,7 +217,7 @@ The app can also record, dry, with everything, or both, and you can play along t
 
 ### Undo and compare
 
-Undo and redo are left of the tempo and take back what you did in the window: knobs, presets, amps and pedals. In the app, Ctrl+Z and Ctrl+Shift+Z do the same, or Cmd on a Mac. Knobs that the DAW automates are left alone. A and B, beside mono and stereo, hold two sounds to compare. B starts as a copy of A, and "Copy A to B" is in the menu "...". Undo steps and the sound you do not hear are not saved with the project.
+Undo and redo are left of the tempo and take back what you did in the window: knobs, presets, amps and pedals. In the app, Ctrl+Z and Ctrl+Shift+Z do the same, or Cmd on a Mac. Knobs that the DAW automates are left alone. A and B, beside mono and stereo, hold two sounds to compare. B starts as a copy of A, and "Copy A to B" is in the menu "...". Page Down goes to the next preset and Page Up to the one before, in a DAW only if it hands these keys to the plugin. Undo steps and the sound you do not hear are not saved with the project.
 
 ### Limiter
 

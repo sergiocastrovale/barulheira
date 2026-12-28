@@ -23,12 +23,16 @@ public:
 
     static juce::Font label (float height);     // Barlow Condensed
     static juce::Font brand (float height);     // Righteous
+    static juce::Font buttonFont (int height)   { return label (height > 50 ? 30.0f : height > 34 ? 21.0f : height > 26 ? 15.0f : 13.5f); }
 
     void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height, float position, float startAngle, float endAngle, juce::Slider&) override;
     juce::Label* createSliderTextBox (juce::Slider&) override;
     juce::Font getSliderPopupFont (juce::Slider&) override      { return label (17.0f); }
     juce::Font getPopupMenuFont() override                      { return label (17.0f); }
-    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return label (height > 50 ? 30.0f : height > 34 ? 21.0f : height > 26 ? 15.0f : 13.5f); }
+    juce::Font getTextButtonFont (juce::TextButton&, int height) override { return buttonFont (height); }
+    /** How wide a button with this text is. All of them are, unless they share a row. */
+    static int widthFor (const juce::String& text, int height);
+    void drawButtonText (juce::Graphics&, juce::TextButton&, bool highlighted, bool down) override;
     /** For a text field that looks like the buttons beside it: round corners, and grey instead of orange while typing. */
     static void makeRound (juce::TextEditor&);
     void fillTextEditorBackground (juce::Graphics&, int width, int height, juce::TextEditor&) override;

@@ -84,7 +84,7 @@ public:
     /** Starts together with the track or the drums, after the count-in. While they play already it starts at once, with
         drums at the next bar. preset: for the name. delay: samples from what goes into the plugin to what comes out.
         dryIsSingle: the guitar is on the left only. */
-    void record (const juce::String& preset, int delay, bool dryIsSingle);
+    void record (const juce::String& preset, int delay);
     /** Stops recording and playing. The files are ready a little later. */
     void stop();
     bool isRecording() const                                    { return take != nullptr; }

@@ -36,7 +36,7 @@ void SectionBar::setRecording (bool recording)
 
 void SectionBar::resized()
 {
-    const auto width = 68;
+    const auto width = 50;
     auto row = getLocalBounds().withSizeKeepingCentre (width * (int) buttons.size(), 42);
     for (auto& button : buttons)
         button->setBounds (row.removeFromLeft (width));

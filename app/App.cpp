@@ -1,4 +1,4 @@
-// The standalone app: a window with the same editor as the plugin, and a row for the sound card below it.
+// The standalone app: a window with the same editor as the plugin, and settings for the sound card.
 
 #include "DrumAssets.h"
 #include "Editor.h"
@@ -55,38 +55,6 @@ private:
     MidiControl& control;
     juce::Array<juce::MidiDeviceInfo> known;
     juce::MidiDeviceListConnection connection;
-};
-
-/** Opens the list of foot switches. The light tells that something arrives. */
-class MidiButton final : public juce::TextButton,
-                         private juce::Timer
-{
-public:
-    explicit MidiButton (const MidiControl& c) : juce::TextButton ("MIDI"), control (c)
-    {
-        setTooltip ("Foot switches and expression pedals. The light blinks when one sends something");
-        startTimerHz (30);
-    }
-
-    void paintButton (juce::Graphics& g, bool highlighted, bool down) override
-    {
-        juce::TextButton::paintButton (g, highlighted, down);
-        g.setColour (lit > 0 ? colour::good : colour::line.brighter (0.2f));
-        g.fillEllipse (juce::Rectangle<float> (8.0f, 8.0f).withCentre ({ 14.0f, 0.5f * (float) getHeight() }));
-    }
-
-private:
-    void timerCallback() override
-    {
-        const auto was = lit;
-        lit = std::exchange (messages, control.getMessages()) != control.getMessages() ? 4 : juce::jmax (0, lit - 1);
-
-        if ((was > 0) != (lit > 0))
-            repaint();
-    }
-
-    const MidiControl& control;
-    int messages = 0, lit = 0;
 };
 
 /** Whether the input is heard. It goes on by itself when somebody chooses a sound card. Before that it stays off, because the one that the
@@ -157,88 +125,18 @@ private:
     bool on = false;
 };
 
-/** What "Audio settings" opens. */
-class AudioSettings final : public juce::Component,
-                            private juce::ChangeListener
+/** The sound card of the app, and what the Studio has to know about it. */
+class SoundCard final : public juce::ChangeBroadcaster,
+                        private juce::ChangeListener
 {
 public:
-    AudioSettings (juce::AudioDeviceManager& manager, InputSwitch& i)
-        : input (i),
-          // One tick per channel instead of per pair, so a guitar can be in any input. A single one goes to both sides.
-          selector (manager, 0, 2, 1, 2, false, false, false, false)
+    explicit SoundCard (juce::StandalonePluginHolder& h) : input (h), holder (h)
     {
-        button.setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        button.onClick = [this] { input.set (! input.isOn()); };
-        addAndMakeVisible (button);
-        addAndMakeVisible (selector);
-        input.addChangeListener (this);
-        refresh();
-        setSize (560, 560);
-    }
-
-    ~AudioSettings() override               { input.removeChangeListener (this); }
-
-    void paint (juce::Graphics& g) override
-    {
-        g.fillAll (colour::floor);
-        g.setColour (colour::line);
-        g.fillRect (0, headerHeight, getWidth(), 1);
-        g.setColour (colour::dim);
-        g.setFont (Look::label (16.0f));
-        g.drawFittedText (input.isOn() ? "You hear your guitar. If a microphone howls, switch it off." : "You do not hear your guitar.",
-                          getLocalBounds().removeFromTop (headerHeight).withLeft (button.getRight() + 16).withTrimmedRight (20), juce::Justification::centredLeft, 2);
-    }
-
-    void resized() override
-    {
-        auto area = getLocalBounds();
-        button.setBounds (area.removeFromTop (headerHeight).reduced (20, 15).removeFromLeft (130));
-        area.removeFromTop (8);
-        selector.setBounds (area);
-    }
-
-private:
-    static constexpr int headerHeight = 62;
-
-    void changeListenerCallback (juce::ChangeBroadcaster*) override     { refresh(); }
-
-    void refresh()
-    {
-        button.setButtonText (input.isOn() ? "Input is on" : "Input is off");
-        button.setToggleState (input.isOn(), juce::dontSendNotification);
-        repaint();
-    }
-
-    InputSwitch& input;
-    juce::TextButton button;
-    juce::AudioDeviceSelectorComponent selector;
-};
-
-/** Sound card and its settings, and MIDI. */
-class SoundCardBar final : public juce::Component,
-                           private juce::ChangeListener
-{
-public:
-    static constexpr int height = 40;
-
-    MidiButton midi;
-
-    explicit SoundCardBar (juce::StandalonePluginHolder& h) : midi (dynamic_cast<Plugin&> (*h.processor).midi), holder (h), input (h)
-    {
-        for (auto* button : std::initializer_list<juce::Button*> { &settings, &midi })
-            addAndMakeVisible (button);
-
-        settings.onClick = [this] { showSettings(); };
-
         input.addChangeListener (this);         // also tells about the sound card
         refresh();
     }
 
-    ~SoundCardBar() override
-    {
-        dialog.deleteAndZero();                 // it needs the switch
-        input.removeChangeListener (this);
-    }
+    ~SoundCard() override                       { input.removeChangeListener (this); }
 
     /** Samples from the output back to the input, as the sound card tells. */
     static int getDelay (juce::AudioIODevice& device)
@@ -246,93 +144,139 @@ public:
         return juce::jmax (device.getCurrentBufferSizeSamples(), device.getInputLatencyInSamples() + device.getOutputLatencyInSamples());     // these include the buffer
     }
 
-    juce::String getStatus() const
+    /** Why nothing can be heard, or nothing. */
+    juce::String getProblem() const
     {
-        auto* device = holder.deviceManager.getCurrentAudioDevice();
+        auto* device = getDevice();
 
         if (device == nullptr)
-            return "No sound card is open. Choose one in the audio settings.";
+            return "No sound card is open.";
 
-        if (device->getActiveInputChannels().isZero())
-            return device->getName() + ": no input is chosen. Choose one in the audio settings.";
-
-        const auto rate = device->getCurrentSampleRate();
-        const auto buffer = device->getCurrentBufferSizeSamples();
-
-        return device->getName() + ", " + juce::String (rate / 1000.0, 1) + " kHz, " + juce::String (buffer)
-             + " samples, about " + juce::String (juce::roundToInt (1000.0 * getDelay (*device) / juce::jmax (1.0, rate))) + " ms from string to speaker";
+        return device->getActiveInputChannels().isZero() ? device->getName() + ": no input is chosen." : juce::String();
     }
 
-    void paint (juce::Graphics& g) override
+    juce::String getStatus() const
     {
-        g.fillAll (colour::strip);
-        g.setColour (colour::line);
-        g.fillRect (0, 0, getWidth(), 1);
+        if (const auto problem = getProblem(); problem.isNotEmpty())
+            return problem;
 
-        g.setColour (colour::dim);
-        g.setFont (Look::label (16.0f));
-        g.drawText (getStatus(), getLocalBounds().withLeft (20).withRight (midi.getX() - 16), juce::Justification::centredLeft);
+        auto& device = *getDevice();
+        const auto rate = device.getCurrentSampleRate();
+        return device.getName() + ", " + juce::String (rate / 1000.0, 1) + " kHz, " + juce::String (device.getCurrentBufferSizeSamples())
+             + " samples, about " + juce::String (juce::roundToInt (1000.0 * getDelay (device) / juce::jmax (1.0, rate))) + " ms from string to speaker";
     }
 
-    void resized() override
-    {
-        auto row = getLocalBounds().reduced (20, 7);
-        settings.setBounds (row.removeFromRight (120));
-        row.removeFromRight (8);
-        midi.setBounds (row.removeFromRight (80));
-    }
+    juce::AudioDeviceManager& getManager() const    { return holder.deviceManager; }
 
-    std::unique_ptr<juce::Component> createSettings()   { return std::make_unique<AudioSettings> (holder.deviceManager, input); }
-    bool isInputOn() const                              { return input.isOn(); }
+    InputSwitch input;
 
 private:
-    void changeListenerCallback (juce::ChangeBroadcaster*) override     { refresh(); }
+    juce::AudioIODevice* getDevice() const          { return holder.deviceManager.getCurrentAudioDevice(); }
+
+    void changeListenerCallback (juce::ChangeBroadcaster*) override
+    {
+        refresh();
+        sendChangeMessage();
+    }
 
     void refresh()
     {
-        repaint();
-
         auto& studio = dynamic_cast<Plugin&> (*holder.processor).studio;
-        auto* device = holder.deviceManager.getCurrentAudioDevice();
+        auto* device = getDevice();
         studio.inputIsOff = ! input.isOn() || device == nullptr || device->getActiveInputChannels().isZero();
         studio.roundTrip = device != nullptr ? getDelay (*device) : 0;
     }
 
-    void showSettings()
-    {
-        juce::DialogWindow::LaunchOptions options;
-        options.content.setOwned (createSettings().release());
-        options.dialogTitle = "Audio settings";
-        options.dialogBackgroundColour = colour::floor;
-        options.componentToCentreAround = getTopLevelComponent();
-        options.useNativeTitleBar = true;
-        options.resizable = false;
-        dialog = options.launchAsync();
-    }
-
     juce::StandalonePluginHolder& holder;
-    InputSwitch input;
-    juce::TextButton settings { "Audio settings" };
-    juce::Component::SafePointer<juce::DialogWindow> dialog;
 };
 
-/** The editor with the row below. The editor decides about the size. */
+/** The first page of the settings. */
+class AudioSettings final : public juce::Component,
+                            private juce::ChangeListener
+{
+public:
+    explicit AudioSettings (SoundCard& c)
+        : card (c),
+          // One tick per channel instead of per pair, so a guitar can be in any input. A single one goes to both sides.
+          selector (card.getManager(), 0, 2, 1, 2, false, false, false, false)
+    {
+        setLookAndFeel (&juce::LookAndFeel::getDefaultLookAndFeel());       // it has the colours for lists, which the window lacks
+        button.setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        button.onClick = [this] { card.input.set (! card.input.isOn()); };
+        addAndMakeVisible (button);
+        addAndMakeVisible (selector);
+        card.addChangeListener (this);
+        refresh();
+    }
+
+    ~AudioSettings() override
+    {
+        card.removeChangeListener (this);
+        setLookAndFeel (nullptr);
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        g.setColour (colour::line.brighter (0.15f));
+        for (const auto y : { headerHeight, getHeight() - footerHeight })
+            g.fillRect (0, y, getWidth(), 1);
+
+        g.setColour (colour::dim);
+        g.setFont (Look::label (16.0f));
+        g.drawFittedText (card.input.isOn() ? "You hear your guitar. If a microphone howls, switch it off." : "You do not hear your guitar.",
+                          getLocalBounds().removeFromTop (headerHeight).withLeft (button.getRight() + 14), juce::Justification::centredLeft, 2);
+
+        g.setColour (card.getProblem().isEmpty() ? colour::dim : colour::bad);
+        g.drawFittedText (card.getStatus(), getLocalBounds().removeFromBottom (footerHeight).withTrimmedTop (6), juce::Justification::centredLeft, 1);
+    }
+
+    void resized() override
+    {
+        auto area = getLocalBounds();
+        const auto top = area.removeFromTop (headerHeight);
+        button.setBounds (top.withWidth (Look::widthFor ("Input is off", 32)).withSizeKeepingCentre (Look::widthFor ("Input is off", 32), 32));
+        area.removeFromBottom (footerHeight);
+        area.removeFromTop (8);
+        selector.setBounds (area.withSizeKeepingCentre (juce::jmin (620, area.getWidth()), area.getHeight()));
+    }
+
+private:
+    static constexpr int headerHeight = 46, footerHeight = 34;
+
+    void changeListenerCallback (juce::ChangeBroadcaster*) override     { refresh(); }
+
+    void refresh()
+    {
+        button.setButtonText (card.input.isOn() ? "Input is on" : "Input is off");
+        button.setToggleState (card.input.isOn(), juce::dontSendNotification);
+        repaint();
+    }
+
+    SoundCard& card;
+    juce::TextButton button;
+    juce::AudioDeviceSelectorComponent selector;
+};
+
+/** The editor and the corner of the window. The editor decides about the size. */
 class Content final : public juce::Component,
-                      private juce::ComponentListener
+                      private juce::ComponentListener,
+                      private juce::ChangeListener
 {
 public:
     explicit Content (juce::StandalonePluginHolder& holder)
-        : processor (*holder.processor), editor (processor.createEditorAndMakeActive()), bar (holder)
+        : processor (*holder.processor), card (holder), editor (processor.createEditorAndMakeActive())
     {
         addAndMakeVisible (*editor);
-        addAndMakeVisible (bar);
         editor->addComponentListener (this);
-        bar.midi.onClick = [this] { getEditor().setMidiOpen (! getEditor().midi.isVisible()); };
+        getEditor().settings.createAudioPage = [this] { return std::make_unique<AudioSettings> (card); };
+        card.addChangeListener (this);
+        changeListenerCallback (nullptr);
         fitToEditor();
     }
 
     ~Content() override
     {
+        card.removeChangeListener (this);
         editor->removeComponentListener (this);
         processor.editorBeingDeleted (editor.get());
     }
@@ -340,24 +284,21 @@ public:
     /** Makes it smaller if it does not fit on a small screen. */
     void shrinkTo (juce::Rectangle<int> area)
     {
-        const auto fits = juce::Rectangle<int> (juce::jmin (editor->getWidth(), area.getWidth()), juce::jmin (editor->getHeight(), area.getHeight() - SoundCardBar::height));
+        const auto fits = juce::Rectangle<int> (juce::jmin (editor->getWidth(), area.getWidth()), juce::jmin (editor->getHeight(), area.getHeight()));
         if (fits != editor->getLocalBounds())
             editor->setBoundsConstrained (fits);
     }
 
     void resized() override
     {
-        auto area = getLocalBounds();
-        bar.setBounds (area.removeFromBottom (SoundCardBar::height));
-
         const juce::ScopedValueSetter<bool> scope (isPlacing, true);
-        editor->setBoundsConstrained (area);
+        editor->setBoundsConstrained (getLocalBounds());
 
         if (corner != nullptr)
             corner->setBounds (getLocalBounds().removeFromBottom (18).removeFromRight (18));
     }
 
-    /** For changing the size of the window with the mouse, at the end of the last row. */
+    /** For changing the size of the window with the mouse. */
     void addCorner (juce::Component& window, juce::ComponentBoundsConstrainer& limits)
     {
         corner = std::make_unique<juce::ResizableCornerComponent> (&window, &limits);
@@ -373,20 +314,22 @@ public:
 
     juce::ComponentBoundsConstrainer* getConstrainer() const    { return editor->getConstrainer(); }
     Editor& getEditor()                                         { return dynamic_cast<Editor&> (*editor); }
-    SoundCardBar& getBar()                                      { return bar; }
+    const SoundCard& getCard() const                            { return card; }
 
 private:
+    void changeListenerCallback (juce::ChangeBroadcaster*) override     { getEditor().bottom.setProblem (card.getProblem()); }
+
     void componentMovedOrResized (juce::Component&, bool, bool wasResized) override
     {
         if (wasResized && ! isPlacing)
             fitToEditor();
     }
 
-    void fitToEditor()      { setSize (editor->getWidth(), editor->getHeight() + SoundCardBar::height); }
+    void fitToEditor()      { setSize (editor->getWidth(), editor->getHeight()); }
 
     juce::AudioProcessor& processor;
+    SoundCard card;                                             // the settings in the editor need it
     std::unique_ptr<juce::AudioProcessorEditor> editor;
-    SoundCardBar bar;
     std::unique_ptr<juce::ResizableCornerComponent> corner;
     bool isPlacing = false;
 };
@@ -458,7 +401,7 @@ private:
                 if (const auto size = peer->getFrameSizeIfPresent())
                     frame = *size;
 
-            return frame.addedTo (window.getContentComponentBorder()).addedTo (juce::BorderSize<int> (0, 0, SoundCardBar::height, 0));
+            return frame.addedTo (window.getContentComponentBorder());
         }
 
         Window& window;
@@ -604,14 +547,15 @@ private:
         editor.setSection (Section::studio);
         editor.refresh();
         saved = takePicture ("studio.png", content) && saved;
-        editor.setMidiOpen (true);
+        editor.setSettingsOpen (true, SettingsView::Tab::midi);
         editor.refresh();
         saved = takePicture ("midi.png", content) && saved;
-        const auto audio = content.getBar().createSettings();
-        saved = takePicture ("audio.png", *audio) && saved;
-        saved = folder.getChildFile ("app.txt").replaceWithText (content.getBar().getStatus() + (content.getBar().isInputOn() ? "\ninput is on" : "\ninput is off") + "\nrecorded " + juce::String (seconds, 2) + " s, " + juce::String (getStudio().getTakes().find().size())
+        const auto midi = editor.settings.midi.getStatus();
+        editor.setSettingsOpen (true);
+        saved = takePicture ("audio.png", content) && saved;
+        saved = folder.getChildFile ("app.txt").replaceWithText (content.getCard().getStatus() + (content.getCard().input.isOn() ? "\ninput is on" : "\ninput is off") + "\nrecorded " + juce::String (seconds, 2) + " s, " + juce::String (getStudio().getTakes().find().size())
                                                                  + " recording, " + juce::String (getStudio().roundTrip.load()) + " samples round trip: " + getStudio().getMessage().text
-                                                                 + "\n" + editor.midi.getStatus() + "\n") && saved;
+                                                                 + "\n" + midi + "\n") && saved;
         setApplicationReturnValue (saved ? 0 : 1);
         systemRequestedQuit();
     }

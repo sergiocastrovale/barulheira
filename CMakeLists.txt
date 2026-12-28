@@ -173,6 +173,7 @@ set(sources
     ui/LiveView.cpp
     ui/Look.cpp
     ui/MidiView.cpp
+    ui/NameBar.cpp
     ui/PedalView.cpp
     ui/PitchReader.cpp
     ui/PresetBrowser.cpp
@@ -180,6 +181,7 @@ set(sources
     ui/Rows.cpp
     ui/SceneBar.cpp
     ui/SectionBar.cpp
+    ui/SettingsView.cpp
     ui/StudioView.cpp
     ui/TempoBar.cpp
     ui/TopStrip.cpp

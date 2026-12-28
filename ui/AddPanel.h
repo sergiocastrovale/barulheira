@@ -13,7 +13,7 @@ namespace barulheira
 class AddButton final : public juce::Button
 {
 public:
-    static constexpr int width = 108, height = 26;
+    static constexpr int width = 100, height = 26;
 
     AddButton();
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
@@ -30,6 +30,8 @@ public:
     void setChoices (const juce::StringArray&);
     void setChosen (int);
     int getChosen() const                                       { return chosen; }
+    /** For the longest choice. */
+    int getNeededWidth (int height) const;
     juce::PopupMenu createMenu();
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 

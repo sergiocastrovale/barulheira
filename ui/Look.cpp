@@ -105,7 +105,29 @@ void Look::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int hei
 
     const auto face = radius - 7.0f;
     g.setGradientFill ({ colour::raised.brighter (0.10f), centre.x, centre.y - face, colour::raised.darker (0.25f), centre.x, centre.y + face, false });
-    g.fillEllipse (juce::Rectangle<float> (2.0f * face, 2.0f * face).withCentre (centre));
+    const auto disc = juce::Rectangle<float> (2.0f * face, 2.0f * face).withCentre (centre);
+    g.fillEllipse (disc);
+
+    // A knob with a meter fills from the bottom.
+    if (const auto level = (float) slider.getProperties()["level"]; level > 0.0f)
+    {
+        const juce::Graphics::ScopedSaveState state (g);
+        juce::Path circle;
+        circle.addEllipse (disc);
+        g.reduceClipRegion (circle);
+        juce::ColourGradient gradient (colour::good, 0.0f, disc.getBottom(), colour::bad, 0.0f, disc.getY(), false);
+        gradient.addColour (0.70, colour::good);
+        gradient.addColour (0.88, colour::accent);
+        gradient.multiplyOpacity (0.75f);
+        g.setGradientFill (gradient);
+        g.fillRect (disc.withTop (disc.getBottom() - level * disc.getHeight()));
+    }
+
+    if (slider.getProperties()["clipped"])
+    {
+        g.setColour (colour::bad);
+        g.drawEllipse (disc.expanded (1.0f), 2.5f);
+    }
 
     g.setColour (active ? colour::text : colour::dim);
     g.drawLine ({ centre.getPointOnCircumference (face * 0.35f, angle), centre.getPointOnCircumference (face - 2.0f, angle) }, 2.4f);
@@ -165,6 +187,19 @@ void Look::drawButtonBackground (juce::Graphics& g, juce::Button& button, const 
 
     g.setColour (button.getToggleState() ? colour::accent : colour::line);
     g.drawRoundedRectangle (area, 6.0f, 1.0f);
+}
+
+int Look::widthFor (const juce::String& text, int height)
+{
+    constexpr auto padding = 10;
+    return juce::GlyphArrangement::getStringWidthInt (buttonFont (height), text) + 1 + 2 * padding;
+}
+
+void Look::drawButtonText (juce::Graphics& g, juce::TextButton& button, bool, bool)
+{
+    g.setFont (getTextButtonFont (button, button.getHeight()));
+    g.setColour (button.findColour (button.getToggleState() ? juce::TextButton::textColourOnId : juce::TextButton::textColourOffId).withMultipliedAlpha (button.isEnabled() ? 1.0f : 0.5f));
+    g.drawFittedText (button.getButtonText(), button.getLocalBounds().reduced (4, 0), juce::Justification::centred, 1);
 }
 
 namespace

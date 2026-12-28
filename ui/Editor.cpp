@@ -4,13 +4,13 @@ namespace barulheira
 {
 Editor::Editor (Plugin& p)
     : AudioProcessorEditor (p), strip (p), sections (p), board (p), rig (p), chain (p), bottom (p), tuner (p), add (p), browser (p),
-      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), midi (p), prompt (p), plugin (p)
+      studio (p.isApp() ? std::make_unique<StudioView> (p) : nullptr), live (p), settings (p), prompt (p), plugin (p)
 {
     setOpaque (true);
 
     addAndMakeVisible (content);
 
-    for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &board, &chain, &bottom })
+    for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &board, &chain, &bottom, &name })
         content.addAndMakeVisible (part);
 
     content.addChildComponent (rig);
@@ -22,7 +22,7 @@ Editor::Editor (Plugin& p)
     content.addChildComponent (add);
     content.addChildComponent (live);
     content.addAndMakeVisible (viewSwitch);     // above both views
-    content.addChildComponent (midi);
+    content.addChildComponent (settings);
     content.addChildComponent (prompt);
 
     tooltips.setOpaque (false);                 // it has round corners
@@ -54,6 +54,7 @@ Editor::Editor (Plugin& p)
         rig.showSlot (leaves && ! plugin.getAmps().isEmpty() ? 1 - slot : slot);
     };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
+    bottom.onSettings = [this] { setSettingsOpen (! settings.isVisible()); };
     tuner.onClose = [this] { setTunerOpen (false); };
     strip.presetBar.onBrowse = [this] { setBrowserOpen (! browser.isVisible()); };
     browser.onLoad = [this] (const Presets::Entry& entry) { strip.presetBar.load (entry); };
@@ -70,9 +71,9 @@ Editor::Editor (Plugin& p)
     };
 
     plugin.history.letGo();
-    setWantsKeyboardFocus (juce::JUCEApplicationBase::isStandaloneApp());
+    setWantsKeyboardFocus (true);
 
-    setResizable (true, ! p.isApp());           // the window of the app has the corner, in the row below this
+    setResizable (true, ! p.isApp());           // the window of the app has the corner
     setResizeLimits (juce::roundToInt (baseWidth * minScale), juce::roundToInt (baseHeight * minScale), largestWidth, largestHeight);
 
     auto size = p.getWindowSize().value_or (juce::Point<int> (baseWidth, baseHeight));
@@ -131,10 +132,11 @@ void Editor::arrange()
     viewSwitch.setBounds (area.getRight() - TopStrip::rightPart - 8 - ViewSwitch::width, (stripHeight - ViewSwitch::height) / 2, ViewSwitch::width, ViewSwitch::height);
     strip.setBounds (area.removeFromTop (stripHeight));
     browser.setBounds (area);
-    midi.setBounds (area);
+    settings.setBounds (area);
     prompt.setBounds (content.getLocalBounds().withSizeKeepingCentre (660, 60).withY (stripHeight + 14));
-    add.setBounds (area.withTrimmedBottom (bottomHeight + chainHeight));
     sections.setBounds (area.removeFromTop (sectionsHeight));
+    name.setBounds (area.removeFromBottom (nameHeight));
+    add.setBounds (area.withTrimmedBottom (bottomHeight + chainHeight));        // the icons of the pages stay free
     bottom.setBounds (area.removeFromBottom (bottomHeight));
     chain.setBounds (area.removeFromBottom (chainHeight));
     addButton.setBounds (juce::Rectangle<int> (AddButton::width, AddButton::height).withCentre ({ content.getWidth() / 2, chain.getY() }));
@@ -156,7 +158,10 @@ void Editor::setTunerOpen (bool open)
 void Editor::setBrowserOpen (bool open)
 {
     if (open)
+    {
         setAddOpen (false);
+        setSettingsOpen (false);
+    }
 
     browser.setOpen (open);
 }
@@ -167,6 +172,7 @@ void Editor::setAddOpen (bool open)
     {
         setTunerOpen (false);
         setBrowserOpen (false);
+        setSettingsOpen (false);
     }
 
     if (open)
@@ -177,7 +183,7 @@ void Editor::setAddOpen (bool open)
     showAddButton();
 }
 
-void Editor::setMidiOpen (bool open)
+void Editor::setSettingsOpen (bool open, SettingsView::Tab tab)
 {
     if (open)
     {
@@ -185,7 +191,7 @@ void Editor::setMidiOpen (bool open)
         setAddOpen (false);
     }
 
-    midi.setOpen (open);
+    settings.setOpen (open, tab);
 }
 
 bool Editor::showControlMenu (juce::Component& control, const juce::String& target)
@@ -220,6 +226,12 @@ bool Editor::keyPressed (const juce::KeyPress& key)
         return true;
     }
 
+    if (key.isKeyCode (juce::KeyPress::escapeKey) && settings.isVisible())
+    {
+        setSettingsOpen (false);
+        return true;
+    }
+
     if (key.isKeyCode (juce::KeyPress::escapeKey) && add.isVisible())
     {
         setAddOpen (false);
@@ -229,6 +241,16 @@ bool Editor::keyPressed (const juce::KeyPress& key)
     // Also when something else was clicked in between
     if (add.isVisible() && ! isUndo && ! isRedo && add.keyPressed (key))
         return true;
+
+    // Also in a DAW, if it hands them on
+    if (key == juce::KeyPress::pageUpKey || key == juce::KeyPress::pageDownKey)
+    {
+        if (add.isVisible() || browser.isVisible() || settings.isVisible())
+            return false;
+
+        strip.presetBar.step (key == juce::KeyPress::pageDownKey ? 1 : -1);
+        return true;
+    }
 
     if (! juce::JUCEApplicationBase::isStandaloneApp() || (! isUndo && ! isRedo && ! isPlay && ! isScene))
         return false;
@@ -279,7 +301,7 @@ void Editor::setSection (Section wanted)
 void Editor::showPages()
 {
     const auto all = ! live.isVisible();
-    for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &chain, &bottom })
+    for (auto* part : std::initializer_list<juce::Component*> { &strip, &sections, &chain, &bottom, &name })
         part->setVisible (all);
 
     board.setVisible (all && section == Section::pedals);
@@ -327,7 +349,7 @@ void Editor::refresh()
 {
     plugin.history.update();
     prompt.refresh();
-    midi.refresh();
+    settings.refresh();
 
     if (studio != nullptr)
         studio->refresh();

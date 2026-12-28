@@ -11,7 +11,7 @@ constexpr float iconHeight = 54.0f;
 constexpr float ampIconWidth = 50.0f, ampIconHeight = 42.0f;    // lower than a pedal, because the names of amps need two lines
 constexpr float margin = 24.0f, labels = 38.0f;         // labels: IN and OUT
 constexpr float firstCable = margin + labels;           // where it starts, and how far from the right side it ends
-constexpr float buttonSize = 18.0f;                     // the eye and the x
+constexpr float buttonSize = 24.0f;                     // the eye and the x
 constexpr float endSpace = 22.0f;                       // from the end of the cable to the first icon, at least
 constexpr float normalGap = 16.0f, nameGap = 7.0f;      // between icons, and between their names
 constexpr float smallestScale = 0.7f;
@@ -570,12 +570,12 @@ void ChainBar::paintButtons (juce::Graphics& g, int index) const
 
     const auto cross = removeBounds (index), eye = showBounds (index);
     disc (cross, hovered.spot == Spot::remove ? colour::bad : colour::raised.brighter (0.2f));
-    const auto arm = cross.reduced (5.5f);
-    g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 1.6f);
-    g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 1.6f);
+    const auto arm = cross.reduced (7.3f);
+    g.drawLine ({ arm.getTopLeft(), arm.getBottomRight() }, 2.0f);
+    g.drawLine ({ arm.getTopRight(), arm.getBottomLeft() }, 2.0f);
 
     disc (eye, hovered.spot == Spot::show ? colour::accent.darker (0.3f) : colour::raised.brighter (0.2f));
-    drawIcon (g, barulheira::Icon::eye, eye.reduced (3.0f));
+    drawIcon (g, barulheira::Icon::eye, eye.reduced (4.0f));
 }
 
 //==============================================================================
