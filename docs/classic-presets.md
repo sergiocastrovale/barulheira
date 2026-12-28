@@ -1,12 +1,12 @@
 # Classic presets
 
-Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 34 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 34 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
-- **Proof:** who says which gear was on the record. Artist and Engineer were there. Press is an article about the sound. Community is a forum or a fan page. None means that no source was found.
+- **Proof:** who says which gear was on the record. Artist, Engineer and Producer were there. Press is an article about the sound. Community is a forum or a fan page. None means that no source was found.
 - **Switched off:** gear that belongs to the record, but not to the main sound of the song, stands in the row and is off. A click on its foot switch adds it.
 - **Input:** the presets expect a guitar with humbuckers or single coils like the player had. With a much louder or quieter one, turn Input.
 - **The list:** a list of rigs that this page began with. It names no sources, and much of it was wrong. Where nothing better is known, a preset follows it.
@@ -70,6 +70,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
 | 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Built |
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist and Press | Built |
+| 53 | Darn Sure Blue | Bobby Gale, Darn Sure I Feel Blue, 1991 | Press | Built |
 
 ## Built
 
@@ -369,6 +370,15 @@ Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
 - **In the preset:** [Demais](pedals/demais.md), [Mofo](pedals/mofo.md), [Marechal 800-2203](amps/marechal_800_2203.md) at its low input, [4x12 G12T-75](cabs/t75_4x12.md) with a condenser and a ribbon microphone, the doubler for the many rhythm guitars. Demais is switched off: step on it for the solos.
 - **Settings:** Mofo as on a photo of the player's own pedal with their settings: Volume 53 %, Tone 60 %, Sustain 100 %. Low input, master volume all the way up and little of the first volume: the player. The tone controls and the microphones are ours.
 - **What differs:** The power tubes were KT88, ours are EL34. Four kinds of microphones were tried and one or two of them kept, and nobody says which. The Bi-Phase and the flanging with tape machines are left out. There were many more guitars on top of each other than the two that the doubler makes.
+
+### 53. Darn Sure Blue
+
+Bobby Gale, Darn Sure I Feel Blue, 1991. Proof: Press.
+
+- **On the record:** Stratocaster with a mid boost in the guitar → 1958 Fender Bassman with four Jensen P10R. No pedals.
+- **In the preset:** [Fenda Baixista](amps/fenda_baixista.md) at its first bright input, [4x10 Jensen P10R](cabs/p10r_4x10.md). No pedals.
+- **Settings:** All knobs of the amp as published, on its scale from 1 to 12: Presence 12, Middle 12, Bass 2, Treble 11, Vol. Bright 10, Vol. Normal at its end stop. The microphone is ours.
+- **What differs:** The guitar had a boost of the mids inside, set to 2. We raise Input by 3 dB instead. The microphones are not named.
 
 
 ## Gear we miss
