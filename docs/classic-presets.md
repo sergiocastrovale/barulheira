@@ -23,6 +23,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 |---|---|---|
 | [Marechal 1959](amps/marechal_1959.md) | 5 | The one on the record was a bass head with a modification that the player does not describe. That it was changed to a Super Lead, like ours, is only in an article, without a source and about the amps on stage |
 | [Sol Beta](amps/sol_beta.md) | 5 | The springs of its reverb are only known by a part number. One voltage in the service manual does not fit its own drawing |
+| [1x15 Open 418-8H](cabs/a418_1x15.md) | 49 | The engineer names the maker and the size of the speaker, not the model. An amp technician of the player is quoted with JBL instead |
 | [Couteiro](pedals/couteiro.md) | 33 | The booster on the record was modified, and nobody says how. Ours is the standard one |
 | [Lenha Supergrupo](amps/lenha_supergrupo.md) | 33 | No drawing by Laney is public. Ours was traced from an amp by its owners, and the ohms of the output transformer are derived |
 | [Lesma 147](amps/lesma_147.md) | 8 | How deep the drum swells, the reflections, the places of the microphones and the balance of horn and drum are estimates |
@@ -337,9 +338,9 @@ The Ledge, The Jericho Tree, 1987. Proof: Artist.
 Stewie Ray Vance, Dallas Downpour, 1983. Proof: Engineer, Press.
 
 - **On the record:** Stratocaster → Tube Screamer (solos) → Fender Vibroverb with a 15-inch Altec, and a Dumble Dumbleland Special → 4x12 Electro-Voice. Roland Dimension D in the mix.
-- **In the preset:** [Grito](pedals/grito.md), [Fenda Vibrante](amps/fenda_vibrante.md), [1x15 Open C15N](cabs/c15n_1x15.md) with one dynamic microphone. Grito is switched off: step on it for the solos.
+- **In the preset:** [Grito](pedals/grito.md), [Fenda Vibrante](amps/fenda_vibrante.md), [1x15 Open 418-8H](cabs/a418_1x15.md) with one dynamic microphone. Grito is switched off: step on it for the solos.
 - **Settings:** Volume 6, Treble 5.5, Bass 4 and no reverb, and Drive 2 to 3, Tone 4, Level 9 to 10 on the pedal, as published. Microphone 8 to 10 cm away: the engineer.
-- **What differs:** The other amp of the record, a Dumble with 4x12 Electro-Voice, is missing, and so is the Dimension D of the mix. The published Middle 3 has no knob here: this Vibroverb has a fixed resistor in its place. The speaker was an Altec, ours is a Jensen. The microphone stood at an angle, ours stands further out instead. The guitar was tuned down by a semitone: Transpose at -1.
+- **What differs:** The other amp of the record, a Dumble with 4x12 Electro-Voice, is missing, and so is the Dimension D of the mix. The published Middle 3 has no knob here: this Vibroverb has a fixed resistor in its place. The engineer says that the speaker was an Altec with 15 inches, but not which one. Ours is the one whose data Altec published best. The microphone stood at an angle, ours stands further out instead. The guitar was tuned down by a semitone: Transpose at -1.
 
 ### 50. Scent of Teen Soul
 
@@ -383,7 +384,6 @@ Ordered by the number of rigs. "Drawing" says how well its circuit is documented
 
 | Gear | Rigs | Drawing | Closest we have |
 |---|---|---|---|
-| 1x15 Altec and 2x15 JBL | 49 | – | 1x15 C15N |
 | 4x12 Celestion G12-80 | 21 | – | 2x12 Classic Lead 80 |
 
 ## Add one

@@ -73,7 +73,7 @@
           "amps": [{ "amp": "voz_30", "cab": "blue_2x12" }],
           "values": { "aperto_on": 1, "aperto_in": 45, "aperto_dry": 25, "beira_on": 1, "beira_level": 14, "beira_delay": 34.9, "beira_feedback": 16, "beira_balance": 42, "beira_intensity": 8, "beira_frequency": 44, "beira_high": 1, "amp1_voz_30_channel": 2, "amp1_voz_30_volume": 40, "amp1_voz_30_treble": 62, "amp1_voz_30_bass": 38, "amp1_voz_30_cut": 25, "amp1_position": 35, "amp1_lowcut": 70, "gate_on": 1, "gate": -62, "output": 3 } },
         { "name": "Proud and Merry", "genre": "Stewie Ray Vance, Dallas Downpour, 1983", "board": "grito,amps",
-          "amps": [{ "amp": "fenda_vibrante", "cab": "c15n_1x15" }],
+          "amps": [{ "amp": "fenda_vibrante", "cab": "a418_1x15" }],
           "values": { "grito_on": 0, "grito_drive": 25, "grito_tone": 40, "grito_level": 95, "amp1_fenda_vibrante_volume": 60, "amp1_fenda_vibrante_treble": 55, "amp1_fenda_vibrante_bass": 40, "amp1_fenda_vibrante_reverb": 0, "amp1_fenda_vibrante_intensity": 0, "amp1_fenda_vibrante_bright": 0, "amp1_mic": 0, "amp1_position": 45, "amp1_distance": 9, "gate_on": 1, "gate": -66, "output": 4.5 } },
         { "name": "Scent of Teen Soul", "genre": "Curt Cobalt, Whatever, 1991", "board": "brasa,conjunto,amps",
           "amps": [{ "amp": "banco_quadruplo", "cab": "t75_4x12" }],
