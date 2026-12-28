@@ -45,25 +45,25 @@ None of them has been compared with a real unit.
 
 **Circuit and looks can come from different years.** The sound follows the circuit that this table names. The front follows photos, and good ones were often of a newer version or a reissue. Every file says in section 1, under "Looks", which one that is. Knobs that our circuit does not have are never shown.
 
-## Two amps
+## Several amps
 
-`core/AmpRig.*`. The mono and stereo buttons at the bottom of the window also decide how two amps are connected:
+`core/AmpRig.*`. The mono and stereo buttons at the bottom of the window also decide how several amps are connected. There can be three:
 
 | | Connection |
 |---|---|
 | One amp | Plays both sides and keeps them apart. Orlando JC-120, which has two speakers, puts one on each side |
-| Two amps, mono | One after the other: amp 1, its cabinet, amp 2, its cabinet. Level of amp 1 sets how hard it drives amp 2 |
-| Two amps, stereo | Side by side: amp 1 hears the left side, amp 2 the right side. In the app the guitar is always on both. In a DAW it has to be, as it is when the track records one mono input. Pan decides where each one plays |
+| Several, mono | One after the other: amp 1, its cabinet, amp 2, its cabinet, and so on. Level of amp 1 sets how hard it drives amp 2 |
+| Several, stereo | Side by side: the first hears the left side, the second the right side, a third one both. In the app the guitar is always on both sides. In a DAW it has to be, as it is when the track records one mono input. Pan decides where each one plays |
 
-- In the app, mono and stereo differ only with two amps. Stereo pedals like a chorus or a reverb are as wide in both.
+- In the app, mono and stereo differ only with several amps. Stereo pedals like a chorus or a reverb are as wide in both.
 - For one amp straight into the other, choose "No cabinet" for the first.
-- **Pan** goes from 100 L over C to 100 R. It makes the side quieter that the amp moves away from, so C changes nothing. It works for one amp, and for two in stereo. In mono amp 1 plays into amp 2, and Pan does nothing.
-- Adding a second amp turns on stereo and sets Pan to 100 L for amp 1 and 100 R for amp 2. When one of them is taken out, mono comes back and the other goes to C.
-- An amp that is off counts as not there: the other one plays, where its Pan says.
+- **Pan** goes from 100 L over C to 100 R. It makes the side quieter that the amp moves away from, so C changes nothing. It works for one amp, and for several in stereo. In mono each amp plays into the next one, and Pan does nothing.
+- Adding a second amp turns on stereo and sets Pan to 100 L for the first and 100 R for the second. When one of them is taken out, mono comes back and the other goes to C. A third amp starts at C and moves none of the others.
+- An amp that is off counts as not there: the others play, where their Pan says.
 - Next to or behind another amp, and on a mono track, Orlando JC-120's two speakers are mixed into one.
-- A second amp of the same kind starts as a copy of the first, with all knobs, the cabinet and the microphone, but not Pan. After that they are independent.
-- A preset with two amps also stores mono or stereo. All other presets leave that alone.
-- One amp delays the sound by 4 samples at 48 kHz, two by 8, which is 0.17 ms.
+- Another amp of the same kind starts as a copy of the first, with all knobs, the cabinet and the microphone, but not Pan. After that they are independent.
+- A preset with several amps also stores mono or stereo. All other presets leave that alone.
+- One amp delays the sound by 4 samples at 48 kHz, two by 8 and three by 12, which is 0.25 ms.
 
 ## Parts that several amps share
 

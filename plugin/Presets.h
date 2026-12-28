@@ -18,7 +18,7 @@ class Plugin;
     A preset holds the board, the amps with their cabinets, every knob, gate, doubler and output level, and that for up to
     four scenes. Loading one starts with the first scene. Of an impulse
     response it only keeps where the file is, so nobody passes on a bought one by accident. It leaves alone what
-    belongs to the guitar and the audio interface: input level, limiter, mono/stereo and the tuner reference. Only with two amps
+    belongs to the guitar and the audio interface: input level, limiter, mono/stereo and the tuner reference. Only with several amps
     does it hold mono/stereo, because that is how they are connected.
 */
 class Presets

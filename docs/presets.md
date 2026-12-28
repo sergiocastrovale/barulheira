@@ -1,6 +1,6 @@
 # Presets
 
-The factory presets, folder by folder. Two amps play side by side, the first left, the second right.
+The factory presets, folder by folder. Several amps play side by side: the first left, the second right, a third in the middle.
 
 ## Write one
 

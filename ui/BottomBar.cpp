@@ -19,10 +19,10 @@ BottomBar::BottomBar (Plugin& p)
     setProblem ({});
 
     // The app has one guitar, which is on both sides in any case.
-    mono.setTooltip (p.isApp() ? "Mono: two amps play one after the other. Everything else sounds the same as in stereo"
-                               : "Mono: listens to the left input only, for a guitar in input 1. Two amps play one after the other");
-    stereo.setTooltip (p.isApp() ? "Stereo: two amps play side by side, the first left and the second right. Everything else sounds the same as in mono"
-                                 : "Stereo: keeps left and right apart. Of two amps, the first plays left and the second right");
+    mono.setTooltip (p.isApp() ? "Mono: several amps play one after the other. Everything else sounds the same as in stereo"
+                               : "Mono: listens to the left input only, for a guitar in input 1. Several amps play one after the other");
+    stereo.setTooltip (p.isApp() ? "Stereo: several amps play side by side, the first left, the second right, a third in the middle. Everything else sounds the same as in mono"
+                                 : "Stereo: keeps left and right apart. Of several amps, the first plays left, the second right, a third in the middle");
     undo.setBare (true);
     redo.setBare (true);
 

@@ -99,18 +99,31 @@ int AmpRig::count (const Choices& c)
     return (int) std::count_if (c.begin(), c.end(), [] (const Choice& choice) { return choice.amp.isNotEmpty(); });
 }
 
-AmpRig::Wiring AmpRig::wiringOf (bool firstPlays, bool secondPlays) const
+AmpRig::Wiring AmpRig::wiringOf (const Playing& which) const
 {
-    if (firstPlays && secondPlays)
-        return channels == 1 || mono > 0.5f ? Wiring::series : Wiring::sides;
-
-    return firstPlays ? Wiring::first : secondPlays ? Wiring::second : Wiring::none;
+    const auto amps = std::count (which.begin(), which.end(), true);
+    return amps == 0 ? Wiring::none : amps == 1 ? Wiring::one : channels == 1 || mono > 0.5f ? Wiring::series : Wiring::sides;
 }
 
 AmpRig::Wiring AmpRig::getWiring() const
 {
-    const auto plays = [this] (size_t slot) { return choices[slot].amp.isNotEmpty() && states[slot]->on > 0.5f; };
-    return wiringOf (plays (0), plays (1));
+    Playing which;
+    for (size_t slot = 0; slot < slots; ++slot)
+        which[slot] = choices[slot].amp.isNotEmpty() && states[slot]->on > 0.5f;
+    return wiringOf (which);
+}
+
+AmpRig::Playing AmpRig::whoPlays() const
+{
+    Playing which;
+    for (size_t slot = 0; slot < slots; ++slot)
+        which[slot] = states[slot]->isPlaying();
+    return which;
+}
+
+int AmpRig::countLoaded() const
+{
+    return (int) std::count_if (states.begin(), states.end(), [] (const auto& state) { return state->amp != nullptr; });
 }
 
 int AmpRig::getSide (int slot) const
@@ -119,10 +132,19 @@ int AmpRig::getSide (int slot) const
     return pan < 0 ? -1 : pan > 0 ? 1 : 0;
 }
 
+std::array<int, AmpRig::slots + 1> AmpRig::getPlaces() const
+{
+    std::array<int, slots + 1> places;
+    for (int slot = 0; slot < slots; ++slot)
+        places[(size_t) slot] = getSide (slot);
+    places.back() = (int) getWiring();
+    return places;
+}
+
 /** The same as canPan(), for what the audio thread plays right now. */
 float AmpRig::placeOf (const SlotState& state) const
 {
-    const auto intoEachOther = mono > 0.5f && states[0]->amp != nullptr && states[1]->amp != nullptr;
+    const auto intoEachOther = mono > 0.5f && countLoaded() > 1;
     return channels == 1 || intoEachOther ? 0.0f : 0.01f * state.pan;
 }
 
@@ -226,7 +248,8 @@ void AmpRig::prepare (double newSampleRate, int newMaximumBlock, int newChannels
     ampLatency = oversamplingLatency (sampleRate, fastestAmp);
 
     const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) maximumBlock, (juce::uint32) channels };
-    right.setSize (channels, maximumBlock);
+    way.setSize (channels, maximumBlock);
+    sum.setSize (channels, maximumBlock);
     skipped.prepare (spec);
     fade.reset (sampleRate, fadeSeconds);
 
@@ -251,13 +274,14 @@ void AmpRig::prepare (double newSampleRate, int newMaximumBlock, int newChannels
 
 void AmpRig::reset()
 {
-    wiring = wiringOf (states[0]->isPlaying(), states[1]->isPlaying());
+    playing = whoPlays();
+    wiring = wiringOf (playing);
 
     for (auto& state : states)
     {
         if (state->isPlaying())
         {
-            state->amp->setBothSides (wiring == Wiring::first || wiring == Wiring::second);
+            state->amp->setBothSides (wiring == Wiring::one);
             state->amp->reset();
             state->padding.setDelay ((float) (ampLatency - state->amp->getLatency()));
         }
@@ -268,7 +292,7 @@ void AmpRig::reset()
         state->place.setCurrentAndTargetValue (placeOf (*state));
     }
 
-    const auto passed = wiring == Wiring::none ? 0 : wiring == Wiring::series ? 2 : 1;
+    const auto passed = wiring == Wiring::series ? (int) std::count (playing.begin(), playing.end(), true) : wiring == Wiring::none ? 0 : 1;
     skipped.setDelay ((float) (getSoundingLatency() - passed * ampLatency));
     skipped.reset();
     fade.setCurrentAndTargetValue (1.0f);
@@ -279,7 +303,7 @@ void AmpRig::rewire()
 {
     const auto isWaiting = [] (const auto& state) { return state->waiting.load(); };
 
-    if (std::none_of (states.begin(), states.end(), isWaiting) && wiring == wiringOf (states[0]->isPlaying(), states[1]->isPlaying()))
+    if (std::none_of (states.begin(), states.end(), isWaiting) && playing == whoPlays() && wiring == wiringOf (playing))
         return fade.setTargetValue (1.0f);
 
     if (fade.getCurrentValue() > 0.0f)
@@ -338,38 +362,38 @@ void AmpRig::process (juce::AudioBuffer<float>& block, const Transport& transpor
     rewire();
     delay (block, skipped);
 
-    switch (wiring)
+    if (wiring != Wiring::sides)
     {
-        case Wiring::none:
-            break;
+        for (size_t slot = 0; slot < slots; ++slot)
+            if (playing[slot])
+                play (*states[slot], block, transport);
+    }
+    else
+    {
+        // Amps have two channels, so the first two get their side twice.
+        juce::AudioBuffer<float> heard (way.getArrayOfWritePointers(), used, length), all (sum.getArrayOfWritePointers(), used, length);
+        all.clear();
+        auto loaded = 0;
 
-        case Wiring::first:
-            play (*states[0], block, transport);
-            break;
-
-        case Wiring::second:
-            play (*states[1], block, transport);
-            break;
-
-        case Wiring::series:
-            play (*states[0], block, transport);
-            play (*states[1], block, transport);
-            break;
-
-        case Wiring::sides:
+        for (size_t slot = 0; slot < slots; ++slot)
         {
-            // Amps have two channels, so each gets its side twice.
-            juce::AudioBuffer<float> other (right.getArrayOfWritePointers(), used, length);
-            for (int ch = 0; ch < used; ++ch)
-                other.copyFrom (ch, 0, block, 1, 0, length);
+            const auto place = loaded;
+            loaded += states[slot]->amp != nullptr ? 1 : 0;
 
-            block.copyFrom (1, 0, block, 0, 0, length);
-            play (*states[0], block, transport);
-            play (*states[1], other, transport);
+            if (! playing[slot])
+                continue;
+
             for (int ch = 0; ch < used; ++ch)
-                block.addFrom (ch, 0, other, ch, 0, length);
-            break;
+                heard.copyFrom (ch, 0, block, place < 2 ? place : ch, 0, length);
+
+            play (*states[slot], heard, transport);
+
+            for (int ch = 0; ch < used; ++ch)
+                all.addFrom (ch, 0, heard, ch, 0, length);
         }
+
+        for (int ch = 0; ch < used; ++ch)
+            block.copyFrom (ch, 0, all, ch, 0, length);
     }
 
     if (fade.isSmoothing())

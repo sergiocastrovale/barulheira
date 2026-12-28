@@ -11,7 +11,7 @@
 //                              these parameters (see scripts/win_check.sh)
 //     --render IN OUT [BOARD ID=VALUE...]
 //                              what the plugin makes of IN, to compare with a later version
-//                              amp1_amp=NAME and amp2_amp=NAME choose amps
+//                              amp1_amp=NAME, amp2_amp=NAME and amp3_amp=NAME choose amps
 //     --presets IN DIR [FOLDER]
 //                              what every factory preset, or those of one folder, make of IN
 //     --parameters             print the ID of every parameter

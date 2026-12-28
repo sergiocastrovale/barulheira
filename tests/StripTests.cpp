@@ -531,7 +531,7 @@ void factoryFiles (barulheira::Plugin& plugin)
 
                 // Knobs of what is not there would do nothing.
                 const auto owner = id.upToFirstOccurrenceOf ("_", false, false);
-                const auto slot = owner == "amp1" ? 0 : owner == "amp2" ? 1 : -1;
+                const auto slot = owner == "amp1" ? 0 : owner == "amp2" ? 1 : owner == "amp3" ? 2 : -1;
                 if (slot >= 0)
                 {
                     const auto rest = id.fromFirstOccurrenceOf ("_", false, false);

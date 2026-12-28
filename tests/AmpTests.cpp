@@ -1,4 +1,4 @@
-// Cabinets, and the two slots that hold them and the amps. Each amp by itself is in AmpCircuitTests.cpp.
+// Cabinets, and the slots that hold them and the amps. Each amp by itself is in AmpCircuitTests.cpp.
 
 #include "CircuitTesting.h"
 
@@ -369,6 +369,24 @@ void slotChecks (double rate)
     check (maxDifference (part (chained, 0, 0, length), part (chained, 1, 0, length)) <= 0.0, "in mono both sides are the same" + at (rate));
     check (maxDifference (play (both, inMono (with (with (quiet, loud), apart)), input), chained) <= 0.0, "there Pan does nothing" + at (rate));
 
+    // A third one hears both sides, and plays in the middle of the others.
+    const auto third = Rig::ampAt ("amp3_marechal_800_2203", cab);
+    const AmpRig::Choices trio { one[0], second[1], third[2] };
+    const Settings middle { { "amp3_marechal_800_2203_gain", 50.0f }, { "amp3_level", -3.0f } };
+    const auto all = with (with (quiet, loud), middle);
+    const auto middleAlone = play (third, middle, input), allSides = play (trio, with (all, apart), input);
+    auto farthest = 0.0f;
+    for (int ch = 0; ch < 2; ++ch)
+        for (int i = 2 * late; i < length; ++i)
+            farthest = juce::jmax (farthest, std::abs (allSides.getSample (ch, i) - (ch == 0 ? firstAlone : otherAlone).getSample (ch, i - 2 * late) - middleAlone.getSample (ch, i - 2 * late)));
+    check (farthest < close, "in stereo three amps play left, right and in the middle, difference " + juce::String (farthest, 6) + at (rate));
+    check (latency (trio, 0.0f) == 3 * late && latency (trio, 1.0f) == 3 * late, "three amps delay three times as much" + at (rate));
+    const auto rowOfThree = play (trio, inMono (all), input), rowByHand = play (third, inMono (middle), chained);
+    check (maxDifference (rowOfThree, rowByHand) < 1.0e-5 && rowOfThree.getMagnitude (0, length) > 0.01f, "in mono the second amp drives the third, difference " + juce::String (maxDifference (rowOfThree, rowByHand), 7) + at (rate));
+    const AmpRig::Choices ends { one[0], {}, third[2] };
+    const auto withGap = play (ends, with (with (quiet, middle), { { "amp1_pan", -100.0f }, { "amp3_pan", 100.0f } }), input);
+    check (maxDifference (part (withGap, 1, late, length - late), part (middleAlone, 1, 0, length - late)) < close, "with an empty slot between them, the last of two hears the right side" + at (rate));
+
     // On a mono track there are no sides.
     Buffer single (1, length);
     single.copyFrom (0, 0, input, 0, 0, length);
@@ -482,6 +500,16 @@ void twins()
     checkNear (value ("amp1_marechal_800_2203_gain"), 33.0, 0.01, "a knob of the second leaves the first alone");
     checkNear (value ("amp2_marechal_800_2203_gain"), 80.0, 0.01, "choosing the same amp again changes nothing");
 
+    // A third one
+    set ("amp1_pan", -70.0f);
+    set ("amp2_pan", 20.0f);
+    plugin.setAmp (2, "fenda_dupla");
+    check (value ("mono") > 0.5f && juce::approximatelyEqual (value ("amp1_pan"), -70.0f) && juce::approximatelyEqual (value ("amp2_pan"), 20.0f) && juce::approximatelyEqual (value ("amp3_pan"), 0.0f), "a third amp starts in the middle and moves nothing");
+    plugin.setAmp (2, "marechal_800_2203");
+    checkNear (value ("amp3_marechal_800_2203_gain"), 33.0, 0.01, "it copies the first one of the same kind");
+    plugin.setAmp (2, {});
+    check (value ("mono") > 0.5f && juce::approximatelyEqual (value ("amp1_pan"), -70.0f), "without it the others stay as they are");
+
     set ("mono", 0.0f);
     plugin.setAmp (0, {});
     check (value ("mono") > 0.5f, "taking one of two amps out turns on mono");
@@ -493,6 +521,10 @@ void twins()
     plugin.setAmp (0, {});
     plugin.setAmp (0, "voz_30");
     check (value ("mono") < 0.5f, "a single amp leaves mono and stereo alone");
+    plugin.setAmp (0, {});
+    plugin.setAmp (1, "voz_30");
+    plugin.setAmp (2, "fenda_dupla");
+    check (value ("mono") < 0.5f && juce::approximatelyEqual (value ("amp2_pan"), -100.0f) && juce::approximatelyEqual (value ("amp3_pan"), 100.0f), "two amps go left and right in any two slots");
 }
 
 /** Amps, cabinets and microphones that change while everything plays. */
@@ -565,15 +597,19 @@ void changes (double)
     check (again.getAmps().get() == amps.get() && again.getBoard().getOrder() == rig.plugin.getBoard().getOrder(), "a project keeps its amps");
     check (again.getAmps().get()[1].file != nullptr && again.getAmps().get()[1].file->samples == amps.get()[1].file->samples, "and the sound of a file");
 
-    // One from when there were three slots keeps its first two amps, and they still play side by side.
+    // One from when the slots were left, centre and right keeps its amps, and they still play side by side.
     juce::MemoryBlock three;
     juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps' centre_amp='trovoada' centre_cab='v30_4x12' right_amp='vidro' right_cab=''><PARAM id='centre_trovoada_gain' value='12.0'/>"
                                                             "<PARAM id='right_level' value='-7.0'/><PARAM id='mono' value='1.0'/></Barulheira>"), three);
     again.setStateInformation (three.getData(), (int) three.getSize());
     const auto now = [&again] (const char* id) { return again.params.getRawParameterValue (id)->load(); };
-    check (again.getAmps().get() == AmpRig::Choices { one[0], AmpRig::Choice { "fenda_dupla", {}, nullptr } }, "a project with three slots keeps two amps");
+    check (again.getAmps().get() == AmpRig::Choices { one[0], AmpRig::Choice { "fenda_dupla", {}, nullptr } }, "a project with the old slots keeps two amps");
     check (juce::approximatelyEqual (now ("amp1_marechal_800_2203_gain"), 12.0f) && juce::approximatelyEqual (now ("amp2_level"), -7.0f) && now ("mono") < 0.5f, "with their knobs, side by side");
     check (juce::approximatelyEqual (now ("amp1_pan"), -100.0f) && juce::approximatelyEqual (now ("amp2_pan"), 100.0f), "left and right");
+    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML ("<Barulheira board='amps' left_amp='sino' centre_amp='trovoada' right_amp='vidro'><PARAM id='right_level' value='-7.0'/></Barulheira>"), three);
+    again.setStateInformation (three.getData(), (int) three.getSize());
+    check (AmpRig::count (again.getAmps().get()) == 3 && again.getAmps().get()[2].amp == "fenda_dupla" && juce::approximatelyEqual (now ("amp3_level"), -7.0f)
+               && juce::approximatelyEqual (now ("amp1_pan"), -100.0f) && juce::approximatelyEqual (now ("amp2_pan"), 0.0f) && juce::approximatelyEqual (now ("amp3_pan"), 100.0f), "or all three, left, centre and right");
 
     // The first sixteen amps had other names before version 1.0 was released. Projects and presets from then open with everything in its place.
     const std::vector<std::pair<juce::String, juce::String>> renamed {
@@ -778,6 +814,8 @@ void ampsCost (double)
     all[1] = all[0];
     cost ("two amps side by side", 0.0f, 40.0);
     cost ("two amps in a row", 1.0f, 40.0);
+    all[2] = all[0];
+    cost ("three amps side by side", 0.0f, 60.0);
 
     Rig silent ({}, 48000.0, 2, 128, {});
     Buffer audio (2, 32 * 48000);

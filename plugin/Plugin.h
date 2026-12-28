@@ -91,9 +91,9 @@ public:
     /** After something about the scenes changed that no parameter tells. */
     void scenesChanged();
 
-    /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. If the other slot
+    /** An empty ID empties the slot. A slot that was empty also gets the cabinet that goes with the amp. If another slot
         has the same amp, this one becomes a copy of it, with its knobs, cabinet and microphone. A second amp turns on
-        stereo and puts the first on the left and itself on the right. Taking one of two
+        stereo and puts the first on the left and itself on the right. A third one starts in the middle. Taking one of two
         out turns on mono and puts the other one in the middle. */
     void setAmp (int slot, const juce::String& ampID);
     /** An empty ID stands for no cabinet. */

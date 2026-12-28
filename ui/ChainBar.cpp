@@ -173,8 +173,7 @@ void ChainBar::refresh()
             repaint();
     }
 
-    const auto& amps = plugin.getAmps();
-    if (const std::array now { amps.getSide (0), amps.getSide (1), (int) amps.getWiring() }; std::exchange (shownSides, now) != now)
+    if (const auto now = plugin.getAmps().getPlaces(); std::exchange (shownPlaces, now) != now)
         repaint();
 }
 
@@ -414,7 +413,7 @@ void ChainBar::paintIcon (juce::Graphics& g, const Icon& icon, juce::Rectangle<f
     g.fillEllipse (led);
 }
 
-/** A head on its cabinet. One of two tells its side in stereo, and otherwise its place. */
+/** A head on its cabinet. One of several tells its side in stereo, and otherwise its place. */
 void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<float> area, juce::Colour edge) const
 {
     const auto head = area.removeFromTop (0.36f * area.getHeight()), panel = head.withTrimmedTop (0.55f * head.getHeight()).reduced (2.0f, 2.0f);
@@ -435,11 +434,10 @@ void ChainBar::paintAmp (juce::Graphics& g, const Icon& icon, juce::Rectangle<fl
     if (AmpRig::count (plugin.getAmps().get()) < 2)
         return;
 
-    const auto isFirst = icon.id == AmpRig::slotID (0);
     g.setColour (icon.on ? colour::text : colour::dim);
     g.setFont (Look::label (16.0f * scale));
-    const auto side = plugin.getAmps().getSide (isFirst ? 0 : 1);
-    g.drawText (side < 0 ? "L" : side > 0 ? "R" : isFirst ? "1" : "2", cab, juce::Justification::centred);
+    const auto slot = slotOf (icon.id), side = plugin.getAmps().getSide (slot);
+    g.drawText (side < 0 ? "L" : side > 0 ? "R" : juce::String (slot + 1), cab, juce::Justification::centred);
 }
 
 void ChainBar::paint (juce::Graphics& g)

@@ -6,7 +6,7 @@
 
 namespace barulheira
 {
-/** One amplifier in one of the two slots. While switched off it is silent.
+/** One amplifier in one of the slots. While switched off it is silent.
 
     Every slot has its own knobs for every kind of amp, so a prefix like "amp1_marechal_800_2203" names both.
 */
@@ -23,7 +23,7 @@ public:
         ++speakerChanges;
     }
 
-    /** False while two amps share the two sides, or one drives the other. Then an amp with two speakers mixes them.
+    /** False while several amps share the two sides, or one drives the other. Then an amp with two speakers mixes them.
         For the audio thread, before reset(). */
     void setBothSides (bool both)                               { bothSides = both; }
 

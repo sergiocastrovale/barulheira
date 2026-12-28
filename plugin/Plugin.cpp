@@ -146,17 +146,17 @@ void Plugin::setAmp (int slot, const juce::String& ampID)
 {
     auto choices = getAmps().get();
     auto& choice = choices[(size_t) slot];
-    const auto& other = choices[(size_t) (1 - slot)];
+    const auto same = (int) std::distance (choices.begin(), std::find_if (choices.begin(), choices.end(), [&] (const auto& other) { return other.amp == ampID; }));
     const auto* type = findAmpType (ampID);
 
     if (type == nullptr)
     {
         choice = {};
     }
-    else if (choice.amp != ampID && other.amp == ampID)
+    else if (choice.amp != ampID && same < AmpRig::slots)
     {
-        copySlot (1 - slot, slot);
-        choice = other;
+        copySlot (same, slot);
+        choice = choices[(size_t) same];
     }
     else if (choice.amp.isEmpty())
     {
@@ -174,20 +174,33 @@ void Plugin::setAmp (int slot, const juce::String& ampID)
 
     if (amps != before)
     {
-        const auto two = amps == AmpRig::slots;
+        const auto pan = [this] (int i, float to) { turn (*params.getParameter (AmpRig::slotID (i) + "_pan"), to); };
 
-        // Two amps start in stereo, and the one that is left goes back to mono.
-        if (two || before == AmpRig::slots)
-            turn (*params.getParameter ("mono"), two ? 0.0f : 1.0f);
+        // Two amps start in stereo, and the one that is left goes back to mono. A third one moves none of the others.
+        if (juce::jmax (amps, before) == 2)
+            turn (*params.getParameter ("mono"), amps == 2 ? 0.0f : 1.0f);
 
-        for (int i = 0; i < AmpRig::slots; ++i)
-            turn (*params.getParameter (AmpRig::slotID (i) + "_pan"), ! two ? 0.5f : i == 0 ? 0.0f : 1.0f);
+        if (amps == 2 && before < 2)
+        {
+            auto next = 0.0f;
+            for (int i = 0; i < AmpRig::slots; ++i)
+                pan (i, choices[(size_t) i].amp.isEmpty() ? 0.5f : std::exchange (next, 1.0f));
+        }
+        else if (amps < 2)
+        {
+            for (int i = 0; i < AmpRig::slots; ++i)
+                pan (i, 0.5f);
+        }
+        else
+        {
+            pan (slot, 0.5f);
+        }
     }
 
     if (type != nullptr && getAmps().get()[(size_t) slot].amp != ampID)
         scenes.spread ([&] (const juce::String& id) { return id.startsWith (wasEmpty ? prefix : prefix + ampID + "_"); });
     if (amps != before)
-        scenes.spread ([] (const juce::String& id) { return id == "amp1_pan" || id == "amp2_pan"; });
+        scenes.spread ([] (const juce::String& id) { return id.startsWith ("amp") && id.endsWith ("_pan"); });
 
     setAmps (choices);
 }

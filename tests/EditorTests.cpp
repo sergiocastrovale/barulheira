@@ -352,7 +352,7 @@ void changingTheBoard()
     check (order() == "amps,saudade" && *plugin.params.getRawParameterValue ("fado_on") < 0.5f, "one undo takes it away again");
 }
 
-/** The chain bar has room for every pedal and two amps, over the full width. */
+/** The chain bar has room for every pedal and all amps, over the full width. */
 void chainWithEverything()
 {
     barulheira::Plugin plugin (noPresets());
@@ -361,7 +361,7 @@ void chainWithEverything()
     plugin.setBoard (barulheira::Board::withAmps (barulheira::Board::everyPedal()));
 
     Editor editor (plugin);
-    const auto count = plugin.getBoard().getOrder().size() + 1, last = count - 1;
+    const auto count = plugin.getBoard().getOrder().size() + AmpRig::slots - 1, last = count - 1;
     const auto left = editor.chain.iconBounds (0).getX(), right = (float) Editor::baseWidth - editor.chain.iconBounds (last).getRight();
     check (left > 66.0f && left < 100.0f, "the row starts beside IN");
     check (editor.chain.overflow() > 0.0f || (right > 66.0f && right < 100.0f), "and ends beside OUT, if everything fits");
@@ -383,7 +383,7 @@ void chainWithEverything()
     const juce::Point<float> arrow { 35.0f, editor.chain.iconBounds (0).getCentreY() };
     drag (editor.chain, editor.chain, editor.chain, arrow, arrow);
     const auto stepped = editor.chain.iconBounds (0).getX();
-    check (stepped > before - editor.chain.overflow() && plugin.getBoard().getOrder().size() + 1 == count, "the arrow goes back a little and switches nothing");
+    check (stepped > before - editor.chain.overflow() && plugin.getBoard().getOrder().size() + AmpRig::slots - 1 == count, "the arrow goes back a little and switches nothing");
     editor.chain.reveal (0);
     check (juce::approximatelyEqual (editor.chain.iconBounds (0).getX(), before), "and back at the start");
 }
@@ -412,7 +412,7 @@ void chainSpacing()
             const auto& chain = editor.chain;
             const auto where = " in a row with " + juce::String (name) + " at " + juce::String (width);
             const auto frame = chain.frameBounds();
-            const auto count = plugin.getBoard().getOrder().size() + (frame.isEmpty() ? 0 : 1);     // of icons
+            const auto count = plugin.getBoard().getOrder().size() + (frame.isEmpty() ? 0 : AmpRig::slots - 1);     // of icons
             std::vector<juce::Rectangle<float>> boxes;
             for (int i = 0; i < count; ++i)
             {
@@ -652,7 +652,7 @@ void windowShapes()
         }
         editor.setAddOpen (false);
         for (int slot = 0; slot < AmpRig::slots; ++slot)
-            check (editor.rig.getLocalBounds().toFloat().contains (editor.rig.pictureBounds (slot)) && editor.rig.pictureBounds (slot).getBottom() < (float) editor.rig.getList (slot).getY(), "the cabinet has room" + where);
+            check (plugin.getAmps().get()[(size_t) slot].amp.isEmpty() || (editor.rig.getLocalBounds().toFloat().contains (editor.rig.pictureBounds (slot)) && editor.rig.pictureBounds (slot).getBottom() < (float) editor.rig.getList (slot).getY()), "the cabinet has room" + where);
         editor.setSection (Section::studio);
         editor.refresh();
         apart (*editor.studio, "of the Studio");
@@ -893,8 +893,8 @@ void addPanel()
     editor.setSection (Section::amps);
     check (! panel.isVisible(), "another page closes it");
     click (button);
-    check (panel.getKind() == Kind::amps && ! panel.getPedals().viewport.isVisible() && panel.getAmps (0).viewport.isVisible() && panel.getAmps (1).viewport.isVisible(), "here it has the amps, twice");
-    check (panel.getAmps (0).viewport.getRight() <= panel.getWidth() / 2 && panel.getAmps (1).viewport.getX() >= panel.getWidth() / 2 && columnsOf (panel.getAmps (0)) == 2 && columnsOf (panel.getAmps (1)) == 2, "side by side");
+    check (panel.getKind() == Kind::amps && ! panel.getPedals().viewport.isVisible() && panel.getAmps (0).viewport.isVisible() && panel.getAmps (1).viewport.isVisible() && panel.getAmps (2).viewport.isVisible(), "here it has the amps, once for each slot");
+    check (panel.getAmps (0).viewport.getRight() <= panel.getAmps (1).viewport.getX() && panel.getAmps (1).viewport.getRight() <= panel.getAmps (2).viewport.getX() && columnsOf (panel.getAmps (0)) == 1 && columnsOf (panel.getAmps (2)) == 1, "side by side");
     const auto pans = [&panel] { return panel.getPan (0).isVisible() && panel.getPan (1).isVisible(); };
     click (amp (0, "voz_30"));
     check (panel.isVisible() && editor.rig.isVisible() && loaded (0) == "voz_30" && loaded (1).isEmpty() && amp (0, "voz_30").isInUse() && ! amp (1, "voz_30").isInUse(), "a click chooses the left one");
@@ -920,6 +920,12 @@ void addPanel()
     check (plugin.getAmps().isEmpty() && ! order().contains (AmpRig::id), "no amp at all is fine");
     click (panel.getReset());
     check (plugin.getAmps().isEmpty() && order() == before, "as it was when it opened");
+    click (amp (2, "voz_30"));
+    click (amp (1, "fenda_dupla"));
+    check (! panel.getPan (0).isVisible() && panel.getPan (1).isVisible() && panel.getPan (2).isVisible(), "only slots with an amp have Pan");
+    click (amp (0, "marechal_1959"));
+    check (AmpRig::count (plugin.getAmps().get()) == 3 && panel.getPan (0).isVisible() && value ("amp2_pan") < -99.0f && value ("amp3_pan") > 99.0f && std::abs (value ("amp1_pan")) < 0.01f, "three amps, the last one in the middle");
+    click (panel.getReset());
 
     // Everything that belongs to the amps comes back.
     click (amp (0, "voz_30"));
@@ -1162,11 +1168,11 @@ void ampPages()
 
         for (int slot = 0; slot < AmpRig::slots; ++slot)
         {
-            const auto wanted = section == Section::amps ? slot == rig.getShownSlot() : amps[(size_t) slot].amp.isNotEmpty();
+            const auto wanted = section == Section::amps || AmpRig::count (amps) == 3 ? slot == rig.getShownSlot() : amps[(size_t) slot].amp.isNotEmpty();
             const auto picture = rig.pictureBounds (slot);
             const auto list = rig.getList (slot).getBounds().toFloat();
             check (rig.getList (slot).isVisible() == wanted && picture.isEmpty() != wanted, "slot " + juce::String (slot) + (wanted ? " is shown" : " is not shown") + page);
-            check (rig.getTab (slot).isVisible() == (section == Section::amps) && rig.getTab (slot).getToggleState() == (slot == rig.getShownSlot()), "tab " + juce::String (slot) + page);
+            check (rig.getTab (slot).isVisible() == (section == Section::amps || AmpRig::count (amps) == 3) && rig.getTab (slot).getToggleState() == (slot == rig.getShownSlot()), "tab " + juce::String (slot) + page);
 
             if (! wanted)
                 continue;
@@ -1190,7 +1196,7 @@ void ampPages()
                 check (std::abs (row.getCentreX() - rig.getWidth() / 2) < 2, "Level and Pan are in the middle" + page);
                 check ((float) row.getY() > picture.getBottom() && rig.getHeight() - row.getBottom() >= 20, "they are below the amp and away from the chain" + page);
             }
-            check (std::abs (rig.getTab (0).getBounds().getUnion (rig.getTab (1).getBounds()).getCentreX() - rig.getWidth() / 2) < 2, "so are the tabs" + page);
+            check (std::abs (rig.getTab (0).getBounds().getUnion (rig.getTab (AmpRig::slots - 1).getBounds()).getCentreX() - rig.getWidth() / 2) < 2, "so are the tabs" + page);
 
             const auto before = rig.getArrow (-1).getBounds().toFloat(), after = rig.getArrow (1).getBounds().toFloat();
             check (std::abs (picture.getCentreX() - 0.5f * (float) rig.getWidth()) < 1.0f && before.getRight() < picture.getX() && picture.getRight() < after.getX(), "the amp is in the middle between the arrows" + page);
@@ -1216,7 +1222,7 @@ void ampPages()
                 check (a == b || ! a->getBounds().intersects (b->getBounds()), "controls do not overlap" + page);
         }
     };
-    const auto checkPages = [&] (const juce::String& what) { checkPage (Section::cabs, what); for (const auto slot : { 1, 0 }) { rig.showSlot (slot); checkPage (Section::amps, what); } };
+    const auto checkPages = [&] (const juce::String& what) { checkPage (Section::cabs, what); for (const auto slot : { 2, 1, 0 }) { rig.showSlot (slot); checkPage (Section::amps, what); } };
 
     checkPages ("one amp");
     check (rig.getAmp (0) != nullptr && rig.getAmp (1) == nullptr, "a new project shows its amp");
@@ -1229,7 +1235,7 @@ void ampPages()
     check (rig.getTab (1).getButtonText() == "Amp 2: Marechal 800-2203", "its tab has its name");
 
     // Both amps work.
-    for (int slot = 0; slot < AmpRig::slots; ++slot)
+    for (int slot = 0; slot < 2; ++slot)
     {
         rig.getTab (slot).onClick();
         check (rig.getAmp (slot)->isVisible() && ! rig.getAmp (1 - slot)->isVisible(), "a tab shows its own amp only");
@@ -1275,6 +1281,23 @@ void ampPages()
     plugin.setCab (1, {});
     checkPage (Section::cabs, "two amps");
     check (rig.getList (0).getButtonText() == "4x12 Vintage 30" && rig.getList (1).getButtonText() == "No cabinet", "the lists tell which cabinet is loaded");
+
+    // Three cabinets have no room side by side.
+    plugin.setAmp (2, "fenda_dupla");
+    checkPages ("three amps");
+    for (int slot = 0; slot < AmpRig::slots; ++slot)
+    {
+        rig.showSlot (slot);
+        checkPage (Section::cabs, "three amps");
+        check (rig.getList (slot).getButtonText() == (slot == 0 ? "4x12 Vintage 30" : slot == 1 ? "No cabinet" : "2x12 Open Oxford"), "each tab has its cabinet: " + rig.getList (slot).getButtonText());
+    }
+    plugin.setAmp (1, {});
+    checkPages ("the first and the third amp");
+    checkPage (Section::cabs, "the first and the third amp");
+    check (rig.pictureBounds (0).getRight() < rig.pictureBounds (2).getX(), "two of them stand side by side in any two slots");
+    plugin.setAmp (2, {});
+    plugin.setAmp (1, "marechal_800_2203");
+    plugin.setCab (1, {});
 
     // The second amp stays in its slot when the first goes.
     plugin.setAmp (0, {});
@@ -1950,17 +1973,20 @@ void addPanelSearch (double)
     editor.setAddOpen (true);
     check (choicesOf (panel.getFilter().createMenu())["All amps"].isTicked, "amps have types of their own");
     choose (panel.getFilter(), "Bass");
-    for (const auto slot : { 0, 1 })
-        check (shown (panel.getAmps (slot)) == juce::StringArray ("amparo_b15", "amparo_svt"), "both sides show the same: " + shown (panel.getAmps (slot)).joinIntoString (","));
+    for (const auto slot : { 0, 1, 2 })
+        check (shown (panel.getAmps (slot)) == juce::StringArray ("amparo_b15", "amparo_svt"), "all slots show the same: " + shown (panel.getAmps (slot)).joinIntoString (","));
     check (panel.getPan (0).getY() >= panel.getSearch().getBottom(), "Amp 1 and Amp 2 are below the tools");
     press (Key::returnKey);
     check (plugin.getAmps().get()[0].amp == "amparo_b15", "Enter chooses the left one");
     press (Key::rightKey);
-    press (Key::rightKey);
-    check (panel.getPointedAt() == panel.getAmps (1).items[0].get(), "the arrows go over to the other side");
-    press (Key::rightKey);
+    check (panel.getPointedAt() == panel.getAmps (1).items[0].get(), "the arrows go over to the next amp");
+    press (Key::downKey);
     press (Key::returnKey);
-    check (plugin.getAmps().get()[0].amp == "amparo_b15" && plugin.getAmps().get()[1].amp == "amparo_svt", "and Enter chooses the right one there");
+    check (plugin.getAmps().get()[0].amp == "amparo_b15" && plugin.getAmps().get()[1].amp == "amparo_svt", "and Enter chooses the one there");
+    press (Key::rightKey);
+    press (Key::rightKey);
+    check (panel.getPointedAt() == panel.getAmps (2).items[1].get(), "they stop at the last one");
+    press (Key::leftKey);
     press (Key::leftKey);
     press (Key::leftKey);
     check (panel.getPointedAt() == panel.getAmps (0).items[1].get(), "and back");
@@ -3275,7 +3301,12 @@ int saveScreenshots (const juce::File& folder, bool onlyApp)
         ok = ok && plugin.loadCabFile (0, juce::File (TEST_FOLDER).getChildFile ("spice/marechal_800_2203_clean.wav")).wasOk();
         plugin.dispatchPendingMessages();
         ok = ok && savePng (editor, folder.getChildFile (name ("cabs_files")));
+        plugin.setAmp (2, "voz_30");
+        plugin.dispatchPendingMessages();
+        editor.rig.showSlot (2);
+        ok = ok && savePng (editor, folder.getChildFile (name ("cabs_three")));
         editor.setSection (barulheira::Section::amps);
+        ok = ok && savePng (editor, folder.getChildFile (name ("amps_three")));
         for (const auto* id : { "_blend", "_position", "_position2" })
             for (int slot = 0; slot < 2; ++slot)
             {

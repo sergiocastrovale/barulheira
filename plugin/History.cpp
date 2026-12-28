@@ -194,14 +194,14 @@ void History::switchSide()
     auto now = look();
     auto goal = other.value_or (now);
     plugin.scenes.go (goal.setup.scenes, goal.values, now.setup.scenes.current);
-    const auto two = AmpRig::count (now.setup.amps) == AmpRig::slots || AmpRig::count (goal.setup.amps) == AmpRig::slots;
+    const auto several = AmpRig::count (now.setup.amps) > 1 || AmpRig::count (goal.setup.amps) > 1;
 
     for (int i = 0; i < (int) goal.values.size(); ++i)
     {
         const auto id = parameter (i).getParameterID();
         const auto value = goal.values[(size_t) i];
 
-        if (id != Scenes::parameterID && id != "input" && id != "limiter" && id != "bypass" && (id != "mono" || two) && ! juce::exactlyEqual (value, now.values[(size_t) i]))
+        if (id != Scenes::parameterID && id != "input" && id != "limiter" && id != "bypass" && (id != "mono" || several) && ! juce::exactlyEqual (value, now.values[(size_t) i]))
             turn (parameter (i), value);
     }
 

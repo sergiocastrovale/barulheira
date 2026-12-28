@@ -93,7 +93,7 @@ void changeSomething (Plugin& plugin, juce::Random& dice)
 void turnSomething (Plugin& plugin, juce::Random& dice)
 {
     const auto set = [&plugin] (const juce::String& id, float value) { plugin.params.getParameter (id)->setValueNotifyingHost (value); };
-    set (dice.nextBool() ? "amp1_position" : "amp2_position", dice.nextFloat());
+    set (barulheira::AmpRig::slotID (dice.nextInt (barulheira::AmpRig::slots)) + "_position", dice.nextFloat());
     set ("bypass", dice.nextBool() ? 1.0f : 0.0f);
     plugin.tuner.open = dice.nextInt (4) == 0;
 }

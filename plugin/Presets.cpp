@@ -217,7 +217,7 @@ void Presets::updateNames (juce::XmlElement& xml)
         if (const auto id = child->getStringAttribute ("id"); id.startsWith ("hairy_"))
             child->setAttribute ("id", "pelo_" + id.fromFirstOccurrenceOf ("_", false, false));
 
-    // Amps had three slots before version 1.0 was released: left, centre and right. The first two in use are kept.
+    // Amps had three slots before version 1.0 was released: left, centre and right.
     juce::StringArray used;
     for (const juce::String slot : { "left", "centre", "right" })
         if (const auto* child = xml.getChildByAttribute ("name", slot); xml.getStringAttribute (slot + "_amp").isNotEmpty() || (child != nullptr && child->hasTagName (slotTag)))
@@ -260,7 +260,7 @@ void Presets::updateNames (juce::XmlElement& xml)
         const auto slot = id.upToFirstOccurrenceOf ("_", true, false), rest = id.substring (slot.length());
         const auto found = formerAmps().find (rest.upToFirstOccurrenceOf ("_", false, false));
 
-        if (found != formerAmps().end() && (slot == "amp1_" || slot == "amp2_"))
+        if (found != formerAmps().end() && (slot == "amp1_" || slot == "amp2_" || slot == "amp3_"))
             child->setAttribute ("id", slot + found->second + rest.fromFirstOccurrenceOf ("_", true, false));
     }
 
@@ -277,11 +277,11 @@ void Presets::updateNames (juce::XmlElement& xml)
         child->setAttribute ("value", value);
     };
 
-    // Two of them always played side by side, which now takes stereo.
+    // They always played side by side, which now takes stereo.
     if (used.size() > 1)
         set ("mono", 0.0);
 
-    // Before amps had a Pan, the first of two was always left and the second right.
+    // Before amps had a Pan, the first was always left and the last right.
     const auto isLoaded = [&xml] (const juce::String& slot)
     {
         const auto* child = xml.getChildByAttribute ("name", slot);
@@ -291,7 +291,7 @@ void Presets::updateNames (juce::XmlElement& xml)
     if (isLoaded (AmpRig::slotID (0)) && isLoaded (AmpRig::slotID (1)) && xml.getChildByAttribute ("id", "amp1_pan") == nullptr)
     {
         set ("amp1_pan", -100.0);
-        set ("amp2_pan", 100.0);
+        set (isLoaded (AmpRig::slotID (2)) ? "amp3_pan" : "amp2_pan", 100.0);
     }
 }
 

@@ -48,7 +48,7 @@ public:
     int getSide() const                         { return side; }
     static juce::String sideName (int s)        { return s == 0 ? "A" : "B"; }
     /** Goes to the other sound. The first time that is a copy of this one. Input level and bypass stay as they are, and
-        so does mono/stereo unless one of the sounds has two amps. */
+        so does mono/stereo unless one of the sounds has several amps. */
     void switchSide();
     void copyToOtherSide();
 

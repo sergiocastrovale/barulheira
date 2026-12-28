@@ -223,7 +223,7 @@ struct RigView::Slot
 {
     Slot (Plugin& p, const juce::String& id)
         : level (p, "Level", id + "_level", {}, "How loud this amp is"),
-          pan (p, "Pan", id + "_pan", {}, "Where this amp plays, from left to right. Two amps need stereo for it: in mono the first plays into the second"),
+          pan (p, "Pan", id + "_pan", {}, "Where this amp plays, from left to right. Several amps need stereo for it: in mono each plays into the next one"),
           mics { Mic { p, id, {} }, Mic { p, id, "2" } },
           blend (p, id + "_blend"),
           lowCut (p, "Low Cut", id + "_lowcut", {}, "Takes away what is below"),
@@ -344,9 +344,10 @@ void RigView::step (int direction)
 
     // An empty slot stands before the first amp and after the last one.
     auto index = isLoaded (shown) ? indexOf (choiceOf (shown).amp) : direction > 0 ? -1 : count;
+    const auto isTaken = [&] { return std::any_of (plugin.getAmps().get().begin(), plugin.getAmps().get().end(), [&] (const auto& choice) { return &choice != &choiceOf (shown) && choice.amp == types[(size_t) index].id; }); };
     do
         index = (index + direction + count) % count;
-    while (types[(size_t) index].id == choiceOf (1 - shown).amp);
+    while (isTaken());
 
     arrowPressed = direction;
     plugin.setAmp (shown, types[(size_t) index].id);
@@ -472,7 +473,7 @@ void RigView::refresh()
     for (auto& slot : slots)
         slot->pan.setEnabled (amps.canPan());
 
-    if (const std::array now { amps.getSide (0), amps.getSide (1), (int) amps.getWiring() }; std::exchange (shownSides, now) != now)
+    if (const auto now = amps.getPlaces(); std::exchange (shownPlaces, now) != now)
         repaint();
 
     if (message.isNotEmpty() && juce::Time::getMillisecondCounter() > messageUntil)
@@ -486,12 +487,16 @@ void RigView::refresh()
 /** On the page of the cabinets. */
 juce::Rectangle<int> RigView::column (int slot) const
 {
+    if (! isOnPage (slot))
+        return {};
+
     // Two of them stay close enough to be seen as a pair.
     const auto page = getLocalBounds().withSizeKeepingCentre (juce::jmin (getWidth() - 2 * margin, 2 * widestCab), getHeight());
-    const auto half = [&page, slot] (int width) { return slot == 0 ? page.withWidth (width) : page.withLeft (page.getRight() - width); };
-    const auto both = isLoaded (0) && isLoaded (1);
+    if (hasTabs() || AmpRig::count (plugin.getAmps().get()) < 2)
+        return page.withSizeKeepingCentre (juce::jlimit (cabWidth, widestCab, page.getWidth() * 6 / 10), page.getHeight());
 
-    return both ? half (page.getWidth() / 2) : isLoaded (slot) ? page.withSizeKeepingCentre (juce::jlimit (cabWidth, widestCab, page.getWidth() * 6 / 10), page.getHeight()) : juce::Rectangle<int>();
+    const auto isFirst = std::none_of (plugin.getAmps().get().begin(), plugin.getAmps().get().begin() + slot, [] (const auto& choice) { return choice.amp.isNotEmpty(); });
+    return isFirst ? page.withWidth (page.getWidth() / 2) : page.withLeft (page.getRight() - page.getWidth() / 2);
 }
 
 juce::Rectangle<float> RigView::pictureBounds (int slot) const
@@ -557,8 +562,8 @@ void RigView::arrange()
 
         slot.tab.setButtonText (AmpRig::slotName (i) + ": " + (loaded ? name : "(empty)"));
         slot.tab.setToggleState (i == shown, juce::dontSendNotification);
-        slot.tab.setBounds (getWidth() / 2 + (i == 0 ? -tabWidth - 2 : 2), 6, tabWidth, tabsHeight - 6);
-        slot.tab.setVisible (onAmps);
+        slot.tab.setBounds (getWidth() / 2 - (AmpRig::slots * (tabWidth + 4) - 4) / 2 + i * (tabWidth + 4), 6, tabWidth, tabsHeight - 6);
+        slot.tab.setVisible (hasTabs());
 
         // The list, with the button for files beside it on the page of the cabinets
         auto below = area.withTop (area.getBottom() - controlsHeight).reduced (10, 0);
@@ -581,14 +586,14 @@ void RigView::arrange()
             auto& arrow = getCabArrow (i, direction);
             const auto x = direction < 0 ? slot.list.getX() - 6 - cabArrowSize : slot.list.getRight() + 6;
             arrow.setBounds (juce::Rectangle<int> (x, slot.list.getY(), cabArrowSize, listHeight).withSizeKeepingCentre (cabArrowSize, cabArrowSize));
-            arrow.setVisible (! onAmps && loaded);
+            arrow.setVisible (! onAmps && isOnPage (i));
         }
 
         slot.load.setBounds (slot.nextCab.getRight() + 8, slot.list.getY(), Look::widthFor (slot.load.getButtonText(), listHeight), listHeight);
-        slot.load.setVisible (! onAmps && loaded);
+        slot.load.setVisible (! onAmps && isOnPage (i));
 
         // The microphones, and the filters below them. Without microphones the filters stand beside the files.
-        const auto hasCab = ! onAmps && loaded, hasMics = hasCab && cab != nullptr && cab->model != nullptr, files = hasCab && hasFile (i);
+        const auto hasCab = ! onAmps && isOnPage (i), hasMics = hasCab && cab != nullptr && cab->model != nullptr, files = hasCab && hasFile (i);
         const auto place = [] (Dial& dial, juce::Rectangle<int> cell, bool visible) { dial.setBounds (cell.withSizeKeepingCentre (96, 100)); dial.setVisible (visible); };
         const auto left = [] (juce::Rectangle<int> row) { return row.withWidth (row.getWidth() / 2); };
         const auto right = [] (juce::Rectangle<int> row) { return row.withTrimmedLeft (row.getWidth() / 2); };
@@ -648,12 +653,17 @@ void RigView::paint (juce::Graphics& g)
     }
 }
 
-void RigView::paintAmpPage (juce::Graphics& g) const
+void RigView::paintTabRow (juce::Graphics& g) const
 {
     g.setColour (colour::floor);            // as the row above it
     g.fillRect (0, 0, getWidth(), tabsHeight - 1);
     g.setColour (colour::line);
     g.fillRect (0, tabsHeight - 1, getWidth(), 1);
+}
+
+void RigView::paintAmpPage (juce::Graphics& g) const
+{
+    paintTabRow (g);
 
     if (! isLoaded (shown))
         paintNothing (g, pictureBounds (shown), "Empty. Click to choose an amp");
@@ -661,11 +671,16 @@ void RigView::paintAmpPage (juce::Graphics& g) const
 
 void RigView::paintCabPage (juce::Graphics& g) const
 {
-    const auto wiring = plugin.getAmps().getWiring();
+    // The names are in the tabs, if there are any.
+    if (hasTabs())
+    {
+        paintTabRow (g);
+        return paintCab (g, shown);
+    }
 
     for (int i = 0; i < AmpRig::slots; ++i)
     {
-        if (! isLoaded (i))
+        if (! isOnPage (i))
             continue;
 
         const auto place = plugin.getAmps().getSide (i);
@@ -680,7 +695,7 @@ void RigView::paintCabPage (juce::Graphics& g) const
         paintNothing (g, getLocalBounds().toFloat().withSizeKeepingCentre (420.0f, 140.0f), "Choose an amp first");
 
     // One after the other: the signal goes from the first to the second.
-    if (wiring == AmpRig::Wiring::series)
+    if (plugin.getAmps().getWiring() == AmpRig::Wiring::series)
     {
         const auto y = 0.5f * (float) nameHeight, x = 0.5f * (float) getWidth();
         g.setColour (colour::accent);

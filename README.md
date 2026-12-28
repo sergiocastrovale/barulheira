@@ -1,6 +1,6 @@
 # Barulheira
 
-An open source pedalboard with amps and cabinets, for guitar and bass. Pick pedals, put them in any order, add one or two amps, save the result. It is a VST3 plugin and an app that needs no DAW, for Windows, macOS and Linux.
+An open source pedalboard with amps and cabinets, for guitar and bass. Pick pedals, put them in any order, add up to three amps, save the result. It is a VST3 plugin and an app that needs no DAW, for Windows, macOS and Linux.
 
 ![The pedalboard](docs/barulheira.png)
 
@@ -195,9 +195,9 @@ The icon beside the cog at the bottom right changes the size of the window: smal
 
 A new project has an amp and no pedals. **Add a pedal**, above the row at the bottom, opens all of them as blocks, each with a picture and a few words. Those on the board are marked. A click adds one, switched on, where it usually stands in the signal, and another click takes it away again. It stays open, so you can choose several. Type to search by name, or choose a type like fuzz or delay at the top left. Beside it you can sort by name, type or CPU load, the leanest first. The arrow keys go through the list, and Enter adds the marked one or takes it away. **Reset** goes back to what was there when it opened, and the x, Esc or one of the icons above closes it. A pedal that you switch off, with its footswitch or a click on its icon, stays where it is with its knobs. Its light goes out and its icon gets dark. Drag the icons to change the order.
 
-### One or two amps
+### Up to three amps
 
-One or two amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out the one in the other tab. **Add an amp**, on the pages of the amps and cabinets, opens all of them twice, for Amp 1 and Amp 2, with the same search, types (clean, crunch, high gain, bass) and keys. A click chooses an amp in place of the one before, and a click on the chosen one, or **Remove** above it, takes it out. With two amps, each side has a dial for its Pan. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. In mono the first drives the second. Together they are one block in the row of pedals. One amp takes 9 to 18 % of a processor core. Without a signal most of them stop after half a minute and take almost nothing. Those with a tremolo or a chorus go on.
+Up to three amps play at once, each with its own tab and its own cabinet. The arrows beside an amp go through all of them, leaving out those in the other tabs. **Add an amp**, on the pages of the amps and cabinets, opens all of them once for each, side by side, with the same search, types (clean, crunch, high gain, bass) and keys. A click chooses an amp in place of the one before, and a click on the chosen one, or **Remove** above it, takes it out. With several amps, each has a dial for its Pan. Adding the second turns on stereo and puts the first on the left and the second on the right; their Pan knobs change that. Taking one out turns on mono again. A third amp starts in the middle. In mono each amp drives the next one. Together they are one block in the row of pedals. One amp takes 9 to 18 % of a processor core. Without a signal most of them stop after half a minute and take almost nothing. Those with a tremolo or a chorus go on.
 
 ### Transpose
 

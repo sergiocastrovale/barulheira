@@ -18,7 +18,7 @@ A preset can hold four sounds, such as clean, rhythm, lead and ambient. The butt
 | Which pedals, amps and cabinets there are, and their order | Every knob and switch of them, also on and off |
 | Input level, limiter, mono or stereo | Gate, transpose, doubler, output level, Level and Pan of the amps, microphones |
 
-- **A clean and a lead amp:** load two amps and switch a different one on in each scene. The sound dips for 20 ms then. Everything else changes without a gap.
+- **A clean and a lead amp:** load two or three amps and switch a different one on in each scene. The sound dips for 20 ms then. Everything else changes without a gap.
 - **A right-click** on a scene gives it a name, copies it to another one, or goes back to how the preset was saved.
 - **A pedal that you add** gets the same settings in all scenes. From then on each scene has its own.
 - **A and B** compare presets with all their scenes. Undo goes back to the scene in which you made the change.

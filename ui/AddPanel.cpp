@@ -259,7 +259,7 @@ AddPanel::AddPanel (Plugin& p) : plugin (p)
         auto pan = std::make_unique<WithMenu<juce::Slider>> (juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox);
         setTarget (*pan, "parameter:" + id);
         pan->setTitle (plugin.params.getParameter (id)->getName (64));
-        pan->setTooltip ("Where this amp plays, from left to right. Two amps need stereo for it: in mono the first plays into the second");
+        pan->setTooltip ("Where this amp plays, from left to right. Several amps need stereo for it: in mono each plays into the next one");
         pan->setMouseDragSensitivity (220);
         addChildComponent (*pan);
         attachments[(size_t) slot] = std::make_unique<ParameterState::SliderAttachment> (plugin.params, id, *pan);
@@ -370,16 +370,18 @@ void AddPanel::refresh()
 
     reset.setEnabled (plugin.history.hasChangedSinceMark());
     const auto& amps = plugin.getAmps();
-    const auto both = kind == Kind::amps && AmpRig::count (amps.get()) == AmpRig::slots;
+    const auto several = kind == Kind::amps && AmpRig::count (amps.get()) > 1;
 
     for (int slot = 0; slot < AmpRig::slots; ++slot)
     {
         auto& pan = getPan (slot);
 
-        if (pan.isVisible() == both && pan.isEnabled() == amps.canPan())
+        const auto shows = several && amps.get()[(size_t) slot].amp.isNotEmpty();
+
+        if (pan.isVisible() == shows && pan.isEnabled() == amps.canPan())
             continue;
 
-        pan.setVisible (both);
+        pan.setVisible (shows);
         pan.setEnabled (amps.canPan());
         repaint (titleBounds (slot));
     }
@@ -499,9 +501,10 @@ bool AddPanel::move (const juce::KeyPress& key)
 
         if (kind == Kind::amps && atEdge)
         {
-            // Over to the same row of the other side. Both show the same amps.
-            if (isLeft == (pointedGrid == 2) && grid.shown > 0)
-                pointAt (isLeft ? 1 : 2, juce::jmin (grid.shown - 1, row * grid.columns + (isLeft ? grid.columns - 1 : 0)));
+            // Over to the same row of the amp beside it. All show the same amps.
+            const auto beside = (int) pointedGrid + (isLeft ? -1 : 1);
+            if (beside >= 1 && beside <= AmpRig::slots && grid.shown > 0)
+                pointAt (beside, juce::jmin (grid.shown - 1, row * grid.columns + (isLeft ? grid.columns - 1 : 0)));
         }
         else if (juce::isPositiveAndBelow (pointedItem + (isLeft ? -1 : 1), grid.shown))
         {
@@ -620,7 +623,8 @@ void AddPanel::paint (juce::Graphics& g)
     g.setColour (colour::line.brighter (0.2f));
     g.fillRect (0, toolsHeight - 1, getWidth(), 1);
     if (kind == Kind::amps)
-        g.fillRect (getWidth() / AmpRig::slots, toolsHeight, 1, getHeight());
+        for (int slot = 1; slot < AmpRig::slots; ++slot)
+            g.fillRect (slot * getWidth() / AmpRig::slots, toolsHeight, 1, getHeight());
 
     if (grids[kind == Kind::pedals ? 0 : 1].shown == 0)
     {

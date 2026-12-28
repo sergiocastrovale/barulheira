@@ -65,7 +65,9 @@ Editor::Editor (Plugin& p, std::optional<juce::Point<int>> room)
         plugin.setAmp (slot, leaves ? juce::String() : id);
         // The page behind has the tab of what was chosen last.
         rig.update();
-        rig.showSlot (leaves && ! plugin.getAmps().isEmpty() ? 1 - slot : slot);
+        const auto& amps = plugin.getAmps().get();
+        const auto stays = std::find_if (amps.begin(), amps.end(), [] (const auto& choice) { return choice.amp.isNotEmpty(); });
+        rig.showSlot (leaves && stays != amps.end() ? (int) std::distance (amps.begin(), stays) : slot);
     };
     bottom.onTuner = [this] { setTunerOpen (! tuner.isVisible()); };
     bottom.onSize = [this]
