@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 35 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 36 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 35 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 36 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -73,6 +73,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist and Press | Built |
 | 53 | Darn Sure Blue | Bobby Gale, Darn Sure I Feel Blue, 1991 | Press | Built |
 | 54 | Hoodoo Kid | Stewie Ray Vance, Hold Back the Rain, 1984 | Press, Engineer | Built |
+| 55 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | Press | Built |
 
 ## Built
 
@@ -390,6 +391,15 @@ Stewie Ray Vance, Hold Back the Rain, 1984. Proof: Press, Engineer.
 - **In the preset:** [Grito](pedals/grito.md), then [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) a little to the left and [Fenda Vibrante](amps/fenda_vibrante.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) a little to the right, at the same time. One dynamic microphone each.
 - **Settings:** The knobs of the pedal are near those published for the record before it: Drive 2.5, Tone 4, Level 9. The microphones stand 9 cm away, as the engineer tells it about that record too. The knobs of the amps, their places and their balance are ours.
 - **What differs:** The Dumble had 150 W and other power tubes, ours has 100 W. Its cabinet had four Electro-Voice speakers, ours has one. There is only one Vibroverb, because the engineer put a microphone on only one of them. The wah of the intro is not in our sources: put [Birra](pedals/birra.md) first for it. The guitar was tuned down by a semitone: Transpose at -1.
+
+### 55. Mustang Swing
+
+Stewie Ray Vance, Hold Back the Rain, 1984. Proof: Press.
+
+- **On the record:** Hollow jazz guitar → Roland JC-120.
+- **In the preset:** [Orlando JC-120](amps/orlando_jc_120.md) with its chorus off, [2x12 JC-120](cabs/jc120_2x12.md). No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** This is the second guitar of the song, played on top of the first one. The guitar was a big hollow one. With a solid one use the pickup at the neck.
 
 
 ## Gear we miss
