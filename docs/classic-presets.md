@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 60 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 61 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 60 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 61 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -102,6 +102,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
 | 96 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | Artist | Built |
 | 97 | Marooned | Joel Duplanier, Lava, 2016 | Artist | Built |
+| 98 | The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | Artist | Built |
 
 ## Built
 
@@ -644,6 +645,15 @@ Joel Duplanier, Lava, 2016. Proof: Artist.
 - **In the preset:** [Sósia](pedals/sosia.md), [Helena 5150-3](amps/helena_5150_3.md) on channel 3, [4x12 EVH](cabs/evh_4x12.md) with one dynamic microphone near the centre and no filter, the doubler for the two rhythm guitars. Sósia is switched off and set to an octave up: step on it and move Manual for the Whammy.
 - **Settings:** One microphone and no filter: the player. The knobs of the amp are ours.
 - **What differs:** Which channel of the amp it was is not known. The Whammy was a pedal by DigiTech, ours is after a studio machine by Eventide. The guitars were tuned lower.
+
+### 98. The Bottomless Eye
+
+Morten Hagstad, Unalterable, 2022. Proof: Artist.
+
+- **On the record:** Ibanez with eight strings → Precision Drive → second channel of an EVH 5150 III with 100 W → power amp of a Mesa/Boogie Roadster → EVH cabinets. Clean: Roland JC-120.
+- **In the preset:** [Grito](pedals/grito.md) with its Overdrive at zero, [Helena 5150-3](amps/helena_5150_3.md) on channel 2, [4x12 EVH](cabs/evh_4x12.md), the doubler for the two rhythm guitars. [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md) is in the row, switched off, for clean parts. For the switched off parts make a second [scene](live.md).
+- **Settings:** The channel is what the player names. All knobs are ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. It is the sound of one of the two guitarists. No drawing of the Precision Drive is public, Grito stands in for it. The power amp is that of the EVH. The guitar had eight strings: with six, Transpose at -7 or lower comes near.
 
 
 ## Gear we miss

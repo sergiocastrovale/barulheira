@@ -337,6 +337,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Prophecies | Brett Hines, Break the Heavens, 2009 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 1959](amps/marechal_1959.md) and [Fenda Dupla](amps/fenda_dupla.md) |  |
 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | [Marechal 800-2205](amps/marechal_800_2205.md) |  |
 | Marooned | Joel Duplanier, Lava, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Sósia](pedals/sosia.md) |
+| The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | [Helena 5150-3](amps/helena_5150_3.md) and [Orlando JC-120](amps/orlando_jc_120.md) | [Grito](pedals/grito.md) |
 
 ## Bass
 
