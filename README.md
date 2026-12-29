@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[60 pedals](#pedals), [56 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[60 pedals](#pedals), [57 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[350 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -173,6 +173,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III, 100 watts (2007) | Three complete channels, from clean to very high gain |
 | **[Gasóleo VH4](docs/amps/gasoleo_vh4.md)** | Diezel VH4, 100 watts | Four complete channels. Dense, even high gain for low tunings, and a clean one |
 | **[Banco 2C+](docs/amps/banco_2c.md)** | Mesa/Boogie Mark IIC+ (1984) | Fluid leads and tight metal, with a five-band equalizer |
+| **[Banco III](docs/amps/banco_iii.md)** | Mesa/Boogie Mark III, last version with the green stripe, 85 W (1989, California) | Two rhythm modes and a lead mode behind one set of tone controls, and a graphic equalizer: from clean to tight, biting leads |
 | **[Banco Duplo](docs/amps/banco_duplo.md)** | Mesa/Boogie Dual Rectifier, two channels (1993) | Heavy modern metal: big loose lows and biting treble on the red channel, crunch or clean on the orange one, with tube or silicon rectifiers |
 | **[Banco Estrelado](docs/amps/banco_estrelado.md)** | Mesa/Boogie Lone Star, 100 watts (2004) | Big American clean, a warm drive channel, spring reverb |
 | **[Banco Quádruplo](docs/amps/banco_quadruplo.md)** | Mesa/Boogie Quad Preamp with a 2:90 power amp | Four sounds in a rack, from clean to very high gain, two graphic equalizers, spring reverb |

@@ -53,6 +53,51 @@ def veneer(color, along=True):
     return mat
 
 
+def hardwood(spec):
+    """A box of oiled wood with a curly figure. The grain runs along each board: upright at the sides, from left to right above and below."""
+    color, (left, _, right, _) = spec["covering"], heads.opening(spec)
+    mat, tree, shader = material("Hardwood", Roughness=0.30, Coat_Weight=0.45, Coat_Roughness=0.12, Specular_IOR_Level=0.4)
+    nodes, links = tree.nodes, tree.links
+
+    def math_node(operation, *inputs):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = operation
+        for socket, value in zip(node.inputs, inputs):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                links.new(value, socket)
+        return node.outputs[0]
+
+    coords, parted = nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeSeparateXYZ")
+    links.new(coords.outputs["Object"], parted.inputs[0])
+    x, y = parted.outputs[0], parted.outputs[1]
+    side = math_node("MAXIMUM", math_node("LESS_THAN", x, left), math_node("GREATER_THAN", x, right))
+    swap = lambda one, other: math_node("ADD", math_node("MULTIPLY", one, math_node("SUBTRACT", 1.0, side)), math_node("MULTIPLY", other, side))
+    board = nodes.new("ShaderNodeCombineXYZ")
+    links.new(swap(x, y), board.inputs[0])                  # along the grain
+    links.new(swap(y, x), board.inputs[1])
+    links.new(math_node("ADD", parted.outputs[2], math_node("MULTIPLY", side, 7.0)), board.inputs[2])
+
+    def noise(stretch, scale, detail, distortion):
+        turned, layer = nodes.new("ShaderNodeMapping"), nodes.new("ShaderNodeTexNoise")
+        turned.inputs["Scale"].default_value = stretch
+        links.new(board.outputs[0], turned.inputs[0])
+        links.new(turned.outputs[0], layer.inputs["Vector"])
+        for name, value in (("Scale", scale), ("Detail", detail), ("Roughness", 0.6), ("Distortion", distortion)):
+            layer.inputs[name].default_value = value
+        return layer.outputs[0]
+
+    stripes, pores, figure = noise((0.05, 1.0, 1.0), 1.6, 4.0, 0.4), noise((0.06, 1.0, 1.0), 9.0, 6.0, 0.2), noise((1.0, 0.16, 0.16), 1.5, 2.0, 0.8)
+    tone = math_node("ADD", math_node("ADD", math_node("MULTIPLY", stripes, 0.50), math_node("MULTIPLY", pores, 0.22)), math_node("MULTIPLY", figure, 0.28))
+    ramp = nodes.new("ShaderNodeValToRGB")
+    for element, (place, k) in zip(ramp.color_ramp.elements, ((0.36, 0.34), (0.64, 2.1))):
+        element.position, element.color = place, rgba([min(1.0, c * k) for c in color])
+    links.new(tone, ramp.inputs[0])
+    links.new(ramp.outputs[0], shader.inputs["Base Color"])
+    return mat
+
+
 def finish(p, m):
     """What a part is made of."""
     color, kind = p.get("color"), p.get("finish", "plain")
@@ -189,6 +234,35 @@ def cane_weave(shape, rng):
     return height, 0.10 + 0.90 * solid * height ** 0.8 * tone * rows
 
 
+def caning_weave(shape, rng):
+    """Seat of a chair: pairs of upright and level strips, and two diagonal ones that leave a hole with eight corners in each square."""
+    y, x = grid(shape)
+    size = 0.64 * DENSITY
+    y, x = (y + 1.8 * smooth_noise(shape, (300, 500), rng)) / size, (x + 1.8 * smooth_noise(shape, (500, 300), rng)) / size
+    height, bright = np.zeros(shape), np.full(shape, 0.02)
+
+    def strips(across, along, offset, half, level, low, high):
+        """across: place across the strips, one per unit. half: half of their width."""
+        nonlocal height, bright
+        place = across - offset
+        number = np.round(place)
+        off = np.abs(place - number) / half
+        inside = off < 1
+        fine = 0.90 + 0.10 * np.sin(17.0 * off * (place > number) + 11.0 * off + 5.0 * number)
+        shine = (1.0 - 0.45 * off ** 4) * fine * shades(number.astype(int), np.floor(along / 3.0).astype(int), rng, low, high)
+        shadow = np.clip((off - 1) / 0.45, 0, 1)
+        bright = np.where(inside, shine, bright * np.where(level > 1, 0.45 + 0.55 * shadow, 1.0))
+        height = np.where(inside, level * 0.25 + 0.15 * (1 - off ** 2), height)
+
+    for offset in (-0.125, 0.125):
+        strips(x, y, offset, 0.080, 1, 0.70, 0.95)
+    for offset in (-0.125, 0.125):
+        strips(y, x, offset, 0.080, 2, 0.74, 1.0)
+    strips(x + y, x - y, 0.5, 0.115, 3, 0.68, 1.02)
+    strips(x - y, x + y, 0.5, 0.115, 4, 0.78, 1.10)
+    return np.clip(height, 0, 1), bright
+
+
 def diamond_weave(shape, rng):
     """Black cloth with crossing double lines, pale green outside and dark red inside."""
     y, x = grid(shape)
@@ -299,7 +373,7 @@ def squiggle_weave(shape, rng):
     return np.maximum(0.35 * zigzag, gold[..., 0]), ground[..., None] * (1 - gold) + gold * np.array([0.72, 0.54, 0.13])
 
 
-heads.WEAVES.update(squiggles=squiggle_weave, ribs=rib_weave, knots=knot_weave, dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
+heads.WEAVES.update(squiggles=squiggle_weave, ribs=rib_weave, knots=knot_weave, dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, caning=caning_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
 
 
 def hex_holes(y, x):
@@ -1014,7 +1088,7 @@ def make_dial(spec, k, m, fonts):
 
 def build(spec, m, fonts):
     grain = spec.get("grain", (8.5, 0.55, 0.10, 0.42))
-    m["covering"] = {"suede": lambda: heads.suede(spec["covering"]), "tweed": lambda: tweed.tweed(spec), "bark": lambda: bark(spec["covering"], *spec["grain"])}.get(spec.get("cover"), lambda: heads.vinyl(spec["covering"], *grain))()
+    m["covering"] = {"suede": lambda: heads.suede(spec["covering"]), "tweed": lambda: tweed.tweed(spec), "bark": lambda: bark(spec["covering"], *spec["grain"]), "hardwood": lambda: hardwood(spec)}.get(spec.get("cover"), lambda: heads.vinyl(spec["covering"], *grain))()
     if spec.get("box", True):                           # one without a box is only its chassis
         heads.make_cabinet(spec, m["covering"])
     if "corners" in spec:

@@ -99,6 +99,7 @@ const GearType* findGearType (const juce::String& id)
         { "helena_5150_3", { { "High gain" }, 14.6f } },
         { "gasoleo_vh4", { { "High gain" }, 16.0f } },
         { "banco_2c", { { "High gain", "Clean" }, 14.6f } },
+        { "banco_iii", { { "High gain", "Clean", "Crunch" }, 16.0f } },
         { "banco_estrelado", { { "Clean", "High gain" }, 11.0f } },
         { "feiticeiro_002", { { "Clean" }, 13.6f } },
         { "frito_be_100", { { "High gain" }, 13.8f } },
