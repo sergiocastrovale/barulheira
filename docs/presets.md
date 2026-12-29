@@ -355,6 +355,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Steel Ribcage | Johnny Redwood, The Curves, 1995 | [Fenda 85](amps/fenda_85.md) | [Sósia](pedals/sosia.md), [Triturador](pedals/triturador.md) |
 | Weirdo | Johnny Redwood, Paolo Syrup, 1993 | [Fenda 85](amps/fenda_85.md) | [Triturador](pedals/triturador.md) |
 | Worried Robot | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) | [Pedrinha](pedals/pedrinha.md), [Triturador](pedals/triturador.md), [Miau](pedals/miau.md) |
+| On the Wings of Cherubs | Jon Petruchio, A Theatrical Twist of Fate, 2011 | [Banco V](amps/banco_v.md) |  |
 
 ## Bass
 
