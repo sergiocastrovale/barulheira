@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 56 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 57 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 56 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 57 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -33,7 +33,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
-| [Banco 2C+](amps/banco_2c.md) | 88, 89 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
+| [Banco 2C+](amps/banco_2c.md) | 88, 89, 90 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
 | [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
 | [Sósia](pedals/sosia.md) | 73 | Stands in for a Whammy. It changes the pitch too, but in another way |
@@ -98,6 +98,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 87 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
 | 88 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | Artist, Engineer | Built |
 | 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
+| 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
 
 ## Built
 
@@ -604,6 +605,15 @@ Jon Petruchio, Speed over Distance, 2019. Proof: Artist, Engineer.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel with less of the V than in Hour of Treason, [4x12 V30](cabs/v30_4x12.md) with a condenser microphone and a little of a ribbon one, the doubler for the two rhythm guitars.
 - **Settings:** The microphones and which of them is the loudest: the engineer. The usual Bass and Treble of the player. The rest is ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public, as in Hour of Treason. The SM7B is left out.
+
+### 90. Night Panic
+
+Jon Petruchio, Hypersomnia, 2025. Proof: Artist.
+
+- **On the record:** Music Man → Mesa/Boogie JP-2C for the rhythm guitars, an old Mark IIC+ for the solos, a Roland JC-120 for the clean parts. Mesa 4x12.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) twice, once for the rhythm and once for the solos, both with [4x12 V30](cabs/v30_4x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md). The doubler makes the two rhythm guitars. The solo amp and the JC-120 are switched off: switch one of them on and the first amp off. For the switched off parts make a second [scene](live.md).
+- **Settings:** The usual Bass and Treble of the player. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public, as in Hour of Treason. The old Mark IIC+ has another power stage than ours. The delays and choruses of the record are left out.
 
 
 ## Gear we miss
