@@ -879,10 +879,14 @@ amp1_fenda_tweed_instrument
 amp1_fenda_tweed_microphone
 amp1_fenda_tweed_tone
 amp1_fenda_tweed_input
+amp1_fenda_campea_volume
+amp1_fenda_campea_input
 amp2_fenda_tweed_instrument
 amp2_fenda_tweed_microphone
 amp2_fenda_tweed_tone
 amp2_fenda_tweed_input
+amp2_fenda_campea_volume
+amp2_fenda_campea_input
 amp1_fenda_luxo_volume
 amp1_fenda_luxo_treble
 amp1_fenda_luxo_bass
@@ -1681,6 +1685,8 @@ amp3_fenda_tweed_instrument
 amp3_fenda_tweed_microphone
 amp3_fenda_tweed_tone
 amp3_fenda_tweed_input
+amp3_fenda_campea_volume
+amp3_fenda_campea_input
 amp3_fenda_luxo_volume
 amp3_fenda_luxo_treble
 amp3_fenda_luxo_bass

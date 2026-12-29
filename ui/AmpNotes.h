@@ -38,6 +38,8 @@ inline AmpNote noteOn (const juce::String& amp)
             "Blues, rock and roll, country" } },
         { "fenda_tweed", { "A small combo that growls early and compresses softly.",
             "Blues, roots rock, garage" } },
+        { "fenda_campea", { "A tiny practice amp with one knob that sounds huge in front of a microphone.",
+            "Blues, rock and roll, seventies rock leads" } },
         { "fenda_luxo", { "Sparkling clean with spring reverb and tremolo, at a moderate volume.",
             "Blues, country, surf, soul" } },
         { "fenda_palco", { "A loud clean head for big stages, with tremolo.",

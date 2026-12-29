@@ -30,6 +30,7 @@ const CabPicture& pictureOf (CabType::Picture p)
         case CabType::Picture::oneByTwelve:     return cab1x12;
         case CabType::Picture::oneByFifteen:    return cab1x15;
         case CabType::Picture::oneByTen:        return cab1x10;
+        case CabType::Picture::oneByEight:      return cab1x8;
         case CabType::Picture::fourByTwelve:    break;
     }
 

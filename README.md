@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [50 amps](#amps) and [23 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [51 amps](#amps) and [24 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[338 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -144,6 +144,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Fenda Baixista](docs/amps/fenda_baixista.md)** | Fender Bassman 5F6-A | Tweed amp of 1958 for bass, loved for guitar: clean and full, then a fat growl |
 | **[Fenda Gêmea](docs/amps/fenda_gemea.md)** | Fender Twin-Amp 5F8-A, 80 W (1959, USA) | The loudest amp of the tweed years: clean and wide, then thick and biting |
 | **[Fenda Tweed](docs/amps/fenda_tweed.md)** | Fender Deluxe 5E3 | Small tweed combo of 1955 with three knobs that change each other: warm, then ragged and loud |
+| **[Fenda Campeã](docs/amps/fenda_campea.md)** | Fender Champ-Amp 5F1, 5 W (1957, USA) | The smallest amp, with a single knob: sweet when low, and a fat, singing bark in front of a microphone when open |
 | **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb (AB763) | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |
 | **[Fenda Palco](docs/amps/fenda_palco.md)** | Fender Dual Showman (AA763, 1963 to 1967) | Blackface head for loud stages: 85 clean watts without reverb, both channels with their own Bright switch, and tremolo |
 | **[Fenda Baixista 100](docs/amps/fenda_baixista100.md)** | Fender Bassman 100 (silver panel, 1970s) | Loud silverface head for bass and guitar: firm, clean for long, with a master volume, and a growl when it is wide open |
@@ -193,6 +194,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[1x15 Open C15N](docs/cabs/c15n_1x15.md)** | Jensen C15N |
 | **[1x15 C15N](docs/cabs/b15_1x15.md)** | Jensen C15N, in the size of an Ampeg B-15N |
 | **[1x10 Open C10R](docs/cabs/c10r_1x10.md)** | Jensen C10R |
+| **[1x8 Open P8R](docs/cabs/p8r_1x8.md)** | Jensen P8R |
 | **[4x10 Open P10R](docs/cabs/p10r_4x10.md)** | Jensen P10R |
 | **[1x12 Open P12R](docs/cabs/p12r_1x12.md)** | Jensen P12R |
 | **[2x12 Open P12N](docs/cabs/p12n_2x12.md)** | Jensen P12N |

@@ -25,6 +25,7 @@
 #include "amps/fenda_gemea/FendaGemeaCircuit.h"
 #include "amps/fenda_palco/FendaPalcoCircuit.h"
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
+#include "amps/fenda_campea/FendaCampeaCircuit.h"
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
 #include "amps/frito_be_100/FritoBE100Circuit.h"
 #include "amps/gasoleo_vh4/GasoleoVH4Circuit.h"
@@ -800,6 +801,21 @@ void fendaTweedCircuit (double)
                                              { 0.0, 1.0, 0.5, I::high2, nullptr }, { 0.3, 0.0, 0.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, I::high1, nullptr } });
 }
 
+void fendaCampeaCircuit (double)
+{
+    using C = FendaCampeaCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, C::loud, nullptr });
+    restsAt ("FendaCampea", amp.getRest(), { 338.5, 290.1, 253.0 }, 37.8);                     // Fender's layout has 340, 295 and 250 V
+    checkNear (amp.getRest().cathodes, 17.8, 0.4, "volts at the cathode of the power tube");    // 18 V there
+    power<C> ("FendaCampea", [] (Load r) { return C::Controls { 0.5, C::loud, r }; }, 5.0, { 3.5, 6.0 }, 10.0);
+    circuitAgainstSpice<C> ("fenda_campea", { { "clean",  { 0.4, C::quiet, nullptr }, -68.0 },
+                                              { "record", { 0.6, C::loud, nullptr }, -73.0 },
+                                              { "quiet",  { 0.5, C::loud, nullptr }, -58.0 },
+                                              { "full",   { 1.0, C::loud, nullptr }, -60.0 } }, 1);
+    calmWithEveryCabinet<C> ("FendaCampea", { { 0.6, C::quiet, nullptr }, { 1.0, C::loud, nullptr }, { 0.3, C::loud, nullptr }, { 0.0, C::loud, nullptr } });
+}
+
 void fendaLuxoCircuit (double)
 {
     using C = FendaLuxoCircuit;
@@ -1555,6 +1571,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_fenda_tweed", {}, { { "instrument", 100.0f }, { "microphone", 100.0f }, { "tone", 100.0f }, { "input", 4.0f } },
             { { 440.0, -73.0 }, { 1318.5, -55.0 }, { 2637.0, -43.0 } }, 15.0, 1, -60.0, 4.0 },
           { { "instrument", 70.0f }, { "microphone", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },
+        { "FendaCampea", fendaCampeaCircuit,
+          { "amp1_fenda_campea", {}, { { "volume", 100.0f } },
+            { { 440.0, -73.0 }, { 1318.5, -55.0 }, { 2637.0, -43.0 } }, 15.0, 1, -60.0, 4.0 },
+          { { "volume", 70.0f } }, { { "input", 1.0f } } },
         { "FendaLuxo", fendaLuxoCircuit,
           { "amp1_fenda_luxo", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
             { { 440.0, -75.0 }, { 1318.5, -55.0 }, { 2637.0, -36.0 } }, 25.0, 1, -60.0, 5.0 },
@@ -1649,6 +1669,7 @@ void directions (const AmpTest& t)
         { "FendaGemea", { { "more", "bright", 300, 0 }, { "more", "normal", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
         { "FendaTweed",    { { "more", "instrument", 300, 0 }, { "more", "microphone", 300, 0, { { "input", 2.0f } } }, { "more treble", "tone", 3000, 300 } } },
+        { "FendaCampea",   { { "more", "volume", 300, 0 } } },
         { "Marechal2205", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },
                         { "more", "master", 300, 0 }, { "more treble", "presence", 3000, 300 },
                         { "more", "volume", 300, 0, { { "boost", 0.0f } } }, { "more bass", "bass", 100, 700, { { "boost", 0.0f } } }, { "more treble", "treble", 3000, 300, { { "boost", 0.0f } } } } },

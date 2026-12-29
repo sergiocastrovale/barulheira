@@ -115,6 +115,7 @@ set(ui_assets
     ui/assets/cab_4x12.png
     ui/assets/cab_2x12.png
     ui/assets/cab_1x10.png
+    ui/assets/cab_1x8.png
     ui/assets/cab_4x10.png
     ui/assets/cab_1x12.png
     ui/assets/cab_1x15.png

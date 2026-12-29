@@ -349,8 +349,8 @@ struct Pentodes
     Pair diode { 0.0 };                             // siemens of a diode from ground to the anode, which some amps have against voltage spikes
 };
 
-/** A pentode for small signals. Ports: grid to cathode, and anode to cathode. The voltage of its screen is known from outside,
-    because the capacitor there changes it slowly. */
+/** A single pentode with its control grid as a port as well. Ports: grid to cathode, and anode to cathode. The voltage of its screen
+    is known from outside, because the capacitor there changes it slowly. */
 struct SignalPentode
 {
     static constexpr size_t ports = 2;

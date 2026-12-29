@@ -1,0 +1,50 @@
+{
+  "name": "Fenda Campeã",
+  "class": "FendaCampea",
+  "style": "parts",
+  "tilt": 0,
+  "width": 22.0,
+  "height": 10.7,
+  "frame": [0.4, 0.3, 0.4, 0.4],
+  "recess": 0.1,
+  "corner": 0.55,
+  "soft": 0.3,
+  "cover": "tweed",
+  "covering": [0.71, 0.47, 0.21],
+  "covering_dark": [0.15, 0.056, 0.018],
+  "print": [0.7, 0.66, 0.6],
+  "knob_style": "chicken",
+  "knob_radius": 0.92,
+  "knob_y": 2.74,
+  "label_font": "sign",
+  "label_size": 0.45,
+  "label_dy": -1.6,
+  "scale": {"kind": "numbers", "from": 1, "to": 12, "font": "sign", "size": 0.38, "gap": 0.17},
+  "front": [
+    {"part": "panel", "box": [-8.8, 0.5, 8.8, 4.75], "finish": "mirror", "color": [0.0085, 0.0034, 0.0024], "glow": [0.085, 0.021, 0.0065], "metallic": 0.35, "roughness": 0.18, "glows": [[0.47, 0.05, 0.8], [0.61, 0.03, 0.55], [0.73, 0.045, 0.7], [0.14, 0.07, 0.2]]},
+    {"part": "board", "box": [-11.0, 0.0, 11.0, 5.35], "outer": [0.55, 0.55, 0.1, 0.1], "round": 0.32, "hole": [-8.6, 0.64, 8.6, 4.62], "radii": [1.05, 1.05, 0.06, 0.06], "z": 0.36, "soft": 0.24, "finish": "covering"},
+    {"part": "cloth", "weave": "oxblood", "box": [-10.2, -5.0, 10.2, -2.3], "roughness": 0.75},
+    {"part": "board", "box": [-11.0, -5.35, 11.0, 0.0], "outer": [0.1, 0.1, 0.55, 0.55], "round": 0.32, "hole": [-10.02, -4.82, 10.02, -2.48], "radii": [0.1, 0.1, 0.1, 0.1], "z": 0.36, "soft": 0.2, "finish": "covering"},
+    {"part": "screws", "at": [[-9.75, 1.35], [9.75, 1.4]], "r": 0.26, "z": 0.36, "finish": "metal", "color": [0.62, 0.58, 0.52]},
+    {"part": "screws", "at": [[-9.4, -1.92], [9.4, -1.92]], "r": 0.22, "z": 0.36, "finish": "metal", "color": [0.045, 0.036, 0.03], "roughness": 0.4},
+    {"part": "plate", "box": [-3.3, -2.04, 3.3, -0.42], "z": 0.42, "edge": 0.07, "corner": 0.16, "edge_color": [0.7, 0.72, 0.76], "edge_finish": "metal", "color": [0.05, 0.0165, 0.0115], "roughness": 0.38, "screw_color": [0.62, 0.62, 0.64], "screws": [[-3.06, -1.23], [3.06, -1.23]]},
+    {"part": "letters", "text": "Fenda Campeã", "font": "sharp script", "size": 1.3, "x": 0.0, "y": -1.05, "z": 0.45, "depth": 0.03, "grow": 0.01, "spacing": 1.02, "stretch": 1.12, "color": [0.8, 0.79, 0.76]},
+    {"part": "prints", "font": "sign", "words": [["2 AMP.", -6.55, 1.14, 0.45], ["OFF", -1.75, 1.14, 0.45], ["ON", 2.65, 1.14, 0.45], ["1", 4.75, 4.1, 0.45], ["2", 7.05, 4.1, 0.45], ["INSTRUMENTS", 5.9, 1.14, 0.45]]},
+    {"part": "prints", "font": "sign", "z": 0.46, "color": [0.55, 0.5, 0.46], "words": [["COVILHÃ, PORTUGAL", 0.0, -1.8, 0.25]]}
+  ],
+  "knobs": [
+    {"id": "volume", "label": "VOLUME", "x": 0.45}
+  ],
+  "jacks": [
+    {"x": 4.75, "y": 2.62, "hex": true, "worn": true, "turn": 10},
+    {"x": 7.05, "y": 2.62, "hex": true, "worn": true, "turn": 40}
+  ],
+  "switches": [
+    {"id": "lamp", "kind": "gem", "r": 0.5, "x": -3.9, "y": 2.66, "color": [1.0, 0.015, 0.008], "glow": [255, 60, 36], "area": [-4.86, 1.7, -2.94, 3.62]},
+    {"id": "loud", "kind": "plug", "x": 4.75, "y": 2.62, "hang": [4.4, -5.6, 0.72], "area": [3.65, -5.35, 5.6, 3.35], "reach": [4.0, 1.85, 5.5, 3.4]},
+    {"id": "quiet", "kind": "plug", "mockup": false, "x": 7.05, "y": 2.62, "hang": [7.45, -5.6, 0.72], "area": [6.15, -5.35, 8.2, 3.35], "reach": [6.3, 1.85, 7.8, 3.4]}
+  ],
+  "dead": [
+    {"kind": "fuse", "x": -6.55, "y": 2.66}
+  ]
+}
