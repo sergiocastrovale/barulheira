@@ -1,8 +1,9 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Saudade (echo), Órbita (tape echo), Beira (digital delay), Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Dimensão (chorus), Saudade (echo), Órbita (tape echo), Beira and Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
 #include "BeiraCircuit.h"
+#include "DimensaoCircuit.h"
 #include "PitchChanger.h"
 #include "Espiral.h"
 #include "Feitio.h"
@@ -20,6 +21,7 @@ namespace
 {
 using barulheira::Ambience;
 using barulheira::BeiraCircuit;
+using barulheira::DimensaoCircuit;
 using barulheira::PitchChanger;
 using barulheira::EnxameCircuit;
 using barulheira::Espiral;
@@ -697,6 +699,67 @@ void saudadeCircuit (double)
     within (received (1.0, 3200.0) - longest, -6.0, -2.0, "longest delay, 3.2 kHz against 700 Hz, sheet: -3 dB");
     within (received (0.0, 2500.0) - shortest, 1.0, 4.0, "shortest delay, 2.5 kHz against 700 Hz, sheet: +3 dB");
     check (received (0.0, 4500.0) - shortest < -8.0, "shortest delay rolls off above 3.5 kHz");
+}
+
+//==============================================================================
+// Buttons 1 and 2 have the same speed. After any other change the sweep is at another place than one that never changed.
+const Subject dimensao { "dimensao", { { "mode", 0.0f } }, { { "mode", 1.0f } }, {}, 8.0 };
+const Subject dimensaoApart { "dimensao", { { "mode", 2.0f }, { "stereo", 1.0f } }, { { "mode", 3.0f }, { "stereo", 1.0f } }, {}, 8.0 };
+
+void dimensaoChecks (double rate)
+{
+    checksFor (dimensao, rate);
+    for (int mode = 1; mode < 4; ++mode)
+        noClick ("dimensao", rate, { { "mode", (float) (mode - 1) }, { "stereo", 1.0f } }, "mode", (float) mode);
+    silence ("dimensao", rate, dimensaoApart.loudest);
+    robustness ("dimensao", rate, dimensaoApart.loudest);
+    blockSizeIndependence ("dimensao", rate, dimensaoApart.typical, 1.0e-6);
+}
+
+void dimensaoCircuit (double)
+{
+    // The clocks stand still, which ngspice can follow.
+    const std::map<juce::String, std::array<double, 2>> delays { { "mono", { 0.0039, 0.0047 } }, { "loud", { 0.0022, 0.0061 } }, { "quiet", { 0.0060, 0.0025 } } };
+    circuitAgainstSpice<DimensaoCircuit> ("dimensao", { { "mono", { 0, false }, -48.0 }, { "loud", { 0, false }, -49.0 }, { "quiet", { 0, false }, -44.0 } }, 1,
+                                          [&] (DimensaoCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+
+    // With two cables, each output has its own.
+    for (const auto& [name, side] : { std::pair ("dimensao_left", (size_t) 0), { "dimensao_right", (size_t) 1 } })
+    {
+        DimensaoCircuit apart;
+        apart.holdDelay ({ 0.0039, 0.0047 });
+        apart.prepare (192000.0, { 0, true });
+        againstSpice (name, 1, -46.0, [&apart, side = side] (double* volts)
+        {
+            std::array<double, Pair::size> out;
+            apart.process (Pair (*volts)).store (out.data());
+            *volts = out[side];
+        });
+    }
+
+    // How far and how fast it sweeps. The two chips move against each other, and somebody who measured a DC-2 found 0.305 Hz for the first button.
+    for (const auto& [mode, shortest, longest, hertz] : { std::tuple { 0, 2.7, 6.0, 0.289 }, { 1, 1.4, 6.5, 0.289 }, { 2, 2.7, 6.0, 0.597 }, { 3, 2.7, 6.0, 0.814 } })
+    {
+        const auto [low, high, turns] = sweepOf<DimensaoCircuit> ({ mode, false }, 20.0);
+        const auto name = "dimensao, button " + juce::String (mode + 1) + ": ";
+        std::cout << name << low * 1000.0 << " to " << high * 1000.0 << " ms, " << turns << " Hz" << std::endl;
+        checkNear (turns, hertz, 0.03 * hertz, name + "sweeps per second");
+        if (mode < 2)
+        {
+            checkNear (low * 1000.0, shortest, 0.1, name + "shortest delay in ms");
+            checkNear (high * 1000.0, longest, 0.1, name + "longest delay in ms");
+        }
+    }
+
+    DimensaoCircuit moving;
+    moving.prepare (192000.0, { 1, false });
+    auto product = 0.0;
+    for (int i = 0; i < 20 * 192000; ++i)
+    {
+        moving.process (Pair (0.0));
+        product += i > 192000 ? (moving.getDelay (0) - 0.0042) * (moving.getDelay (1) - 0.0040) : 0.0;
+    }
+    check (product < 0.0, "one side of dimensao gets longer while the other gets shorter");
 }
 
 //==============================================================================
@@ -1806,6 +1869,7 @@ std::vector<TestGroup> timePedalTests()
 
     return { { "Turbina", rates, turbinaChecks }, { "Turbina circuit", {}, turbinaCircuit },
              { "Ciclone", rates, cicloneChecks }, { "Ciclone circuit", {}, cicloneCircuit },
+             { "Dimensao", rates, dimensaoChecks }, { "Dimensao circuit", {}, dimensaoCircuit },
              { "Espiral", rates, espiralChecks }, { "Espiral numbers", {}, espiralNumbers },
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
              { "Saudade", rates, saudadeChecks }, { "Saudade circuit", {}, saudadeCircuit },
@@ -1817,6 +1881,7 @@ std::vector<TestGroup> timePedalTests()
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
              { "Ciclone cost", {}, [] (double) { cost (ciclone); } },
+             { "Dimensao cost", {}, [] (double) { cost (dimensaoApart); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
                                                                     { " rise", with (espiral.loudest, { { "stage", 5.0f } }) } }, 3.0); } },
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },

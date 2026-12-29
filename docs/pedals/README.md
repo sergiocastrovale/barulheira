@@ -45,6 +45,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [coro.md](coro.md) | Coro | Boss CE-2 Chorus from Japan | Very good: drawing by Boss, data sheets of both chips, and the clock of a real one, which ours meets within 4 % |
 | [conjunto.md](conjunto.md) | Conjunto | Boss CE-1 Chorus Ensemble | Very good. Roland's service notes, whose waveforms ours meets within 12 % |
 | [mare.md](mare.md) | Maré | Boss CH-1 Super Chorus of 1989, the analog one | Very good for the circuit: service notes by Boss with drawing and board, and data sheets of the chips. Good for the clock: the same parts as in the CE-2, simulated. Nobody published measurements of a real one |
+| [dimensao.md](dimensao.md) | Dimensão | Boss DC-2 Dimension C | Very good for the circuit: Boss's drawing, and a remake that agrees with it and was compared with an original. Good for speed and delays: simulated, and close to what two owners measured |
 | [turbina.md](turbina.md) | Turbina | MXR M152 Micro Flanger, 1981-82 | Very good for the circuit: MXR's factory drawing. Medium for the sweep range, which depends on timing the drawing does not give |
 | [ciclone.md](ciclone.md) | Ciclone | MXR 117 Flanger | Good: the complete drawing of a remake with values and voltages. No drawing by MXR, and the clock is quoted without a source |
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
@@ -70,7 +71,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Turbina, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade and Beira, and are not repeated in full in their files.
+These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade, Beira and and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

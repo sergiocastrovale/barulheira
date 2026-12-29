@@ -66,7 +66,7 @@ void drag (Target& target, juce::Component& part, juce::Component& space, juce::
 
 /** How many controls a pedal has, lights included. */
 const std::map<juce::String, int> controlsOf { { "aperto", 16 }, { "abismo", 5 }, { "crista", 6 }, { "grito", 5 }, { "faisca", 5 }, { "rasga", 6 }, { "empurrao", 4 }, { "couteiro", 2 }, { "quimera", 5 }, { "fado", 5 }, { "demais", 3 }, { "dado", 4 }, { "quebra", 5 }, { "fabrica", 7 }, { "brasa", 5 }, { "ferrugem", 4 }, { "serra", 6 }, { "careta", 3 }, { "torto", 3 }, { "birra", 2 }, { "miau", 7 }, { "campainha", 5 }, { "noventa", 2 }, { "remoinho", 6 }, { "coro", 4 }, { "mare", 7 }, { "alicerce", 9 }, { "bruto", 9 }, { "mofo", 4 }, { "pelo", 13 }, { "impulso", 4 }, { "labareda", 6 }, { "catavento", 7 }, { "conjunto", 10 }, { "joia", 2 }, { "gravidade", 8 }, { "lembra", 7 }, { "cola", 5 },
-                                               { "dezena", 13 }, { "bisturi", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "ciclone", 5 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "vaivem", 6 }, { "beira", 34 }, { "sosia", 45 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
+                                               { "dezena", 13 }, { "bisturi", 13 }, { "microbio", 12 }, { "enxame", 12 }, { "turbina", 4 }, { "ciclone", 5 }, { "dimensao", 7 }, { "espiral", 7 }, { "saudade", 7 }, { "orbita", 16 }, { "vaivem", 6 }, { "beira", 34 }, { "sosia", 45 }, { "nuvens", 19 }, { "neblina", 10 }, { "feitio", 17 } };
 
 /** Choices that a pedal or an amp only has in its menu, because the real one has no control for them on its front. */
 bool isInMenu (const barulheira::Plugin& plugin, const juce::String& parameter)
@@ -103,6 +103,19 @@ void setScale (barulheira::Plugin& plugin, float scale)
 /** A screen on which every size fits, whatever the computer of the test has. */
 constexpr juce::Point<int> largeScreen { 3440, 1440 };
 
+/** Where the mouse reaches a control, in its parent. Artwork can go further. */
+juce::Rectangle<int> clickableOf (juce::Component& control)
+{
+    juce::Rectangle<int> all;
+
+    for (auto y = 0; y < control.getHeight(); y += 2)
+        for (auto x = 0; x < control.getWidth(); x += 2)
+            if (control.hitTest (x, y))
+                all = all.isEmpty() ? juce::Rectangle<int> (x, y, 2, 2) : all.getUnion ({ x, y, 2, 2 });
+
+    return all + control.getPosition();
+}
+
 //==============================================================================
 void layout()
 {
@@ -130,8 +143,11 @@ void layout()
                 ++controls[pedal->getPedalID()];
                 auto clicked = false, inside = false;
                 child->getInterceptsMouseClicks (clicked, inside);
+                // A plug beside the box can be clicked where its cable comes in.
+                const auto place = dynamic_cast<barulheira::PaintedSwitch*> (child) != nullptr ? clickableOf (*child) : child->getBounds();
                 // Nobody has to hit a lamp.
-                check (child->getWidth() > (clicked ? 20 : 8) && pedal->body().contains (child->getBounds().toFloat().getCentre()), "control is on the box" + where);
+                check (place.getWidth() > (clicked ? 20 : 8) && pedal->body().contains (place.toFloat().getCentre()),
+                       "control " + juce::String (pedal->getIndexOfChildComponent (child)) + " of " + pedal->getPedalID() + " is on the box" + where);
             }
 
             const auto box = editor.getLocalArea (pedal, pedal->body());

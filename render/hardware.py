@@ -188,6 +188,15 @@ def make_tile(m, s, down):
     return root
 
 
+def make_ingot(m, s, down):
+    """A long metal button in a dark slot, that stays down when pressed. size: width, height."""
+    root, (w, h) = scene.empty("Button", (s["x"], s["y"], TOP + s.get("z", 0.016))), s["size"]
+    high = 0.05 if down else 0.46
+    block("Slot", m["hole"], around(0, 0, w + 0.12, h + 0.12), 0.0, 0.006, 0.03, 0.002, root)
+    block("Button", cast_metal((0.42, 0.40, 0.37) if not down else (0.25, 0.24, 0.22), 0.34, 30.0, 0.06), around(0, 0, w, h), 0.0, high, 0.03, 0.03, root)
+    return root
+
+
 def make_ivory(m, s, down):
     """A round button of pale plastic, a little hollow on top, that stays down when pressed."""
     root, r, high = scene.empty("Button", (s["x"], s["y"], TOP)), s["r"], s.get("high", 0.66) - (0.30 if down else 0.0)
@@ -239,7 +248,7 @@ def make_half_moon(m, s, on):
     return root
 
 
-SWITCHES = {"half moon": make_half_moon, "upright": make_upright, "tile": make_tile, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
+SWITCHES = {"half moon": make_half_moon, "upright": make_upright, "tile": make_tile, "ingot": make_ingot, "side plug": make_side_plug, "ivory": make_ivory, "cube": make_cube, "hex stomp": make_hex_stomp, "round lever": make_lever, "lamp": make_lamp, "crystal": make_crystal, "dip": make_dip}
 
 
 # ---------------------------------------------------------------- what does nothing

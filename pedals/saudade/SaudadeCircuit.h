@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/BucketBrigade.h"
+#include "dsp/Compander.h"
 #include "dsp/Section.h"
 
 namespace barulheira
@@ -112,6 +113,8 @@ public:
         before.prepare (sampleRate, 0.0);
         after.prepare (sampleRate, 0.0);
         darken.prepare (sampleRate, 0.0);
+        compressor.prepare (sampleRate);
+        expander.prepare (sampleRate);
         reset (c);
     }
 
@@ -120,7 +123,9 @@ public:
         set (c);
         forAll ([] (auto& s) { s.reset(); });
         chips.reset();
-        compressorLevel = expanderLevel = fromChips = dsp::circuit::Pair (0.0);
+        compressor.reset();
+        expander.reset();
+        fromChips = dsp::circuit::Pair (0.0);
         triangle = 0.0;
         slope = 1.0;
         depth = c.modulation ? 1.0 : 0.0;
@@ -129,7 +134,7 @@ public:
     void setControls (const Controls& c)                { set (c); forAll ([] (auto& s) { s.refresh(); }); }
 
     /** For tests: the average level at pins 14 and 15 of the NE570, where the calibration sheet measures. */
-    double getReceivedLevel() const                     { return expanderLevel.largest(); }
+    double getReceivedLevel() const                     { return expander.getLevel().largest(); }
 
     dsp::circuit::Pair process (dsp::circuit::Pair dry)
     {
@@ -137,15 +142,12 @@ public:
 
         // NE570, second half: the louder the signal, the more gain. R39 takes a little of the control current away,
         // so the end of a repeat drops faster than the original did.
-        const auto received = after.process (fromChips);
-        track (expanderLevel, received);
-        const auto expanded = saturate (received * max (expanderLevel - Pair (stolenLevel), Pair (0.0)) * Pair (expanderOhms / unityOhms), rail);
+        const auto expanded = expander.expand (after.process (fromChips), expanderOhms, rail, stolenLevel);
 
         const auto mixed = mixer.process ({ dry, expanded })[0] * Pair (2.0);
 
         // First half, the other way round.
-        const auto compressed = saturate (coupling.process (mixed) * Pair (unityOhms / compressorOhms) / max (compressorLevel, Pair (lowestLevel)), rail);
-        track (compressorLevel, compressed);
+        const auto compressed = compressor.compress (coupling.process (mixed), compressorOhms, rail);
 
         fromChips = saturate (chips.process (saturate (before.process (compressed) * Pair (1.0 / beforeGain), chipLimit), nextTicks()), chipLimit) * Pair (1.0 / afterGain);
 
@@ -166,12 +168,6 @@ private:
         modulation = c.modulation ? 1.0 : 0.0;
     }
 
-    /** The NE570 averages the rectified signal with 10k and 1 uF. */
-    void track (dsp::circuit::Pair& level, dsp::circuit::Pair signal) const
-    {
-        level = level + (abs (signal) - level) * dsp::circuit::Pair (100.0 / stepsPerSecond);
-    }
-
     /** Samples that the chips take in this step. */
     double nextTicks()
     {
@@ -189,8 +185,7 @@ private:
 
     static constexpr double compressorOhms = 20.0e3 * 68.0e3 / 88.0e3;          // inside the NE570, parallel to R9
     static constexpr double expanderOhms = 20.0e3 + 7.5e3;                      // the same and R40
-    static constexpr double unityOhms = 10.0e3 * 20.0e3 * 140.0e-6 / 2.0;       // times the average level: R1, R2 and the bias current of the NE570
-    static constexpr double lowestLevel = 0.001, stolenLevel = 0.006;           // volts
+    static constexpr double stolenLevel = 0.006;                                // volts
     static constexpr double beforeGain = 2.0 * 51.0 / 75.0, afterGain = (1.0 + 33.2 / 24.3) * (1.0 + 15.0 / 39.0);     // the trimmers make up for these
     static constexpr double chipLimit = 1.3, rail = 4.0;                        // for a supply of 9 V
     static constexpr double outputGain = 1.41;                                  // trimmer 7 of the Memory Toy: as loud as bypass at half BLEND
@@ -203,8 +198,9 @@ private:
     dsp::circuit::Section<6> after;
     dsp::circuit::Section<2> darken;
     dsp::circuit::BucketBrigade chips { chipLength, 0.14 };
+    dsp::circuit::Compander compressor { 1.0e-6 }, expander { 1.0e-6 };
 
-    dsp::circuit::Pair compressorLevel { 0.0 }, expanderLevel { 0.0 }, fromChips { 0.0 };
+    dsp::circuit::Pair fromChips { 0.0 };
     double stepsPerSecond = 192000.0, delaySeconds = 0.3, blend = 0.5, modulation = 0.0;
     double triangle = 0.0, slope = 1.0, depth = 0.0;
     int feedbackTop = 0, feedbackBottom = 0;

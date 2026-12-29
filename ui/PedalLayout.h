@@ -89,7 +89,7 @@ struct PedalLayout
         /** For a switch or a light that stands for one of several choices, like one of four jacks. It is on while all these
             controls have these values, and a click sets them. */
         std::vector<Value> values {};
-        /** The part of the area that can be clicked. Empty: all of it. */
+        /** What can be clicked, for example a part of the area, or more than a plug beside the box. Empty: all of the area. */
         juce::Rectangle<float> reach {};
         /** 0...1, polled by the editor. For a light that shows something else than its control. */
         std::function<float()> brightness {};

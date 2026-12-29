@@ -216,7 +216,7 @@ bool Toggle::hitTest (int x, int y)
 PaintedSwitch::PaintedSwitch (const Artwork& artwork, const PaintedPlace& where, juce::Rectangle<float> clickable, PedalLayout::Painted::Kind what)
     : WithMenu (juce::String()), pictures (artwork), place (where), reach (clickable), kind (what)
 {
-    setBounds (place.bounds());
+    setBounds (place.bounds().getUnion (reach.getSmallestIntegerContainer()));
     setClickingTogglesState (true);
     setTriggeredOnMouseDown (true);
     setMouseCursor (juce::MouseCursor::PointingHandCursor);

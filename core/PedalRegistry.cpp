@@ -1,3 +1,4 @@
+#include "Dimensao.h"
 #include "Pedal.h"
 
 #include "Abismo.h"
@@ -102,6 +103,7 @@ std::vector<PedalType> everyPedal()
              Coro::type(),
              Conjunto::type(),
              Mare::type(),
+             Dimensao::type(),
              Turbina::type(),
              Ciclone::type(),
              Espiral::type(),
