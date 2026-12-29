@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [49 amps](#amps) and [22 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [50 amps](#amps) and [23 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[336 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -142,6 +142,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Lenha Supergrupo](docs/amps/lenha_supergrupo.md)** | Laney Supergroup 100 Mk1 (1969) | Early heavy rock: dark and huge from the bass input, hot supply, no master volume |
 | **[Marechal Três-em-Um](docs/amps/marechal_tres.md)** | Marshall Super Lead with the "3-in-1" modification of Jose Arredondo | Hard rock of the 1980s and 1990s: one more tube, a master volume, both channels to join |
 | **[Fenda Baixista](docs/amps/fenda_baixista.md)** | Fender Bassman 5F6-A | Tweed amp of 1958 for bass, loved for guitar: clean and full, then a fat growl |
+| **[Fenda Gêmea](docs/amps/fenda_gemea.md)** | Fender Twin-Amp 5F8-A, 80 W (1959, USA) | The loudest amp of the tweed years: clean and wide, then thick and biting |
 | **[Fenda Tweed](docs/amps/fenda_tweed.md)** | Fender Deluxe 5E3 | Small tweed combo of 1955 with three knobs that change each other: warm, then ragged and loud |
 | **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb (AB763) | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |
 | **[Fenda Palco](docs/amps/fenda_palco.md)** | Fender Dual Showman (AA763, 1963 to 1967) | Blackface head for loud stages: 85 clean watts without reverb, both channels with their own Bright switch, and tremolo |
@@ -194,6 +195,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[1x10 Open C10R](docs/cabs/c10r_1x10.md)** | Jensen C10R |
 | **[4x10 Open P10R](docs/cabs/p10r_4x10.md)** | Jensen P10R |
 | **[1x12 Open P12R](docs/cabs/p12r_1x12.md)** | Jensen P12R |
+| **[2x12 Open P12N](docs/cabs/p12n_2x12.md)** | Jensen P12N |
 | **[2x12 Open Blue](docs/cabs/blue_2x12.md)** | Celestion Blue |
 | **[2x12 Open G12H](docs/cabs/g12h_2x12.md)** | Celestion G12H Anniversary |
 | **[2x12 Open Greenback](docs/cabs/g12m_2x12.md)** | Celestion G12M |

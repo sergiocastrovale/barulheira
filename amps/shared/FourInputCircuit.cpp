@@ -22,7 +22,7 @@ void pot (Section& section, int upper, int lower, double ohms, double share)
 }
 
 FourInputCircuit::FourInputCircuit (const Parts& parts)
-    : first (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), v2.device (TriodeType::ecc83())),
+    : first (Triode (parts.firstTubes), Triode (parts.firstTubes), v2.device (TriodeType::ecc83())),
       second (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), v3.device (TriodeType::ecc83())),
       inverter (TriodeType::ecc83(), parts.power, parts.tubesPerSide),
       output (parts.power, parts.tubesPerSide),
@@ -85,8 +85,8 @@ FourInputCircuit::FourInputCircuit (const Parts& parts)
         const auto top = n.node(), wiper = n.node(), bottom = n.node(), slope = n.node(), middleTopNode = n.node(), middleWiper = n.node();
         n.capacitor (follower, top, parts.toneFarads);
         n.resistor (follower, slope, parts.slope);
-        n.capacitor (slope, bottom, 22.0e-9);
-        n.capacitor (slope, middleWiper, 22.0e-9);
+        n.capacitor (slope, bottom, parts.behindTone);
+        n.capacitor (slope, middleWiper, parts.behindTone);
         trebleTop = n.resistor (top, wiper, 125.0e3);
         trebleBottom = n.resistor (wiper, bottom, 125.0e3);
         bassOhms = n.resistor (bottom, middleTopNode, 500.0e3);
@@ -94,7 +94,7 @@ FourInputCircuit::FourInputCircuit (const Parts& parts)
         middleBottom = n.resistor (middleWiper, n.ground, 0.5 * parts.middle);
 
         const auto nextGrid = n.node();
-        n.capacitor (wiper, nextGrid, 22.0e-9);
+        n.capacitor (wiper, nextGrid, parts.behindTone);
         n.resistor (nextGrid, tail, 1.0e6);
         n.capacitor (nextGrid, nextPlate, v3.capacitance (gridToPlate) + gridToCathode);
 

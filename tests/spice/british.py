@@ -11,16 +11,16 @@ NETLIST = """{jacks}
 R8 b5 p1 100k
 R1 k1 0 820
 C1 k1 0 {cathode}
-X1 p1 g1 k1 ECC83
+X1 p1 g1 k1 {v1}
 C4 p1 t1 {coupling1}
 RL1a t1 w1 {upper1}
 RL1b w1 0 {lower1}
 {bright}
 R9 w1 g3 {mixer}
-C6 w1 g3 500p
+C6 w1 g3 {around_mixer}
 * V1, normal channel
 R7 b5 p2 100k
-X2 p2 g2 k1 ECC83
+X2 p2 g2 k1 {v1}
 C3 p2 t2 {coupling1}
 RL2a t2 w2 {upper2}
 RL2b w2 0 {lower2}
@@ -33,14 +33,14 @@ X4 b4 p3 k4 ECC83
 R12 k4 0 100k
 C8 k4 tt {tone}
 R13 k4 ts 56k
-C9 ts tb 22n
-C10 ts mw 22n
+C9 ts tb {behind_tone}
+C10 ts mw {behind_tone}
 RTa tt tw {treble_top}
 RTb tw tb {treble_bottom}
 RB tb mt {bass}
 RMa mt mw {middle_top}
 RMb mw 0 {middle_bottom}
-C11 tw g5 22n
+C11 tw g5 {behind_tone}
 * V3
 R16 g5 tail 1meg
 X5 p5 g5 k5 ECC83
@@ -74,8 +74,11 @@ X8 al glo sl 0 {tubes}
 SPEAKER = (16, 12.9, 0.4e-3, 0.9e-3, 25.0, 120.0, 85.0, 6.0)
 
 
-def models(tube, count):
-    return "\n".join((ECC83, pentode(tube, count)))
+USUAL = dict(v1="ECC83", around_mixer="500p", behind_tone="22n")        # what an amp gets that does not say otherwise
+
+
+def models(tube, count, *more):
+    return "\n".join((ECC83, *more, pentode(tube, count)))
 
 
 def netlist(title, parts, transformer, tubes, source, jacks, loudness1, loudness2, bass, middle, treble, presence):
@@ -87,7 +90,7 @@ def netlist(title, parts, transformer, tubes, source, jacks, loudness1, loudness
     return "\n".join((title, source,
                       NETLIST.format(jacks=JACKS[jacks], upper1=upper1, lower1=lower1, upper2=upper2, lower2=lower2, treble_top=treble_top, treble_bottom=treble_bottom,
                                      bass=ohms(1e6 * audio_taper(bass)), middle_top=middle_top, middle_bottom=middle_bottom, presence_top=presence_top,
-                                     presence_bottom=presence_bottom, tubes=tubes, **parts),
+                                     presence_bottom=presence_bottom, tubes=tubes, **(USUAL | parts)),
                       output(*transformer, SPEAKER)))
 
 

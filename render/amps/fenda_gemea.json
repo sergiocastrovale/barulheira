@@ -1,0 +1,62 @@
+{
+  "name": "Fenda Gêmea",
+  "class": "FendaGemea",
+  "style": "parts",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 10.7,
+  "frame": [0.4, 0.3, 0.4, 0.4],
+  "recess": 0.1,
+  "corner": 0.55,
+  "soft": 0.3,
+  "cover": "tweed",
+  "covering": [0.68, 0.42, 0.185],
+  "covering_dark": [0.125, 0.04, 0.012],
+  "print": [0.93, 0.93, 0.91],
+  "knob_style": "chicken",
+  "knob_radius": 0.84,
+  "knob_y": 2.74,
+  "label_font": "sign",
+  "label_size": 0.36,
+  "label_dy": -1.6,
+  "scale": {"kind": "numbers", "from": 1, "to": 12, "font": "sign", "size": 0.33, "gap": 0.115},
+  "front": [
+    {"part": "panel", "box": [-13.4, 0.5, 13.4, 4.75], "finish": "mirror", "color": [0.155, 0.157, 0.165], "glow": [0.335, 0.337, 0.35], "metallic": 0.35, "roughness": 0.2, "glows": [[0.52, 0.055, 0.75], [0.66, 0.035, 0.55], [0.8, 0.06, 0.7], [0.18, 0.09, 0.3]]},
+    {"part": "board", "box": [-15.5, 0.0, 15.5, 5.35], "outer": [0.55, 0.55, 0.1, 0.1], "round": 0.32, "hole": [-13.2, 0.64, 13.2, 4.62], "radii": [1.05, 1.05, 0.06, 0.06], "z": 0.36, "soft": 0.24, "finish": "covering"},
+    {"part": "cloth", "weave": "oxblood", "box": [-14.7, -5.0, 14.7, -2.3], "roughness": 0.75},
+    {"part": "board", "box": [-15.5, -5.35, 15.5, 0.0], "outer": [0.1, 0.1, 0.55, 0.55], "round": 0.32, "hole": [-14.52, -4.82, 14.52, -2.48], "radii": [0.1, 0.1, 0.1, 0.1], "z": 0.36, "soft": 0.2, "finish": "covering"},
+    {"part": "screws", "at": [[-14.35, 2.6], [14.35, 2.6]], "r": 0.24, "z": 0.36, "finish": "metal", "color": [0.62, 0.58, 0.52]},
+    {"part": "screws", "at": [[-13.9, -1.92], [13.9, -1.92]], "r": 0.22, "z": 0.36, "finish": "metal", "color": [0.045, 0.036, 0.03], "roughness": 0.4},
+    {"part": "plate", "box": [-4.75, -1.98, 4.75, -0.56], "z": 0.42, "edge": 0.085, "corner": 0.16, "edge_color": [0.7, 0.72, 0.76], "edge_finish": "metal", "color": [0.085, 0.018, 0.011], "roughness": 0.38, "screw_color": [0.62, 0.62, 0.64], "screws": [[-4.52, -1.76], [-4.52, -0.78], [4.52, -1.76], [4.52, -0.78]]},
+    {"part": "letters", "text": "Fenda Gêmea", "font": "sharp script", "size": 1.86, "x": 0.0, "y": -1.27, "z": 0.45, "depth": 0.03, "grow": 0.012, "spacing": 1.02, "stretch": 1.12, "color": [0.8, 0.79, 0.76]},
+    {"part": "prints", "font": "sign", "words": [["GROUND", -12.1, 1.14, 0.43], ["3 AMP.", -10.55, 4.18, 0.43], ["FUSE", -10.55, 1.14, 0.43], ["OFF", -9.02, 4.18, 0.43], ["ON", -9.02, 1.14, 0.43], ["STANDBY", -7.5, 4.18, 0.43], ["ON", -7.5, 1.14, 0.43], ["2", 11.299999999999999, 3.58, 0.43], ["1", 11.299999999999999, 2.04, 0.43], ["2", 11.8, 3.58, 0.43], ["1", 11.8, 2.04, 0.43], ["BRIGHT", 10.6, 1.14, 0.36], ["NORMAL", 12.42, 1.14, 0.36]]}
+  ],
+  "knobs": [
+    {"id": "presence", "label": "PRESENCE", "x": -2.42},
+    {"id": "middle", "label": "MIDDLE", "x": -0.2},
+    {"id": "bass", "label": "BASS", "x": 2.02},
+    {"id": "treble", "label": "TREBLE", "x": 4.24},
+    {"id": "bright", "label": "VOL. BRIGHT", "x": 6.46},
+    {"id": "normal", "label": "VOL. NORMAL", "x": 8.68}
+  ],
+  "jacks": [
+    {"x": 10.55, "y": 3.58, "hex": true, "worn": true, "turn": 10},
+    {"x": 12.5, "y": 3.58, "hex": true, "worn": true, "turn": 40},
+    {"x": 10.55, "y": 2.04, "hex": true, "worn": true, "turn": 24},
+    {"x": 12.5, "y": 2.04, "hex": true, "worn": true, "turn": 32}
+  ],
+  "switches": [
+    {"id": "power", "kind": "bat", "x": -9.02, "y": 2.66, "flip": true, "area": [-9.76, 1.6, -8.28, 3.86]},
+    {"id": "lamp", "kind": "gem", "r": 0.42, "x": -6.05, "y": 2.66, "color": [1.0, 0.015, 0.008], "glow": [255, 60, 36], "area": [-6.9, 1.8, -5.2, 3.52]},
+    {"id": "high1", "kind": "plug", "pass": 2, "x": 10.55, "y": 2.04, "hang": [10.21, -5.6, 0.72], "area": [9.45, -5.35, 11.35, 2.75], "reach": [9.8, 1.35, 11.0, 2.75]},
+    {"id": "low1", "kind": "plug", "mockup": false, "x": 10.55, "y": 3.58, "hang": [11.67, -5.6, 0.72], "area": [9.75, -5.35, 12.2, 4.35], "reach": [9.8, 2.85, 11.0, 4.3]},
+    {"id": "high2", "kind": "plug", "pass": 2, "mockup": false, "x": 12.5, "y": 2.04, "hang": [12.21, -5.6, 0.72], "area": [11.45, -5.35, 13.25, 2.75], "reach": [12.02, 1.35, 13.2, 2.75]},
+    {"id": "low2", "kind": "plug", "mockup": false, "x": 12.5, "y": 3.58, "hang": [13.67, -5.6, 0.72], "area": [11.95, -5.35, 14.2, 4.35], "reach": [12.02, 2.85, 13.2, 4.3]},
+    {"id": "both", "kind": "patch", "pass": 3, "mockup": false, "x": 10.55, "y": 2.04, "hang": [10.21, -5.6, 0.72], "from": [10.55, 3.58], "to": [12.5, 2.04], "bow": [0.1, 0.0], "area": [9.45, -5.35, 13.25, 4.35], "reach": [11.0, 1.6, 12.02, 4.0]}
+  ],
+  "dead": [
+    {"kind": "bat", "x": -12.1, "y": 2.66, "turn": 90, "size": 0.95},
+    {"kind": "fuse", "x": -10.55, "y": 2.66},
+    {"kind": "bat", "x": -7.5, "y": 2.66, "on": true, "flip": true}
+  ]
+}

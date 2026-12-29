@@ -38,6 +38,7 @@ public:
     /** Ohms and farads. A capacitor that an amp does not have: 0. */
     struct Parts
     {
+        const circuit::TriodeType& firstTubes = circuit::TriodeType::ecc83();   // V1. One that always exists
         double jacks;                                                       // one of the four resistors
         bool bothLoud;                                                      // see FourJacks
         struct Channel { double cathode, cathodeFarads, coupling; } channel1, channel2;
@@ -46,6 +47,7 @@ public:
         double mixer = 470.0e3;                                             // one of the two resistors in front of V2
         double cathode2Farads;                                              // V2
         double toneFarads, slope, middle;
+        double behindTone = 22.0e-9;                                        // farads of the other two capacitors there, and of the one in front of V3
         circuit::LongTail<5>::Parts inverter;                               // its speaker is the next line
         circuit::StrongFeedback fromSpeaker;
         double presence, presenceFarads;

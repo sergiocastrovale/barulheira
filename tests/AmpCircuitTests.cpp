@@ -22,6 +22,7 @@
 #include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
 #include "amps/fenda_baixista/FendaBaixistaCircuit.h"
 #include "amps/fenda_baixista100/FendaBaixista100Circuit.h"
+#include "amps/fenda_gemea/FendaGemeaCircuit.h"
 #include "amps/fenda_palco/FendaPalcoCircuit.h"
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
@@ -838,6 +839,25 @@ void fendaPalcoCircuit (double)
                                              with ({ 1.0, 1.0, 0.0, 0.0, true }, C::vibrato1), with ({ 1.0, 0.0, 1.0, 1.0, false }, C::vibrato1) });
 }
 
+void fendaGemeaCircuit (double)
+{
+    using C = FendaGemeaCircuit;
+    using I = C::Input;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.0, 0.5, 0.5, 0.5, 0.5, I::high1, nullptr });
+    restsAt ("FendaGemea", amp.getRest(), { 397.0, 395.0, 355.0, 295.0, 295.0 }, 31.9);
+    power<C> ("FendaGemea", [] (Load r) { return C::Controls { 0.0, 0.4, 0.5, 0.5, 0.5, 0.5, I::high2, r }; }, 69.0, { 65.0, 95.0 }, 130.0);
+    circuitAgainstSpice<C> ("fenda_gemea", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -50.0 },
+                                             { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::high1, nullptr }, -44.0 },
+                                             { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -42.0 },
+                                             { "record", { 0.8, 0.0, 0.4, 0.7, 0.6, 0.5, I::high1, nullptr }, -38.0 },
+                                             { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -18.0 } }, 1);
+    calmWithEveryCabinet<C> ("FendaGemea", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
+                                             { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.8, 0.0, 0.4, 0.7, 0.6, 0.5, I::high1, nullptr },
+                                             { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
+                                             { 1.0, 1.0, 0.5, 0.5, 1.0, 0.0, I::both, nullptr }, { 1.0, 0.0, 0.5, 1.0, 1.0, 0.0, I::high1, nullptr } });
+}
+
 void fendaBaixista100Circuit (double)
 {
     using C = FendaBaixista100Circuit;
@@ -1543,6 +1563,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_fenda_palco", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "bright", 1.0f } },
             { { 440.0, -98.0 }, { 1318.5, -78.0 }, { 2637.0, -60.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "normal_volume", 70.0f } }, { { "bright", 1.0f }, { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f }, { "normal_bright", 1.0f, { { "input", 0.0f } } } } },
+        { "FendaGemea", fendaGemeaCircuit,
+          { "amp1_fenda_gemea", {}, { { "bright", 100.0f }, { "normal", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "presence", 100.0f }, { "input", 4.0f } },
+            { { 440.0, -72.0 }, { 1318.5, -56.0 }, { 2637.0, -37.0 } }, 15.0, 1, -60.0, 4.0 },
+          { { "bright", 70.0f }, { "normal", 50.0f }, { "input", 4.0f } }, { { "input", 1.0f }, { "input", 2.0f }, { "input", 3.0f }, { "input", 4.0f, {}, -27.0 } } },
         { "FendaBaixista100", fendaBaixista100Circuit,
           { "amp1_fenda_baixista100", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "bright", 1.0f }, { "master", 100.0f } },
             { { 440.0, -115.0 }, { 1318.5, -83.0 }, { 2637.0, -53.0 } }, 25.0, 1, -60.0, 5.0 },
@@ -1621,6 +1645,8 @@ void directions (const AmpTest& t)
         { "MarechalTres", { { "more", "gain", 300, 0 }, { "more", "loudness1", 300, 0 }, { "more", "loudness2", 300, 0, { { "jump", 1.0f }, { "loudness1", 0.0f } } }, { "more", "master", 300, 0 }, { "more bass", "bass", 100, 700 },
                         { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 } } },
         { "FendaBaixista", { { "more", "bright", 300, 0 }, { "more", "normal", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
+                        { "more treble", "presence", 3000, 300 } } },
+        { "FendaGemea", { { "more", "bright", 300, 0 }, { "more", "normal", 300, 0, { { "input", 2.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 },
                         { "more treble", "presence", 3000, 300 } } },
         { "FendaTweed",    { { "more", "instrument", 300, 0 }, { "more", "microphone", 300, 0, { { "input", 2.0f } } }, { "more treble", "tone", 3000, 300 } } },
         { "Marechal2205", { { "more", "gain", 300, 0 }, { "more", "boost_volume", 300, 0 }, { "more bass", "boost_bass", 100, 700 }, { "more middle", "boost_middle", 700, 100 }, { "more treble", "boost_treble", 3000, 300 },

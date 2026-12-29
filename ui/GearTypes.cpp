@@ -112,6 +112,7 @@ const GearType* findGearType (const juce::String& id)
         { "lenha_supergrupo", { { "Crunch" }, 12.2f } },
         { "marechal_tres", { { "Crunch", "High gain" }, 11.2f } },
         { "fenda_baixista", { { "Crunch", "Clean" }, 9.7f } },
+        { "fenda_gemea", { { "Crunch", "Clean" }, 9.7f } },
         { "fenda_tweed", { { "Crunch" }, 7.7f } },
         { "fenda_luxo", { { "Clean" }, 12.6f } },
         { "fenda_palco", { { "Clean" }, 12.0f } },
