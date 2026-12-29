@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 76 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 77 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 76 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 77 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -32,7 +32,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal 800-4140](amps/marechal_800_4140.md) | 6 | EL34 instead of KT77, and the output transformer is that of a replacement |
 | [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
-| [2x12 Open Oxford](cabs/oxford_2x12.md) | 74 | Stands in for the single 12 inch speaker of the combo, of which no curve is known |
+| [2x12 Open Oxford](cabs/oxford_2x12.md) | 74, 75 | Stands in for the single 12 inch speaker of the combo, of which no curve is known |
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
 | [Banco 2C+](amps/banco_2c.md) | 88, 89, 90 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
@@ -97,6 +97,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 72 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | Artist | Built |
 | 73 | Your Own Doing | Johnny Redwood, The Curves, 1995 | Producer | Built |
 | 74 | Steel Ribcage | Johnny Redwood, The Curves, 1995 | Press | Built |
+| 75 | Weirdo | Johnny Redwood, Paolo Syrup, 1993 | Engineer, Press | Built |
 | 76 | Seat Belt | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
@@ -607,6 +608,15 @@ Johnny Redwood, The Curves, 1995. Proof: Press.
 - **In the preset:** [Sósia](pedals/sosia.md) an octave up, [Triturador](pedals/triturador.md), [Fenda 85](amps/fenda_85.md) on its clean channel, [2x12 Oxford](cabs/oxford_2x12.md). That is the riff. For the loud part switch Sósia off, and Triturador or Over Drive on: their knobs are set already.
 - **Settings:** All knobs of the pedal and of both channels as published. Cabinet, microphone and loudness are ours.
 - **What differs:** The Whammy is digital, and Sósia does the octave after a studio machine by Eventide, with a rougher sound. No curve of the speaker is known, so the cabinet is another one by Fender. The microphones are not named.
+
+### 75. Weirdo
+
+Johnny Redwood, Paolo Syrup, 1993. Proof: Engineer, Press.
+
+- **On the record:** Telecaster → Marshall Shredmaster → Fender Eighty-Five, in a room with the drums.
+- **In the preset:** [Triturador](pedals/triturador.md) in front of [Fenda 85](amps/fenda_85.md) on its clean channel, [2x12 Oxford](cabs/oxford_2x12.md). Switch the pedal off for the picked chords.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The engineer only speaks of a pedal and an amp, the press names both. The sound of the room is left out.
 
 ### 76. Seat Belt
 

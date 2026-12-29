@@ -353,6 +353,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Always Got These Blues | Barry Moor, Always Got These Blues, 1990 | [Marechal 45](amps/marechal_45.md) | [Chefia](pedals/chefia.md), [Dimensão](pedals/dimensao.md) |
 | Seat Belt | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Triturador](pedals/triturador.md) |
 | Steel Ribcage | Johnny Redwood, The Curves, 1995 | [Fenda 85](amps/fenda_85.md) | [Sósia](pedals/sosia.md), [Triturador](pedals/triturador.md) |
+| Weirdo | Johnny Redwood, Paolo Syrup, 1993 | [Fenda 85](amps/fenda_85.md) | [Triturador](pedals/triturador.md) |
 
 ## Bass
 
