@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 64 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 65 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 64 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 65 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -106,6 +106,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 99 | Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | Press | Built |
 | 100 | Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | Artist | Built |
 | 101 | Purgatorio | Michel Juliet, The Voyage, 2002 | Artist | Built |
+| 103 | Jumbo | Abel Johns, 10,001 Nights, 2006 | Press, Engineer | Built |
 
 ## Built
 
@@ -684,6 +685,15 @@ Michel Juliet, The Voyage, 2002. Proof: Artist.
 - **In the preset:** [Banco Duplo](amps/banco_duplo.md) on its red channel with silicon diodes, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The source speaks of the whole record. The song is our choice. The other amps are not named, so this is only one part of the sound. The clean guitars are left out. The cabinet is not named.
+
+### 103. Jumbo
+
+Abel Johns, 10,001 Nights, 2006. Proof: Press, Engineer.
+
+- **On the record:** Les Paul → three amps at once: Marshall Super Bass of 1976 with a 4x12 Greenback, Diezel VH4 with a 4x12 Vintage 30, Rivera KR7 with a 4x12 G12T-75. A Shure SM57 and a Sennheiser MD421 in front of each.
+- **In the preset:** [Marechal 1992](amps/marechal_1992.md) with both channels joined in the middle, [4x12 Greenback](cabs/g12m_4x12.md); [Gasóleo VH4](amps/gasoleo_vh4.md) on its third channel on the left, [4x12 V30](cabs/v30_4x12.md); [Banco Duplo](amps/banco_duplo.md) on its red channel on the right, [4x12 G12T-75](cabs/t75_4x12.md). Two dynamic microphones on every cabinet.
+- **Settings:** Published: every knob of the first two amps but Master, Presence and Deep of the second. The knobs of the third are near those of the Rivera, with less gain and bass, because it is another amp. Balance and microphone places are ours.
+- **What differs:** The Rivera is replaced by an amp of the same kind. The Marshall was of 1976, our drawing is of 1970. The lowest string was tuned down to D.
 
 
 ## Gear we miss

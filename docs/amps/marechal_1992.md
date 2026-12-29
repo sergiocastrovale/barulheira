@@ -20,7 +20,7 @@ The sister of the [Marechal 1959](marechal_1959.md) for the bass guitar: the sam
 | To get | Input | Loudness 1 / 2 | Bass / Middle / Treble | Presence | Factory preset |
 |---|---|---|---|---|---|
 | Round clean sound with a lot of bass | 2 High | 0 / 45 % | 40 / 60 / 60 % | 50 % | |
-| Thick rhythm sound for low tunings | 1 and 2 | 40 / 50 % | 0 / 100 / 30 % | 45 % | |
+| Thick rhythm sound for low tunings, beside two other amps | 1 and 2 | 40 / 55 % | 0 / 100 / 30 % | 45 % | Jumbo |
 | Singing lead, every tube at work | 1 High | 90 / 0 % | 20 / 70 / 80 % | 50 % | |
 
 ## 1. Exact model

@@ -341,6 +341,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | [Marechal 800-2203](amps/marechal_800_2203.md) | [Maré](pedals/mare.md), [Lembra](pedals/lembra.md) |
 | Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | [Voz 30](amps/voz_30.md) and [Marechal 1959](amps/marechal_1959.md) | [Lembra](pedals/lembra.md) |
 | Purgatorio | Michel Juliet, The Voyage, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
+| Jumbo | Abel Johns, 10,001 Nights, 2006 | [Marechal 1992](amps/marechal_1992.md) and [Gasóleo VH4](amps/gasoleo_vh4.md) and [Banco Duplo](amps/banco_duplo.md) |  |
 
 ## Bass
 
