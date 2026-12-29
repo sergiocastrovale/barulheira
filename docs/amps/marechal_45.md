@@ -139,7 +139,7 @@ Level in dB for very quiet notes, through the 4x12 Greenback with its microphone
 - The amp is cut in four: both halves of V1 with the inputs and the Loudness knobs, V2 with the tone controls, V3, and the power tubes with transformer and speaker.
 - Both halves of V1 stand on one cathode resistor, so each channel moves the other a little.
 - The feedback arrives one step late, 5.2 µs, and `fromSpeaker` predicts a part of it. The value is near the best of twelve that we compared with SPICE. All twelve keep the amp quiet with every cabinet.
-- With every knob at 100 % the difference to SPICE is larger than in the other cases. Smaller steps do not help, and without feedback it is larger still. So it probably comes from cutting the amp in four. We did not find out more.
+- The three small supplies are loaded by the currents through the resistors at the anodes, not by those of the tubes. They differ, because the resistors also charge the coupling capacitors. With the currents of the tubes, the case "full" below was 9 dB further from SPICE.
 - 192 kHz inside, at 48 kHz.
 
 | Constant | Value | Origin |
@@ -170,10 +170,10 @@ At rest, against the chart on the drawing:
 | Case | Note, peak voltage | Input | Loudness 1 / 2 / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
 | clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -55.0 dB | -52 |
-| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -51.1 dB | -48 |
+| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -51.2 dB | -48 |
 | both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -43.4 dB | -41 |
 | record | 196 Hz, 0.2 V | 1 High | 60 / 0 / 30 / 90 / 70 / 50 | -39.4 dB | -37 |
-| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -25.1 dB | -24 |
+| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -34.4 dB | -32 |
 
 | Check | Limit | Measured |
 |---|---|---|
@@ -192,7 +192,7 @@ At rest, against the chart on the drawing:
 - Nobody has compared it with a real one, and nobody has judged it by ear yet.
 - The data sheet of the output transformer is suspicious: it has the same measurements as that of another model, the 1750N. The first JTM45 had a Radiospares transformer with 6.6 kΩ, later ones a Drake with about 8 kΩ. Nobody published measurements of either.
 - The drawing shows the amps with tremolo. We found none from Marshall for the plain JTM45, and rely on what the drawing itself says: a basic one for all of them.
-- With every knob at 100 % the model is 25 dB from SPICE, which is about 5 %.
+- With every knob at 100 % the model is 34 dB from SPICE, which is about 2 %.
 - High notes at full Loudness contain sound that is not harmonic, a side effect of calculating in steps: around -36 dB at 2.6 kHz.
 - Joining the channels thumps a little, as in a real amp.
 - The amp does not know the volume in a room.

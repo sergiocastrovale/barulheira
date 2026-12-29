@@ -140,7 +140,7 @@ Level in dB for very quiet notes, through the 4x12 Greenback with its microphone
 - The amp is cut in four: both halves of V1 with the inputs and the Loudness knobs, V2 with the tone controls, V3, and the power tubes with transformer and speaker.
 - Both halves of V1 stand on one cathode resistor, so each channel moves the other a little.
 - The feedback arrives one step late, 5.2 µs, and `fromSpeaker` predicts a part of it. The value is the smallest of twelve that keeps the amp quiet with every cabinet, with a margin.
-- With every knob at 100 % the difference to SPICE is larger than in the other cases, as in Marechal 45.
+- The three small supplies are loaded by the currents through the resistors at the anodes, not by those of the tubes. They differ, because the resistors also charge the coupling capacitors.
 - 192 kHz inside, at 48 kHz.
 
 | Constant | Value | Origin |
@@ -172,9 +172,9 @@ At rest, against the chart on the drawing:
 |---|---|---|---|---|---|
 | clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -54.5 dB | -52 |
 | crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -49.8 dB | -47 |
-| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -41.0 dB | -39 |
-| record | 293.7 Hz, 0.2 V | 2 High | 0 / 100 / 100 / 100 / 100 / 100 | -34.6 dB | -33 |
-| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -23.1 dB | -22 |
+| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -41.1 dB | -39 |
+| record | 293.7 Hz, 0.2 V | 2 High | 0 / 100 / 100 / 100 / 100 / 100 | -33.8 dB | -32 |
+| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -32.9 dB | -31 |
 
 | Check | Limit | Measured |
 |---|---|---|
@@ -194,7 +194,7 @@ At rest, against the chart on the drawing:
 - **The output transformer is the weakest part.** Nobody published measurements of a Drake 1202-84. Two smaller ones side by side have the right 4 kΩ, but its real bass and treble may differ.
 - 141 W before 12 % distortion is more than the name says. Real supplies sag more, or real transformers lose more, than our estimates.
 - The drawing shows the amp with tremolo. We found none from Marshall for the plain one.
-- With every knob at 100 % the model is 23 dB from SPICE, which is about 7 %.
+- With every knob at 100 % the model is 33 dB from SPICE, which is about 2 %.
 - High notes at full Loudness contain sound that is not harmonic, a side effect of calculating in steps: around -37 dB at 2.6 kHz.
 - Joining the channels thumps a little, as in a real amp.
 - The amp does not know the volume in a room.

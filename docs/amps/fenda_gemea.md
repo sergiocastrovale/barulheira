@@ -130,6 +130,7 @@ Level in dB for very quiet notes, through the 2x12 Open P12N with its microphone
 | `core/dsp/Tube.h`, `core/dsp/PowerAmp.h`, `core/dsp/Section.h` | As for [Marechal 800-2203](marechal_800_2203.md) |
 
 - The amp is cut in four: both halves of V1 with the inputs and the volume knobs, V2 with the tone controls, V3, and the power tubes with transformer and speaker. Every part includes the grid of the next tube.
+- The three small supplies are loaded by the currents through the resistors at the anodes, not by those of the tubes. They differ, because the resistors also charge the coupling capacitors.
 - The feedback arrives one step late, 5.2 µs, and `fromSpeaker` predicts part of it. The value is a compromise: closer to SPICE is possible, but then some cabinets make the model whistle.
 - The rectifier is calculated without its hum: how much current it gives on average for each voltage at the first capacitor. That is why the amp gets softer while a loud chord rings, and recovers after it.
 - 192 kHz inside, at 48 kHz.
@@ -155,10 +156,10 @@ At rest the model has 395, 393, 353 and 294 V at the four supplies. V1 has 145 V
 | Case | Note, peak voltage | Input | Bright / Normal / Treble / Bass / Middle / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
 | clean | 196 Hz, 30 mV | Normal 1 | 0 / 30 / 50 / 50 / 50 / 50 | -52.1 dB | -50 |
-| crunch | 110 Hz, 0.2 V | Bright 1 | 50 / 0 / 60 / 30 / 70 / 40 | -46.6 dB | -44 |
-| both | 146.8 Hz, 0.2 V | both | 60 / 40 / 60 / 40 / 60 / 30 | -45.1 dB | -42 |
-| record | 196 Hz, 0.2 V | Bright 1 | 80 / 0 / 60 / 40 / 70 / 50 | -41.0 dB | -38 |
-| full | 82.4 Hz, 0.6 V | both | 100 / 100 / 100 / 100 / 100 / 100 | -19.7 dB | -18 |
+| crunch | 110 Hz, 0.2 V | Bright 1 | 50 / 0 / 60 / 30 / 70 / 40 | -46.7 dB | -44 |
+| both | 146.8 Hz, 0.2 V | both | 60 / 40 / 60 / 40 / 60 / 30 | -44.4 dB | -42 |
+| record | 196 Hz, 0.2 V | Bright 1 | 80 / 0 / 60 / 40 / 70 / 50 | -40.7 dB | -38 |
+| full | 82.4 Hz, 0.6 V | both | 100 / 100 / 100 / 100 / 100 / 100 | -32.1 dB | -30 |
 
 With every knob at 100 % the difference is about 10 %. [Marechal 45](marechal_45.md), which has nearly the same circuit, shows the same. Smaller steps do not help there. It probably comes from cutting the amp in four.
 

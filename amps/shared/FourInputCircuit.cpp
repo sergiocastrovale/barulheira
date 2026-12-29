@@ -71,6 +71,10 @@ FourInputCircuit::FourInputCircuit (const Parts& parts)
         n.port (plate2, cathode2);
         n.port (nextGrid, nextCathode, nextGrid, n.ground);
         n.output (nextGrid);
+        const auto both = n.node();                                 // halfway between both anodes
+        n.resistor (plate1, both, 1.0e9);
+        n.resistor (plate2, both, 1.0e9);
+        n.output (both);
     }
 
     {
@@ -151,11 +155,13 @@ void FourInputCircuit::setControls (const Controls& c)
     refresh();
 }
 
-Supply<5>::Volts FourInputCircuit::getDraws() const
+/** The resistors at the anodes also charge the capacitors behind them, so what flows there is not only the current of the tubes. */
+void FourInputCircuit::setDraws (Pair firstPlates, Pair secondPlate, const LongTail<5>::Section::Outputs& afterV3)
 {
-    return { output.anodeCurrent(), output.screenCurrent(), inverter.current(),
-             second.portCurrent (1) + second.portCurrent (3),
-             first.portCurrent (1) + first.portCurrent (3) };
+    const auto& v = supply.volts;
+    memory.draws = { output.anodeCurrent(), output.screenCurrent(), inverter.current (afterV3, v[late]),
+                     (v[middle] - secondPlate) * Pair (1.0 / 100.0e3) + second.portCurrent (3),
+                     (v[early] - firstPlates) * Pair (2.0 / 100.0e3) };
 }
 
 void FourInputCircuit::setTolerance (double signal, double power)
@@ -175,7 +181,7 @@ void FourInputCircuit::prepare (double rate, const Controls& c)
     // Every part of the amp rests at a voltage that depends on the others. A few rounds find them all.
     const auto zero = Pair (0.0);
     auto g2 = zero, g3 = Pair (25.0);
-    memory = { { Pair (1.3), Pair (170.0) }, { Pair (27.0), Pair (220.0) }, g3, zero, {} };
+    memory = { { Pair (1.3), Pair (170.0) }, { Pair (27.0), Pair (220.0) }, g3, zero, {}, {} };
     Supply<5>::Volts draws { Pair (0.13), Pair (0.02), Pair (3.0e-3), Pair (3.0e-3), Pair (2.6e-3) };
     supply.settle (draws);
     setTolerance (1.0e-9, 1.0e-9);
@@ -183,18 +189,19 @@ void FourInputCircuit::prepare (double rate, const Controls& c)
     for (int round = 0; round < 25; ++round)
     {
         const auto& v = supply.volts;
-        g2 = first.prepare (rate, { zero, v[early], v2.cathode (g2, memory.v2.cathode), v2.plate (g2, memory.v2.plate) })[0];
+        const auto afterV1 = first.prepare (rate, { zero, v[early], v2.cathode (g2, memory.v2.cathode), v2.plate (g2, memory.v2.plate) });
+        g2 = afterV1[0];
         const auto afterV2 = second.prepare (rate, { g2, v[middle], v3.cathode (g3, memory.v3.cathode), v3.plate (g3, memory.v3.plate), memory.tail });
         g3 = inverter.findGrid (rate, { g3, v[late], zero, zero }, memory.tail - afterV2[0]);
         const auto afterV3 = inverter.section.prepare (rate, { g3, v[late], zero, zero });
         output.prepare (rate, afterV3[inverter.upper], afterV3[inverter.lower], v[anodes], v[screens]);
 
-        memory = { { afterV2[1], afterV2[2] }, { afterV3[inverter.cathode], afterV3[inverter.plate] }, afterV3[inverter.tail], zero, {} };
+        memory = { { afterV2[1], afterV2[2] }, { afterV3[inverter.cathode], afterV3[inverter.plate] }, afterV3[inverter.tail], zero, {}, {} };
 
         // Less voltage means less current, which means more voltage. Going two thirds of the way ends that at once.
-        const auto found = getDraws();
+        setDraws (afterV1[1], afterV2[2], afterV3);
         for (size_t i = 0; i < draws.size(); ++i)
-            draws[i] = draws[i] + (found[i] - draws[i]) * Pair (2.0 / 3.0);
+            draws[i] = draws[i] + (memory.draws[i] - draws[i]) * Pair (2.0 / 3.0);
 
         supply.settle (draws);
     }
@@ -222,7 +229,8 @@ Pair FourInputCircuit::process (Pair in)
         first.refresh();
 
     const auto& v = supply.volts;
-    const auto g2 = first.process ({ in, v[early], memory.v2.cathode, memory.v2.plate })[0];
+    const auto afterV1 = first.process ({ in, v[early], memory.v2.cathode, memory.v2.plate });
+    const auto g2 = afterV1[0];
     const auto afterV2 = second.process ({ g2, v[middle], memory.v3.cathode, memory.v3.plate, memory.tail });
     const auto g3 = afterV2[0];
     const auto afterV3 = inverter.section.process ({ g3, v[late], memory.feedback, Pair (0.0) });
@@ -233,7 +241,8 @@ Pair FourInputCircuit::process (Pair in)
     memory.tail = afterV3[inverter.tail];
     memory.feedback = fromSpeaker.late (memory.speaker, Pair (0.0) - output.windingVolts (feedbackWinding), afterV3[inverter.upper], afterV3[inverter.lower]);
 
-    supply.process (getDraws());
+    setDraws (afterV1[1], afterV2[2], afterV3);
+    supply.process (memory.draws);
     return Pair (0.0) - output.speakerVolts();
 }
 

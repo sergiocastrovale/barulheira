@@ -163,8 +163,8 @@ At rest the model has 584 V at the anodes of the power tubes, 583 V at their scr
 | clean | 196 Hz, 30 mV | Bass 1 | 30 / 0 / 50 / 50 / 50 / 50 | -42.9 dB | -40 |
 | crunch | 110 Hz, 0.2 V | Treble 2 | 0 / 50 / 30 / 70 / 60 / 40 | -41.1 dB | -39 |
 | both | 146.8 Hz, 0.2 V | Both | 40 / 60 / 40 / 60 / 60 / 30 | -32.8 dB | -31 |
-| record | 82.4 Hz, 0.3 V | Bass 1 | 100 / 0 / 0 / 100 / 100 / 100 | -34.1 dB | -32 |
-| full | 82.4 Hz, 0.6 V | Both | 100 / 100 / 100 / 100 / 100 / 100 | -29.7 dB | -28 |
+| record | 82.4 Hz, 0.3 V | Bass 1 | 100 / 0 / 0 / 100 / 100 / 100 | -34.2 dB | -32 |
+| full | 82.4 Hz, 0.6 V | Both | 100 / 100 / 100 / 100 / 100 / 100 | -31.8 dB | -28 |
 
 | Check | Limit | Measured |
 |---|---|---|

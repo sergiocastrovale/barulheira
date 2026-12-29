@@ -701,7 +701,7 @@ void marechal45Circuit (double)
                                       { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::high1, nullptr }, -48.0 },
                                       { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -41.0 },
                                       { "record", { 0.6, 0.0, 0.3, 0.9, 0.7, 0.5, I::high1, nullptr }, -37.0 },
-                                      { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -24.0 } }, 1);
+                                      { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -32.0 } }, 1);
     calmWithEveryCabinet<C> ("Marechal45", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
                                                { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.6, 0.0, 0.3, 0.9, 0.7, 0.5, I::high1, nullptr },
                                                { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
@@ -719,8 +719,8 @@ void marechal100Circuit (double)
     circuitAgainstSpice<C> ("marechal_100", { { "clean",  { 0.0, 0.3, 0.5, 0.5, 0.5, 0.5, I::high2, nullptr }, -52.0 },
                                       { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::high1, nullptr }, -47.0 },
                                       { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -39.0 },
-                                      { "record", { 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::high2, nullptr }, -33.0 },
-                                      { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -22.0 } }, 1);
+                                      { "record", { 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::high2, nullptr }, -32.0 },
+                                      { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -31.0 } }, 1);
     calmWithEveryCabinet<C> ("Marechal100", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
                                                { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::high2, nullptr },
                                                { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },
@@ -867,7 +867,7 @@ void fendaGemeaCircuit (double)
                                              { "crunch", { 0.5, 0.0, 0.3, 0.7, 0.6, 0.4, I::high1, nullptr }, -44.0 },
                                              { "both",   { 0.6, 0.4, 0.4, 0.6, 0.6, 0.3, I::both, nullptr }, -42.0 },
                                              { "record", { 0.8, 0.0, 0.4, 0.7, 0.6, 0.5, I::high1, nullptr }, -38.0 },
-                                             { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -18.0 } }, 1);
+                                             { "full",   { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr }, -30.0 } }, 1);
     calmWithEveryCabinet<C> ("FendaGemea", { { 0.6, 0.0, 0.0, 0.0, 1.0, 0.0, I::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, I::both, nullptr },
                                              { 1.0, 0.0, 0.5, 0.5, 1.0, 0.0, I::high1, nullptr }, { 0.8, 0.0, 0.4, 0.7, 0.6, 0.5, I::high1, nullptr },
                                              { 0.3, 0.0, 0.5, 0.5, 0.0, 1.0, I::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, I::high1, nullptr },

@@ -90,9 +90,9 @@ private:
     void turn (const Controls&);
     void refresh();
     void setTolerance (double signal, double power);
-    circuit::Supply<5>::Volts getDraws() const;
+    void setDraws (circuit::Pair firstPlates, circuit::Pair secondPlate, const circuit::LongTail<5>::Section::Outputs&);
 
-    circuit::MultiSection<9, 4, 1, Triode, Triode, circuit::TriodeGrid> first;      // V1, up to the grid of V2
+    circuit::MultiSection<9, 4, 2, Triode, Triode, circuit::TriodeGrid> first;      // V1, up to the grid of V2
     circuit::MultiSection<6, 5, 3, Triode, Triode, circuit::TriodeGrid> second;     // V2, tone controls
     circuit::LongTail<5> inverter;                                                  // V3
     circuit::OutputStage output;                                                    // the power tubes
@@ -113,6 +113,7 @@ private:
         Tube v2, v3;
         Pair tail, feedback;
         circuit::StrongFeedback::State speaker;
+        circuit::Supply<5>::Volts draws;                                    // amperes from the supplies
     };
 
     Memory memory, resting;

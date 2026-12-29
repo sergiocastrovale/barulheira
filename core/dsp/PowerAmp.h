@@ -273,8 +273,8 @@ public:
         double inFarads = 0.0, inOhms = 0.0;            // between the first input and the first grid, for amps with more parts there. 0: the input is that grid
     };
 
-    enum Output { upper, lower, cathode, plate, tail, firstGrid = tail };     // the last one is the tail, or the first grid if that is a node
-    using Section = MultiSection<states, inputs, 5, Triode, Triode, PentodeGrids, PentodeGrids>;
+    enum Output { upper, lower, cathode, plate, tail, otherPlate, firstGrid = tail };     // tail: that, or the first grid if that is a node
+    using Section = MultiSection<states, inputs, 6, Triode, Triode, PentodeGrids, PentodeGrids>;
     using Inputs = typename Section::Inputs;
 
     LongTail (const TriodeType& triode, const PentodeType& power, double tubesPerSide)
@@ -362,6 +362,8 @@ public:
         n.output (common);
         n.output (plateA);
         n.output (p.inOhms > 0.0 ? grid : tailNode);
+        n.output (plateB);
+        plateOhms = { p.plate, p.plateB };
         section.highVoltage = true;
     }
 
@@ -382,6 +384,12 @@ public:
     }
 
     Pair current() const                    { return section.portCurrent (1) + section.portCurrent (3); }
+
+    /** The same through the resistors at the anodes, which also charge the capacitors behind them. For a small supply that makes a difference. */
+    Pair current (const typename Section::Outputs& after, Pair supply) const
+    {
+        return (supply - after[plate]) * Pair (1.0 / plateOhms[0]) + (supply - after[otherPlate]) * Pair (1.0 / plateOhms[1]);
+    }
 
     /** For all tubes of one side together. Heard from the next refresh() of the section. */
     void setStoppers (double ohms)
@@ -405,6 +413,7 @@ public:
 
 private:
     std::array<int, 2> stoppers {};
+    std::array<double, 2> plateOhms {};
     std::array<std::pair<int, int>, 2> master {};
     double masterOhms = 0.0;
 };

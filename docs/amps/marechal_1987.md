@@ -161,11 +161,11 @@ At rest the model has 440 V at the anodes of the power tubes, 438 V at their scr
 
 | Case | Note, peak voltage | Input | Volume 1 / 2 / Bass / Middle / Treble / Presence | Difference to SPICE | Test limit |
 |---|---|---|---|---|---|
-| clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -58.5 dB | -52 |
-| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -40.4 dB | -39 |
+| clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -58.6 dB | -52 |
+| crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -40.3 dB | -39 |
 | both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -37.1 dB | -36 |
-| record | 329.6 Hz, 0.2 V | 1 High | 60 / 0 / 100 / 100 / 10 / 0 | -31.6 dB | -30 |
-| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -41.3 dB | -39 |
+| record | 329.6 Hz, 0.2 V | 1 High | 60 / 0 / 100 / 100 / 10 / 0 | -31.5 dB | -30 |
+| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -41.4 dB | -39 |
 
 | Check | Limit | Measured |
 |---|---|---|

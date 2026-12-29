@@ -161,9 +161,9 @@ At rest the model has 480 V at the anodes of the power tubes, 475 V at their scr
 |---|---|---|---|---|---|
 | clean | 196 Hz, 30 mV | 2 High | 0 / 30 / 50 / 50 / 50 / 50 | -47.8 dB | -46 |
 | crunch | 110 Hz, 0.2 V | 1 High | 50 / 0 / 30 / 70 / 60 / 40 | -32.1 dB | -31 |
-| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -30.0 dB | -29 |
+| both | 146.8 Hz, 0.2 V | 1 and 2 | 60 / 40 / 40 / 60 / 60 / 30 | -29.9 dB | -29 |
 | quiet | 440 Hz, 10 mV | 1 Low | 60 / 0 / 20 / 0 / 100 / 0 | -32.7 dB | -32 |
-| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -35.5 dB | -33 |
+| full | 82.4 Hz, 0.6 V | 1 and 2 | 100 / 100 / 100 / 100 / 100 / 100 | -35.4 dB | -33 |
 
 | Check | Limit | Measured |
 |---|---|---|
