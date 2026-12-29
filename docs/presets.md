@@ -358,6 +358,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | On the Wings of Cherubs | Jon Petruchio, A Theatrical Twist of Fate, 2011 | [Banco V](amps/banco_v.md) |  |
 | The Rival Within | Jon Petruchio, Dream Cinema, 2013 | [Banco V](amps/banco_v.md) |  |
 | Such as I Am | Jon Petruchio, Chain of Ideas, 2003 | [Banco Duplo](amps/banco_duplo.md) |  |
+| Endless Movement | Jon Petruchio, Methodical Mayhem, 2007 | [Banco IV](amps/banco_iv.md) |  |
 
 ## Bass
 

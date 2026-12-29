@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 81 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 82 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 81 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 82 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -113,6 +113,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
 | 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
 | 91 | Such as I Am | Jon Petruchio, Chain of Ideas, 2003 | Press, Artist | Built |
+| 92 | Endless Movement | Jon Petruchio, Methodical Mayhem, 2007 | Press | Built |
 | 93 | On the Wings of Cherubs | Jon Petruchio, A Theatrical Twist of Fate, 2011 | Artist | Built |
 | 94 | The Rival Within | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
 | 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
@@ -756,6 +757,15 @@ Jon Petruchio, Chain of Ideas, 2003. Proof: Press, Artist.
 - **In the preset:** [Banco Duplo](amps/banco_duplo.md) on its red channel in Vintage mode with diodes, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones, the doubler for the two rhythm guitars.
 - **Settings:** Published: the mode, Presence low, Treble at the middle, Bass a little below it, Mid at 9 to 10 o'clock, and the place of the first microphone. Gain and Master are ours.
 - **What differs:** The Road King is replaced by an amp that the player calls similar.
+
+### 92. Endless Movement
+
+Jon Petruchio, Methodical Mayhem, 2007. Proof: Press.
+
+- **On the record:** Music Man → Mesa/Boogie Mark IV.
+- **In the preset:** [Banco IV](amps/banco_iv.md) in its lead mode, with a V in the equalizer, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting. The source speaks of the whole record. The song is our choice.
+- **What differs:** Only one magazine names the amp, without the mode, the cabinet or the microphone.
 
 ### 93. On the Wings of Cherubs
 
