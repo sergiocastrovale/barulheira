@@ -66,6 +66,7 @@ const GearType* findGearType (const juce::String& id)
         { "dimensao", { { "Chorus + Vibrato" }, 7.0f } },
         { "turbina", { { "Flanger" }, 1.8f } },
         { "ciclone", { { "Flanger" }, 1.8f } },
+        { "amante", { { "Flanger" }, 1.1f } },
         { "espiral", { { "Phaser" }, 0.4f } },
         { "saudade", { { "Delay", "Chorus + Vibrato" }, 1.4f } },
         { "orbita", { { "Delay", "Reverb" }, 13.1f } },

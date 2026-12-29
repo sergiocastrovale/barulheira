@@ -284,7 +284,38 @@ def works(p):
     return layers + [(p["earth"], earth[k::2]) for k in (0, 1)] + [(p["ink"], edge[k::2]) for k in (0, 1)]
 
 
-DRAWINGS = {f.__name__: f for f in (works, ripples, maze, discs, torn, chimera, supply, gauges, badge, spiral)}
+HALVED = {                                              # width, upper half, lower half: corners x, y, or [x, y of the middle, radius, from, to] in degrees
+    "a": (1.0, [[(0.0, 0.53), [0.5, 0.5, 0.5, 176, 90], [0.7, 0.7, 0.3, 90, 0], (1.0, 0.53)]], [[(1.0, 0.47), (1.0, 0.0), [0.5, 0.5, 0.5, 270, 184]]]),
+    "m": (1.5, [[(0.0, 0.53), (0.0, 1.0), [0.38, 0.65, 0.35, 90, 0], (0.73, 0.53)], [(0.77, 0.53), (0.77, 1.0), [1.15, 0.65, 0.35, 90, 0], (1.5, 0.53)]],
+          [[(x, 0.47), (x + 0.45, 0.47), (x + 0.45, 0.0), (x, 0.0)] for x in (0.0, 0.525, 1.05)]),
+    "n": (1.0, [[(0.0, 0.53), (0.0, 1.0), [0.55, 0.55, 0.45, 90, 0], (1.0, 0.53)]], [[(x, 0.47), (x + 0.46, 0.47), (x + 0.46, 0.0), (x, 0.0)] for x in (0.0, 0.54)]),
+    "t": (0.76, [[(0.0, 0.53), (0.0, 1.25), (0.45, 1.25), (0.45, 1.0), (0.76, 1.0), (0.76, 0.76), (0.45, 0.76), (0.45, 0.53)]], [[(0.0, 0.47), (0.45, 0.47), (0.76, 0.24), (0.76, 0.0), [0.4, 0.4, 0.4, 270, 180]]]),
+    "e": (1.0, [[(0.0, 0.53), [0.5, 0.5, 0.5, 176, 4]]], [[(0.0, 0.47), (0.60, 0.47), (0.90, 0.20), [0.5, 0.5, 0.5, 323, 184]]]),
+    "l": (0.45, [[(0.0, 0.53), (0.0, 1.28), (0.45, 1.28), (0.45, 0.53)]], [[(0.0, 0.47), (0.45, 0.47), (0.45, 0.0), (0.0, 0.0)]]),
+    "r": (0.82, [[(0.0, 0.53), (0.0, 1.0), (0.45, 1.0), (0.45, 0.53)], [(0.49, 0.53), (0.49, 1.0), [0.49, 0.67, 0.33, 90, 0], (0.82, 0.53)]], [[(0.0, 0.47), (0.45, 0.47), (0.45, 0.0), (0.0, 0.0)]]),
+    "i": (0.45, [[(0.0, 0.53), (0.0, 1.0), (0.45, 1.0), (0.45, 0.53)], [[0.225, 1.19, 0.14, 360, 15]]], [[(0.0, 0.47), (0.45, 0.47), (0.45, 0.0), (0.0, 0.0)]]),
+    "c": (0.88, [[(0.0, 0.53), [0.5, 0.5, 0.5, 176, 40], (0.55, 0.53)]], [[(0.0, 0.47), (0.55, 0.47), [0.5, 0.5, 0.5, 320, 184]]]),
+}
+HALVED["\u00e9"] = (HALVED["e"][0], HALVED["e"][1] + [[(0.34, 1.07), (0.52, 1.36), (0.86, 1.36), (0.56, 1.07)]], HALVED["e"][2])
+
+
+def halved(p):
+    """Fat letters that a thin line cuts in two. rows: [text, x of the middle, y of the foot, height, width of a letter that is as high as wide]."""
+    shapes = []
+    for text, x, y, high, wide in p["rows"]:
+        at = x - (sum(HALVED[c][0] for c in text) + 0.07 * (len(text) - 1)) * wide / 2
+        for c in text:
+            width, *halves = HALVED[c]
+            for piece in halves[0] + halves[1]:
+                points = []
+                for corner in piece:
+                    points += [tuple(q) for q in arc(*corner, 24)] if len(corner) == 5 else [corner]
+                shapes.append([(at + px * wide, y + py * high) for px, py in points][::-1])
+            at += (width + 0.07) * wide
+    return [(p["color"], shapes)]
+
+
+DRAWINGS = {f.__name__: f for f in (works, ripples, maze, discs, torn, chimera, supply, gauges, badge, spiral, halved)}
 
 
 def drawing(p, spec, m, fonts):

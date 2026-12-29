@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[54 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[55 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[301 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -110,6 +110,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Dimensão](docs/pedals/dimensao.md)** | Boss DC-2 Dimension C | Wide chorus that does not wobble. Four buttons, no knobs |
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger of about 1981 | Analog flanger with two knobs |
 | **[Ciclone](docs/pedals/ciclone.md)** | MXR 117 Flanger | The big flanger with four knobs |
+| **[Amante](docs/pedals/amante.md)** | Electro-Harmonix Electric Mistress of 1976 | Soft, watery flanger, with a switch that stops the sweep |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |

@@ -1,3 +1,4 @@
+#include "Amante.h"
 #include "Dimensao.h"
 #include "Pedal.h"
 
@@ -106,6 +107,7 @@ std::vector<PedalType> everyPedal()
              Dimensao::type(),
              Turbina::type(),
              Ciclone::type(),
+             Amante::type(),
              Espiral::type(),
              Saudade::type(),
              Orbita::type(),
