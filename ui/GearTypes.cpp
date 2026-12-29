@@ -38,6 +38,7 @@ const GearType* findGearType (const juce::String& id)
         { "faisca", { { "Overdrive" }, 4.8f } },
         { "quimera", { { "Overdrive", "Boost" }, 5.1f } },
         { "quebra", { { "Overdrive" }, 2.7f } },
+        { "chefia", { { "Distortion" }, 3.0f } },
         { "couteiro", { { "Boost" }, 2.0f } },
         { "empurrao", { { "Boost", "Overdrive" }, 3.0f } },
         { "rasga", { { "Overdrive" }, 12.5f } },

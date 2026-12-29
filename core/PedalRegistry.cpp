@@ -45,6 +45,7 @@
 #include "Pelo.h"
 #include "Mofo.h"
 #include "Quebra.h"
+#include "Chefia.h"
 #include "Quimera.h"
 #include "Couteiro.h"
 #include "Empurrao.h"
@@ -80,6 +81,7 @@ std::vector<PedalType> everyPedal()
              Faisca::type(),
              Quimera::type(),
              Quebra::type(),
+             Chefia::type(),
              Couteiro::type(),
              Empurrao::type(),
              Rasga::type(),

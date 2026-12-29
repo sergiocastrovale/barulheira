@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [53 amps](#amps) and [25 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[57 pedals](#pedals), [53 amps](#amps) and [25 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[341 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -83,6 +83,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Rasga](docs/pedals/rasga.md)** | Chandler Tube Driver | Overdrive with a 12AX7 that runs on a low voltage: smooth, full, and loud if you want |
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
 | **[Quebra-Mágoas](docs/pedals/quebra.md)** | Marshall Bluesbreaker of 1991 | Soft overdrive that stays close to the clean guitar. A second version is brighter |
+| **[Chefia](docs/pedals/chefia.md)** | Marshall Guv'nor of 1988 | The sound of a Marshall in a box: red LEDs that clip hard, and three tone knobs like on the amp |
 | **[Couteiro](docs/pedals/couteiro.md)** | Dallas Rangemaster Treble Booster | Treble boost with one germanium transistor. It loads the guitar, as the real one |
 | **[Empurrão](docs/pedals/empurrao.md)** | Colorsound Power Boost, about 1970, 18 volts | Loud, open boost that turns into overdrive and fuzz, with bass and treble |
 | **[Fado](docs/pedals/fado.md)** | Boss BD-2 Blues Driver | Dynamic overdrive built from FETs and transistors |

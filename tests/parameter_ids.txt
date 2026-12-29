@@ -1981,6 +1981,12 @@ quebra_gain
 quebra_tone
 quebra_volume
 quebra_version
+chefia_on
+chefia_gain
+chefia_bass
+chefia_middle
+chefia_treble
+chefia_level
 fabrica_on
 fabrica_volume
 fabrica_gate

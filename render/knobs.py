@@ -383,4 +383,7 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "crown": make_crown_knob, "collar": make_collar_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "barrel": make_barrel_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),
-         "lagoon": recoloured(make_pebble_knob, "lagoon", color=(0.010, 0.300, 0.620)), "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66))}
+         "lagoon": recoloured(make_pebble_knob, "lagoon", color=(0.010, 0.300, 0.620)), "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66)),
+         "pewter": recoloured(make_fluted_knob, "pewter", line=(0.36, 0.36, 0.37)),
+         "amber": recoloured(make_fluted_knob, "amber", line=(0.78, 0.56, 0.02)),
+         "scarlet": recoloured(make_fluted_knob, "scarlet", line=(0.62, 0.012, 0.010))}

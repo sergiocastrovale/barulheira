@@ -87,6 +87,9 @@ set(ui_assets
     ui/assets/knob_pebble.png
     ui/assets/knob_canary.png
     ui/assets/knob_azure.png
+    ui/assets/knob_scarlet.png
+    ui/assets/knob_amber.png
+    ui/assets/knob_pewter.png
     ui/assets/knob_lagoon.png
     ui/assets/knob_onyx.png
     ui/assets/knob_nib.png

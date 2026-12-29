@@ -9,6 +9,7 @@
 #include "FabricaCircuit.h"
 #include "MofoCircuit.h"
 #include "QuebraCircuit.h"
+#include "ChefiaCircuit.h"
 
 namespace
 {
@@ -19,6 +20,7 @@ using barulheira::EmpurraoCircuit;
 using barulheira::FabricaCircuit;
 using barulheira::MofoCircuit;
 using barulheira::QuebraCircuit;
+using barulheira::ChefiaCircuit;
 
 //==============================================================================
 const Subject demais { "demais",
@@ -229,6 +231,31 @@ void fabricaCircuit (double)
     circuitAgainstSpice<FabricaCircuit> ("fabrica", { { "compression", { 0.3, 0.8, 0.2, 1.0, 1.0, G::guitar }, -43.0 }, { "smooth", { 0.3, 0.0, 0.8, 1.0, 1.0, G::guitar }, -46.0 },
                                                       { "octave", { 0.3, 0.75, 0.0, 0.0, 1.0, G::guitar }, -34.0 } });
 }
+
+//==============================================================================
+const Subject chefia { "chefia",
+                       { { "gain", 50.0f }, { "bass", 50.0f }, { "middle", 50.0f }, { "treble", 50.0f }, { "level", 60.0f } },
+                       { { "gain", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "level", 100.0f } },
+                       { { 440.0, -60.0 }, { 1318.5, -60.0 }, { 2637.0, -50.0 } }, 9.0 };
+
+void chefiaChecks (double rate)
+{
+    checksFor (chefia, rate);
+    const Listener ears { chefia, rate };
+    const auto gain = [&] (float knob, double hz) { return ears.level ({ { "gain", knob }, { "bass", 50.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "level", 100.0f } }, hz, -110.0) + 110.0; };
+
+    ears.between (gain (100.0f, 1000.0) - gain (0.0f, 1000.0), 40.0, 60.0, "travel of Gain");
+    ears.between (ears.range ("bass", 80.0), 6.0, 30.0, "Bass at 80 Hz, range");
+    ears.between (ears.range ("middle", 700.0), 6.0, 30.0, "Middle at 700 Hz, range");
+    ears.between (ears.range ("treble", 4000.0), 6.0, 30.0, "Treble at 4 kHz, range");
+    ears.between (ears.range ("level", 1000.0), 60.0, 300.0, "Level closes, range");
+}
+
+void chefiaCircuit (double)
+{
+    circuitAgainstSpice<ChefiaCircuit> ("chefia", { { "guitar", { 0.5, 0.5, 0.5, 0.5, 0.6 }, -45.0 }, { "blues", { 0.7, 0.7, 1.0, 0.85, 0.6 }, -46.0 }, { "full", { 1.0, 1.0, 1.0, 1.0, 1.0 }, -45.0 },
+                                                    { "clean", { 0.0, 0.3, 0.2, 0.8, 1.0 }, -85.0 }, { "quiet", { 0.6, 0.0, 0.0, 0.0, 0.8 }, -78.0 } });
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -243,6 +270,7 @@ std::vector<TestGroup> rigPedalTests()
              { "Dado", rates, dadoChecks }, { "Dado circuit", {}, dadoCircuit }, { "Dado cost", {}, [] (double) { cost (dado); } },
              { "Quebra", rates, quebraChecks }, { "Quebra circuit", {}, quebraCircuit }, { "Quebra cost", {}, [] (double) { cost (quebra); } },
              { "Fabrica", rates, fabricaChecks }, { "Fabrica circuit", {}, fabricaCircuit }, { "Fabrica cost", {}, [] (double) { cost (fabrica); } },
+             { "Chefia", rates, chefiaChecks }, { "Chefia circuit", {}, chefiaCircuit }, { "Chefia cost", {}, [] (double) { cost (chefia); } },
              // next
     };
 }
