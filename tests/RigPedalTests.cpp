@@ -190,7 +190,8 @@ void quebraCircuit (double)
 const Subject fabrica { "fabrica",
                         { { "volume", 30.0f }, { "gate", 80.0f }, { "comp", 20.0f }, { "drive", 100.0f }, { "stab", 100.0f } },
                         { { "volume", 100.0f }, { "gate", 75.0f }, { "comp", 0.0f }, { "drive", 100.0f }, { "stab", 100.0f } },
-                        { { 440.0, -60.0 }, { 1318.5, -58.0 }, { 2637.0, -55.0 } }, 20.0, 1, -48.0, 5.0 };     // its output capacitor takes seconds to settle
+                        { { 440.0, -60.0 }, { 1318.5, -58.0 }, { 2637.0, -55.0 } }, 20.0, 1, -48.0, 5.0,     // its output capacitor takes seconds to settle
+                        -100.0 };     // the most gain of all pedals, also for what the solver leaves over
 
 /** How often a second and how loud the pedal swings on its own after a note, with the other knobs as the maker sets them for a radio. */
 std::pair<double, double> squeal (double rate, float stab)

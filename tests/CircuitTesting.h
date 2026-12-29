@@ -84,6 +84,7 @@ struct Subject
     int parts = 1;          // see spectrum()
     double sidesDb = -100.0; // how exactly stereo and mono agree. They are solved together, so not to the last bit
     double seconds = 1.5;   // until turned knobs have settled. The supply of an amp takes longer
+    double leakDb = -115.0; // the most that a loud side may leave in a silent one
 };
 
 /** Left and right are solved together. One side may not be heard in the other. */
@@ -111,7 +112,7 @@ inline void separateSides (const Subject& s, double rate)
     oneSide.copyFrom (0, 0, input, 0, 0, 24000);
     Rig (s.id, rate, 2, 256, s.loudest).run (oneSide);
     const auto leak = toDb (oneSide.getMagnitude (1, 0, 24000));
-    check (leak < -115.0, "nothing of the left side in the right one of " + s.id + ": " + juce::String (leak, 1) + " dB at " + juce::String (rate));
+    check (leak < s.leakDb, "nothing of the left side in the right one of " + s.id + ": " + juce::String (leak, 1) + " dB at " + juce::String (rate));
 }
 
 inline void delay (const Subject& s, double rate)
