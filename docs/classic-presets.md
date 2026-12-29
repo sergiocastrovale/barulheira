@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 62 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 63 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 62 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 63 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -104,6 +104,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 97 | Marooned | Joel Duplanier, Lava, 2016 | Artist | Built |
 | 98 | The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | Artist | Built |
 | 99 | Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | Press | Built |
+| 100 | Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | Artist | Built |
 
 ## Built
 
@@ -664,6 +665,15 @@ Chris DeCarmo, Project: Thoughtcrime, 1988. Proof: Press.
 - **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with a lot of treble, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. [Maré](pedals/mare.md) and [Lembra](pedals/lembra.md) are switched off: step on them for the quiet parts.
 - **Settings:** Ours. Known is only that the sound was very bright and aggressive.
 - **What differs:** The source speaks of the whole record. The song is our choice. The rack effects have no model names, so ours are only similar: a chorus and a digital delay.
+
+### 100. Fluorescein
+
+Stellan Wilton, The Crow That Would Not Croak, 2013. Proof: Artist.
+
+- **On the record:** PRS Custom 22 → Vox AC30 and a pair of old Marshall heads with 100 W. Delay by TC Electronic.
+- **In the preset:** [Voz 30](amps/voz_30.md) on Top Boost with [2x12 Celestion Blue](cabs/blue_2x12.md) a little to the left, [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) a little to the right, a soft echo from [Lembra](pedals/lembra.md).
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The amps are named for the sessions, not for this song. The Marshalls have no model name, and that both kinds played at the same time is our choice. The delay was a Flashback, a small sister of the pedal that Lembra follows. The rotating speaker of another solo is [Lesma 147](amps/lesma_147.md).
 
 
 ## Gear we miss
