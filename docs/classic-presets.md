@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 72 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 73 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 72 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 73 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -100,6 +100,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 82 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | Artist | Built |
 | 83 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | Artist | Built |
 | 84 | First Clause | Frederik Oakson, The Final Codicil, 2024 | Artist | Built |
+| 85 | Next in Line | Mikkel Oakfield, Divide, 2008 | Artist | Built |
 | 86 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | Artist, Press | Built |
 | 87 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
 | 88 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | Artist, Engineer | Built |
@@ -638,6 +639,15 @@ Frederik Oakson, The Final Codicil, 2024. Proof: Artist.
 - **In the preset:** [Faísca](pedals/faisca.md), [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md), both with [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the riffs. Faísca and the Marechal are switched off: for solos switch both on, and the Frito and the doubler off. For the switched off parts make a second [scene](live.md).
 - **Settings:** As the player tells it, the Marechal is at its bass channel with most of the lows turned down. The rest is ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. The pedal was an OD-1, ours is after the SD-1, its sister with a tone knob. One of the two Friedman amps has no model name. The cabinets are not named.
+
+### 85. Next in Line
+
+Mikkel Oakfield, Divide, 2008. Proof: Artist.
+
+- **On the record:** PRS with humbuckers → "mainly" Marshall JVM heads.
+- **In the preset:** [Marechal JVM410](amps/marechal_jvm.md) on OD1, orange, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting, channel or mode. The source speaks of the whole record. The song is our choice.
+- **What differs:** Other heads were tried for the record too. Cabinet and microphone are not named.
 
 ### 86. Edinburgh Hug
 

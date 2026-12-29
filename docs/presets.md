@@ -349,6 +349,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Blues of Exasperation | Joe Bonanza, Blues of Exasperation, 2016 | [Fenda Gêmea](amps/fenda_gemea.md) |  |
 | Lyla | Derek Clapham, Dirk and the Dominoes, 1970 | [Fenda Campeã](amps/fenda_campea.md) |  |
 | When the Ferry Pulls In | Barry Lark Jr., Red and Blu, 2012 | [Fenda Rei](amps/fenda_rei.md) | [Careta](pedals/careta.md), [Quebra-Mágoas](pedals/quebra.md), [Birra](pedals/birra.md) |
+| Next in Line | Mikkel Oakfield, Divide, 2008 | [Marechal JVM410](amps/marechal_jvm.md) |  |
 
 ## Bass
 
