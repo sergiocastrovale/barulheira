@@ -326,6 +326,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | [Fenda Dupla](amps/fenda_dupla.md) |  |
 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Fenda Luxo](amps/fenda_luxo.md) | [Fado](pedals/fado.md) |
+| Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | [Marechal 1959](amps/marechal_1959.md) |  |
 
 ## Bass
 

@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 49 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 50 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 49 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 50 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -90,6 +90,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
 | 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
+| 82 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | Artist | Built |
 
 ## Built
 
@@ -533,6 +534,15 @@ Mikkel Oakfield, Legacy, 2011. Proof: Artist.
 - **In the preset:** [Fado](pedals/fado.md) with little gain, [Marechal 800-2203](amps/marechal_800_2203.md), [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the two rhythm guitars. [Fenda Luxo](amps/fenda_luxo.md) is in the row, switched off, for clean parts. For the switched off parts make a second [scene](live.md).
 - **Settings:** Ours. Known is only that the pedal was set low.
 - **What differs:** The pedal is not named, Fado is our choice. One player calls the Marshall a 2203, the other one a Marshall with two channels. If that is right, [Marechal 800-2205](amps/marechal_800_2205.md) is closer. The Gibson is left out. The cabinets are not known.
+
+### 82. Brink of Forever
+
+Frederik Oakson, Faint Sacrament, 2014. Proof: Artist.
+
+- **On the record:** 1955 Les Paul Junior with a P-90 → an old Marshall Plexi with its inputs joined and every knob at 10.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md) with both channels joined and every knob at 10, [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the second rhythm guitar. No pedals.
+- **Settings:** The amp as the player tells it: everything at 10. The microphone is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. The other half of the rhythm guitars came from other Marshalls of the other player, a JVM and a combo, which we do not have. The cabinet is not named.
 
 
 ## Gear we miss
