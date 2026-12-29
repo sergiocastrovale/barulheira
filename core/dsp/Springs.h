@@ -114,6 +114,7 @@ public:
         double driverBypass = 25.0e-6;              // farads across the cathode resistor of the driver
         double supplyOhms = 0.0;                    // between the supply and the transformer of the driver
         SpringTank::Type tank = SpringTank::large;
+        const circuit::TriodeType* recoveryTube = &circuit::TriodeType::ecc83();
     };
 
     explicit SpringReverb (const Parts&);

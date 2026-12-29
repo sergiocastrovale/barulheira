@@ -94,6 +94,8 @@ inline AmpNote noteOn (const juce::String& amp)
             "Fusion, blues, pop" } },
         { "banco_duplo", { "Scooped, tight and heavy modern gain.",
             "Nu metal, modern rock, metal" } },
+        { "banco_iv", { "Clean, crunch and a thick singing lead, each with its own knobs, and a graphic equalizer.",
+            "Progressive metal, fusion, hard rock" } },
         { "banco_v", { "Three channels with three modes each, from sparkling clean to a singing lead, and a graphic equalizer.",
             "Progressive metal, fusion, hard rock, everything between" } },
         { "banco_quadruplo", { "A tube preamp in a rack with four sounds.",

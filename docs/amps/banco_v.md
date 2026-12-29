@@ -109,7 +109,7 @@ All values: drawings [1], unless noted.
 | Mid, three times | 10 kΩ | 50, 55, 40 % | 15 % of the resistance at half | drawing |
 | Bass, three times | 250 kΩ | 40, 35, 25 % | 15 % of the resistance at half | drawing |
 | Presence, three times | 250 kΩ | 45, 45, 40 % | 15 % of the resistance at half | its value is not printed |
-| Reverb, three times | not printed | 20, 0, 0 % | 15 % at half | ours |
+| Reverb, three times | not printed | 20, 0, 0 % | linear | ours |
 | Five sliders | 50 kΩ | 70, 55, 25, 55, 70 % | flat at 50 % | drawing |
 | Depth, three times | 10 kΩ | 50, 50, 60 % | linear | drawing |
 | Mode, three times | switch | Clean, Crunch, Mark IV | | drawing, manual |

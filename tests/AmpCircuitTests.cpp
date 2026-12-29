@@ -9,6 +9,7 @@
 #include "amps/banco_2c/Banco2CCircuit.h"
 #include "amps/banco_duplo/BancoDuploCircuit.h"
 #include "amps/banco_quadruplo/BancoQuadruploCircuit.h"
+#include "amps/banco_iv/BancoIVCircuit.h"
 #include "amps/banco_v/BancoVCircuit.h"
 #include "amps/banco_estrelado/BancoEstreladoCircuit.h"
 #include "amps/bom_silva/BomSilvaCircuit.h"
@@ -510,6 +511,43 @@ void angulo530Circuit (double)
                                             { "high_lead", { usual, { 0.8, 0.6, 0.5, 0.7, 0.7 }, 0.8, 0.8, 0.9, C::highLead, false, nullptr }, -32.0 } }, 1);
     calmWithEveryCabinet<C> ("Angulo530", { { full, usual, 0.5, 1.0, 0.0, C::clean, true, nullptr }, { usual, usual, 0.5, 0.4, 0.0, C::crunch, false, nullptr },
                                             { usual, usual, 0.5, 0.4, 0.0, C::highLead, false, nullptr }, { usual, usual, 0.5, 0.4, 1.0, C::lowLead, false, nullptr } });
+}
+
+void bancoIVCircuit (double)
+{
+    using C = BancoIVCircuit;
+    // Of the mode that is on. The knobs of the others are at one half.
+    struct Knobs { double gain, treble, middle, bass, presence, master, drive, level; };
+    struct Switches { bool voice = false, bright = false, shift = false, midGain = false, equalizer = false, triode = false, half = false; };
+    static constexpr Knobs half { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5 };
+    const auto set = [] (int mode, Knobs k, Switches s = {}, std::array<double, 5> sliders = { 0.5, 0.5, 0.5, 0.5, 0.5 })
+    {
+        C::Controls c { { { { 0.5, 0.5, 0.5, 0.5 }, { 0.5, 0.5, 0.5, 0.5 }, { 0.5, 0.5, 0.5, 0.5 } } }, 0.5, 0.5, 0.5, 0.5, k.drive, k.level, 0.0, sliders, mode,
+                        s.voice, s.voice, s.shift, s.voice, s.bright, s.shift, s.midGain, s.equalizer, s.triode, s.half, nullptr };
+        c.channels[(size_t) mode] = { k.gain, k.treble, k.presence, k.master };
+        (mode == C::leadMode ? c.leadBass : c.bass) = k.bass;
+        (mode == C::leadMode ? c.leadMiddle : c.middle) = k.middle;
+        return c;
+    };
+
+    C amp;
+    amp.prepare (C::wantedRate, set (C::leadMode, half));
+    restsAt ("BancoIV", amp.getRest(), { 447.5, 440.9, 385.4, 377.8 }, 41.3);
+    const auto loud = [&] (Load r, Switches s) { auto k = half; k.master = k.level = 1.0; auto c = set (C::rhythmOne, k, s); c.speaker = r; return c; };
+    power<C> ("BancoIV", [&] (Load r) { return loud (r, {}); }, 85.0, { 75.0, 125.0 }, 190.0);
+    power<C> ("BancoIV, triode", [&] (Load r) { return loud (r, { .triode = true }); }, 70.0, { 60.0, 105.0 }, 160.0);
+    circuitAgainstSpice<C> ("banco_iv", { { "clean",  set (C::rhythmOne, { 0.5, 0.6, 0.5, 0.4, 0.5, 0.6, 0.5, 0.6 }), -35.0 },
+                                          { "edge",   set (C::rhythmOne, { 0.9, 0.7, 0.5, 0.3, 0.5, 0.7, 0.5, 0.7 }, { .voice = true, .half = true }), -25.5 },
+                                          { "crunch", set (C::rhythmTwo, { 0.8, 0.7, 0.5, 0.3, 0.5, 0.5, 0.5, 0.5 }, { .voice = true }), -36.0 },
+                                          { "mids",   set (C::rhythmTwo, { 0.6, 0.6, 0.5, 0.3, 0.5, 0.5, 0.5, 0.5 }, { .shift = true, .midGain = true, .triode = true }), -30.5 },
+                                          { "lead",   set (C::leadMode, { 0.7, 0.6, 0.4, 0.2, 0.5, 0.5, 0.6, 0.5 }, { .voice = true, .bright = true, .equalizer = true }, { 0.8, 0.6, 0.25, 0.6, 0.75 }), -29.0 },
+                                          { "full",   set (C::leadMode, { 1.0, 0.8, 0.6, 0.5, 0.9, 1.0, 1.0, 1.0 }, { .bright = true }), -38.0 } }, 1);
+
+    static constexpr Knobs all { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0 }, dark { 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0 };
+    static constexpr Knobs shorter { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.3, 1.0 };         // or the note is still heard when this looks
+    static constexpr Switches pulled { true, true, true, true, false, false, false }, sliding { true, true, false, false, true, true, true };
+    calmWithEveryCabinet<C> ("BancoIV", { set (C::rhythmOne, all, pulled), set (C::rhythmOne, dark, sliding), set (C::rhythmTwo, all, pulled), set (C::rhythmTwo, dark, pulled), set (C::leadMode, all, pulled),
+                                          set (C::leadMode, dark, pulled), set (C::leadMode, dark), set (C::leadMode, shorter, sliding, { 1.0, 1.0, 1.0, 1.0, 1.0 }), set (C::rhythmTwo, half) });
 }
 
 void bancoVCircuit (double)
@@ -1608,6 +1646,12 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_angulo_530", {}, { { "clean_gain", 100.0f }, { "clean_bass", 100.0f }, { "clean_middle", 100.0f }, { "clean_treble", 100.0f }, { "clean_volume", 100.0f }, { "lead_gain", 100.0f }, { "lead_bass", 100.0f }, { "lead_middle", 100.0f }, { "lead_treble", 100.0f }, { "post_treble", 100.0f }, { "lead_volume", 100.0f }, { "output", 100.0f }, { "power_presence", 100.0f }, { "sound", 3.0f } },
             { { 440.0, -36.0 }, { 1318.5, -32.5 }, { 2637.0, -29.5 } }, 25.0, 1, -60.0, 11.0 },
           { { "lead_gain", 60.0f } }, { { "sound", 0.0f, {}, -40.0 }, { "sound", 1.0f, {}, -40.0 }, { "sound", 2.0f, {}, -40.0 }, { "bright", 1.0f, { { "sound", 0.0f } } } } },
+        { "BancoIV", bancoIVCircuit,
+          { "amp1_banco_iv", {}, { { "lead_gain", 100.0f }, { "lead_drive", 100.0f }, { "equalizer", 0.0f }, { "mode", 2.0f } },
+            { { 440.0, -58.0 }, { 1318.5, -35.5 }, { 2637.0, -32.0 } }, 25.0, 1, -60.0, 13.0 },
+          { { "mode", 2.0f } },
+          { { "mode", 0.0f, {}, -44.0 }, { "mode", 1.0f, {}, -44.0 }, { "lead_fat", 0.0f, {}, -44.0 }, { "lead_bright", 0.0f, {}, -44.0 }, { "shift3", 1.0f, {}, -44.0 }, { "mid_gain", 1.0f, {}, -44.0 },
+            { "equalizer", 0.0f, {}, -44.0 }, { "pentode", 1.0f, {}, -44.0 }, { "class_a", 1.0f, {}, -44.0 }, { "bright1", 1.0f, { { "mode", 0.0f } }, -44.0 }, { "fat2", 0.0f, { { "mode", 1.0f } }, -44.0 }, { "shift2", 1.0f, { { "mode", 1.0f } }, -44.0 } } },
         { "BancoV", bancoVCircuit,
           { "amp1_banco_v", {}, { { "gain3", 70.0f }, { "voice3", 1.0f }, { "eq3", 0.0f }, { "mode3", 1.0f }, { "channel", 2.0f } },
             { { 440.0, -34.5 }, { 1318.5, -28.0 }, { 2637.0, -25.5 } }, 25.0, 1, -60.0, 13.0 },
@@ -1889,6 +1933,31 @@ void directions (const AmpTest& t)
                          { "more", "clean_volume", 300, 0, { { "sound", 0.0f } } }, { "more", "lead_gain", 300, 0, { { "sound", 2.0f } } }, { "more bass", "lead_bass", 100, 700, { { "sound", 2.0f } } }, { "more", "lead_middle", 500, 0, { { "sound", 2.0f } } },
                          { "more treble", "lead_treble", 3000, 300, { { "sound", 2.0f } } }, { "more treble", "post_treble", 3000, 300, { { "sound", 2.0f } } }, { "more", "lead_volume", 300, 0, { { "sound", 2.0f } } }, { "more", "output", 300, 0 },
                          { "more treble", "power_presence", 3000, 300, { { "sound", 0.0f } } } } },
+        { "BancoIV",       { { "more", "gain1", 300, 0, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more", "master1", 300, 0, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more bass", "bass", 100, 700, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more", "middle", 300, 0, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more treble", "treble1", 3000, 300, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more treble", "presence1", 4000, 500, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more", "gain2", 300, 0, { { "mode", 1.0f }, { "equalizer", 0.0f } } },
+                             { "more", "master2", 300, 0, { { "mode", 1.0f }, { "equalizer", 0.0f }, { "gain2", 20.0f } } },
+                             { "more bass", "bass", 100, 700, { { "mode", 1.0f }, { "equalizer", 0.0f }, { "gain2", 20.0f } } },
+                             { "more", "middle", 300, 0, { { "mode", 1.0f }, { "equalizer", 0.0f }, { "gain2", 20.0f } } },
+                             { "more treble", "treble2", 3000, 300, { { "mode", 1.0f }, { "equalizer", 0.0f }, { "gain2", 20.0f } } },
+                             { "more treble", "presence2", 4000, 500, { { "shift2", 1.0f }, { "mode", 1.0f }, { "equalizer", 0.0f }, { "gain2", 20.0f } } },
+                             { "more", "lead_gain", 300, 0, { { "mode", 2.0f }, { "equalizer", 0.0f } } },
+                             { "more", "master3", 300, 0, { { "mode", 2.0f }, { "equalizer", 0.0f }, { "lead_gain", 10.0f }, { "lead_drive", 10.0f } } },
+                             { "more bass", "lead_bass", 100, 700, { { "mode", 2.0f }, { "equalizer", 0.0f }, { "lead_gain", 10.0f }, { "lead_drive", 10.0f } } },
+                             { "more", "lead_middle", 300, 0, { { "mode", 2.0f }, { "equalizer", 0.0f }, { "lead_gain", 10.0f }, { "lead_drive", 10.0f } } },
+                             { "more treble", "lead_treble", 3000, 300, { { "mode", 2.0f }, { "equalizer", 0.0f }, { "lead_gain", 10.0f }, { "lead_drive", 10.0f } } },
+                             { "more treble", "presence3", 4000, 500, { { "mode", 2.0f }, { "equalizer", 0.0f }, { "lead_gain", 10.0f }, { "lead_drive", 10.0f } } },
+                             { "more", "lead_drive", 300, 0, { { "mode", 2.0f }, { "equalizer", 0.0f } } },
+                             { "more", "level", 300, 0, { { "mode", 0.0f }, { "equalizer", 0.0f } } },
+                             { "more", "eq80", 80, 0, { { "mode", 0.0f }, { "equalizer", 1.0f } } },
+                             { "more", "eq240", 240, 0, { { "mode", 0.0f }, { "equalizer", 1.0f } } },
+                             { "more", "eq750", 750, 0, { { "mode", 0.0f }, { "equalizer", 1.0f } } },
+                             { "more", "eq2200", 2200, 0, { { "mode", 0.0f }, { "equalizer", 1.0f } } },
+                             { "more", "eq6600", 6600, 0, { { "mode", 0.0f }, { "equalizer", 1.0f } } } } },
         { "BancoV",        { { "more", "gain1", 300, 0, { { "channel", 0.0f } } },
                              { "more", "master1", 300, 0, { { "channel", 0.0f } } },
                              { "more bass", "bass1", 100, 700, { { "channel", 0.0f } } },
