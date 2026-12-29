@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 79 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 80 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 79 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 80 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -113,6 +113,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
 | 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
 | 93 | On the Wings of Cherubs | Jon Petruchio, A Theatrical Twist of Fate, 2011 | Artist | Built |
+| 94 | The Rival Within | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
 | 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
 | 96 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | Artist | Built |
 | 97 | Marooned | Joel Duplanier, Lava, 2016 | Artist | Built |
@@ -754,6 +755,15 @@ Jon Petruchio, A Theatrical Twist of Fate, 2011. Proof: Artist.
 - **In the preset:** [Banco V](amps/banco_v.md) on its third channel in Mark IV mode, with a V in the equalizer, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
 - **Settings:** Ours. No source gives any setting. The source speaks of the whole record. The song is our choice.
 - **What differs:** The mode of the amp, the cabinet and the microphone are not named.
+
+### 94. The Rival Within
+
+Jon Petruchio, Dream Cinema, 2013. Proof: Artist.
+
+- **On the record:** Music Man with seven strings → Mesa/Boogie Mark V in Mark IV mode. SM57 and U47. The solos through a Mark IIC+.
+- **In the preset:** [Banco V](amps/banco_v.md) on its third channel in Mark IV mode, with a deep V in the equalizer, [4x12 V30](cabs/v30_4x12.md) with a dynamic and a condenser microphone, the doubler for the two rhythm guitars.
+- **Settings:** Published: the mode and the two microphones. The knobs are ours.
+- **What differs:** For the sound of the solos take [Banco 2C+](amps/banco_2c.md), as in Beneath the Shroud.
 
 ### 95. Prophecies
 
