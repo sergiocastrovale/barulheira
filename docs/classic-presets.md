@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 53 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 54 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 53 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 54 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -94,6 +94,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 83 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | Artist | Built |
 | 84 | First Clause | Frederik Oakson, The Final Codicil, 2024 | Artist | Built |
 | 86 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | Artist, Press | Built |
+| 87 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
 
 ## Built
 
@@ -573,6 +574,15 @@ Jon Petruchio, Frozen Motion, 2005. Proof: Artist, Press.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones. No pedals.
 - **Settings:** As the player gives them for this amp in general: Bass almost off, Treble about 7, Middle below half, Presence between 3 and 4, and an SM57 a little outside the dust cap with a quieter, darker microphone beside it. The equalizer is a V, but a flat one, for single notes. That and the rest are ours.
 - **What differs:** These are the usual settings, not those of this record. The delay and the reverb of the record are left out, because nobody names them.
+
+### 87. Beneath the Shroud
+
+Jon Petruchio, Dream Cinema, 2013. Proof: Artist.
+
+- **On the record:** Music Man → Mesa/Boogie Mark IIC+ for the riff after the intro. SM57 and U47.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel with a deep V in the equalizer, [4x12 V30](cabs/v30_4x12.md) with a dynamic and a condenser microphone, the doubler for the two rhythm guitars.
+- **Settings:** Bass, Treble, Middle and Presence as the player gives them for this amp in general. The rest is ours.
+- **What differs:** The settings are the usual ones, not those of this song. The other riffs of the song may have another amp.
 
 
 ## Gear we miss
