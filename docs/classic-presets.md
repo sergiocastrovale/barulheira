@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 65 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 66 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 65 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 66 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -107,6 +107,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 100 | Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | Artist | Built |
 | 101 | Purgatorio | Michel Juliet, The Voyage, 2002 | Artist | Built |
 | 103 | Jumbo | Abel Johns, 10,001 Nights, 2006 | Press, Engineer | Built |
+| 104 | Numa | Abel Johns, Fear Outnumbered, 2019 | Engineer | Built |
 
 ## Built
 
@@ -694,6 +695,15 @@ Abel Johns, 10,001 Nights, 2006. Proof: Press, Engineer.
 - **In the preset:** [Marechal 1992](amps/marechal_1992.md) with both channels joined in the middle, [4x12 Greenback](cabs/g12m_4x12.md); [Gasóleo VH4](amps/gasoleo_vh4.md) on its third channel on the left, [4x12 V30](cabs/v30_4x12.md); [Banco Duplo](amps/banco_duplo.md) on its red channel on the right, [4x12 G12T-75](cabs/t75_4x12.md). Two dynamic microphones on every cabinet.
 - **Settings:** Published: every knob of the first two amps but Master, Presence and Deep of the second. The knobs of the third are near those of the Rivera, with less gain and bass, because it is another amp. Balance and microphone places are ours.
 - **What differs:** The Rivera is replaced by an amp of the same kind. The Marshall was of 1976, our drawing is of 1970. The lowest string was tuned down to D.
+
+### 104. Numa
+
+Abel Johns, Fear Outnumbered, 2019. Proof: Engineer.
+
+- **On the record:** MXR Micro Amp → a changed Diezel VH4, a Marshall Super Bass and a Leslie in stereo. One more track with a Bogner and a Rivera.
+- **In the preset:** [Impulso](pedals/impulso.md), then at the same time [Marechal 1992](amps/marechal_1992.md) with [4x12 Greenback](cabs/g12m_4x12.md) on the left, [Gasóleo VH4](amps/gasoleo_vh4.md) with [4x12 V30](cabs/v30_4x12.md) on the right, and [Lesma 147](amps/lesma_147.md) in stereo, turning slowly.
+- **Settings:** Ours. No source gives any setting. The source speaks of the whole record. The song is our choice.
+- **What differs:** Nobody documents what was changed in the VH4, ours is the usual one. The track with Bogner and Rivera is left out.
 
 
 ## Gear we miss
