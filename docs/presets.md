@@ -323,6 +323,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md) |  |
 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Orlando JC-120](amps/orlando_jc_120.md) and [Fenda Luxo](amps/fenda_luxo.md) | [Conjunto](pedals/conjunto.md) |
 | Your Own Doing | Johnny Redwood, The Curves, 1995 | [Fenda Dupla](amps/fenda_dupla.md) | [Sósia](pedals/sosia.md), [Quebra-Mágoas](pedals/quebra.md) |
+| Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
 
 ## Bass
 
