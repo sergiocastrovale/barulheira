@@ -439,9 +439,9 @@ Bobby Gale, Darn Sure I Feel Blue, 1991. Proof: Press.
 Stewie Ray Vance, Hold Back the Rain, 1984. Proof: Press, Engineer.
 
 - **On the record:** Stratocaster → Tube Screamer → Dumble Steel String Singer with 150 W and a 4x12, and two Fender Vibroverbs, all of them very loud.
-- **In the preset:** [Grito](pedals/grito.md), then [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) a little to the left and [Fenda Vibrante](amps/fenda_vibrante.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) a little to the right, at the same time. One dynamic microphone each.
+- **In the preset:** [Grito](pedals/grito.md), then [Feiticeiro 002](amps/feiticeiro_002.md) with [4x12 EVM12L](cabs/evm12l_4x12.md) a little to the left and [Fenda Vibrante](amps/fenda_vibrante.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) a little to the right, at the same time. One dynamic microphone each.
 - **Settings:** The knobs of the pedal are near those published for the record before it: Drive 2.5, Tone 4, Level 9. The microphones stand 9 cm away, as the engineer tells it about that record too. The knobs of the amps, their places and their balance are ours.
-- **What differs:** The Dumble had 150 W and other power tubes, ours has 100 W. Its cabinet had four Electro-Voice speakers, ours has one. There is only one Vibroverb, because the engineer put a microphone on only one of them. The wah of the intro is not in our sources: put [Birra](pedals/birra.md) first for it. The guitar was tuned down by a semitone: Transpose at -1.
+- **What differs:** The Dumble had 150 W and other power tubes, ours has 100 W. There is only one Vibroverb, because the engineer put a microphone on only one of them. The wah of the intro is not in our sources: put [Birra](pedals/birra.md) first for it. The guitar was tuned down by a semitone: Transpose at -1.
 
 ### 55. Mustang Swing
 
