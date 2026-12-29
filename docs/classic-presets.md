@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 61 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 62 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 61 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 62 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -103,6 +103,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 96 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | Artist | Built |
 | 97 | Marooned | Joel Duplanier, Lava, 2016 | Artist | Built |
 | 98 | The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | Artist | Built |
+| 99 | Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | Press | Built |
 
 ## Built
 
@@ -654,6 +655,15 @@ Morten Hagstad, Unalterable, 2022. Proof: Artist.
 - **In the preset:** [Grito](pedals/grito.md) with its Overdrive at zero, [Helena 5150-3](amps/helena_5150_3.md) on channel 2, [4x12 EVH](cabs/evh_4x12.md), the doubler for the two rhythm guitars. [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md) is in the row, switched off, for clean parts. For the switched off parts make a second [scene](live.md).
 - **Settings:** The channel is what the player names. All knobs are ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. It is the sound of one of the two guitarists. No drawing of the Precision Drive is public, Grito stands in for it. The power amp is that of the EVH. The guitar had eight strings: with six, Transpose at -7 or lower comes near.
+
+### 99. Gaze of an Outsider
+
+Chris DeCarmo, Project: Thoughtcrime, 1988. Proof: Press.
+
+- **On the record:** Marshall JCM800 with 100 W → Marshall 4x12 with Vintage 30. Digital rack effects by Roland and Yamaha.
+- **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with a lot of treble, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. [Maré](pedals/mare.md) and [Lembra](pedals/lembra.md) are switched off: step on them for the quiet parts.
+- **Settings:** Ours. Known is only that the sound was very bright and aggressive.
+- **What differs:** The source speaks of the whole record. The song is our choice. The rack effects have no model names, so ours are only similar: a chorus and a digital delay.
 
 
 ## Gear we miss
