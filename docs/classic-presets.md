@@ -687,9 +687,9 @@ Frederik Oakson, In Fundo Mel, 2019. Proof: Artist.
 Frederik Oakson, The Final Codicil, 2024. Proof: Artist.
 
 - **On the record:** 1970 Stratocaster → two Friedman amps for the riffs. For the solos a Boss OD-1 of 1980 → 1972 Marshall Plexi at its bass input.
-- **In the preset:** [Faísca](pedals/faisca.md), [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md), both with [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the riffs. Faísca and the Marechal are switched off: for solos switch both on, and the Frito and the doubler off. For the switched off parts make a second [scene](live.md).
+- **In the preset:** [Fagulha](pedals/fagulha.md), [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md), both with [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the riffs. Fagulha and the Marechal are switched off: for solos switch both on, and the Frito and the doubler off. For the switched off parts make a second [scene](live.md).
 - **Settings:** As the player tells it, the Marechal is at its bass channel with most of the lows turned down. The rest is ours.
-- **What differs:** The source speaks of the whole record. The song is our choice. The pedal was an OD-1, ours is after the SD-1, its sister with a tone knob. One of the two Friedman amps has no model name. The cabinets are not named.
+- **What differs:** The source speaks of the whole record. The song is our choice. One of the two Friedman amps has no model name. The cabinets are not named.
 
 ### 85. Next in Line
 
