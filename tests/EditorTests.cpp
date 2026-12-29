@@ -2007,11 +2007,16 @@ void addPanelSearch (double)
     editor.setAddOpen (true);
     check (panel.getSearch().isEmpty() && pedals().size() == count, "it opens without a search");
 
-    // Amps
+    // Amps. The parameters of each are found by how their IDs start.
+    for (const auto& a : barulheira::ampTypes())
+        for (const auto& b : barulheira::ampTypes())
+            check (! a.id.startsWith (b.id + "_"), a.id + " does not start like " + b.id);
     editor.setSection (Section::amps);
     editor.setAddOpen (true);
     check (choicesOf (panel.getFilter().createMenu())["All amps"].isTicked, "amps have types of their own");
     choose (panel.getFilter(), "Bass");
+    check (shown (panel.getAmps (0)).size() > 2, "there are several for bass");
+    panel.setSearch ("Amparo");
     for (const auto slot : { 0, 1, 2 })
         check (shown (panel.getAmps (slot)) == juce::StringArray ("amparo_b15", "amparo_svt"), "all slots show the same: " + shown (panel.getAmps (slot)).joinIntoString (","));
     check (panel.getPan (0).getY() >= panel.getSearch().getBottom(), "Amp 1 and Amp 2 are below the tools");

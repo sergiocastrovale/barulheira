@@ -810,6 +810,8 @@ def make_knurled_knob(m, x, y, r, turn=0.5):
 def make_knob(m, style, x, y, r, fonts, turn=0.5):
     if style in ("gold", "silver"):
         return heads.make_capped_knob(m, x, y, r, {"gold": (0.92, 0.64, 0.28), "silver": (0.80, 0.79, 0.76)}[style], turn)
+    if style == "skirt":
+        return heads.make_skirted_knob(m, x, y, r, (0.86, 0.86, 0.88), fonts["wide"], turn)
     if style == "dial":
         return heads.make_skirted_knob(m, x, y, r, None, fonts["plain"], turn, 0)
     if style == "pointer":

@@ -42,6 +42,8 @@ inline AmpNote noteOn (const juce::String& amp)
             "Blues, country, surf, soul" } },
         { "fenda_palco", { "A loud clean head for big stages, with tremolo.",
             "Surf, country, funk" } },
+        { "fenda_baixista100", { "A silver 100 W head for bass that guitarists use as well: loud, firm and clean for long.",
+            "Rock, country, doom, pedal platforms" } },
         { "fenda_dupla", { "Very loud, bright and clean. A classic base for pedals.",
             "Country, surf, funk, jazz" } },
         { "fenda_vibrante", { "A warm clean combo with tremolo that breaks up when pushed.",

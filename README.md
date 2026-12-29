@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [39 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[301 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -142,6 +142,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Fenda Tweed](docs/amps/fenda_tweed.md)** | Fender Deluxe 5E3 | Small tweed combo of 1955 with three knobs that change each other: warm, then ragged and loud |
 | **[Fenda Luxo](docs/amps/fenda_luxo.md)** | Fender Deluxe Reverb (AB763) | Small Blackface combo with springs and tremolo: sweet and clean low down, singing by the middle of the knob, both channels |
 | **[Fenda Palco](docs/amps/fenda_palco.md)** | Fender Dual Showman (AA763, 1963 to 1967) | Blackface head for loud stages: 85 clean watts without reverb, both channels with their own Bright switch, and tremolo |
+| **[Fenda Baixista 100](docs/amps/fenda_baixista100.md)** | Fender Bassman 100 (silver panel, 1970s) | Loud silverface head for bass and guitar: firm, clean for long, with a master volume, and a growl when it is wide open |
 | **[Fenda Dupla](docs/amps/fenda_dupla.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
 | **[Fenda Vibrante](docs/amps/fenda_vibrante.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
 | **[Fenda Príncipe](docs/amps/fenda_principe.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |

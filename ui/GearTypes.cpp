@@ -109,6 +109,7 @@ const GearType* findGearType (const juce::String& id)
         { "fenda_tweed", { { "Crunch" }, 7.7f } },
         { "fenda_luxo", { { "Clean" }, 12.6f } },
         { "fenda_palco", { { "Clean" }, 12.0f } },
+        { "fenda_baixista100", { { "Clean", "Bass" }, 8.3f } },
         { "banco_duplo", { { "High gain" }, 13.4f } },
         { "banco_quadruplo", { { "High gain", "Crunch", "Clean" }, 20.4f } },
         { "ida_mp1", { { "High gain", "Clean" }, 16.4f } },

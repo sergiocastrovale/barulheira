@@ -14,6 +14,7 @@
 #include "amps/ervilha_5150/Ervilha5150Circuit.h"
 #include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
 #include "amps/fenda_baixista/FendaBaixistaCircuit.h"
+#include "amps/fenda_baixista100/FendaBaixista100Circuit.h"
 #include "amps/fenda_palco/FendaPalcoCircuit.h"
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
@@ -766,6 +767,25 @@ void fendaPalcoCircuit (double)
                                              with ({ 1.0, 1.0, 0.0, 0.0, true }, C::vibrato1), with ({ 1.0, 0.0, 1.0, 1.0, false }, C::vibrato1) });
 }
 
+void fendaBaixista100Circuit (double)
+{
+    using C = FendaBaixista100Circuit;
+    constexpr C::Knobs half { 0.5, 0.5, 0.5, 0.5 }, all { 1.0, 1.0, 1.0, 1.0 }, none { 0.0, 0.0, 0.0, 0.0 }, idle { 0.3, 0.5, 0.5, 0.5 };
+
+    C amp;
+    amp.prepare (C::wantedRate, { half, half, false, false, 0.5, C::normal1, nullptr });
+    restsAt ("FendaBaixista100", amp.getRest(), { 447.0, 445.7, 424.7, 377.7 }, 12.0);             // the drawing has 447, 430 and 375 V
+    power<C> ("FendaBaixista100", [&] (Load r) { return C::Controls { idle, half, false, false, 1.0, C::bass1, r }; }, 100.0, { 80.0, 115.0 }, 150.0);
+    circuitAgainstSpice<C> ("fenda_baixista100", { { "bass",   { idle, { 0.5, 0.5, 0.0, 0.5 }, false, false, 0.6, C::bass1, nullptr }, -52.0 },
+                                     { "deep",   { idle, { 0.6, 0.7, 0.0, 0.3 }, false, true, 0.8, C::bass1, nullptr }, -51.5 },
+                                     { "normal", { { 0.5, 0.6, 0.5, 0.4 }, idle, false, false, 0.6, C::normal1, nullptr }, -51.5 },
+                                     { "bright", { { 0.4, 1.0, 0.0, 0.0 }, idle, true, false, 1.0, C::normal1, nullptr }, -40.0 },
+                                     { "full",   { all, idle, true, false, 1.0, C::normal1, nullptr }, -34.0 } }, 1);
+    calmWithEveryCabinet<C> ("FendaBaixista100", { { half, half, false, false, 0.5, C::normal1, nullptr }, { all, all, true, true, 1.0, C::normal1, nullptr }, { all, all, true, true, 1.0, C::bass1, nullptr },
+                                                   { none, none, false, false, 0.0, C::normal2, nullptr }, { { 1.0, 1.0, 0.0, 0.0 }, none, true, false, 1.0, C::normal1, nullptr },
+                                                   { none, { 1.0, 0.0, 0.0, 1.0 }, false, true, 1.0, C::bass1, nullptr } });
+}
+
 void bancoDuploCircuit (double)
 {
     using C = BancoDuploCircuit;
@@ -1267,6 +1287,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_fenda_palco", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "bright", 1.0f } },
             { { 440.0, -98.0 }, { 1318.5, -78.0 }, { 2637.0, -60.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "normal_volume", 70.0f } }, { { "bright", 1.0f }, { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f }, { "normal_bright", 1.0f, { { "input", 0.0f } } } } },
+        { "FendaBaixista100", fendaBaixista100Circuit,
+          { "amp1_fenda_baixista100", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "bright", 1.0f }, { "master", 100.0f } },
+            { { 440.0, -115.0 }, { 1318.5, -83.0 }, { 2637.0, -53.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume", 90.0f }, { "bass_volume", 90.0f }, { "master", 100.0f } }, { { "bright", 1.0f }, { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f }, { "deep", 1.0f, { { "input", 0.0f } } } } },
         { "BancoDuplo", bancoDuploCircuit,
           { "amp1_banco_duplo", {}, { { "orange_gain", 100.0f }, { "orange_treble", 100.0f }, { "orange_mid", 100.0f }, { "orange_bass", 100.0f }, { "orange_presence", 100.0f }, { "orange_master", 100.0f },
                                       { "red_gain", 100.0f }, { "red_treble", 100.0f }, { "red_mid", 100.0f }, { "red_bass", 100.0f }, { "red_presence", 100.0f }, { "red_master", 100.0f } },
@@ -1322,6 +1346,8 @@ void directions (const AmpTest& t)
                         { "more bass", "normal_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "input", 0.0f } } } } },
         { "FendaPalco",     { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "normal_volume", 300, 0, { { "input", 0.0f } } },
                         { "more bass", "normal_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "input", 0.0f } } } } },
+        { "FendaBaixista100", { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "master", 300, 0 },
+                        { "more", "bass_volume", 300, 0, { { "input", 0.0f } } }, { "more bass", "bass_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "bass_treble", 3000, 300, { { "input", 0.0f } } } } },
         { "FendaPrincipe",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
         { "SemIgual30",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },
