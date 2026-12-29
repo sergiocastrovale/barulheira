@@ -291,8 +291,7 @@
         ["OFF", -0.548, 6.893, 0.5, {"font": "wide"}],
         ["ON", 0.763, 6.893, 0.5, {"font": "wide"}],
         ["INPUT", 3.671, 6.893, 0.5, {"font": "wide"}],
-        ["eleharm", -0.167, -6.004, 0.84, {"font": "fair", "spacing": 0.95}],
-        ["FEITO EM LISBOA", -0.167, -6.576, 0.3, {"font": "wide"}]
+        ["eleharm", -0.167, -6.05, 0.84, {"font": "fair", "spacing": 0.95}]
       ]
     }
   ]

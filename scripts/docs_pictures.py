@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 FULL = DOCS / "img"            # every pedal and amp at the full size of its artwork, in FULL / kind
-ROWS = {"pedals": 4, "amps": 5}                                     # of the pictures with all of them
+ROWS = {"pedals": 4, "amps": 7}                                     # of the pictures with all of them
 SIZE = {"pedals": 'height="360"', "amps": 'width="720"'}            # in the file of each
 GREY = (125, 133, 144, 255)     # can be read on white and on black
 WIDTH, GAP, LABEL = 2400, 26, 78
