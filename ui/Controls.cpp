@@ -107,6 +107,7 @@ const Artwork& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::smooth:     return "knob_smooth.png";
             case PedalLayout::KnobStyle::drum:       return "knob_drum.png";
             case PedalLayout::KnobStyle::barrel:     return "knob_barrel.png";
+            case PedalLayout::KnobStyle::ruby:       return "knob_ruby.png";
             case PedalLayout::KnobStyle::bar:        return "knob_bar.png";
             case PedalLayout::KnobStyle::trimmer:    return "knob_trimmer.png";
             case PedalLayout::KnobStyle::lemon:      return "knob_lemon.png";

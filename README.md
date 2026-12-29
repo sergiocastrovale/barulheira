@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[59 pedals](#pedals), [53 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[59 pedals](#pedals), [54 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[343 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -181,6 +181,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
 | **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
 | **[Orlando JC-120](docs/amps/orlando_jc_120.md)** | Roland JC-120 (1982) | Clean without tubes, with stereo chorus, vibrato and spring reverb |
+| **[Fenda 85](docs/amps/fenda_85.md)** | Fender Eighty-Five (1988) | Transistor combo with red knobs: a firm, bright clean, and a hard, buzzing overdrive with a limiter: the grunge and Britpop of the nineties |
 | **[Politom Mini](docs/amps/politom_mini.md)** | Polytone Mini-Brute II | Small transistor combo with the warm, round clean of jazz guitar, a fuzzy distortion and spring reverb |
 | **[Rendeiro 100](docs/amps/rendeiro_100.md)** | Randall RG100ES (1985) | Transistor head with tight, dry high gain for metal, and a hard clean |
 | **[Sol Beta](docs/amps/sol_beta.md)** | Sunn Beta Lead (about 1980) | Transistor head whose thick, soft fuzz comes from logic chips, with two equal channels and spring reverb |

@@ -132,6 +132,7 @@ After a loud note of half a second, the filter is an octave lower after 90 ms, t
 | File | Role |
 |---|---|
 | `pedals/miau/MiauCircuit.h` | The circuit, part by part |
+| `core/dsp/Photocell.h` | The light and the photocells, shared with [Fenda 85](../amps/fenda_85.md) |
 | `core/dsp/GuitarSource.h` | The pickup before it |
 | `pedals/miau/Miau.cpp` | Knobs, defaults, menu, layout |
 | `render/pedals/miau.json`, `render/envelope.py` | The looks, measured on the photo |

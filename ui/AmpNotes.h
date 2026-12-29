@@ -110,6 +110,8 @@ inline AmpNote noteOn (const juce::String& amp)
             "Stoner, doom, noise rock" } },
         { "rendeiro_100", { "A transistor head with a tight, dry high gain and a hard clean.",
             "Thrash, groove metal" } },
+        { "fenda_85", { "A transistor combo with a firm, bright clean and a hard overdrive with a limiter.",
+            "Alternative rock, Britpop, grunge" } },
         { "politom_mini", { "A small transistor combo with a warm, round clean, and a distortion beside it.",
             "Jazz, funk, soul, acoustic guitars" } },
         { "lesma_147", { "A rotating speaker cabinet: a horn and a drum that turn.",

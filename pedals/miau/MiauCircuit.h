@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/GuitarSource.h"
+#include "dsp/Photocell.h"
 #include "dsp/Section.h"
 
 namespace barulheira
@@ -125,14 +126,14 @@ public:
             aim();
         }
 
-        light = light + (target * target - light * light) * Pair (speed * seconds);
+        cells.move (target, seconds);
         shine();
         filter.deviceChanged();
         return filter.process ({ amplified })[0];
     }
 
     /** For tests: what the photocells conduct now, in siemens. */
-    double getLight() const                             { return light.largest(); }
+    double getLight() const                             { return cells.siemens.largest(); }
 
     template <typename Function>
     void forAll (Function&& f)                          { f (preamp); f (detector); f (filter); }
@@ -163,39 +164,24 @@ private:
         return std::exchange (upwards, c.up) != c.up;
     }
 
-    /** What the cells would conduct if the light stayed as it is. The curve is that of Hamamatsu's P873-13: 280k at 0.1 mA,
-        21k at 1 mA, 2k at 20 mA. */
-    void aim()
-    {
-        std::array<double, Pair::size> i;
-        detector.portCurrent (ledPort).store (i.data());
-
-        for (auto& amperes : i)
-        {
-            const auto decades = std::log10 (500.0 * (amperes + std::sqrt (amperes * amperes + 1.0e-12)));
-            const auto kiloohms = decades < -1.0 ? 2.462 - 1.326 * (decades + 1.0) : 1.302 + decades * (0.166 * decades - 0.994);
-            amperes = 1.0e-3 * std::pow (10.0, -kiloohms) + 1.0e-7;
-        }
-
-        target = Pair::load (i.data());
-    }
+    /** What the cells would conduct if the light stayed as it is. */
+    void aim()                                          { target = dsp::circuit::Photocell::settled (detector.portCurrent (ledPort)); }
 
     /** The light as it is when nobody plays. */
     void rest()
     {
         detector.process ({ Pair (0.0) });
         aim();
-        light = target;
+        cells.siemens = target;
         shine();
         untilAim = 0;
     }
 
-    void shine()                                        { std::get<1> (filter.devices).siemens = std::get<3> (filter.devices).siemens = light; }
+    void shine()                                        { std::get<1> (filter.devices).siemens = std::get<3> (filter.devices).siemens = cells.siemens; }
 
     static constexpr int ground = dsp::circuit::Netlist::ground;
     static constexpr size_t ledPort = 4;
     static constexpr double open = 1.0e12, closed = 1.0, bandwidth = 3.0e6;             // RC4558
-    static constexpr double speed = 454545.0;           // of the cells: 4.4 ms at 2k, the more light the faster
     static inline const Limit rails { -9.0, 9.0, 1.169 };                               // RC4558
     static inline const Diode silicon { dsp::circuit::DiodePair::silicon }, red { dsp::circuit::DiodePair::redLed };          // 1N914, and the LED
 
@@ -209,6 +195,7 @@ private:
     std::array<int, 3> modes {};
     bool upwards = true;
     double seconds = 1.0 / 384.0e3;
-    Pair light { 0.0 }, target { 0.0 };
+    dsp::circuit::Photocell cells;
+    Pair target { 0.0 };
 };
 }

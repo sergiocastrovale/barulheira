@@ -275,6 +275,25 @@ def make_canary_knob(m, x, y, r, turn=0.5):
     return turned(root, "canary", turn)
 
 
+def make_ruby_knob(m, x, y, r, turn=0.5):
+    """Bright red plastic: a smooth round foot, a tall body with fine ribs and two flat sides, and a cream line across its flat top and down its front."""
+    root, top, wide = scene.empty("Knob", (x, y, TOP)), 1.55, 0.80 * r
+    red = kit.paint((0.560, 0.0165, 0.0210), 0.34, 0.0, 0.15, 0.40)
+    cream = kit.paint((0.86, 0.79, 0.58), 0.45)
+    disc("Foot", scene.rounded([(r, 0.03), (0.985 * r, 0.34), (0.60 * r, 0.42)], 0.05) + [(0.0, 0.42)], red, root, segments=192)
+
+    def flats(a, i):
+        """Round in front and behind, flat on both sides, and ribs all around but for the rim of the top."""
+        side = min(1.0, 0.74 / max(1e-6, abs(math.cos(a))))
+        return side * (1.0 - (0.035 * (0.5 + 0.5 * math.cos(44 * a)) if i < 3 else 0.0))
+
+    disc("Body", [(wide, 0.36), (0.985 * wide, 0.90), (0.955 * wide, top - 0.10), (0.930 * wide, top - 0.03), (0.890 * wide, top), (0.0, top)], red, root, shape=flats, segments=880)
+    block("Line", cream, around(0, 0.45 * r, 0.115 * r, 0.62 * r), top - 0.03, top + 0.012, 0.006, 0.003, root)
+    block("Front", cream, around(0, 0.785 * r, 0.115 * r, 0.075 * r), 0.42, top + 0.006, 0.006, 0.003, root)
+    block("Foot line", cream, around(0, 0.90 * r, 0.115 * r, 0.21 * r), 0.30, 0.435, 0.006, 0.003, root)
+    return turned(root, "ruby", turn)
+
+
 def make_onyx_knob(m, x, y, r, turn=0.5):
     """Turned aluminium, anodised black: a flat face with a sheen like a record, a polished edge, and a thin white line at its rim."""
     root, still, top = scene.empty("Knob", (x, y, TOP)), scene.empty("Still", (x, y, TOP)), 1.05
@@ -382,7 +401,7 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "crown": make_crown_knob, "collar": make_collar_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "barrel": make_barrel_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
-         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),
+         "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "ruby": make_ruby_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),
          "lagoon": recoloured(make_pebble_knob, "lagoon", color=(0.010, 0.300, 0.620)), "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66)),
          "pewter": recoloured(make_fluted_knob, "pewter", line=(0.36, 0.36, 0.37)),
          "amber": recoloured(make_fluted_knob, "amber", line=(0.78, 0.56, 0.02)),

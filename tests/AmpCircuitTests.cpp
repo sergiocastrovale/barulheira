@@ -20,6 +20,7 @@
 #include "amps/sol_200s/Sol200SCircuit.h"
 #include "amps/ervilha_5150/Ervilha5150Circuit.h"
 #include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
+#include "amps/fenda_85/Fenda85Circuit.h"
 #include "amps/fenda_baixista/FendaBaixistaCircuit.h"
 #include "amps/fenda_baixista100/FendaBaixista100Circuit.h"
 #include "amps/fenda_gemea/FendaGemeaCircuit.h"
@@ -1091,6 +1092,27 @@ void politomMiniCircuit (double)
                                               { all, all, all, all, all, all, 0.0, C::brite, true, true, nullptr } });
 }
 
+void fenda85Circuit (double)
+{
+    using C = Fenda85Circuit;
+    constexpr auto half = 0.5, all = 1.0;
+    const auto clean = [] (double volume, double treble, double middle, double bass, Load r = nullptr) { return C::Controls { volume, treble, middle, bass, 0.0, 0.5, 0.5, 0.5, 0.5, false, false, false, r }; };
+    const auto lead = [] (double treble, double middle, double bass, double gain, double limiter, double presence, double volume, bool boost) { return C::Controls { 0.5, treble, middle, bass, 0.0, gain, limiter, presence, volume, true, boost, false, nullptr }; };
+
+    C amp;
+    amp.prepare (C::wantedRate, clean (half, half, half, half));
+    checkNear (amp.getSupply(), 39.96, 0.1, "Fenda85: supply of the power amplifier in V");                    // the drawing has 40 V
+
+    // It is measured into 8 ohms, and power() counts as if it were 16.
+    power<C> ("Fenda85", [&] (Load r) { return clean (all, all, all, 0.0, r); }, 32.5, { 28.0, 42.0 }, 62.0);
+    circuitAgainstSpice<C> ("fenda_85", { { "clean",   clean (0.5, 0.6, 0.4, 0.5), -48.0 },
+                                          { "loud",    clean (1.0, 0.7, 0.7, 0.4), -41.0 },
+                                          { "drive",   lead (0.5, 0.5, 0.5, 0.5, 0.0, 0.6, 0.3, false), -45.0 },
+                                          { "limiter", lead (0.5, 0.5, 0.5, 0.8, 0.7, 0.5, 0.4, true), -38.0 },
+                                          { "full",    lead (0.7, 0.8, 0.7, 1.0, 0.3, 0.5, 1.0, true), -31.0 } });
+    calmWithEveryCabinet<C> ("Fenda85", { clean (half, half, half, half), clean (all, all, all, all), lead (all, all, all, all, 0.0, all, all, true), lead (all, 0.0, 0.0, all, all, all, all, false) });
+}
+
 void carvaoLegadoCircuit (double)
 {
     using C = CarvaoLegadoCircuit;
@@ -1668,6 +1690,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_politom_mini", {}, { { "volume", 100.0f }, { "distortion", 100.0f }, { "drive", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "voice", 2.0f }, { "reverb", 0.0f } },
             { { 440.0, -46.0 }, { 1318.5, -35.0 }, { 2637.0, -27.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 80.0f }, { "drive", 80.0f }, { "reverb", 0.0f } }, { { "distortion", 50.0f }, { "voice", 0.0f }, { "voice", 2.0f }, { "input", 1.0f } } },
+        { "Fenda85", fenda85Circuit,
+          { "amp1_fenda_85", {}, { { "gain", 100.0f }, { "boost", 1.0f }, { "limiter", 0.0f }, { "presence", 100.0f }, { "drive_volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "reverb", 0.0f } },
+            { { 440.0, -110.0 }, { 1318.5, -54.0 }, { 2637.0, -41.0 } }, 25.0, 1, -60.0, 6.0 },
+          { { "gain", 60.0f }, { "drive_volume", 30.0f }, { "reverb", 0.0f } }, { { "overdrive", 0.0f }, { "boost", 1.0f }, { "input", 1.0f } } },
         { "CarvaoLegado", carvaoLegadoCircuit,
           { "amp1_carvao_legado", {}, { { "drive", 90.0f }, { "volume", 60.0f }, { "presence", 100.0f }, { "reverb", 0.0f } },
             { { 440.0, -46.0 }, { 1318.5, -35.0 }, { 2637.0, -26.0 } }, 25.0, 1, -60.0, 8.0 },
@@ -1748,6 +1774,8 @@ void directions (const AmpTest& t)
                          { "more", "gain1", 300, 0, { { "channel", 0.0f } } }, { "more", "master1", 300, 0, { { "channel", 0.0f } } } } },
         { "PolitomMini", { { "more", "volume", 300, 0 }, { "more bass", "bass", 60, 1500 }, { "more middle", "middle", 800, 60 }, { "more treble", "treble", 4000, 200 },
                           { "more", "distortion", 300, 0 }, { "more", "drive", 300, 0, { { "distortion", 40.0f } } } } },
+        { "Fenda85", { { "more", "volume", 300, 0, { { "overdrive", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 4000 }, { "more treble", "treble", 4000, 300 },
+                       { "more", "gain", 300, 0 }, { "more", "drive_volume", 300, 0 }, { "more treble", "presence", 4000, 300 } } },
         { "CarvaoLegado", { { "more", "drive", 300, 0 }, { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 },
                         { "more", "clean_volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "clean_bass", 100, 700, { { "lead", 0.0f } } }, { "more middle", "clean_middle", 700, 100, { { "lead", 0.0f } } }, { "more treble", "clean_treble", 3000, 300, { { "lead", 0.0f } } } } },
         { "FendaRei",       { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },

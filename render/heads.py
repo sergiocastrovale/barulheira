@@ -299,7 +299,12 @@ def plum_weave(shape, rng):
     return aged_weave(shape, rng, (0.21, 0.27), ((0.034, 0.016, 0.024), (0.006, 0.004, 0.006), (0.105, 0.060, 0.080)), 0.10)
 
 
-WEAVES = {"black": black_weave, "silver": silver_weave, "aged": aged_weave, "plum": plum_weave}
+def slate_weave(shape, rng):
+    """That of the late eighties: a tight net of grey threads over black ones, without tinsel."""
+    return aged_weave(shape, rng, (0.20, 0.26), ((0.100, 0.102, 0.110), (0.012, 0.012, 0.014), (0.300, 0.305, 0.320)), 0.0)
+
+
+WEAVES = {"black": black_weave, "silver": silver_weave, "aged": aged_weave, "plum": plum_weave, "slate": slate_weave}
 
 
 def cloth(kind, color, box, roughness=0.85):

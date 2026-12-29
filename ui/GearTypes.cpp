@@ -104,6 +104,7 @@ const GearType* findGearType (const juce::String& id)
         { "carvao_legado", { { "High gain" }, 11.3f } },
         { "bom_silva", { { "Clean", "Crunch" }, 13.6f } },
         { "orlando_jc_120", { { "Clean" }, 10.2f } },
+        { "fenda_85", { { "Clean", "Crunch" }, 4.8f } },
         { "sol_beta", { { "High gain", "Crunch" }, 9.4f } },
         { "rendeiro_100", { { "High gain", "Clean" }, 8.0f } },
         { "politom_mini", { { "Clean" }, 2.5f } },
