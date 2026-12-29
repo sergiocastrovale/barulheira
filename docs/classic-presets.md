@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 54 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 55 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 54 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 55 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -33,6 +33,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
+| [Banco 2C+](amps/banco_2c.md) | 88 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
 | [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
 | [Sósia](pedals/sosia.md) | 73 | Stands in for a Whammy. It changes the pitch too, but in another way |
@@ -95,6 +96,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 84 | First Clause | Frederik Oakson, The Final Codicil, 2024 | Artist | Built |
 | 86 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | Artist, Press | Built |
 | 87 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
+| 88 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | Artist, Engineer | Built |
 
 ## Built
 
@@ -583,6 +585,15 @@ Jon Petruchio, Dream Cinema, 2013. Proof: Artist.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel with a deep V in the equalizer, [4x12 V30](cabs/v30_4x12.md) with a dynamic and a condenser microphone, the doubler for the two rhythm guitars.
 - **Settings:** Bass, Treble, Middle and Presence as the player gives them for this amp in general. The rest is ours.
 - **What differs:** The settings are the usual ones, not those of this song. The other riffs of the song may have another amp.
+
+### 88. Hour of Treason
+
+Jon Petruchio, The Astounding, 2016. Proof: Artist, Engineer.
+
+- **On the record:** Music Man → Mesa/Boogie JP-2C, no other amp. Royer 121, Mojave 301 and a little SM57 at the centre of the cone, on a 1x12 and a 4x12, packed in insulation.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with a ribbon and a condenser microphone near the centre, the doubler for the two rhythm guitars. No reverb.
+- **Settings:** Microphones and the dry sound as the engineer tells it. Bass, Treble and Middle are the usual ones of the player. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public. The player calls it an exact new edition of the Mark IIC+, so we take ours. The SM57 and the 1x12 are left out.
 
 
 ## Gear we miss

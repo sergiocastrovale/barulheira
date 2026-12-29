@@ -331,6 +331,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | First Clause | Frederik Oakson, The Final Codicil, 2024 | [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md) | [Faísca](pedals/faisca.md) |
 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | [Banco 2C+](amps/banco_2c.md) |  |
 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | [Banco 2C+](amps/banco_2c.md) |  |
+| Hour of Treason | Jon Petruchio, The Astounding, 2016 | [Banco 2C+](amps/banco_2c.md) |  |
 
 ## Bass
 
