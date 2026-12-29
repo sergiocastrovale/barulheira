@@ -1186,6 +1186,9 @@ faisca_on
 faisca_drive
 faisca_tone
 faisca_level
+fagulha_on
+fagulha_drive
+fagulha_level
 mare_on
 mare_level
 mare_eq

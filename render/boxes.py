@@ -248,10 +248,10 @@ def side_screw(p, spec, m, fonts):
 
 
 def thumb_screw(p, spec, m, fonts):
-    """A knurled plastic screw in the front edge, for the battery."""
+    """A knurled screw in the front edge, for the battery. "metal": what it is made of, else plastic."""
     root, r, long = scene.empty("Thumbscrew", (p["x"], p["y"], TOP + p["z"])), p.get("r", 0.60), p.get("long", 0.95)
     profile = scene.rounded([(0.93 * r, 0.0), (r, 0.10), (r, long - 0.08), (0.90 * r, long), (0.0, long)], 0.04)
-    disc("Grip", profile, m["dull"], root, shape=lambda a, i: 1.0 - 0.045 * (0.5 + 0.5 * math.cos(44 * a)) * (2 < i < len(profile) - 8), segments=528)
+    disc("Grip", profile, m[p.get("metal", "dull")], root, shape=lambda a, i: 1.0 - 0.045 * (0.5 + 0.5 * math.cos(44 * a)) * (2 < i < len(profile) - 8), segments=528)
     root.rotation_euler = (math.radians(90), 0, 0)
 
 

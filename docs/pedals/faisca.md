@@ -6,7 +6,7 @@ Overdrive after the Boss SD-1 Super Overdrive. Origins are explained in the [ind
 
 ## How to use it
 
-A relative of [Grito](grito.md) that clips the two halves of the wave differently. That adds even harmonics, so it sounds a little rougher and more open. It also has more gain and takes away even more bass.
+A relative of [Grito](grito.md) and son of [Fagulha](fagulha.md) that clips the two halves of the wave differently. That adds even harmonics, so it sounds a little rougher and more open. It also has more gain and takes away even more bass.
 
 - **Place:** in front of the amp, after wah and compressor.
 - **To push an amp:** Drive low, Level high. The usual way in front of a loud Marshall.

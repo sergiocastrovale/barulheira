@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[59 pedals](#pedals), [54 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[60 pedals](#pedals), [54 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[346 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -80,6 +80,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Crista](docs/pedals/crista.md)** | EarthQuaker Devices Plumes | Overdrive with three kinds of clipping |
 | **[Grito](docs/pedals/grito.md)** | Ibanez TS808 Tube Screamer | Overdrive with a hump in the mids, made to push an amp |
 | **[Faísca](docs/pedals/faisca.md)** | Boss SD-1 Super Overdrive | Overdrive that clips both halves of the wave differently, with more gain than Grito |
+| **[Fagulha](docs/pedals/fagulha.md)** | Boss OD-1 Over Drive | The first overdrive that Boss made, father of Faísca, with only two knobs |
 | **[Rasga](docs/pedals/rasga.md)** | Chandler Tube Driver | Overdrive with a 12AX7 that runs on a low voltage: smooth, full, and loud if you want |
 | **[Quimera](docs/pedals/quimera.md)** | Klon Centaur | Clean boost that turns into a warm overdrive while the clean sound stays underneath |
 | **[Quebra-Mágoas](docs/pedals/quebra.md)** | Marshall Bluesbreaker of 1991 | Soft overdrive that stays close to the clean guitar. A second version is brighter |

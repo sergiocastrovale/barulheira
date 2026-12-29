@@ -1,0 +1,31 @@
+{
+  "class": "Fagulha",
+  "shape": "compact",
+  "width": 7.93,
+  "height": 14.83,
+  "body": {"line": [[7.52, 0.0], [1.05, 0.0], [0.95, 0.334], [-6.86, -1.35]], "width": 7.72, "base": 4.1, "corner": 0.26, "soft": 0.13, "crease": 0.1, "color": [0.8, 0.4, 0.028], "roughness": 0.36, "coat": 0.12, "specular": 0.24, "under": [0.42, 0.42, 0.42], "wear": 0.14},
+  "planes": {"lid": {"y": -7.06, "z": -0.3, "angle": 9.3}},
+  "print": [0.012, 0.01, 0.01],
+  "knob_style": "flange",
+  "knob_radius": 1.25,
+  "label_font": "sans",
+  "label_size": 0.7,
+  "label_dy": -1.9,
+  "scale": {"kind": "dots", "gap": 0.37, "size": 0.105, "at": [0, 10]},
+  "knobs": [
+    {"id": "level", "label": "", "x": -2.2, "y": 5.1},
+    {"id": "drive", "label": "", "x": 2.2, "y": 5.1}
+  ],
+  "switches": [
+    {"id": "on", "kind": "lid", "x": 0.0, "y": -2.3, "plane": "lid", "area": [-4.3, -8.4, 4.3, 1.75], "mockup": false, "box": [-3.965, -7.06, 3.965, 1.39], "hinge": 0.6, "body": {"base": 1.0, "corner": 0.26, "soft": 0.14, "color": [0.8, 0.4, 0.028], "roughness": 0.36, "coat": 0.12, "specular": 0.24, "under": [0.42, 0.42, 0.42], "wear": 0.18, "seed": 7.0}, "pad": [-3.5, -6.8, 3.5, -2.55], "emblem": {"y": -3.6, "bold": 0.02, "spacing": 0.96, "frame": [-2.64, -4.12, -1.62, -3.09], "words": [["c", -2.13, 1.12, "square", 1.0], ["CHEFE", 0.72, 1.38, "square", 0.93]]}, "print": [["OUTPUT", -2.75, 0.72, 0.66, {"font": "sans", "bold": 0.012, "align": "LEFT"}], ["INPUT", 2.78, 0.72, 0.66, {"font": "sans", "bold": 0.012, "align": "RIGHT"}], ["Over Drive", 3.35, -0.98, 1.28, {"font": "extended", "align": "RIGHT", "stretch": 1.12, "bold": 0.022}], ["FAGULHA", 3.35, -1.88, 0.74, {"font": "extended", "align": "RIGHT", "bold": 0.014}]], "arrows": [[-3.6, 0.72, 0.7], [2.92, 0.72, 0.7]], "print_z": 0.004},
+    {"id": "light", "kind": "bulb", "x": 0.0, "r": 0.19, "color": [1.0, 0.018, 0.01], "area": [-0.75, 5.3, 0.75, 6.5], "y": 5.95}
+  ],
+  "front": [
+    {"part": "side_screw", "side": -1, "y": 0.75, "z": 0.55},
+    {"part": "side_screw", "side": 1, "y": 0.75, "z": 0.55},
+    {"part": "side_jack", "side": -1, "y": -0.1, "z": -0.85, "r": 0.46},
+    {"part": "side_jack", "side": 1, "y": -0.1, "z": -0.85, "r": 0.46},
+    {"part": "thumb_screw", "x": 0.1, "y": -7.0, "z": -1.05, "r": 0.5, "metal": "nickel"},
+    {"part": "prints", "words": [["CHECK", 0.0, 6.5, 0.42, {"font": "sans", "spacing": 1.04, "bold": 0.008}], ["LEVEL", -2.2, 2.85, 0.68, {"font": "sans", "bold": 0.014}], ["OVER DRIVE", 1.95, 2.85, 0.68, {"font": "sans", "bold": 0.014}]]}
+  ]
+}

@@ -9,6 +9,7 @@
 #include "FabricaCircuit.h"
 #include "MofoCircuit.h"
 #include "QuebraCircuit.h"
+#include "FagulhaCircuit.h"
 #include "PedrinhaCircuit.h"
 #include "TrituradorCircuit.h"
 #include "ChefiaCircuit.h"
@@ -22,6 +23,7 @@ using barulheira::EmpurraoCircuit;
 using barulheira::FabricaCircuit;
 using barulheira::MofoCircuit;
 using barulheira::QuebraCircuit;
+using barulheira::FagulhaCircuit;
 using barulheira::PedrinhaCircuit;
 using barulheira::TrituradorCircuit;
 using barulheira::ChefiaCircuit;
@@ -345,6 +347,32 @@ void pedrinhaCircuit (double)
         check (levels.back() - levels.front() < -75.0, "pedrinha: aliasing");
     }
 }
+
+//==============================================================================
+const Subject fagulha { "fagulha",
+                        { { "drive", 40.0f }, { "level", 50.0f } },
+                        { { "drive", 100.0f }, { "level", 100.0f } },
+                        { { 440.0, -110.0 }, { 1318.5, -80.0 }, { 2637.0, -63.0 } }, 9.0 };
+
+void fagulhaChecks (double rate)
+{
+    checksFor (fagulha, rate);
+    const Listener ears { fagulha, rate };
+
+    // 33k to 1033k against 4.7k, less what the 47 nF in the leg hold back at 1 kHz.
+    ears.between (ears.range ("drive", 1000.0), 24.0, 30.0, "Drive adds");
+    // Lows leave twice: below 720 Hz in the leg, and below 340 Hz in front of it. Highs leave once, above 880 Hz.
+    const auto hump = [&] (double hz) { return ears.level ({ { "drive", 20.0f } }, hz); };
+    ears.between (hump (720.0) - hump (82.0), 22.0, 30.0, "mids over lows");
+    ears.between (hump (720.0) - hump (5000.0), 6.0, 16.0, "mids over highs");
+    ears.between (ears.range ("level", 1000.0), 60.0, 300.0, "Level closes, range");
+}
+
+void fagulhaCircuit (double)
+{
+    circuitAgainstSpice<FagulhaCircuit> ("fagulha", { { "guitar", { 0.5, 0.5 }, -60.0 }, { "full", { 1.0, 0.8 }, -58.0 }, { "boost", { 0.0, 1.0 }, -65.0 },
+                                                      { "quiet", { 0.8, 0.5 }, -65.0 }, { "bass", { 0.6, 0.6 }, -60.0 } });
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -362,6 +390,7 @@ std::vector<TestGroup> rigPedalTests()
              { "Chefia", rates, chefiaChecks }, { "Chefia circuit", {}, chefiaCircuit }, { "Chefia cost", {}, [] (double) { cost (chefia); } },
              { "Triturador", rates, trituradorChecks }, { "Triturador circuit", {}, trituradorCircuit }, { "Triturador cost", {}, [] (double) { cost (triturador); } },
              { "Pedrinha", rates, pedrinhaChecks }, { "Pedrinha circuit", {}, pedrinhaCircuit }, { "Pedrinha cost", {}, [] (double) { cost (pedrinha); } },
+             { "Fagulha", rates, fagulhaChecks }, { "Fagulha circuit", {}, fagulhaCircuit }, { "Fagulha cost", {}, [] (double) { cost (fagulha); } },
              // next
     };
 }

@@ -26,6 +26,7 @@
 #include "Fabrica.h"
 #include "Fado.h"
 #include "Faisca.h"
+#include "Fagulha.h"
 #include "Feitio.h"
 #include "Ferrugem.h"
 #include "Grito.h"
@@ -81,6 +82,7 @@ std::vector<PedalType> everyPedal()
              Crista::type(),
              Grito::type(),
              Faisca::type(),
+             Fagulha::type(),
              Quimera::type(),
              Quebra::type(),
              Chefia::type(),
