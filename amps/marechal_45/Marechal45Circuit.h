@@ -9,6 +9,8 @@ namespace barulheira::dsp
 class Marechal45Circuit final : public FourInputCircuit
 {
 public:
+    static constexpr double fullScaleOutput = circuit::fullScaleFor (35.0);
+
     Marechal45Circuit();
 };
 }
