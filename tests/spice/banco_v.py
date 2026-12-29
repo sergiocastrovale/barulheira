@@ -101,10 +101,10 @@ R35 b1 0 100k
 RHYTHM = """R28 b1 gd 475k
 C21 b1 gd 250p
 R59 gd 0 143.5k
-X4A pd gd kd ECC83
+X4A pdr gd kd ECC83
 R41 kd 0 1.5k
 C29 kd 0 1u
-C34 pd kd 750p
+C34 pdr kd 750p
 R30 b1 b2 475k
 C22 b1 b2 500p
 R34 b2 0 3.3meg
@@ -152,10 +152,10 @@ R36 b1 g3a 3.3meg
 C24 b1 g3a 20p
 R37 g3a 0 87.179k
 C25 g3a 0 547p
-X4A pd 0 kd ECC83
+X4A pdr 0 kd ECC83
 R41 kd 0 1.5k
 C29 kd 0 1u
-C34 pd kd 750p
+C34 pdr kd 750p
 """
 THIRD = """X3A p3a g3a k3a ECC83
 R43 c p3a 100k
@@ -274,7 +274,7 @@ LCH hc hs 5
 CHS hs 0 30u
 IV6 hs 0 1.38m
 R58 hs hd 10k
-RDP w1 pd 157
+RDP w1 pdr 157
 L4M hd w1 31
 L4L w1 w2 4.018
 RDS w2 hd 5519
@@ -306,7 +306,7 @@ def clip(signal, low, high):
 MODELS = "\n".join((ECC83, pentode("6L6GC", 1)))
 TRANSFORMER = (2000, 10.41, 9.37e-3, 37.5, 0.320, 16, 2e-9, 4)
 SPEAKER = (16, 12.9, 0.4e-3, 0.9e-3, 25.0, 120.0, 85.0, 6.0)
-SUPPLY = 466.6
+SUPPLY = 466.9
 CLEAN, FAT, TWEED, EDGE, CRUNCH, MARK_I, IIC, MARK_IV, EXTREME = range(9)
 
 
@@ -357,4 +357,4 @@ CASES = {
 }
 
 if __name__ == "__main__":
-    create("banco_v", CASES, build, MODELS, MODELS, method="gear", tolerances="abstol=1e-11 vntol=1e-6")
+    create("banco_v", CASES, build, MODELS, MODELS, method="gear", tolerances="abstol=1e-9 vntol=1e-5")

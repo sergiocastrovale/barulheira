@@ -187,13 +187,13 @@ The other channels:
 
 | Case | Note, peak voltage | Settings | Difference to SPICE |
 |---|---|---|---|
-| clean | 196 Hz, 0.1 V | Fat: Treble 60, Bass 40, Master 60 | -45.6 dB |
-| tweed | 110 Hz, 0.3 V | Tweed, Bold, 45 W: Gain 90, Treble 70, Bass 30, Master 70 | -22.6 dB |
+| clean | 196 Hz, 0.1 V | Fat: Treble 60, Bass 40, Master 60 | -44.6 dB |
+| tweed | 110 Hz, 0.3 V | Tweed, Bold, 45 W: Gain 90, Treble 70, Bass 30, Master 70 | -24.0 dB |
 | crunch | 110 Hz, 0.15 V | Crunch: Gain 70, Treble 60, Bass 40 | -40.9 dB |
-| mark1 | 196 Hz, 50 mV | Mark I, Thick: Gain 70, Bass 20 | -33.1 dB |
-| iic | 196 Hz, 50 mV | IIC+, Bright, Triode: Gain 70, Treble 70, Mid 40, Bass 30, sliders as a V | -26.3 dB |
-| iv | 110 Hz, 0.1 V | Mark IV: Gain 60, Treble 70, Mid 40, Bass 30, fixed curve with Depth 70 | -33.7 dB |
-| full | 110 Hz, 0.2 V | Extreme, Bright: Gain and Master 100, Treble 80, Mid 60, Presence 90 | -30.4 dB |
+| mark1 | 196 Hz, 50 mV | Mark I, Thick: Gain 70, Bass 20 | -33.7 dB |
+| iic | 196 Hz, 50 mV | IIC+, Bright, Triode: Gain 70, Treble 70, Mid 40, Bass 30, sliders as a V | -26.2 dB |
+| iv | 110 Hz, 0.1 V | Mark IV: Gain 60, Treble 70, Mid 40, Bass 30, fixed curve with Depth 70 | -34.3 dB |
+| full | 110 Hz, 0.2 V | Extreme, Bright: Gain and Master 100, Treble 80, Mid 60, Presence 90 | -30.7 dB |
 
 Knobs that are not named are at 50 %.
 
