@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 59 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 60 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 59 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 60 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -36,7 +36,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Banco 2C+](amps/banco_2c.md) | 88, 89, 90 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
 | [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
-| [Sósia](pedals/sosia.md) | 73 | Stands in for a Whammy. It changes the pitch too, but in another way |
+| [Sósia](pedals/sosia.md) | 73, 97 | Stands in for a Whammy. It changes the pitch too, but in another way |
 
 ## Overview
 
@@ -101,6 +101,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
 | 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
 | 96 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | Artist | Built |
+| 97 | Marooned | Joel Duplanier, Lava, 2016 | Artist | Built |
 
 ## Built
 
@@ -634,6 +635,15 @@ Bill Kellerman, The Trapper, 2011. Proof: Artist.
 - **In the preset:** [Marechal 800-2205](amps/marechal_800_2205.md) on its boost channel, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The source speaks of the whole record. The song is our choice. It is the sound of one of the two guitarists. The 2210 has 100 W and had 6550 tubes, ours is its sister with 50 W and EL34. An Ibanez Tube King may have been in front of it: we do not have one. The cabinet is not named.
+
+### 97. Marooned
+
+Joel Duplanier, Lava, 2016. Proof: Artist.
+
+- **On the record:** Charvel, and a Telecaster in the chorus → EVH 5150 III → EVH cabinet. One SM57 straight in front of the speaker, nothing done to the sound. A Whammy on some riffs.
+- **In the preset:** [Sósia](pedals/sosia.md), [Helena 5150-3](amps/helena_5150_3.md) on channel 3, [4x12 EVH](cabs/evh_4x12.md) with one dynamic microphone near the centre and no filter, the doubler for the two rhythm guitars. Sósia is switched off and set to an octave up: step on it and move Manual for the Whammy.
+- **Settings:** One microphone and no filter: the player. The knobs of the amp are ours.
+- **What differs:** Which channel of the amp it was is not known. The Whammy was a pedal by DigiTech, ours is after a studio machine by Eventide. The guitars were tuned lower.
 
 
 ## Gear we miss
