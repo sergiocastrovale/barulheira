@@ -181,6 +181,8 @@ const std::vector<CabType>& cabTypes()
           shared ({ celestionBlue, 0.130, 1800.0, { 90.0, 0.58 }, { 75.0, 0.90 }, inTwo, OpenBack { 0.28, 0.62 }, recordings::open_back }) },
         { "g12h_2x12", "2x12 Open G12H", juce::Colour (0xff59616e), Picture::twoByTwelve, { 16.0, 13.1, 0.4e-3, 0.9e-3, 20.0, 85.0, 90.0, 7.0 },
           shared ({ g12hAnniversary, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::g12h_2x12 }) },
+        { "g12m_2x12", "2x12 Open Greenback", juce::Colour (0xff7a3b36), Picture::twoByTwelve, { 16.0, 13.1, 0.4e-3, 0.9e-3, 20.0, 75.0, 90.0, 7.0 },
+          shared ({ greenback, 0.130, 1800.0, { 90.0, 0.70 }, { 75.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::open_back }) },
         { "evh_4x12", "4x12 EVH", juce::Colour (0xff7a2424), Picture::fourByTwelve, { 16.0, 12.13, 0.4e-3, 0.9e-3, 20.0, 110.0, 85.0, 6.0 },
           shared ({ g12evh, 0.130, 1800.0, { 90.0, 0.70 }, { 110.0, 0.95 }, inFour, {}, recordings::evh_4x12 }) },
         { "f70_4x12", "4x12 F70", juce::Colour (0xff7d7f86), Picture::fourByTwelve, { 16.0, 16.4, 0.99e-3, 2.31e-3, 16.4, 125.0, 164.0, 7.8 },

@@ -16,6 +16,7 @@ One file per cabinet that is built:
 | [p12r_1x12.md](p12r_1x12.md) | 1x12, open back | Jensen P12R | The same |
 | [blue_2x12.md](blue_2x12.md) | 2x12, open back | Celestion Blue | Good for the tone of the speaker: Celestion's curve. Medium for the box, corrected by other open cabinets. Low for the load |
 | [g12h_2x12.md](g12h_2x12.md) | 2x12, open back | Celestion G12H Anniversary | Medium for the tone: Celestion's curve, corrected by three recordings whose place is not known. Low for the box and the load |
+| [g12m_2x12.md](g12m_2x12.md) | 2x12, open back | Celestion G12M | Good for the speaker: Celestion's curve. Medium for the box, corrected by other open cabinets. Low for the load |
 | [evh_4x12.md](evh_4x12.md) | 4x12 EVH, closed | Celestion G12EVH | As the 4x12 Vintage 30, with an EVH 5150III 4x12 |
 | [f70_4x12.md](f70_4x12.md) | 4x12 F70, closed | Fane Ascension F70 | Good for the speaker and the load: Fane's curves and values. Medium for the box, calculated from the size of a Hiwatt |
 | [v30_2x12.md](v30_2x12.md) | 2x12 Vintage 30, closed | Celestion Vintage 30 | As the 4x12 Vintage 30, with a Mesa/Boogie 2x12 |
@@ -35,7 +36,7 @@ One file per cabinet that is built:
 4. **Neighbours:** the other speakers of the cabinet reach over with their low notes.
 5. **Open back:** the back of the cone pushes when the front pulls. That sound goes around the edge of the box to the microphone, so it arrives later, turned over, and weaker, and it takes away bass. We use one way around the box, and above about 500 Hz the box casts a shadow. A closed cabinet leaves this step out.
 6. **Microphone:** three general types, no certain models. Dynamic and Condenser hear mostly the front, Ribbon hears front and back, so both get more bass close up, Ribbon the most.
-7. **Recordings:** ten cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet), and three by [what the open ones among them have in common](#what-open-cabinets-have-in-common).
+7. **Recordings:** ten cabinets are then corrected by [recordings of a real one](#recordings-that-correct-a-cabinet), and four by [what the open ones among them have in common](#what-open-cabinets-have-in-common).
 8. **Loudness:** every setting comes out equally loud between 80 and 6000 Hz, so that a change of tone is not mistaken for a change of level.
 
 The response reacts as early as possible (minimum phase), as a speaker nearly does by itself. Steps 2 to 6 use formulas and typical values, not measurements.
@@ -72,7 +73,7 @@ All recorded cabinets with an open back were off in much the same way: up to 9 d
 | 2x12 Open Classic Lead, three types | 5.2, 4.1 and 4.0 dB | 5.4, 3.7 and 3.7 dB |
 | 2x12 Open G12H, Condenser | 3.6 dB | 2.9 dB |
 
-The Blue, the C10R and the P12R use it. For the C15N we have one recording, a Fender Tweed Pro from 1956 with an SM57, which its maker calls "Enhanced". There the correction made it worse, 4.8 instead of 4.4 dB, so the C15N stays as calculated. Closed cabinets have less in common: the same idea made some of them better and others worse, so we do not use it there.
+The Blue, the C10R, the P12R and the Open Greenback use it. For the C15N we have one recording, a Fender Tweed Pro from 1956 with an SM57, which its maker calls "Enhanced". There the correction made it worse, 4.8 instead of 4.4 dB, so the C15N stays as calculated. Closed cabinets have less in common: the same idea made some of them better and others worse, so we do not use it there.
 
 ### What did not pass
 
