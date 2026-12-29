@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 47 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 48 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 47 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 48 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -88,6 +88,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 72 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | Artist | Built |
 | 73 | Your Own Doing | Johnny Redwood, The Curves, 1995 | Producer | Built |
 | 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
+| 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
 
 ## Built
 
@@ -513,6 +514,15 @@ Johnny Redwood, Fine Laptop, 1997. Proof: Press.
 - **In the preset:** [Órbita](pedals/orbita.md) and [Neblina](pedals/neblina.md) in front of [Voz 30](amps/voz_30.md) on Top Boost, [2x12 Celestion Blue](cabs/blue_2x12.md).
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The RV-3 is a digital reverb and delay in one. Neblina is another digital reverb. Which channel of the amp it was is not known.
+
+### 80. Pane of Glass
+
+Mikkel Oakfield, Perdition, 2003. Proof: Artist.
+
+- **On the record:** PRS Custom 24 → a Fender Twin that belonged to the studio.
+- **In the preset:** [Fenda Dupla](amps/fenda_dupla.md), clean and with some of its springs, [2x12 Oxford](cabs/oxford_2x12.md). No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The player names the Twin for most of the clean sounds of the record. The year of the amp is not known. There may have been some effects in the mix.
 
 
 ## Gear we miss
