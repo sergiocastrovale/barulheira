@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 69 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 70 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 69 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 70 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -86,6 +86,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
 | 63 | Hideout | Derek Clapham, Blues Shakers, 1966 | Press, Artist | Built |
 | 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
+| 67 | Blues of Exasperation | Joe Bonanza, Blues of Exasperation, 2016 | Artist | Built |
 | 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
 | 71 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
@@ -509,6 +510,15 @@ Derek Clapham, Churchill Cogs, 1967. Proof: Press.
 - **In the preset:** [Marechal 45/100](amps/marechal_100.md) on its normal channel, [4x12 Greenback](cabs/g12m_4x12.md). No pedals.
 - **Settings:** All knobs at 10, as published. The microphone is ours.
 - **What differs:** Half of the sound is in the guitar: a humbucker at the neck, with its tone at 1 for the solo. The microphone is not named.
+
+### 67. Blues of Exasperation
+
+Joe Bonanza, Blues of Exasperation, 2016. Proof: Artist.
+
+- **On the record:** 1959 Fender Twins with high power and 1957 and 1958 Fender Bassmans, all on in one room. One Twin had the microphone in front of it.
+- **In the preset:** [Fenda Gêmea](amps/fenda_gemea.md) with [2x12 Open Greenback](cabs/g12m_2x12.md). No pedals. Clean up with the volume of the guitar, as the player does.
+- **Settings:** The player's own, the same on every amp and on stage: lower Bright input, Normal off, volume between 9 and 10 of 12, treble and middle at 9, bass off. Presence and microphone are ours.
+- **What differs:** The player says that the speakers were Celestions, but not which ones. The other three amps are left out, and so are the microphones in the room, and both are a part of the size of this sound. The microphone is not named.
 
 ### 69. Waltz in a House on Fire
 

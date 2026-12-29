@@ -346,6 +346,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | [Marechal 45/100](amps/marechal_100.md) |  |
 | Hideout | Derek Clapham, Blues Shakers, 1966 | [Marechal 45](amps/marechal_45.md) |  |
 | Crib Rock | Corey Gallaway, Tattooed, 1973 | [Fenda Gêmea](amps/fenda_gemea.md) | [Couteiro](pedals/couteiro.md) |
+| Blues of Exasperation | Joe Bonanza, Blues of Exasperation, 2016 | [Fenda Gêmea](amps/fenda_gemea.md) |  |
 
 ## Bass
 
