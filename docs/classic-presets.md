@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 53 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 52 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 53 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -93,6 +93,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 82 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | Artist | Built |
 | 83 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | Artist | Built |
 | 84 | First Clause | Frederik Oakson, The Final Codicil, 2024 | Artist | Built |
+| 86 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | Artist, Press | Built |
 
 ## Built
 
@@ -563,6 +564,15 @@ Frederik Oakson, The Final Codicil, 2024. Proof: Artist.
 - **In the preset:** [Faísca](pedals/faisca.md), [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md), both with [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the riffs. Faísca and the Marechal are switched off: for solos switch both on, and the Frito and the doubler off. For the switched off parts make a second [scene](live.md).
 - **Settings:** As the player tells it, the Marechal is at its bass channel with most of the lows turned down. The rest is ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. The pedal was an OD-1, ours is after the SD-1, its sister with a tone knob. One of the two Friedman amps has no model name. The cabinets are not named.
+
+### 86. Edinburgh Hug
+
+Jon Petruchio, Frozen Motion, 2005. Proof: Artist, Press.
+
+- **On the record:** Music Man → Mesa/Boogie Mark IIC+.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones. No pedals.
+- **Settings:** As the player gives them for this amp in general: Bass almost off, Treble about 7, Middle below half, Presence between 3 and 4, and an SM57 a little outside the dust cap with a quieter, darker microphone beside it. The equalizer is a V, but a flat one, for single notes. That and the rest are ours.
+- **What differs:** These are the usual settings, not those of this record. The delay and the reverb of the record are left out, because nobody names them.
 
 
 ## Gear we miss
