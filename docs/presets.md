@@ -328,6 +328,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Fenda Luxo](amps/fenda_luxo.md) | [Fado](pedals/fado.md) |
 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | [Marechal 1959](amps/marechal_1959.md) |  |
 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md) |  |
+| First Clause | Frederik Oakson, The Final Codicil, 2024 | [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md) | [Faísca](pedals/faisca.md) |
 
 ## Bass
 

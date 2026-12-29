@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 51 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 52 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 51 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 52 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -92,6 +92,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
 | 82 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | Artist | Built |
 | 83 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | Artist | Built |
+| 84 | First Clause | Frederik Oakson, The Final Codicil, 2024 | Artist | Built |
 
 ## Built
 
@@ -553,6 +554,15 @@ Frederik Oakson, In Fundo Mel, 2019. Proof: Artist.
 - **In the preset:** [Frito BE-100](amps/frito_be_100.md) with [4x12 V30](cabs/v30_4x12.md) and [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) at the same time, both in the middle. No pedals.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The source speaks of the whole record. The song is our choice. This is the sound of the solos. The rhythm guitars were played through a small Swedish amp, of which no drawing is public. That both amps played at the same time is our choice.
+
+### 84. First Clause
+
+Frederik Oakson, The Final Codicil, 2024. Proof: Artist.
+
+- **On the record:** 1970 Stratocaster → two Friedman amps for the riffs. For the solos a Boss OD-1 of 1980 → 1972 Marshall Plexi at its bass input.
+- **In the preset:** [Faísca](pedals/faisca.md), [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md), both with [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the riffs. Faísca and the Marechal are switched off: for solos switch both on, and the Frito and the doubler off. For the switched off parts make a second [scene](live.md).
+- **Settings:** As the player tells it, the Marechal is at its bass channel with most of the lows turned down. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. The pedal was an OD-1, ours is after the SD-1, its sister with a tone knob. One of the two Friedman amps has no model name. The cabinets are not named.
 
 
 ## Gear we miss
