@@ -525,7 +525,9 @@ public:
     {
         if (const auto before = std::exchange (net.farads (capacitor), farads); ! juce::exactlyEqual (before, farads))
         {
-            x[(size_t) capacitor] = x[(size_t) capacitor] * Pair (farads / before);
+            const auto more = Pair (farads / before);
+            x[(size_t) capacitor] = x[(size_t) capacitor] * more;
+            restingStates[(size_t) capacitor] = restingStates[(size_t) capacitor] * more;
             changed = true;
         }
     }

@@ -81,6 +81,7 @@ set(ui_assets
     ui/assets/knob_drum.png
     ui/assets/knob_barrel.png
     ui/assets/knob_ruby.png
+    ui/assets/knob_jet.png
     ui/assets/knob_bar.png
     ui/assets/knob_trimmer.png
     ui/assets/knob_lemon.png

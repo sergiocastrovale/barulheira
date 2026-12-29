@@ -354,6 +354,34 @@ struct Pentodes
     Pair diode { 0.0 };                             // siemens of a diode from ground to the anode, which some amps have against voltage spikes
 };
 
+/** Two groups of power tubes on the same side of a transformer, each with a grid voltage of its own, as in Mesa's Simul-Class amps.
+    The outer group can have its screens at the anodes, which makes triodes. Ports as for Pentodes. */
+struct PentodeGroups : Pentodes
+{
+    PentodeGroups (const PentodeType& t, double number) : Pentodes (t, 0.5 * number), outer (t, 0.5 * number) {}
+
+    forcedinline void evaluate (const Pair* v, Slopes<2>& s) const
+    {
+        Slopes<2> o;
+        const auto part = Pair (triode ? 1.0 : 0.0);
+        const std::array<Pair, 2> at { v[0], v[1] + (v[0] - v[1]) * part };
+        Pentodes::evaluate (v, s);
+        outer.evaluate (at.data(), o);
+
+        // As triodes, the current of their screens flows at the anodes, and depends on nothing but the volts there.
+        const auto rest = Pair (1.0) - part;
+        s.current[0] = s.current[0] + o.current[0] + o.current[1] * part;
+        s.current[1] = s.current[1] + o.current[1] * rest;
+        s.slope[0][0] = s.slope[0][0] + o.slope[0][0] + (o.slope[0][1] + o.slope[1][0] + o.slope[1][1]) * part;
+        s.slope[0][1] = s.slope[0][1] + o.slope[0][1] * rest;
+        s.slope[1][0] = s.slope[1][0] + o.slope[1][0] * rest;
+        s.slope[1][1] = s.slope[1][1] + o.slope[1][1] * rest;
+    }
+
+    Pentodes outer;                                 // the inner group is this one itself
+    bool triode = false;
+};
+
 /** A single pentode with its control grid as a port as well. Ports: grid to cathode, and anode to cathode. The voltage of its screen
     is known from outside, because the capacitor there changes it slowly. */
 struct SignalPentode

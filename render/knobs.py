@@ -119,6 +119,25 @@ def make_lobed_knob(m, x, y, r, turn=0.5):
     return turned(root, "lobed", turn)
 
 
+def make_jet_knob(m, x, y, r, turn=0.5):
+    """Shiny black plastic like a lens, with seven shallow hollows at its rim, a thin cream line from its middle, and a dot on the foot."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.40 * r
+    gloss = material("Gloss", Base_Color=rgba((0.0075, 0.0075, 0.0085)), Roughness=0.12, Specular_IOR_Level=0.5, Coat_Weight=0.4, Coat_Roughness=0.04)[0]
+    cream = kit.paint((0.82, 0.74, 0.55), 0.45)
+    disc("Foot", scene.rounded([(r, 0.03), (r, 0.20), (0.0, 0.24)], 0.05), gloss, root, segments=192)
+    walls = [(0.90 * r, 0.20 + (top - 0.40) * k / 4) for k in range(5)]
+    crown = [(0.875 * r, top - 0.11), (0.83 * r, top - 0.055), (0.74 * r, top - 0.018), (0.50 * r, top + 0.008), (0.25 * r, top + 0.018), (0.0, top + 0.02)]
+
+    def hollows(angle, i):
+        deep = 1.0 if i < len(walls) else (0.9, 0.55, 0.15)[i - len(walls)] if i < len(walls) + 3 else 0.0
+        return 1.0 - 0.085 * deep * (0.5 - 0.5 * math.cos(7 * (angle - math.pi / 2))) ** 1.5
+
+    disc("Body", walls + crown, gloss, root, shape=hollows, segments=560)
+    stripe(cream, [(0.0, top + 0.028), (0.25 * r, top + 0.026), (0.50 * r, top + 0.016), (0.66 * r, top - 0.002)], 0.048 * r, root)
+    disc("Dot", [(0.055 * r, 0.0), (0.055 * r, 0.03), (0.0, 0.03)], cream, root, segments=24).location = (0.0, 0.955 * r, 0.215)
+    return turned(root, "jet", turn)
+
+
 def make_oxblood_knob(m, x, y, r, turn=0.5):
     """Dark red bakelite, as on old radios: a smooth cap over a milled skirt, with a pointed nose that carries a bright mark. r: without the nose."""
     root, top = scene.empty("Knob", (x, y, TOP)), 1.18
@@ -398,7 +417,7 @@ FROST = {"cap_color": (0.95, 0.95, 0.94), "body": (0.80, 0.80, 0.79), "line": (0
 
 KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=GOLD), "brass_ribbed": recoloured(make_ribbed_knob, "brass_ribbed", cap_color=GOLD),
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
-         "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
+         "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "jet": make_jet_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "crown": make_crown_knob, "collar": make_collar_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "barrel": make_barrel_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "ruby": make_ruby_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),

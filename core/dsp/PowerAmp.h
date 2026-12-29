@@ -25,12 +25,13 @@ struct OutputTransformer
     one side pushes a node up, that of the other side pulls it down, and one anode moves with it and one against it.
 
     tapped: the screens can hang on the primary, somewhere between its centre and the anode of the same side.
+    Tubes: Pentodes, or PentodeGroups for two unequal pairs, whose outer grids the amp sets itself before each process().
 */
-template <bool tapped>
+template <bool tapped, typename Tubes = Pentodes>
 class PushPull
 {
 public:
-    PushPull (const PentodeType& type, double tubesPerSide) : section (Pentodes (type, tubesPerSide), Pentodes (type, tubesPerSide)) {}
+    PushPull (const PentodeType& type, double tubesPerSide) : section (Tubes (type, tubesPerSide), Tubes (type, tubesPerSide)) {}
 
     /** Call once. sharedScreenOhms: between the supply and the resistors of both sides, without a capacitor behind it. */
     void draw (const OutputTransformer& t, const SpeakerLoad& speaker, double screenOhmsPerSide, double sharedScreenOhms = 0.0)
@@ -152,7 +153,7 @@ public:
     Pair anodeCurrent() const               { return section.portCurrent (0) + section.portCurrent (2); }
     Pair screenCurrent() const              { return section.portCurrent (1) + section.portCurrent (3); }
 
-    using Section = MultiSection<7, tapped ? 3 : 2, 1, Pentodes, Pentodes>;
+    using Section = MultiSection<7, tapped ? 3 : 2, 1, Tubes, Tubes>;
     Section section;
 
 private:
@@ -179,6 +180,7 @@ private:
 
 using OutputStage = PushPull<false>;
 using TappedOutputStage = PushPull<true>;
+using GroupedOutputStage = PushPull<false, PentodeGroups>;
 
 /** The volts at the speaker that become 0 dBFS, for an amp of that many watts into 16 ohms. They peak at a sixteenth of
     it. With a cabinet, which lifts the high notes, a cranked amp is then about as loud as a pedal. */
@@ -522,6 +524,9 @@ public:
         restingVolts = volts;
         restingAmps = amps;
     }
+
+    /** For an amp whose relays change a resistor. Heard at once. */
+    void setOhms (size_t stage, double ohms)    { filters[stage].ohms = ohms; }
 
     void prepare (double sampleRate)        { seconds = 1.0 / sampleRate; }
     void reset()                            { volts = restingVolts; amps = restingAmps; }

@@ -131,6 +131,7 @@ const GearType* findGearType (const juce::String& id)
         { "galego_800", { { "Clean", "Bass" }, 3.1f } },
         { "banco_duplo", { { "High gain" }, 13.4f } },
         { "banco_quadruplo", { { "High gain", "Crunch", "Clean" }, 20.4f } },
+        { "banco_v", { { "High gain", "Clean", "Crunch" }, 16.0f } },
         { "ida_mp1", { { "High gain", "Clean" }, 16.4f } },
         { "angulo_530", { { "High gain", "Clean" }, 12.4f } },
         { "altivo_103", { { "Clean" }, 11.1f } },

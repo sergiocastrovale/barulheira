@@ -731,6 +731,9 @@ void silenceChecks (const juce::String& amp)
                 if (id == prefix + "volume" && amp == "banco_2c")
                     position = juce::jmin (position, 0.6f);             // hums above that, as in SPICE. See its doc
 
+                if ((id == prefix + "bass3" || id == prefix + "master3") && amp == "banco_v")
+                    position = juce::jmin (position, 0.4f);             // swings slowly above that, as in SPICE. See its doc
+
                 if (id == prefix + "bass" && amp == "fenda_gemea")
                     position = juce::jmin (position, 0.75f);            // swings slowly above that with both volumes up, as in SPICE. See its doc
 
@@ -772,7 +775,7 @@ void restChecks (const juce::String& amp, bool isPedal)
 
     // Far too quiet to be heard, but it keeps an amp awake.
     auto whisper = silence;
-    const auto hiss = noise (2, again - second, 5.0e-8f);
+    const auto hiss = noise (2, again - second, 1.5e-8f);
     for (int ch = 0; ch < 2; ++ch)
         whisper.copyFrom (ch, second, hiss, ch, 0, hiss.getNumSamples());
 

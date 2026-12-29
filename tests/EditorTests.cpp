@@ -1610,7 +1610,9 @@ void ampFronts()
 
             if (dynamic_cast<barulheira::Led*> (child) == nullptr)
             {
-                controls.push_back (child);
+                if (child->isVisible())                         // else another control has the same place right now
+                    controls.push_back (child);
+
                 titles.add (child->getTitle());
             }
 
