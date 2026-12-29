@@ -1,6 +1,6 @@
-# Amante
+# Amor
 
-<img src="images/amante.webp" alt="Amante" height="360">
+<img src="images/amor.webp" alt="Amor" height="360">
 
 Flanger after the Electro-Harmonix Electric Mistress, in its second version of 1976. Origins are explained in the [index](../README.md).
 
@@ -89,10 +89,10 @@ The drawing has no part numbers. They are counted from the input here.
 
 | File | Role |
 |---|---|
-| `pedals/amante/AmanteCircuit.h` | The circuit, part by part, and the sweep |
-| `pedals/amante/Amante.cpp` | Knobs, defaults, layout |
+| `pedals/amor/AmorCircuit.h` | The circuit, part by part, and the sweep |
+| `pedals/amor/Amor.cpp` | Knobs, defaults, layout |
 | `core/dsp/BucketBrigade.h` | The delay chip, shared with the other modulation pedals |
-| `render/pedals/amante.json` | The looks, measured on the photos |
+| `render/pedals/amor.json` | The looks, measured on the photos |
 
 - Runs at about 192 kHz.
 - **One network** for all of the sound, because Color and the mixer load each other.
@@ -113,22 +113,23 @@ Left out: noise, the bypass switch, the power supply.
 
 ### Differences in the looks
 
+- The city of the maker below its name is left out.
 - Other names, in letters of the same kind that we drew ourselves.
 - Filter Matrix is a switch in the back wall. Ours sits at the top edge of the front, where the real one only has its name.
 - The camera leans 12 degrees towards the player. The power cord is not drawn.
 
 ## 6. Checks
 
-`tests/TimePedalTests.cpp`, groups "Amante", "Amante circuit" and "Amante cost".
+`tests/TimePedalTests.cpp`, groups "Amor", "Amor circuit" and "Amor cost".
 
-**Oscillator, against ngspice** (`tests/spice/amante_sweep.py`). Limit 3 %. With less than about 20 kΩ at Rate the simulation gives up, so the fast end is not covered:
+**Oscillator, against ngspice** (`tests/spice/amor_sweep.py`). Limit 3 %. With less than about 20 kΩ at Rate the simulation gives up, so the fast end is not covered:
 
 | Rate | ngspice | Plugin |
 |---|---|---|
 | 0 % | 0.0754 Hz | 0.0748 Hz |
 | 50 % | 0.481 Hz | 0.478 Hz |
 
-**Sound, against ngspice** (`tests/spice/amante.py`). The clock stands still there, and the chip is an ideal delay. Plucked notes:
+**Sound, against ngspice** (`tests/spice/amor.py`). The clock stands still there, and the chip is an ideal delay. Plucked notes:
 
 | Case | Delay, Color | Note, peak voltage | Output peak | Difference | Test limit |
 |---|---|---|---|---|---|

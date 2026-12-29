@@ -144,6 +144,7 @@ A CA3094 is a current that bends with the voltage between its inputs like a pair
 
 ### Differences in the looks
 
+- The name, the lamp and its words are lined up with the edges of the panel.
 - Another name and maker, in similar letters. The name stands at the top, where the real one has words for its jacks. The big row at the bottom is left out, so the box is lower.
 - Without its mains cable, dust and scratches. Two sliders had lost their caps.
 - The lamp shines while the pedal is on. On the real one it shows the mains.

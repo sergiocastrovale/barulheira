@@ -1,10 +1,10 @@
 """Simulates the oscillator of the Electric Mistress in ngspice and prints its triangle.
 
-    python3 tests/spice/amante_sweep.py [NGSPICE]
+    python3 tests/spice/amor_sweep.py [NGSPICE]
 
-The numbers belong to docs/pedals/amante.md. The flip-flop is a smooth one, because ngspice loses its way in a sudden one,
+The numbers belong to docs/pedals/amor.md. The flip-flop is a smooth one, because ngspice loses its way in a sudden one,
 and also in this one with less than about 20k. The clock
-itself is not simulated: AmanteCircuit takes the curve that Ralf Metzger measured.
+itself is not simulated: AmorCircuit takes the curve that Ralf Metzger measured.
 """
 
 import subprocess

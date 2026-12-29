@@ -106,6 +106,7 @@ Left out: the load of the next pedal, supply sag, noise.
 
 ### Differences in the looks
 
+- The light sits higher, between the knobs, with the name in the middle below it. On the real one the name is beside it.
 - Another name in the place of the logo, in other letters.
 - "PWR." and the socket for the adapter are left out.
 - The camera looks from above.

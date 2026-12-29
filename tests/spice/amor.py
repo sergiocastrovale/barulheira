@@ -1,13 +1,13 @@
-"""Creates the SPICE reference that the Amante circuit model is tested against. See reference.py.
+"""Creates the SPICE reference that the Amor circuit model is tested against. See reference.py.
 
 The clock stands still here, so the delay chip is a transmission line. A real chip holds every sample
-until the next one, which adds half a sample of delay. amante_sweep.py is about the oscillator.
+until the next one, which adds half a sample of delay. amor_sweep.py is about the oscillator.
 """
 
 from reference import create, ohms, opamp, pluck
 
 # Electro-Harmonix Electric Mistress V2 of 1976, drawn by Ralf Metzger. His drawing has no part numbers.
-NETLIST = """Amante
+NETLIST = """Amor
 {source}
 VCC vcc 0 13
 VB vb 0 6
@@ -67,4 +67,4 @@ CASES = {
     "bass": (0.15, dict(source=pluck(41.2, 0.50, 4), delay=0.0105, color=0.0)),
 }
 
-create("amante", CASES, build, SIMPLE, FULL)
+create("amor", CASES, build, SIMPLE, FULL)

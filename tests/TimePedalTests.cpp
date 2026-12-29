@@ -1,8 +1,8 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Amante (flanger), Dimensão (chorus), Saudade (echo), Órbita (tape echo), Beira and Repete (digital delays), Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Amor (flanger), Dimensão (chorus), Saudade (echo), Órbita (tape echo), Beira and Repete (digital delays), Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
-#include "AmanteCircuit.h"
+#include "AmorCircuit.h"
 #include "BeiraCircuit.h"
 #include "DimensaoCircuit.h"
 #include "PitchChanger.h"
@@ -22,7 +22,7 @@
 namespace
 {
 using barulheira::Ambience;
-using barulheira::AmanteCircuit;
+using barulheira::AmorCircuit;
 using barulheira::BeiraCircuit;
 using barulheira::DimensaoCircuit;
 using barulheira::PitchChanger;
@@ -706,23 +706,23 @@ void saudadeCircuit (double)
 }
 
 //==============================================================================
-const Subject amante { "amante", { { "rate", 25.0f }, { "range", 60.0f }, { "color", 60.0f } }, { { "rate", 25.0f }, { "range", 60.0f }, { "color", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
+const Subject amor { "amor", { { "rate", 25.0f }, { "range", 60.0f }, { "color", 60.0f } }, { { "rate", 25.0f }, { "range", 60.0f }, { "color", 100.0f } }, {}, 5.0, 1, -100.0, 4.0 };
 
-void amanteChecks (double rate)
+void amorChecks (double rate)
 {
-    checksFor (amante, rate);
-    noClick ("amante", rate, amante.typical, "matrix", 1.0f);
-    robustness ("amante", rate, with (amante.loudest, { { "matrix", 1.0f } }));
+    checksFor (amor, rate);
+    noClick ("amor", rate, amor.typical, "matrix", 1.0f);
+    robustness ("amor", rate, with (amor.loudest, { { "matrix", 1.0f } }));
 }
 
-void amanteCircuit (double)
+void amorCircuit (double)
 {
-    // tests/spice/amante_sweep.py for the speeds. The delays belong to the curve that Ralf Metzger measured on his unit.
+    // tests/spice/amor_sweep.py for the speeds. The delays belong to the curve that Ralf Metzger measured on his unit.
     for (const auto& [rate, range, matrix, shortest, longest, hertz] : { std::tuple { 0.0, 1.0, false, 1.255, 11.69, 0.0754 }, { 0.5, 1.0, false, 1.255, 11.69, 0.4809 }, { 0.5, 0.5, false, 0.946, 6.96, 0.4809 },
                                                                           { 0.5, 1.0, true, 10.71, 10.71, 0.0 }, { 0.5, 0.5, true, 6.335, 6.335, 0.0 }, { 0.5, 0.0, true, 1.133, 1.133, 0.0 } })
     {
-        const auto [low, high, turns] = sweepOf<AmanteCircuit> ({ rate, range, 0.5, matrix }, matrix ? 5.0 : rate > 0.1 ? 15.0 : 45.0);
-        const auto name = "amante at rate " + juce::String (rate) + ", range " + juce::String (range) + (matrix ? ", filter matrix: " : ": ");
+        const auto [low, high, turns] = sweepOf<AmorCircuit> ({ rate, range, 0.5, matrix }, matrix ? 5.0 : rate > 0.1 ? 15.0 : 45.0);
+        const auto name = "amor at rate " + juce::String (rate) + ", range " + juce::String (range) + (matrix ? ", filter matrix: " : ": ");
         checkNear (low * 1000.0, shortest, 0.02 * shortest, name + "shortest delay in ms");
         checkNear (high * 1000.0, longest, 0.02 * longest, name + "longest delay in ms");
         checkNear (turns, hertz, 0.03 * hertz + 0.001, name + "sweeps per second, against SPICE");
@@ -730,14 +730,14 @@ void amanteCircuit (double)
 
     // The clock stands still, which ngspice can follow.
     const std::map<juce::String, double> delays { { "guitar", 0.0025 }, { "full", 0.0012 }, { "hot", 0.0055 }, { "quiet", 0.0007 }, { "bass", 0.0105 } };
-    circuitAgainstSpice<AmanteCircuit> ("amante", { { "guitar", { 0.5, 0.5, 0.6, false }, -42.0 }, { "full", { 0.5, 0.5, 1.0, false }, -48.0 }, { "hot", { 0.5, 0.5, 0.5, false }, -35.0 },
+    circuitAgainstSpice<AmorCircuit> ("amor", { { "guitar", { 0.5, 0.5, 0.6, false }, -42.0 }, { "full", { 0.5, 0.5, 1.0, false }, -48.0 }, { "hot", { 0.5, 0.5, 0.5, false }, -35.0 },
                                                     { "quiet", { 0.5, 0.5, 0.8, false }, -30.0 }, { "bass", { 0.5, 0.5, 0.0, false }, -57.0 } }, 1,
-                                        [&] (AmanteCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
+                                        [&] (AmorCircuit& c, const juce::String& name) { c.holdDelay (delays.at (name)); });
 
     // With all of Color it does not howl, wherever the sweep is.
     for (const auto delay : { 0.0006, 0.0012, 0.004, 0.0115 })
     {
-        AmanteCircuit circuit;
+        AmorCircuit circuit;
         circuit.holdDelay (delay);
         circuit.prepare (192000.0, { 0.5, 0.5, 1.0, false });
         auto early = 0.0, late = 0.0;
@@ -749,7 +749,7 @@ void amanteCircuit (double)
             late = i > 336000 ? juce::jmax (late, out) : late;
         }
 
-        check (late < 0.05 * early, "amante does not howl at " + juce::String (delay * 1000.0) + " ms, " + juce::String (toDb (late / early), 1) + " dB after two seconds");
+        check (late < 0.05 * early, "amor does not howl at " + juce::String (delay * 1000.0) + " ms, " + juce::String (toDb (late / early), 1) + " dB after two seconds");
     }
 }
 
@@ -2029,7 +2029,7 @@ std::vector<TestGroup> timePedalTests()
 
     return { { "Turbina", rates, turbinaChecks }, { "Turbina circuit", {}, turbinaCircuit },
              { "Ciclone", rates, cicloneChecks }, { "Ciclone circuit", {}, cicloneCircuit },
-             { "Amante", rates, amanteChecks }, { "Amante circuit", {}, amanteCircuit },
+             { "Amor", rates, amorChecks }, { "Amor circuit", {}, amorCircuit },
              { "Dimensao", rates, dimensaoChecks }, { "Dimensao circuit", {}, dimensaoCircuit },
              { "Espiral", rates, espiralChecks }, { "Espiral numbers", {}, espiralNumbers },
              { "Enxame", rates, enxameChecks }, { "Enxame circuit", {}, enxameCircuit },
@@ -2043,7 +2043,7 @@ std::vector<TestGroup> timePedalTests()
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
              { "Turbina cost", {}, [] (double) { cost ("turbina", { { "", turbina.typical } }, 5.0); } },
              { "Ciclone cost", {}, [] (double) { cost (ciclone); } },
-             { "Amante cost", {}, [] (double) { cost (amante); } },
+             { "Amor cost", {}, [] (double) { cost (amor); } },
              { "Dimensao cost", {}, [] (double) { cost (dimensaoApart); } },
              { "Repete cost", {}, [] (double) { cost (repete); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },

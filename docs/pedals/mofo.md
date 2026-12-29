@@ -111,6 +111,7 @@ Left out: the load of the next pedal, supply sag, noise, and what the 56 kΩ at 
 
 ### Differences in the looks
 
+- The four screws on the front are left out.
 - Another name and another maker, in letters of our own. A spiral stands in the place of the π.
 - No scratches. A small "FEITO EM LISBOA" stands where the city of the maker was.
 - The words AMPLIFIER, AC, OFF, ON and INPUT belong to the sockets and the power switch at the back. They do nothing here.

@@ -54,11 +54,11 @@
       "id": "power",
       "kind": "led",
       "bare": true,
-      "x": 7.52,
-      "y": 5.34,
+      "x": 7.17,
+      "y": 5.485,
       "r": 0.215,
       "color": [1.0, 0.02, 0.02],
-      "area": [6.869999999999999, 4.74, 8.17, 5.99]
+      "area": [6.52, 4.885, 7.82, 6.135]
     }
   ],
   "front": [
@@ -152,7 +152,7 @@
       "specular": 0.35
     },
     {"part": "screws", "at": [[-7.39, 3.09], [3.53, 3.1], [-1.94, -3.96]], "z": 0.0, "r": 0.3, "color": [0.13, 0.13, 0.14], "finish": "metal", "roughness": 0.4},
-    {"part": "bezel", "x": 7.52, "y": 5.34, "r": 0.33},
+    {"part": "bezel", "x": 7.17, "y": 5.485, "r": 0.33},
     {
       "part": "prints",
       "z": 0.012,
@@ -185,9 +185,9 @@
         [-1.965, -3.74, -1.965, 4.64, 0.1]
       ],
       "words": [
-        ["MICRÓBIO", -8.216, 5.43, 0.92, {"font": "square", "align": "LEFT", "stretch": 1.1, "spacing": 1.06}],
-        ["POWER", 4.833, 5.25, 0.541, {"font": "square", "align": "LEFT", "stretch": 1.101, "spacing": 1.06}],
-        ["ON", 8.001, 5.19, 0.541, {"font": "square", "align": "LEFT", "stretch": 1.224, "spacing": 1.06}],
+        ["MICRÓBIO", -8.665, 5.43, 0.92, {"font": "square", "align": "LEFT", "stretch": 1.1, "spacing": 1.06}],
+        ["POWER", 4.46, 5.485, 0.541, {"font": "square", "align": "LEFT", "stretch": 1.101, "spacing": 1.06}],
+        ["ON", 8.595, 5.485, 0.541, {"font": "square", "align": "RIGHT", "stretch": 1.224, "spacing": 1.06}],
         ["VOICE MIX", -5.979, -3.38, 0.524, {"font": "square", "align": "LEFT", "stretch": 1.242, "spacing": 1.06}],
         ["FILTER SWEEP", 0.422, -3.39, 0.524, {"font": "square", "align": "LEFT", "stretch": 1.118, "spacing": 1.06}],
         ["1O", 7.199, 1.29, 0.507, {"font": "square", "align": "LEFT", "stretch": 1.354, "spacing": 1.06}],

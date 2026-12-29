@@ -133,6 +133,8 @@ Left out: the capacitance of the diodes, which only delays the sound by 0.8 µs,
 
 ### Differences in the looks
 
+- The two blue lines run through, without gaps around the large letters. The large name below is white, not black.
+- The recess with the knobs is longer, so that they have room below.
 - Another name, in letters of the same kind. The large name pressed into the box is another one too.
 - The camera looks from above, so the front edge is narrow.
 

@@ -9,7 +9,7 @@ inline const juce::Rectangle<float> onArea { 272.0f, 380.0f, 88.0f, 94.0f };
 inline constexpr int onPicture = 0;
 inline const juce::Rectangle<float> lightArea { 290.0f, 330.0f, 52.0f, 40.0f };
 inline constexpr int lightPicture = 184;
-inline constexpr juce::Point<float> gain { 217.50f, 151.46f };
-inline constexpr juce::Point<float> tone { 316.50f, 151.46f };
-inline constexpr juce::Point<float> volume { 415.50f, 151.46f };
+inline constexpr juce::Point<float> gain { 217.50f, 147.94f };
+inline constexpr juce::Point<float> tone { 316.50f, 147.94f };
+inline constexpr juce::Point<float> volume { 415.50f, 147.94f };
 }
