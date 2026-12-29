@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[58 pedals](#pedals), [53 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[59 pedals](#pedals), [53 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[343 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -105,6 +105,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Campainha](docs/pedals/campainha.md)** | Maestro RM-1A Ring Modulator | Ring modulator: turns notes into bells, metal and robots |
 | **[Enxame](docs/pedals/enxame.md)** | EarthQuaker Devices Data Corrupter | Fuzz, locked oscillator and subharmonics |
 | **[Noventa](docs/pedals/noventa.md)** | MXR Phase 90 of 1974, or the later one with feedback | The phaser with one knob: slow swirl on solos, wobble like a rotating speaker on chords |
+| **[Pedrinha](docs/pedals/pedrinha.md)** | Electro-Harmonix Small Stone, issue J, of 1977 | The other classic phaser: smoother and deeper than Noventa. Color makes it hollow and vocal |
 | **[Remoinho](docs/pedals/remoinho.md)** | Shin-ei Uni-Vibe of 1970, with its foot pedal | The throb of 1969: a lamp that breathes, and four photocells that turn the phase |
 | **[Coro](docs/pedals/coro.md)** | Boss CE-2 Chorus from Japan | The chorus of the 1980s: one guitar sounds like two |
 | **[Conjunto](docs/pedals/conjunto.md)** | Boss CE-1 Chorus Ensemble | Chorus and vibrato of the first Boss pedal, wide and warm. Plain left, effect right in stereo |

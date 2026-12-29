@@ -38,6 +38,7 @@
 #include "Microbio.h"
 #include "Neblina.h"
 #include "Noventa.h"
+#include "Pedrinha.h"
 #include "Nuvens.h"
 #include "Orbita.h"
 #include "Repete.h"
@@ -105,6 +106,7 @@ std::vector<PedalType> everyPedal()
              Campainha::type(),
              Enxame::type(),
              Noventa::type(),
+             Pedrinha::type(),
              Remoinho::type(),
              Coro::type(),
              Conjunto::type(),

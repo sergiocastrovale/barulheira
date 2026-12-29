@@ -61,6 +61,7 @@ const GearType* findGearType (const juce::String& id)
         { "campainha", { { "Pitch + Synth" }, 9.2f } },
         { "enxame", { { "Pitch + Synth" }, 3.2f } },
         { "noventa", { { "Phaser" }, 4.9f } },
+        { "pedrinha", { { "Phaser" }, 2.0f } },
         { "remoinho", { { "Phaser", "Chorus + Vibrato" }, 7.6f } },
         { "coro", { { "Chorus + Vibrato" }, 3.9f } },
         { "conjunto", { { "Chorus + Vibrato" }, 3.0f } },

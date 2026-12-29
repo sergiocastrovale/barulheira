@@ -44,7 +44,7 @@ set(classic_pedals "Grito" "Faisca" "Brasa" "Serra" "Careta" "Torto" "Birra" "Mi
 # Those of MorePedalTests.cpp.
 set(more_pedals "Impulso" "Labareda" "Catavento" "Conjunto" "Joia" "Gravidade" "Lembra" "Cola")
 # Those of RigPedalTests.cpp.
-set(rig_pedals "Demais" "Mofo" "Couteiro" "Empurrao" "Dado" "Quebra" "Fabrica" "Chefia" "Triturador")
+set(rig_pedals "Demais" "Mofo" "Couteiro" "Empurrao" "Dado" "Quebra" "Fabrica" "Chefia" "Triturador" "Pedrinha")
 foreach(pedal ${classic_pedals} ${more_pedals} ${rig_pedals})
     barulheira_add_test("${pedal}" 44100 48000 96000 192000)
     add_test(NAME "${pedal} circuit" COMMAND BarulheiraTests "${pedal} circuit")

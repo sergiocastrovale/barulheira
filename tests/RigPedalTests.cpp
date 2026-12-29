@@ -9,6 +9,7 @@
 #include "FabricaCircuit.h"
 #include "MofoCircuit.h"
 #include "QuebraCircuit.h"
+#include "PedrinhaCircuit.h"
 #include "TrituradorCircuit.h"
 #include "ChefiaCircuit.h"
 
@@ -21,6 +22,7 @@ using barulheira::EmpurraoCircuit;
 using barulheira::FabricaCircuit;
 using barulheira::MofoCircuit;
 using barulheira::QuebraCircuit;
+using barulheira::PedrinhaCircuit;
 using barulheira::TrituradorCircuit;
 using barulheira::ChefiaCircuit;
 
@@ -283,6 +285,66 @@ void trituradorCircuit (double)
     circuitAgainstSpice<TrituradorCircuit> ("triturador", { { "guitar", { 0.5, 0.5, 0.5, 0.5, 0.5 }, -51.0 }, { "iron", { 0.9, 0.8, 0.0, 0.8, 0.6 }, -55.0 }, { "full", { 1.0, 1.0, 1.0, 1.0, 1.0 }, -48.0 },
                                                             { "clean", { 0.0, 0.3, 0.2, 0.8, 1.0 }, -82.0 }, { "quiet", { 0.6, 0.0, 1.0, 0.0, 0.8 }, -76.0 } });
 }
+
+//==============================================================================
+// The speed stays the same, because two sweeps that began at different times never meet again.
+const Subject pedrinha { "pedrinha", { { "rate", 45.0f } }, { { "rate", 45.0f }, { "color", 1.0f } }, {}, 9.0 };
+
+void pedrinhaChecks (double rate)
+{
+    checksFor (pedrinha, rate);
+    const Listener ears { pedrinha, rate };
+
+    // Far above the notches the four stages turn the signal once around, so both halves add up.
+    ears.between (ears.level ({}, 12000.0) + 50.0, -0.5, 1.5, "the sum of clean and turned");
+}
+
+void pedrinhaCircuit (double)
+{
+    using C = PedrinhaCircuit;
+    circuitAgainstSpice<C> ("pedrinha", { { "slow", { 0.3, false }, -36.0 }, { "middle", { 0.6, false }, -43.0 }, { "fast", { 0.9, false }, -28.0 }, { "loud", { 0.8, false }, -34.0 },
+                                          { "color", { 0.7, true }, -33.0 }, { "quiet", { 0.8, true }, -38.0 } }, 1);
+
+    // How far and how fast the oscillator moves, against the full circuit in ngspice. Current for each stage in uA, seconds of one sweep.
+    struct Sweep { double knob; bool color; double low, high, seconds; };
+    for (const auto& s : { Sweep { 0.0, false, 15.9, 140.9, 13.03 }, Sweep { 0.6, false, 15.6, 141.1, 1.411 }, Sweep { 1.0, false, 14.3, 143.5, 0.0936 }, Sweep { 0.6, true, 9.95, 206.9, 2.040 }, Sweep { 1.0, true, 8.85, 206.5, 0.1332 } })
+    {
+        C circuit;
+        circuit.prepare (48000.0, { s.knob, s.color });
+        auto low = 1.0, high = 0.0, before = 0.0, first = 0.0, last = 0.0;
+        auto turns = 0;
+
+        for (int i = 0; i < (int) (2.6 * s.seconds * 48000.0); ++i)
+        {
+            circuit.process (barulheira::dsp::circuit::Pair (0.0));
+            const auto now = circuit.getAmperes();
+            low = juce::jmin (low, now);
+            high = juce::jmax (high, now);
+
+            if (before < 50.0e-6 && now >= 50.0e-6)
+                (turns++ == 0 ? first : last) = i / 48000.0;
+            before = now;
+        }
+
+        const auto seconds = (last - first) / (turns - 1);
+        const auto name = "pedrinha: Rate at " + juce::String (s.knob, 1) + (s.color ? " with Color, " : ", ");
+        std::cout << name << low * 1.0e6 << " to " << high * 1.0e6 << " uA, " << seconds << " s" << std::endl;
+        checkNear (low * 1.0e6, s.low, 0.03 * s.low, name + "lowest current");
+        checkNear (high * 1.0e6, s.high, 0.03 * s.high, name + "highest current");
+        checkNear (seconds, s.seconds, 0.03 * s.seconds, name + "seconds of a sweep");
+    }
+
+    // The current stands still, so everything between the harmonics is folded back.
+    for (const auto color : { false, true })
+    {
+        C circuit;
+        circuit.hold (40.0e-6);
+        circuit.prepare (192000.0, { 0.5, color });
+        const auto levels = harmonicsOf (circuit, 451, 0.25, 1);
+        std::cout << "aliasing of pedrinha: " << levels.back() - levels.front() << " dB" << std::endl;
+        check (levels.back() - levels.front() < -75.0, "pedrinha: aliasing");
+    }
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -299,6 +361,7 @@ std::vector<TestGroup> rigPedalTests()
              { "Fabrica", rates, fabricaChecks }, { "Fabrica circuit", {}, fabricaCircuit }, { "Fabrica cost", {}, [] (double) { cost (fabrica); } },
              { "Chefia", rates, chefiaChecks }, { "Chefia circuit", {}, chefiaCircuit }, { "Chefia cost", {}, [] (double) { cost (chefia); } },
              { "Triturador", rates, trituradorChecks }, { "Triturador circuit", {}, trituradorCircuit }, { "Triturador cost", {}, [] (double) { cost (triturador); } },
+             { "Pedrinha", rates, pedrinhaChecks }, { "Pedrinha circuit", {}, pedrinhaCircuit }, { "Pedrinha cost", {}, [] (double) { cost (pedrinha); } },
              // next
     };
 }

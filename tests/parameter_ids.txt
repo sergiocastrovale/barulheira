@@ -740,6 +740,9 @@ birra_source
 noventa_on
 noventa_speed
 noventa_version
+pedrinha_on
+pedrinha_rate
+pedrinha_color
 remoinho_on
 remoinho_volume
 remoinho_mode

@@ -43,6 +43,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [campainha.md](campainha.md) | Campainha | Maestro RM-1A Ring Modulator | Very good: the maker's drawing with its instructions for the trimmers, a second drawing with part numbers, and the chip transistor by transistor from its data sheet. No measurement of a real one |
 | [enxame.md](enxame.md) | Enxame | EarthQuaker Devices Data Corrupter | Good for the circuit: public schematic of a clone that has every control of the original's manual. The oscillator chip runs far outside its data sheet, so its curve is ours |
 | [noventa.md](noventa.md) | Noventa | MXR Phase 90 of 1974, or the later one with feedback | Very good: three drawings that agree, and measurements that others published of a real one: its sweep, its transistors and its harmonics |
+| [pedrinha.md](pedrinha.md) | Pedrinha | Electro-Harmonix Small Stone, issue J, of 1977 | Good: a drawing, corrected on a real one. No measurement of a real one |
 | [remoinho.md](remoinho.md) | Remoinho | Shin-ei Uni-Vibe of 1970, with its foot pedal | Very good: four drawings that agree, and lamp and cells fitted to what others measured on a real one |
 | [coro.md](coro.md) | Coro | Boss CE-2 Chorus from Japan | Very good: drawing by Boss, data sheets of both chips, and the clock of a real one, which ours meets within 4 % |
 | [conjunto.md](conjunto.md) | Conjunto | Boss CE-1 Chorus Ensemble | Very good. Roland's service notes, whose waveforms ours meets within 12 % |
@@ -75,7 +76,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amor, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Chefia, Triturador, Saudade, Beira and Repete, and are not repeated in full in their files.
+These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amor, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Chefia, Triturador, Pedrinha, Saudade, Beira and Repete, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
