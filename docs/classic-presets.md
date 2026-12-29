@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 50 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 51 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 50 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 51 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -91,6 +91,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
 | 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
 | 82 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | Artist | Built |
+| 83 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | Artist | Built |
 
 ## Built
 
@@ -543,6 +544,15 @@ Frederik Oakson, Faint Sacrament, 2014. Proof: Artist.
 - **In the preset:** [Marechal 1959](amps/marechal_1959.md) with both channels joined and every knob at 10, [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the second rhythm guitar. No pedals.
 - **Settings:** The amp as the player tells it: everything at 10. The microphone is ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. The other half of the rhythm guitars came from other Marshalls of the other player, a JVM and a combo, which we do not have. The cabinet is not named.
+
+### 83. Hand on Heart
+
+Frederik Oakson, In Fundo Mel, 2019. Proof: Artist.
+
+- **On the record:** Marshall Plexi and Friedman BE-100 for the solos, old Marshall cabinets with Vintage 30 and with Greenbacks.
+- **In the preset:** [Frito BE-100](amps/frito_be_100.md) with [4x12 V30](cabs/v30_4x12.md) and [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) at the same time, both in the middle. No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of the whole record. The song is our choice. This is the sound of the solos. The rhythm guitars were played through a small Swedish amp, of which no drawing is public. That both amps played at the same time is our choice.
 
 
 ## Gear we miss
