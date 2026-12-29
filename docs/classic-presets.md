@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 77 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 78 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 77 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 78 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -99,6 +99,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 74 | Steel Ribcage | Johnny Redwood, The Curves, 1995 | Press | Built |
 | 75 | Weirdo | Johnny Redwood, Paolo Syrup, 1993 | Engineer, Press | Built |
 | 76 | Seat Belt | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
+| 77 | Worried Robot | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
 | 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
@@ -626,6 +627,15 @@ Johnny Redwood, Fine Laptop, 1997. Proof: Press.
 - **In the preset:** [Triturador](pedals/triturador.md) in front of [Voz 30](amps/voz_30.md) on Top Boost, [2x12 Celestion Blue](cabs/blue_2x12.md). The [Fenda Dupla](amps/fenda_dupla.md) of the second guitar is switched off: for that part switch it on, and the pedal and the Voz off.
 - **Settings:** Ours. No source gives any setting. The source speaks of the whole record. The song is our choice.
 - **What differs:** Which channel of the Vox it was, and the microphones, are not known.
+
+### 77. Worried Robot
+
+Johnny Redwood, Fine Laptop, 1997. Proof: Press.
+
+- **On the record:** Electro-Harmonix Small Stone in the verse, Marshall Shredmaster in the riff, Mutronics Mutator on the last solo → Vox AC30.
+- **In the preset:** [Pedrinha](pedals/pedrinha.md), [Triturador](pedals/triturador.md) and [Miau](pedals/miau.md) in front of [Voz 30](amps/voz_30.md) on Top Boost, [2x12 Celestion Blue](cabs/blue_2x12.md). Only Triturador is on: Pedrinha is for the verse, Miau with it for the last solo.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** No drawing of the Mutator is public. Miau is a filter that follows the guitar too, after another maker. The source also writes Small Clone once, a chorus, where it means the phaser.
 
 ### 78. Underground Lonely Martian
 
