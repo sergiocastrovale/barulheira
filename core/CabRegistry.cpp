@@ -162,6 +162,8 @@ const std::vector<CabType>& cabTypes()
           shared ({ greenback, 0.130, 1800.0, { 90.0, 0.70 }, { 110.0, 0.95 }, inFour, {}, recordings::g12m_4x12 }) },
         { "t75_4x12", "4x12 G12T-75", juce::Colour (0xff46586b), Picture::fourByTwelve, { 16.0, 12.9, 0.4e-3, 0.9e-3, 20.0, 120.0, 85.0, 6.0 },
           shared ({ g12t75, 0.130, 1800.0, { 80.0, 0.48 }, { 120.0, 0.85 }, inFour }) },
+        { "g12h_4x12", "4x12 G12H", juce::Colour (0xff6a4552), Picture::fourByTwelve, { 16.0, 13.1, 0.4e-3, 0.9e-3, 20.0, 117.0, 85.0, 6.0 },
+          shared ({ g12hAnniversary, 0.130, 1800.0, { 90.0, 0.55 }, { 117.0, 0.95 }, inFour }) },
         // Nobody published a curve of the next two. They start as a Jensen C12N, and the recordings make them what they are.
         { "oxford_2x12", "2x12 Open Oxford", juce::Colour (0xff3f6f5c), Picture::twoByTwelve, { 8.0, 6.95, 0.465e-3, 1.080e-3, 8.2, 107.6, 36.2, 5.41 },
           shared ({ jensenC12N, 0.125, 1800.0, { 112.0, 0.92 }, { 112.0, 0.92 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::oxford_2x12 }) },

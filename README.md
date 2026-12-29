@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [49 amps](#amps) and [21 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [49 amps](#amps) and [22 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[335 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -186,6 +186,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[4x12 Vintage 30](docs/cabs/v30_4x12.md)** | Celestion Vintage 30 |
 | **[4x12 Greenback](docs/cabs/g12m_4x12.md)** | Celestion G12M |
 | **[4x12 G12T-75](docs/cabs/t75_4x12.md)** | Celestion G12T-75 |
+| **[4x12 G12H](docs/cabs/g12h_4x12.md)** | Celestion G12H Anniversary |
 | **[2x12 Open Oxford](docs/cabs/oxford_2x12.md)** | Oxford 12T6-10 |
 | **[2x12 Open JC-120](docs/cabs/jc120_2x12.md)** | The speaker of the Roland JC-120 |
 | **[1x15 Open C15N](docs/cabs/c15n_1x15.md)** | Jensen C15N |
