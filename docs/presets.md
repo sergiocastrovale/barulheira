@@ -351,6 +351,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | When the Ferry Pulls In | Barry Lark Jr., Red and Blu, 2012 | [Fenda Rei](amps/fenda_rei.md) | [Careta](pedals/careta.md), [Quebra-Mágoas](pedals/quebra.md), [Birra](pedals/birra.md) |
 | Next in Line | Mikkel Oakfield, Divide, 2008 | [Marechal JVM410](amps/marechal_jvm.md) |  |
 | Always Got These Blues | Barry Moor, Always Got These Blues, 1990 | [Marechal 45](amps/marechal_45.md) | [Chefia](pedals/chefia.md), [Dimensão](pedals/dimensao.md) |
+| Seat Belt | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) and [Fenda Dupla](amps/fenda_dupla.md) | [Triturador](pedals/triturador.md) |
 
 ## Bass
 

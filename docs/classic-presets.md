@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 74 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 75 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 74 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 75 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -95,6 +95,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 71 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 72 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | Artist | Built |
 | 73 | Your Own Doing | Johnny Redwood, The Curves, 1995 | Producer | Built |
+| 76 | Seat Belt | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
 | 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
@@ -595,6 +596,15 @@ Johnny Redwood, The Curves, 1995. Proof: Producer.
 - **In the preset:** [Sósia](pedals/sosia.md), [Quebra-Mágoas](pedals/quebra.md), [Fenda Dupla](amps/fenda_dupla.md), [2x12 Oxford](cabs/oxford_2x12.md). Sósia is switched off and set to an octave up: step on it for the solo and move Manual.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The producer is not sure about the amp. The Whammy was a pedal by DigiTech, ours is after a studio machine by Eventide. Give Manual an expression pedal, and it bends the same way.
+
+### 76. Seat Belt
+
+Johnny Redwood, Fine Laptop, 1997. Proof: Press.
+
+- **On the record:** Telecaster → Marshall Shredmaster → Vox AC30. The second guitar through a Fender Twin Reverb.
+- **In the preset:** [Triturador](pedals/triturador.md) in front of [Voz 30](amps/voz_30.md) on Top Boost, [2x12 Celestion Blue](cabs/blue_2x12.md). The [Fenda Dupla](amps/fenda_dupla.md) of the second guitar is switched off: for that part switch it on, and the pedal and the Voz off.
+- **Settings:** Ours. No source gives any setting. The source speaks of the whole record. The song is our choice.
+- **What differs:** Which channel of the Vox it was, and the microphones, are not known.
 
 ### 78. Underground Lonely Martian
 
