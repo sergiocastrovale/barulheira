@@ -23,11 +23,16 @@ One file per amp that is built:
 | [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, the first circuit, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
 | [voz_30.md](voz_30.md) | Voz 30 | Vox AC30/6 Normal of 1964 with the Top Boost unit, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
 | [sem_igual_30.md](sem_igual_30.md) | Sem Igual 30 | Matchless DC-30 with EF86, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
+| [supremo_6424.md](supremo_6424.md) | Supremo 6424 | Supro S6424 "Dual-Tone", 1960s | Very good for the circuit: the factory drawing with its voltages, and a builder who drew and measured his own. Medium for the 6973 tubes: fitted to their data sheet. Low for the output transformer |
+| [prateado_1484.md](prateado_1484.md) | Prateado 1484 | Silvertone 1484 "Twin Twelve", chassis 185.11040, 1960s | Very good for the circuit: the manual that Sears sold, with voltages and a parts list. Low for the springs and the light of the tremolo, which nobody has measured |
 | [altivo_103.md](altivo_103.md) | Altivo 103 | Hiwatt DR103 Custom 100, four inputs, mid-1970s | Very good for the circuit: drawings of the amps themselves, compared with those of the maker. Good for the voltages: on the drawing, and measured by an owner. Good for the transformer: ohms and range are published |
 | [laranja_120.md](laranja_120.md) | Laranja 120 | Orange OR120 Graphic Mk II, 1974 | Very good for the circuit: the maker's own drawing of that January with voltages on it, compared with two others. Fair for the output transformer: ohms are published, coils partly estimated |
 | [amparo_b15.md](amparo_b15.md) | Amparo B-15 | Ampeg B-15NC Portaflex, early 1965 | Very good for the circuit: the maker's own drawing from inside the photographed amp, with voltages on it, compared with two others of the maker. Fair for the output transformer: its ohms come from a table, its coils are partly estimated |
 | [amparo_svt.md](amparo_svt.md) | Amparo SVT | Ampeg SVT with 6550, 1970s | Very good for the circuit: the maker's own service manual of 1977, with voltages, levels and specs, compared with two other drawings of the maker. Fair for the output transformer: only its ratio is published. It plays through a 1x15, because we have no recordings of the real 8x10 |
+| [sol_200s.md](sol_200s.md) | Sol 200S | Sunn 200S of 1967, 60 W | Very good for the circuit: Sunn's own drawing with voltages. Medium for the output transformer: its maker published the kind, but not all values. Low for the 6AN8 tube, partly fitted to the voltages on the drawing |
+| [galego_800.md](galego_800.md) | Galego 800 | Gallien-Krueger 800RB with the boards of 1991, 300 W and 100 W | Very good for the circuit: the maker's service manual with levels at each stage and scope pictures, which our SPICE model meets. Medium for the supplies: their ohms are estimates |
 | [solnado_100.md](solnado_100.md) | Solnado 100 | Soldano SLO-100 as of 1996, 100 W, two channels | Good for the circuit: a traced drawing and an annotated one agree. Good for the voltages: on the annotated drawing, and owners measured the same. Medium for the transformer |
+| [carvao_legado.md](carvao_legado.md) | Carvão Legado | Carvin Legacy VL100, drawing of 1999, 100 W, two channels | Very good for the circuit: Carvin's own drawing with voltages and the gain of each stage. Low for the output transformer |
 | [ervilha_5150.md](ervilha_5150.md) | Ervilha 5150 | Peavey 5150, the first version from 1992 on, 120 W, two channels | Good for the circuit: a redrawn schematic that fits Peavey's own of the 5150 II. Medium for transformer and voltages |
 | [helena_5150_3.md](helena_5150_3.md) | Helena 5150-3 | EVH 5150 III, the first version of 2007, 100 W, three channels | Very good for the circuit, the pots and the voltages: Fender's service drawings with test points. Medium for the transformer |
 | [gasoleo_vh4.md](gasoleo_vh4.md) | Gasóleo VH4 | Diezel VH4, year unknown, 100 W, four channels | Fair for the circuit: traced by a builder and corrected later, and the maker says that the values changed over the years. Good for the voltages. Medium for the transformer |
@@ -41,6 +46,8 @@ One file per amp that is built:
 | [frito_be_100.md](frito_be_100.md) | Frito BE-100 | Friedman BE-100 "v2" of 2011, 100 W, three channels | Medium for the circuit: a drawing we could only read as a picture with missing lines. Low for the clipper behind the Saturation switch |
 | [bom_silva.md](bom_silva.md) | Bom Silva | Bogner Shiva with EL34, without Boost, 80 W, two channels | Good for the preamp: a drawing by hand and a redrawn one. Low for the supply and the bias, which neither shows |
 | [orlando_jc_120.md](orlando_jc_120.md) | Orlando JC-120 | Roland JC-120 of 1982, two times 60 W, with chorus | Very good for the circuit: Roland's service notes with voltages and test points. Low for the springs and the speakers |
+| [politom_mini.md](politom_mini.md) | Politom Mini | Polytone Mini-Brute II | Good for the circuit: Polytone's own drawings of preamp and power amp, without voltages. Medium for the supply: somebody measured it in a sister model. Low for the springs |
+| [rendeiro_100.md](rendeiro_100.md) | Rendeiro 100 | Randall RG100ES, drawing in revision A of 1985, 120 W, two channels | Very good for the circuit: Randall's own drawing with voltages and levels, and the owner's manual. They disagree about the damping. Low for the springs and for the curves of the knobs |
 | [sol_beta.md](sol_beta.md) | Sol Beta | Sunn Beta Lead (about 1980) | Very good for the circuit: Sunn's own service manual with voltages. Good for the logic chips: gain after National's application note. Low for the springs, which the manual only names by a number |
 | [lesma_147.md](lesma_147.md) | Lesma 147 | Leslie 147, with its horn and drum | Very good for the amplifier: the maker's drawing. Good for the horn: published measurements. Low for the drum and the reflections of the cabinet, which are estimates |
 
@@ -72,11 +79,11 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002, Orlando JC-120 and Sol Beta. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002, Orlando JC-120, Sol Beta, Carvão Legado, Politom Mini and Rendeiro 100. Prateado 1484 has a tank of its own kind, which its file describes. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
-| Coils | 8 Ω in, 2250 Ω out. In Sol Beta 600 Ω in | manual, as quoted by dealers [1] [2] |
+| Coils | 8 Ω in, 2250 Ω out. In Sol Beta and Rendeiro 100 600 Ω in | manual, as quoted by dealers [1] [2] |
 | Decay | 2.7 s. The type is "long", 2.75 to 4 s. In Marechal 800-2205 and 800-4140 1.9 s, because Marshall names a tank of the type "medium", 1.75 to 3 s | the same |
 | Output | 16.6 mV from 90 mA | others: 12 to 16 mV in one test between 150 and 4500 Hz [3] |
 | Highest note | about 4.5 kHz | derived from the same test |

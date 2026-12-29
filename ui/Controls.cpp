@@ -124,6 +124,8 @@ const Artwork& SharedArtwork::knob (PedalLayout::KnobStyle style)
             case PedalLayout::KnobStyle::wheel:      return "knob_wheel.png";
             case PedalLayout::KnobStyle::ferrule:    return "knob_ferrule.png";
             case PedalLayout::KnobStyle::hoop:       return "knob_hoop.png";
+            case PedalLayout::KnobStyle::crown:      return "knob_crown.png";
+            case PedalLayout::KnobStyle::collar:     return "knob_collar.png";
             case PedalLayout::KnobStyle::pin:        return "knob_pin.png";
             case PedalLayout::KnobStyle::pedal:     break;
         }

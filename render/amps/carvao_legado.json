@@ -1,0 +1,58 @@
+{
+  "name": "Carvão Legado",
+  "class": "CarvaoLegado",
+  "style": "parts",
+  "tilt": 0,
+  "width": 31.0,
+  "height": 11.4,
+  "frame": [1.15, 0.85, 1.15, 0.95],
+  "recess": 0.45,
+  "corner": 0.62,
+  "soft": 0.36,
+  "covering": [0.014, 0.013, 0.015],
+  "grain": [5.0, 0.7, 0.12, 0.42],
+  "corners": { "where": "all", "size": [1.05, 1.15], "color": [0.66, 0.66, 0.64], "finish": "metal", "roughness": 0.26, "rise": 0.08, "inner": 0.4 },
+  "print": [0.74, 0.74, 0.70],
+  "knob_style": "cream",
+  "knob_radius": 0.70,
+  "knob_y": -3.28,
+  "label_font": "plain",
+  "label_size": 0.27,
+  "label_dy": 0.96,
+  "scale": { "kind": "ticks", "gap": 0.07 },
+  "front": [
+    { "part": "panel", "box": [-14.35, -1.95, 14.35, 4.85], "color": [0.016, 0.0075, 0.008], "roughness": 0.9, "z": -0.55 },
+    { "part": "mesh", "holes": "diamond", "box": [-14.35, -1.95, 14.35, 4.85], "color": [0.012, 0.011, 0.012], "roughness": 0.45, "z": -0.05, "rim": 0.05 },
+    { "part": "panel", "box": [-14.35, -4.75, 14.35, -1.80], "color": [0.014, 0.012, 0.015], "roughness": 0.5, "thick": 0.3 },
+    { "part": "prints", "z": 0.10, "color": [0.007, 0.007, 0.008], "shapes": [ { "points": [[-4.05, -0.72], [4.05, -0.72], [0.0, 4.45]] } ] },
+    { "part": "letters", "text": "L", "font": "old", "size": 2.55, "x": -2.98, "y": 0.72, "z": 0.14, "depth": 0.04, "grow": 0.030, "color": [0.78, 0.80, 0.70] },
+    { "part": "letters", "text": "EGADO", "font": "old", "size": 1.80, "x": 0.52, "y": 0.535, "z": 0.14, "depth": 0.04, "grow": 0.030, "color": [0.78, 0.80, 0.70] },
+    { "part": "prints", "z": 0.15, "color": [0.78, 0.80, 0.70], "lines": [[-3.45, -0.40, 3.45, -0.40, 0.07]] },
+    { "part": "prints", "font": "plain", "lines": [
+        [-5.45, -2.02, -3.45, -2.02, 0.03], [-2.45, -2.02, 0.75, -2.02, 0.03], [3.05, -2.02, 7.05, -2.02, 0.03], [8.05, -2.02, 11.75, -2.02, 0.03] ],
+      "words": [
+        ["CLEAN", -2.95, -2.02, 0.26], ["LEAD", 7.55, -2.02, 0.26], ["PRESENCE", -0.72, -4.02, 0.20], ["SELECT", 1.95, -4.02, 0.20],
+        ["INPUT", 13.35, -2.32, 0.27], ["POWER", -13.05, -4.36, 0.22],
+        ["C", -11.42, -3.30, 1.25, { "font": "old", "bold": 0.012 }], ["ARVÃO", -9.42, -3.36, 0.90, { "font": "old", "bold": 0.012 }] ] }
+  ],
+  "knobs": [
+    { "id": "reverb", "label": "REVERB", "x": -6.75 },
+    { "id": "clean_treble", "label": "TREBLE", "x": -5.10 },
+    { "id": "clean_middle", "label": "MID", "x": -3.55 },
+    { "id": "clean_bass", "label": "BASS", "x": -2.00 },
+    { "id": "clean_volume", "label": "VOLUME 2", "x": 0.52 },
+    { "id": "presence", "label": "PRESENCE", "x": 3.35 },
+    { "id": "treble", "label": "TREBLE", "x": 4.95 },
+    { "id": "middle", "label": "MID", "x": 6.55 },
+    { "id": "bass", "label": "BASS", "x": 8.15 },
+    { "id": "drive", "label": "DRIVE 1", "x": 9.75 },
+    { "id": "volume", "label": "VOLUME 1", "x": 11.35 }
+  ],
+  "jacks": [ { "x": 13.35, "y": -3.28, "r": 0.40 } ],
+  "switches": [
+    { "id": "power", "kind": "rocker", "lamp": true, "size": 0.86, "x": -13.05, "y": -3.20, "area": [-13.75, -4.10, -12.35, -2.30] },
+    { "id": "clean_presence", "kind": "key", "x": -0.72, "y": -3.28, "cap": [0.72, 0.72, 0.68], "size": [0.32, 0.32], "area": [-1.2, -3.78, -0.23, -2.78] },
+    { "id": "lead", "kind": "key", "x": 1.95, "y": -3.28, "cap": [0.72, 0.72, 0.68], "size": [0.32, 0.32], "area": [1.46, -3.78, 2.44, -2.78] },
+    { "id": "light", "kind": "led", "r": 0.12, "x": 12.45, "y": -2.62, "area": [12.18, -2.90, 12.72, -2.34] }
+  ]
+}

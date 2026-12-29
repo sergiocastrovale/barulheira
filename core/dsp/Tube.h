@@ -122,6 +122,20 @@ struct TriodeType
         return type;
     }
 
+    /** Half of a 6CG7 or 6FQ7, fitted to the curves in General Electric's data sheet ET-T941B. Its grid current is that of the ECC83. */
+    static const TriodeType& tube6CG7()
+    {
+        static const TriodeType type { { 1.292e-3, 0.663, 1.38, -60.0, 60.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 20.85, 8.025e-8 };
+        return type;
+    }
+
+    /** The triode in a 6AN8, fitted to the curves in RCA's data sheet of 1961. Its grid current is that of the ECC83. */
+    static const TriodeType& tube6AN8()
+    {
+        static const TriodeType type { { 1.697e-3, 0.8761, 1.38, -60.0, 60.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 19.13, 8.025e-8 };
+        return type;
+    }
+
 private:
     static TriodeType tube5751 (double count)
     {
@@ -255,6 +269,21 @@ struct PentodeType
         return type;
     }
 
+    /** 6973, a small power tube with nine pins, fitted to the curves in RCA's data sheet. The grid current is an estimate. */
+    static const PentodeType& tube6973()
+    {
+        static const PentodeType type { { 2.456e-3, 0.1752, 1.286, -80.0, 80.0 }, { 6.0e-4, 6.0, 1.5, -6.0, 40.0 }, 10.78, 212.5, 0.9415, 0.01015, 0.02078 };
+        return type;
+    }
+
+    /** The pentode in a 6AN8, for small currents: fitted to RCA's curves below 16 mA, and to the voltages that Sunn prints for one with
+        1 mA. Its grid current is that of an ECC83. */
+    static const PentodeType& tube6AN8()
+    {
+        static const PentodeType type { { 1.191e-3, 0.9623, 2.113, -30.0, 30.0 }, { 6.177e-4, 9.901, 1.314, -4.0, 12.0 }, 32.37, 493.3, 0.827, 1.0, 1.0 };
+        return type;
+    }
+
     /** Philips data sheets of 1956 and 1970. Its grid current is that of an ECC83. */
     static const PentodeType& ef86()
     {
@@ -338,7 +367,7 @@ struct SignalPentode
         s.slope[1][1] = inside.slope[0][0];
     }
 
-    void limit (Pair*, const Pair*) const {}
+    void limit (Pair* next, const Pair* last) const         { Pentodes (*type, 1.0).limit (next + 1, last + 1); }
 
     /** What flows into the screen. */
     Pair screenCurrent (Pair grid, Pair anode) const

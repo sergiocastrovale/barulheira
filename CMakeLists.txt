@@ -96,6 +96,8 @@ set(ui_assets
     ui/assets/knob_ivory.png
     ui/assets/knob_ferrule.png
     ui/assets/knob_hoop.png
+    ui/assets/knob_crown.png
+    ui/assets/knob_collar.png
     ui/assets/knob_pin.png
     ui/assets/knob_wheel.png
     ui/assets/knob_beak.png

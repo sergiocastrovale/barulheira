@@ -259,7 +259,47 @@ def knot_weave(shape, rng):
     return 0.3 + 0.7 * knot * (0.5 + 0.5 * slant), bright
 
 
-heads.WEAVES.update(knots=knot_weave, dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
+def rib_weave(shape, rng):
+    """Thick pale cords from left to right with dark gaps between them, and a glitter of metal thread."""
+    y, x = grid(shape)
+    y += 1.6 * smooth_noise(shape, (70, 420), rng)
+    row, column, v, u = cells(y, x, 0.200 * DENSITY, 0.075 * DENSITY, 0.5)
+    cord = np.clip(1.35 * bump(v, 0.5, 0.27), 0, 1)
+    twist = 0.78 + 0.22 * np.sin(2 * np.pi * (u + 0.7 * v))
+    tone = shades(row, column, rng, 0.62, 1.12) * twist
+    glitter = np.where(shades(row, column + 57, rng, 0.0, 1.0) > 0.93, 1.45, 1.0)
+    ground = np.array([0.060, 0.045, 0.034])
+    return cord, ground * (1 - cord[..., None]) + (cord * tone * glitter)[..., None] * np.array([0.70, 0.58, 0.40])
+
+
+def squiggle_weave(shape, rng):
+    """Black cloth with a fine zigzag in it, and thin gold threads that wander over it in wide bends."""
+    y, x = grid(shape)
+    zigzag = 0.5 + 0.5 * np.sin(2 * np.pi * (y / (0.105 * DENSITY) + 0.9 * np.abs((x / (0.30 * DENSITY)) % 1.0 - 0.5) * 2))
+    fine = 0.5 + 0.5 * np.sin(2 * np.pi * x / (0.045 * DENSITY))
+    ground = 0.010 + 0.034 * zigzag * (0.55 + 0.45 * fine)
+    gold = np.zeros(shape)
+    wide, tall = shape[1] / DENSITY, shape[0] / DENSITY
+    reach = np.arange(-3, 4)
+    across, down = np.meshgrid(reach, reach)
+    step = 1.0 / DENSITY
+    for _ in range(int(2.6 * wide * tall)):
+        count = int(rng.uniform(1.5, 5.0) / step)
+        bend = rng.choice((-1, 1)) * rng.uniform(0.1, 1.0) + 0.9 * np.interp(np.arange(count), np.linspace(0, count, 9), rng.normal(0, 1, 9))
+        way = rng.uniform(0, 2 * np.pi) + np.cumsum(bend) * step
+        px = (rng.uniform(-1, wide + 1) + np.cumsum(np.cos(way)) * step) * DENSITY + np.interp(np.arange(count), np.arange(0, count + 9, 9), rng.normal(0, 0.5, count // 9 + 2)[:len(np.arange(0, count + 9, 9))])
+        py = (rng.uniform(-1, tall + 1) + np.cumsum(np.sin(way)) * step) * DENSITY
+        light = np.repeat(rng.uniform(0.25, 1.0, count // 4 + 1), 4)[:count] * rng.uniform(0.6, 1.0)
+        cx, cy = np.round(px).astype(int), np.round(py).astype(int)
+        for i, j in zip(across.ravel(), down.ravel()):
+            u, v = cx + i, cy + j
+            inside = (u >= 0) & (u < shape[1]) & (v >= 0) & (v < shape[0])
+            np.maximum.at(gold, (v[inside], u[inside]), (light * np.exp(-((u - px) ** 2 + (v - py) ** 2) / (0.011 * DENSITY) ** 2))[inside])
+    gold = gold[..., None]
+    return np.maximum(0.35 * zigzag, gold[..., 0]), ground[..., None] * (1 - gold) + gold * np.array([0.72, 0.54, 0.13])
+
+
+heads.WEAVES.update(squiggles=squiggle_weave, ribs=rib_weave, knots=knot_weave, dashes=dash_weave, twill=twill_weave, wicker=wicker_weave, cane=cane_weave, diamond=diamond_weave, brick=brick_weave, grid=grid_weave)
 
 
 def hex_holes(y, x):
@@ -909,7 +949,10 @@ def make_switch(m, s, on, fonts):
     color = s.get("color", (1.0, 0.018, 0.010))
     if kind == "toggle":
         up = -1 if s.get("flip") else 1
-        return [make_toggle(m, x, y, (1 - int(on)) if s.get("positions") == 3 else (up if on else -up), s.get("size", 1.0), m[s["nut"]] if "nut" in s else None)]
+        painted = {**m, "lever": paint(s["tip"], 0.30, 0.0, 0.5)} if "tip" in s else m
+        root = make_toggle(painted, x, y, (1 - int(on)) if s.get("positions") == 3 else (up if on else s.get("rest", -up)), s.get("size", 1.0), m[s["nut"]] if "nut" in s else None)
+        root.rotation_euler.z = math.radians(s.get("turn", 0.0))        # for a lever that goes sideways
+        return [root]
     if kind == "knob":                                  # one that does nothing here
         return [make_knob(m, s["style"], x, y, s["r"], fonts, s.get("turn", 0.5))]
     if kind == "rotary":
@@ -926,13 +969,14 @@ def make_switch(m, s, on, fonts):
     if kind == "plug":
         return [make_hanging_plug(m, x, y, s)] if on else []
     if kind == "rocker":
-        root = heads.make_rocker(m, x, y, on, s.get("lamp", False))
+        root = heads.make_rocker(m, x, y, on, s.get("lamp", False), window=s.get("window", False))
         root.scale = (s.get("size", 1.0),) * 3
         return [root]
     if kind == "sign":
         return [make_sign(m, s, on, fonts)]
     if kind == "slide":
-        return [heads.make_slide_switch(m, x, y, bool(on) != bool(s.get("flip")))]
+        at = 0.5 * int(on) if s.get("positions") == 3 else bool(on) != bool(s.get("flip"))
+        return [heads.make_slide_switch(m, x, y, at, s.get("button"), s.get("size", 1.0), s.get("frame", "white"))]
     return None
 
 

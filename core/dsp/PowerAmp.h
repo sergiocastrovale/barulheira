@@ -270,9 +270,10 @@ public:
         Feedback speaker {};
         double leakA = 0.0;                             // ohms from the first grid to the tail. 0: too large to matter there
         double master = 0.0, afterMaster = 0.0;         // ohms of each half of a volume knob in front of the power tubes, and the farads behind it. 0: none
+        double inFarads = 0.0, inOhms = 0.0;            // between the first input and the first grid, for amps with more parts there. 0: the input is that grid
     };
 
-    enum Output { upper, lower, cathode, plate, tail };
+    enum Output { upper, lower, cathode, plate, tail, firstGrid = tail };     // the last one is the tail, or the first grid if that is a node
     using Section = MultiSection<states, inputs, 5, Triode, Triode, PentodeGrids, PentodeGrids>;
     using Inputs = typename Section::Inputs;
 
@@ -284,15 +285,22 @@ public:
     void draw (const Parts& p)
     {
         auto& n = section.net;
-        const auto grid = n.input();
+        const auto in = n.input();
         high = n.input();
-        const auto feedback = n.input(), cathodes = n.input(), bias = n.supply (p.bias), common = n.node();
+        const auto feedback = n.input(), cathodes = n.input(), grid = p.inOhms > 0.0 ? n.node() : in, bias = n.supply (p.bias), common = n.node();
         plateA = n.node();
         plateB = n.node();
         const auto tailNode = p.cathode > 0.0 ? n.node() : common;
         foot = p.foot > 0.0 ? n.node() : n.ground;
         const auto gridB = p.gridB > 0.0 ? n.node() : n.input();
 
+        gridA = grid;
+        if (p.inOhms > 0.0)
+        {
+            const auto behind = n.node();
+            n.capacitor (in, behind, p.inFarads);
+            n.resistor (behind, grid, p.inOhms);
+        }
         n.resistor (high, plateA, p.plate);
         n.resistor (high, plateB, p.plateB);
         if (p.cathode > 0.0)
@@ -353,7 +361,7 @@ public:
         n.output (lowerGrids);
         n.output (common);
         n.output (plateA);
-        n.output (tailNode);
+        n.output (p.inOhms > 0.0 ? grid : tailNode);
         section.highVoltage = true;
     }
 
@@ -393,7 +401,7 @@ public:
     }
 
     Section section;
-    int high = 0, plateA = 0, plateB = 0, foot = 0, winding = 0, upperSide = 0, lowerSide = 0;     // nodes
+    int high = 0, gridA = 0, plateA = 0, plateB = 0, foot = 0, winding = 0, upperSide = 0, lowerSide = 0;      // nodes
 
 private:
     std::array<int, 2> stoppers {};
@@ -467,8 +475,9 @@ template <size_t stages>
 class Supply
 {
 public:
-    /** What leads to a filter capacitor, from the one before it or from the one with that number. */
-    struct Filter { double ohms, henries, farads; int from = -1; };
+    /** What leads to a filter capacitor, from the one before it or from the one with that number. share: of its volts, where
+        several capacitors stand on top of each other and this is a tap between them. */
+    struct Filter { double ohms, henries, farads; int from = -1; double share = 1.0; };
 
     using Volts = std::array<Pair, stages>;
 
@@ -494,11 +503,11 @@ public:
     {
         amps = draws;
         for (size_t i = stages; i-- > 1;)
-            amps[before (i)] = amps[before (i)] + amps[i];
+            amps[before (i)] = amps[before (i)] + amps[i] * Pair (filters[i].share);
 
         volts[0] = rectifier != nullptr ? rectifier->volts (amps[0]) : Pair (idle);
         for (size_t i = 1; i < stages; ++i)
-            volts[i] = volts[before (i)] - amps[i] * Pair (filters[i].ohms);
+            volts[i] = volts[before (i)] * Pair (filters[i].share) - amps[i] * Pair (filters[i].ohms);
 
         source = volts[0] + amps[0] * Pair (filters[0].ohms);
         restingVolts = volts;
@@ -513,7 +522,7 @@ public:
         for (size_t i = 0; i < stages; ++i)
         {
             const auto& f = filters[i];
-            const auto across = (i == 0 ? source : volts[before (i)]) - volts[i];
+            const auto across = (i == 0 ? source : volts[before (i)] * Pair (f.share)) - volts[i];
             amps[i] = f.henries > 0.0 ? amps[i] + (across - amps[i] * Pair (f.ohms)) * Pair (seconds / f.henries) : across * Pair (1.0 / f.ohms);
         }
 
@@ -521,7 +530,7 @@ public:
 
         auto left = draws;
         for (size_t i = stages; i-- > 1;)
-            left[before (i)] = left[before (i)] + amps[i];
+            left[before (i)] = left[before (i)] + amps[i] * Pair (filters[i].share);
 
         for (size_t i = 0; i < stages; ++i)
             volts[i] = volts[i] + (amps[i] - left[i]) * Pair (seconds / filters[i].farads);

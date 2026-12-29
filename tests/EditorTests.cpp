@@ -1630,6 +1630,12 @@ void ampFronts()
                 check (titles.contains (p->getName (64)) || chosen.contains (p->getName (64) + " ") || isInMenu (plugin, id), "there is a control for " + id);
 
         const auto isAt = [] (juce::Component* c, juce::Point<int> at) { return c->getBounds().contains (at) && c->hitTest (at.x - c->getX(), at.y - c->getY()); };
+        // Two knobs on the same axis: the upper one leaves a ring of the lower one free, wide enough for the mouse.
+        const auto onOneAxis = [] (juce::Component* lower, juce::Component* upper)
+        {
+            return dynamic_cast<barulheira::Knob*> (lower) != nullptr && dynamic_cast<barulheira::Knob*> (upper) != nullptr
+                && lower->getBounds().getCentre().getDistanceFrom (upper->getBounds().getCentre()) <= 1 && lower->getWidth() >= upper->getWidth() + 16;
+        };
         std::map<juce::Component*, juce::Rectangle<int>> reach;
         juce::StringArray shared;
 
@@ -1646,7 +1652,7 @@ void ampFronts()
 
                     reach[c] = reach[c].isEmpty() ? juce::Rectangle<int> (x, y, 2, 2) : reach[c].getUnion ({ x, y, 2, 2 });
 
-                    if (first != nullptr)
+                    if (first != nullptr && ! onOneAxis (first, c))
                         shared.addIfNotAlreadyThere (first->getTitle() + " and " + c->getTitle());
 
                     first = c;

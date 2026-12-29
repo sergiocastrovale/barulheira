@@ -11,6 +11,13 @@
 #include "amps/banco_quadruplo/BancoQuadruploCircuit.h"
 #include "amps/banco_estrelado/BancoEstreladoCircuit.h"
 #include "amps/bom_silva/BomSilvaCircuit.h"
+#include "amps/carvao_legado/CarvaoLegadoCircuit.h"
+#include "amps/prateado_1484/Prateado1484Circuit.h"
+#include "amps/supremo_6424/Supremo6424Circuit.h"
+#include "amps/galego_800/Galego800Circuit.h"
+#include "amps/politom_mini/PolitomMiniCircuit.h"
+#include "amps/rendeiro_100/Rendeiro100Circuit.h"
+#include "amps/sol_200s/Sol200SCircuit.h"
 #include "amps/ervilha_5150/Ervilha5150Circuit.h"
 #include "amps/feiticeiro_002/Feiticeiro002Circuit.h"
 #include "amps/fenda_baixista/FendaBaixistaCircuit.h"
@@ -92,12 +99,16 @@ void tubes (double)
     triode ("6SL7GT", TriodeType::tube6SL7(), -2.0, 250.0, 2.3, 1.6, 70.0, 0.12);          // its curves say 78 for less than 1 mA, where amps use it
     triode ("half of a 12AU7", TriodeType::tube12AU7(), -8.5, 250.0, 10.5, 2.2, 17.0);
     triode ("half of a 12BH7", TriodeType::tube12BH7(), -10.5, 250.0, 11.5, 3.1, 16.5);
+    triode ("half of a 6CG7", TriodeType::tube6CG7(), -8.0, 250.0, 9.0, 2.6, 20.0);
+    triode ("the triode in a 6AN8", TriodeType::tube6AN8(), -3.0, 150.0, 15.0, 4.5, 21.0);
     pentode ("EL34",   PentodeType::el34(),      { -13.5, 265.0, 250.0 }, { 100.0, 12.0, 14.9, 5.0, 11.0, 2.0 });
     pentode ("6L6GC",  PentodeType::tube6L6GC(), { -14.0, 250.0, 250.0 }, { 72.0, 8.0, 5.0, 2.0, 6.0, 0.8 });
     pentode ("5881",   PentodeType::tube5881(),  { -14.0, 250.0, 250.0 }, { 75.0, 5.0, 4.3, 1.5, 6.1, 0.6 });
     pentode ("6550",   PentodeType::tube6550(),  { -14.0, 250.0, 250.0 }, { 140.0, 8.0, 12.0, 5.0, 11.0, 1.0 });
     pentode ("6V6GT",  PentodeType::tube6V6GT(), { -12.5, 250.0, 250.0 }, { 45.0, 6.0, 4.5, 2.0, 4.1, 0.7 });
     pentode ("EL84",   PentodeType::el84(),      { -7.3, 250.0, 250.0 },  { 48.0, 6.0, 5.5, 2.0, 11.3, 2.0 });
+    pentode ("6973",   PentodeType::tube6973(),  { -15.0, 250.0, 250.0 }, { 46.0, 3.5, 3.5, 1.5, 4.8, 0.8 });
+    pentode ("the pentode in a 6AN8", PentodeType::tube6AN8(), { -3.0, 125.0, 125.0 }, { 1.4, 0.8, 0.4, 0.2, 2.7, 0.7 });
     pentode ("EF86",   PentodeType::ef86(),      { -2.0, 140.0, 250.0 },  { 3.0, 0.6, 0.6, 0.2, 2.0, 0.4 });
 }
 
@@ -786,6 +797,179 @@ void fendaBaixista100Circuit (double)
                                                    { none, { 1.0, 0.0, 0.0, 1.0 }, false, true, 1.0, C::bass1, nullptr } });
 }
 
+void prateado1484Circuit (double)
+{
+    using C = Prateado1484Circuit;
+    static constexpr C::Channel half { 0.5, 0.5, 0.5 }, idle { 0.0, 0.5, 0.5 }, all { 1.0, 1.0, 1.0 }, none { 0.0, 0.0, 0.0 };
+    C amp;
+    amp.prepare (C::wantedRate, { half, half, 0.0, 0.5, 0.0, true, nullptr });
+    restsAt ("Prateado1484", amp.getRest(), { 480.0, 339.9, 231.6, 159.4 }, 30.7);                 // the drawing has 480 and 340 V
+    power<C> ("Prateado1484", [] (Load r) { return C::Controls { half, idle, 0.0, 0.5, 0.0, false, r }; }, 40.0, { 28.0, 45.0 }, 65.0);
+    circuitAgainstSpice<C> ("prateado_1484", { { "one",    { { 0.4, 0.5, 0.5 }, idle, 0.0, 0.5, 0.0, false, nullptr }, -39.0 },
+                                 { "two",    { idle, { 0.5, 0.4, 0.7 }, 0.0, 0.5, 0.0, true, nullptr }, -50.0 },
+                                 { "crunch", { { 0.8, 0.3, 0.8 }, idle, 0.0, 0.5, 0.0, false, nullptr }, -45.5 },
+                                 { "full",   { half, all, 0.0, 0.5, 0.0, true, nullptr }, -44.5 } }, 1);
+    calmWithEveryCabinet<C> ("Prateado1484", { { half, half, 0.0, 0.5, 0.0, true, nullptr }, { all, all, 1.0, 1.0, 0.0, true, nullptr }, { all, all, 0.0, 0.5, 0.0, false, nullptr },
+                                               { none, none, 0.0, 0.0, 0.0, false, nullptr }, { idle, { 1.0, 0.0, 1.0 }, 1.0, 0.5, 0.0, true, nullptr } });
+
+    const auto cell = [&amp] (double strength)
+    {
+        amp.prepare (C::wantedRate, { idle, half, 0.0, 0.5, strength, true, nullptr });
+        double lowest = 1.0e12, highest = 0.0;
+        for (int i = 0; i < 2 * int (C::wantedRate); ++i)
+        {
+            amp.process (circuit::Pair (0.0));
+            if (i > int (C::wantedRate))
+                lowest = std::min (lowest, amp.getCellOhms()), highest = std::max (highest, amp.getCellOhms());
+        }
+        return std::pair (lowest, highest);
+    };
+    const auto [low, high] = cell (1.0);
+    const auto [still, stillToo] = cell (0.0);
+    check (high > 8.0 * low, "Prateado1484: the cell moves: " + juce::String (low / 1000.0, 0) + " to " + juce::String (high / 1000.0, 0) + "k");
+    check (stillToo < 1.02 * still, "Prateado1484: the cell stands still without Strength: " + juce::String (still / 1000.0, 0) + " to " + juce::String (stillToo / 1000.0, 0) + "k");
+}
+
+void supremo6424Circuit (double)
+{
+    using C = Supremo6424Circuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, C::low2, nullptr });
+    restsAt ("Supremo6424", amp.getRest(), { 352.7, 342.7, 289.8 }, 42.2);                 // the drawing has 352, 350 and 290 V
+    checkNear (amp.getRest().cathodes, 22.7, 0.7, "Supremo6424: cathodes of the power tubes in V");         // 23 V on the drawing
+    power<C> ("Supremo6424", [] (Load r) { return C::Controls { 1.0, 0.5, 0.0, 0.5, 0.5, 0.0, C::low1, r }; }, 16.0, { 13.0, 25.0 }, 30.0);
+    circuitAgainstSpice<C> ("supremo_6424", { { "high",   { 0.6, 0.7, 0.0, 0.5, 0.5, 0.0, C::high1, nullptr }, -56.0 },
+                                 { "low",    { 0.7, 0.4, 0.0, 0.5, 0.5, 0.0, C::low1, nullptr }, -64.0 },
+                                 { "second", { 0.3, 0.5, 0.8, 0.8, 0.5, 0.0, C::low2, nullptr }, -64.0 },
+                                 { "full",   { 1.0, 1.0, 1.0, 1.0, 0.5, 0.0, C::low1, nullptr }, -56.0 } }, 1);
+    calmWithEveryCabinet<C> ("Supremo6424", { { 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, C::low1, nullptr }, { 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, C::low2, nullptr },
+                                              { 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, C::high1, nullptr }, { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, C::high2, nullptr } });
+
+    // SPICE with the parts of the drawing. The builder of one, with parts of his own, measured 2.83 to 8.53 waves per second.
+    for (const auto& [speed, wanted] : { std::pair (0.0, 3.84), std::pair (1.0, 6.98) })
+    {
+        amp.prepare (C::wantedRate, { 0.0, 0.5, 0.0, 0.5, speed, 1.0, C::low2, nullptr });
+        double lowest = 100.0, highest = 0.0, before = 0.0;
+        int crossings = 0, firstCrossing = 0, lastCrossing = 0;
+        const auto step = [&] { amp.process (circuit::Pair (0.0)); return amp.getTremoloVolts(); };
+        for (int i = 0; i < int (C::wantedRate); ++i)
+            before = step();
+        for (int i = 0; i < int (C::wantedRate); ++i)
+        {
+            const auto volts = step();
+            lowest = std::min (lowest, volts);
+            highest = std::max (highest, volts);
+        }
+        for (int i = 0; i < 2 * int (C::wantedRate); ++i)
+        {
+            const auto volts = step(), middle = 0.5 * (lowest + highest);
+            if (before < middle && volts >= middle)
+            {
+                lastCrossing = i;
+                if (crossings++ == 0)
+                    firstCrossing = i;
+            }
+            before = volts;
+        }
+        checkNear ((crossings - 1) * C::wantedRate / (lastCrossing - firstCrossing), wanted, 0.1 * wanted, "Supremo6424: waves per second of the tremolo");
+        check (highest - lowest > 0.5, "Supremo6424: the tremolo moves the cathode: " + juce::String (lowest, 2) + " to " + juce::String (highest, 2) + " V");
+    }
+}
+
+void sol200SCircuit (double)
+{
+    using C = Sol200SCircuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, false, false, nullptr });
+    restsAt ("Sol200S", amp.getRest(), { 500.4, 479.7, 407.0, 306.3 }, 68.9);              // the drawing has 500, 480, 425 and 320 V, Dynaco's 70 mA
+    const auto pentode = amp.getPentode();                                                  // the drawing has 75, 35 and 0.75 V
+    checkNear (pentode[0], 72.0, 1.0, "Sol200S: anode of the pentode in V");
+    checkNear (pentode[1], 33.8, 1.0, "Sol200S: screen of the pentode in V");
+    checkNear (pentode[2], 0.76, 0.02, "Sol200S: cathode of the pentode in V");
+    power<C> ("Sol200S", [] (Load r) { return C::Controls { 1.0, 0.5, 0.5, true, false, r }; }, 60.0, { 60.0, 80.0 }, 95.0);
+    circuitAgainstSpice<C> ("sol_200s", { { "bass",   { 0.45, 0.5, 0.5, true, false, nullptr }, -40.0 },
+                             { "bright", { 0.5, 0.3, 0.8, false, true, nullptr }, -33.5 },
+                             { "loud",   { 0.75, 0.7, 0.5, true, false, nullptr }, -34.0 },
+                             { "full",   { 1.0, 1.0, 1.0, true, true, nullptr }, -32.0 } }, 1);
+    calmWithEveryCabinet<C> ("Sol200S", { { 0.5, 0.5, 0.5, false, false, nullptr }, { 1.0, 1.0, 1.0, true, true, nullptr },
+                                          { 1.0, 0.0, 1.0, false, true, nullptr }, { 0.0, 0.0, 0.0, false, false, nullptr } });
+}
+
+void galego800Circuit (double)
+{
+    using C = Galego800Circuit;
+    C amp;
+    amp.prepare (C::wantedRate, { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, false, false, false, false, false });
+    checkNear (amp.getRest()[0], 4.03, 0.1, "Galego800: volts across the field effect transistor");         // 6 V to ground on the drawing, 6.3 in SPICE
+    checkNear (amp.getRest()[1], 82.7, 0.5, "Galego800: supply of the 300 W amplifier in V");
+    checkNear (amp.getRest()[2], 59.6, 0.5, "Galego800: supply of the 100 W amplifier in V");
+
+    // It is measured into 4 ohms, and power() counts as if it were 16.
+    power<C> ("Galego800", [] (Load) { return C::Controls { 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, 1.0, false, false, false, false, false }; }, 75.0, { 65.0, 95.0 }, 180.0);
+    circuitAgainstSpice<C> ("galego_800", { { "clean",   { 0.4, 0.6, 0.5, 0.5, 0.6, 0.3, 0.5, 0.0, 0.5, false, false, false, false, false }, -45.5 },
+                                            { "contour", { 0.5, 0.5, 0.7, 0.3, 0.7, 0.4, 0.5, 0.0, 0.5, false, true, true, true, false }, -46.0 },
+                                            { "biamp",   { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.6, 0.5, false, false, false, false, true }, -36.0 },
+                                            { "growl",   { 0.9, 0.5, 0.6, 0.6, 0.6, 1.0, 0.5, 0.0, 0.3, false, false, false, false, false }, -34.5 },
+                                            { "full",    { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.0, 1.0, true, false, false, false, false }, -20.0 } });
+}
+
+void rendeiro100Circuit (double)
+{
+    using C = Rendeiro100Circuit;
+    constexpr auto half = 0.5, all = 1.0;
+    C amp;
+    amp.prepare (C::wantedRate, { half, half, half, half, half, half, half, half, 0.0, C::red, false, nullptr });
+    checkNear (amp.getRest()[0], 12.76, 0.1, "Rendeiro100: volts across the first field effect transistor");    // 14 V on the drawing
+    checkNear (amp.getRest()[1], 12.0, 0.1, "Rendeiro100: gate behind the tone controls in V");               // 14 V on the drawing, whose resistors give 12
+    checkNear (amp.getRest()[2], 41.8, 0.1, "Rendeiro100: supply of the power amplifier in V");               // 40 V on the drawing
+
+    // It is measured into 8 ohms, and power() counts as if it were 16.
+    power<C> ("Rendeiro100", [] (Load r) { return C::Controls { 0.4, half, half, half, half, half, half, half, 0.0, C::green, false, r }; }, 40.0, { 40.0, 52.0 }, 72.0);
+    circuitAgainstSpice<C> ("rendeiro_100", { { "green", { 0.6, 0.5, 0.5, 0.5, 0.6, 0.5, 0.5, 0.5, 0.0, C::green, false, nullptr }, -25.0 },
+                                              { "red",   { 0.5, 0.5, 0.6, 0.2, 0.6, 0.4, 0.6, 0.6, 0.0, C::red, false, nullptr }, -25.5 },
+                                              { "boost", { 0.5, 0.5, 0.8, 0.3, 0.6, 0.3, 0.6, 0.8, 0.0, C::red, true, nullptr }, -21.0 },
+                                              { "full",  { 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, C::both, false, nullptr }, -24.0 } });
+    calmWithEveryCabinet<C> ("Rendeiro100", { { half, half, half, half, half, half, half, half, 0.0, C::red, false, nullptr }, { all, all, all, all, all, all, all, all, 0.0, C::both, false, nullptr },
+                                              { all, all, all, all, 0.0, 0.0, 0.0, 0.0, 0.0, C::red, true, nullptr } });
+}
+
+void politomMiniCircuit (double)
+{
+    using C = PolitomMiniCircuit;
+    constexpr auto half = 0.5, all = 1.0;
+    C amp;
+    amp.prepare (C::wantedRate, { half, half, half, half, half, half, 0.0, C::normal, false, true, nullptr });
+    checkNear (amp.getSupply(), 33.97, 0.1, "PolitomMini: supply of the power amplifier in V");               // 33.5 V measured on a real one
+
+    // It is measured into 8 ohms, and power() counts as if it were 16.
+    power<C> ("PolitomMini", [] (Load r) { return C::Controls { half, half, half, half, half, half, 0.0, C::normal, false, true, r }; }, 30.0, { 30.0, 42.0 }, 56.0);
+    circuitAgainstSpice<C> ("politom_mini", { { "clean", { 0.45, 0.6, 0.5, 0.4, 0.5, 0.5, 0.0, C::normal, false, true, nullptr }, -46.0 },
+                                              { "brite", { 0.4, 0.4, 0.7, 0.7, 0.5, 0.5, 0.0, C::brite, false, true, nullptr }, -46.0 },
+                                              { "dirty", { 0.5, 0.5, 0.6, 0.5, 0.6, 0.4, 0.0, C::normal, true, true, nullptr }, -42.0 },
+                                              { "full",  { 1.0, 1.0, 1.0, 1.0, 0.5, 0.5, 0.0, C::dark, false, true, nullptr }, -29.0 } });
+    calmWithEveryCabinet<C> ("PolitomMini", { { half, half, half, half, half, half, 0.0, C::normal, false, true, nullptr }, { all, all, all, all, all, all, 0.0, C::brite, false, true, nullptr },
+                                              { all, all, all, all, all, all, 0.0, C::brite, true, true, nullptr } });
+}
+
+void carvaoLegadoCircuit (double)
+{
+    using C = CarvaoLegadoCircuit;
+    const auto lead = [] (double drive, double volume, double bass, double middle, double treble, double presence, double reverb = 0.0) { return C::Controls { drive, volume, bass, middle, treble, presence, 0.5, 0.5, 0.5, 0.5, false, reverb, true, nullptr }; };
+    const auto clean = [] (double volume, double bass, double middle, double treble, bool presence, double reverb = 0.0) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, volume, bass, middle, treble, presence, reverb, false, nullptr }; };
+
+    C amp;
+    amp.prepare (C::wantedRate, lead (0.5, 0.5, 0.5, 0.5, 0.5, 0.5));
+    restsAt ("CarvaoLegado", amp.getRest(), { 455.0, 447.1, 419.0, 386.8 }, 19.4);                 // the drawing has 455, 445, 415 and 385 V
+    power<C> ("CarvaoLegado", [] (Load r) { return C::Controls { 0.5, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5, false, 0.0, false, r }; }, 100.0, { 105.0, 140.0 }, 190.0);
+    circuitAgainstSpice<C> ("carvao_legado", { { "clean",  clean (0.3, 0.5, 0.5, 0.5, false), -38.0 },
+                                 { "loud",   clean (0.9, 0.3, 0.8, 0.6, true), -36.5 },
+                                 { "crunch", lead (0.35, 0.1, 0.4, 0.6, 0.6, 0.5), -38.5 },
+                                 { "lead",   lead (0.7, 0.3, 0.5, 0.5, 0.5, 0.8), -28.0 },
+                                 { "full",   lead (1.0, 1.0, 1.0, 1.0, 1.0, 1.0), -27.0 } }, 1);
+    calmWithEveryCabinet<C> ("CarvaoLegado", { lead (0.5, 0.5, 0.5, 0.5, 0.5, 0.5), lead (1.0, 1.0, 1.0, 1.0, 1.0, 1.0), clean (1.0, 1.0, 1.0, 1.0, true),
+                                               lead (0.0, 0.0, 0.0, 0.0, 0.0, 0.0), lead (1.0, 0.3, 0.0, 0.0, 1.0, 1.0), clean (1.0, 1.0, 0.0, 1.0, true) });
+}
+
 void bancoDuploCircuit (double)
 {
     using C = BancoDuploCircuit;
@@ -1291,6 +1475,34 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_fenda_baixista100", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "bright", 1.0f }, { "master", 100.0f } },
             { { 440.0, -115.0 }, { 1318.5, -83.0 }, { 2637.0, -53.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 90.0f }, { "bass_volume", 90.0f }, { "master", 100.0f } }, { { "bright", 1.0f }, { "input", 0.0f }, { "input", 1.0f }, { "input", 3.0f }, { "deep", 1.0f, { { "input", 0.0f } } } } },
+        { "Prateado1484", prateado1484Circuit,
+          { "amp1_prateado_1484", {}, { { "volume2", 100.0f }, { "bass2", 100.0f }, { "treble2", 100.0f } },
+            { { 440.0, -81.0 }, { 1318.5, -60.0 }, { 2637.0, -50.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume1", 70.0f }, { "volume2", 70.0f }, { "reverb", 0.0f } }, { { "input", 0.0f } } },
+        { "Supremo6424", supremo6424Circuit,
+          { "amp1_supremo_6424", {}, { { "volume2", 100.0f }, { "tone2", 100.0f } },
+            { { 440.0, -90.0 }, { 1318.5, -70.0 }, { 2637.0, -50.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume1", 70.0f }, { "volume2", 70.0f } }, { { "input", 0.0f }, { "input", 1.0f }, { "input", 2.0f } } },
+        { "Sol200S", sol200SCircuit,
+          { "amp1_sol_200s", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "high_boost", 1.0f } },
+            { { 440.0, -70.0 }, { 1318.5, -46.0 }, { 2637.0, -32.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume", 80.0f } }, { { "low_boost", 0.0f }, { "high_boost", 1.0f } } },
+        { "Galego800", galego800Circuit,
+          { "amp1_galego_800", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "high_mid", 100.0f }, { "low_mid", 100.0f }, { "bass", 100.0f }, { "boost", 100.0f }, { "high_master", 100.0f }, { "low_master", 100.0f } },
+            { { 440.0, -46.0 }, { 1318.5, -29.0 }, { 2637.0, -27.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume", 80.0f }, { "boost", 80.0f } }, { { "pad", 1.0f }, { "low_cut", 1.0f }, { "contour", 1.0f }, { "high_boost", 1.0f }, { "biamp", 1.0f } } },
+        { "Rendeiro100", rendeiro100Circuit,
+          { "amp1_rendeiro_100", {}, { { "channel", 2.0f }, { "gain1", 100.0f }, { "master1", 100.0f }, { "gain2", 100.0f }, { "master2", 100.0f }, { "treble", 100.0f }, { "middle", 100.0f }, { "bass", 100.0f }, { "presence", 100.0f }, { "reverb", 0.0f } },
+            { { 440.0, -46.0 }, { 1318.5, -35.0 }, { 2637.0, -27.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "gain2", 90.0f }, { "gain1", 90.0f }, { "reverb", 0.0f } }, { { "channel", 0.0f }, { "channel", 2.0f }, { "boost", 1.0f } } },
+        { "PolitomMini", politomMiniCircuit,
+          { "amp1_politom_mini", {}, { { "volume", 100.0f }, { "distortion", 100.0f }, { "drive", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "treble", 100.0f }, { "voice", 2.0f }, { "reverb", 0.0f } },
+            { { 440.0, -46.0 }, { 1318.5, -35.0 }, { 2637.0, -27.0 } }, 25.0, 1, -60.0, 5.0 },
+          { { "volume", 80.0f }, { "drive", 80.0f }, { "reverb", 0.0f } }, { { "distortion", 50.0f }, { "voice", 0.0f }, { "voice", 2.0f }, { "input", 1.0f } } },
+        { "CarvaoLegado", carvaoLegadoCircuit,
+          { "amp1_carvao_legado", {}, { { "drive", 90.0f }, { "volume", 60.0f }, { "presence", 100.0f }, { "reverb", 0.0f } },
+            { { 440.0, -46.0 }, { 1318.5, -35.0 }, { 2637.0, -26.0 } }, 25.0, 1, -60.0, 8.0 },
+          { { "drive", 90.0f }, { "clean_volume", 80.0f }, { "reverb", 0.0f } }, { { "lead", 0.0f }, { "clean_presence", 1.0f, { { "lead", 0.0f } } } } },
         { "BancoDuplo", bancoDuploCircuit,
           { "amp1_banco_duplo", {}, { { "orange_gain", 100.0f }, { "orange_treble", 100.0f }, { "orange_mid", 100.0f }, { "orange_bass", 100.0f }, { "orange_presence", 100.0f }, { "orange_master", 100.0f },
                                       { "red_gain", 100.0f }, { "red_treble", 100.0f }, { "red_mid", 100.0f }, { "red_bass", 100.0f }, { "red_presence", 100.0f }, { "red_master", 100.0f } },
@@ -1348,6 +1560,18 @@ void directions (const AmpTest& t)
                         { "more bass", "normal_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "normal_treble", 3000, 300, { { "input", 0.0f } } } } },
         { "FendaBaixista100", { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more", "master", 300, 0 },
                         { "more", "bass_volume", 300, 0, { { "input", 0.0f } } }, { "more bass", "bass_bass", 100, 700, { { "input", 0.0f } } }, { "more treble", "bass_treble", 3000, 300, { { "input", 0.0f } } } } },
+        { "Prateado1484", { { "more", "volume2", 300, 0 }, { "more bass", "bass2", 100, 700 }, { "more treble", "treble2", 3000, 300 }, { "more", "volume1", 300, 0, { { "input", 0.0f } } },
+                        { "more bass", "bass1", 100, 700, { { "input", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "input", 0.0f } } } } },
+        { "Supremo6424", { { "more", "volume2", 300, 0 }, { "more treble", "tone2", 3000, 300 }, { "more", "volume1", 300, 0, { { "input", 1.0f } } }, { "more treble", "tone1", 3000, 300, { { "input", 1.0f } } } } },
+        { "Sol200S", { { "more", "volume", 300, 0 }, { "more treble", "treble", 3000, 300 }, { "more bass", "bass", 80, 800 } } },
+        { "Galego800", { { "more", "volume", 300, 0 }, { "more bass", "bass", 60, 800 }, { "more low mids", "low_mid", 250, 3000 }, { "more high mids", "high_mid", 1000, 60 }, { "more treble", "treble", 5000, 300 }, { "more", "boost", 300, 0 },
+                        { "more", "low_master", 300, 0 }, { "more treble", "high_master", 3000, 100, { { "biamp", 1.0f } } }, { "more middle", "frequency", 700, 100, { { "biamp", 1.0f } } } } },
+        { "Rendeiro100", { { "more", "gain2", 300, 0 }, { "more", "master2", 300, 0 }, { "more bass", "bass", 60, 700 }, { "more middle", "middle", 600, 60 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 8000, 300 },
+                         { "more", "gain1", 300, 0, { { "channel", 0.0f } } }, { "more", "master1", 300, 0, { { "channel", 0.0f } } } } },
+        { "PolitomMini", { { "more", "volume", 300, 0 }, { "more bass", "bass", 60, 1500 }, { "more middle", "middle", 800, 60 }, { "more treble", "treble", 4000, 200 },
+                          { "more", "distortion", 300, 0 }, { "more", "drive", 300, 0, { { "distortion", 40.0f } } } } },
+        { "CarvaoLegado", { { "more", "drive", 300, 0 }, { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 },
+                        { "more", "clean_volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "clean_bass", 100, 700, { { "lead", 0.0f } } }, { "more middle", "clean_middle", 700, 100, { { "lead", 0.0f } } }, { "more treble", "clean_treble", 3000, 300, { { "lead", 0.0f } } } } },
         { "FendaPrincipe",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
         { "SemIgual30",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },

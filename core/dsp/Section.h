@@ -136,12 +136,14 @@ struct OutputLimit
     static constexpr size_t ports = 1;
 
     /** The supply voltages, and how close to them the output can get before it bends. */
-    OutputLimit (double negative, double positive, double room) : centre ((negative + positive) / 2.0), knee ((positive - negative) / 2.0 - room) {}
+    OutputLimit (double negative, double positive, double room) : OutputLimit (Pair (negative), Pair (positive), room) {}
+    /** The same for a supply that moves with the signal, and so may differ between the two channels. */
+    OutputLimit (Pair negative, Pair positive, double room) : centre ((negative + positive) * Pair (0.5)), knee ((positive - negative) * Pair (0.5) - Pair (room)) {}
 
     void evaluate (const Pair* v, Slopes<1>& s) const
     {
         s.current[0] = s.slope[0][0] = Pair (0.0);
-        const auto x = v[0] - Pair (centre), beyond = max (abs (x) - Pair (knee), Pair (0.0)) * Pair (1.0 / thermalVoltage);
+        const auto x = v[0] - centre, beyond = max (abs (x) - knee, Pair (0.0)) * Pair (1.0 / thermalVoltage);
 
         if (beyond.largest() <= 0.0)
             return;
@@ -155,26 +157,31 @@ struct OutputLimit
         s.slope[0][0] = Pair (1.0) / (beyond + Pair (1.0)) - Pair (1.0);
     }
 
-    /** Beyond the knee the line is almost flat, so a step back may overshoot to the other side. It stops at the knee first. */
+    /** Beyond the knee the line is almost flat, so a step back may overshoot to the other side. It stops at the knee first,
+        and on its way across at the other one, or it would never look at what lies between them. */
     void limit (Pair* next, const Pair* last) const
     {
-        if ((abs (last[0] - Pair (centre)) - Pair (knee)).largest() <= 0.0)
+        if ((abs (last[0] - centre) - knee).largest() < 0.0)
             return;
 
-        std::array<double, Pair::size> n, l;
+        std::array<double, Pair::size> n, l, low, high;
         next[0].store (n.data());
         last[0].store (l.data());
+        (centre - knee).store (low.data());
+        (centre + knee).store (high.data());
 
         for (size_t i = 0; i < Pair::size; ++i)
         {
-            if (l[i] > centre + knee)       n[i] = std::max (n[i], centre + knee);
-            else if (l[i] < centre - knee)  n[i] = std::min (n[i], centre - knee);
+            if (l[i] > high[i])         n[i] = std::max (n[i], high[i]);
+            else if (l[i] < low[i])     n[i] = std::min (n[i], low[i]);
+            else if (l[i] >= high[i])   n[i] = std::max (n[i], low[i]);
+            else if (l[i] <= low[i])    n[i] = std::min (n[i], high[i]);
         }
 
         next[0] = Pair::load (n.data());
     }
 
-    double centre, knee;
+    Pair centre, knee;
 };
 
 /** The input stage of an op amp that is too slow for the music. The port sees the voltage between the inputs, and

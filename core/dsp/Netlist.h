@@ -73,11 +73,11 @@ public:
     /** A node that always has the voltage of another one, times a factor. Takes no current from it. */
     int copy (int source, double factor)                        { const auto n = node(); copies.push_back ({ n, source, factor }); return n; }
 
-    /** An amplifier with one dominant pole and 100 ohms at its output. Takes the next port, for the limits of its output. */
-    void opAmp (int plus, int minus, int result, double bandwidth)
+    /** An amplifier with one dominant pole and a few ohms at its output. Takes the next port, for the limits of its output. */
+    void opAmp (int plus, int minus, int result, double bandwidth, double ohms = 100.0)
     {
         const auto inside = node();
-        resistor (inside, result, 100.0);
+        resistor (inside, result, ohms);
         amplifiers.push_back ({ plus, minus, inside, (int) ports.size(), bandwidth });
         ports.push_back ({ inside, ground, ground, ground });
     }

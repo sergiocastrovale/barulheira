@@ -16,6 +16,24 @@ struct TremoloOscillator
     static double speedOhms (double knob)       { return 100.0e3 + 3.0e6 * circuit::audioTaper (1.0 - knob); }
 };
 
+/** Lights up at a certain voltage, and then keeps it. */
+struct NeonLamp
+{
+    static constexpr size_t ports = 1;
+    static constexpr double ohms = 2.0e3;
+    double volts = 65.0;
+
+    void evaluate (const circuit::Pair* v, circuit::Slopes<1>& s) const
+    {
+        using circuit::Pair;
+        const auto beyond = max (v[0] - Pair (volts), Pair (0.0));
+        s.current[0] = beyond * Pair (1.0 / ohms) + v[0] * Pair (1.0e-9);
+        s.slope[0][0] = max (withSign (Pair (1.0 / ohms), v[0] - Pair (volts)), Pair (0.0)) + Pair (1.0e-9);
+    }
+
+    void limit (circuit::Pair*, const circuit::Pair*) const {}
+};
+
 /** The tremolo of the larger Fender amps from 1963 on. The oscillator lets a second tube light a neon lamp, and a light
     dependent resistor next to it takes away some of the signal. Neither lamp nor resistor have a data sheet, so their
     values are estimates. */
@@ -42,25 +60,9 @@ public:
 private:
     using Pair = circuit::Pair;
 
-    /** Lights up at 65 volts. */
-    struct Lamp
-    {
-        static constexpr size_t ports = 1;
-        static constexpr double volts = 65.0, ohms = 2.0e3;
-
-        void evaluate (const Pair* v, circuit::Slopes<1>& s) const
-        {
-            const auto beyond = max (v[0] - Pair (volts), Pair (0.0));
-            s.current[0] = beyond * Pair (1.0 / ohms) + v[0] * Pair (1.0e-9);
-            s.slope[0][0] = max (withSign (Pair (1.0 / ohms), v[0] - Pair (volts)), Pair (0.0)) + Pair (1.0e-9);
-        }
-
-        void limit (Pair*, const Pair*) const {}
-    };
-
     static constexpr int lampInterval = 8, slowdown = 64;
 
-    circuit::MultiSection<5, 2, 1, circuit::Triode, circuit::Triode, Lamp> section;
+    circuit::MultiSection<5, 2, 1, circuit::Triode, circuit::Triode, NeonLamp> section;
     int speedResistor = 0, untilStep = 0, steps = 0;
     double siemens = 0.0, target = 0.0, rising = 0.0, falling = 0.0;
     Pair amperes { 0.0 };

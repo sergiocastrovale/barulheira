@@ -598,8 +598,9 @@ def make_skirted_knob(m, x, y, r, color, font, turn=0.5, first=1):
     return root
 
 
-def make_rocker(m, x, y, on, lamp, width=1.15, height=1.62):
-    """A switch that tips over. The upper half is 0, the lower half 1. lamp: red, and lit when it is on."""
+def make_rocker(m, x, y, on, lamp, width=1.15, height=1.62, window=False):
+    """A switch that tips over. The upper half is 0, the lower half 1. lamp: red, and lit when it is on. window: only a small red one in its
+    lower half."""
     root = scene.empty("Rocker", (x, y, TOP))
     loft("Bezel", m["black"], edge(around(0, 0, width, height), [0.07] * 4, 0, 0.13, 0.05) + [
         (ring(around(0, 0, width - 0.24, height - 0.30), [0.04] * 4), 0.13), (ring(around(0, 0, width - 0.24, height - 0.30), [0.04] * 4), -0.02)], parent=root)
@@ -623,6 +624,10 @@ def make_rocker(m, x, y, on, lamp, width=1.15, height=1.62):
     paddle = scene.add_object("Paddle", mesh, m["rocker lit" if on else "rocker"] if lamp else m["paddle"], root)
     rounding = paddle.modifiers.new("Bevel", "BEVEL")
     rounding.width, rounding.segments = 0.03, 3
+    if window:
+        glass = block("Window", m["red lit" if on else "red"], around(0, 0, 0.30, 0.34), 0.0, 0.03, 0.02, 0.008, root)
+        glass.location = (0, -0.22, (0.16 if on else 0.245))
+        glass.rotation_euler.x = math.atan2(mid - (low if on else high), h)
     return root
 
 
@@ -699,12 +704,18 @@ def make_light(m, x, y, r, on):
     return root
 
 
-def make_slide_switch(m, x, y, on):
+def make_slide_switch(m, x, y, on, button=None, size=1.0, frame="white"):
+    """on: also 0.5, for one that stops in the middle. button: the color of a plain one in an opening without a frame."""
     root = scene.empty("Slide", (x, y, TOP))
-    loft("Edge", m["white"], [(ring(around(0, 0, 0.50, 0.96), [0.02] * 4), 0.0), (ring(around(0, 0, 0.50, 0.96), [0.02] * 4), 0.03),
+    root.scale = (size,) * 3
+    if button:
+        block("Well", m["hole"], around(0, 0, 0.42, 0.88), 0.0, 0.006, 0.02, 0.002, root)
+        block("Slider", material("Button", Base_Color=rgba(button), Roughness=0.35, Specular_IOR_Level=0.45)[0], around(0, 0.17 if on else -0.17, 0.38, 0.50), 0.0, 0.24, 0.03, 0.03, root)
+        return root
+    loft("Edge", m[frame], [(ring(around(0, 0, 0.50, 0.96), [0.02] * 4), 0.0), (ring(around(0, 0, 0.50, 0.96), [0.02] * 4), 0.03),
                               (ring(around(0, 0, 0.42, 0.88), [0.02] * 4), 0.03), (ring(around(0, 0, 0.42, 0.88), [0.02] * 4), 0.004)], parent=root)
     block("Well", m["hole"], around(0, 0, 0.42, 0.88), 0.0, 0.006, 0.02, 0.002, root)
-    at = 0.19 if on else -0.19
+    at = 0.38 * on - 0.19
     block("Slider", m["dull"], around(0, at, 0.38, 0.44), 0.0, 0.20, 0.03, 0.03, root)
     for i in range(4):
         block("Rib", m["skirt"], around(0, at - 0.135 + 0.09 * i, 0.34, 0.035), 0.19, 0.235, 0.01, 0.012, root)

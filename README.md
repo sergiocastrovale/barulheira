@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [39 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [46 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[332 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -148,11 +148,16 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Fenda Príncipe](docs/amps/fenda_principe.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
 | **[Voz 30](docs/amps/voz_30.md)** | Vox AC30/6 with Top Boost (1964) | Chime and bright crunch, two channels |
 | **[Sem Igual 30](docs/amps/sem_igual_30.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
+| **[Supremo 6424](docs/amps/supremo_6424.md)** | Supro S6424 "Dual-Tone" (1960s) | Small combo that is meant to be turned up: it roars and compresses, with tremolo |
+| **[Prateado 1484](docs/amps/prateado_1484.md)** | Silvertone 1484 "Twin Twelve" (1960s) | Department store head that gets rough and woolly early, with a dark spring reverb and tremolo |
 | **[Altivo 103](docs/amps/altivo_103.md)** | Hiwatt Custom 100 DR103 | Loud, firm and clean: British rock with punch, and the base for fuzz, phaser and echo |
 | **[Laranja 120](docs/amps/laranja_120.md)** | Orange OR120 Graphic Mk II | Thick, woolly crunch with a sharp edge: 1970s rock, and stoner or doom with a fuzz in front |
 | **[Amparo B-15](docs/amps/amparo_b15.md)** | Ampeg B-15NC Portaflex | Round, warm bass that growls when pushed: Motown, Stax and most soul records with a miked bass amp |
 | **[Amparo SVT](docs/amps/amparo_svt.md)** | Ampeg SVT | Huge, clean bass that stays firm at any level, and bites when pushed: rock on big stages since 1969 |
+| **[Sol 200S](docs/amps/sol_200s.md)** | Sunn 200S (1967) | Tube preamp in front of a hifi power amp, for bass and guitar: clean, tight and loud, and a famous base for fuzz |
+| **[Galego 800](docs/amps/galego_800.md)** | Gallien-Krueger 800RB (1991) | Transistor bass head: fast, clear and punchy, with a growl from Boost, fixed filters and bi-amp |
 | **[Solnado 100](docs/amps/solnado_100.md)** | Soldano SLO-100 (1996) | Thick, singing high gain, and a channel for crunch and clean |
+| **[Carvão Legado](docs/amps/carvao_legado.md)** | Carvin Legacy VL100 (1999) | Round, singing lead sound with a lot of sustain, and a loud clean channel with spring reverb |
 | **[Ervilha 5150](docs/amps/ervilha_5150.md)** | Peavey 5150, the first one (1992) | Dense, percussive metal rhythm |
 | **[Helena 5150-3](docs/amps/helena_5150_3.md)** | EVH 5150 III, 100 watts (2007) | Three complete channels, from clean to very high gain |
 | **[Gasóleo VH4](docs/amps/gasoleo_vh4.md)** | Diezel VH4, 100 watts | Four complete channels. Dense, even high gain for low tunings, and a clean one |
@@ -166,6 +171,8 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Frito BE-100](docs/amps/frito_be_100.md)** | Friedman BE-100 v2 (2011) | Tight hot-rodded high gain and a clean channel |
 | **[Bom Silva](docs/amps/bom_silva.md)** | Bogner Shiva with EL34 | Warm clean and full lead, each with its own tone controls |
 | **[Orlando JC-120](docs/amps/orlando_jc_120.md)** | Roland JC-120 (1982) | Clean without tubes, with stereo chorus, vibrato and spring reverb |
+| **[Politom Mini](docs/amps/politom_mini.md)** | Polytone Mini-Brute II | Small transistor combo with the warm, round clean of jazz guitar, a fuzzy distortion and spring reverb |
+| **[Rendeiro 100](docs/amps/rendeiro_100.md)** | Randall RG100ES (1985) | Transistor head with tight, dry high gain for metal, and a hard clean |
 | **[Sol Beta](docs/amps/sol_beta.md)** | Sunn Beta Lead (about 1980) | Transistor head whose thick, soft fuzz comes from logic chips, with two equal channels and spring reverb |
 | **[Lesma 147](docs/amps/lesma_147.md)** | Leslie 147, with its horn and drum | The rotating speaker of organs, with its own tube amplifier. Two microphones hear a horn and a drum that turn, slowly or fast |
 
