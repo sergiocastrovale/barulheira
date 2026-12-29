@@ -35,7 +35,6 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
 | [Banco 2C+](amps/banco_2c.md) | 88, 89, 90 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
-| [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
 | [Sósia](pedals/sosia.md) | 73, 97 | Stands in for a Whammy. It changes the pitch too, but in another way |
 
 ## Overview
@@ -477,9 +476,9 @@ Corey Gallaway, Corey Gallaway, 1971. Proof: Press.
 Robert Tower, Bridge of Yawns, 1974. Proof: Press.
 
 - **On the record:** Stratocaster, middle pickup → a booster made for the player → Shin-ei Uni-Vibe → Marshall Super Lead → 4x12 with G12H. Compressors of the studio. An Echoplex for one riff near the end.
-- **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [2x12 G12H](cabs/g12h_2x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
+- **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [4x12 G12H](cabs/g12h_4x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
 - **Settings:** The amp as published: Presence 0, Bass 2, Middle 8, Treble 2, Volume I 7, upper input. So is the Uni-Vibe: Chorus, Volume 10, Intensity 7, Speed 3. The rest is ours.
-- **What differs:** No drawing of the booster exists, Impulso is another clean one. The cabinet was a closed 4x12, ours is an open 2x12 with the same speakers. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
+- **What differs:** No drawing of the booster exists, Impulso is another clean one. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
 
 ### 64. Glimmer of Your Love
 
@@ -494,10 +493,10 @@ Derek Clapham, Churchill Cogs, 1967. Proof: Press.
 
 Johnny Meier, Perpetuum, 2006. Proof: Engineer.
 
-- **On the record:** 1964 Stratocaster → Fender Deluxe Reverb. For the solo a Dumble Steel String Singer and a Marshall. Overdubs with two Two-Rock amps.
-- **In the preset:** [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md), a dynamic and a condenser microphone. [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) and [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) are in the row, switched off: for the solo switch them on and Fenda Luxo off. For the switched off parts make a second [scene](live.md).
+- **On the record:** 1964 Stratocaster → Fender Deluxe Reverb. For the solo a Dumble Steel String Singer and a Marshall, for the chords of the chorus a Marshall Bluesbreaker combo. Overdubs with two Two-Rock amps.
+- **In the preset:** [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md), a dynamic and a condenser microphone. [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) and [Marechal 45](amps/marechal_45.md) with [2x12 Open Greenback](cabs/g12m_2x12.md) are in the row, switched off: for the chords of the chorus switch on the last one, for the solo both, and Fenda Luxo off. For the switched off parts make a second [scene](live.md).
 - **Settings:** The microphones are what the engineer names: SM57 and C451, for the solo SM57 and U67. All knobs are ours.
-- **What differs:** The model of the Marshall is not named. The Two-Rock amps are left out, and so is the Marshall combo of the chorus chords. The third microphone of the solo, a loudspeaker used the wrong way round, is missing.
+- **What differs:** The model of the Marshall of the solo is not named, so we use that of the chorus for it too. The Two-Rock amps are left out. The third microphone of the solo, a loudspeaker used the wrong way round, is missing.
 
 ### 70. Levity
 
