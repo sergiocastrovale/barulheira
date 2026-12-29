@@ -134,7 +134,7 @@ void PedalView::addPainted (ParameterState& params, const PedalLayout::Painted& 
     }
 
     if (spec.kind == PedalLayout::Painted::Kind::next)
-        return addNext (params, std::make_unique<PaintedSwitch> (pictures, place, reach, spec.kind), spec.control);
+        return addNext (params, std::make_unique<PaintedSwitch> (pictures, place, reach, spec.kind), spec.control, spec.values.empty() ? Values {} : valuesOf (params, spec));
 
     if (spec.values.empty() && dynamic_cast<juce::AudioParameterChoice*> (&parameterOf (params, spec.control)) != nullptr)
         return add (params, std::make_unique<Selector> (pictures, place, spec.kind == PedalLayout::Painted::Kind::rotary), spec.control);
@@ -179,14 +179,19 @@ void PedalView::Values::set() const
 }
 
 /** A switch for one of several choices. Its title says what it sets. */
+juce::String PedalView::Values::toString() const
+{
+    juce::StringArray names;
+
+    for (const auto& item : items)
+        names.add (item.parameter->getName (64) + " " + item.parameter->getText (item.parameter->convertTo0to1 (item.value), 0));
+
+    return names.joinIntoString (", ");
+}
+
 void PedalView::addChoice (std::unique_ptr<juce::Button> button, Values values)
 {
-    juce::StringArray title;
-
-    for (const auto& item : values.items)
-        title.add (item.parameter->getName (64) + " " + item.parameter->getText (item.parameter->convertTo0to1 (item.value), 0));
-
-    button->setTitle (title.joinIntoString (", "));
+    button->setTitle (values.toString());
     if (values.items.size() == 1)
         setTarget (*button, "parameter:" + values.items.front().parameter->getParameterID());
     button->setClickingTogglesState (false);
@@ -199,22 +204,29 @@ void PedalView::addChoice (std::unique_ptr<juce::Button> button, Values values)
     choices.push_back ({ std::move (button), std::move (values) });
 }
 
-/** A button that goes through all choices. */
-void PedalView::addNext (ParameterState& params, std::unique_ptr<juce::Button> button, const juce::String& control)
+/** A button that goes through all choices, while the other controls have the values given here. Else it sets those. */
+void PedalView::addNext (ParameterState& params, std::unique_ptr<juce::Button> button, const juce::String& control, Values first)
 {
     auto& parameter = parameterOf (params, control);
 
-    button->setTitle (parameter.getName (64));
+    button->setTitle (first.items.empty() ? parameter.getName (64) : first.toString() + ", " + parameter.getName (64) + " next");
     setTarget (*button, "parameter:" + parameter.getParameterID());
     button->setClickingTogglesState (false);
-    button->onClick = [this, &parameter]
+    button->onClick = [this, &parameter, first]
     {
         const auto at = juce::roundToInt (parameter.convertFrom0to1 (parameter.getValue()));
-        turn (parameter, parameter.convertTo0to1 ((float) ((at + 1) % parameter.getNumSteps())));
+        if (first.areSet())
+            turn (parameter, parameter.convertTo0to1 ((float) ((at + 1) % parameter.getNumSteps())));
+        else
+            first.set();
+
         refresh();
     };
     addAndMakeVisible (*button);
-    switches.push_back ({ std::move (button), nullptr });
+    if (first.items.empty())
+        switches.push_back ({ std::move (button), nullptr });
+    else
+        choices.push_back ({ std::move (button), std::move (first) });
 }
 
 void PedalView::addLight (juce::Point<float> centre, std::function<float()> brightness)

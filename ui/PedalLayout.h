@@ -72,7 +72,8 @@ struct PedalLayout
             jacks: two, one above the other. The cable is in the upper one when off, and in the lower one when on.
             A light shows whether its control is on, and is dark while the pedal or amp is off.
             foot: comes back up by itself, so its picture only shows while it is held down.
-            next: the same, and each push goes on to the next of several choices. */
+            next: the same, and each push goes on to the next of several choices. With values: the first push sets those, and only
+            the pushes after it go on. */
         enum class Kind { button, rotary, jacks, light, foot, next };
 
         struct Value

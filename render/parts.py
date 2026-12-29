@@ -958,12 +958,19 @@ def make_switch(m, s, on, fonts):
     if kind == "rotary":
         return [make_silver_knob(m, x, y, s["r"], (0.28, 0.5, 0.72)[int(on)])]
     if kind == "led":
-        return [make_led(m, x, y, s["r"], on, color, s.get("bare", False))]
+        if s.get("lit_only") and not on:                # another lamp at the same place is drawn when it is dark
+            return []
+        root = make_led(m, x, y, s["r"], on, color, s.get("bare", False))
+        root.location.z += s.get("rise", 0.0)           # for one that sits on a button
+        return [root]
     if kind == "gem":
         return [make_gem(m, x, y, s["r"], on, color, m[s.get("socket", "nickel")])]
     if kind == "key":
         roots = [make_key(m, x, y, on, s["cap"], *s["size"])]
-        return roots + ([make_led(m, *s["led"], on, color)] if "led" in s else [])
+        if "led" in s:
+            roots.append(make_led(m, *s["led"], on, color, "led_on_cap" in s))
+            roots[-1].location.z += (0.07 if on else 0.28) if "led_on_cap" in s else 0.0
+        return roots
     if kind == "pull":
         return [make_led(m, x, y, s["r"], on, color, s.get("bare", False))]
     if kind == "plug":

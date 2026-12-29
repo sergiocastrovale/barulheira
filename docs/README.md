@@ -3,7 +3,7 @@
 | Folder or file | What is in it | State |
 |---|---|---|
 | [pedals](pedals/README.md) | One file per pedal | 56 pedals, all built |
-| [amps](amps/README.md) | One file per amp. The real amps we want to follow, and which circuit drawings exist | 52 amps built |
+| [amps](amps/README.md) | One file per amp. The real amps we want to follow, and which circuit drawings exist | 53 amps built |
 | [cabs](cabs/README.md) | One file per cabinet, and how they are calculated. The real cabinets we want to follow | 25 cabinets built |
 | [studio.md](studio.md) | Recording, playing along, drums, speed trainer and tempo | Built |
 | [live.md](live.md) | Scenes, foot switches by MIDI and the live view | Built |

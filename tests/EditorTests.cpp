@@ -1702,6 +1702,16 @@ void ampFronts()
             auto* button = choices[i < choices.size() ? choices.size() - 1 - i : i - choices.size()];
             button->onClick();
             check (button->getToggleState() && std::count_if (choices.begin(), choices.end(), isOn) == 1, "a click chooses " + button->getTitle());
+
+            // Such a button chooses first, and goes on from the second click
+            if (const auto name = button->getTitle().fromLastOccurrenceOf (", ", false, false); name.endsWith (" next"))
+                for (const auto* p : plugin.getParameters())
+                    if (p->getName (64) + " next" == name)
+                    {
+                        const auto before = p->getValue();
+                        button->onClick();
+                        check (! juce::approximatelyEqual (p->getValue(), before) && button->getToggleState(), "the next click goes on with " + name);
+                    }
         }
 
         for (auto* c : controls)

@@ -58,6 +58,7 @@ private:
         std::vector<Item> items;
 
         bool areSet() const;
+        juce::String toString() const;
         void set() const;
     };
 
@@ -99,7 +100,7 @@ private:
     void add (ParameterState&, std::unique_ptr<juce::Button>, juce::Point<int> frameSize, const juce::String& control, juce::Point<float> centre);
     void add (ParameterState&, std::unique_ptr<juce::Button>, const juce::String& control);
     void addChoice (std::unique_ptr<juce::Button>, Values);
-    void addNext (ParameterState&, std::unique_ptr<juce::Button>, const juce::String& control);
+    void addNext (ParameterState&, std::unique_ptr<juce::Button>, const juce::String& control, Values first);
     Values valuesOf (ParameterState&, const PedalLayout::Painted&) const;
     void addPainted (ParameterState&, const PedalLayout::Painted&);
     void addTreadle (ParameterState&, const PedalLayout::Treadle&);

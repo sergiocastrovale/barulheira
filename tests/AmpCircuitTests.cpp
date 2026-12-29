@@ -45,6 +45,7 @@
 #include "amps/marechal_800_4140/Marechal4140Circuit.h"
 #include "amps/lesma_147/Lesma147Circuit.h"
 #include "amps/marechal_jubileu/MarechalJubileuCircuit.h"
+#include "amps/marechal_jvm/MarechalJVMCircuit.h"
 #include "amps/marechal_major/MarechalMajorCircuit.h"
 #include "amps/orlando_jc_120/OrlandoJC120Circuit.h"
 #include "amps/sol_beta/SolBetaCircuit.h"
@@ -421,6 +422,31 @@ void helena5150Circuit (double)
                                         { "crunch", { { half, C::Channel { 0.7, 0.4, 0.7, 0.6, 0.8, 0.8 }, half }, 1, nullptr }, -32.5 },
                                         { "lead", { { half, half, C::Channel { 0.5, 0.5, 0.5, 0.5, 0.4, 0.5 } }, 2, nullptr }, -21.5 },
                                         { "full", { { half, half, C::Channel { 1.0, 0.6, 0.8, 0.7, 1.0, 0.9 } }, 2, nullptr }, -17.0 } }, 1);
+}
+
+void marechalJVMCircuit (double)
+{
+    using C = MarechalJVMCircuit;
+    static constexpr C::Channel half { 0.5, 0.5, 0.5, 0.5, 0.5 };
+    const auto set = [] (int channel, int mode, C::Channel knobs, double master, double presence, double resonance)
+    {
+        C::Controls c { { half, half, half, half }, { mode, mode, mode, mode }, channel, { master, master }, false, presence, resonance, nullptr };
+        c.channels[(size_t) channel] = knobs;
+        return c;
+    };
+
+    C amp;
+    amp.prepare (C::wantedRate, set (C::clean, C::green, half, 0.5, 0.5, 0.5));
+    restsAt ("MarechalJVM", amp.getRest(), { 460.0, 446.9, 365.0, 340.3, 287.9, 266.3, 254.6 }, 34.7);
+    power<C> ("MarechalJVM", [&] (Load r) { auto c = set (C::clean, C::green, half, 1.0, 0.5, 0.5); c.speaker = r; return c; }, 100.0, { 85.0, 150.0 }, 230.0);
+    circuitAgainstSpice<C> ("marechal_jvm", { { "clean",  set (C::clean, C::green, { 0.5, 0.5, 0.6, 0.5, 0.5 }, 0.4, 0.5, 0.5), -34.0 },
+                                              { "pushed", set (C::clean, C::red, { 0.4, 0.4, 0.5, 0.7, 0.5 }, 0.4, 0.5, 0.7), -34.0 },
+                                              { "crunch", set (C::crunch, C::orange, { 0.7, 0.5, 0.5, 0.5, 0.5 }, 0.5, 0.7, 0.5), -35.5 },
+                                              { "lead",   set (C::od1, C::orange, { 0.5, 0.5, 0.5, 0.6, 0.5 }, 0.4, 0.5, 0.5), -21.5 },
+                                              { "full",   set (C::od2, C::red, { 0.7, 0.8, 0.7, 0.4, 0.6 }, 0.8, 0.8, 0.8), -19.0 } }, 1);
+    static constexpr C::Channel all { 1.0, 1.0, 1.0, 1.0, 1.0 };
+    calmWithEveryCabinet<C> ("MarechalJVM", { set (C::od1, C::red, all, 1.0, 1.0, 1.0), set (C::od2, C::red, all, 1.0, 0.0, 0.0), set (C::clean, C::red, all, 1.0, 1.0, 0.0),
+                                              set (C::crunch, C::green, half, 0.5, 0.0, 1.0) });
 }
 
 void gasoleoVH4Circuit (double)
@@ -1505,6 +1531,11 @@ const std::vector<AmpTest>& ampsToTest()
                              { "middle3", 100.0f }, { "high3", 100.0f }, { "volume3", 100.0f }, { "presence3", 100.0f }, { "channel", 2.0f } },
             { { 440.0, -39.5 }, { 1318.5, -32.5 }, { 2637.0, -30.5 } }, 25.0, 1, -60.0, 11.0 },
           { { "channel", 2.0f }, { "gain3", 60.0f }, { "volume3", 40.0f } }, { { "channel", 0.0f, {}, -55.0 }, { "channel", 2.0f } } },
+        { "MarechalJVM", marechalJVMCircuit,
+          { "amp1_marechal_jvm", {}, { { "gain4", 100.0f }, { "volume4", 100.0f }, { "treble4", 100.0f }, { "middle4", 100.0f }, { "bass4", 100.0f }, { "master1", 100.0f }, { "presence", 100.0f }, { "resonance", 100.0f }, { "channel", 3.0f }, { "mode4", 2.0f } },
+            { { 440.0, -34.5 }, { 1318.5, -28.0 }, { 2637.0, -25.5 } }, 25.0, 1, -60.0, 11.0 },
+          { { "channel", 3.0f }, { "mode4", 2.0f }, { "gain4", 60.0f }, { "volume4", 40.0f } },
+          { { "channel", 0.0f, {}, -44.0 }, { "channel", 1.0f, {}, -44.0 }, { "channel", 3.0f, {}, -44.0 }, { "mode3", 0.0f }, { "mode3", 2.0f, {}, -44.0 }, { "mode4", 2.0f, { { "channel", 3.0f } }, -44.0 }, { "second", 1.0f } } },
         { "GasoleoVH4", gasoleoVH4Circuit,
           { "amp1_gasoleo_vh4", {}, { { "gain1", 100.0f }, { "volume1", 100.0f }, { "treble1", 100.0f }, { "middle1", 100.0f }, { "bass1", 100.0f }, { "gain2", 100.0f }, { "volume2", 100.0f }, { "treble2", 100.0f }, { "middle2", 100.0f }, { "bass2", 100.0f }, { "gain3", 100.0f }, { "volume3", 100.0f }, { "treble3", 100.0f }, { "middle3", 100.0f }, { "bass3", 100.0f }, { "gain4", 100.0f }, { "volume4", 100.0f }, { "treble4", 100.0f }, { "middle4", 100.0f }, { "bass4", 100.0f }, { "master", 100.0f }, { "presence", 100.0f }, { "deep", 100.0f }, { "channel", 3.0f } },
             { { 440.0, -34.5 }, { 1318.5, -28.0 }, { 2637.0, -25.5 } }, 25.0, 1, -60.0, 11.0 },
@@ -1750,6 +1781,30 @@ void directions (const AmpTest& t)
                         { "more", "volume3", 300, 0, { { "channel", 2.0f } } }, { "more bass", "low3", 100, 700, { { "channel", 2.0f } } },
                         { "more middle", "middle3", 700, 100, { { "channel", 2.0f } } }, { "more treble", "high3", 3000, 300, { { "channel", 2.0f } } },
                         { "more treble", "presence3", 3000, 300, { { "channel", 2.0f } } } } },
+        { "MarechalJVM",   { { "more", "gain1", 300, 0, { { "channel", 0.0f }, { "mode1", 1.0f } } },
+                             { "more", "volume1", 300, 0, { { "channel", 0.0f }, { "mode1", 1.0f } } },
+                             { "more bass", "bass1", 100, 700, { { "channel", 0.0f }, { "mode1", 1.0f } } },
+                             { "more middle", "middle1", 700, 100, { { "channel", 0.0f }, { "mode1", 1.0f } } },
+                             { "more treble", "treble1", 3000, 300, { { "channel", 0.0f }, { "mode1", 1.0f } } },
+                             { "more", "gain2", 300, 0, { { "channel", 1.0f } } },
+                             { "more", "volume2", 300, 0, { { "channel", 1.0f } } },
+                             { "more bass", "bass2", 100, 700, { { "channel", 1.0f } } },
+                             { "more middle", "middle2", 700, 100, { { "channel", 1.0f } } },
+                             { "more treble", "treble2", 3000, 300, { { "channel", 1.0f } } },
+                             { "more", "gain3", 300, 0, { { "channel", 2.0f } } },
+                             { "more", "volume3", 300, 0, { { "channel", 2.0f } } },
+                             { "more bass", "bass3", 100, 700, { { "channel", 2.0f } } },
+                             { "more middle", "middle3", 700, 100, { { "channel", 2.0f } } },
+                             { "more treble", "treble3", 3000, 300, { { "channel", 2.0f } } },
+                             { "more", "gain4", 300, 0, { { "channel", 3.0f } } },
+                             { "more", "volume4", 300, 0, { { "channel", 3.0f } } },
+                             { "more bass", "bass4", 100, 700, { { "channel", 3.0f } } },
+                             { "more middle", "middle4", 700, 100, { { "channel", 3.0f } } },
+                             { "more treble", "treble4", 3000, 300, { { "channel", 3.0f } } },
+                             { "more", "master1", 300, 0 },
+                             { "more", "master2", 300, 0, { { "second", 1.0f } } },
+                             { "more treble", "presence", 4000, 500 },
+                             { "more bass", "resonance", 100, 700 } } },
         { "GasoleoVH4",    { { "more", "gain1", 300, 0, { { "channel", 0.0f } } }, { "more", "volume1", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass1", 100, 700, { { "channel", 0.0f } } },
                         { "more middle", "middle1", 700, 100, { { "channel", 0.0f } } }, { "more treble", "treble1", 3000, 300, { { "channel", 0.0f } } }, { "more", "gain2", 300, 0, { { "channel", 1.0f } } },
                         { "more", "volume2", 300, 0, { { "channel", 1.0f } } }, { "more bass", "bass2", 100, 700, { { "channel", 1.0f } } }, { "more middle", "middle2", 700, 100, { { "channel", 1.0f } } },

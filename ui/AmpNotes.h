@@ -22,6 +22,8 @@ inline AmpNote noteOn (const juce::String& amp)
             "Hard rock, glam metal" } },
         { "marechal_800_4140", { "A 100 W combo with two channels and reverb, cleaner than its famous relatives.",
             "Country, blues, rock" } },
+        { "marechal_jvm", { "Four channels with three modes each, from clean to a tight modern lead.",
+            "Hard rock, metal, progressive metal, covers of everything" } },
         { "marechal_jubileu", { "Anniversary model whose lead sound is shaped by diodes. Fat and singing.",
             "Hard rock, blues rock" } },
         { "marechal_1959", { "The Super Lead \"Plexi\": no master volume, it breaks up as it gets loud.",

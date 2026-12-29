@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [52 amps](#amps) and [25 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [53 amps](#amps) and [25 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[340 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -133,6 +133,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Marechal 800-2205](docs/amps/marechal_800_2205.md)** | Marshall JCM800 2205 (1988) | 50 watt head with two channels, tight and compressed, with spring reverb |
 | **[Marechal 800-4140](docs/amps/marechal_800_4140.md)** | Marshall 4140 "Club and Country" (1981) | 100 watt combo with two channels, each with its own tone controls, and spring reverb. Clean, until its volume knobs go up |
 | **[Marechal Jubileu](docs/amps/marechal_jubileu.md)** | Marshall 2555 "Silver Jubilee" (1987) | Silver 100 watt head whose Lead is cut by diodes and LEDs in front of the tubes. A switch makes triodes of its power tubes, for half the power |
+| **[Marechal JVM410](docs/amps/marechal_jvm.md)** | Marshall JVM410H, drawings of November 2006, 100 W (2007, UK) | Four channels with three modes each: from clean through every Marshall crunch to a tight, modern lead |
 | **[Marechal 1959](docs/amps/marechal_1959.md)** | Marshall 1959 Super Lead "Plexi" (reissue) | Loud rock from 1967 on: two channels to join, no master volume |
 | **[Marechal 1987](docs/amps/marechal_1987.md)** | Marshall 1987 Lead Mark II, 50 W, with 6550 tubes (1970s, United States) | Half a Super Lead with big American tubes: firmer, louder and cleaner than its 50 watts suggest |
 | **[Marechal 1992](docs/amps/marechal_1992.md)** | Marshall 1992 Super Bass, 100 W (1970, United Kingdom) | The 1959 with more bass in its first tubes and a slower top: big, round and clean for longer |
