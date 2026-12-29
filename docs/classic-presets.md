@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 48 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 49 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 48 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 49 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -89,6 +89,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 73 | Your Own Doing | Johnny Redwood, The Curves, 1995 | Producer | Built |
 | 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
 | 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
+| 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
 
 ## Built
 
@@ -523,6 +524,15 @@ Mikkel Oakfield, Perdition, 2003. Proof: Artist.
 - **In the preset:** [Fenda Dupla](amps/fenda_dupla.md), clean and with some of its springs, [2x12 Oxford](cabs/oxford_2x12.md). No pedals.
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The player names the Twin for most of the clean sounds of the record. The year of the amp is not known. There may have been some effects in the mix.
+
+### 81. The Demon's Grove
+
+Mikkel Oakfield, Legacy, 2011. Proof: Artist.
+
+- **On the record:** Stratocaster → a distortion pedal set low → Marshall JCM800. For clean parts a Fender Deluxe or Twin Reverb and a Gibson of the 1950s.
+- **In the preset:** [Fado](pedals/fado.md) with little gain, [Marechal 800-2203](amps/marechal_800_2203.md), [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the two rhythm guitars. [Fenda Luxo](amps/fenda_luxo.md) is in the row, switched off, for clean parts. For the switched off parts make a second [scene](live.md).
+- **Settings:** Ours. Known is only that the pedal was set low.
+- **What differs:** The pedal is not named, Fado is our choice. One player calls the Marshall a 2203, the other one a Marshall with two channels. If that is right, [Marechal 800-2205](amps/marechal_800_2205.md) is closer. The Gibson is left out. The cabinets are not known.
 
 
 ## Gear we miss
