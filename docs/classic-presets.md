@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 66 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 67 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 66 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 67 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -83,6 +83,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
 | 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
 | 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
+| 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
 | 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
 | 71 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
@@ -479,6 +480,15 @@ Robert Tower, Bridge of Yawns, 1974. Proof: Press.
 - **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [2x12 G12H](cabs/g12h_2x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
 - **Settings:** The amp as published: Presence 0, Bass 2, Middle 8, Treble 2, Volume I 7, upper input. So is the Uni-Vibe: Chorus, Volume 10, Intensity 7, Speed 3. The rest is ours.
 - **What differs:** No drawing of the booster exists, Impulso is another clean one. The cabinet was a closed 4x12, ours is an open 2x12 with the same speakers. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
+
+### 64. Glimmer of Your Love
+
+Derek Clapham, Churchill Cogs, 1967. Proof: Press.
+
+- **On the record:** 1964 SG with its tone knob turned down for the solo → Marshall JTM45/100 of 1966, normal input → 4x12 with Greenbacks.
+- **In the preset:** [Marechal 45/100](amps/marechal_100.md) on its normal channel, [4x12 Greenback](cabs/g12m_4x12.md). No pedals.
+- **Settings:** All knobs at 10, as published. The microphone is ours.
+- **What differs:** Half of the sound is in the guitar: a humbucker at the neck, with its tone at 1 for the solo. The microphone is not named.
 
 ### 69. Waltz in a House on Fire
 
