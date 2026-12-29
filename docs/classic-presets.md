@@ -1,12 +1,12 @@
 # Classic presets
 
-Full rigs of 33 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 64 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 33 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 64 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
-- **Proof:** who says which gear was on the record. Artist and Engineer were there. Press is an article about the sound. Community is a forum or a fan page. None means that no source was found.
+- **Proof:** who says which gear was on the record. Artist, Engineer and Producer were there. Press is an article about the sound. Community is a forum or a fan page. None means that no source was found.
 - **Switched off:** gear that belongs to the record, but not to the main sound of the song, stands in the row and is off. A click on its foot switch adds it.
 - **Input:** the presets expect a guitar with humbuckers or single coils like the player had. With a much louder or quieter one, turn Input.
 - **The list:** a list of rigs that this page began with. It names no sources, and much of it was wrong. Where nothing better is known, a preset follows it.
@@ -32,6 +32,11 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Marechal 800-4140](amps/marechal_800_4140.md) | 6 | EL34 instead of KT77, and the output transformer is that of a replacement |
 | [Marechal Jubileu](amps/marechal_jubileu.md) | 51 | The voltages are not on its drawing. They come from another amp with the same mains transformer |
 | [Marechal Major](amps/marechal_major.md) | 51 | No data of its output transformer were found. Ours is derived, and makes more power than anybody measured |
+| [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
+| [Banco 2C+](amps/banco_2c.md) | 88, 89, 90 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
+| [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
+| [2x12 G12H](cabs/g12h_2x12.md) | 61 | The cabinet on the record was a closed 4x12 with the same speakers |
+| [Sósia](pedals/sosia.md) | 73, 97 | Stands in for a Whammy. It changes the pitch too, but in another way |
 
 ## Overview
 
@@ -70,6 +75,37 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 50 | Scent of Teen Soul | Curt Cobalt, Whatever, 1991 | Engineer, Press | Built |
 | 51 | Dana Nevada | Juan Frisante, Arena Arcadia, 2006 | Press | Built |
 | 52 | Seraph Rock | Willy Corrigan, Burmese Dream, 1993 | Artist and Press | Built |
+| 53 | Darn Sure Blue | Bobby Gale, Darn Sure I Feel Blue, 1991 | Press | Built |
+| 54 | Hoodoo Kid | Stewie Ray Vance, Hold Back the Rain, 1984 | Press, Engineer | Built |
+| 55 | Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | Press | Built |
+| 56 | La Granja | Billy Ribbons, Dos Compadres, 1973 | Artist | Built |
+| 57 | Plush | Billy Ribbons, Flamenco!, 1975 | Artist | Built |
+| 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
+| 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
+| 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
+| 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
+| 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
+| 71 | Someone Else Like You | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
+| 72 | Final Tram Home | Johnny Meier, Tear Pop, 2021 | Artist | Built |
+| 73 | Your Own Doing | Johnny Redwood, The Curves, 1995 | Producer | Built |
+| 78 | Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | Press | Built |
+| 80 | Pane of Glass | Mikkel Oakfield, Perdition, 2003 | Artist | Built |
+| 81 | The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | Artist | Built |
+| 82 | Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | Artist | Built |
+| 83 | Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | Artist | Built |
+| 84 | First Clause | Frederik Oakson, The Final Codicil, 2024 | Artist | Built |
+| 86 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | Artist, Press | Built |
+| 87 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
+| 88 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | Artist, Engineer | Built |
+| 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
+| 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
+| 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
+| 96 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | Artist | Built |
+| 97 | Marooned | Joel Duplanier, Lava, 2016 | Artist | Built |
+| 98 | The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | Artist | Built |
+| 99 | Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | Press | Built |
+| 100 | Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | Artist | Built |
+| 101 | Purgatorio | Michel Juliet, The Voyage, 2002 | Artist | Built |
 
 ## Built
 
@@ -369,6 +405,285 @@ Willy Corrigan, Burmese Dream, 1993. Proof: Artist and Press.
 - **In the preset:** [Demais](pedals/demais.md), [Mofo](pedals/mofo.md), [Marechal 800-2203](amps/marechal_800_2203.md) at its low input, [4x12 G12T-75](cabs/t75_4x12.md) with a condenser and a ribbon microphone, the doubler for the many rhythm guitars. Demais is switched off: step on it for the solos.
 - **Settings:** Mofo as on a photo of the player's own pedal with their settings: Volume 53 %, Tone 60 %, Sustain 100 %. Low input, master volume all the way up and little of the first volume: the player. The tone controls and the microphones are ours.
 - **What differs:** The power tubes were KT88, ours are EL34. Four kinds of microphones were tried and one or two of them kept, and nobody says which. The Bi-Phase and the flanging with tape machines are left out. There were many more guitars on top of each other than the two that the doubler makes.
+
+### 53. Darn Sure Blue
+
+Bobby Gale, Darn Sure I Feel Blue, 1991. Proof: Press.
+
+- **On the record:** Stratocaster with a mid boost in the guitar → 1958 Fender Bassman with four Jensen P10R. No pedals.
+- **In the preset:** [Fenda Baixista](amps/fenda_baixista.md) at its first bright input, [4x10 Jensen P10R](cabs/p10r_4x10.md). No pedals.
+- **Settings:** All knobs of the amp as published, on its scale from 1 to 12: Presence 12, Middle 12, Bass 2, Treble 11, Vol. Bright 10, Vol. Normal at its end stop. The microphone is ours.
+- **What differs:** The guitar had a boost of the mids inside, set to 2. We raise Input by 3 dB instead. The microphones are not named.
+
+### 54. Hoodoo Kid
+
+Stewie Ray Vance, Hold Back the Rain, 1984. Proof: Press, Engineer.
+
+- **On the record:** Stratocaster → Tube Screamer → Dumble Steel String Singer with 150 W and a 4x12, and two Fender Vibroverbs, all of them very loud.
+- **In the preset:** [Grito](pedals/grito.md), then [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) a little to the left and [Fenda Vibrante](amps/fenda_vibrante.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) a little to the right, at the same time. One dynamic microphone each.
+- **Settings:** The knobs of the pedal are near those published for the record before it: Drive 2.5, Tone 4, Level 9. The microphones stand 9 cm away, as the engineer tells it about that record too. The knobs of the amps, their places and their balance are ours.
+- **What differs:** The Dumble had 150 W and other power tubes, ours has 100 W. Its cabinet had four Electro-Voice speakers, ours has one. There is only one Vibroverb, because the engineer put a microphone on only one of them. The wah of the intro is not in our sources: put [Birra](pedals/birra.md) first for it. The guitar was tuned down by a semitone: Transpose at -1.
+
+### 55. Mustang Swing
+
+Stewie Ray Vance, Hold Back the Rain, 1984. Proof: Press.
+
+- **On the record:** Hollow jazz guitar → Roland JC-120.
+- **In the preset:** [Orlando JC-120](amps/orlando_jc_120.md) with its chorus off, [2x12 JC-120](cabs/jc120_2x12.md). No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** This is the second guitar of the song, played on top of the first one. The guitar was a big hollow one. With a solid one use the pickup at the neck.
+
+### 56. La Granja
+
+Billy Ribbons, Dos Compadres, 1973. Proof: Artist.
+
+- **On the record:** 1955 Stratocaster → 1969 Marshall Super Lead 100. No effects.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md) on its first channel, [4x12 Greenback](cabs/g12m_4x12.md). No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The player names Greenbacks for these amps in general, not for this song. The start was played between two pickups.
+
+### 57. Plush
+
+Billy Ribbons, Flamenco!, 1975. Proof: Artist.
+
+- **On the record:** Les Paul → the same Super Lead, slide in open G. A Cooper Time Cube for the doubled sound.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md), turned up further than in La Granja, [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the Time Cube.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The Time Cube sent the sound through a long tube of rubber, which made it duller. Our doubler leaves the copy as clear as the original.
+
+### 58. Dime Store Shades
+
+Billy Ribbons, Desafio, 1979. Proof: Artist.
+
+- **On the record:** Guitar with a tremolo arm → Marshall Major with one dead tube. A Maestro ring modulator at the end of each verse, a little digital delay at the end of the song.
+- **In the preset:** [Campainha](pedals/campainha.md), [Marechal Major](amps/marechal_major.md) with both channels joined, [4x12 Greenback](cabs/g12m_4x12.md), [Lembra](pedals/lembra.md). Both pedals are switched off: step on Campainha for the end of each verse, on Lembra for the end of the song.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The player says that the dead tube made the round, bulbous sound. We do not model it: less treble and more input stand in for it, so this one is only similar. The cabinet is not named.
+
+### 59. Coin Laundry
+
+Corey Gallaway, Corey Gallaway, 1971. Proof: Press.
+
+- **On the record:** 1961 Stratocaster → Dallas Rangemaster → Vox AC30, Normal channel.
+- **In the preset:** [Couteiro](pedals/couteiro.md), [Voz 30](amps/voz_30.md) on its Normal channel, [2x12 Celestion Blue](cabs/blue_2x12.md).
+- **Settings:** Ours. Known is that the amp was loud, and that the volume knob of the guitar did the rest.
+- **What differs:** The source speaks of the whole record. The song is our choice. The microphones are not named.
+
+### 61. Bridge of Yawns
+
+Robert Tower, Bridge of Yawns, 1974. Proof: Press.
+
+- **On the record:** Stratocaster, middle pickup → a booster made for the player → Shin-ei Uni-Vibe → Marshall Super Lead → 4x12 with G12H. Compressors of the studio. An Echoplex for one riff near the end.
+- **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [2x12 G12H](cabs/g12h_2x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
+- **Settings:** The amp as published: Presence 0, Bass 2, Middle 8, Treble 2, Volume I 7, upper input. So is the Uni-Vibe: Chorus, Volume 10, Intensity 7, Speed 3. The rest is ours.
+- **What differs:** No drawing of the booster exists, Impulso is another clean one. The cabinet was a closed 4x12, ours is an open 2x12 with the same speakers. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
+
+### 69. Waltz in a House on Fire
+
+Johnny Meier, Perpetuum, 2006. Proof: Engineer.
+
+- **On the record:** 1964 Stratocaster → Fender Deluxe Reverb. For the solo a Dumble Steel String Singer and a Marshall. Overdubs with two Two-Rock amps.
+- **In the preset:** [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md), a dynamic and a condenser microphone. [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) and [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) are in the row, switched off: for the solo switch them on and Fenda Luxo off. For the switched off parts make a second [scene](live.md).
+- **Settings:** The microphones are what the engineer names: SM57 and C451, for the solo SM57 and U67. All knobs are ours.
+- **What differs:** The model of the Marshall is not named. The Two-Rock amps are left out, and so is the Marshall combo of the chorus chords. The third microphone of the solo, a loudspeaker used the wrong way round, is missing.
+
+### 70. Levity
+
+Johnny Meier, Perpetuum, 2006. Proof: Engineer, Artist.
+
+- **On the record:** Stratocaster → Dumble and Two-Rock together, "like one amp".
+- **In the preset:** [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md) and [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md) at the same time, both in the middle. Two dynamic microphones on each.
+- **Settings:** The microphones are what the engineer names, an SM57 and an M88 side by side, two fingers from the cloth. All knobs are ours.
+- **What differs:** The amps are named for the player and the record, not for this song. No drawing of the Two-Rock exists that we trust. The player calls it "sort of Fender-y", so a Fender stands in for it.
+
+### 71. Someone Else Like You
+
+Johnny Meier, Perpetuum, 2006. Proof: Engineer.
+
+- **On the record:** Stratocaster → Dumble and Two-Rock together. For the solo a Yamaha NS10 loudspeaker was used as a microphone, for more bass.
+- **In the preset:** The two amps of Levity, [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md), both louder and with more bass.
+- **Settings:** The two microphones are what the engineer names. All knobs are ours.
+- **What differs:** We have no loudspeaker as a microphone. Deep and Bass of the Feiticeiro and a microphone further out stand in for it. As in Levity a Fender stands in for the Two-Rock.
+
+### 72. Final Tram Home
+
+Johnny Meier, Tear Pop, 2021. Proof: Artist.
+
+- **On the record:** PRS Silver Sky → chorus → three amps as one: one for the lows, one for the middle, one for the highs. A Dumble, an old Fender combo and a direct signal.
+- **In the preset:** [Conjunto](pedals/conjunto.md) on chorus, then [Feiticeiro 002](amps/feiticeiro_002.md) with [1x12 EVM12L](cabs/evm12l_1x12.md), [Fenda Luxo](amps/fenda_luxo.md) with [2x12 Oxford](cabs/oxford_2x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md) and a condenser microphone in place of the direct signal.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The chorus pedal and the models of the amps are not named. We have no direct way past the amps. A clean transistor amp comes closest, but it adds its loudspeakers.
+
+### 73. Your Own Doing
+
+Johnny Redwood, The Curves, 1995. Proof: Producer.
+
+- **On the record:** Telecaster → Marshall Bluesbreaker pedal → a Fender amp, "maybe a Twin". A Whammy only for the solo.
+- **In the preset:** [Sósia](pedals/sosia.md), [Quebra-Mágoas](pedals/quebra.md), [Fenda Dupla](amps/fenda_dupla.md), [2x12 Oxford](cabs/oxford_2x12.md). Sósia is switched off and set to an octave up: step on it for the solo and move Manual.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The producer is not sure about the amp. The Whammy was a pedal by DigiTech, ours is after a studio machine by Eventide. Give Manual an expression pedal, and it bends the same way.
+
+### 78. Underground Lonely Martian
+
+Johnny Redwood, Fine Laptop, 1997. Proof: Press.
+
+- **On the record:** Guitar → Roland Space Echo RE-201 and Boss RV-3 → Vox AC30.
+- **In the preset:** [Órbita](pedals/orbita.md) and [Neblina](pedals/neblina.md) in front of [Voz 30](amps/voz_30.md) on Top Boost, [2x12 Celestion Blue](cabs/blue_2x12.md).
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The RV-3 is a digital reverb and delay in one. Neblina is another digital reverb. Which channel of the amp it was is not known.
+
+### 80. Pane of Glass
+
+Mikkel Oakfield, Perdition, 2003. Proof: Artist.
+
+- **On the record:** PRS Custom 24 → a Fender Twin that belonged to the studio.
+- **In the preset:** [Fenda Dupla](amps/fenda_dupla.md), clean and with some of its springs, [2x12 Oxford](cabs/oxford_2x12.md). No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The player names the Twin for most of the clean sounds of the record. The year of the amp is not known. There may have been some effects in the mix.
+
+### 81. The Demon's Grove
+
+Mikkel Oakfield, Legacy, 2011. Proof: Artist.
+
+- **On the record:** Stratocaster → a distortion pedal set low → Marshall JCM800. For clean parts a Fender Deluxe or Twin Reverb and a Gibson of the 1950s.
+- **In the preset:** [Fado](pedals/fado.md) with little gain, [Marechal 800-2203](amps/marechal_800_2203.md), [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the two rhythm guitars. [Fenda Luxo](amps/fenda_luxo.md) is in the row, switched off, for clean parts. For the switched off parts make a second [scene](live.md).
+- **Settings:** Ours. Known is only that the pedal was set low.
+- **What differs:** The pedal is not named, Fado is our choice. One player calls the Marshall a 2203, the other one a Marshall with two channels. If that is right, [Marechal 800-2205](amps/marechal_800_2205.md) is closer. The Gibson is left out. The cabinets are not known.
+
+### 82. Brink of Forever
+
+Frederik Oakson, Faint Sacrament, 2014. Proof: Artist.
+
+- **On the record:** 1955 Les Paul Junior with a P-90 → an old Marshall Plexi with its inputs joined and every knob at 10.
+- **In the preset:** [Marechal 1959](amps/marechal_1959.md) with both channels joined and every knob at 10, [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the second rhythm guitar. No pedals.
+- **Settings:** The amp as the player tells it: everything at 10. The microphone is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. The other half of the rhythm guitars came from other Marshalls of the other player, a JVM and a combo, which we do not have. The cabinet is not named.
+
+### 83. Hand on Heart
+
+Frederik Oakson, In Fundo Mel, 2019. Proof: Artist.
+
+- **On the record:** Marshall Plexi and Friedman BE-100 for the solos, old Marshall cabinets with Vintage 30 and with Greenbacks.
+- **In the preset:** [Frito BE-100](amps/frito_be_100.md) with [4x12 V30](cabs/v30_4x12.md) and [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) at the same time, both in the middle. No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of the whole record. The song is our choice. This is the sound of the solos. The rhythm guitars were played through a small Swedish amp, of which no drawing is public. That both amps played at the same time is our choice.
+
+### 84. First Clause
+
+Frederik Oakson, The Final Codicil, 2024. Proof: Artist.
+
+- **On the record:** 1970 Stratocaster → two Friedman amps for the riffs. For the solos a Boss OD-1 of 1980 → 1972 Marshall Plexi at its bass input.
+- **In the preset:** [Faísca](pedals/faisca.md), [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md), both with [4x12 Greenback](cabs/g12m_4x12.md), the doubler for the riffs. Faísca and the Marechal are switched off: for solos switch both on, and the Frito and the doubler off. For the switched off parts make a second [scene](live.md).
+- **Settings:** As the player tells it, the Marechal is at its bass channel with most of the lows turned down. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. The pedal was an OD-1, ours is after the SD-1, its sister with a tone knob. One of the two Friedman amps has no model name. The cabinets are not named.
+
+### 86. Edinburgh Hug
+
+Jon Petruchio, Frozen Motion, 2005. Proof: Artist, Press.
+
+- **On the record:** Music Man → Mesa/Boogie Mark IIC+.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones. No pedals.
+- **Settings:** As the player gives them for this amp in general: Bass almost off, Treble about 7, Middle below half, Presence between 3 and 4, and an SM57 a little outside the dust cap with a quieter, darker microphone beside it. The equalizer is a V, but a flat one, for single notes. That and the rest are ours.
+- **What differs:** These are the usual settings, not those of this record. The delay and the reverb of the record are left out, because nobody names them.
+
+### 87. Beneath the Shroud
+
+Jon Petruchio, Dream Cinema, 2013. Proof: Artist.
+
+- **On the record:** Music Man → Mesa/Boogie Mark IIC+ for the riff after the intro. SM57 and U47.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel with a deep V in the equalizer, [4x12 V30](cabs/v30_4x12.md) with a dynamic and a condenser microphone, the doubler for the two rhythm guitars.
+- **Settings:** Bass, Treble, Middle and Presence as the player gives them for this amp in general. The rest is ours.
+- **What differs:** The settings are the usual ones, not those of this song. The other riffs of the song may have another amp.
+
+### 88. Hour of Treason
+
+Jon Petruchio, The Astounding, 2016. Proof: Artist, Engineer.
+
+- **On the record:** Music Man → Mesa/Boogie JP-2C, no other amp. Royer 121, Mojave 301 and a little SM57 at the centre of the cone, on a 1x12 and a 4x12, packed in insulation.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel, [4x12 V30](cabs/v30_4x12.md) with a ribbon and a condenser microphone near the centre, the doubler for the two rhythm guitars. No reverb.
+- **Settings:** Microphones and the dry sound as the engineer tells it. Bass, Treble and Middle are the usual ones of the player. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public. The player calls it an exact new edition of the Mark IIC+, so we take ours. The SM57 and the 1x12 are left out.
+
+### 89. Unleashed Cherub
+
+Jon Petruchio, Speed over Distance, 2019. Proof: Artist, Engineer.
+
+- **On the record:** Music Man → Mesa/Boogie JP-2C → 4x12. Mojave 301 in front, with Royer 121 and SM7B.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) on its lead channel with less of the V than in Hour of Treason, [4x12 V30](cabs/v30_4x12.md) with a condenser microphone and a little of a ribbon one, the doubler for the two rhythm guitars.
+- **Settings:** The microphones and which of them is the loudest: the engineer. The usual Bass and Treble of the player. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public, as in Hour of Treason. The SM7B is left out.
+
+### 90. Night Panic
+
+Jon Petruchio, Hypersomnia, 2025. Proof: Artist.
+
+- **On the record:** Music Man → Mesa/Boogie JP-2C for the rhythm guitars, an old Mark IIC+ for the solos, a Roland JC-120 for the clean parts. Mesa 4x12.
+- **In the preset:** [Banco 2C+](amps/banco_2c.md) twice, once for the rhythm and once for the solos, both with [4x12 V30](cabs/v30_4x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md). The doubler makes the two rhythm guitars. The solo amp and the JC-120 are switched off: switch one of them on and the first amp off. For the switched off parts make a second [scene](live.md).
+- **Settings:** The usual Bass and Treble of the player. The rest is ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public, as in Hour of Treason. The old Mark IIC+ has another power stage than ours. The delays and choruses of the record are left out.
+
+### 95. Prophecies
+
+Brett Hines, Break the Heavens, 2009. Proof: Artist.
+
+- **On the record:** Rhythm guitars: Marshall JMP and JCM800, 100 W. Solo: 1964 Stratocaster → 1968 Marshall with 100 W. Clean: 1972 Fender Twin Reverb head → 2x15.
+- **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with [4x12 Greenback](cabs/g12m_4x12.md) and the doubler for the riffs. [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) for the solo and [Fenda Dupla](amps/fenda_dupla.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) for clean parts are switched off. For the switched off parts make a second [scene](live.md).
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The cabinets had Celestions without a model name, ours are Greenbacks. The clean cabinet was a Fender with two speakers of 15 inches, ours has one. The guitars were tuned lower.
+
+### 96. Twist of the Knot
+
+Bill Kellerman, The Trapper, 2011. Proof: Artist.
+
+- **On the record:** Guitar → Marshall JCM800 2210 with 6550 tubes.
+- **In the preset:** [Marechal 800-2205](amps/marechal_800_2205.md) on its boost channel, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of the whole record. The song is our choice. It is the sound of one of the two guitarists. The 2210 has 100 W and had 6550 tubes, ours is its sister with 50 W and EL34. An Ibanez Tube King may have been in front of it: we do not have one. The cabinet is not named.
+
+### 97. Marooned
+
+Joel Duplanier, Lava, 2016. Proof: Artist.
+
+- **On the record:** Charvel, and a Telecaster in the chorus → EVH 5150 III → EVH cabinet. One SM57 straight in front of the speaker, nothing done to the sound. A Whammy on some riffs.
+- **In the preset:** [Sósia](pedals/sosia.md), [Helena 5150-3](amps/helena_5150_3.md) on channel 3, [4x12 EVH](cabs/evh_4x12.md) with one dynamic microphone near the centre and no filter, the doubler for the two rhythm guitars. Sósia is switched off and set to an octave up: step on it and move Manual for the Whammy.
+- **Settings:** One microphone and no filter: the player. The knobs of the amp are ours.
+- **What differs:** Which channel of the amp it was is not known. The Whammy was a pedal by DigiTech, ours is after a studio machine by Eventide. The guitars were tuned lower.
+
+### 98. The Bottomless Eye
+
+Morten Hagstad, Unalterable, 2022. Proof: Artist.
+
+- **On the record:** Ibanez with eight strings → Precision Drive → second channel of an EVH 5150 III with 100 W → power amp of a Mesa/Boogie Roadster → EVH cabinets. Clean: Roland JC-120.
+- **In the preset:** [Grito](pedals/grito.md) with its Overdrive at zero, [Helena 5150-3](amps/helena_5150_3.md) on channel 2, [4x12 EVH](cabs/evh_4x12.md), the doubler for the two rhythm guitars. [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md) is in the row, switched off, for clean parts. For the switched off parts make a second [scene](live.md).
+- **Settings:** The channel is what the player names. All knobs are ours.
+- **What differs:** The source speaks of the whole record. The song is our choice. It is the sound of one of the two guitarists. No drawing of the Precision Drive is public, Grito stands in for it. The power amp is that of the EVH. The guitar had eight strings: with six, Transpose at -7 or lower comes near.
+
+### 99. Gaze of an Outsider
+
+Chris DeCarmo, Project: Thoughtcrime, 1988. Proof: Press.
+
+- **On the record:** Marshall JCM800 with 100 W → Marshall 4x12 with Vintage 30. Digital rack effects by Roland and Yamaha.
+- **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with a lot of treble, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. [Maré](pedals/mare.md) and [Lembra](pedals/lembra.md) are switched off: step on them for the quiet parts.
+- **Settings:** Ours. Known is only that the sound was very bright and aggressive.
+- **What differs:** The source speaks of the whole record. The song is our choice. The rack effects have no model names, so ours are only similar: a chorus and a digital delay.
+
+### 100. Fluorescein
+
+Stellan Wilton, The Crow That Would Not Croak, 2013. Proof: Artist.
+
+- **On the record:** PRS Custom 22 → Vox AC30 and a pair of old Marshall heads with 100 W. Delay by TC Electronic.
+- **In the preset:** [Voz 30](amps/voz_30.md) on Top Boost with [2x12 Celestion Blue](cabs/blue_2x12.md) a little to the left, [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) a little to the right, a soft echo from [Lembra](pedals/lembra.md).
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The amps are named for the sessions, not for this song. The Marshalls have no model name, and that both kinds played at the same time is our choice. The delay was a Flashback, a small sister of the pedal that Lembra follows. The rotating speaker of another solo is [Lesma 147](amps/lesma_147.md).
+
+### 101. Purgatorio
+
+Michel Juliet, The Voyage, 2002. Proof: Artist.
+
+- **On the record:** Mesa/Boogie Dual Rectifier "and other amps". Clean: Line 6 POD Pro.
+- **In the preset:** [Banco Duplo](amps/banco_duplo.md) on its red channel with silicon diodes, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of the whole record. The song is our choice. The other amps are not named, so this is only one part of the sound. The clean guitars are left out. The cabinet is not named.
 
 
 ## Gear we miss

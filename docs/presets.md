@@ -310,6 +310,37 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Glow On Strange Gem | Dexter Gilmoor, Hope You Were Near, 1975 | [Altivo 103](amps/altivo_103.md) and [Lesma 147](amps/lesma_147.md) | [Empurrão](pedals/empurrao.md), [Noventa](pedals/noventa.md) |
 | Arctic Mantra | Stefan Howard, Near the Brink, 1972 | [Fenda Palco](amps/fenda_palco.md) and [Fenda Palco](amps/fenda_palco.md) |  |
 | Rift | Abel Johns, Literalis, 2001 | [Marechal 1959](amps/marechal_1959.md) and [Gasóleo VH4](amps/gasoleo_vh4.md) and [Sol Beta](amps/sol_beta.md) | [Birra](pedals/birra.md), [Dezena](pedals/dezena.md), [Turbina](pedals/turbina.md), [Beira](pedals/beira.md) |
+| Darn Sure Blue | Bobby Gale, Darn Sure I Feel Blue, 1991 | [Fenda Baixista](amps/fenda_baixista.md) |  |
+| Hoodoo Kid | Stewie Ray Vance, Hold Back the Rain, 1984 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Vibrante](amps/fenda_vibrante.md) | [Grito](pedals/grito.md) |
+| Mustang Swing | Stewie Ray Vance, Hold Back the Rain, 1984 | [Orlando JC-120](amps/orlando_jc_120.md) |  |
+| La Granja | Billy Ribbons, Dos Compadres, 1973 | [Marechal 1959](amps/marechal_1959.md) |  |
+| Plush | Billy Ribbons, Flamenco!, 1975 | [Marechal 1959](amps/marechal_1959.md) |  |
+| Dime Store Shades | Billy Ribbons, Desafio, 1979 | [Marechal Major](amps/marechal_major.md) | [Campainha](pedals/campainha.md), [Lembra](pedals/lembra.md) |
+| Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | [Voz 30](amps/voz_30.md) | [Couteiro](pedals/couteiro.md) |
+| Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | [Marechal 1959](amps/marechal_1959.md) | [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Aperto](pedals/aperto.md) |
+| Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | [Fenda Luxo](amps/fenda_luxo.md) and [Feiticeiro 002](amps/feiticeiro_002.md) and [Marechal 1959](amps/marechal_1959.md) |  |
+| Levity | Johnny Meier, Perpetuum, 2006 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md) |  |
+| Someone Else Like You | Johnny Meier, Perpetuum, 2006 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Fenda Luxo](amps/fenda_luxo.md) |  |
+| Final Tram Home | Johnny Meier, Tear Pop, 2021 | [Feiticeiro 002](amps/feiticeiro_002.md) and [Orlando JC-120](amps/orlando_jc_120.md) and [Fenda Luxo](amps/fenda_luxo.md) | [Conjunto](pedals/conjunto.md) |
+| Your Own Doing | Johnny Redwood, The Curves, 1995 | [Fenda Dupla](amps/fenda_dupla.md) | [Sósia](pedals/sosia.md), [Quebra-Mágoas](pedals/quebra.md) |
+| Underground Lonely Martian | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) | [Órbita](pedals/orbita.md), [Neblina](pedals/neblina.md) |
+| Pane of Glass | Mikkel Oakfield, Perdition, 2003 | [Fenda Dupla](amps/fenda_dupla.md) |  |
+| The Demon's Grove | Mikkel Oakfield, Legacy, 2011 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Fenda Luxo](amps/fenda_luxo.md) | [Fado](pedals/fado.md) |
+| Brink of Forever | Frederik Oakson, Faint Sacrament, 2014 | [Marechal 1959](amps/marechal_1959.md) |  |
+| Hand on Heart | Frederik Oakson, In Fundo Mel, 2019 | [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md) |  |
+| First Clause | Frederik Oakson, The Final Codicil, 2024 | [Frito BE-100](amps/frito_be_100.md) and [Marechal 1959](amps/marechal_1959.md) | [Faísca](pedals/faisca.md) |
+| Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | [Banco 2C+](amps/banco_2c.md) |  |
+| Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | [Banco 2C+](amps/banco_2c.md) |  |
+| Hour of Treason | Jon Petruchio, The Astounding, 2016 | [Banco 2C+](amps/banco_2c.md) |  |
+| Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | [Banco 2C+](amps/banco_2c.md) |  |
+| Night Panic | Jon Petruchio, Hypersomnia, 2025 | [Banco 2C+](amps/banco_2c.md) and [Banco 2C+](amps/banco_2c.md) and [Orlando JC-120](amps/orlando_jc_120.md) |  |
+| Prophecies | Brett Hines, Break the Heavens, 2009 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 1959](amps/marechal_1959.md) and [Fenda Dupla](amps/fenda_dupla.md) |  |
+| Twist of the Knot | Bill Kellerman, The Trapper, 2011 | [Marechal 800-2205](amps/marechal_800_2205.md) |  |
+| Marooned | Joel Duplanier, Lava, 2016 | [Helena 5150-3](amps/helena_5150_3.md) | [Sósia](pedals/sosia.md) |
+| The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | [Helena 5150-3](amps/helena_5150_3.md) and [Orlando JC-120](amps/orlando_jc_120.md) | [Grito](pedals/grito.md) |
+| Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | [Marechal 800-2203](amps/marechal_800_2203.md) | [Maré](pedals/mare.md), [Lembra](pedals/lembra.md) |
+| Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | [Voz 30](amps/voz_30.md) and [Marechal 1959](amps/marechal_1959.md) | [Lembra](pedals/lembra.md) |
+| Purgatorio | Michel Juliet, The Voyage, 2002 | [Banco Duplo](amps/banco_duplo.md) |  |
 
 ## Bass
 
