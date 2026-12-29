@@ -1,4 +1,4 @@
-// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Amante (flanger), Dimensão (chorus), Saudade (echo), Órbita (tape echo), Beira and Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
+// Measures the pedals that work with time: Enxame (locked oscillator), Turbina (flanger), Espiral (phaser), Amante (flanger), Dimensão (chorus), Saudade (echo), Órbita (tape echo), Beira and Repete (digital delays), Sósia (pitch changer), Nuvens (granular), Neblina (reverb) and Feitio (glitches).
 
 #include "CircuitTesting.h"
 
@@ -13,6 +13,7 @@
 #include "NuvensModule.h"
 #include "OrbitaCircuit.h"
 #include "VaivemCircuit.h"
+#include "RepeteCircuit.h"
 #include "Reverb.h"
 #include "SaudadeCircuit.h"
 #include "TurbinaCircuit.h"
@@ -32,6 +33,7 @@ using barulheira::MicroLooper;
 using barulheira::OrbitaCircuit;
 using barulheira::VaivemCircuit;
 using barulheira::Phaser;
+using barulheira::RepeteCircuit;
 using barulheira::Reverb;
 using barulheira::SaudadeCircuit;
 using barulheira::TurbinaCircuit;
@@ -1005,6 +1007,114 @@ void beiraCircuit (double)
 }
 
 //==============================================================================
+const Subject repete { "repete", { { "level", 60.0f }, { "feedback", 40.0f }, { "time", 0.0f }, { "mode", 0.0f } }, { { "level", 100.0f }, { "feedback", 65.0f }, { "time", 0.0f }, { "mode", 0.0f } }, {}, 8.0 };
+
+void repeteChecks (double rate)
+{
+    checksFor (repete, rate);
+    noClick ("repete", rate, repete.typical, "mode", 2.0f);
+    robustness ("repete", rate, with (repete.loudest, { { "feedback", 100.0f } }));
+    const Settings echoes { { "level", 100.0f }, { "feedback", 0.0f }, { "stereo", 1.0f } };
+
+    // Boss: 12.5 to 50, 50 to 200 and 200 to 800 ms, here with only the echoes at the left.
+    const auto measured = [rate] (const Settings& settings, double tempo)
+    {
+        Rig rig ("repete", rate, 2, 512, settings);
+        Song song;
+        song.tempo = tempo;
+        auto audio = quiet (rate, 1.3);
+        addBurst (audio, rate, 0.2, 700.0, 0.02, 0.1f);
+        runInSong (rig, song, audio);
+        checkNear (1000.0 * (centre (audio, rate, 0.1, 1.3, 1) - 0.21) - 1000.0 * rig.plugin.getLatencySamples() / rate, 0.0, 0.3, "the plain sound of repete at the right" + at (rate));
+        return 1000.0 * (centre (audio, rate, 0.1, 1.3) - 0.21) - 1000.0 * rig.plugin.getLatencySamples() / rate;
+    };
+
+    for (const auto& [mode, knob, milliseconds] : { std::tuple (0.0f, 0.0f, 12.41), { 0.0f, 100.0f, 51.2 }, { 1.0f, 50.0f, 57.79 }, { 2.0f, 0.0f, 198.6 }, { 2.0f, 100.0f, 819.2 } })
+        // The filters add a little.
+        checkNear (measured (with (echoes, { { "mode", mode }, { "time", knob } }), 0.0), milliseconds + 0.2, 0.7, "delay of repete in ms, mode " + juce::String (mode) + ", " + juce::String (knob) + "%" + at (rate));
+
+    // Sync: the closest note of the song that the mode can make.
+    for (const auto& [mode, knob, tempo, milliseconds] : { std::tuple (2.0f, 30.0f, 120.0, 250.0), { 2.0f, 85.0f, 126.0, 476.19 }, { 2.0f, 100.0f, 100.0, 600.0 }, { 1.0f, 50.0f, 120.0, 62.5 } })
+        checkNear (measured (with (echoes, { { "mode", mode }, { "time", knob }, { "sync", 1.0f } }), tempo), milliseconds + 0.2, 0.7,
+                   "delay of repete in ms at " + juce::String (knob) + "% and " + juce::String (tempo) + " BPM" + at (rate));
+
+    // Echoes die away at half feedback, and go on without end, but inside the supply, at 10.
+    const auto tail = [rate] (float feedback)
+    {
+        Rig rig ("repete", rate, 1, 512, { { "level", 100.0f }, { "mode", 1.0f }, { "time", 0.0f }, { "feedback", feedback } });
+        auto audio = quiet (rate, 6.0, 1);
+        addBurst (audio, rate, 0.1, 440.0, 0.05, 0.1f);
+        rig.run (audio);
+        check (audio.getMagnitude (0, audio.getNumSamples()) < 4.5f, "repete stays inside its supply at feedback " + juce::String (feedback) + at (rate));
+        return energyDb (audio, rate, 5.0, 6.0);
+    };
+    check (tail (50.0f) < -90.0, "echoes of repete die away at half feedback" + at (rate));
+    within (tail (100.0f), -30.0, 6.0, "repete goes on without end at full feedback, level in dB" + at (rate));
+
+    // Hold: what was played goes round, without a new one and without getting softer. Before that only the plain sound is there.
+    {
+        Rig rig ("repete", rate, 2, 512, with (echoes, { { "mode", 3.0f }, { "time", 100.0f } }));
+        auto audio = quiet (rate, 6.0);
+        addBurst (audio, rate, 0.5, 440.0, 0.05, 0.1f);
+        addBurst (audio, rate, 3.0, 440.0, 0.05, 0.1f);
+        const auto stop = (int) (rate * 0.9) / 512 * 512;
+        rig.run (audio, 0, stop);
+        check (energyDb (audio, rate, 0.6, 0.9) < -60.0, "no echo of repete before it holds" + at (rate));
+        rig.apply ({ { "hold", 1.0f } });
+        rig.run (audio, stop);
+        const auto first = energyDb (audio, rate, 1.0, 1.8192), later = energyDb (audio, rate, 1.0 + 4 * 0.8192, 1.0 + 5 * 0.8192);
+        check (first > -60.0, "repete holds what was played, " + juce::String (first, 1) + " dB" + at (rate));
+        checkNear (later, first, 0.3, "level of what repete holds, four rounds later" + at (rate));
+    }
+}
+
+void repeteCircuit (double)
+{
+    const auto shortest = RepeteCircuit::seconds (0.0, 0);
+    circuitAgainstSpice<RepeteCircuit> ("repete", { { "guitar", { 0.7, 0.4, shortest, 0, false, false }, -47.0 }, { "loud", { 1.0, 0.6, shortest, 0, false, false }, -44.0 }, { "quiet", { 0.5, 0.3, shortest, 0, false, false }, -50.0 } }, 1);
+
+    // The jack for two cables has only the echoes.
+    RepeteCircuit apart;
+    apart.prepare (192000.0, { 1.0, 0.8, RepeteCircuit::seconds (0.0, 1), 1, false, true });
+    againstSpice ("repete_echoes", 1, -42.0, [&] (double* volts) { *volts = leftOf (apart.process (Pair (*volts))); });
+
+    // The waveforms in the service notes: a square wave of 1 kHz with 100 mV from top to bottom makes 2.3 V behind the converter, and 140 mV of echoes.
+    RepeteCircuit notes;
+    notes.prepare (192000.0, { 1.0, 0.0, 0.1, 1, false, true });
+    std::array<double, 2> top { -9.0, -9.0 }, bottom { 9.0, 9.0 };
+    for (int i = 0; i < 192000; ++i)
+    {
+        const auto echo = leftOf (notes.process (Pair ((i / 96) % 2 == 0 ? 0.05 : -0.05)));
+        for (const auto& [n, volts] : { std::pair ((size_t) 0, notes.getPlayed()), { (size_t) 1, echo } })
+            if (i > 150000)
+            {
+                top[n] = juce::jmax (top[n], volts);
+                bottom[n] = juce::jmin (bottom[n], volts);
+            }
+    }
+    std::cout << "repete: " << top[0] - bottom[0] << " V behind the converter, " << 1000.0 * (top[1] - bottom[1]) << " mV of echoes" << std::endl;
+    checkNear (top[0] - bottom[0], 2.3, 0.35, "repete: volts behind the converter, service notes");
+    checkNear (top[1] - bottom[1], 0.140, 0.015, "repete: volts of echoes, service notes");
+
+    // The low-pass filters: 7 kHz, so say the service notes.
+    const auto level = [] (double hz)
+    {
+        RepeteCircuit circuit;
+        circuit.prepare (192000.0, { 1.0, 0.0, RepeteCircuit::seconds (0.0, 0), 0, false, true });
+        auto loudest = 0.0;
+        for (int i = 0; i < 96000; ++i)
+        {
+            const auto out = std::abs (leftOf (circuit.process (Pair (0.05 * std::sin (juce::MathConstants<double>::twoPi * hz * i / 192000.0)))));
+            loudest = i > 70000 ? juce::jmax (loudest, out) : loudest;
+        }
+        return toDb (loudest / 0.05);
+    };
+    const auto middle = level (440.0);
+    within (level (7000.0) - middle, -4.0, 4.0, "echoes of repete at 7 kHz in dB");
+    check (level (10000.0) - middle < -10.0, "echoes of repete roll off above 7 kHz");
+}
+
+//==============================================================================
 const Subject sosia { "sosia",
                       { { "pitch", 0.0f }, { "function", 0.0f }, { "main_12", 1.0f }, { "only_25", 1.0f }, { "main_feedback", 40.0f }, { "delay_feedback", 20.0f }, { "mix", 50.0f } },
                       { { "pitch", 0.0f }, { "function", 0.0f }, { "main_12", 1.0f }, { "only_25", 1.0f }, { "main_feedback", 50.0f }, { "delay_feedback", 25.0f }, { "mix", 90.0f }, { "input", 60.0f }, { "low", 45.0f }, { "high", 60.0f } }, {}, 3.0 };
@@ -1927,6 +2037,7 @@ std::vector<TestGroup> timePedalTests()
              { "Orbita", rates, orbitaChecks }, { "Orbita circuit", {}, orbitaCircuit },
              { "Vaivem", rates, vaivemChecks }, { "Vaivem circuit", {}, vaivemCircuit },
              { "Beira", rates, beiraChecks }, { "Beira circuit", {}, beiraCircuit },
+             { "Repete", rates, repeteChecks }, { "Repete circuit", {}, repeteCircuit },
              { "Sosia", rates, sosiaChecks }, { "Sosia numbers", {}, sosiaNumbers },
              { "Nuvens", rates, nuvensChecks }, { "Nuvens circuit", {}, nuvensProgram },
              { "Neblina", rates, neblinaChecks }, { "Feitio", rates, feitioChecks },
@@ -1934,6 +2045,7 @@ std::vector<TestGroup> timePedalTests()
              { "Ciclone cost", {}, [] (double) { cost (ciclone); } },
              { "Amante cost", {}, [] (double) { cost (amante); } },
              { "Dimensao cost", {}, [] (double) { cost (dimensaoApart); } },
+             { "Repete cost", {}, [] (double) { cost (repete); } },
              { "Espiral cost", {}, [] (double) { cost ("espiral", { { " 4 stages", espiral.loudest }, { " 12 stages", with (espiral.loudest, { { "stage", 3.0f } }) },
                                                                     { " rise", with (espiral.loudest, { { "stage", 5.0f } }) } }, 3.0); } },
              { "Enxame cost", {}, [] (double) { cost ("enxame", { { "", enxame.typical }, { " at its loudest", enxame.loudest } }, enxame.costLimit); } },

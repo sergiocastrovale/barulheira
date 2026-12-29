@@ -54,6 +54,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
 | [vaivem.md](vaivem.md) | Vaivém | Maestro Echoplex EP-3 | Very good for the electronics: the drawing of the service manual with its voltages. Tape and heads are calculated |
 | [beira.md](beira.md) | Beira | Korg SDD-3000 | Very good: Korg's service manual with every part, and Korg's published figures, which ours meets. Two resistors are hard to read on the scan and were calculated |
+| [repete.md](repete.md) | Repete | Boss DD-2 | Very good: Boss's service notes with drawing, parts list, waveforms and calibration, all of which ours meets, except for 1.5 dB too much at 7 kHz |
 | [lembra.md](lembra.md) | Lembra | TC Electronic Flashback Delay | Little. A program in a chip. Controls and ranges from the manual, the sound of each type is ours after its description there |
 | [sosia.md](sosia.md) | Sósia | Eventide H949 | Good for behaviour: Eventide's owner's manual with ranges and curves. No schematic; how the de-glitch board decides is ours |
 | [nuvens.md](nuvens.md) | Nuvens | Mutable Instruments Clouds | Excellent: it runs the program of the real module, which its author published, bit for bit. Around it the author's drawing and the data sheet of the converter |
@@ -72,7 +73,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amante, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade, Beira and and are not repeated in full in their files.
+These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amante, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade, Beira and Repete, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|
@@ -85,7 +86,7 @@ These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, 
 | Germanium diode (1S-188FM) | IS 0.3 µA, N 1.5: 0.23 V at 0.1 mA, 0.31 V at 1 mA | ours, fitted to levels that Boss measured in an OC-2 | `core/dsp/Section.h` |
 | Germanium diode (Klon) | IS 0.425 µA, N 1.3, 7 Ω in series: 0.18 V at 0.1 mA, 0.27 V at 1 mA, 0.35 V at 5 mA | derived from one measured point, shape ours | `pedals/quimera/QuimeraCircuit.h` |
 | Temperature | 27 °C (thermal voltage 25.852 mV) | ours | `core/dsp/Junction.h` |
-| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena, Bisturi and Beira have ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
+| Op amp | one dominant pole at the given bandwidth, 100 Ω output, soft limit near the supply. Dezena, Bisturi, Beira and the echo filters of Repete have ideal ones with a hard limit. No slew rate in the plugin, except in Ferrugem, in the first amplifier of Abismo and in the drive amplifier of Quimera; the SPICE reference has it | ours | `core/dsp/Netlist.h`, `core/dsp/Section.h` |
 
 The audio taper in numbers: 0 / 4.4 / 15 / 40 / 100 % of the resistance at 0 / 25 / 50 / 75 / 100 % of the turn.
 

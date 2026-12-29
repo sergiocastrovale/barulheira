@@ -179,7 +179,7 @@ The input attenuator stays at -30 dB. The nine programs with their buttons and d
 | File | Role |
 |---|---|
 | `pedals/beira/BeiraCircuit.h` | The circuit, part by part |
-| `pedals/beira/BeiraMemory.h` | The converters and the memory |
+| `core/dsp/DigitalMemory.h` | The converters and the memory |
 | `pedals/beira/Beira.cpp` | Knobs, defaults, layout |
 | `core/NoteLength.h` | The closest note for Sync |
 | `core/dsp/SampleAndHold.h` | Takes samples at the moments of the clock |

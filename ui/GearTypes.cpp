@@ -72,6 +72,7 @@ const GearType* findGearType (const juce::String& id)
         { "orbita", { { "Delay", "Reverb" }, 13.1f } },
         { "vaivem", { { "Delay", "Preamp" }, 4.1f } },
         { "beira", { { "Delay" }, 1.9f } },
+        { "repete", { { "Delay" }, 7.0f } },
         { "lembra", { { "Delay" }, 0.2f } },
         { "sosia", { { "Pitch + Synth", "Delay" }, 0.5f } },
         { "nuvens", { { "Ambience", "Pitch + Synth" }, 1.4f } },

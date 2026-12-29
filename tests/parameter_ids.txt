@@ -1783,3 +1783,11 @@ amante_matrix
 dimensao_on
 dimensao_mode
 dimensao_stereo
+repete_on
+repete_level
+repete_feedback
+repete_time
+repete_mode
+repete_hold
+repete_sync
+repete_stereo

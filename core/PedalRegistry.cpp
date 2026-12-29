@@ -40,6 +40,7 @@
 #include "Noventa.h"
 #include "Nuvens.h"
 #include "Orbita.h"
+#include "Repete.h"
 #include "Vaivem.h"
 #include "Pelo.h"
 #include "Mofo.h"
@@ -113,6 +114,7 @@ std::vector<PedalType> everyPedal()
              Orbita::type(),
              Vaivem::type(),
              Beira::type(),
+             Repete::type(),
              Lembra::type(),
              Sosia::type(),
              Nuvens::type(),

@@ -214,10 +214,10 @@ def make_cherry_knob(m, x, y, r, turn=0.5):
     return turned(root, "cherry", turn)
 
 
-def make_pebble_knob(m, x, y, r, turn=0.5):
-    """A smooth black skirt with a flat pale grey cap that hides most of it, and a short black line at the edge of the cap."""
+def make_pebble_knob(m, x, y, r, turn=0.5, color=(0.60, 0.61, 0.60)):
+    """A smooth black skirt with a flat cap, pale grey or of another color, that hides most of it, and a short black line at the edge of the cap."""
     root, top = scene.empty("Knob", (x, y, TOP)), 1.30
-    black, grey = kit.paint((0.0095, 0.0100, 0.0110), 0.34, 0.0, 0.10, 0.42), kit.paint((0.60, 0.61, 0.60), 0.52, 0.0, 0.0, 0.28)
+    black, grey = kit.paint((0.0095, 0.0100, 0.0110), 0.34, 0.0, 0.10, 0.42), kit.paint(color, 0.52, 0.0, 0.0, 0.28)
     wall = [(r, 0.03), (r, 0.10), (0.985 * r, 0.62), (0.930 * r, 0.76), (0.900 * r, top - 0.18), (0.880 * r, top - 0.16)]
     disc("Body", wall + [(0.0, top - 0.16)], black, root, shape=lambda a, i: 1.0 - 0.024 * (0.5 + 0.5 * math.cos(60 * a)) if 2 < i < 5 else 1.0, segments=960)
     disc("Cap", scene.rounded([(0.850 * r, top - 0.20), (0.835 * r, top), (0.0, top)], 0.035), grey, root, segments=192)
@@ -354,4 +354,4 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
          "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),
-         "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66))}
+         "lagoon": recoloured(make_pebble_knob, "lagoon", color=(0.010, 0.300, 0.620)), "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66))}

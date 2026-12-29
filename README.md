@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[55 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [38 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[301 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -116,6 +116,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |
 | **[Vaivém](docs/pedals/vaivem.md)** | Maestro Echoplex EP-3 | Tape echo with a sliding head, and its preamp |
 | **[Beira](docs/pedals/beira.md)** | Korg SDD-3000 | Digital delay as clear as the guitar, with modulation, hold and stereo |
+| **[Repete](docs/pedals/repete.md)** | Boss DD-2 | Digital delay of the eighties up to 800 ms, with hold and a second output |
 | **[Lembra](docs/pedals/lembra.md)** | TC Electronic Flashback Delay | Delay with ten faces, from crisp and tape to backwards and a loop, up to 7 seconds |
 | **[Sósia](docs/pedals/sosia.md)** | Eventide H949 | Pitch changer: detuning, harmonies, delay, flanging, reverse |
 | **[Nuvens](docs/pedals/nuvens.md)** | Mutable Instruments Clouds | Granular: turns what you play into clouds, freezes it, stretches it and smears it |

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BeiraMemory.h"
+#include "dsp/DigitalMemory.h"
 #include "dsp/Glides.h"
 #include "dsp/Limit.h"
 #include "dsp/Section.h"
@@ -234,7 +234,7 @@ private:
             trim (half / std::tan (half));
     }
 
-    static int samples (const Controls& c)              { return juce::jlimit (1, BeiraMemory::longest, juce::roundToInt (BeiraMemory::hertz * c.seconds)); }
+    static int samples (const Controls& c)              { return juce::jlimit (1, longest, juce::roundToInt (hertz * c.seconds)); }
 
     void aim (const Controls& c)
     {
@@ -290,8 +290,11 @@ private:
         }
 
         // The circuit that bends the triangle makes the delay follow it, and not the clock.
-        return BeiraMemory::hertz / ((1.0 + knobs.intensity * (middle + swing * wave)) * stepsPerSecond);
+        return hertz / ((1.0 + knobs.intensity * (middle + swing * wave)) * stepsPerSecond);
     }
+
+    static constexpr double hertz = 64000.0;            // service manual: KLM-801, TP2
+    static constexpr int longest = 1023 * 64;
 
     // At full intensity the clock goes from 78 to 40 kHz, and rests at 64: service manual, "MOD Sampling Frequency".
     static constexpr double shortestTurn = 64.0 / 78.0, longestTurn = 64.0 / 40.0;
@@ -312,7 +315,7 @@ private:
     dsp::circuit::Section<4> before;
     dsp::circuit::Section<6> steep, after;
     dsp::circuit::Section<9> filters;
-    BeiraMemory memory;
+    dsp::circuit::DigitalMemory memory { longest };       // with 13 bits the rounding is noise 85 dB below the loudest signal
 
     std::vector<std::function<void (double)>> trims;
     std::array<int, 9> contacts {};

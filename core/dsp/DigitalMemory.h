@@ -1,23 +1,22 @@
 #pragma once
 
-#include "dsp/SampleAndHold.h"
+#include "SampleAndHold.h"
 
 #include <vector>
 
-namespace barulheira
+namespace barulheira::dsp::circuit
 {
-/** The converters and the memory of a digital delay: 65536 numbers, one for each tick of a clock of about 64 kHz.
+/** The converters and the memory of a digital delay: one number for each tick of its clock.
 
-    Another delay is another address, so the pitch does not bend. The original jumps there, ours fades within 10 ms.
-    The numbers themselves are not rounded: with 13 bits that is noise 85 dB below the loudest signal.
+    Another delay is another address, so the pitch does not bend. The originals jump there, ours fades within 640 ticks.
+    The numbers themselves are not rounded.
 */
-class BeiraMemory
+class DigitalMemory
 {
 public:
-    using Pair = dsp::circuit::Pair;
-
-    static constexpr double hertz = 64000.0;            // service manual: KLM-801, TP2
-    static constexpr int longest = 1023 * 64;
+    /** longestDelay: in samples. While it holds, all of them go round. */
+    explicit DigitalMemory (int longestDelay)
+        : longest (longestDelay), words ((size_t) juce::nextPowerOfTwo (longestDelay + 1), Pair (0.0)), mask (words.size() - 1) {}
 
     void reset (int samples, bool hold)
     {
@@ -69,14 +68,15 @@ private:
 
     Pair read (int samplesAgo) const                    { return words[(position - (size_t) samplesAgo) & mask]; }
 
-    static constexpr size_t mask = 65535;
     static constexpr double step = 1.0 / 640.0;
 
-    std::vector<Pair> words = std::vector<Pair> (mask + 1, Pair (0.0));
+    int longest;
+    std::vector<Pair> words;
+    size_t mask;
     size_t position = 0;
     int length = 1, before = 1, wanted = 1;
     double fade = 1.0, round = 0.0;                     // round: how much of what is written comes from the memory itself
     bool holding = false;
-    dsp::circuit::SampleAndHold clocked;
+    SampleAndHold clocked;
 };
 }
