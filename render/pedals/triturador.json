@@ -1,0 +1,30 @@
+{
+  "class": "Triturador",
+  "shape": "cheeked",
+  "width": 11.8,
+  "height": 14.83,
+  "body": {"line": [[7.56, 0.0], [4.45, 0.0], [4.3, 0.95], [4.05, 0.95], [1.55, 0.52], [-5.9, -1.05], [-6.5, -2.35]], "base": 4.0, "crease": 0.1, "cheeks": [0.2, 0.1, {"grain": 30.0, "peel": 0.35, "roughness": 0.45}], "color": [0.0095, 0.0095, 0.0105], "roughness": 0.34, "coat": 0.1, "peel": 0.1, "grain": 22.0},
+  "planes": {"band": {"y": 1.55, "z": 0.52, "angle": 9.76}, "plate": {"y": -5.9, "z": -1.05, "angle": 11.9}},
+  "print": [0.8, 0.8, 0.8],
+  "knob_style": "pewter",
+  "knob_radius": 0.78,
+  "label_font": "wide",
+  "label_size": 0.42,
+  "label_dy": 0,
+  "knobs": [
+    {"id": "gain", "label": "", "x": -3.86, "y": 6.2},
+    {"id": "bass", "label": "", "x": -1.93, "y": 6.2},
+    {"id": "contour", "label": "", "x": 0.0, "y": 6.2},
+    {"id": "treble", "label": "", "x": 1.93, "y": 6.2},
+    {"id": "volume", "label": "", "x": 3.86, "y": 6.2}
+  ],
+  "switches": [
+    {"id": "on", "kind": "hex stomp", "plane": "plate", "x": 0.0, "y": -1.5, "r": 0.52, "nut": 0.8, "washer": 0.98, "turn": 8, "color": [0.7, 0.69, 0.67], "area": [-1.2, -2.75, 1.2, -0.2]},
+    {"id": "light", "kind": "lamp", "plane": "plate", "x": 0.0, "y": 0.62, "r": 0.19, "high": 0.12, "off": [0.1, 0.004, 0.005], "color": [1.0, 0.02, 0.012], "area": [-0.7, 0.1, 0.7, 1.2]}
+  ],
+  "front": [
+    {"part": "prints", "plane": "band", "font": "wide", "words": [["Gain", -3.86, 3.72, 0.4], ["Bass", -1.93, 3.72, 0.4], ["Contour", 0.0, 3.72, 0.4], ["Treble", 1.93, 3.72, 0.4], ["Volume", 3.86, 3.72, 0.4]]},
+    {"part": "prints", "plane": "band", "color": [0.36, 0.29, 0.055], "lines": [[-4.9, 3.28, 4.9, 3.28, 0.07], [-4.9, 1.86, 4.9, 1.86, 0.1]], "words": [["T", -3.72, 2.55, 1.62, {"font": "heavy", "slant": 0.22}], ["RITURADOR", 0.42, 2.5, 1.02, {"font": "heavy", "slant": 0.1, "stretch": 1.18}]]},
+    {"part": "prints", "plane": "plate", "color": [0.03, 0.03, 0.032], "words": [["Marechal", 0.0, -4.15, 2.7, {"font": "brush script", "spacing": 1.0, "stretch": 1.1}]]}
+  ]
+}

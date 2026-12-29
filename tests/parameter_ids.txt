@@ -1987,6 +1987,12 @@ chefia_bass
 chefia_middle
 chefia_treble
 chefia_level
+triturador_on
+triturador_gain
+triturador_bass
+triturador_contour
+triturador_treble
+triturador_volume
 fabrica_on
 fabrica_volume
 fabrica_gate

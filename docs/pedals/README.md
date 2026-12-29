@@ -22,6 +22,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [quimera.md](quimera.md) | Quimera | Klon Centaur | Very good for the parts: a corrected trace of a real unit, and a second document that agrees on every value. Medium for the germanium diodes: one measured point, the rest of the curve is ours |
 | [quebra.md](quebra.md) | Quebra-Mágoas | Marshall Bluesbreaker, the pedal of 1991 | Good: two drawings of the original that agree on everything one can hear, and a third for the output. No measurement of a real one |
 | [chefia.md](chefia.md) | Chefia | Marshall Guv'nor of 1988 | Good: three drawings of the original that agree, one with measured parts. No measurement of a real one |
+| [triturador.md](triturador.md) | Triturador | Marshall Shredmaster of 1991 | Good: a drawing of 1994 that was compared with the board of a real one, and a second one. No measurement of a real one |
 | [couteiro.md](couteiro.md) | Couteiro | Dallas Rangemaster Treble Booster | Good for the circuit: two drawings that agree, and the values can be read on photos of an original. Medium for the transistor, whose gain and leakage are estimates |
 | [empurrao.md](empurrao.md) | Empurrão | Colorsound Power Boost, about 1970, 18 volts | Good: two independent drawings that agree, a drawing by the maker of its successor, and measured voltages |
 | [fado.md](fado.md) | Fado | Boss BD-2 Blues Driver | Very good. Boss's own factory drawing, with reader measurements confirming two capacitors that are hard to read |
@@ -74,7 +75,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amor, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade, Beira and Repete, and are not repeated in full in their files.
+These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amor, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Chefia, Triturador, Saudade, Beira and Repete, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

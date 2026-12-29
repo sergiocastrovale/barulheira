@@ -9,6 +9,7 @@
 #include "FabricaCircuit.h"
 #include "MofoCircuit.h"
 #include "QuebraCircuit.h"
+#include "TrituradorCircuit.h"
 #include "ChefiaCircuit.h"
 
 namespace
@@ -20,6 +21,7 @@ using barulheira::EmpurraoCircuit;
 using barulheira::FabricaCircuit;
 using barulheira::MofoCircuit;
 using barulheira::QuebraCircuit;
+using barulheira::TrituradorCircuit;
 using barulheira::ChefiaCircuit;
 
 //==============================================================================
@@ -256,6 +258,31 @@ void chefiaCircuit (double)
     circuitAgainstSpice<ChefiaCircuit> ("chefia", { { "guitar", { 0.5, 0.5, 0.5, 0.5, 0.6 }, -45.0 }, { "blues", { 0.7, 0.7, 1.0, 0.85, 0.6 }, -46.0 }, { "full", { 1.0, 1.0, 1.0, 1.0, 1.0 }, -45.0 },
                                                     { "clean", { 0.0, 0.3, 0.2, 0.8, 1.0 }, -85.0 }, { "quiet", { 0.6, 0.0, 0.0, 0.0, 0.8 }, -78.0 } });
 }
+
+//==============================================================================
+const Subject triturador { "triturador",
+                           { { "gain", 50.0f }, { "bass", 50.0f }, { "contour", 50.0f }, { "treble", 50.0f }, { "volume", 50.0f } },
+                           { { "gain", 100.0f }, { "bass", 100.0f }, { "contour", 0.0f }, { "treble", 100.0f }, { "volume", 100.0f } },
+                           { { 440.0, -60.0 }, { 1318.5, -60.0 }, { 2637.0, -50.0 } }, 9.0 };
+
+void trituradorChecks (double rate)
+{
+    checksFor (triturador, rate);
+    const Listener ears { triturador, rate };
+    const auto level = [&] (float contour, double hz) { return ears.level ({ { "gain", 0.0f }, { "bass", 50.0f }, { "contour", contour }, { "treble", 50.0f }, { "volume", 100.0f } }, hz, -110.0); };
+
+    // Contour takes the middle out, and leaves lows and highs.
+    ears.between (level (0.0f, 600.0) - level (100.0f, 600.0), 12.0, 40.0, "what Contour takes from 600 Hz");
+    ears.between (ears.range ("bass", 80.0), 6.0, 30.0, "Bass at 80 Hz, range");
+    ears.between (ears.range ("treble", 4000.0), 8.0, 40.0, "Treble at 4 kHz, range");
+    ears.between (ears.range ("volume", 1000.0), 60.0, 300.0, "Volume closes, range");
+}
+
+void trituradorCircuit (double)
+{
+    circuitAgainstSpice<TrituradorCircuit> ("triturador", { { "guitar", { 0.5, 0.5, 0.5, 0.5, 0.5 }, -51.0 }, { "iron", { 0.9, 0.8, 0.0, 0.8, 0.6 }, -55.0 }, { "full", { 1.0, 1.0, 1.0, 1.0, 1.0 }, -48.0 },
+                                                            { "clean", { 0.0, 0.3, 0.2, 0.8, 1.0 }, -82.0 }, { "quiet", { 0.6, 0.0, 1.0, 0.0, 0.8 }, -76.0 } });
+}
 }
 
 std::vector<TestGroup> rigPedalTests()
@@ -271,6 +298,7 @@ std::vector<TestGroup> rigPedalTests()
              { "Quebra", rates, quebraChecks }, { "Quebra circuit", {}, quebraCircuit }, { "Quebra cost", {}, [] (double) { cost (quebra); } },
              { "Fabrica", rates, fabricaChecks }, { "Fabrica circuit", {}, fabricaCircuit }, { "Fabrica cost", {}, [] (double) { cost (fabrica); } },
              { "Chefia", rates, chefiaChecks }, { "Chefia circuit", {}, chefiaCircuit }, { "Chefia cost", {}, [] (double) { cost (chefia); } },
+             { "Triturador", rates, trituradorChecks }, { "Triturador circuit", {}, trituradorCircuit }, { "Triturador cost", {}, [] (double) { cost (triturador); } },
              // next
     };
 }
