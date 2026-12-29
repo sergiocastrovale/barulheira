@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 70 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 71 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 70 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 71 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -86,6 +86,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
 | 63 | Hideout | Derek Clapham, Blues Shakers, 1966 | Press, Artist | Built |
 | 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
+| 65 | Lyla | Derek Clapham, Dirk and the Dominoes, 1970 | Engineer, Producer | Built |
 | 67 | Blues of Exasperation | Joe Bonanza, Blues of Exasperation, 2016 | Artist | Built |
 | 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
@@ -510,6 +511,15 @@ Derek Clapham, Churchill Cogs, 1967. Proof: Press.
 - **In the preset:** [Marechal 45/100](amps/marechal_100.md) on its normal channel, [4x12 Greenback](cabs/g12m_4x12.md). No pedals.
 - **Settings:** All knobs at 10, as published. The microphone is ours.
 - **What differs:** Half of the sound is in the guitar: a humbucker at the neck, with its tone at 1 for the solo. The microphone is not named.
+
+### 65. Lyla
+
+Derek Clapham, Dirk and the Dominoes, 1970. Proof: Engineer, Producer.
+
+- **On the record:** Stratocaster and Les Paul → small Fender amps with tweed, Champs by the word of the engineers, on the lid of the piano. A Shure SM57 and an Electro-Voice 635.
+- **In the preset:** [Fenda Campeã](amps/fenda_campea.md) with [1x8 Open P8R](cabs/p8r_1x8.md) and two dynamic microphones, one close and one a little further away. No pedals.
+- **Settings:** Ours. The sources only say that it was not loud in the room. The source speaks of the whole record. The song is our choice.
+- **What differs:** The producer also names a Princeton and a Deluxe, so the sources do not agree on every amp. The record has up to six guitars on top of each other, this is one of them. The Electro-Voice hears in all directions, ours does not.
 
 ### 67. Blues of Exasperation
 

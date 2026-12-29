@@ -347,6 +347,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Hideout | Derek Clapham, Blues Shakers, 1966 | [Marechal 45](amps/marechal_45.md) |  |
 | Crib Rock | Corey Gallaway, Tattooed, 1973 | [Fenda Gêmea](amps/fenda_gemea.md) | [Couteiro](pedals/couteiro.md) |
 | Blues of Exasperation | Joe Bonanza, Blues of Exasperation, 2016 | [Fenda Gêmea](amps/fenda_gemea.md) |  |
+| Lyla | Derek Clapham, Dirk and the Dominoes, 1970 | [Fenda Campeã](amps/fenda_campea.md) |  |
 
 ## Bass
 

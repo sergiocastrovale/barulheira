@@ -209,6 +209,9 @@
           "values": { "couteiro_on": 1, "couteiro_boost": 60, "amp1_fenda_gemea_input": 2, "amp1_fenda_gemea_bright": 0, "amp1_fenda_gemea_normal": 78, "amp1_fenda_gemea_treble": 60, "amp1_fenda_gemea_bass": 30, "amp1_fenda_gemea_middle": 70, "amp1_fenda_gemea_presence": 40, "amp1_position": 45, "amp1_distance": 4, "amp1_lowcut": 70, "gate_on": 1, "gate": -56 } },
         { "name": "Blues of Exasperation", "genre": "Joe Bonanza, Blues of Exasperation, 2016", "board": "amps",
           "amps": [{ "amp": "fenda_gemea", "cab": "g12m_2x12" }],
-          "values": { "amp1_fenda_gemea_input": 0, "amp1_fenda_gemea_bright": 77, "amp1_fenda_gemea_normal": 0, "amp1_fenda_gemea_treble": 73, "amp1_fenda_gemea_bass": 0, "amp1_fenda_gemea_middle": 73, "amp1_fenda_gemea_presence": 35, "amp1_position": 50, "amp1_distance": 4, "gate_on": 1, "gate": -60, "output": 6 } }
+          "values": { "amp1_fenda_gemea_input": 0, "amp1_fenda_gemea_bright": 77, "amp1_fenda_gemea_normal": 0, "amp1_fenda_gemea_treble": 73, "amp1_fenda_gemea_bass": 0, "amp1_fenda_gemea_middle": 73, "amp1_fenda_gemea_presence": 35, "amp1_position": 50, "amp1_distance": 4, "gate_on": 1, "gate": -60, "output": 6 } },
+        { "name": "Lyla", "genre": "Derek Clapham, Dirk and the Dominoes, 1970", "board": "amps",
+          "amps": [{ "amp": "fenda_campea", "cab": "p8r_1x8" }],
+          "values": { "amp1_fenda_campea_input": 0, "amp1_fenda_campea_volume": 82, "amp1_position": 38, "amp1_distance": 3, "amp1_mic2": 0, "amp1_position2": 55, "amp1_distance2": 8, "amp1_blend": 40, "gate_on": 1, "gate": -60, "output": 4.5 } }
     ]
 }
