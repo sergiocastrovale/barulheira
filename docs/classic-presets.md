@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 57 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 58 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 57 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 58 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -99,6 +99,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 88 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | Artist, Engineer | Built |
 | 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
 | 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
+| 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
 
 ## Built
 
@@ -614,6 +615,15 @@ Jon Petruchio, Hypersomnia, 2025. Proof: Artist.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) twice, once for the rhythm and once for the solos, both with [4x12 V30](cabs/v30_4x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md). The doubler makes the two rhythm guitars. The solo amp and the JC-120 are switched off: switch one of them on and the first amp off. For the switched off parts make a second [scene](live.md).
 - **Settings:** The usual Bass and Treble of the player. The rest is ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public, as in Hour of Treason. The old Mark IIC+ has another power stage than ours. The delays and choruses of the record are left out.
+
+### 95. Prophecies
+
+Brett Hines, Break the Heavens, 2009. Proof: Artist.
+
+- **On the record:** Rhythm guitars: Marshall JMP and JCM800, 100 W. Solo: 1964 Stratocaster → 1968 Marshall with 100 W. Clean: 1972 Fender Twin Reverb head → 2x15.
+- **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with [4x12 Greenback](cabs/g12m_4x12.md) and the doubler for the riffs. [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) for the solo and [Fenda Dupla](amps/fenda_dupla.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) for clean parts are switched off. For the switched off parts make a second [scene](live.md).
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The cabinets had Celestions without a model name, ours are Greenbacks. The clean cabinet was a Fender with two speakers of 15 inches, ours has one. The guitars were tuned lower.
 
 
 ## Gear we miss

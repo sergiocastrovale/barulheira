@@ -334,6 +334,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | [Banco 2C+](amps/banco_2c.md) |  |
 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | [Banco 2C+](amps/banco_2c.md) |  |
 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | [Banco 2C+](amps/banco_2c.md) and [Banco 2C+](amps/banco_2c.md) and [Orlando JC-120](amps/orlando_jc_120.md) |  |
+| Prophecies | Brett Hines, Break the Heavens, 2009 | [Marechal 800-2203](amps/marechal_800_2203.md) and [Marechal 1959](amps/marechal_1959.md) and [Fenda Dupla](amps/fenda_dupla.md) |  |
 
 ## Bass
 
