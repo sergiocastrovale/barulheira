@@ -237,6 +237,7 @@ Presets on the pedal (the plugin has its own), the hidden options, Classic, Trai
 
 ### Differences in the looks
 
+- The small print is larger, so that it can be read on the screen.
 - Another name, in similar letters.
 - Freeze, Spread and Overdub are a red block of three small switches between the footswitches. The original has a lever there. It has two such blocks at its back edge, and freezes and overdubs while a footswitch is held.
 - The light in the middle shows Freeze.

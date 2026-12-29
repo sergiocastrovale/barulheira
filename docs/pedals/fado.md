@@ -220,7 +220,7 @@ Left out: bypass switch FETs, footswitch memory, dry path, output buffer, supply
 
 ### Differences in the looks
 
-- Other names, in similar letters. The big words are those of the original.
+- Other names, in similar letters. The big word is only "Overdrive", without "Blues".
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.
 - INPUT and OUTPUT are small and run up the sides, without arrows. So the lid is 1 cm shorter, with the jacks further down, and the knobs have more room.
 - The name of the type has no number.

@@ -1,16 +1,16 @@
-#include "Amante.h"
-#include "AmanteAssets.h"
-#include "AmanteLayout.h"
+#include "Amor.h"
+#include "AmorAssets.h"
+#include "AmorLayout.h"
 
 namespace barulheira
 {
-Amante::Amante (ParameterState& state) : CircuitStage (state, "amante", { "rate", "range", "color" }), matrix (raw ("matrix"))
+Amor::Amor (ParameterState& state) : CircuitStage (state, "amor", { "rate", "range", "color" }), matrix (raw ("matrix"))
 {
 }
 
-PedalType Amante::type()
+PedalType Amor::type()
 {
-    return { "amante", "Amante", juce::Colour (0xff2fa58c), false,
+    return { "amor", "Amor", juce::Colour (0xff2fa58c), false,
              [] (ParameterList& p)
              {
                  p.onOff   ("on",     "On",            false);
@@ -19,19 +19,19 @@ PedalType Amante::type()
                  p.percent ("color",  "Color",         60.0f);
                  p.onOff   ("matrix", "Filter Matrix", false);
              },
-             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Amante> (state); },
+             [] (ParameterState& state) -> std::unique_ptr<Pedal> { return std::make_unique<Amor> (state); },
              "FLANGER / FILTER MATRIX" };
 }
 
-PedalLayout Amante::createLayout()
+PedalLayout Amor::createLayout()
 {
     using Kind = PedalLayout::Painted::Kind;
-    namespace at = amante_layout;
+    namespace at = amor_layout;
 
-    return { .enclosure = Artwork (AmanteAssets::getNamedResource, "enclosure.png"),
+    return { .enclosure = Artwork (AmorAssets::getNamedResource, "enclosure.png"),
              .knobs = { { "rate", at::rate }, { "range", at::range }, { "color", at::color } },
              .knobStyle = PedalLayout::KnobStyle::nib,
-             .pictures = Artwork (AmanteAssets::getNamedResource, "switches.png"),
+             .pictures = Artwork (AmorAssets::getNamedResource, "switches.png"),
              .painted = { { "on", at::onArea, at::onPicture, Kind::foot },
                           { "matrix", at::matrixArea, at::matrixPicture } } };
 }

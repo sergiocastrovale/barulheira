@@ -3,7 +3,7 @@
 
 #include <juce_graphics/juce_graphics.h>
 
-namespace barulheira::amante_layout
+namespace barulheira::amor_layout
 {
 inline const juce::Rectangle<float> onArea { 272.0f, 454.0f, 78.0f, 78.0f };
 inline constexpr int onPicture = 0;

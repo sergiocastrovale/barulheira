@@ -1838,11 +1838,11 @@ fabrica_comp
 fabrica_drive
 fabrica_stab
 fabrica_source
-amante_on
-amante_rate
-amante_range
-amante_color
-amante_matrix
+amor_on
+amor_rate
+amor_range
+amor_color
+amor_matrix
 dimensao_on
 dimensao_mode
 dimensao_stereo

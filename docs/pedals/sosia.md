@@ -125,6 +125,7 @@ It runs at the sample rate of the project and adds no latency. Values are **ours
 
 ### Differences in the looks
 
+- The small print is larger. The four buttons in the middle are a little further apart for it.
 - Other names, in similar letters. The name stands between the footswitches only.
 - The buttons for remote control and keyboard are left out. MIX and STEREO stand in their place.
 - The power switch is gone. REPEAT and LINE are footswitches.

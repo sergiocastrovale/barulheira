@@ -17,11 +17,11 @@ inline const juce::Rectangle<float> freezeLightArea { 214.0f, 470.0f, 54.0f, 48.
 inline constexpr int freezeLightPicture = 980;
 inline const juce::Rectangle<float> loopLightArea { 298.0f, 470.0f, 54.0f, 48.0f };
 inline constexpr int loopLightPicture = 1096;
-inline const juce::Rectangle<float> freezeArea { 198.0f, 526.0f, 30.0f, 38.0f };
+inline const juce::Rectangle<float> freezeArea { 198.0f, 512.0f, 30.0f, 38.0f };
 inline constexpr int freezePicture = 1212;
-inline const juce::Rectangle<float> spreadArea { 226.0f, 526.0f, 30.0f, 38.0f };
+inline const juce::Rectangle<float> spreadArea { 226.0f, 512.0f, 30.0f, 38.0f };
 inline constexpr int spreadPicture = 1280;
-inline const juce::Rectangle<float> overdubArea { 254.0f, 526.0f, 30.0f, 38.0f };
+inline const juce::Rectangle<float> overdubArea { 254.0f, 512.0f, 30.0f, 38.0f };
 inline constexpr int overdubPicture = 1348;
 inline const juce::Rectangle<float> wet_onArea { 116.0f, 512.0f, 76.0f, 82.0f };
 inline constexpr int wet_onPicture = 1416;

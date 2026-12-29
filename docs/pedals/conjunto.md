@@ -127,6 +127,7 @@ Volts from peak to peak, with the input that Roland prescribes.
 
 ### Differences in the looks
 
+- The emblem of the maker is larger and stands between the footswitches, not beside the first knob.
 - Another name, below the knobs for the vibrato, and another emblem.
 - The mains cable is left out.
 - The box is as high as all our pedals, and the camera leans 12 degrees towards the player.

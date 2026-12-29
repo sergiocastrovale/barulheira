@@ -110,7 +110,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Dimensão](docs/pedals/dimensao.md)** | Boss DC-2 Dimension C | Wide chorus that does not wobble. Four buttons, no knobs |
 | **[Turbina](docs/pedals/turbina.md)** | MXR M152 Micro Flanger of about 1981 | Analog flanger with two knobs |
 | **[Ciclone](docs/pedals/ciclone.md)** | MXR 117 Flanger | The big flanger with four knobs |
-| **[Amante](docs/pedals/amante.md)** | Electro-Harmonix Electric Mistress of 1976 | Soft, watery flanger, with a switch that stops the sweep |
+| **[Amor](docs/pedals/amor.md)** | Electro-Harmonix Electric Mistress of 1976 | Soft, watery flanger, with a switch that stops the sweep |
 | **[Espiral](docs/pedals/espiral.md)** | Boss PH-3 Phase Shifter | Phaser with 4 to 12 stages, endless rise and fall, and steps |
 | **[Saudade](docs/pedals/saudade.md)** | Electro-Harmonix Memory Toy | Analog echo with modulation |
 | **[Órbita](docs/pedals/orbita.md)** | Roland RE-201 Space Echo | Tape echo with three heads, and a spring reverb |

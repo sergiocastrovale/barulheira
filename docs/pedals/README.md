@@ -48,7 +48,7 @@ One file per pedal: how to use it, the exact model it follows, published specs, 
 | [dimensao.md](dimensao.md) | Dimensão | Boss DC-2 Dimension C | Very good for the circuit: Boss's drawing, and a remake that agrees with it and was compared with an original. Good for speed and delays: simulated, and close to what two owners measured |
 | [turbina.md](turbina.md) | Turbina | MXR M152 Micro Flanger, 1981-82 | Very good for the circuit: MXR's factory drawing. Medium for the sweep range, which depends on timing the drawing does not give |
 | [ciclone.md](ciclone.md) | Ciclone | MXR 117 Flanger | Good: the complete drawing of a remake with values and voltages. No drawing by MXR, and the clock is quoted without a source |
-| [amante.md](amante.md) | Amante | Electro-Harmonix Electric Mistress, version 2 of 1976 | Good: one drawing, by the owner of a real one, who also measured its voltages, its clock and its frequency response. Ours meets those. No drawing by the maker |
+| [amor.md](amor.md) | Amor | Electro-Harmonix Electric Mistress, version 2 of 1976 | Good: one drawing, by the owner of a real one, who also measured its voltages, its clock and its frequency response. Ours meets those. No drawing by the maker |
 | [espiral.md](espiral.md) | Espiral | Boss PH-3 Phase Shifter | Medium. Digital and closed. Modes and tempo from the manual; sweep, resonance and the endless rise measured in Boss's own demo recordings; 10 stages, 12 stages and STEP judged |
 | [saudade.md](saudade.md) | Saudade | Electro-Harmonix Memory Toy | Medium. No Toy schematic is public. Built from the Deluxe Memory Man circuit the manual says it is based on, with the Toy's own delay range |
 | [orbita.md](orbita.md) | Órbita | Roland RE-201 Space Echo | Very good for the electronics: Roland's service manual, whose own test figures ours meets within about 1 dB. Tape and springs are calculated |
@@ -73,7 +73,7 @@ Every value carries its origin: schematic, manual, recording, others, derived or
 
 ## Shared by all circuit pedals
 
-These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amante, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade, Beira and Repete, and are not repeated in full in their files.
+These apply to Cola, Joia, Conjunto, Catavento, Labareda, Impulso, Birra, Miau, Careta, Torto, Abismo, Crista, Grito, Faísca, Rasga, Quimera, Fado, Brasa, Ferrugem, Serra, Bruto, Pelo, Dezena, Bisturi, Enxame, Noventa, Remoinho, Coro, Maré, Dimensão, Turbina, Amor, Demais, Dado 250, Quebra-Mágoas, Fábrica, Mofo, Couteiro, Empurrão, Saudade, Beira and Repete, and are not repeated in full in their files.
 
 | Item | Value | Origin | Where |
 |---|---|---|---|

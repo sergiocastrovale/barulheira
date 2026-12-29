@@ -92,6 +92,7 @@ There is no circuit to follow. The numbers here are our choice.
 
 ### Differences in the looks
 
+- Knobs, words, light and sockets sit a little lower, away from the round edge at the top.
 - Our own words in our own letters.
 - The paint is smooth and shines a bit less.
 

@@ -7,7 +7,7 @@ namespace barulheira::dado_layout
 {
 inline const juce::Rectangle<float> onArea { 206.0f, 448.0f, 80.0f, 82.0f };
 inline constexpr int onPicture = 0;
-inline const juce::Rectangle<float> lightArea { 224.0f, 300.0f, 38.0f, 34.0f };
+inline const juce::Rectangle<float> lightArea { 228.0f, 268.0f, 36.0f, 34.0f };
 inline constexpr int lightPicture = 168;
 inline constexpr float knobSize = 1.3889f;
 inline constexpr juce::Point<float> gain { 172.20f, 235.26f };

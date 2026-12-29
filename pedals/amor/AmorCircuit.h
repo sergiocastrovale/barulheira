@@ -11,9 +11,9 @@ namespace barulheira
     Treble goes up fourteen times before the delay chip and comes down again behind it. Color takes the delayed signal back to the chip.
     A triangle moves the clock, and Range sets how far. With the switch at Filter Matrix a steady voltage takes its place: then
     Range moves the clock by hand. Volts in, volts out.
-    tests/spice/amante.py holds the same circuit for ngspice, and tests/spice/amante_sweep.py the oscillator.
+    tests/spice/amor.py holds the same circuit for ngspice, and tests/spice/amor_sweep.py the oscillator.
 */
-class AmanteCircuit
+class AmorCircuit
 {
 public:
     static constexpr bool neverRests = true;            // for the oscillator
@@ -21,7 +21,7 @@ public:
     static constexpr double wantedRate = 192000.0;
     struct Controls { double rate, range, color; bool matrix; };        // knobs 0...1
 
-    AmanteCircuit()
+    AmorCircuit()
     {
         using namespace dsp::circuit;
         constexpr auto ground = Netlist::ground;

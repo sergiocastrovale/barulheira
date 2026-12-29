@@ -7,7 +7,7 @@ namespace barulheira::microbio_layout
 {
 inline const juce::Rectangle<float> onArea { 674.0f, 500.0f, 74.0f, 84.0f };
 inline constexpr int onPicture = 0;
-inline const juce::Rectangle<float> powerArea { 686.0f, 158.0f, 48.0f, 46.0f };
+inline const juce::Rectangle<float> powerArea { 672.0f, 152.0f, 50.0f, 46.0f };
 inline constexpr int powerPicture = 156;
 inline constexpr float faderTravel = 123.25f;
 inline constexpr juce::Point<float> trigger { 173.32f, 382.54f };
