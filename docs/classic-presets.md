@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 63 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 64 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 63 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 64 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -105,6 +105,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 98 | The Bottomless Eye | Morten Hagstad, Unalterable, 2022 | Artist | Built |
 | 99 | Gaze of an Outsider | Chris DeCarmo, Project: Thoughtcrime, 1988 | Press | Built |
 | 100 | Fluorescein | Stellan Wilton, The Crow That Would Not Croak, 2013 | Artist | Built |
+| 101 | Purgatorio | Michel Juliet, The Voyage, 2002 | Artist | Built |
 
 ## Built
 
@@ -674,6 +675,15 @@ Stellan Wilton, The Crow That Would Not Croak, 2013. Proof: Artist.
 - **In the preset:** [Voz 30](amps/voz_30.md) on Top Boost with [2x12 Celestion Blue](cabs/blue_2x12.md) a little to the left, [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) a little to the right, a soft echo from [Lembra](pedals/lembra.md).
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The amps are named for the sessions, not for this song. The Marshalls have no model name, and that both kinds played at the same time is our choice. The delay was a Flashback, a small sister of the pedal that Lembra follows. The rotating speaker of another solo is [Lesma 147](amps/lesma_147.md).
+
+### 101. Purgatorio
+
+Michel Juliet, The Voyage, 2002. Proof: Artist.
+
+- **On the record:** Mesa/Boogie Dual Rectifier "and other amps". Clean: Line 6 POD Pro.
+- **In the preset:** [Banco Duplo](amps/banco_duplo.md) on its red channel with silicon diodes, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of the whole record. The song is our choice. The other amps are not named, so this is only one part of the sound. The clean guitars are left out. The cabinet is not named.
 
 
 ## Gear we miss
