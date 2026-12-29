@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 67 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 68 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 67 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 68 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -35,6 +35,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | [Feiticeiro 002](amps/feiticeiro_002.md) | 54, 69, 70, 71, 72 | The Dumbles on the records were others than the one we follow, with up to 150 W. In 70 and 71 a second amp by Two-Rock is missing |
 | [Banco 2C+](amps/banco_2c.md) | 88, 89, 90 | Stands in for the JP-2C, of which no drawing is public. That both are the same is what the player says |
 | [Marechal Major](amps/marechal_major.md) | 58 | The one on the record had a dead tube, which is said to make the sound. Ours is healthy |
+| [2x12 Open Greenback](cabs/g12m_2x12.md) | 63 | The combo on the record had older speakers, of which no curve is published |
 | [Sósia](pedals/sosia.md) | 73, 97 | Stands in for a Whammy. It changes the pitch too, but in another way |
 
 ## Overview
@@ -82,6 +83,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
 | 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
 | 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
+| 63 | Hideout | Derek Clapham, Blues Shakers, 1966 | Press, Artist | Built |
 | 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
 | 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
@@ -479,6 +481,15 @@ Robert Tower, Bridge of Yawns, 1974. Proof: Press.
 - **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [4x12 G12H](cabs/g12h_4x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
 - **Settings:** The amp as published: Presence 0, Bass 2, Middle 8, Treble 2, Volume I 7, upper input. So is the Uni-Vibe: Chorus, Volume 10, Intensity 7, Speed 3. The rest is ours.
 - **What differs:** No drawing of the booster exists, Impulso is another clean one. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
+
+### 63. Hideout
+
+Derek Clapham, Blues Shakers, 1966. Proof: Press, Artist.
+
+- **On the record:** Les Paul → Marshall 1962 combo with 45 W and two Celestions, turned up very loud. One microphone away from the amp, then a compressor and tape.
+- **In the preset:** [Marechal 45](amps/marechal_45.md), which has the circuit of the combo, [2x12 Open Greenback](cabs/g12m_2x12.md) with one dynamic microphone 9 cm away. Both channels are joined. No pedals.
+- **Settings:** Ours. The sources say only that it was very loud. The source speaks of the whole record. The song is our choice.
+- **What differs:** The microphone stood far away in the room, and the room is a part of the sound of this record. We leave rooms out. The first speakers of the combo were older ones than ours.
 
 ### 64. Glimmer of Your Love
 
