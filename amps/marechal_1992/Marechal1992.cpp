@@ -35,7 +35,7 @@ AmpType Marechal1992::type()
                                       {},
                                       at::body,
                                       {},
-                                      PedalLayout::KnobStyle::gold,
+                                      PedalLayout::KnobStyle::silver,
                                       Artwork (Marechal1992Assets::getNamedResource, "switches.png"),
                                       { { PedalLayout::powerControl, at::powerArea, at::powerPicture }, { PedalLayout::powerControl, at::lampArea, at::lampPicture, Kind::light },
                                         { "input", at::high1Area, at::high1Picture, Kind::button, { { "input", Circuit::Input::high1 } }, at::high1Reach },
