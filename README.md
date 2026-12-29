@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [48 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [49 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[334 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -137,6 +137,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Marechal 1987](docs/amps/marechal_1987.md)** | Marshall 1987 Lead Mark II, 50 W, with 6550 tubes (1970s, United States) | Half a Super Lead with big American tubes: firmer, louder and cleaner than its 50 watts suggest |
 | **[Marechal 1992](docs/amps/marechal_1992.md)** | Marshall 1992 Super Bass, 100 W (1970, United Kingdom) | The 1959 with more bass in its first tubes and a slower top: big, round and clean for longer |
 | **[Marechal 45](docs/amps/marechal_45.md)** | Marshall JTM45, 35 W (1960s, United Kingdom) | The first British rock amp: round, warm and springy, with KT66 tubes and a rectifier tube |
+| **[Marechal 45/100](docs/amps/marechal_100.md)** | Marshall JTM45/100, 100 W (1966, United Kingdom) | Four KT66 at 560 volts: the big, round and loud ancestor of all Marshall stacks |
 | **[Marechal Major](docs/amps/marechal_major.md)** | Marshall 1967 "Major" (1967 to 1974) | 200 watts from four KT88. Clean where other Marshalls already distort, and louder than all of them |
 | **[Lenha Supergrupo](docs/amps/lenha_supergrupo.md)** | Laney Supergroup 100 Mk1 (1969) | Early heavy rock: dark and huge from the bass input, hot supply, no master volume |
 | **[Marechal Três-em-Um](docs/amps/marechal_tres.md)** | Marshall Super Lead with the "3-in-1" modification of Jose Arredondo | Hard rock of the 1980s and 1990s: one more tube, a master volume, both channels to join |
