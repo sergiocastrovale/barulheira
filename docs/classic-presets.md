@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 71 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 72 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 71 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 72 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -87,6 +87,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 63 | Hideout | Derek Clapham, Blues Shakers, 1966 | Press, Artist | Built |
 | 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
 | 65 | Lyla | Derek Clapham, Dirk and the Dominoes, 1970 | Engineer, Producer | Built |
+| 66 | When the Ferry Pulls In | Barry Lark Jr., Red and Blu, 2012 | Press, Artist | Built |
 | 67 | Blues of Exasperation | Joe Bonanza, Blues of Exasperation, 2016 | Artist | Built |
 | 69 | Waltz in a House on Fire | Johnny Meier, Perpetuum, 2006 | Engineer | Built |
 | 70 | Levity | Johnny Meier, Perpetuum, 2006 | Engineer, Artist | Built |
@@ -520,6 +521,15 @@ Derek Clapham, Dirk and the Dominoes, 1970. Proof: Engineer, Producer.
 - **In the preset:** [Fenda Campeã](amps/fenda_campea.md) with [1x8 Open P8R](cabs/p8r_1x8.md) and two dynamic microphones, one close and one a little further away. No pedals.
 - **Settings:** Ours. The sources only say that it was not loud in the room. The source speaks of the whole record. The song is our choice.
 - **What differs:** The producer also names a Princeton and a Deluxe, so the sources do not agree on every amp. The record has up to six guitars on top of each other, this is one of them. The Electro-Voice hears in all directions, ours does not.
+
+### 66. When the Ferry Pulls In
+
+Barry Lark Jr., Red and Blu, 2012. Proof: Press, Artist.
+
+- **On the record:** Epiphone Casino → Astro Tone, a fuzz → King of Tone → wah → Fender Vibro-King with three Jensen P10R.
+- **In the preset:** [Careta](pedals/careta.md), [Quebra-Mágoas](pedals/quebra.md) and [Fenda Rei](amps/fenda_rei.md) with [3x10 Open P10R](cabs/p10r_3x10.md). [Birra](pedals/birra.md) is switched off: step on it for the wah.
+- **Settings:** All knobs of the amp and of both pedals as published. The amp counts from 1 to 10, so 6 is 55 % here. The source speaks of the whole record. The song is our choice.
+- **What differs:** No drawing of the Astro Tone was found, Careta stands in for it. The King of Tone is a changed Bluesbreaker, which is what Quebra-Mágoas is. The microphone is not named, only that it pointed partly away from the speaker.
 
 ### 67. Blues of Exasperation
 
