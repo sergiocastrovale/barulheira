@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 58 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 59 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 58 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 59 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -100,6 +100,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
 | 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
 | 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
+| 96 | Twist of the Knot | Bill Kellerman, The Trapper, 2011 | Artist | Built |
 
 ## Built
 
@@ -624,6 +625,15 @@ Brett Hines, Break the Heavens, 2009. Proof: Artist.
 - **In the preset:** [Marechal 800-2203](amps/marechal_800_2203.md) with [4x12 Greenback](cabs/g12m_4x12.md) and the doubler for the riffs. [Marechal 1959](amps/marechal_1959.md) with [4x12 Greenback](cabs/g12m_4x12.md) for the solo and [Fenda Dupla](amps/fenda_dupla.md) with [1x15 Open 418-8H](cabs/a418_1x15.md) for clean parts are switched off. For the switched off parts make a second [scene](live.md).
 - **Settings:** Ours. No source gives any setting.
 - **What differs:** The cabinets had Celestions without a model name, ours are Greenbacks. The clean cabinet was a Fender with two speakers of 15 inches, ours has one. The guitars were tuned lower.
+
+### 96. Twist of the Knot
+
+Bill Kellerman, The Trapper, 2011. Proof: Artist.
+
+- **On the record:** Guitar → Marshall JCM800 2210 with 6550 tubes.
+- **In the preset:** [Marechal 800-2205](amps/marechal_800_2205.md) on its boost channel, [4x12 V30](cabs/v30_4x12.md), the doubler for the two rhythm guitars. No pedals.
+- **Settings:** Ours. No source gives any setting.
+- **What differs:** The source speaks of the whole record. The song is our choice. It is the sound of one of the two guitarists. The 2210 has 100 W and had 6550 tubes, ours is its sister with 50 W and EL34. An Ibanez Tube King may have been in front of it: we do not have one. The cabinet is not named.
 
 
 ## Gear we miss
