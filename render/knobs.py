@@ -191,6 +191,16 @@ def make_drum_knob(m, x, y, r, turn=0.5):
     return turned(root, "drum", turn)
 
 
+def make_barrel_knob(m, x, y, r, turn=0.5):
+    """Cream plastic, tall, with fine sharp ribs all the way up, a flat face, and a thin black line from near its middle to the rim."""
+    root, top = scene.empty("Knob", (x, y, TOP)), 1.50
+    cream = kit.paint((0.80, 0.715, 0.545), 0.34, 0.0, 0.25, 0.42)
+    wall = [(1.03 * r, 0.03), (1.03 * r, 0.10), (1.0 * r, 0.70), (0.975 * r, top - 0.05)]
+    disc("Body", wall + [(0.955 * r, top - 0.005), (0.93 * r, top), (0.0, top + 0.006)], cream, root, shape=lambda a, i: 1.0 - 0.050 * abs(math.sin(21 * a)) if i < 4 else 1.0, segments=1008)
+    block("Line", m["hole"], around(0, 0.52 * r, 0.050 * r, 0.80 * r), top - 0.02, top + 0.012, 0.004, 0.002, root)
+    return turned(root, "barrel", turn)
+
+
 def make_bar_knob(m, x, y, r, turn=0.5):
     """A black round foot like a cone, and across it a thick bar for thumb and finger, with a white line on its pointing end."""
     root, top = scene.empty("Knob", (x, y, TOP)), 1.46
@@ -371,6 +381,6 @@ KNOBS = {"brass_flange": recoloured(make_flange_knob, "brass_flange", cap_color=
          "frost": recoloured(make_flange_knob, "frost", **FROST), "domed": make_domed_knob, "machined": aluminium("machined", (0.70, 0.70, 0.71)),
          "gilded": aluminium("gilded", (0.84, 0.42, 0.16)), "lobed": make_lobed_knob, "oxblood": make_oxblood_knob, "lilac": make_lilac_knob, "snow": make_snow_knob,
          "ivory": make_ivory_knob, "hoop": make_hoop_knob, "crown": make_crown_knob, "collar": make_collar_knob, "pin": make_pin_knob, "nib": make_nib_knob, "notched": make_notched_knob, "engraved": make_engraved_knob, "ember": make_ember_knob,
-         "smooth": make_smooth_knob, "drum": make_drum_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
+         "smooth": make_smooth_knob, "drum": make_drum_knob, "barrel": make_barrel_knob, "bar": make_bar_knob, "trimmer": make_trimmer,
          "cherry": make_cherry_knob, "pebble": make_pebble_knob, "canary": make_canary_knob, "onyx": make_onyx_knob, "lemon": make_coin_knob, "chalk": recoloured(make_coin_knob, "chalk", color=(0.80, 0.80, 0.78)),
          "lagoon": recoloured(make_pebble_knob, "lagoon", color=(0.010, 0.300, 0.620)), "azure": recoloured(make_fluted_knob, "azure", line=(0.008, 0.29, 0.66))}

@@ -23,7 +23,7 @@ struct PedalLayout
     enum class KnobStyle { pedal, gold, silver, skirt, dial, pointer, chicken, cream, round, metal, midget, knurled, grip, flange, ribbed, peg, hat, beak, tyre, fluted, turned, selector, rimmed,
                            magenta, teal, pearl, smallMagenta, smallTeal, smallPearl, saucer, stud, fin, ridge,
                            brassFlange, brassRibbed, frost, domed, machined, gilded, lobed, oxblood, lilac, snow, smooth, drum, bar, trimmer, lemon, chalk, cherry, pebble, lagoon, canary, azure, onyx,
-                           ivory, wheel, ferrule, hoop, crown, collar, pin, nib, notched, engraved, ember };
+                           ivory, wheel, ferrule, hoop, crown, collar, pin, nib, notched, engraved, ember, barrel };
 
     struct Knob
     {

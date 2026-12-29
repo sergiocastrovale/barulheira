@@ -26,6 +26,7 @@
 #include "amps/fenda_palco/FendaPalcoCircuit.h"
 #include "amps/fenda_principe/FendaPrincipeCircuit.h"
 #include "amps/fenda_campea/FendaCampeaCircuit.h"
+#include "amps/fenda_rei/FendaReiCircuit.h"
 #include "amps/fenda_tweed/FendaTweedCircuit.h"
 #include "amps/frito_be_100/FritoBE100Circuit.h"
 #include "amps/gasoleo_vh4/GasoleoVH4Circuit.h"
@@ -322,6 +323,23 @@ void fendaVibranteCircuit (double)
     circuitAgainstSpice<C> ("fenda_vibrante", { { "clean", { { 0.3, 0.6, 0.5, 0.4, 0.0, false }, 0.5, 0.0, nullptr }, -45.0 },
                                          { "loud",  { { 0.5, 0.5, 0.7, 0.3, 0.0, false }, 0.5, 0.0, nullptr }, -40.5 },
                                          { "full",  { { 1.0, 1.0, 1.0, 1.0, 0.0, true  }, 0.5, 0.0, nullptr }, -35.5 } }, 1);
+}
+
+void fendaReiCircuit (double)
+{
+    using C = FendaReiCircuit;
+    // Dwell, Mix, Tone, Volume, Treble, Bass, Middle, Speed, Intensity
+    const C::Controls half { 0.0, 0.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.0, false, C::full, nullptr };
+    C amp;
+    amp.prepare (C::wantedRate, half);
+    restsAt ("FendaRei", amp.getRest(), { 472.2, 467.0, 456.8, 371.2 }, 48.3);                  // the drawing has 465, 464 and 392 V
+    power<C> ("FendaRei", [&] (Load r) { auto c = half; c.speaker = r; return c; }, 60.0, { 50.0, 85.0 }, 110.0);
+    circuitAgainstSpice<C> ("fenda_rei", { { "clean",  { 0.0, 0.0, 0.5, 0.3, 0.6, 0.3, 0.5, 0.5, 0.0, false, C::full, nullptr }, -46.0 },
+                                           { "record", { 0.0, 0.2, 0.3, 0.6, 0.6, 0.3, 0.5, 0.5, 0.0, true, C::full, nullptr }, -38.0 },
+                                           { "mixed",  { 0.0, 0.7, 1.0, 0.5, 1.0, 0.0, 0.0, 0.5, 0.0, false, C::full, nullptr }, -42.5 },
+                                           { "full",   { 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.0, true, C::full, nullptr }, -28.5 } }, 1);
+    calmWithEveryCabinet<C> ("FendaRei", { half, { 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.0, true, C::full, nullptr },
+                                           { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.0, false, C::half, nullptr } });
 }
 
 void fendaPrincipeCircuit (double)
@@ -1364,7 +1382,7 @@ double swells (const juce::String& id, double speed, bool springs)
     auto audio = sine (rate, 1, 6.0, 330.0, -40.0);
     Settings knobs { { "volume", 30.0f }, { "intensity", 100.0f }, { "speed", (float) speed } };
     if (springs)
-        knobs["reverb"] = 0.0f;
+        knobs[id.endsWith ("rei") ? "mix" : "reverb"] = 0.0f;
     Rig (id, rate, 1, 128, knobs).run (audio);
 
     std::vector<double> loudness;
@@ -1394,7 +1412,7 @@ double swells (const juce::String& id, double speed, bool springs)
 void tremolos (double)
 {
     // Speeds as the same oscillators have them in SPICE.
-    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_luxo", 3.7, 11.1 }, { "amp1_fenda_palco", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 } })
+    for (const auto& [id, slow, fast] : std::vector<std::tuple<juce::String, double, double>> { { "amp1_fenda_dupla", 3.7, 11.1 }, { "amp1_fenda_vibrante", 3.7, 11.1 }, { "amp1_fenda_luxo", 3.7, 11.1 }, { "amp1_fenda_palco", 3.7, 11.1 }, { "amp1_fenda_principe", 3.5, 9.3 }, { "amp1_fenda_rei", 3.2, 7.9 } })
     {
         const auto springs = id != "amp1_fenda_palco";
         const auto slowest = swells (id, 0.0, springs), fastest = swells (id, 100.0, springs);
@@ -1455,6 +1473,10 @@ const std::vector<AmpTest>& ampsToTest()
           { "amp1_fenda_vibrante", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f }, { "bright", 1.0f } },
             { { 440.0, -75.0 }, { 1318.5, -59.0 }, { 2637.0, -51.0 } }, 25.0, 1, -60.0, 5.0 },
           { { "volume", 70.0f }, { "reverb", 0.0f } }, { { "bright", 1.0f } } },
+        { "FendaRei", fendaReiCircuit,
+          { "amp1_fenda_rei", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "middle", 100.0f }, { "dwell", 100.0f }, { "mix", 100.0f }, { "tone", 100.0f }, { "fat", 1.0f } },
+            { { 440.0, -60.0 }, { 1318.5, -44.0 }, { 2637.0, -34.0 } }, 25.0, 1, -60.0, 6.0 },
+          { { "volume", 70.0f }, { "mix", 0.0f } }, { { "fat", 1.0f }, { "input", 1.0f } } },
         { "FendaPrincipe", fendaPrincipeCircuit,
           { "amp1_fenda_principe", {}, { { "volume", 100.0f }, { "treble", 100.0f }, { "bass", 100.0f }, { "reverb", 100.0f } },
             { { 440.0, -75.0 }, { 1318.5, -57.0 }, { 2637.0, -45.0 } }, 25.0, 1, -60.0, 5.0 },
@@ -1697,6 +1719,7 @@ void directions (const AmpTest& t)
                           { "more", "distortion", 300, 0 }, { "more", "drive", 300, 0, { { "distortion", 40.0f } } } } },
         { "CarvaoLegado", { { "more", "drive", 300, 0 }, { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 }, { "more treble", "presence", 3000, 300 },
                         { "more", "clean_volume", 300, 0, { { "lead", 0.0f } } }, { "more bass", "clean_bass", 100, 700, { { "lead", 0.0f } } }, { "more middle", "clean_middle", 700, 100, { { "lead", 0.0f } } }, { "more treble", "clean_treble", 3000, 300, { { "lead", 0.0f } } } } },
+        { "FendaRei",       { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more middle", "middle", 700, 100 }, { "more treble", "treble", 3000, 300 } } },
         { "FendaPrincipe",  { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 } } },
         { "Voz30",     { { "more", "volume", 300, 0 }, { "more", "normal", 300, 0, { { "channel", 0.0f } } }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 } } },
         { "SemIgual30",   { { "more", "volume", 300, 0 }, { "more bass", "bass", 100, 700 }, { "more treble", "treble", 3000, 300 }, { "less treble", "cut", 300, 3000 }, { "more", "master", 300, 0 },

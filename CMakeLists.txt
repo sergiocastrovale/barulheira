@@ -79,6 +79,7 @@ set(ui_assets
     ui/assets/knob_snow.png
     ui/assets/knob_smooth.png
     ui/assets/knob_drum.png
+    ui/assets/knob_barrel.png
     ui/assets/knob_bar.png
     ui/assets/knob_trimmer.png
     ui/assets/knob_lemon.png
@@ -116,6 +117,7 @@ set(ui_assets
     ui/assets/cab_2x12.png
     ui/assets/cab_1x10.png
     ui/assets/cab_1x8.png
+    ui/assets/cab_3x10.png
     ui/assets/cab_4x10.png
     ui/assets/cab_1x12.png
     ui/assets/cab_1x15.png

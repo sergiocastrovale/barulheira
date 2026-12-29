@@ -26,6 +26,7 @@ const CabPicture& pictureOf (CabType::Picture p)
     switch (p)
     {
         case CabType::Picture::fourByTen:       return cab4x10;
+        case CabType::Picture::threeByTen:      return cab3x10;
         case CabType::Picture::twoByTwelve:     return cab2x12;
         case CabType::Picture::oneByTwelve:     return cab1x12;
         case CabType::Picture::oneByFifteen:    return cab1x15;

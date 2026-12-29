@@ -1,0 +1,56 @@
+{
+  "name": "Fenda Rei",
+  "class": "FendaRei",
+  "style": "parts",
+  "tilt": 0,
+  "width": 33.0,
+  "height": 10.7,
+  "frame": [0.95, 0.85, 0.95, 0.8],
+  "recess": 0.3,
+  "corner": 0.62,
+  "soft": 0.42,
+  "covering": [0.66, 0.52, 0.34],
+  "grain": [9.0, 0.70, 0.16, 0.45],
+  "corners": {"where": "bottom", "size": [1.15, 1.25], "finish": "metal", "color": [0.72, 0.71, 0.69], "roughness": 0.24, "rise": 0.05, "inner": 0.4, "nails": [[0.36, 0.78], [0.8, 0.36]], "nail": 0.09, "nail_color": [0.8, 0.8, 0.8]},
+  "print": [0.86, 0.85, 0.8],
+  "knob_style": "barrel",
+  "knob_radius": 0.62,
+  "knob_y": 2.92,
+  "label_font": "sign",
+  "label_size": 0.36,
+  "label_dy": -1.46,
+  "scale": {"kind": "numbers", "from": 1, "to": 10, "font": "sign", "size": 0.27, "gap": 0.20},
+  "front": [
+    {"part": "cloth", "weave": "plum", "box": [-15.7, -4.7, 15.7, 1.0], "color": [1.0, 1.0, 1.0], "roughness": 0.55},
+    {"part": "panel", "box": [-15.6, 0.92, 15.6, 4.62], "color": [0.04, 0.026, 0.024], "roughness": 0.4},
+    {"part": "prints", "color": [0.86, 0.85, 0.8], "frames": [{"box": [-15.5, 1.02, 15.5, 4.52], "radius": 0.14, "width": 0.085}], "lines": [[-6.55, 1.02, -6.55, 4.52, 0.085], [2.74, 1.02, 2.74, 4.52, 0.085]]},
+    {"part": "prints", "font": "sign", "words": [["1", -14.37, 3.86, 0.34], ["2", -13.2, 3.86, 0.34], ["INPUTS", -13.785, 2.0, 0.56], ["FAT", -5.66, 3.78, 0.33], ["FENDA INSTRUMENTOS MUSICAIS", 10.05, 1.42, 0.29], ["FEITO EM PORTUGAL", 14.02, 1.42, 0.24]]},
+    {"part": "prints", "words": [["Vibra", 9.2, 3.42, 1.5, {"font": "round script", "turn": 10}], ["-Rei", 11.35, 2.42, 1.5, {"font": "round script", "turn": 10}]]},
+    {"part": "screws", "r": 0.14, "z": 0.0, "at": [[-5.66, 4.22], [-5.66, 1.62]]},
+    {"part": "prints", "z": 0.045, "color": [0.36, 0.355, 0.35], "shapes": [{"points": [[-13.55, -4.15], [-12.95, -3.02], [-7.85, -0.95], [-7.95, -1.28], [-12.7, -3.55]]}]},
+    {"part": "prints", "z": 0.06, "color": [0.22, 0.075, 0.065], "shapes": [{"points": [[-13.36, -3.98], [-12.88, -3.13], [-8.3, -1.22], [-12.76, -3.42]]}]},
+    {"part": "letters", "text": "Fenda", "font": "sharp script", "size": 2.7, "x": -11.1, "y": -1.72, "z": 0.04, "depth": 0.05, "grow": 0.17, "turn": 22, "color": [0.008, 0.008, 0.009], "roughness": 0.35},
+    {"part": "letters", "text": "Fenda", "font": "sharp script", "size": 2.7, "x": -11.1, "y": -1.72, "z": 0.13, "depth": 0.07, "grow": 0.03, "turn": 22, "finish": "metal", "color": [0.8, 0.8, 0.82], "roughness": 0.28}
+  ],
+  "knobs": [
+    {"id": "dwell", "label": "DWELL", "x": -11.66},
+    {"id": "mix", "label": "MIX", "x": -9.8},
+    {"id": "tone", "label": "TONE", "x": -7.94},
+    {"id": "volume", "label": "VOLUME", "x": -4.17},
+    {"id": "treble", "label": "TREBLE", "x": -2.31},
+    {"id": "bass", "label": "BASS", "x": -0.45},
+    {"id": "middle", "label": "MID", "x": 1.41},
+    {"id": "speed", "label": "SPEED", "x": 4.08},
+    {"id": "intensity", "label": "INTENSITY", "x": 5.94}
+  ],
+  "jacks": [
+    {"x": -14.37, "y": 2.98},
+    {"x": -13.2, "y": 2.98}
+  ],
+  "switches": [
+    {"id": "power", "kind": "jewel", "r": 0.42, "x": 14.02, "y": 3.0, "area": [13.12, 2.1, 14.92, 3.9]},
+    {"id": "fat", "kind": "slide", "x": -5.66, "y": 2.9, "area": [-6.2, 2.2, -5.12, 3.6]},
+    {"id": "input1", "kind": "plug", "x": -14.37, "y": 2.98, "hang": [-15.02, -5.6, 0.62], "area": [-15.35, -5.35, -13.8, 3.62], "reach": [-14.95, 2.35, -13.8, 3.62]},
+    {"id": "input2", "kind": "plug", "mockup": false, "x": -13.2, "y": 2.98, "hang": [-12.8, -5.6, 0.62], "area": [-13.78, -5.35, -12.44, 3.62], "reach": [-13.76, 2.35, -12.6, 3.62]}
+  ]
+}

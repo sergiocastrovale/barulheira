@@ -10,7 +10,7 @@ struct TremoloOscillator
 {
     /** Returns the plate and what the grid of a following tube can be connected to. The input lifts the grid, to start the oscillation. */
     struct Nodes { int plate, second; };
-    static Nodes draw (circuit::Netlist&, int supply, int start, double cathodeOhms, bool returnToCathode, int& speed);
+    static Nodes draw (circuit::Netlist&, int supply, int start, double cathodeOhms, bool returnToCathode, int& speed, double firstFarads = 0.02e-6);
 
     /** Ohms of the 3 megohm reverse audio pot and the resistor behind it, for a knob from 0 to 1. */
     static double speedOhms (double knob)       { return 100.0e3 + 3.0e6 * circuit::audioTaper (1.0 - knob); }
@@ -40,8 +40,15 @@ struct NeonLamp
 class OpticalTremolo
 {
 public:
-    /** Ohms under the cathode of the tube that lights the lamp. */
-    explicit OpticalTremolo (double lampCathode = 100.0e3);
+    struct Parts
+    {
+        double lampCathode = 100.0e3;                               // ohms under the cathode of the tube that lights the lamp
+        double firstFarads = 0.02e-6;                               // of the oscillator
+        double (*speedOhms) (double knob) = &TremoloOscillator::speedOhms;
+    };
+
+    explicit OpticalTremolo (const Parts&);
+    OpticalTremolo() : OpticalTremolo (Parts()) {}
 
     void prepare (double sampleRate, double speed, circuit::Pair supply);
     void reset();
@@ -63,6 +70,7 @@ private:
     static constexpr int lampInterval = 8, slowdown = 64;
 
     circuit::MultiSection<5, 2, 1, circuit::Triode, circuit::Triode, NeonLamp> section;
+    double (*speedOhms) (double);
     int speedResistor = 0, untilStep = 0, steps = 0;
     double siemens = 0.0, target = 0.0, rising = 0.0, falling = 0.0;
     Pair amperes { 0.0 };

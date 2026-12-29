@@ -208,6 +208,11 @@ struct NextGrid
     /** The node at the far end of the capacitance between grid and plate, which has to be made larger. */
     Pair plate (Pair grid, Pair actual) const                   { return (actual + grid * Pair (gain)) * Pair (1.0 / (1.0 + gain)); }
     double capacitance (double farads) const                    { return farads * (1.0 + gain); }
+
+    /** Belongs in series with that capacitance where the grid is driven through many ohms. While the next tube is cut off, the
+        step of delay makes the capacitance a negative resistance, enough to ring on its own near the highest frequencies.
+        This cancels it. A part of it is often enough, and changes the sound of the highest octave less. */
+    double calmingOhms (double farads, double rate) const       { return 1.0 / (rate * capacitance (farads)); }
 };
 
 //==============================================================================

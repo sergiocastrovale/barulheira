@@ -11,6 +11,7 @@ One file per cabinet that is built:
 | [oxford_2x12.md](oxford_2x12.md) | 2x12, open back | Oxford 12T6-10 | Good for the tone: recordings of a Twin Reverb from 1971. Low for the load, which is that of a Jensen C12N |
 | [jc120_2x12.md](jc120_2x12.md) | 2x12, open back | Roland JC-120 | Medium for the tone: six recordings of one. Low for the load, which is that of a Jensen C12N |
 | [p10r_4x10.md](p10r_4x10.md) | 4x10, open back | Jensen P10R | Good for the tone and the load: Jensen's curves, corrected by 68 recordings of a '65 Super Reverb with ten microphones |
+| [p10r_3x10.md](p10r_3x10.md) | 3x10, open back | Jensen P10R | Good for the speaker and the load: Jensen's curves and values. Medium for the box: corrected by the recordings of the 4x10 |
 | [c15n_1x15.md](c15n_1x15.md) | 1x15, open back | Jensen C15N | Good for the speaker and the load: Jensen's curves and values. Low for the box |
 | [b15_1x15.md](b15_1x15.md) | 1x15, closed | Jensen C15N | Good for the speaker. Medium for the box and the load, calculated from the size of an Ampeg B-15N. Its vent is left out |
 | [c10r_1x10.md](c10r_1x10.md) | 1x10, open back | Jensen C10R | Good for the speaker and the load: Jensen's curves and values. Medium for the box, corrected by other open cabinets |

@@ -14,13 +14,13 @@ constexpr double fullLamp = 1.5e-3, brightest = 1.0 / 9.0e3, attackSeconds = 0.0
 Pair startVolts (int steps)                                     { return Pair (steps < stepsOfStart ? 2.0 : 0.0); }
 }
 
-TremoloOscillator::Nodes TremoloOscillator::draw (Netlist& n, int supply, int start, double cathodeOhms, bool returnToCathode, int& speed)
+TremoloOscillator::Nodes TremoloOscillator::draw (Netlist& n, int supply, int start, double cathodeOhms, bool returnToCathode, int& speed, double firstFarads)
 {
     const auto plate = n.node(), cathode = n.node(), grid = n.node(), first = n.node(), second = n.node();
     n.resistor (supply, plate, 220.0e3);
     n.resistor (cathode, n.ground, cathodeOhms);
     n.capacitor (cathode, n.ground, 25.0e-6);
-    n.capacitor (plate, first, 0.02e-6);
+    n.capacitor (plate, first, firstFarads);
     speed = n.resistor (first, n.ground, 1.0e6);
     n.capacitor (first, second, 0.01e-6);
     n.resistor (second, returnToCathode ? cathode : n.ground, 1.0e6);
@@ -32,14 +32,14 @@ TremoloOscillator::Nodes TremoloOscillator::draw (Netlist& n, int supply, int st
 }
 
 //==============================================================================
-OpticalTremolo::OpticalTremolo (double lampCathode) : section (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), NeonLamp())
+OpticalTremolo::OpticalTremolo (const Parts& p) : section (Triode (TriodeType::ecc83()), Triode (TriodeType::ecc83()), NeonLamp()), speedOhms (p.speedOhms)
 {
     auto& n = section.net;
     const auto high = n.input(), start = n.input();
-    const auto oscillator = TremoloOscillator::draw (n, high, start, 2.7e3, false, speedResistor);
+    const auto oscillator = TremoloOscillator::draw (n, high, start, 2.7e3, false, speedResistor, p.firstFarads);
 
     const auto plate = n.node(), cathode = n.node(), lamp = n.node();
-    n.resistor (cathode, n.ground, lampCathode);
+    n.resistor (cathode, n.ground, p.lampCathode);
     n.capacitor (cathode, n.ground, 25.0e-6);
     n.resistor (high, plate, 10.0e6);
     n.resistor (high, lamp, 100.0e3);
@@ -53,13 +53,13 @@ OpticalTremolo::OpticalTremolo (double lampCathode) : section (Triode (TriodeTyp
 
 void OpticalTremolo::setSpeed (double knob)
 {
-    section.setOhms (speedResistor, TremoloOscillator::speedOhms (knob));
+    section.setOhms (speedResistor, speedOhms (knob));
     section.refresh();
 }
 
 void OpticalTremolo::prepare (double sampleRate, double speed, Pair supply)
 {
-    section.setOhms (speedResistor, TremoloOscillator::speedOhms (speed));
+    section.setOhms (speedResistor, speedOhms (speed));
     section.prepare (sampleRate / slowdown, { supply, Pair (0.0) });
     amperes = section.portCurrent (1) + section.portCurrent (3);
 

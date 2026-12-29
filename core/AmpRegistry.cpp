@@ -25,6 +25,7 @@
 #include "FendaTweed.h"
 #include "FendaCampea.h"
 #include "FendaVibrante.h"
+#include "FendaRei.h"
 #include "FritoBE100.h"
 #include "CarvaoLegado.h"
 #include "GasoleoVH4.h"
@@ -59,7 +60,7 @@ std::vector<AmpType> everyAmp();
 // To add an amp: one folder in amps/, and one line here. The first one is in every new project.
 std::vector<AmpType> everyAmp()
 {
-    return { Marechal2203::type(), Marechal2205::type(), Marechal4140::type(), MarechalJubileu::type(), FendaDupla::type(), FendaVibrante::type(), FendaPrincipe::type(), Voz30::type(),
+    return { Marechal2203::type(), Marechal2205::type(), Marechal4140::type(), MarechalJubileu::type(), FendaDupla::type(), FendaVibrante::type(), FendaRei::type(), FendaPrincipe::type(), Voz30::type(),
              SemIgual30::type(), Solnado100::type(), Ervilha5150::type(), Helena5150::type(), GasoleoVH4::type(), Banco2C::type(),
              BancoEstrelado::type(), Feiticeiro002::type(), FritoBE100::type(), CarvaoLegado::type(), BomSilva::type(), OrlandoJC120::type(), SolBeta::type(), Rendeiro100::type(), PolitomMini::type(), Lesma147::type(),
              Marechal1959::type(), Marechal1987::type(), Marechal1992::type(), Marechal45::type(), Marechal100::type(), MarechalMajor::type(), LenhaSupergrupo::type(), MarechalTres::type(), FendaBaixista::type(), FendaGemea::type(), FendaTweed::type(), FendaCampea::type(), FendaLuxo::type(), FendaPalco::type(), FendaBaixista100::type(), Prateado1484::type(), Supremo6424::type(), Sol200S::type(), Galego800::type(), BancoDuplo::type(), BancoQuadruplo::type(), IdaMP1::type(), Angulo530::type(), Altivo103::type(),

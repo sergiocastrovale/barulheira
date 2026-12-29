@@ -62,12 +62,12 @@ KNOB_RADII = {"gold": 0.90, "silver": 0.70, "skirt": 1.00, "dial": 0.80, "pointe
               "turned": 0.94, "selector": 1.18, "rimmed": 0.72, "magenta": 1.063, "teal": 1.063, "pearl": 1.063, "small_magenta": 0.816, "small_teal": 0.816, "small_pearl": 0.816, "saucer": 1.15, "stud": 0.58, "fin": 1.02, "ridge": 0.80,
               "ivory": 1.95, "wheel": 0.48, "ferrule": 0.87, "hoop": 0.74, "crown": 1.08, "collar": 1.36, "pin": 0.44,
               "brass_flange": 1.12, "brass_ribbed": 0.87, "frost": 1.00, "domed": 0.75, "machined": 0.86, "gilded": 0.86, "lobed": 1.67, "oxblood": 1.27, "lilac": 0.86,
-              "snow": 0.68, "smooth": 1.02, "drum": 1.20, "bar": 0.96, "trimmer": 0.36, "lemon": 0.62, "chalk": 0.62, "cherry": 0.80, "pebble": 0.73, "lagoon": 0.73, "canary": 0.92, "azure": 0.95, "onyx": 1.0, "nib": 1.05, "notched": 0.82, "engraved": 0.97, "ember": 0.74}
+              "snow": 0.68, "smooth": 1.02, "drum": 1.20, "barrel": 0.62, "bar": 0.96, "trimmer": 0.36, "lemon": 0.62, "chalk": 0.62, "cherry": 0.80, "pebble": 0.73, "lagoon": 0.73, "canary": 0.92, "azure": 0.95, "onyx": 1.0, "nib": 1.05, "notched": 0.82, "engraved": 0.97, "ember": 0.74}
 WHEEL_RADIUS, WHEEL_SWEEP = 1.35, 146.0      # of a thumbwheel: it turns away from the player, not around like the others
 KNOB_LIFT = 0.5                  # what the middle of the picture of a knob is above the panel
 TALL_KNOBS = {"grip", "flange", "ribbed", "peg", "hat", "beak", "tyre", "fluted", "rimmed",             # of pedals. Their pictures need more room
               "ivory",
-              "brass_flange", "brass_ribbed", "frost", "domed", "machined", "gilded", "lobed", "oxblood", "lilac", "snow", "hoop", "crown", "collar", "pin", "smooth", "drum", "bar", "lemon", "chalk", "cherry", "pebble", "lagoon", "canary", "azure", "onyx", "nib", "notched", "ember"}
+              "brass_flange", "brass_ribbed", "frost", "domed", "machined", "gilded", "lobed", "oxblood", "lilac", "snow", "hoop", "crown", "collar", "pin", "smooth", "drum", "barrel", "bar", "lemon", "chalk", "cherry", "pebble", "lagoon", "canary", "azure", "onyx", "nib", "notched", "ember"}
 
 
 def knob_angle(style, turn):

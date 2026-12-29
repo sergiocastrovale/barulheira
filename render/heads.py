@@ -271,12 +271,12 @@ def silver_weave(shape, rng):
     return np.clip(0.4 + 0.6 * tinsel + 0.3 * dull - 0.5 * gap * dash, 0, 1), np.clip(bright, 0.03, 1.15)
 
 
-def aged_weave(shape, rng):
+def aged_weave(shape, rng, cell=(0.29, 0.44), colors=((0.225, 0.137, 0.064), (0.020, 0.012, 0.007), (0.54, 0.43, 0.265)), glitter=0.45):
     """The same kind of cloth when tinsel and threads have turned brown: a net of bright threads, and a dark comb in each of its cells."""
     y, x = np.mgrid[0:shape[0], 0:shape[1]].astype(float)
     y += 1.6 * smooth_noise(shape, (90, 340), rng) + 0.6 * smooth_noise(shape, (12, 50), rng)
     x += 1.8 * smooth_noise(shape, (300, 60), rng)
-    tall, wide = 0.29 * DENSITY, 0.44 * DENSITY
+    tall, wide = (size * DENSITY for size in cell)
     row, column = np.floor(y / tall).astype(np.int64), np.floor(x / wide).astype(np.int64)
     across, along = (y / tall) % 1.0, (x / wide) % 1.0
     piece = rng.uniform(0.72, 1.15, 65536)
@@ -287,14 +287,19 @@ def aged_weave(shape, rng):
     comb = 0.5 + 0.5 * np.sin(2 * np.pi * x / (wide / 11))
     dark = dash * (0.62 + 0.38 * comb)
     stain = 1.0 + 0.16 * smooth_noise(shape, (400, 700), rng)
-    ground, shade, thread = (np.array(c) for c in ((0.225, 0.137, 0.064), (0.020, 0.012, 0.007), (0.54, 0.43, 0.265)))
+    ground, shade, thread = (np.array(c) for c in colors)
     color = ground * (0.86 + 0.14 * comb)[..., None]
     color = color + (shade - color) * dark[..., None]
     color = color + (thread - color) * np.clip(level, 0, 1)[..., None]
-    return np.clip(0.45 + 0.55 * level - 0.4 * dark, 0, 1), np.clip(color * stain[..., None] + 0.45 * glint[..., None], 0.004, 1.0)
+    return np.clip(0.45 + 0.55 * level - 0.4 * dark, 0, 1), np.clip(color * stain[..., None] + glitter * glint[..., None], 0.004, 1.0)
 
 
-WEAVES = {"black": black_weave, "silver": silver_weave, "aged": aged_weave}
+def plum_weave(shape, rng):
+    """The same net in black and dark plum, fine and dull, as on blonde amps of the nineties."""
+    return aged_weave(shape, rng, (0.21, 0.27), ((0.034, 0.016, 0.024), (0.006, 0.004, 0.006), (0.105, 0.060, 0.080)), 0.10)
+
+
+WEAVES = {"black": black_weave, "silver": silver_weave, "aged": aged_weave, "plum": plum_weave}
 
 
 def cloth(kind, color, box, roughness=0.85):

@@ -58,6 +58,8 @@ inline AmpNote noteOn (const juce::String& amp)
             "Country, surf, funk, jazz" } },
         { "fenda_vibrante", { "A warm clean combo with tremolo that breaks up when pushed.",
             "Blues, rock and roll" } },
+        { "fenda_rei", { "A loud boutique combo with a deep spring reverb in front of the amp, and tremolo.",
+            "Blues, surf, roots rock, soul" } },
         { "fenda_principe", { "A small clean combo with reverb, easy to drive in a studio.",
             "Blues, country, indie" } },
         { "voz_30", { "The chiming British combo, bright and crunchy when turned up.",

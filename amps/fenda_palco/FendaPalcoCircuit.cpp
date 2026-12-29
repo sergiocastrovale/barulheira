@@ -28,7 +28,7 @@ FendaPalcoCircuit::FendaPalcoCircuit()
       inverter (TriodeType::ecc81(), PentodeType::tube6L6GC(), 2.0),
       output (PentodeType::tube6L6GC(), 2.0),
       supply ({ { { 100.0, 0.0, 35.0e-6 }, { 100.0, 4.0, 20.0e-6 }, { 1.0e3, 0.0, 20.0e-6 }, { 4.7e3, 0.0, 20.0e-6 } } }, 450.0),
-      tremolo (56.0e3)
+      tremolo ({ .lampCathode = 56.0e3 })
 {
     draw();
 }

@@ -122,7 +122,13 @@ void recordedChecks (double rate)
     const auto& common = barulheira::recordings::open_back.front().front();
     for (const auto& cab : barulheira::cabTypes())
         for (const auto& recordings : cab.model->recordings)
-            check (recordings.empty() || seen.contains (cab.id) || recordings.front().decibels == common.decibels, cab.name + " is compared with its recordings");
+        {
+            // Or it borrows those of a cabinet that is compared.
+            const auto isSame = [&] (const auto& others) { return ! others.empty() && ! recordings.empty() && others.front().decibels == recordings.front().decibels; };
+            const auto isBorrowed = [&] (const auto& other) { return seen.contains (other.id) && std::any_of (other.model->recordings.begin(), other.model->recordings.end(), isSame); };
+            check (recordings.empty() || seen.contains (cab.id) || recordings.front().decibels == common.decibels
+                       || std::any_of (barulheira::cabTypes().begin(), barulheira::cabTypes().end(), isBorrowed), cab.name + " is compared with its recordings");
+        }
 }
 
 /** Impulse responses from files keep their tone at any sample rate. */
@@ -781,7 +787,7 @@ void restChecks (const juce::String& amp, bool isPedal)
     };
 
     // These have a tremolo, a chorus or something that turns, which goes on in silence.
-    const auto rests = ! juce::StringArray { "fenda_dupla", "fenda_vibrante", "fenda_principe", "fenda_luxo", "fenda_palco", "prateado_1484", "supremo_6424", "orlando_jc_120", "lesma_147" }.contains (amp);
+    const auto rests = ! juce::StringArray { "fenda_dupla", "fenda_vibrante", "fenda_principe", "fenda_luxo", "fenda_palco", "fenda_rei", "prateado_1484", "supremo_6424", "orlando_jc_120", "lesma_147" }.contains (amp);
     const auto rested = play (silence, {}), awake = play (whisper, {});
     check (juce::exactlyEqual (rested.getMagnitude (moment, second - block), 0.0f) == rests, amp + (rests ? " rests in silence" : " never rests"));
     check (awake.getMagnitude (moment, second) > 0.0f, amp + " does not rest while there is a signal");

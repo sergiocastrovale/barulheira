@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [51 amps](#amps) and [24 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [52 amps](#amps) and [25 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[339 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -150,6 +150,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Fenda Baixista 100](docs/amps/fenda_baixista100.md)** | Fender Bassman 100 (silver panel, 1970s) | Loud silverface head for bass and guitar: firm, clean for long, with a master volume, and a growl when it is wide open |
 | **[Fenda Dupla](docs/amps/fenda_dupla.md)** | Fender Twin Reverb (AB763) | Loud and clean, with spring reverb and tremolo |
 | **[Fenda Vibrante](docs/amps/fenda_vibrante.md)** | Fender Vibroverb (AA763) | Blues amp that breaks up softly, with spring reverb and tremolo |
+| **[Fenda Rei](docs/amps/fenda_rei.md)** | Fender Vibro-King, drawing 041253 in revision F, 60 W (1997, USA) | Boutique combo of the nineties: a reverb with three knobs in front of everything, as deep as the old separate units, tremolo, and a loud clean that growls when pushed |
 | **[Fenda Príncipe](docs/amps/fenda_principe.md)** | Fender Princeton Reverb (AA1164) | Small amp that distorts early, with spring reverb and tremolo |
 | **[Voz 30](docs/amps/voz_30.md)** | Vox AC30/6 with Top Boost (1964) | Chime and bright crunch, two channels |
 | **[Sem Igual 30](docs/amps/sem_igual_30.md)** | Matchless DC-30 | Two very different channels, master volume, half power |
@@ -196,6 +197,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[1x10 Open C10R](docs/cabs/c10r_1x10.md)** | Jensen C10R |
 | **[1x8 Open P8R](docs/cabs/p8r_1x8.md)** | Jensen P8R |
 | **[4x10 Open P10R](docs/cabs/p10r_4x10.md)** | Jensen P10R |
+| **[3x10 Open P10R](docs/cabs/p10r_3x10.md)** | Jensen P10R |
 | **[1x12 Open P12R](docs/cabs/p12r_1x12.md)** | Jensen P12R |
 | **[2x12 Open P12N](docs/cabs/p12n_2x12.md)** | Jensen P12N |
 | **[2x12 Open Blue](docs/cabs/blue_2x12.md)** | Celestion Blue |

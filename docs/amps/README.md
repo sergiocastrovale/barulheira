@@ -25,6 +25,7 @@ One file per amp that is built:
 | [fenda_baixista100.md](fenda_baixista100.md) | Fenda Baixista 100 | Fender Bassman 100, silver panel, 1970s | Very good for the circuit: the drawing of CBS with its voltages and with signal levels, which our circuit meets within 3 dB. Medium for the output transformer: the one sold as its replacement |
 | [fenda_dupla.md](fenda_dupla.md) | Fenda Dupla | Fender Twin Reverb AB763, black panel, 85 W | Very good for the circuit and the voltages: Fender's own drawing. Medium for transformers. Low for the tremolo's lamp |
 | [fenda_vibrante.md](fenda_vibrante.md) | Fenda Vibrante | Fender Vibroverb AA763 of 1964, 40 W | The same |
+| [fenda_rei.md](fenda_rei.md) | Fenda Rei | Fender Vibro-King, drawing 041253 in revision F, 60 W (1997, USA) | Very good for the circuit and the voltages: Fender's own service manual with drawing, parts list and explanation. Good for the transformers: the ones sold as their replacements, measured by the maker. Low for the tremolo's lamp |
 | [fenda_principe.md](fenda_principe.md) | Fenda Príncipe | Fender Princeton Reverb AA1164, the first circuit, 12 W | Very good for the circuit and the voltages: Fender's own drawing. Low for the supply under load: the model gives more power than a real one |
 | [voz_30.md](voz_30.md) | Voz 30 | Vox AC30/6 Normal of 1964 with the Top Boost unit, 30 W | Very good for the circuit: Vox's own drawings. Medium for transformers and voltages |
 | [sem_igual_30.md](sem_igual_30.md) | Sem Igual 30 | Matchless DC-30 with EF86, 30 W | Good: a drawing by hand with measured voltages. One resistor is missing in it, and we put it in after the Vox |
@@ -84,7 +85,7 @@ None of them has been compared with a real unit.
 
 ### Spring reverb
 
-`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002, Orlando JC-120, Sol Beta, Carvão Legado, Politom Mini and Rendeiro 100. Prateado 1484 has a tank of its own kind, which its file describes. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
+`core/dsp/Springs.*`, for Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Príncipe, Fenda Rei, Marechal 800-2205, Marechal 800-4140, Banco Estrelado, Banco Quádruplo, Feiticeiro 002, Orlando JC-120, Sol Beta, Carvão Legado, Politom Mini and Rendeiro 100. Prateado 1484 has a tank of its own kind, which its file describes. The tube in front of the springs, its transformer, and the tube behind them are calculated like the rest of the amp. The springs themselves are a model of what is known about the tank that these amps use, an Accutronics 4AB3C1B:
 
 | Constant | Value | Origin |
 |---|---|---|
@@ -94,18 +95,18 @@ None of them has been compared with a real unit.
 | Highest note | about 4.5 kHz | derived from the same test |
 | Springs | two, 33.3 and 41.1 ms one way | ours, as in [Neblina](../pedals/neblina.md) |
 | How far highs arrive behind lows | 50 allpass filters for the first way, 100 for every further round trip | ours, as in Neblina. This makes the typical drip |
-| Transformer | Hammond 1750A, sold as a replacement for Fender's 125A20B | manual [4]. The original may differ |
+| Transformer | Hammond 1750A, sold as a replacement for Fender's 125A20B. In Fenda Rei 1750B | manual [4]. The original may differ |
 
 Kicking the amp to make the springs crash is not possible.
 
 ### Tremolo
 
-`amps/shared/Tremolo.*`. In all four Fender amps with reverb one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
+`amps/shared/Tremolo.*`. In all Fender amps with reverb one half of an ECC83 swings by itself, slowly, and the tube is calculated like all others. What it does then differs:
 
-- **Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Palco:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
+- **Fenda Dupla, Fenda Vibrante, Fenda Luxo, Fenda Palco, Fenda Rei:** a second tube lights a neon lamp, and a light dependent resistor next to it takes away some of the signal. Neither has a data sheet, so these values are estimates: the lamp lights at 65 V, the resistor falls to 9 kΩ, within 6 ms, and rises again within 22 ms.
 - **Fenda Príncipe:** the swing moves the bias of the power tubes.
 
-The speeds follow from the parts: 3.7 to 11.1 Hz, and 3.7 to 9.8 Hz in Fenda Príncipe.
+The speeds follow from the parts: 3.7 to 11.1 Hz, 3.7 to 9.8 Hz in Fenda Príncipe, and 3.2 to 7.9 Hz in Fenda Rei.
 
 ### Channels that rest
 

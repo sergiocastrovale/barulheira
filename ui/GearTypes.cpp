@@ -85,6 +85,7 @@ const GearType* findGearType (const juce::String& id)
         { "marechal_jubileu", { { "Crunch", "High gain" }, 14.0f } },
         { "fenda_dupla", { { "Clean" }, 11.4f } },
         { "fenda_vibrante", { { "Clean" }, 11.6f } },
+        { "fenda_rei", { { "Clean" }, 8.0f } },
         { "fenda_principe", { { "Clean" }, 9.2f } },
         { "voz_30", { { "Crunch", "Clean" }, 10.1f } },
         { "sem_igual_30", { { "Crunch", "Clean" }, 9.3f } },

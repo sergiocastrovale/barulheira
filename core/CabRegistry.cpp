@@ -170,7 +170,7 @@ const std::vector<CabType>& cabTypes()
     using Places = std::vector<dsp::CabinetModel::Place>;
     using OpenBack = dsp::CabinetModel::OpenBack;
 
-    static const Places inFour { { 0.33, 0.0 }, { 0.0, 0.33 }, { 0.33, 0.33 } }, inFourSmall { { 0.28, 0.0 }, { 0.0, 0.28 }, { 0.28, 0.28 } }, inTwo { { 0.33, 0.0 } }, none;
+    static const Places inFour { { 0.33, 0.0 }, { 0.0, 0.33 }, { 0.33, 0.33 } }, inFourSmall { { 0.28, 0.0 }, { 0.0, 0.28 }, { 0.28, 0.28 } }, inTriangle { { 0.28, 0.0 }, { 0.14, 0.24 } }, inTwo { { 0.33, 0.0 } }, none;
 
     // Resonances: as in the published curve, and in this box. Jensen's curves already have the bass of a speaker without a box.
     static const std::vector<CabType> types {
@@ -197,6 +197,9 @@ const std::vector<CabType>& cabTypes()
           shared ({ jensenP8R, 0.0825, 2700.0, { 130.0, 1.84 }, { 130.0, 1.84 }, none, OpenBack { 0.16, 0.38 }, recordings::open_back }) },
         { "p10r_4x10", "4x10 Open P10R", juce::Colour (0xffb39a62), Picture::fourByTen, { 2.0, 1.84, 0.0775e-3, 0.124e-3, 1.35, 97.1, 17.1, 14.6 },
           shared ({ jensenP10R, 0.1025, 2200.0, { 97.0, 1.50 }, { 97.0, 1.50 }, inFourSmall, OpenBack { 0.18, 0.45 }, recordings::p10r_4x10 }) },
+        // three of 8 ohms side by side make 2.7, at an output for 2
+        { "p10r_3x10", "3x10 Open P10R", juce::Colour (0xffd8c49a), Picture::threeByTen, { 2.0, 2.453, 0.1033e-3, 0.1653e-3, 1.8, 97.1, 22.8, 14.6 },
+          shared ({ jensenP10R, 0.1025, 2200.0, { 97.0, 1.50 }, { 97.0, 1.50 }, inTriangle, OpenBack { 0.18, 0.45 }, recordings::p10r_4x10 }) },
         { "p12r_1x12", "1x12 Open P12R", juce::Colour (0xffc7a45a), Picture::oneByTwelve, { 8.0, 6.32, 0.295e-3, 0.576e-3, 4.3, 81.4, 28.2, 8.88 },
           shared ({ jensenP12R, 0.125, 1800.0, { 80.0, 1.79 }, { 80.0, 1.79 }, none, OpenBack { 0.21, 0.45 }, recordings::open_back }) },
         { "p12n_2x12", "2x12 Open P12N", juce::Colour (0xffcf9a45), Picture::twoByTwelve, { 4.0, 3.67, 0.255e-3, 0.467e-3, 3.64, 99.0, 17.9, 4.43 },
