@@ -31,6 +31,7 @@
 #include "Laranja120.h"
 #include "Marechal1959.h"
 #include "Marechal1987.h"
+#include "Marechal1992.h"
 #include "MarechalMajor.h"
 #include "LenhaSupergrupo.h"
 #include "MarechalTres.h"
@@ -57,7 +58,7 @@ std::vector<AmpType> everyAmp()
     return { Marechal2203::type(), Marechal2205::type(), Marechal4140::type(), MarechalJubileu::type(), FendaDupla::type(), FendaVibrante::type(), FendaPrincipe::type(), Voz30::type(),
              SemIgual30::type(), Solnado100::type(), Ervilha5150::type(), Helena5150::type(), GasoleoVH4::type(), Banco2C::type(),
              BancoEstrelado::type(), Feiticeiro002::type(), FritoBE100::type(), CarvaoLegado::type(), BomSilva::type(), OrlandoJC120::type(), SolBeta::type(), Rendeiro100::type(), PolitomMini::type(), Lesma147::type(),
-             Marechal1959::type(), Marechal1987::type(), MarechalMajor::type(), LenhaSupergrupo::type(), MarechalTres::type(), FendaBaixista::type(), FendaTweed::type(), FendaLuxo::type(), FendaPalco::type(), FendaBaixista100::type(), Prateado1484::type(), Supremo6424::type(), Sol200S::type(), Galego800::type(), BancoDuplo::type(), BancoQuadruplo::type(), IdaMP1::type(), Angulo530::type(), Altivo103::type(),
+             Marechal1959::type(), Marechal1987::type(), Marechal1992::type(), MarechalMajor::type(), LenhaSupergrupo::type(), MarechalTres::type(), FendaBaixista::type(), FendaTweed::type(), FendaLuxo::type(), FendaPalco::type(), FendaBaixista100::type(), Prateado1484::type(), Supremo6424::type(), Sol200S::type(), Galego800::type(), BancoDuplo::type(), BancoQuadruplo::type(), IdaMP1::type(), Angulo530::type(), Altivo103::type(),
              Laranja120::type(), AmparoB15::type(), AmparoSVT::type() };
 }
 }

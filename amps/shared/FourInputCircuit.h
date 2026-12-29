@@ -41,7 +41,9 @@ public:
         double jacks;                                                       // one of the four resistors
         bool bothLoud;                                                      // see FourJacks
         struct Channel { double cathode, cathodeFarads, coupling; } channel1, channel2;
+        bool sharedCathode = false;                                         // both halves of V1 stand on the parts of channel 1. Those of channel 2 do not count then
         double aroundLoudness1, aroundMixer1;                               // farads that let the treble of channel 1 pass
+        double mixer = 470.0e3;                                             // one of the two resistors in front of V2
         double cathode2Farads;                                              // V2
         double toneFarads, slope, middle;
         circuit::LongTail<5>::Parts inverter;                               // its speaker is the next line
@@ -51,6 +53,7 @@ public:
         const circuit::PentodeType& power;                                 // one of those that always exist
         double tubesPerSide;
         double screen;                                                      // one of the four resistors
+        double sharedScreen = 0.0;                                          // and what comes before all of them. 0: nothing
         circuit::OutputTransformer transformer;
         double feedbackWinding;                                             // ohms
         std::array<circuit::Supply<5>::Filter, 5> supply;

@@ -105,6 +105,7 @@ const GearType* findGearType (const juce::String& id)
         { "lesma_147", { { "Clean" }, 5.2f } },
         { "marechal_1959", { { "Crunch" }, 12.2f } },
         { "marechal_1987", { { "Crunch" }, 11.7f } },
+        { "marechal_1992", { { "Clean", "Crunch" }, 12.0f } },
         { "marechal_major", { { "Clean", "Crunch" }, 13.0f } },
         { "lenha_supergrupo", { { "Crunch" }, 12.2f } },
         { "marechal_tres", { { "Crunch", "High gain" }, 11.2f } },

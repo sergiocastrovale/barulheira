@@ -50,18 +50,19 @@ FourInputCircuit::FourInputCircuit (const Parts& parts)
         upper1 = n.resistor (top1, wiper1, 500.0e3);                // Loudness 1
         lower1 = n.resistor (wiper1, n.ground, 500.0e3);
         n.capacitor (top1, wiper1, parts.aroundLoudness1);
-        n.resistor (wiper1, nextGrid, 470.0e3);
+        n.resistor (wiper1, nextGrid, parts.mixer);
         n.capacitor (wiper1, nextGrid, parts.aroundMixer1);
 
-        const auto cathode2 = n.node(), plate2 = n.node(), top2 = n.node(), wiper2 = n.node();
+        const auto cathode2 = parts.sharedCathode ? cathode1 : n.node(), plate2 = n.node(), top2 = n.node(), wiper2 = n.node();
         n.capacitor (grid2, plate2, gridToPlate);
-        n.resistor (cathode2, n.ground, parts.channel2.cathode);
-        n.capacitor (cathode2, n.ground, parts.channel2.cathodeFarads);
+        if (! parts.sharedCathode)
+            n.resistor (cathode2, n.ground, parts.channel2.cathode);
+        n.capacitor (cathode2, n.ground, parts.sharedCathode ? 0.0 : parts.channel2.cathodeFarads);
         n.resistor (high, plate2, 100.0e3);
         n.capacitor (plate2, top2, parts.channel2.coupling);
         upper2 = n.resistor (top2, wiper2, 500.0e3);                // Loudness 2
         lower2 = n.resistor (wiper2, n.ground, 500.0e3);
-        n.resistor (wiper2, nextGrid, 470.0e3);
+        n.resistor (wiper2, nextGrid, parts.mixer);
         n.capacitor (nextGrid, nextPlate, v2.capacitance (gridToPlate) + gridToCathode);
 
         n.port (grid1, cathode1);
@@ -117,7 +118,7 @@ FourInputCircuit::FourInputCircuit (const Parts& parts)
     presenceBottom = i.resistor (wiper, i.ground, 0.5 * parts.presence);
     i.capacitor (presenceKind == Presence::toGround ? i.ground : inverter.foot, wiper, parts.presenceFarads);
 
-    output.draw (parts.transformer, builtWith, parts.screen / tubesPerSide);
+    output.draw (parts.transformer, builtWith, parts.screen / tubesPerSide, parts.sharedScreen);
     forAll ([] (auto& section) { section.highVoltage = true; });
 }
 

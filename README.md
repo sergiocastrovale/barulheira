@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[56 pedals](#pedals), [46 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[56 pedals](#pedals), [47 amps](#amps) and [20 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[332 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -135,6 +135,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[Marechal Jubileu](docs/amps/marechal_jubileu.md)** | Marshall 2555 "Silver Jubilee" (1987) | Silver 100 watt head whose Lead is cut by diodes and LEDs in front of the tubes. A switch makes triodes of its power tubes, for half the power |
 | **[Marechal 1959](docs/amps/marechal_1959.md)** | Marshall 1959 Super Lead "Plexi" (reissue) | Loud rock from 1967 on: two channels to join, no master volume |
 | **[Marechal 1987](docs/amps/marechal_1987.md)** | Marshall 1987 Lead Mark II, 50 W, with 6550 tubes (1970s, United States) | Half a Super Lead with big American tubes: firmer, louder and cleaner than its 50 watts suggest |
+| **[Marechal 1992](docs/amps/marechal_1992.md)** | Marshall 1992 Super Bass, 100 W (1970, United Kingdom) | The 1959 with more bass in its first tubes and a slower top: big, round and clean for longer |
 | **[Marechal Major](docs/amps/marechal_major.md)** | Marshall 1967 "Major" (1967 to 1974) | 200 watts from four KT88. Clean where other Marshalls already distort, and louder than all of them |
 | **[Lenha Supergrupo](docs/amps/lenha_supergrupo.md)** | Laney Supergroup 100 Mk1 (1969) | Early heavy rock: dark and huge from the bass input, hot supply, no master volume |
 | **[Marechal Três-em-Um](docs/amps/marechal_tres.md)** | Marshall Super Lead with the "3-in-1" modification of Jose Arredondo | Hard rock of the 1980s and 1990s: one more tube, a master volume, both channels to join |
