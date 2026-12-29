@@ -269,6 +269,13 @@ struct PentodeType
         return type;
     }
 
+    /** KT66 of GEC, fitted to the curves in the data sheet of The M-O Valve Company of April 1977. Its grid current is that of a 6L6GC. */
+    static const PentodeType& kt66()
+    {
+        static const PentodeType type { { 7.868e-4, 0.1188, 1.646, -120.0, 140.0 }, { 1.0e-3, 6.0, 1.1, -6.0, 40.0 }, 8.209, 194.7, 0.946, 0.0, 0.05157 };
+        return type;
+    }
+
     /** 6973, a small power tube with nine pins, fitted to the curves in RCA's data sheet. The grid current is an estimate. */
     static const PentodeType& tube6973()
     {
