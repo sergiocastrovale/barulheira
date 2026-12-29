@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 73 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 74 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 73 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 74 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -84,6 +84,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
 | 60 | Crib Rock | Corey Gallaway, Tattooed, 1973 | Press | Built |
 | 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
+| 62 | Always Got These Blues | Barry Moor, Always Got These Blues, 1990 | Press, Technician | Built |
 | 63 | Hideout | Derek Clapham, Blues Shakers, 1966 | Press, Artist | Built |
 | 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
 | 65 | Lyla | Derek Clapham, Dirk and the Dominoes, 1970 | Engineer, Producer | Built |
@@ -495,6 +496,15 @@ Robert Tower, Bridge of Yawns, 1974. Proof: Press.
 - **In the preset:** [Impulso](pedals/impulso.md), [Remoinho](pedals/remoinho.md), [Vaivém](pedals/vaivem.md), [Marechal 1959](amps/marechal_1959.md), [4x12 G12H](cabs/g12h_4x12.md), [Aperto](pedals/aperto.md) for the compressors. Vaivém is switched off: step on it for the riff near the end.
 - **Settings:** The amp as published: Presence 0, Bass 2, Middle 8, Treble 2, Volume I 7, upper input. So is the Uni-Vibe: Chorus, Volume 10, Intensity 7, Speed 3. The rest is ours.
 - **What differs:** No drawing of the booster exists, Impulso is another clean one. The compressors were by Neve, ours is after the 1176. The microphones far away in the room are left out, and they made much of the space on the record.
+
+### 62. Always Got These Blues
+
+Barry Moor, Always Got These Blues, 1990. Proof: Press, Technician.
+
+- **On the record:** 1959 Les Paul, neck pickup → Marshall Guv'nor → a new Marshall JTM45 → 4x12 with Electro-Voice EVM12L. A Roland Dimension D on top.
+- **In the preset:** [Chefia](pedals/chefia.md), [Marechal 45](amps/marechal_45.md) on its High Treble input, [4x12 EVM12L](cabs/evm12l_4x12.md), then [Dimensão](pedals/dimensao.md) in stereo behind the microphone.
+- **Settings:** All knobs of the pedal and of the amp as published, and mode 4 of the Dimension D. Microphone and loudness are ours.
+- **What differs:** The amp was a JTM45 made again around 1989, ours is after the old one. Dimensão is after the small pedal by Boss, not the studio machine. The microphone is not named. Neck pickup, and the tone knob of the guitar a little down.
 
 ### 63. Hideout
 

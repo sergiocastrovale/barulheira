@@ -350,6 +350,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Lyla | Derek Clapham, Dirk and the Dominoes, 1970 | [Fenda Campeã](amps/fenda_campea.md) |  |
 | When the Ferry Pulls In | Barry Lark Jr., Red and Blu, 2012 | [Fenda Rei](amps/fenda_rei.md) | [Careta](pedals/careta.md), [Quebra-Mágoas](pedals/quebra.md), [Birra](pedals/birra.md) |
 | Next in Line | Mikkel Oakfield, Divide, 2008 | [Marechal JVM410](amps/marechal_jvm.md) |  |
+| Always Got These Blues | Barry Moor, Always Got These Blues, 1990 | [Marechal 45](amps/marechal_45.md) | [Chefia](pedals/chefia.md), [Dimensão](pedals/dimensao.md) |
 
 ## Bass
 
