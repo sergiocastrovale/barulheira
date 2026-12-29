@@ -345,6 +345,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Numa | Abel Johns, Fear Outnumbered, 2019 | [Marechal 1992](amps/marechal_1992.md) and [Gasóleo VH4](amps/gasoleo_vh4.md) and [Lesma 147](amps/lesma_147.md) | [Impulso](pedals/impulso.md) |
 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | [Marechal 45/100](amps/marechal_100.md) |  |
 | Hideout | Derek Clapham, Blues Shakers, 1966 | [Marechal 45](amps/marechal_45.md) |  |
+| Crib Rock | Corey Gallaway, Tattooed, 1973 | [Fenda Gêmea](amps/fenda_gemea.md) | [Couteiro](pedals/couteiro.md) |
 
 ## Bass
 

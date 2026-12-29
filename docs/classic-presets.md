@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 68 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 69 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 68 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 69 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -82,6 +82,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 57 | Plush | Billy Ribbons, Flamenco!, 1975 | Artist | Built |
 | 58 | Dime Store Shades | Billy Ribbons, Desafio, 1979 | Artist | Built |
 | 59 | Coin Laundry | Corey Gallaway, Corey Gallaway, 1971 | Press | Built |
+| 60 | Crib Rock | Corey Gallaway, Tattooed, 1973 | Press | Built |
 | 61 | Bridge of Yawns | Robert Tower, Bridge of Yawns, 1974 | Press | Built |
 | 63 | Hideout | Derek Clapham, Blues Shakers, 1966 | Press, Artist | Built |
 | 64 | Glimmer of Your Love | Derek Clapham, Churchill Cogs, 1967 | Press | Built |
@@ -472,6 +473,15 @@ Corey Gallaway, Corey Gallaway, 1971. Proof: Press.
 - **In the preset:** [Couteiro](pedals/couteiro.md), [Voz 30](amps/voz_30.md) on its Normal channel, [2x12 Celestion Blue](cabs/blue_2x12.md).
 - **Settings:** Ours. Known is that the amp was loud, and that the volume knob of the guitar did the rest.
 - **What differs:** The source speaks of the whole record. The song is our choice. The microphones are not named.
+
+### 60. Crib Rock
+
+Corey Gallaway, Tattooed, 1973. Proof: Press.
+
+- **On the record:** Danelectro → Hawk booster → an early Fender Twin with tweed.
+- **In the preset:** [Couteiro](pedals/couteiro.md) for the booster, [Fenda Gêmea](amps/fenda_gemea.md) on its normal channel, [2x12 Open P12N](cabs/p12n_2x12.md).
+- **Settings:** Ours. The source speaks of the whole record. The song is our choice.
+- **What differs:** The Twin on the record was one of the first, from about 1953, with two power tubes instead of four and about a third of the watts. Ours is the later one and needs more volume for the same dirt. The booster was another one than ours, also for treble. The source names the amp for that time in the studio, not for this song.
 
 ### 61. Bridge of Yawns
 

@@ -203,6 +203,9 @@
           "values": { "amp1_marechal_100_input": 2, "amp1_marechal_100_loudness1": 0, "amp1_marechal_100_loudness2": 100, "amp1_marechal_100_bass": 100, "amp1_marechal_100_middle": 100, "amp1_marechal_100_treble": 100, "amp1_marechal_100_presence": 100, "amp1_position": 45, "amp1_distance": 4, "amp1_lowcut": 60, "gate_on": 1, "gate": -56, "output": 1.5 } },
         { "name": "Hideout", "genre": "Derek Clapham, Blues Shakers, 1966", "board": "amps",
           "amps": [{ "amp": "marechal_45", "cab": "g12m_2x12" }],
-          "values": { "amp1_marechal_45_input": 4, "amp1_marechal_45_loudness1": 85, "amp1_marechal_45_loudness2": 70, "amp1_marechal_45_bass": 45, "amp1_marechal_45_middle": 80, "amp1_marechal_45_treble": 60, "amp1_marechal_45_presence": 30, "amp1_position": 60, "amp1_distance": 9, "gate_on": 1, "gate": -58, "output": 6 } }
+          "values": { "amp1_marechal_45_input": 4, "amp1_marechal_45_loudness1": 85, "amp1_marechal_45_loudness2": 70, "amp1_marechal_45_bass": 45, "amp1_marechal_45_middle": 80, "amp1_marechal_45_treble": 60, "amp1_marechal_45_presence": 30, "amp1_position": 60, "amp1_distance": 9, "gate_on": 1, "gate": -58, "output": 6 } },
+        { "name": "Crib Rock", "genre": "Corey Gallaway, Tattooed, 1973", "board": "couteiro,amps",
+          "amps": [{ "amp": "fenda_gemea", "cab": "p12n_2x12" }],
+          "values": { "couteiro_on": 1, "couteiro_boost": 60, "amp1_fenda_gemea_input": 2, "amp1_fenda_gemea_bright": 0, "amp1_fenda_gemea_normal": 78, "amp1_fenda_gemea_treble": 60, "amp1_fenda_gemea_bass": 30, "amp1_fenda_gemea_middle": 70, "amp1_fenda_gemea_presence": 40, "amp1_position": 45, "amp1_distance": 4, "amp1_lowcut": 70, "gate_on": 1, "gate": -56 } }
     ]
 }
