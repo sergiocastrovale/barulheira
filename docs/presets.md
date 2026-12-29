@@ -332,6 +332,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Edinburgh Hug | Jon Petruchio, Frozen Motion, 2005 | [Banco 2C+](amps/banco_2c.md) |  |
 | Beneath the Shroud | Jon Petruchio, Dream Cinema, 2013 | [Banco 2C+](amps/banco_2c.md) |  |
 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | [Banco 2C+](amps/banco_2c.md) |  |
+| Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | [Banco 2C+](amps/banco_2c.md) |  |
 
 ## Bass
 
