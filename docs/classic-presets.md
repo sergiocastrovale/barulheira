@@ -1,8 +1,8 @@
 # Classic presets
 
-Full rigs of 80 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
+Full rigs of 81 famous records, from the pedals to the microphone. The presets in the folder "Classic" copy them, as far as we have the gear. The names of players, records and songs are invented, near enough to the real ones to guess them. The gear is what was really used, as far as somebody says so. No player, band or label has anything to do with this.
 
-**All 80 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
+**All 81 are built.** Some numbers are missing: those rigs were taken out, because no good source names their gear, or no good drawing of its circuit exists.
 
 ## How to read it
 
@@ -112,6 +112,7 @@ What to trust least in the presets and in the gear that was made for them. Every
 | 88 | Hour of Treason | Jon Petruchio, The Astounding, 2016 | Artist, Engineer | Built |
 | 89 | Unleashed Cherub | Jon Petruchio, Speed over Distance, 2019 | Artist, Engineer | Built |
 | 90 | Night Panic | Jon Petruchio, Hypersomnia, 2025 | Artist | Built |
+| 91 | Such as I Am | Jon Petruchio, Chain of Ideas, 2003 | Press, Artist | Built |
 | 93 | On the Wings of Cherubs | Jon Petruchio, A Theatrical Twist of Fate, 2011 | Artist | Built |
 | 94 | The Rival Within | Jon Petruchio, Dream Cinema, 2013 | Artist | Built |
 | 95 | Prophecies | Brett Hines, Break the Heavens, 2009 | Artist | Built |
@@ -746,6 +747,15 @@ Jon Petruchio, Hypersomnia, 2025. Proof: Artist.
 - **In the preset:** [Banco 2C+](amps/banco_2c.md) twice, once for the rhythm and once for the solos, both with [4x12 V30](cabs/v30_4x12.md), and [Orlando JC-120](amps/orlando_jc_120.md) with [2x12 JC-120](cabs/jc120_2x12.md). The doubler makes the two rhythm guitars. The solo amp and the JC-120 are switched off: switch one of them on and the first amp off. For the switched off parts make a second [scene](live.md).
 - **Settings:** The usual Bass and Treble of the player. The rest is ours.
 - **What differs:** The source speaks of the whole record. The song is our choice. No drawing of the JP-2C is public, as in Hour of Treason. The old Mark IIC+ has another power stage than ours. The delays and choruses of the record are left out.
+
+### 91. Such as I Am
+
+Jon Petruchio, Chain of Ideas, 2003. Proof: Press, Artist.
+
+- **On the record:** Music Man → Mesa/Boogie Road King: Vintage mode, 6L6 tubes, Pentode, Bold → 4x12 with Vintage 30. SM57 4 cm out from the dust cap and MD421.
+- **In the preset:** [Banco Duplo](amps/banco_duplo.md) on its red channel in Vintage mode with diodes, [4x12 V30](cabs/v30_4x12.md) with two dynamic microphones, the doubler for the two rhythm guitars.
+- **Settings:** Published: the mode, Presence low, Treble at the middle, Bass a little below it, Mid at 9 to 10 o'clock, and the place of the first microphone. Gain and Master are ours.
+- **What differs:** The Road King is replaced by an amp that the player calls similar.
 
 ### 93. On the Wings of Cherubs
 

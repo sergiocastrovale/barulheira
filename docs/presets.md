@@ -357,6 +357,7 @@ Full rigs of famous records, with invented names. What was on the record, and wh
 | Worried Robot | Johnny Redwood, Fine Laptop, 1997 | [Voz 30](amps/voz_30.md) | [Pedrinha](pedals/pedrinha.md), [Triturador](pedals/triturador.md), [Miau](pedals/miau.md) |
 | On the Wings of Cherubs | Jon Petruchio, A Theatrical Twist of Fate, 2011 | [Banco V](amps/banco_v.md) |  |
 | The Rival Within | Jon Petruchio, Dream Cinema, 2013 | [Banco V](amps/banco_v.md) |  |
+| Such as I Am | Jon Petruchio, Chain of Ideas, 2003 | [Banco Duplo](amps/banco_duplo.md) |  |
 
 ## Bass
 
