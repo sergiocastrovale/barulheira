@@ -220,6 +220,8 @@ const std::vector<CabType>& cabTypes()
           shared ({ creamback65, 0.130, 1800.0, { 90.0, 0.60 }, { 75.0, 0.90 }, none, OpenBack { 0.26, 0.55 }, recordings::creamback_1x12 }) },
         { "evm12l_1x12", "1x12 EVM12L", juce::Colour (0xff6e4a2c), Picture::oneByTwelve, { 8.0, 5.4, 0.4e-3, 0.87e-3, 12.0, 100.0, 60.0, 4.4 },
           shared ({ evm12l, 0.126, 1800.0, { 70.0, 0.90 }, { 70.0, 0.90 }, none }) },
+        { "evm12l_4x12", "4x12 EVM12L", juce::Colour (0xff6e4a2c), Picture::fourByTwelve, { 8.0, 5.4, 0.4e-3, 0.87e-3, 12.0, 113.0, 60.0, 4.4 },
+          shared ({ evm12l, 0.126, 1800.0, { 70.0, 0.90 }, { 113.0, 0.48 }, inFour }) },
         { "lead80_2x12", "2x12 Open Classic Lead", juce::Colour (0xff3d5078), Picture::twoByTwelve, { 16.0, 11.8, 0.4e-3, 0.9e-3, 20.0, 85.0, 90.0, 7.0 },
           shared ({ classicLead, 0.130, 1800.0, { 90.0, 0.55 }, { 85.0, 0.90 }, inTwo, OpenBack { 0.28, 0.60 }, recordings::lead80_2x12 }) },
         { "a417_4x12", "4x12 417-8H", juce::Colour (0xff4f6b52), Picture::fourByTwelve, { 8.0, 5.5, 0.4e-3, 0.87e-3, 12.0, 112.0, 25.0, 3.7 },

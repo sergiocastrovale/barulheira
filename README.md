@@ -8,7 +8,7 @@ An open source pedalboard with amps and cabinets, for guitar and bass. Pick peda
 |---|---|
 | ![The page of the amps](docs/amps.png) | ![The Studio, recording over a track](docs/studio.png) |
 
-- **[58 pedals](#pedals), [53 amps](#amps) and [25 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
+- **[58 pedals](#pedals), [53 amps](#amps) and [26 cabinets](#cabinets)**, based on the circuits and data of real ones. Your own impulse responses work too.
 - **[341 presets](#presets)**, from clean to weird, for guitar and bass.
 - **[Studio](#studio-and-tempo)** in the app: record, play along to a song or to a real drum kit, and write both into one file. A speed trainer gets faster while you practise.
 - **[Scenes](#scenes)**: four sounds in one preset, for the parts of a song.
@@ -211,6 +211,7 @@ Each name links to the file of that pedal, amp or cabinet: how to use it, with s
 | **[2x12 Vintage 30](docs/cabs/v30_2x12.md)** | Celestion Vintage 30 |
 | **[1x12 Open Creamback](docs/cabs/creamback_1x12.md)** | Celestion G12M-65 Creamback |
 | **[1x12 EVM12L](docs/cabs/evm12l_1x12.md)** | Electro-Voice EVM12L |
+| **[4x12 EVM12L](docs/cabs/evm12l_4x12.md)** | Four Electro-Voice EVM12L, closed |
 | **[2x12 Open Classic Lead](docs/cabs/lead80_2x12.md)** | Celestion Classic Lead 80 |
 | **[4x12 417-8H](docs/cabs/a417_4x12.md)** | Altec Lansing 417-8H |
 | **[1x15 Open 418-8H](docs/cabs/a418_1x15.md)** | Altec Lansing 418-8H |
