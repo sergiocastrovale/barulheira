@@ -2109,7 +2109,7 @@ void windowParts()
         const TemporaryFolder place;
         barulheira::Plugin plugin (place.folder);
         juce::AudioProcessor::setTypeOfNextNewPlugin (juce::AudioProcessor::wrapperType_Undefined);
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         auto& cog = editor.bottom.settings;
 
         check (cog.isVisible() == isApp, "the cog is only in the app" + where);
@@ -2219,7 +2219,7 @@ void liveView()
 {
     const auto test = [] (barulheira::Plugin& plugin, const juce::String& where)
     {
-        Editor editor (plugin);
+        Editor editor (plugin, largeScreen);
         auto& live = editor.live;
         auto& views = editor.viewSwitch;
         const auto place = views.getBounds();
